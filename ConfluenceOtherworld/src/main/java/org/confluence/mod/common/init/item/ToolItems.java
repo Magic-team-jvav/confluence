@@ -42,6 +42,13 @@ public class ToolItems {
     public static final DeferredItem<BottomlessBucketItem> BOTTOMLESS_HONEY_BUCKET = registerItem("bottomless_honey_bucket", "无底蜂蜜桶", () -> new BottomlessBucketItem(ModFluids.HONEY.fluid().get(), ModRarity.LIME));
     public static final DeferredItem<BottomlessBucketItem> BOTTOMLESS_SHIMMER_BUCKET = registerItem("bottomless_shimmer_bucket", "无底微光桶", () -> new BottomlessBucketItem(ModFluids.SHIMMER.fluid().get(), ModRarity.RED));
 
+    public static final DeferredItem<HolyBucketItem> HOLY_BUCKET = registerItem("holy_bucket", "神圣桶", HolyBucketItem::new);
+    public static final DeferredItem<HolyFluidBucketItem> HOLY_WATER_BUCKET = registerItem("holy_water_bucket", "神圣水桶", () -> new HolyFluidBucketItem(Fluids.WATER));
+    public static final DeferredItem<HolyFluidBucketItem> HOLY_LAVA_BUCKET = registerItem("holy_lava_bucket", "神圣熔岩桶", () -> new HolyFluidBucketItem(Fluids.LAVA));
+    public static final DeferredItem<HolyFluidBucketItem> HOLY_HONEY_BUCKET = registerItem("holy_honey_bucket", "神圣蜂蜜桶", () -> new HolyFluidBucketItem(ModFluids.HONEY.fluid().get()));
+    public static final DeferredItem<HolyFluidBucketItem> HOLY_VOID_BUCKET = registerItem("holy_void_bucket", "神圣虚空液体桶", () -> new HolyFluidBucketItem(ModFluids.VOID.fluid().get()));
+    public static final DeferredItem<HolyFluidBucketItem> HOLY_SHIMMER_BUCKET = registerItem("holy_shimmer_bucket", "神圣微光桶", () -> new HolyFluidBucketItem(ModFluids.SHIMMER.fluid().get()));
+
     public static final DeferredItem<SpongeItem> SUPER_ABSORBANT_SPONGE = registerItem("super_absorbant_sponge", "超级吸收绵", () -> new SpongeItem(ModRarity.LIME, "super_absorbant_sponge", 2, state -> state.is(Blocks.WATER) || state.is(ModBlocks.SHIMMER)));
     public static final DeferredItem<SpongeItem> HONEY_ABSORBANT_SPONGE = registerItem("honey_absorbant_sponge", "蜂蜜吸收绵", () -> new SpongeItem(ModRarity.LIME, "honey_absorbant_sponge", 2, state -> state.is(ModBlocks.HONEY)));
     public static final DeferredItem<SpongeItem> LAVA_ABSORBANT_SPONGE = registerItem("lava_absorbant_sponge", "熔岩吸收绵", () -> new SpongeItem(ModRarity.LIME, "lava_absorbant_sponge", 2, state -> state.is(Blocks.LAVA)));

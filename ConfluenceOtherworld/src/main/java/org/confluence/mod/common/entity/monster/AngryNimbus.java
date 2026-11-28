@@ -15,10 +15,20 @@ import org.confluence.mod.common.entity.ai.bt.leaf.FlyWanderAction;
 import org.confluence.mod.common.entity.projectile.NimbusRain;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
 
 public final class AngryNimbus extends BaseFlyingMonster {
+    private static final RawAnimation FLY = RawAnimation.begin().thenLoop("move.fly");
+
     public AngryNimbus(EntityType<? extends AngryNimbus> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "Fly", 0, state -> state.setAndContinue(FLY)));
     }
 
     @Override

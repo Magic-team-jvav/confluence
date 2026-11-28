@@ -15,6 +15,9 @@ import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.projectile.DandelionSeed;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.Comparator;
 
@@ -22,9 +25,38 @@ import java.util.Comparator;
 public final class AngryDandelion extends BaseMonster {
     private static final double ATTACK_RANGE = 31.25;
     private static final double SEED_SPEED = 0.35;
+    private static final String ANIM_CONTROLLER = "Idle/Attack";
+    private static final String ANIM_IDLE = "idle";
+    private static final String ANIM_ATTACK = "attack";
+    /// 攻击动作循环播放；每次吐种子续期，停止开火这么多 tick 之后才切回待机。
+    /// 必须大于吐种子间隔 14 tick，连射期间才不会中途断开循环。
+    private static final int ATTACK_HOLD_TICKS = 15;
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop(ANIM_IDLE);
+    private static final RawAnimation ATTACK = RawAnimation.begin().thenLoop(ANIM_ATTACK);
+    private int attackAnimTicks;
 
     public AngryDandelion(EntityType<? extends AngryDandelion> type, Level level) {
         super(type, level);
+    }
+
+    /// 待机循环 + 循环播放的攻击动作，都由行为树通过触发动画切换。
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, ANIM_CONTROLLER, 3, state -> state.setAndContinue(IDLE))
+                .triggerableAnim(ANIM_ATTACK, ATTACK)
+                .triggerableAnim(ANIM_IDLE, IDLE));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (attackAnimTicks > 0 && --attackAnimTicks == 0) triggerAnim(ANIM_CONTROLLER, ANIM_IDLE);
+    }
+
+    /// 循环攻击动作：首轮开火时切换过去，之后每轮续期，连射期间一直循环；停火 15 tick 后切回待机。
+    private void triggerAttackAnimation() {
+        if (attackAnimTicks <= 0) triggerAnim(ANIM_CONTROLLER, ANIM_ATTACK);
+        attackAnimTicks = ATTACK_HOLD_TICKS;
     }
 
     @Override
@@ -84,7 +116,10 @@ public final class AngryDandelion extends BaseMonster {
                             if (level().addFreshEntity(seed)) fired = true;
                             else seed.discard();
                         }
-                        if (fired) playSound(SoundEvents.SNOW_GOLEM_SHOOT, 0.5F, 1.4F);
+                        if (fired) {
+                            triggerAttackAnimation();
+                            playSound(SoundEvents.SNOW_GOLEM_SHOOT, 0.5F, 1.4F);
+                        }
                         return BTStatus.RUNNING;
                     }
                 };

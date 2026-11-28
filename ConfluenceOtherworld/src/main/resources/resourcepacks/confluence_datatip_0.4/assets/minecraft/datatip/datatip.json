@@ -6338,6 +6338,13 @@
           "en_us": "A thunderstorm lets you sleep during the day",
           "zh_cn": "雷暴天气下白天也可以睡觉"
         }
+      },
+      {
+        "type": "text",
+        "text": {
+          "en_us": "Sleeping, or sleeping too early, skips these events: Blood Moon, Meteor Shower, Lantern Night, Eye of Cthulhu, meteorite, Deerclops, Goblin Army, Pirate Invasion, Blizzard, secret-seed Boulder Rain",
+          "zh_cn": "睡觉或睡得太早会跳过以下事件：血月、流星雨、灯笼夜、克苏鲁之眼、陨石、鹿角怪、哥布林入侵、海盗入侵、暴风雪、秘种巨石雨"
+        }
       }
     ]
   },

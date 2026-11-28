@@ -98,6 +98,9 @@ public final class DeathEffectHandler {
         event.addBloodColor(NpcEntities.SURLY_SLIME.get(), 0xF25832);
         event.addBloodColor(NpcEntities.MYSTIC_SLIME.get(), 0xE7B630);
         event.addBloodColor(NpcEntities.SQUIRE_SLIME.get(), 0xCA5240);
+        event.addBloodColor(MonsterEntities.ANGRY_NIMBUS.get(), 0x7eafbe);
+        event.addBloodColor(MonsterEntities.ILLUMINANT_BAT.get(), 0xD952FB);
+        event.addBloodColor(MonsterEntities.CHAOS_ELEMENTAL.get(), 0xD952FB);
         PortEventHandler.postEvent(event);
     });
     private static ClientLevel currentLevel;

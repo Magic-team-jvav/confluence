@@ -1258,6 +1258,12 @@ public final class ModTabs {
                         buckets_liquids.accept(ToolItems.BOTTOMLESS_WATER_BUCKET.get());
                         buckets_liquids.accept(ToolItems.BOTTOMLESS_LAVA_BUCKET.get());
                         buckets_liquids.accept(ToolItems.BOTTOMLESS_HONEY_BUCKET.get());
+                        buckets_liquids.accept(ToolItems.HOLY_BUCKET.get());
+                        buckets_liquids.accept(ToolItems.HOLY_WATER_BUCKET.get());
+                        buckets_liquids.accept(ToolItems.HOLY_LAVA_BUCKET.get());
+                        buckets_liquids.accept(ToolItems.HOLY_HONEY_BUCKET.get());
+                        buckets_liquids.accept(ToolItems.HOLY_VOID_BUCKET.get());
+                        buckets_liquids.accept(ToolItems.HOLY_SHIMMER_BUCKET.get());
                         buckets_liquids.accept(ToolItems.EMPTY_DROPPER.get());
                         buckets_liquids.accept(ToolItems.MAGIC_SAND_DROPPER.get());
                         buckets_liquids.accept(ToolItems.MAGIC_HONEY_DROPPER.get());

@@ -399,10 +399,16 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ToolItems.BOTTOMLESS_SHIMMER_BUCKET.get(),
                 ToolItems.BOTTOMLESS_WATER_BUCKET.get(),
                 ToolItems.BOTTOMLESS_LAVA_BUCKET.get(),
-                ToolItems.BOTTOMLESS_HONEY_BUCKET.get()
+                ToolItems.BOTTOMLESS_HONEY_BUCKET.get(),
+                ToolItems.HOLY_BUCKET.get(),
+                ToolItems.HOLY_WATER_BUCKET.get(),
+                ToolItems.HOLY_LAVA_BUCKET.get(),
+                ToolItems.HOLY_HONEY_BUCKET.get(),
+                ToolItems.HOLY_VOID_BUCKET.get(),
+                ToolItems.HOLY_SHIMMER_BUCKET.get()
         );
-        tag(PortTags.Items.BUCKETS_LAVA).add(ToolItems.BOTTOMLESS_LAVA_BUCKET.get());
-        tag(PortTags.Items.BUCKETS_WATER).add(ToolItems.BOTTOMLESS_WATER_BUCKET.get());
+        tag(PortTags.Items.BUCKETS_LAVA).add(ToolItems.BOTTOMLESS_LAVA_BUCKET.get(), ToolItems.HOLY_LAVA_BUCKET.get());
+        tag(PortTags.Items.BUCKETS_WATER).add(ToolItems.BOTTOMLESS_WATER_BUCKET.get(), ToolItems.HOLY_WATER_BUCKET.get());
         tag(PortTags.Items.CROPS).add(
                 MaterialItems.FLOATING_WHEAT_HEADS.get(),
                 MaterialItems.WEAVING_CLOUD_COTTON.get(),

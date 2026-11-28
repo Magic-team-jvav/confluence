@@ -30,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -39,13 +40,16 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.common.entity.PartHitTarget;
@@ -70,6 +74,7 @@ import org.confluence.mod.common.entity.boss.WallOfFlesh;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.init.ModEffects;
+import org.confluence.mod.common.init.ModFluids;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
@@ -235,6 +240,25 @@ public final class ModUtils {
         return isFromConfluence(BuiltInRegistries.ITEM, itemStack.getItem());
     }
 
+    /// 创造模式下用空桶采集本模组的蜂蜜、虚空液体时，只消去液体，不额外发放桶。
+    ///
+    /// @return 是否已接管本次交互
+    public static boolean creativeBucketPickup(Player player, Level level, BlockPos blockPos, ItemStack itemStack) {
+        if (!itemStack.is(Items.BUCKET) || !player.hasInfiniteMaterials()) return false;
+        FluidState fluidState = level.getFluidState(blockPos);
+        if (!fluidState.isSource()) return false;
+        FluidType fluidType = fluidState.getType().getFluidType();
+        if (fluidType != ModFluids.HONEY.type().get() && fluidType != ModFluids.VOID.type().get()) return false;
+        BlockState blockState = level.getBlockState(blockPos);
+        if (!(blockState.getBlock() instanceof BucketPickup bucketPickup)) return false;
+        if (level.isClientSide) return true;
+        bucketPickup.pickupBlock(level, blockPos, blockState);
+        bucketPickup.getPickupSound(blockState).ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
+        level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
+        player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+        return true;
+    }
+
     public static void registerCauldronInteractions() {
         defaulted(CauldronInteraction.EMPTY);
         defaulted(CauldronInteraction.WATER);
@@ -285,6 +309,10 @@ public final class ModUtils {
         map.put(ToolItems.BOTTOMLESS_HONEY_BUCKET.get(), HoneyCauldronBlock.FILL_HONEY);
         map.put(ToolItems.BOTTOMLESS_SHIMMER_BUCKET.get(), AetheriumCauldronBlock.FILL_AETHERIUM);
         map.put(ToolItems.HONEY_BUCKET.get(), HoneyCauldronBlock.FILL_HONEY);
+        map.put(ToolItems.HOLY_WATER_BUCKET.get(), CauldronInteraction.FILL_WATER);
+        map.put(ToolItems.HOLY_LAVA_BUCKET.get(), CauldronInteraction.FILL_LAVA);
+        map.put(ToolItems.HOLY_HONEY_BUCKET.get(), HoneyCauldronBlock.FILL_HONEY);
+        map.put(ToolItems.HOLY_SHIMMER_BUCKET.get(), AetheriumCauldronBlock.FILL_AETHERIUM);
         map.put(NatureBlocks.AETHERIUM_BLOCK.asItem(), AetheriumCauldronBlock.FILL_AETHERIUM);
     }
 

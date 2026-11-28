@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,10 +17,15 @@ import org.confluence.mod.common.entity.projectile.UnholyTridentProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
 import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
 
 public final class RedDevil extends Demon {
     private static final double HOVER_CLEARANCE = 4.0;
     private static final double MIN_CLEARANCE = 3.5;
+    private static final RawAnimation HURT = RawAnimation.begin().thenPlay("hurt");
+    private static final RawAnimation ATTACK_THROW = RawAnimation.begin().thenPlay("attack.throw");
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
 
     public RedDevil(EntityType<? extends BaseFlyingMonster> type, Level level) {
         super(type, level);
@@ -61,12 +67,30 @@ public final class RedDevil extends Demon {
     protected Projectile createVolleyProjectile(LivingEntity target) {
         UnholyTridentProjectile projectile = new UnholyTridentProjectile(ModEntities.UNHOLY_TRIDENT.get(), level());
         projectile.configure(this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), 0.6F, 0.0F, 160);
+        // 继承恶魔的 30 tick 挥手时长，一轮五支三叉戟期间一直停留在 attack.throw。
+        swing(InteractionHand.MAIN_HAND);
         playSound(SoundEvents.TRIDENT_THROW, 1.0F, 0.8F);
         return projectile;
     }
 
+    /// 红魔鬼沿用恶魔的待机/受伤/投掷三段动作。恶魔只掷四支镰刀，红魔鬼要连掷五支三叉戟，
+    /// 但动作序列一致，所以除投掷时机外不需要额外的控制器差异。
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(
+                this,
+                "Fly/Hurt/Throw",
+                3,
+                state -> {
+                    if (hurtTime > 0) {
+                        return state.setAndContinue(HURT);
+                    }
+                    if (swingTime > 0) {
+                        return state.setAndContinue(ATTACK_THROW);
+                    }
+                    return state.setAndContinue(IDLE);
+                }));
+    }
 
     @Override
     protected SoundEvent getAmbientSound() {

@@ -191,6 +191,13 @@ public final class PlayerEvents {
             event.setUseBlock(Event.Result.ALLOW);
         }
 
+        // 创造模式下用空桶采集本模组液体（蜂蜜、虚空液体）：只消去液体，不额外发放桶
+        if (ModUtils.creativeBucketPickup(player, level, blockPos, event.getItemStack())) {
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+
         if (player.isCrouching()) return;
 
         ItemStack itemStack = event.getItemStack();

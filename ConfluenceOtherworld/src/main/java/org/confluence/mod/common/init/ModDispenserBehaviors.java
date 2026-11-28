@@ -18,6 +18,7 @@ import org.confluence.mod.common.entity.boss.TwinEyeEncounter;
 import org.confluence.mod.common.init.item.PotionItems;
 import org.confluence.mod.common.init.item.SpawnEggItems;
 import org.confluence.mod.common.init.item.ToolItems;
+import org.confluence.mod.common.item.common.HolyBucketItem;
 import org.confluence.mod.common.item.common.SpongeItem;
 
 import java.util.stream.Stream;
@@ -78,6 +79,32 @@ public final class ModDispenserBehaviors {
             }
         };
 
+        DispenseItemBehavior holyBucketEmptying = new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                DispensibleContainerItem containerItem = (DispensibleContainerItem) stack.getItem();
+                BlockPos targetPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                Level level = source.getLevel();
+                if (containerItem.emptyContents(null, level, targetPos, null, stack)) {
+                    containerItem.checkExtraContent(null, level, stack, targetPos);
+                    return consumeWithRemainder(source, stack, new ItemStack(ToolItems.HOLY_BUCKET.get()));
+                }
+                return super.execute(source, stack);
+            }
+        };
+
+        DispenseItemBehavior holyBucketFilling = new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                BlockPos targetPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                ItemStack filled = HolyBucketItem.pickup(source.getLevel(), null, targetPos);
+                if (filled.isEmpty()) {
+                    return super.execute(source, stack);
+                }
+                return consumeWithRemainder(source, stack, filled);
+            }
+        };
+
         DispenserBlock.registerBehavior(ToolItems.HONEY_BUCKET.get(), bucketEmptying);
         Stream.of(
                 ToolItems.BOTTOMLESS_WATER_BUCKET,
@@ -85,6 +112,14 @@ public final class ModDispenserBehaviors {
                 ToolItems.BOTTOMLESS_HONEY_BUCKET,
                 ToolItems.BOTTOMLESS_SHIMMER_BUCKET
         ).forEach(item -> DispenserBlock.registerBehavior(item.get(), bottomlessBucketEmptying));
+        Stream.of(
+                ToolItems.HOLY_WATER_BUCKET,
+                ToolItems.HOLY_LAVA_BUCKET,
+                ToolItems.HOLY_HONEY_BUCKET,
+                ToolItems.HOLY_VOID_BUCKET,
+                ToolItems.HOLY_SHIMMER_BUCKET
+        ).forEach(item -> DispenserBlock.registerBehavior(item.get(), holyBucketEmptying));
+        DispenserBlock.registerBehavior(ToolItems.HOLY_BUCKET.get(), holyBucketFilling);
 
         Stream.of(
                 ToolItems.SUPER_ABSORBANT_SPONGE,

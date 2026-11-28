@@ -193,6 +193,13 @@ public class CraftingRecipeProvider extends AbstractRecipeProvider {
                 new ItemStack(PotionItems.BOTTLE.get()),
                 Ingredient.of(Items.GLASS_BOTTLE)
         );
+        // 神圣桶
+        shaped(writer, PortShapedRecipePattern.of(Map.of(
+                'a', Ingredient.of(ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                "a a",
+                " a "
+        )), ToolItems.HOLY_BUCKET.toStack());
         // 炼药瓶：不再提供合成配方，改为用玻璃瓶右键直接放置
         // 冰镇西瓜片 冰西瓜互换
         shaped(writer, PortShapedRecipePattern.of(Map.of(

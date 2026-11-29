@@ -8,7 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntity;
 import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.core.object.Color;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
@@ -33,13 +32,6 @@ public abstract class AbstractAttachmentEntityGeoRenderer<T extends AttachmentEn
             public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
                 this.objectRenderTranslations = new Matrix4f(poseStack.last().pose());
             }
-
-            @Override
-            public void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-                if (shouldRenderCube(getAnimatable(), cube)) {
-                    super.renderCube(poseStack, cube, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-                }
-            }
         };
     }
 
@@ -51,11 +43,17 @@ public abstract class AbstractAttachmentEntityGeoRenderer<T extends AttachmentEn
      * 支持按召唤物状态切换模型：基础路径随实体变化（例如致命球的三形态）。
      */
     protected AbstractAttachmentEntityGeoRenderer(Function<T, ResourceLocation> basePathResolver) {
-        this(new AttachmentEntityGeoModel<>(basePathResolver));
-    }
+        this.delegate = new GeoObjectRenderer<>(new AttachmentEntityGeoModel<>(basePathResolver)) {
+            @Override
+            public Color getRenderColor(T animatable, float partialTick, int packedLight) {
+                return AbstractAttachmentEntityGeoRenderer.this.getRenderColor(animatable, partialTick, packedLight);
+            }
 
-    protected boolean shouldRenderCube(T animatable, GeoCube cube) {
-        return true;
+            @Override
+            public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+                this.objectRenderTranslations = new Matrix4f(poseStack.last().pose());
+            }
+        };
     }
 
     /**

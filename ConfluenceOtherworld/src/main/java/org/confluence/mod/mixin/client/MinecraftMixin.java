@@ -31,6 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 import static org.confluence.mod.client.ModKeyBindings.SHOW_DETAIL_SPECULAR;
 
@@ -113,13 +114,14 @@ public abstract class MinecraftMixin {
 
     @WrapOperation(method = "createTitle", at = @At(value = "INVOKE", target = "Ljava/lang/StringBuilder;toString()Ljava/lang/String;"))
     private String customTitle(StringBuilder instance, Operation<String> original) {
-        if (ModClientConfigs.CUSTOM_TITLE.getAsInt() > 0) {
-            if (confluence$currentTitle == null && screen instanceof TitleScreen) {
-                confluence$currentTitle = I18n.get("title.confluence.window." + (int) (Math.random() * ModClientConfigs.CUSTOM_TITLE.getAsInt()));
-            }
-            if (confluence$currentTitle != null) {
-                instance.append(" #").append(confluence$currentTitle);
-            }
+        if (ModClientConfigs.CUSTOM_TITLE != null && confluence$currentTitle == null && screen instanceof TitleScreen) {
+            List<? extends String> customTitle = ModClientConfigs.CUSTOM_TITLE.get();
+            confluence$currentTitle = customTitle.isEmpty()
+                    ? I18n.get("title.confluence.window." + (int) (Math.random() * 71))
+                    : customTitle.get((int) (Math.random() * customTitle.size()));
+        }
+        if (confluence$currentTitle != null) {
+            instance.append(" #").append(confluence$currentTitle);
         }
         return original.call(instance);
     }

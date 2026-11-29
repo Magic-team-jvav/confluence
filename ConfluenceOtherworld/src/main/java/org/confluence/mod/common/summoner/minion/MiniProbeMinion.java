@@ -86,6 +86,9 @@ public class MiniProbeMinion extends MomentumMinion {
         laser.setVelocity(direction);
         laser.setDamage(getDamage() * 1.1f);
         SummonerHelper.get(getOwner()).add(laser);
+        if (!docked) {
+            addVelocity(direction.scale(-0.1));
+        }
         getLevel().playSound(null, origin.x, origin.y, origin.z, ModSoundEvents.ITEM_LASER_SHOOT.get(), getSoundSource(), 1, 1);
     }
 
@@ -95,6 +98,15 @@ public class MiniProbeMinion extends MomentumMinion {
         setCurrentPathNode(anchor);
         setDesiredRotation(anchor.yaw(), anchor.pitch(), anchor.roll());
         setVelocity(Vec3.ZERO);
+    }
+
+    @Override
+    public float getDamage() {
+        MiniDestroyerMinion body = getBody();
+        if (body != null) {
+            return body.getDamage();
+        }
+        return super.getDamage();
     }
 
     @Override
@@ -118,7 +130,6 @@ public class MiniProbeMinion extends MomentumMinion {
                     if (detachTarget != null) {
                         docked = false;
                         setTarget(detachTarget);
-                        setDesiredRotation(anchor.yaw(), anchor.pitch(), anchor.roll());
                         setVelocity(body.getCurrentNormal().scale(0.4));
                         super.tickPhysics();
                     }
@@ -127,8 +138,9 @@ public class MiniProbeMinion extends MomentumMinion {
                 Vec3 targetPos = target.getBoundingBox().getCenter();
                 Vec3 toTarget = targetPos.subtract(getPos());
                 double acceleration = Mth.clamp((toTarget.length() - 5) * 0.02, -0.05, 0.05);
-                addVelocity(toTarget.normalize().scale(acceleration));
-                lookAtPos(targetPos);
+                Vec3 direction = toTarget.normalize();
+                addVelocity(direction.scale(acceleration));
+                setDesiredRotation(PathNode.yawFromDirection(direction), PathNode.pitchFromDirection(direction), 0);
                 if (tick >= nextShotTick) {
                     shoot(getPos(), target, tick);
                 }

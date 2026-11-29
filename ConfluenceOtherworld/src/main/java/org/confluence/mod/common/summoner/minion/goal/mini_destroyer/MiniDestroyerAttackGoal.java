@@ -30,6 +30,13 @@ public class MiniDestroyerAttackGoal extends AttachmentEntityGoal<MiniDestroyerM
         if (cooldown > 0) {
             cooldown--;
         }
+        boolean canFire = minion.getSameSize() >= 9;
+        if (!canFire) {
+            chargeTicks = 0;
+            if (beam != null) {
+                beam.setRemove();
+            }
+        }
         if (beam != null && beam.isRemove()) {
             beam = null;
         }
@@ -42,7 +49,7 @@ public class MiniDestroyerAttackGoal extends AttachmentEntityGoal<MiniDestroyerM
         } else if (target != null) {
             Vec3 targetPos = target.getBoundingBox().getCenter();
             double distanceSquared = minion.getPos().distanceToSqr(targetPos);
-            if (chargeTicks > 0 || cooldown == 0 && distanceSquared <= 16 * 16) {
+            if (canFire && (chargeTicks > 0 || cooldown == 0 && distanceSquared <= 16 * 16)) {
                 if (chargeTicks == 0) {
                     chargeStartSpeed = Math.max(beamSpeed, minion.getVelocity().length());
                 }

@@ -112,7 +112,7 @@ public abstract class MinecraftMixin {
 
     @WrapOperation(method = "createTitle", at = @At(value = "INVOKE", target = "Ljava/lang/StringBuilder;toString()Ljava/lang/String;"))
     private String customTitle(StringBuilder instance, Operation<String> original) {
-        if (confluence$currentTitle == null && screen instanceof TitleScreen) {
+        if (ModClientConfigs.CUSTOM_TITLE != null && confluence$currentTitle == null && screen instanceof TitleScreen) {
             List<? extends String> customTitle = ModClientConfigs.CUSTOM_TITLE.get();
             confluence$currentTitle = customTitle.isEmpty()
                     ? I18n.get("title.confluence.window." + (int) (Math.random() * 71))

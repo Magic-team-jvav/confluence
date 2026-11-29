@@ -94,6 +94,16 @@ public class NatureBlocks {
     public static final DeferredBlock<RotatedPillarBlock> STONY_LOG = registerWithItem("stony_log", "石质原木", () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_LIGHT_GRAY)));
     public static final DeferredBlock<LifeCrystalBlock> LIFE_CRYSTAL_BLOCK = registerWithItem("life_crystal_block", "生命水晶", () -> new LifeCrystalBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_CLUSTER).mapColor(MapColor.COLOR_RED).lightLevel(state -> 7)), LifeCrystalBlock.BItem::new);
     public static final Supplier<BlockEntityType<LifeCrystalBlock.BEntity>> LIFE_CRYSTAL_BLOCK_ENTITY = ModBlocks.BLOCK_ENTITIES.register("life_crystal_block_entity", () -> BlockEntityType.Builder.of(LifeCrystalBlock.BEntity::new, LIFE_CRYSTAL_BLOCK.get()).build(DSL.remainderType()));
+    /// 世纪之花花苞：geo 方块，破坏即召唤世纪之花；锄头挖掘、极快破坏、无掉落，发等级 4 的光。
+    public static final DeferredBlock<PlanteraBulbBlock> PLANTERA_BULB = registerWithItem("plantera_bulb", "世纪之花花苞", () -> new PlanteraBulbBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_PINK)
+            .instabreak()
+            .noOcclusion()
+            .lightLevel(state -> 4)
+            .sound(SoundType.GRASS)
+            .noLootTable()
+            .pushReaction(PushReaction.BLOCK)), PlanteraBulbBlock.BItem::new);
+    public static final Supplier<BlockEntityType<PlanteraBulbBlock.BEntity>> PLANTERA_BULB_ENTITY = ModBlocks.BLOCK_ENTITIES.register("plantera_bulb_entity", () -> BlockEntityType.Builder.of(PlanteraBulbBlock.BEntity::new, PLANTERA_BULB.get()).build(DSL.remainderType()));
 
     // 小堆环境
     public static final DeferredBlock<SmallPilesBlock> SMALL_STONE_PILES = registerWithItem("small_stone_piles", "小型石块堆", () -> new SmallPilesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.STONE)));

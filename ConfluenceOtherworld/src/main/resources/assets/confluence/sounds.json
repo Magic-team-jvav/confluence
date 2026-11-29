@@ -378,7 +378,7 @@
     "metal_hurt": {
         "subtitle": "confluence.subtitle.metal_hurt",
         "sounds": [
-            "confluence:mob/metal_hurt"
+            "confluence:metal_hurt"
         ]
     },
     "visual_neuron_death": {

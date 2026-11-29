@@ -648,7 +648,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 FLOATING_WHEAT_BALE.get(),
                 SCULK_TRAP.get(),
                 PUPIL_BLOCK.get(),
-                EYEBALL_BLOCK.get()
+                EYEBALL_BLOCK.get(),
+                PLANTERA_BULB.get()
         );
         CrateBlocks.BLOCKS.getEntries().forEach(block -> mineableWithHoe.add(block.get()));
 

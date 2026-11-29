@@ -315,6 +315,7 @@ public final class ValueSubProvider {
                 .add(MaterialItems.SOUL_OF_FRIGHT, 8000)
                 .add(MaterialItems.SOUL_OF_BRIGHT, 8000)
                 .add(MaterialItems.SOUL_OF_VOIGHT, 8000)
+                .add(MaterialItems.BROKEN_HERO_SWORD, gold5 + gold2 + silver50)
                 .add(MaterialItems.SPELL_TOME, gold1);
         builder
                 .add(SwordItems.ASH_WOOD_SWORD, 20)

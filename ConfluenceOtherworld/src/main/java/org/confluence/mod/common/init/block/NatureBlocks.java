@@ -22,8 +22,8 @@ import org.confluence.lib.common.block.SupStemBlock;
 import org.confluence.lib.common.block.TransparentLeavesBlock;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.common.PooBlock;
-import org.confluence.mod.common.block.natural.*;
 import org.confluence.mod.common.block.natural.MushroomBlock;
+import org.confluence.mod.common.block.natural.*;
 import org.confluence.mod.common.block.natural.herbs.*;
 import org.confluence.mod.common.block.natural.sapling.BaseSaplingBlock;
 import org.confluence.mod.common.block.natural.sapling.PineSaplingBlock;
@@ -92,6 +92,16 @@ public class NatureBlocks {
     public static final PortDeferredBlock<RotatedPillarBlock> STONY_LOG = registerWithItem("stony_log", "石质原木", () -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(STONE).mapColor(MapColor.COLOR_LIGHT_GRAY)));
     public static final PortDeferredBlock<LifeCrystalBlock> LIFE_CRYSTAL_BLOCK = registerWithItem("life_crystal_block", "生命水晶", () -> new LifeCrystalBlock(BlockBehaviour.Properties.copy(AMETHYST_CLUSTER).mapColor(MapColor.COLOR_RED).lightLevel(state -> 7)), LifeCrystalBlock.BItem::new);
     public static final RegistryObject<BlockEntityType<LifeCrystalBlock.BEntity>> LIFE_CRYSTAL_BLOCK_ENTITY = ModBlocks.BLOCK_ENTITIES.register("life_crystal_block_entity", () -> BlockEntityType.Builder.of(LifeCrystalBlock.BEntity::new, LIFE_CRYSTAL_BLOCK.get()).build(DSL.remainderType()));
+    /// 世纪之花花苞：geo 方块，破坏即召唤世纪之花；锄头挖掘、极快破坏、无掉落，发等级 4 的光。
+    public static final PortDeferredBlock<PlanteraBulbBlock> PLANTERA_BULB = registerWithItem("plantera_bulb", "世纪之花花苞", () -> new PlanteraBulbBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_PINK)
+            .instabreak()
+            .noOcclusion()
+            .lightLevel(state -> 4)
+            .sound(SoundType.GRASS)
+            .noLootTable()
+            .pushReaction(PushReaction.BLOCK)), PlanteraBulbBlock.BItem::new);
+    public static final RegistryObject<BlockEntityType<PlanteraBulbBlock.BEntity>> PLANTERA_BULB_ENTITY = ModBlocks.BLOCK_ENTITIES.register("plantera_bulb_entity", () -> BlockEntityType.Builder.of(PlanteraBulbBlock.BEntity::new, PLANTERA_BULB.get()).build(DSL.remainderType()));
 
     public static final PortDeferredBlock<Block> GRANITE = registerWithItem("granite", "花岗岩", () -> new Block(BlockBehaviour.Properties.copy(STONE)));
     public static final PortDeferredBlock<TaperedTwoPartBlock> GRANITE_TAPERED_BLOCK = registerWithItem("granite_tapered_block", "花岗岩石笋", TaperedTwoPartBlock::new);

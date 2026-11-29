@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.block.TorchBlocks;
 import org.mesdag.opallight.impl.OpalDataProvider;
 import org.mesdag.portlib.registries.PortDeferredBlock;
@@ -53,6 +54,9 @@ public final class ModOpalDataProvider extends OpalDataProvider {
         addTorch(TorchBlocks.MUSHROOM_TORCH, 0x40A6FF);
         /// 以太火把在 wiki 上只标注了「紫色」，这里取它贴图火焰的紫色。
         addTorch(TorchBlocks.AETHER_TORCH, 0xAE68FF);
+
+        /// 世纪之花花苞：粉色，等级取方块自身的光照等级（4）。
+        add(NatureBlocks.PLANTERA_BULB.get(), 0xFF69B4);
     }
 
     /// 墙挂形态与直立形态本就是同一根火把，注册名只差 `_torch` / `_wall_torch`，一并登记成同色。

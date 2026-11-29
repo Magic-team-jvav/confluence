@@ -11,6 +11,7 @@ public class PlanteraRenderer extends BossGeoRenderer<Plantera> {
     private static final ResourceLocation PHASE_ONE = Confluence.asResource("boss/plantera");
     private static final ResourceLocation PHASE_TWO_MODEL = Confluence.asResource("geo/entity/boss/plantera_phase2.geo.json");
     private static final ResourceLocation PHASE_TWO_TEXTURE = Confluence.asResource("textures/entity/boss/plantera_phase2.png");
+    private static final ResourceLocation PHASE_TWO_ANIMATION = Confluence.asResource("animations/entity/boss/plantera_phase2.animation.json");
 
     public PlanteraRenderer(EntityRendererProvider.Context context) {
         super(context, new GeoNormalModel<>(PHASE_ONE, false) {
@@ -22,6 +23,11 @@ public class PlanteraRenderer extends BossGeoRenderer<Plantera> {
             @Override
             public ResourceLocation getTextureResource(Plantera boss) {
                 return boss.getPhase() == 0 ? super.getTextureResource(boss) : PHASE_TWO_TEXTURE;
+            }
+
+            @Override
+            public ResourceLocation getAnimationResource(Plantera boss) {
+                return boss.getPhase() == 0 ? super.getAnimationResource(boss) : PHASE_TWO_ANIMATION;
             }
         }, false, 1.0F, 0.0F);
     }

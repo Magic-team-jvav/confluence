@@ -20,6 +20,8 @@ import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /// 二阶段触手围绕本体或花钩活动，槽位由世纪之花统一分配。
@@ -48,6 +50,8 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
 
     private static final EntityDataAccessor<Vector3f> PLANTED_ANCHOR = SynchedEntityData.defineId(PlanteraTentacle.class, EntityDataSerializers.VECTOR3);
 
+    /// 常驻待机动画，动画文件里叫 `idle`。
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int contactCooldown;
 
@@ -201,7 +205,9 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
     }
 
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "Idle", 0, state -> state.setAndContinue(IDLE)));
+    }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {

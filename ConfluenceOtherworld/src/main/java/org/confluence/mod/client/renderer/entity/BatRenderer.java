@@ -11,10 +11,15 @@ public class BatRenderer extends GeoNormalRenderer<CaveBat> {
     private final boolean luminous;
 
     public BatRenderer(EntityRendererProvider.Context context, ResourceLocation model, boolean luminous) {
+        this(context, model, luminous, Confluence.asResource("animations/entity/cave_bat.animation.json"));
+    }
+
+    /// @param animation 该蝙蝠使用的动画文件；没有自有动画的沿用 `cave_bat` 那份
+    public BatRenderer(EntityRendererProvider.Context context, ResourceLocation model, boolean luminous, ResourceLocation animation) {
         super(context, new GeoNormalModel<CaveBat>(model, false) {
             @Override
             public ResourceLocation getAnimationResource(CaveBat bat) {
-                return Confluence.asResource("animations/entity/cave_bat.animation.json");
+                return animation;
             }
         }, true, 1.0F, 0.0625F);
         this.luminous = luminous;

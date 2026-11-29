@@ -50,6 +50,8 @@ import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.*;
@@ -187,6 +189,10 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
     public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("plantera_phase2");
     public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("plantera_transition");
+    /// 常驻待机动画；两个阶段的动画文件里都是同名 `misc.idle`。
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
+    /// 上一次解析待机动画时所在的阶段，用于在阶段切换时强制重新解析动画文件。
+    private int idlePhase = -1;
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final List<PollenCloud> pollen = new ArrayList<>();
     private CombatState combatState = CombatState.RECOVER;
@@ -228,7 +234,18 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "Idle", 0, state -> {
+            /// 两个阶段用的是同一个模型实例、同一个 RawAnimation，GeckoLib 只在 RawAnimation
+            /// 变化（或 needsAnimationReload）时才会重新解析动画，所以换阶段必须手动重置一次，
+            /// 否则二阶段会继续沿用一阶段那份动画文件。
+            if (getPhase() != idlePhase) {
+                idlePhase = getPhase();
+                state.getController().forceAnimationReset();
+            }
+            return state.setAndContinue(IDLE);
+        }));
+    }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {

@@ -379,9 +379,9 @@ public final class GameClientEvents {
 
     private static void renderGuiLayer$Pre(RenderGuiOverlayEvent.Pre event) {
         ResourceLocation name = event.getOverlay().id();
-        if ((ModClientConfigs.terraStyleHealth && VanillaGuiOverlay.PLAYER_HEALTH.id().equals(name)) ||
-                (ModClientConfigs.terraStyleFood && VanillaGuiOverlay.FOOD_LEVEL.id().equals(name)) ||
-                (ModClientConfigs.terraStyleArmor && VanillaGuiOverlay.ARMOR_LEVEL.id().equals(name)) ||
+        if ((ModClientConfigs.TERRA_STYLE_HEALTH.get() && VanillaGuiOverlay.PLAYER_HEALTH.id().equals(name)) ||
+                (ModClientConfigs.TERRA_STYLE_FOOD.get() && VanillaGuiOverlay.FOOD_LEVEL.id().equals(name)) ||
+                (ModClientConfigs.TERRA_STYLE_ARMOR.get() && VanillaGuiOverlay.ARMOR_LEVEL.id().equals(name)) ||
                 (HouseSelectHud.inSelectHUD && VanillaGuiOverlay.CROSSHAIR.id().equals(name))
         ) {
             event.setCanceled(true);
@@ -419,7 +419,7 @@ public final class GameClientEvents {
         Holder<Item> holder = stack.getItemHolder();
         Player player = event.getEntity();
 
-        if (ModClientConfigs.sellPriceDisplay.test()) {
+        if (ModClientConfigs.SELL_PRICE_DISPLAY.get().test()) {
             ValueComponent.addTooltip(stack, toolTip, player);
         }
         ModArmorBonus.addTooltip(player, stack, toolTip);
@@ -656,7 +656,7 @@ public final class GameClientEvents {
     }
 
     private static void playSound(PlaySoundEvent event) {
-        if (event.getSound() != null && ModClientConfigs.isWardenSoundDisabled()) {
+        if (event.getSound() != null && ModClientConfigs.MUTE_WARDEN_SOUND.get()) {
             ResourceLocation location = event.getSound().getLocation();
             if (ResourceLocation.DEFAULT_NAMESPACE.equals(location.getNamespace()) && location.getPath().startsWith("entity.warden")) {
                 event.setSound(null);

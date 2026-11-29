@@ -31,14 +31,14 @@ public class TerraStyleHealthHud implements PortGuiLayer {
 
     @Override
     public void render(GuiGraphics guiGraphics, PortDeltaTicker deltaTracker) {
-        if (!ModClientConfigs.terraStyleHealth) return;
+        if (!ModClientConfigs.TERRA_STYLE_HEALTH.get()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.hideGui || !LibRenderUtils.shouldDrawSurvivalElements(minecraft))
             return;
         LibRenderUtils.setupOverlayRenderState(true, false);
         minecraft.getProfiler().push("terra_style_hud");
 
-        ModClientConfigs.healthStyle.render(guiGraphics, minecraft);
+        ModClientConfigs.HEALTH_STYLE.get().render(guiGraphics, minecraft);
 
         minecraft.getProfiler().pop();
     }
@@ -47,8 +47,8 @@ public class TerraStyleHealthHud implements PortGuiLayer {
         LEGACY {
             @Override
             public void render(GuiGraphics guiGraphics, Minecraft minecraft) {
-                int widthHealth = guiGraphics.guiWidth() - 128 + ModClientConfigs.healthOffsetX;
-                int heightHealth = 4 + ModClientConfigs.healthOffsetY;
+                int widthHealth = guiGraphics.guiWidth() - 128 + ModClientConfigs.HEALTH_OFFSET_X.get();
+                int heightHealth = 4 + ModClientConfigs.HEALTH_OFFSET_Y.get();
                 float maxHealth = 0.0F;
                 float currentHealth = 0.0F;
                 int heartBuff = 0;
@@ -172,8 +172,8 @@ public class TerraStyleHealthHud implements PortGuiLayer {
                     hardcore = player.level().getLevelData().isHardcore();
                 }
                 int white = 0xFFFFFF;
-                int widthHealth = guiGraphics.guiWidth() / 2 - 91 + ModClientConfigs.healthOffsetX;
-                int heightHealth = guiGraphics.guiHeight() - ((ForgeGui) minecraft.gui).leftHeight + ModClientConfigs.healthOffsetY;
+                int widthHealth = guiGraphics.guiWidth() / 2 - 91 + ModClientConfigs.HEALTH_OFFSET_X.get();
+                int heightHealth = guiGraphics.guiHeight() - ((ForgeGui) minecraft.gui).leftHeight + ModClientConfigs.HEALTH_OFFSET_Y.get();
                 int healthI = Math.min((int) Math.ceil(currentHealth), 20);
                 int absorptionHealthI = Math.min((int) Math.ceil(absorptionHealth), 20);
                 ((ForgeGui) minecraft.gui).leftHeight += 10;

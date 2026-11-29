@@ -21,7 +21,7 @@ import static org.confluence.mod.util.ClientUtils.draw;
 public class TerraStyleFoodHud implements PortGuiLayer {
     @Override
     public void render(GuiGraphics guiGraphics, PortDeltaTicker deltaTracker) {
-        if (!ModClientConfigs.terraStyleFood) return;
+        if (!ModClientConfigs.TERRA_STYLE_FOOD.get()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.hideGui || !LibRenderUtils.shouldDrawSurvivalElements(minecraft))
             return;
@@ -30,7 +30,7 @@ public class TerraStyleFoodHud implements PortGuiLayer {
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(ModClientConfigs.foodLayoutX.get(), ModClientConfigs.foodLayoutY.get(), 0);
-        ModClientConfigs.foodStyle.render(guiGraphics, minecraft);
+        ModClientConfigs.FOOD_STYLE.get().render(guiGraphics, minecraft);
         guiGraphics.pose().popPose();
 
         minecraft.getProfiler().pop();

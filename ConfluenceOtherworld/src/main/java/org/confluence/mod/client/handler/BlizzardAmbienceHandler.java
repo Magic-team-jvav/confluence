@@ -21,7 +21,7 @@ public final class BlizzardAmbienceHandler {
 
     /// 在客户端 tick 中调用（见 {@code GameClientEvents}）。
     public static void tick(LocalPlayer player) {
-        if (!ModClientConfigs.blizzardAmbience) {
+        if (!ModClientConfigs.BLIZZARD_AMBIENCE.get()) {
             reset();
             return;
         }

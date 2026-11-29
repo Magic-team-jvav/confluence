@@ -149,7 +149,8 @@ public class SoulOverviewScreen extends Screen {
     // ============ 初始化 ============
 
     /// 技能树节点：`x, y` 是节点中心相对屏幕中心的像素（一格 40），`next` 是递进关系的连线目标。
-    private record NodeSpec(int x, int y, Supplier<SoulSkill> skill, List<Supplier<SoulSkill>> next) {}
+    private record NodeSpec(int x, int y, Supplier<SoulSkill> skill,
+                            List<Supplier<SoulSkill>> next) {}
 
     @SafeVarargs
     private static NodeSpec n(int x, int y, Supplier<SoulSkill> skill, Supplier<SoulSkill>... next) {
@@ -247,14 +248,14 @@ public class SoulOverviewScreen extends Screen {
         /// 背景总开关：和色相 / 明度滑块放在同一组。
         /// 关掉后 `renderBackground` 只铺静态底色，噪点、树、魔法与滚动全部停掉，界面只留底色和技能。
         Button backgroundToggle = Button.builder(backgroundToggleLabel(), button -> {
-            ModClientConfigs.setSoulcererBackgroundEnabled(!ModClientConfigs.isSoulcererBackgroundEnabled());
+            ModClientConfigs.SOULCERER_BACKGROUND_ENABLED.set(!ModClientConfigs.SOULCERER_BACKGROUND_ENABLED.get());
             button.setMessage(backgroundToggleLabel());
         }).bounds(29, this.height - 25, 20, 20)
                 .tooltip(Tooltip.create(Component.translatable("confluence.screen.soulcerer_overview.background_toggle")))
                 .build();
         addRenderableWidget(backgroundToggle);
 
-        int hue = ModClientConfigs.soulcererBackgroundHue;
+        int hue = ModClientConfigs.SOULCERER_BACKGROUND_HUE.get();
         double hueP = hue / 360.0;
 
         hueSlider = new AbstractSliderButton(5, this.height - 50, 100, 20, sliderLabel(hue, 270), hueP) {
@@ -270,11 +271,10 @@ public class SoulOverviewScreen extends Screen {
             protected void applyValue() {
                 int newHue = (int) (this.value * 360);
                 ModClientConfigs.SOULCERER_BACKGROUND_HUE.set(newHue);
-                ModClientConfigs.soulcererBackgroundHue = newHue;
             }
         };
 
-        int contrast = ModClientConfigs.soulcererBackgroundContrast;
+        int contrast = ModClientConfigs.SOULCERER_BACKGROUND_CONTRAST.get();
         double contrastP = contrast / 255.0;
 
         contrastSlider = new AbstractSliderButton(5, this.height - 75, 100, 20, sliderLabel(contrast, 255), contrastP) {
@@ -290,7 +290,6 @@ public class SoulOverviewScreen extends Screen {
             protected void applyValue() {
                 int newContrast = (int) (this.value * 255);
                 ModClientConfigs.SOULCERER_BACKGROUND_CONTRAST.set(newContrast);
-                ModClientConfigs.soulcererBackgroundContrast = newContrast;
             }
         };
     }
@@ -488,16 +487,17 @@ public class SoulOverviewScreen extends Screen {
         long gameTime = level.getGameTime();
         float time = gameTime + partialTick;
 
-        float h1 = (ModClientConfigs.soulcererBackgroundHue - 34) % 360 / 360F;
-        float h2 = ModClientConfigs.soulcererBackgroundHue / 360F;
-        float h3 = (ModClientConfigs.soulcererBackgroundHue - 2) % 360 / 360F;
-        float lit = ModClientConfigs.soulcererBackgroundContrast / 255F;
+        int hue = ModClientConfigs.SOULCERER_BACKGROUND_HUE.get();
+        float h1 = (hue - 34) % 360 / 360F;
+        float h2 = hue / 360F;
+        float h3 = (hue - 2) % 360 / 360F;
+        float lit = ModClientConfigs.SOULCERER_BACKGROUND_CONTRAST.get() / 255F;
         float lit1 = lit * 0.6F;
 
         /// 静态底色：开关关掉时也保留，保证界面不透出世界。
         guiGraphics.fill(0, 0, this.width, this.height, (Color.HSBtoRGB(h3, 0.93f + Mth.sqrt(1 - lit * lit) * 0.07f, 0.05f * lit) & 0x00FFFFFF) | 0xFF000000);
         /// 背景总开关：关掉后只保留上面这层底色，其余背景层与滚动推进全部跳过。
-        if (!ModClientConfigs.isSoulcererBackgroundEnabled()) {
+        if (!ModClientConfigs.SOULCERER_BACKGROUND_ENABLED.get()) {
             return;
         }
 
@@ -530,8 +530,8 @@ public class SoulOverviewScreen extends Screen {
         final float magicOffsetY = (float) this.scrollY * magicOffsetScale;
         final float rotate = time * 0.01f;
 
-        float h = ModClientConfigs.soulcererBackgroundHue / 360F;
-        float lit = ModClientConfigs.soulcererBackgroundContrast / 255F;
+        float h = ModClientConfigs.SOULCERER_BACKGROUND_HUE.get() / 360F;
+        float lit = ModClientConfigs.SOULCERER_BACKGROUND_CONTRAST.get() / 255F;
         float lit1 = lit * 0.6F;
 
         final int lineColor = (Color.HSBtoRGB(h, Mth.sqrt(1 - lit * lit), lit1 + 0.4f) & 0x00FFFFFF) | 0xFF000000;
@@ -613,8 +613,8 @@ public class SoulOverviewScreen extends Screen {
         final float treeOffsetX = (float) this.scrollX * treeOffsetScale;
         final float treeOffsetY = (float) this.scrollY * treeOffsetScale + 20;
 
-        float treeLineH = ModClientConfigs.soulcererBackgroundHue / 360F;
-        float lit = ModClientConfigs.soulcererBackgroundContrast / 255F;
+        float treeLineH = ModClientConfigs.SOULCERER_BACKGROUND_HUE.get() / 360F;
+        float lit = ModClientConfigs.SOULCERER_BACKGROUND_CONTRAST.get() / 255F;
         float lit1 = lit * 0.6F;
 
         final int treeLineColor = Color.HSBtoRGB(treeLineH, 0.58f + Mth.sqrt(1 - lit * lit) * 0.42f, 0.65f * lit1 + 0.4F) | 0xFF000000;
@@ -1187,7 +1187,7 @@ public class SoulOverviewScreen extends Screen {
 
     /// 背景开关按钮的文案：☑ = 画完整背景，☐ = 只留底色与技能。
     private static Component backgroundToggleLabel() {
-        return Component.literal(ModClientConfigs.isSoulcererBackgroundEnabled() ? "☑" : "☐");
+        return Component.literal(ModClientConfigs.SOULCERER_BACKGROUND_ENABLED.get() ? "☑" : "☐");
     }
 
     /// 滑块的默认档文案：走翻译键，其余数值直接显示数字。

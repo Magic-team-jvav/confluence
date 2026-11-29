@@ -384,9 +384,9 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
     }
 
     public static PortImageButton getExtraInventoryButton(EffectRenderingInventoryScreen<?> screen, boolean isInventoryScreen) {
-        int x = screen.getGuiLeft() - 16 + ModClientConfigs.extraInventoryButtonOffsetX;
-        if (!isInventoryScreen && ModClientConfigs.extraInventoryButtonOffsetX >= 192) x += 19;
-        int y = screen.getGuiTop() + 2 + ModClientConfigs.extraInventoryButtonOffsetY;
+        int x = screen.getGuiLeft() - 16 + ModClientConfigs.EXTRA_INVENTORY_BUTTON_OFFSET_X.get();
+        if (!isInventoryScreen && ModClientConfigs.EXTRA_INVENTORY_BUTTON_OFFSET_X.get() >= 192) x += 19;
+        int y = screen.getGuiTop() + 2 + ModClientConfigs.EXTRA_INVENTORY_BUTTON_OFFSET_Y.get();
         PortImageButton extraInventoryButton = new PortImageButton(x, y, 16, 16, ModClientSetups.EXTRA_INVENTORY_BUTTON, button -> {
             LocalPlayer player = Minecraft.getInstance().player;
             if (player != null) {

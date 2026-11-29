@@ -17,7 +17,7 @@ import org.mesdag.portlib.client.PortGuiLayer;
 
 public class RepeaterHud implements PortGuiLayer {
     public static void handle() {
-        if (ModClientConfigs.repeaterCrosshairAnimation) {
+        if (ModClientConfigs.REPEATER_CROSSHAIR_ANIMATION.get()) {
             IGui.of(Minecraft.getInstance().gui).confluence$setShooting();
         }
     }

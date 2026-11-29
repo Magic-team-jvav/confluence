@@ -26,7 +26,7 @@ public class TerraStyleArmorHud implements PortGuiLayer {
 
     @Override
     public void render(GuiGraphics guiGraphics, PortDeltaTicker deltaTracker) {
-        if (!ModClientConfigs.terraStyleArmor) return;
+        if (!ModClientConfigs.TERRA_STYLE_ARMOR.get()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.hideGui || !LibRenderUtils.shouldDrawSurvivalElements(minecraft))
             return;
@@ -35,7 +35,7 @@ public class TerraStyleArmorHud implements PortGuiLayer {
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(ModClientConfigs.armorLayoutX.get(), ModClientConfigs.armorLayoutY.get(), 0);
-        ModClientConfigs.armorStyle.render(guiGraphics, minecraft);
+        ModClientConfigs.ARMOR_STYLE.get().render(guiGraphics, minecraft);
         guiGraphics.pose().popPose();
 
         minecraft.getProfiler().pop();

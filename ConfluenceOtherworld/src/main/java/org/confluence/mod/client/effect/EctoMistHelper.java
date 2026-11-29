@@ -25,7 +25,7 @@ public class EctoMistHelper {
     }
 
     public static void tick(Minecraft minecraft, LocalPlayer player) {
-        if (ModClientConfigs.minEctoMistEffectRadius <= 0) {
+        if (ModClientConfigs.MIN_ECTO_MIST_EFFECT_RADIUS.get() <= 0) {
             if (turnOn) {
                 effectiveTombstones = 0;
                 turnOn = false;
@@ -76,7 +76,7 @@ public class EctoMistHelper {
     public static void renderFog(PortViewportEvent.RenderFog event) {
         if (isGraveyard()) {
             float exp = (float) EasingType.exp(ectoMistStep);
-            lastStart = Math.max(ModClientConfigs.minEctoMistEffectRadius, 28.0F / (effectiveTombstones - 6));
+            lastStart = Math.max(ModClientConfigs.MIN_ECTO_MIST_EFFECT_RADIUS.get(), 28.0F / (effectiveTombstones - 6));
             event.setNearPlaneDistance(Mth.lerp(exp, lastStart, originalNearFog));
             event.setFarPlaneDistance(Mth.lerp(exp, lastStart + lastStart, originalFarFog));
             event.setFogShape(FogShape.SPHERE);

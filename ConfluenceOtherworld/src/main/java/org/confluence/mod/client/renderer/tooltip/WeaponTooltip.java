@@ -71,7 +71,7 @@ public final class WeaponTooltip {
     private static void replaceMainHandAttributes(List<Component> lines, ItemStack stack, @Nullable Player player, IWeaponTooltip weapon) {
         Attribute damageAttribute = weapon.getTooltipDamageAttribute();
         Attribute criticalAttribute = LibAttributes.getCriticalChance().value();
-        boolean base = ModClientConfigs.weaponTooltipBaseStats;
+        boolean base = ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.get();
         double damage = stack.getItem() instanceof BoomerangItem boomerang
                 ? attributeValue(stack, player, damageAttribute, base, boomerang.baseDamage() - 1.0)
                 : weapon.getTooltipDamage(stack, attributeValue(stack, player, damageAttribute, base), player, base);
@@ -135,8 +135,8 @@ public final class WeaponTooltip {
     private static void appendSummonStats(ItemTooltipEvent event, SummonerWeaponItem<?> weapon) {
         ItemStack stack = event.getItemStack();
         Player player = event.getEntity();
-        double damage = weapon.getSummonDamage(ModClientConfigs.weaponTooltipBaseStats ? null : player, stack);
-        double critical = attributeValue(stack, player, LibAttributes.getCriticalChance().value(), ModClientConfigs.weaponTooltipBaseStats);
+        double damage = weapon.getSummonDamage(ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.get() ? null : player, stack);
+        double critical = attributeValue(stack, player, LibAttributes.getCriticalChance().value(), ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.get());
         if (damage <= 0) return;
         List<Component> lines = event.getToolTip();
         if (lines.isEmpty()) return;

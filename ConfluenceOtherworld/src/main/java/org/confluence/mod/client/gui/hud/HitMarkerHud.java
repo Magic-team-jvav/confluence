@@ -42,7 +42,7 @@ public class HitMarkerHud implements PortGuiLayer {
         Minecraft minecraft = Minecraft.getInstance();
         boolean localDamage = minecraft.player != null
                 && (isLocalDamage(source.getEntity(), minecraft.player) || isLocalDamage(source.getDirectEntity(), minecraft.player));
-        if (!ModClientConfigs.hitMarker || minecraft.player == null || victim == minecraft.player || !localDamage) {
+        if (!ModClientConfigs.HIT_MARKER.get() || minecraft.player == null || victim == minecraft.player || !localDamage) {
             return;
         }
 
@@ -76,18 +76,18 @@ public class HitMarkerHud implements PortGuiLayer {
 
     private static boolean isCategoryEnabled(DamageSource source) {
         if (source.is(LibDamageTypes.SUMMONER) || isSummon(source.getEntity()) || isSummon(source.getDirectEntity())) {
-            return ModClientConfigs.hitMarkerSummon;
+            return ModClientConfigs.HIT_MARKER_SUMMON.get();
         }
         if (source.is(PortTags.DamageTypes.IS_MAGIC)) {
-            return ModClientConfigs.hitMarkerMagic;
+            return ModClientConfigs.HIT_MARKER_MAGIC.get();
         }
         if (source.is(LibTags.DamageTypes.AS_MELEE_ATTACK)) {
-            return ModClientConfigs.hitMarkerMelee;
+            return ModClientConfigs.HIT_MARKER_MELEE.get();
         }
         if (source.is(DamageTypeTags.IS_PROJECTILE)) {
-            return ModClientConfigs.hitMarkerRanged;
+            return ModClientConfigs.HIT_MARKER_RANGED.get();
         }
-        return ModClientConfigs.hitMarkerOther;
+        return ModClientConfigs.HIT_MARKER_OTHER.get();
     }
 
     public static void clear() {
@@ -97,7 +97,7 @@ public class HitMarkerHud implements PortGuiLayer {
     @Override
     public void render(GuiGraphics guiGraphics, PortDeltaTicker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!ModClientConfigs.hitMarker || minecraft.player == null || minecraft.level == null) {
+        if (!ModClientConfigs.HIT_MARKER.get() || minecraft.player == null || minecraft.level == null) {
             clear();
             return;
         }

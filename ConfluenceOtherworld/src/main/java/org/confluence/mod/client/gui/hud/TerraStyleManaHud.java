@@ -67,10 +67,10 @@ public class TerraStyleManaHud implements PortGuiLayer {
         if (SoulcererUtils.isSoulMode(minecraft.player)) {
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(ModClientConfigs.soulLayoutX.get(), ModClientConfigs.soulLayoutY.get(), 0);
-            ModClientConfigs.soulStyle.render(guiGraphics, minecraft);
+            ModClientConfigs.SOUL_STYLE.get().render(guiGraphics, minecraft);
             guiGraphics.pose().popPose();
         } else {
-            ModClientConfigs.manaStyle.render(guiGraphics, minecraft);
+            ModClientConfigs.MANA_STYLE.get().render(guiGraphics, minecraft);
         }
 
         minecraft.getProfiler().pop();
@@ -131,8 +131,8 @@ public class TerraStyleManaHud implements PortGuiLayer {
         LEGACY {
             @Override
             public void render(GuiGraphics guiGraphics, Minecraft minecraft) {
-                int widthMana = guiGraphics.guiWidth() - 21 + ModClientConfigs.manaOffsetX;
-                int heightMana = 4 + ModClientConfigs.manaOffsetY;
+                int widthMana = guiGraphics.guiWidth() - 21 + ModClientConfigs.MANA_OFFSET_X.get();
+                int heightMana = 4 + ModClientConfigs.MANA_OFFSET_Y.get();
                 float currentMana = getCurrentResource(minecraft);
                 float maxMana = getMaxResource(minecraft);
                 /// 灵魂条走独立图元，不再用魔力条染色，避免把新的底座/骷髅一起染成青色。
@@ -168,8 +168,8 @@ public class TerraStyleManaHud implements PortGuiLayer {
                 float currentMana = resourceCurrent / OVERLAY_RESOURCE_DIVISOR;
                 float maxMana = resourceMax / OVERLAY_RESOURCE_DIVISOR;
                 boolean soulMode = SoulcererUtils.isSoulMode(minecraft.player);
-                int widthMana = guiGraphics.guiWidth() / 2 + 10 + ModClientConfigs.manaOffsetX;
-                int heightMana = guiGraphics.guiHeight() - ((ForgeGui) minecraft.gui).rightHeight + ModClientConfigs.manaOffsetY;
+                int widthMana = guiGraphics.guiWidth() / 2 + 10 + ModClientConfigs.MANA_OFFSET_X.get();
+                int heightMana = guiGraphics.guiHeight() - ((ForgeGui) minecraft.gui).rightHeight + ModClientConfigs.MANA_OFFSET_Y.get();
                 ((ForgeGui) minecraft.gui).rightHeight += OVERLAY_HUD_SPACING;
                 RandomSource random = RandomSource.create(1919810);
                 if (soulMode) {

@@ -1024,7 +1024,7 @@ public class TheDestroyer extends MechanicalBoss {
     public void handleEntityEvent(byte event) {
         if (level().isClientSide && event == PHASE_SHELL_EVENT) {
             clientShellCursor = 0;
-            clientSimultaneousBurst = ModClientConfigs.destroyerShellBurstMode == ModClientConfigs.ShellBurstMode.SIMULTANEOUS;
+            clientSimultaneousBurst = ModClientConfigs.DESTROYER_SHELL_BURST_MODE.get() == ModClientConfigs.ShellBurstMode.SIMULTANEOUS;
         } else if (level().isClientSide && event < 0 && -event < SEGMENT_COUNT) {
             body.getParts()[-event - 1].emitHurtSparks();
         } else if (level().isClientSide && event == DEBRIS_EVENT) {

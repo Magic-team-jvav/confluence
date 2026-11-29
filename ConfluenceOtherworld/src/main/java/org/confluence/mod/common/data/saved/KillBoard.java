@@ -70,6 +70,12 @@ public enum KillBoard implements IGlobalData {
                 isDefeated(BossEntities.SKELETRON_PRIME.get());
     }
 
+    public boolean isAllMechBossDefeated() {
+        return isTwinsDefeated() &&
+                isDefeated(BossEntities.THE_DESTROYER.get()) &&
+                isDefeated(BossEntities.SKELETRON_PRIME.get());
+    }
+
     public int countDefeated(EntityType<?>... types) {
         int count = 0;
         for (EntityType<?> entityType : types) {

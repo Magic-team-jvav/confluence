@@ -106,9 +106,14 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
     }
 
     public boolean attack(@NotNull Entity target, float damageAmount, int invincibleTime) {
+        return attack(target, damageAmount, invincibleTime, true);
+    }
+
+    public boolean attack(@NotNull Entity target, float damageAmount, int invincibleTime, boolean applyKnockback) {
         LivingEntity logicalTarget = LibEntityUtils.logicalLivingTarget(target);
         if (logicalTarget != null && LibEntityUtils.allowsAttack(owner, target)) {
             AttachmentEntityDamageSource damageSource = getDamageSource();
+            damageSource.setAppliesKnockback(applyKnockback);
             WhipMarkTracker tracker = owner.getData(ModAttachmentTypes.SUMMON_MARK_DATA);
             if (tracker.isSummonMarkTarget(logicalTarget)) {
                 damageAmount = tracker.getDamageModifier(damageSource, damageAmount);

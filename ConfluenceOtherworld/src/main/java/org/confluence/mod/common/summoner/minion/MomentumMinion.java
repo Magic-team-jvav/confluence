@@ -47,7 +47,7 @@ public abstract class MomentumMinion extends Minion implements IMomentumAttachme
     }
 
     public void tickPhysics() {
-        if (physics) {
+        if (physics && !isExecutingPath()) {
             velocity = velocity.add(0, gravity, 0).scale(drag);
             Vec3 newPos = getPos().add(velocity);
             setCurrentPathNode(new PathNode(newPos, getYaw(), getPitch(), getRoll()));

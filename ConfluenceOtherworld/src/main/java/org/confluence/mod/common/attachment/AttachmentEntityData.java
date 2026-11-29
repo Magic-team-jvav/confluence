@@ -1,11 +1,10 @@
 package org.confluence.mod.common.attachment;
 
 import io.netty.buffer.Unpooled;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.mod.common.init.ModAttachmentEntityTypes;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.summoner.LyraStreamCodecs;
@@ -22,7 +21,6 @@ import org.mesdag.portlib.network.PortConnectionType;
 import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 统一的世界级附件实体数据附件。
@@ -35,11 +33,15 @@ public class AttachmentEntityData {
 
     private final Map<AttachmentEntityType<?>, List<AttachmentEntity>> pendingAdd = new HashMap<>();
     private final Map<AttachmentEntityType<?>, List<AttachmentEntity>> groups = new HashMap<>();
+    private final Map<UUID, AttachmentEntity> entitiesById = new HashMap<>();
     private final List<AttachmentEntity> renderCache = new ArrayList<>();
-    private final AtomicReference<List<byte[]>> pendingPayloads = new AtomicReference<>(List.of());
+    private final Map<MinionSlotType, Integer> slotLimits = new EnumMap<>(MinionSlotType.class);
+    private final Object pendingPayloadLock = new Object();
     private final Player owner;
+    private List<byte[]> pendingPayloads;
     private Level level = null;
     private boolean changed = false;
+    private boolean slotCostChanged;
 
     public AttachmentEntityData(IPortAttachmentHolder owner) {
         if (owner instanceof Player player) {
@@ -65,17 +67,13 @@ public class AttachmentEntityData {
             if (isRunning()) {
                 boolean levelChange = level != null && level != player.level();
                 level = player.level();
-                Map<Long, List<Minion>> sameCache = new HashMap<>();
+                Long2IntOpenHashMap minionOrders = new Long2IntOpenHashMap();
                 // tick实体
                 for (List<AttachmentEntity> list : groups.values()) {
                     for (AttachmentEntity entity : list) {
                         if (entity instanceof Minion minion) {
-                            List<Minion> minionList = sameCache.computeIfAbsent(minion.getSameHash(), key -> new ArrayList<>());
-                            minion.setOrder(minionList.size());
-                            minionList.add(minion);
-                            for (Minion minion1 : minionList) {
-                                minion1.setSameSize(list.size());
-                            }
+                            minion.setOrder(minionOrders.addTo(minion.getSameHash(), 1));
+                            minion.setSameSize(list.size());
                         }
                         if (levelChange) {
                             entity.onLevelChange();
@@ -92,33 +90,33 @@ public class AttachmentEntityData {
                             if (!attachmentEntity.getCurrentPathNode().pos().equals(Vec3.ZERO)) {
                                 attachmentEntity.setOwner(player);
                                 entities.add(attachmentEntity);
+                                entitiesById.put(attachmentEntity.getUuid(), attachmentEntity);
+                                slotCostChanged |= attachmentEntity instanceof Minion;
                             }
                         }
                     }
                     pendingAdd.clear();
                     changed = true;
                 }
-                // 检查槽位溢出
-                Map<MinionSlotType, Integer> limits = new HashMap<>();
-                for (Minion minion : get(Minion.class)) {
-                    Player owner = minion.getOwner();
-                    int limit = limits.computeIfAbsent(minion.getSlotType(), slotType -> {
-                        AttributeInstance instance = switch (slotType) {
-                            case Minion -> owner.getAttribute(ConfluenceMagicLib.MINION_CAPACITY);
-                            case Sentry -> owner.getAttribute(ConfluenceMagicLib.SENTRY_CAPACITY);
-                            case None -> null;
-                        };
-                        if (instance != null) {
-                            return (int) instance.getValue();
-                        }
-                        return 0;
-                    });
-                    int slotCost = minion.getSlotCost();
-                    if (slotCost > 0) {
-                        if (limit >= slotCost) {
-                            limits.put(minion.getSlotType(), limit - slotCost);
-                        } else {
-                            minion.setRemove();
+                for (MinionSlotType type : MinionSlotType.values()) {
+                    int limit = type.getLimit(owner);
+                    Integer previousLimit = slotLimits.put(type, limit);
+                    slotCostChanged |= previousLimit == null || limit < previousLimit;
+                }
+                if (slotCostChanged) {
+                    slotCostChanged = false;
+                    Map<MinionSlotType, Integer> remaining = new EnumMap<>(slotLimits);
+                    for (List<AttachmentEntity> group : groups.values()) {
+                        for (AttachmentEntity entity : group) {
+                            if (entity instanceof Minion minion && !minion.isRemove() && minion.getSlotCost() > 0) {
+                                MinionSlotType type = minion.getSlotType();
+                                int limit = remaining.get(type);
+                                if (limit >= minion.getSlotCost()) {
+                                    remaining.put(type, limit - minion.getSlotCost());
+                                } else {
+                                    minion.setRemove();
+                                }
+                            }
                         }
                     }
                 }
@@ -130,6 +128,7 @@ public class AttachmentEntityData {
                                 entity.setRemove();
                             }
                             if (entity.isRemove()) {
+                                entitiesById.remove(entity.getUuid(), entity);
                                 entity.onRemove();
                                 changed = true;
                                 return true;
@@ -174,6 +173,16 @@ public class AttachmentEntityData {
         pendingAdd.computeIfAbsent(entity.getType(), key -> new ArrayList<>()).add(entity);
     }
 
+    public @Nullable AttachmentEntity getEntity(UUID uuid) {
+        return entitiesById.get(uuid);
+    }
+
+    public void markSlotCostChanged(Minion minion) {
+        if (entitiesById.get(minion.getUuid()) == minion && !minion.isRemove()) {
+            slotCostChanged = true;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     public <T extends AttachmentEntity> List<T> get(AttachmentEntityType<T> attachmentEntityType) {
         List<T> result = new ArrayList<>();
@@ -214,16 +223,19 @@ public class AttachmentEntityData {
      */
     private void applyPendingSync() {
         Level level = getLevel();
-        List<byte[]> snapshot = pendingPayloads.getAndSet(List.of());
+        List<byte[]> snapshot;
+        synchronized (pendingPayloadLock) {
+            snapshot = pendingPayloads == null ? List.of() : pendingPayloads;
+            pendingPayloads = null;
+        }
+        Map<UUID, AttachmentEntity> existing = snapshot.isEmpty() ? Map.of() : new HashMap<>();
         for (byte[] payload : snapshot) {
             PortRegistryFriendlyByteBuf buf = new PortRegistryFriendlyByteBuf(Unpooled.wrappedBuffer(payload), level.registryAccess(), PortConnectionType.MODDED);
             try {
-                // 保留现有实体的缓存引用
-                Map<UUID, AttachmentEntity> existing = new HashMap<>();
-                groups.values().forEach(list -> list.forEach(entity -> existing.put(entity.getUuid(), entity)));
-                // 清空分组
+                existing.clear();
+                existing.putAll(entitiesById);
+                entitiesById.clear();
                 groups.clear();
-                // 读取 AttachmentEntityType → 实体列表
                 int typeCount = buf.readVarInt();
                 for (int i = 0; i < typeCount; i++) {
                     AttachmentEntityType<?> entityType = ModAttachmentEntityTypes.REGISTRY.get(buf.readResourceLocation());
@@ -233,7 +245,7 @@ public class AttachmentEntityData {
                     for (int k = 0; k < listSize; k++) {
                         UUID uuid = buf.readUUID();
                         AttachmentEntity entity = existing.get(uuid);
-                        if (entity == null) {
+                        if (entity == null || entity.getType() != entityType) {
                             entity = entityType.factory().get();
                             entity.setUuid(uuid);
                         }
@@ -247,6 +259,7 @@ public class AttachmentEntityData {
                             historyNodes.add(pathNode);
                         }
                         list.add(entity);
+                        entitiesById.put(uuid, entity);
                     }
                 }
             } finally {
@@ -290,15 +303,14 @@ public class AttachmentEntityData {
             AttachmentEntityData data = oldData != null ? oldData : new AttachmentEntityData(holder);
             byte[] payload = new byte[buf.readInt()];
             buf.readBytes(payload);
-            if (payload.length == 0) {
-                return data;
+            if (payload.length != 0) {
+                synchronized (data.pendingPayloadLock) {
+                    if (data.pendingPayloads == null) {
+                        data.pendingPayloads = new ArrayList<>();
+                    }
+                    data.pendingPayloads.add(payload);
+                }
             }
-            data.pendingPayloads.updateAndGet(payloads -> {
-                List<byte[]> updated = new ArrayList<>(payloads.size() + 1);
-                updated.addAll(payloads);
-                updated.add(payload);
-                return updated;
-            });
             return data;
         }
     }

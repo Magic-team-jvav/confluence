@@ -214,6 +214,8 @@ public final class ModClientEvents {
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.MINI_PROBE.get(), new MiniDestroyerRenderer<>());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.DESTRUCTION_OMEN.get(), new DestructionOmenRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.PROBE_LASER.get(), new ProbeLaserRenderer());
+            AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.TWINS.get(), new TwinsRenderer());
+            AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.LASER.get(), new LaserRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.RUIN_RELIC.get(), new RuinRelicRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.EYE_LASER_TURRET.get(), new EyeLaserTurretRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.EYE_FIREBALL.get(), new EyeFireballRenderer());

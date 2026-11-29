@@ -1,10 +1,12 @@
 package org.confluence.mod.common.summoner.minion;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.registries.RegistryObject;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.mod.common.attachment.TargetCache;
+import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.summoner.LyraStreamCodecs;
 import org.confluence.mod.common.summoner.attachmentEntity.*;
 import org.jetbrains.annotations.NotNull;
@@ -76,7 +78,12 @@ public abstract class Minion extends AttachmentEntity {
     }
 
     public void setSlotCost(int slotCost) {
-        this.slotCost = slotCost;
+        if (this.slotCost != slotCost) {
+            this.slotCost = slotCost;
+            if (owner instanceof ServerPlayer) {
+                owner.getData(ModAttachmentTypes.SUMMONER_ATTACHMENT_ENTITY_DATA).markSlotCostChanged(this);
+            }
+        }
     }
 
     public int getSameSize() {
@@ -98,7 +105,8 @@ public abstract class Minion extends AttachmentEntity {
         int distance = this.getSearchDistance();
         if (distance > 0 && owner != null) {
             TargetCache targetCache = getTargetCache();
-            List<LivingEntity> targets = targetCache.getEntitiesInRadius(owner.getBoundingBox().getCenter(), distance, living -> targetCache.isVisibility(owner, living) && targetCache.canAcquire(living));
+            List<LivingEntity> targets = targetCache.getEntitiesInRadius(getPos(), distance,
+                    living -> targetCache.canAcquire(living) && targetCache.isVisibility(this, living));
             if (!targets.isEmpty()) {
                 return targetCache.getNewTarget(this, targets, 0, true);
             }
@@ -111,10 +119,15 @@ public abstract class Minion extends AttachmentEntity {
     }
 
     public void setTarget(LivingEntity target) {
-        if (this.target != null && this.target != target) {
-            setTargetChange(true);
+        if (this.target != target) {
+            if (this.target != null) {
+                setTargetChange(true);
+            }
+            if (owner instanceof ServerPlayer && !isRemove()) {
+                getTargetCache().updateAssignment(this.target, target, getDamage());
+            }
+            this.target = target;
         }
-        this.target = target;
     }
 
     public boolean isTargetChange() {
@@ -134,7 +147,12 @@ public abstract class Minion extends AttachmentEntity {
     }
 
     public void setSlotType(MinionSlotType slotType) {
-        this.slotType = slotType;
+        if (this.slotType != slotType) {
+            this.slotType = slotType;
+            if (owner instanceof ServerPlayer) {
+                owner.getData(ModAttachmentTypes.SUMMONER_ATTACHMENT_ENTITY_DATA).markSlotCostChanged(this);
+            }
+        }
     }
 
     public SoundSource getSoundSource() {

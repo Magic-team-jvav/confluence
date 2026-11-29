@@ -48,12 +48,9 @@ public class MiniProbeMinion extends MomentumMinion {
     @Nullable
     private MiniDestroyerMinion getBody() {
         if (bodyId.isPresent()) {
-            List<AttachmentEntity> segments = owner.getData(ModAttachmentTypes.SUMMONER_ATTACHMENT_ENTITY_DATA).getGroups()
-                    .getOrDefault(ModAttachmentEntityTypes.MINI_DESTROYER.get(), List.of());
-            for (AttachmentEntity segment : segments) {
-                if (segment instanceof MiniDestroyerMinion body && body.getUuid().equals(bodyId.get()) && !body.isRemove() && body.getNextSegment() != null) {
-                    return body;
-                }
+            AttachmentEntity segment = owner.getData(ModAttachmentTypes.SUMMONER_ATTACHMENT_ENTITY_DATA).getEntity(bodyId.get());
+            if (segment instanceof MiniDestroyerMinion body && !body.isRemove() && body.getNextSegment() != null) {
+                return body;
             }
         }
         return null;

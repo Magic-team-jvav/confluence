@@ -105,7 +105,7 @@ public class VexTotemMinion extends MomentumMinion implements IEntityCollision<V
     @Override
     public void onCollisionAttack(List<HitContext> hitContexts) {
         for (HitContext hit : hitContexts) {
-            attack(hit.entity(), getDamage(), 4);
+            attack(hit.entity(), getDamage(), 4, false);
             LivingEntity victim = LibEntityUtils.logicalLivingTarget(hit.entity());
             if (victim != null && !(victim instanceof BaseBoss)) {
                 Vec3 direction = victim.getBoundingBox().getCenter().subtract(getPos());

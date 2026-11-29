@@ -76,6 +76,10 @@ public final class ModAttachmentEntityTypes {
 
     public static final RegistryObject<AttachmentEntityType<ProbeLaser>> PROBE_LASER = register("probe_laser", ProbeLaser::new);
 
+    public static final RegistryObject<AttachmentEntityType<Twins>> TWINS = register("twins", Twins::new);
+    public static final RegistryObject<AttachmentEntityType<Laser>> LASER = register("laser", Laser::new);
+    public static final RegistryObject<AttachmentEntityType<DemonFlame>> DEMON_FLAME = register("demon_flame", DemonFlame::new);
+
     private static <T extends AttachmentEntity> RegistryObject<AttachmentEntityType<T>> register(String name, Supplier<T> supplier) {
         return PortDeferredRegisterExtension.register(TYPES, name, id -> new AttachmentEntityType<T>(id, supplier));
     }

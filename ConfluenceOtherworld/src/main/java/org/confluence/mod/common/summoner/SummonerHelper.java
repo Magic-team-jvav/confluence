@@ -1,9 +1,7 @@
 package org.confluence.mod.common.summoner;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
-import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.mod.common.attachment.AttachmentEntityData;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntity;
@@ -55,12 +53,7 @@ public final class SummonerHelper {
     }
 
     public int getMaxCount(MinionSlotType type) {
-        AttributeInstance instance = switch (type) {
-            case Minion -> player.getAttribute(ConfluenceMagicLib.MINION_CAPACITY);
-            case Sentry -> player.getAttribute(ConfluenceMagicLib.SENTRY_CAPACITY);
-            case None -> null;
-        };
-        return instance == null ? 0 : (int) instance.getValue();
+        return type.getLimit(player);
     }
 
     public int getUsedSlots(MinionSlotType type) {

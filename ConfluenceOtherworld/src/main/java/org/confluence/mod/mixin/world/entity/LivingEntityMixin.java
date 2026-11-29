@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -21,9 +22,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.fluids.FluidType;
+import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.effect.HoneyEffect;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.block.natural.ThinIceBlock;
+import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.effect.neutral.ShimmerEffect;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModFluids;
@@ -31,7 +34,9 @@ import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.item.hook.BaseHookItem;
+import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntity;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
+import org.confluence.mod.common.summoner.attachmentEntity.IMomentumAttachmentEntity;
 import org.confluence.mod.mixed.ILivingEntity;
 import org.confluence.mod.network.s2c.FlushArmorSetBonusPacketS2C;
 import org.confluence.mod.util.SoulcererUtils;
@@ -144,6 +149,35 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity 
     @Override
     public int confluence$getExtraInvulnerableTicks() {
         return confluence$extraInvulnerableTicks;
+    }
+
+    @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"))
+    private void summonKnockback(LivingEntity victim, double strength, double x, double z, Operation<Void> original,
+                                 @Local(argsOnly = true) DamageSource source) {
+        if (source instanceof AttachmentEntityDamageSource summon && summon.appliesKnockback()) {
+            AttachmentEntity entity = summon.getAttachmentEntity();
+            Player owner = entity.getOwner();
+            strength = entity.getKnockback();
+            if (strength > 0 && owner != null) {
+                AttributeInstance bonus = owner.getAttribute(ConfluenceMagicLib.SUMMON_KNOCKBACK);
+                if (bonus != null) {
+                    ModPrefix prefix = entity.getPrefix();
+                    strength += bonus.getValue() * (prefix == null ? 1 : 1 + prefix.knockBack());
+                }
+                strength *= 0.8 + 0.4 * owner.getRandom().nextDouble();
+            }
+            if (entity instanceof IMomentumAttachmentEntity momentum) {
+                Vec3 direction = momentum.getVelocity();
+                if (direction.horizontalDistanceSqr() < 1.0E-10) {
+                    direction = entity.getLookAngle();
+                }
+                if (direction.horizontalDistanceSqr() >= 1.0E-10) {
+                    x = -direction.x;
+                    z = -direction.z;
+                }
+            }
+        }
+        original.call(victim, strength, x, z);
     }
 
     @Inject(method = "checkFallDamage", at = @At("HEAD"), cancellable = true)

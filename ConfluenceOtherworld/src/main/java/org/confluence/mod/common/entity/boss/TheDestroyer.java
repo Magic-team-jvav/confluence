@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -67,6 +68,12 @@ import java.util.function.IntFunction;
 
 /// 毁灭者的战斗主体：负责 AI、生命及目标，身体轨迹与碰撞部件交给 DestroyerBody。
 public class TheDestroyer extends MechanicalBoss {
+    public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("the_destroyer_phase2");
+    public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("the_destroyer_transition");
+    public static final int TRANSITION_BAR_FRAMES = 25;
+    public static final int TRANSITION_BAR_FRAME_MILLIS = 75;
+    // 血条的过渡时长与帧动画一致，独立于客户端的爆甲模式。
+    private static final int TRANSITION_BAR_TICKS = (TRANSITION_BAR_FRAMES * TRANSITION_BAR_FRAME_MILLIS + 49) / 50;
     private static final EntityDataAccessor<Integer> SIDE_BEAM_SEED = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BEAM_TICK = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockState> DEBRIS_STATE = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.BLOCK_STATE);
@@ -262,6 +269,7 @@ public class TheDestroyer extends MechanicalBoss {
     private final Map<ServerPlayer, Integer> lastJetSoundTicks = new WeakHashMap<>();
     private final Map<ServerPlayer, Integer> lastVentSoundTicks = new WeakHashMap<>();
 
+    private long bossBarTransitionEnd;
     private int clientShellCursor = -1;
     private boolean clientSimultaneousBurst;
     private int[] deathOrder;
@@ -607,12 +615,19 @@ public class TheDestroyer extends MechanicalBoss {
     }
 
     @Override
+    protected ResourceLocation getBossBarStyle() {
+        if (!isMetal()) return super.getBossBarStyle();
+        return level().getGameTime() < bossBarTransitionEnd ? TRANSITION_BAR : PHASE_TWO_BAR;
+    }
+
+    @Override
     protected void updateHealthPhase() {
         if (isParalyzed() || isDisengageRetreating()) return;
         float threshold = phaseTwoThreshold();
         if (!isMetal() && getHealth() <= getMaxHealth() * threshold) {
             level().broadcastEntityEvent(this, PHASE_SHELL_EVENT);
             entityData.set(METAL, true);
+            bossBarTransitionEnd = level().getGameTime() + TRANSITION_BAR_TICKS;
             broadcastPhaseTransition();
         }
     }

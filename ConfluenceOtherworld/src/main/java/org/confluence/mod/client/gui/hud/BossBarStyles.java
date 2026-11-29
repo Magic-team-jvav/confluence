@@ -10,10 +10,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.common.entity.boss.AbstractTwinEye;
-import org.confluence.mod.common.entity.boss.BrainOfCthulhu;
-import org.confluence.mod.common.entity.boss.EyeOfCthulhu;
-import org.confluence.mod.common.entity.boss.Plantera;
+import org.confluence.mod.common.entity.boss.*;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +36,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
         new Builder(BossEntities.BRAIN_OF_CTHULHU.getId()).tall().nameTopInset(12)
                 .numberGradient(0xD39191, 0xF4BFB1).numberY(47)
                 .phase(BrainOfCthulhu.PHASE_TWO_BAR, phase -> phase.numberY(59))
-                .transition(BrainOfCthulhu.TRANSITION_BAR, transition -> transition.animation(24, 40).fill(BrainOfCthulhu.PHASE_TWO_BAR.getPath())
+                .transition(BrainOfCthulhu.TRANSITION_BAR, transition -> transition.animation(24, 70).fill(BrainOfCthulhu.PHASE_TWO_BAR.getPath())
                         .numberYAt(11, 51)
                         .numberYAt(12, 65)
                         .numberYAt(13, 59)
@@ -73,8 +70,13 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                 .numberGradient(0xE5ADC8, 0xB0E8E3).register(output);
         new Builder(BossEntities.SKELETRON.getId())
                 .numberGradient(0xD8BE9D, 0xF8FFF5).register(output);
-        new Builder(BossEntities.THE_DESTROYER.getId()).textures("destroyer", "destroyer").fillRegion(17, 17, 4).verticalIncrement(52)
-                .numberGradient(0xFFB6A4, 0x7EF3F9).register(output);
+        new Builder(BossEntities.THE_DESTROYER.getId()).tall().textures("destroyer", "destroyer").section(37, 182, false)
+                .nameTopInset(12).numberGradient(0x76B8ED, 0xB4F3FF)
+                .phase(TheDestroyer.PHASE_TWO_BAR, phase -> phase.numberGradient(0xFF8868, 0xFFCF8C))
+                .transition(TheDestroyer.TRANSITION_BAR, transition -> transition
+                        .animation(TheDestroyer.TRANSITION_BAR_FRAMES, TheDestroyer.TRANSITION_BAR_FRAME_MILLIS)
+                        .animatedFill().numberGradient(0xFF8868, 0xB4F3FF))
+                .register(output);
         new Builder(AbstractTwinEye.BOSS_BAR).textures("twins", "twins").fillRegion(17, 17, 4)
                 .sections(new BarSection(38, 65, true, 0xFF6868, 0xFFB6A4), new BarSection(153, 65, false, 0x75E65B, 0xD3FF9A)).register(output);
         new Builder(BossEntities.WALL_OF_FLESH.getId())

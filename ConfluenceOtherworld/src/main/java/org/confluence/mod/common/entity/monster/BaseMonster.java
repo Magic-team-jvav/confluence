@@ -8,6 +8,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -43,6 +44,7 @@ import org.confluence.mod.common.init.ModDataMaps;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.wrapper.common.PortTags;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -213,13 +215,21 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
     }
 
     @Override
+    public MobType getMobType() {
+        // 1.20.1 的药水与附魔仍读 MobType，类型名单沿用实体标签。
+        if (getType().is(PortTags.EntityTypes.UNDEAD)) return MobType.UNDEAD;
+        if (getType().is(PortTags.EntityTypes.ARTHROPOD)) return MobType.ARTHROPOD;
+        return super.getMobType();
+    }
+
+    @Override
     protected void registerGoals() {
         super.registerGoals();
-        if (shouldFloatInWater()) {
+        if (shouldFloatInWater() && !getType().is(PortTags.EntityTypes.UNDEAD)) {
             goalSelector.addGoal(-1, new FloatGoal(this) {
                 @Override
                 public boolean canUse() {
-                    return !isNoGravity() && super.canUse();
+                    return !isNoGravity() && !getType().is(PortTags.EntityTypes.UNDEAD) && super.canUse();
                 }
             });
         }
@@ -273,7 +283,8 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
         try {
             BTRoot tree = Objects.requireNonNull(createBT(), () -> "Missing behavior tree for " + getType());
             /// 浮水只占用跳跃，移动与观察仍由原行为树执行，不能让浮水暂停整棵树。
-            if (shouldFloatInWater()) tree.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+            if (shouldFloatInWater() && !getType().is(PortTags.EntityTypes.UNDEAD))
+                tree.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
             return tree;
         } catch (RuntimeException exception) {
             Confluence.LOGGER.error("Failed to create behavior tree for {}; the entity will remain passive instead of crashing the level", getType(), exception);

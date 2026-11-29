@@ -20,6 +20,7 @@ import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.init.ModSoundEvents;
+import org.mesdag.portlib.wrapper.common.PortTags;
 import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -37,6 +38,11 @@ public abstract class BaseCritter extends Animal implements CritterVisual {
 
     public BaseCritter(EntityType<? extends Animal> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public MobType getMobType() {
+        return getType().is(PortTags.EntityTypes.ARTHROPOD) ? MobType.ARTHROPOD : super.getMobType();
     }
 
     @Nullable

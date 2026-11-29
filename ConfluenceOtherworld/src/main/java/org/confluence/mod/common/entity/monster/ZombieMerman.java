@@ -13,11 +13,6 @@ public final class ZombieMerman extends BaseWarriorMonster {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
-    @Override
     public double getAttributeValue(Attribute attribute) {
         double value = super.getAttributeValue(attribute);
         if (attribute != Attributes.MOVEMENT_SPEED || isInWater()) return value;

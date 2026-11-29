@@ -13,6 +13,9 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
@@ -69,6 +72,11 @@ public class BloodCrawler extends BaseMonster {
     @Override
     public boolean onClimbable() {
         return isClimbing();
+    }
+
+    @Override
+    public void makeStuckInBlock(BlockState state, Vec3 multiplier) {
+        if (!state.is(Blocks.COBWEB)) super.makeStuckInBlock(state, multiplier);
     }
 
     @Override

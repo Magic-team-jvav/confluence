@@ -20,6 +20,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.common.ToolActions;
 import org.confluence.mod.common.block.natural.LifeFruitBlock;
+import org.confluence.mod.common.block.natural.PlanteraBulbBlock;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
 import org.confluence.mod.common.block.natural.spreadable.SpreadingGrassBlock;
 import org.confluence.mod.common.init.block.NatureBlocks;
@@ -40,6 +41,8 @@ public class JungleGrassBlock extends SpreadingGrassBlock implements Bonemealabl
         BlockState aboveState = level.getBlockState(abovePos);
         if (isFullBlock(aboveState, level, abovePos)) {
             level.setBlockAndUpdate(pos, Blocks.MUD.defaultBlockState());
+        } else if (PlanteraBulbBlock.canGrow(level, aboveState, abovePos)) {
+            level.setBlockAndUpdate(abovePos, NatureBlocks.PLANTERA_BULB.get().defaultBlockState());
         } else if (LifeFruitBlock.canGrow(level, aboveState, abovePos, random)) {
             level.setBlockAndUpdate(abovePos, NatureBlocks.LIFE_FRUIT.get().defaultBlockState());
         } else {

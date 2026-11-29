@@ -13,7 +13,7 @@
         "frame": "challenge",
         "hidden": false,
         "icon": {
-            "item": "confluence:soul_of_might"
+            "item": "confluence:minecart_upgrade_kit"
         },
         "show_toast": true,
         "title": {

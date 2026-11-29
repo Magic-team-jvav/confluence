@@ -34,7 +34,7 @@ public final class ModClientConfigs {
     public static EnumValue<SellPriceDisplay> SELL_PRICE_DISPLAY;
 
     public static BooleanValue ACHIEVEMENT_TOAST;
-    public static IntValue CUSTOM_TITLE;
+    public static ConfigValue<List<? extends String>> CUSTOM_TITLE;
 
     public static IntValue SOULCERER_BACKGROUND_HUE;
     public static IntValue SOULCERER_BACKGROUND_CONTRAST;
@@ -139,7 +139,7 @@ public final class ModClientConfigs {
                 builder.pop();
             }
             ACHIEVEMENT_TOAST = builder.define("achievementToast", true);
-            CUSTOM_TITLE = builder.defineInRange("customTitle", 71, 0, 1000);
+            CUSTOM_TITLE = builder.defineListAllowEmpty("customTitle", List.of(), o -> o instanceof String);
             {
                 builder.push("Soulcerer");
                 /// 总开关放在同一分组的最前面，与色相 / 对比度 / 树木 / 魔法效果一起。

@@ -7,17 +7,10 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.fluids.FluidType;
 
 public final class ZombieMerman extends BaseWarriorMonster {
     public ZombieMerman(EntityType<? extends ZombieMerman> type, Level level) {
         super(type, level, 0.0, LandAnimationProfile.NONE, LandSoundProfile.ZOMBIE, 1.0, true, DoorBehavior.BLOOD_MOON);
-    }
-
-    @Override
-    public boolean canDrownInFluidType(FluidType type) {
-        return type != NeoForgeMod.WATER_TYPE.value() && super.canDrownInFluidType(type);
     }
 
     @Override

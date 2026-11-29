@@ -73,9 +73,25 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 CritterEntities.PRISMATIC_LACEWING.get(),
                 CritterEntities.FAIRY.get()
         );
+        // 墓地生成豁免沿用原有名单，僵尸分类还包含有独立生成条件的变种。
+        EntityType<?>[] graveyardZombies = {
+                MonsterEntities.SPORE_ZOMBIE.get(),
+                MonsterEntities.BLOOD_ZOMBIE.get(),
+                MonsterEntities.MUMMY.get(),
+                MonsterEntities.DARK_MUMMY.get(),
+                MonsterEntities.BLOOD_MUMMY.get(),
+                MonsterEntities.LIGHT_MUMMY.get(),
+                MonsterEntities.GHOUL.get(),
+                MonsterEntities.TAINTED_GHOUL.get(),
+                MonsterEntities.DREAMER_GHOUL.get(),
+                MonsterEntities.VILE_GHOUL.get(),
+                MonsterEntities.HAT_SPORE_ZOMBIE.get()
+        };
         tag(ModTags.EntityTypes.SPAWN_AT_GRAVEYARD)
-                .addTag(EntityTypeTags.ZOMBIES)
-                .add(MonsterEntities.GHOST.get());
+                .add(graveyardZombies)
+                .add(EntityType.ZOMBIE_HORSE, EntityType.ZOMBIE, EntityType.ZOMBIE_VILLAGER,
+                        EntityType.ZOMBIFIED_PIGLIN, EntityType.ZOGLIN, EntityType.DROWNED, EntityType.HUSK,
+                        MonsterEntities.FACE_MONSTER.get(), MonsterEntities.GHOST.get());
         //.add(MonsterEntities.DEMON_EYE.get()); fixme 恶魔之眼白天会飞走
         tag(ModTags.EntityTypes.DO_NOT_DROPS_EVIL_SOUL).addTag(
                 Tags.EntityTypes.BOSSES
@@ -159,13 +175,34 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 ModEntities.RIDEABLE_BEE.get(),
                 BossEntities.QUEEN_BEE.get(),
                 MonsterEntities.HORNET.get(),
+                MonsterEntities.MOSS_HORNET.get(),
                 MonsterEntities.LITTLE_HORNET.get(),
                 MonsterEntities.BLOOD_CRAWLER.get(),
+                MonsterEntities.WALL_CREEPER.get(),
+                MonsterEntities.BLACK_RECLUSE.get(),
+                MonsterEntities.JUNGLE_CREEPER.get(),
+                MonsterEntities.ANTLION.get(),
+                MonsterEntities.ANTLION_LARVA.get(),
+                MonsterEntities.ANTLION_CHARGER.get(),
+                MonsterEntities.ANTLION_SWARMER.get(),
+                MonsterEntities.GIANT_ANTLION_SWARMER.get(),
                 MonsterEntities.DERPLING.get(),
                 MonsterEntities.SAND_POACHER.get(),
                 MonsterEntities.CRAWDAD.get(),
                 CritterEntities.CRAB.get(),
-                MonsterEntities.GIANT_SHELLY.get()
+                CritterEntities.SCORPION.get(),
+                CritterEntities.BUTTERFLY.get(),
+                CritterEntities.HELL_BUTTERFLY.get(),
+                CritterEntities.DRAGONFLY.get(),
+                CritterEntities.FIREFLY.get(),
+                CritterEntities.LIGHTNING_BUG.get(),
+                CritterEntities.GRASSHOPPER.get(),
+                CritterEntities.LADYBUG.get(),
+                CritterEntities.STINKBUG.get(),
+                CritterEntities.GRUBBY.get(),
+                CritterEntities.BUGGY.get(),
+                CritterEntities.MAGGOT.get(),
+                CritterEntities.PRISMATIC_LACEWING.get()
         );
         tag(ModTags.EntityTypes.FLESH_ALLIANCE).add(
                 MonsterEntities.LEECH.get(),
@@ -183,54 +220,41 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 MonsterEntities.ARAPAIMA.get(),
                 CritterEntities.DUCK.get()
         );
-        tag(EntityTypeTags.ZOMBIES).add(
-                MonsterEntities.FACE_MONSTER.get(),
-                MonsterEntities.SPORE_ZOMBIE.get(),
-                MonsterEntities.BLOOD_ZOMBIE.get(),
-                MonsterEntities.MUMMY.get(),
-                MonsterEntities.DARK_MUMMY.get(),
-                MonsterEntities.BLOOD_MUMMY.get(),
-                MonsterEntities.LIGHT_MUMMY.get(),
-                MonsterEntities.GHOUL.get(),
-                MonsterEntities.TAINTED_GHOUL.get(),
-                MonsterEntities.DREAMER_GHOUL.get(),
-                MonsterEntities.VILE_GHOUL.get(),
-                MonsterEntities.HAT_SPORE_ZOMBIE.get()
+        tag(EntityTypeTags.ZOMBIES).add(graveyardZombies).add(
+                MonsterEntities.ZOMBIE.get(),
+                MonsterEntities.RAINCOAT_ZOMBIE.get(),
+                MonsterEntities.SLIME_ZOMBIE.get(),
+                MonsterEntities.FROZEN_ZOMBIE.get(),
+                MonsterEntities.PINK_FROZEN_ZOMBIE.get(),
+                MonsterEntities.DOCTOR_BONES.get(),
+                MonsterEntities.THE_GROOM.get(),
+                MonsterEntities.THE_BRIDE.get(),
+                MonsterEntities.ZOMBIE_MERMAN.get()
         );
         tag(EntityTypeTags.SKELETONS).add(
                 MonsterEntities.DECAYEDER.get(),
                 MonsterEntities.SPORE_SKELETON.get(),
                 MonsterEntities.CURSED_SKULL.get(),
                 MonsterEntities.BASE_BONES.get(),
+                MonsterEntities.SHORT_BONES.get(),
                 MonsterEntities.BIG_BONES.get(),
                 MonsterEntities.ANGER_BONES.get(),
                 MonsterEntities.BIG_ANGER_BONES.get(),
                 MonsterEntities.BIG_HELMET_ANGER_BONES.get(),
                 MonsterEntities.BIG_MUSCLE_ANGER_BONES.get(),
-                MonsterEntities.UNDEAD_VIKING.get()
+                MonsterEntities.UNDEAD_VIKING.get(),
+                MonsterEntities.ARMORED_VIKING.get(),
+                MonsterEntities.ARMORED_SKELETON.get(),
+                MonsterEntities.UNDEAD_MINER.get(),
+                MonsterEntities.BONE_LEE.get()
         );
         tag(EntityTypeTags.UNDEAD).add(
-                MonsterEntities.SPORE_ZOMBIE.get(),
-                MonsterEntities.BLOOD_ZOMBIE.get(),
-                MonsterEntities.HAT_SPORE_ZOMBIE.get(),
-                MonsterEntities.DECAYEDER.get(),
-                MonsterEntities.SPORE_SKELETON.get(),
-                MonsterEntities.CURSED_SKULL.get(),
-                MonsterEntities.BASE_BONES.get(),
-                MonsterEntities.BIG_BONES.get(),
-                MonsterEntities.ANGER_BONES.get(),
-                MonsterEntities.BIG_ANGER_BONES.get(),
-                MonsterEntities.BIG_HELMET_ANGER_BONES.get(),
-                MonsterEntities.BIG_MUSCLE_ANGER_BONES.get(),
-                MonsterEntities.MUMMY.get(),
-                MonsterEntities.DARK_MUMMY.get(),
-                MonsterEntities.BLOOD_MUMMY.get(),
-                MonsterEntities.LIGHT_MUMMY.get(),
-                MonsterEntities.GHOUL.get(),
-                MonsterEntities.TAINTED_GHOUL.get(),
-                MonsterEntities.DREAMER_GHOUL.get(),
-                MonsterEntities.VILE_GHOUL.get(),
-                MonsterEntities.UNDEAD_VIKING.get()
+                MonsterEntities.GHOST.get(),
+                MonsterEntities.WRAITH.get(),
+                MonsterEntities.BONE_SERPENT.get(),
+                MonsterEntities.BONE_SERPENT_SEGMENT.get(),
+                MonsterEntities.WITHER_BONE_SERPENT.get(),
+                MonsterEntities.WITHER_BONE_SERPENT_SEGMENT.get()
         );
 
         tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(MonsterEntities.SNOW_FLINX.get(), MonsterEntities.ICE_MIMIC.get(), MonsterEntities.UNDEAD_VIKING.get());

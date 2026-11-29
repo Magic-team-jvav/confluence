@@ -5,6 +5,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -224,11 +225,11 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        if (shouldFloatInWater()) {
+        if (shouldFloatInWater() && !getType().is(EntityTypeTags.UNDEAD)) {
             goalSelector.addGoal(-1, new FloatGoal(this) {
                 @Override
                 public boolean canUse() {
-                    return !isNoGravity() && super.canUse();
+                    return !isNoGravity() && !getType().is(EntityTypeTags.UNDEAD) && super.canUse();
                 }
             });
         }
@@ -282,7 +283,8 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
         try {
             BTRoot tree = Objects.requireNonNull(createBT(), () -> "Missing behavior tree for " + getType());
             /// 浮水只占用跳跃，移动与观察仍由原行为树执行，不能让浮水暂停整棵树。
-            if (shouldFloatInWater()) tree.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+            if (shouldFloatInWater() && !getType().is(EntityTypeTags.UNDEAD))
+                tree.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
             return tree;
         } catch (RuntimeException exception) {
             Confluence.LOGGER.error("Failed to create behavior tree for {}; the entity will remain passive instead of crashing the level", getType(), exception);

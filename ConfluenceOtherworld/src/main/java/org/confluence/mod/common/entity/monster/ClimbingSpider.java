@@ -7,6 +7,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -127,6 +129,11 @@ public class ClimbingSpider extends BaseWarriorMonster {
     @Override
     public void makeStuckInBlock(BlockState state, Vec3 multiplier) {
         if (!state.is(Blocks.COBWEB)) super.makeStuckInBlock(state, multiplier);
+    }
+
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        return effect.getEffect() != MobEffects.POISON && super.canBeAffected(effect);
     }
 
     public enum CombatState {CLIMBING, SPITTING}

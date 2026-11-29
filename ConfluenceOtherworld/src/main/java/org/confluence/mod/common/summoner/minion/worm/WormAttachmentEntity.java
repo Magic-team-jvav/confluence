@@ -40,7 +40,8 @@ public abstract class WormAttachmentEntity extends MomentumMinion implements IEn
     public LivingEntity searchTarget() {
         if (isHead()) {
             TargetCache cache = getTargetCache();
-            List<LivingEntity> targets = cache.getEntitiesInRadius(owner.getBoundingBox().getCenter(), getSearchDistance(), living -> cache.isVisibility(owner, living) && cache.canAcquire(living));
+            List<LivingEntity> targets = cache.getEntitiesInRadius(owner.getBoundingBox().getCenter(), getSearchDistance(),
+                    living -> cache.canAcquire(living) && cache.isVisibility(owner, living));
             if (!targets.isEmpty()) {
                 return cache.getNewTarget(this, targets, 0, true);
             }

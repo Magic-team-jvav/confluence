@@ -45,7 +45,7 @@ public class IronGolemAttackGoal extends AttachmentEntityGoal<IronGolemMinion> {
 
     /** 造成一次近战伤害，并播放攻击动画、音效与上挑击退。 */
     private void attack(LivingEntity target) {
-        minion.attack(target, minion.getDamage(), 10);
+        minion.attack(target, minion.getDamage(), 10, false);
         if (!(target instanceof BaseBoss)) {
             double resistance = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
             target.setDeltaMovement(target.getDeltaMovement().add(0.0, 0.4 * minion.getKnockback() * Math.max(0.0, 1.0 - resistance), 0.0));

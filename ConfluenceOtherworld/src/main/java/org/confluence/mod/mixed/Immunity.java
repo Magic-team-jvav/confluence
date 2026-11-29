@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
 import org.confluence.mod.util.ModUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -104,6 +105,12 @@ public interface Immunity {
         return hurt;
     }
 
+    private static boolean hurtWithCause(Immunity cause, Entity target, DamageSource source, float amount) {
+        return withCause(cause, source, () -> source instanceof AttachmentEntityDamageSource attachment && attachment.appliesKnockback()
+                ? target.hurt(source, amount)
+                : hurtWithoutKnockback(target, source, amount));
+    }
+
     /// 按来源声明的共享方式结算伤害，同时保留目标原有的原版受伤帧。
     static boolean hurt(Immunity cause, LivingEntity target, DamageSource source, float amount) {
         if (isEnemyProjectile(source)) return hurtWithoutKnockback(target, source, amount);
@@ -111,7 +118,7 @@ public interface Immunity {
         int invulnerableTime = target.invulnerableTime;
         target.invulnerableTime = 0;
         try {
-            return withCause(cause, source, () -> hurtWithoutKnockback(target, source, amount));
+            return hurtWithCause(cause, target, source, amount);
         } finally {
             target.invulnerableTime = invulnerableTime;
         }
@@ -125,7 +132,7 @@ public interface Immunity {
         int invulnerableTime = owner.invulnerableTime;
         owner.invulnerableTime = 0;
         try {
-            boolean hurt = withCause(cause, source, () -> hurtWithoutKnockback(recipient, source, amount));
+            boolean hurt = hurtWithCause(cause, recipient, source, amount);
             if (hurt) apply(cause, source, owner);
             return hurt;
         } finally {

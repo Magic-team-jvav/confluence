@@ -68,7 +68,7 @@ public class SculkWispAttackGoal extends AttachmentEntityGoal<SculkWispMinion> {
                             }
                             level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.NEUTRAL, 3.0F, 1.0F);
                         }
-                        minion.attack(target, minion.getDamage(), 10);
+                        minion.attack(target, minion.getDamage(), 10, false);
                         if (!(target instanceof BaseBoss)) {
                             double resistance = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
                             double strength = Math.max(0.0, 1.0 - resistance) * minion.getKnockback();

@@ -121,6 +121,7 @@ public final class EntityLanguageSubProvider {
         language.add("summon.confluence.spider", "Spider", "蜘蛛");
         language.add("summon.confluence.terraprisma", "Terraprisma", "泰拉棱镜");
         language.add("summon.confluence.sanguine_bat", "Sanguine Bat", "血蝙蝠");
+        language.add("summon.confluence.twins", "Twins", "双子魔眼");
         language.add("summon.confluence.vampire_frog", "Vampire Frog", "吸血鬼青蛙");
         language.add("summon.confluence.vex_totem", "Vex", "恼鬼");
     }

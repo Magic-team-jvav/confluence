@@ -45,6 +45,10 @@ public final class ModAttachmentEntityTypes {
     /// 天顶剑飞剑。
     public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<Zenith>> ZENITH = register("zenith", Zenith::new);
 
+    public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<Twins>> TWINS = register("twins", Twins::new);
+    public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<Laser>> LASER = register("laser", Laser::new);
+    public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<DemonFlame>> DEMON_FLAME = register("demon_flame", DemonFlame::new);
+
     private static <T extends AttachmentEntity> DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<T>> register(String name, Supplier<T> supplier) {
         return TYPES.register(name, id -> new AttachmentEntityType<>(id, supplier));
     }

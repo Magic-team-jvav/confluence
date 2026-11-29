@@ -286,6 +286,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         handheld.add(createDir(GardenShearsItems.ITEMS, "garden_shears/"));
 
         handheldTextureAlias(SummonItems.NEW_HORNET_STAFF, Confluence.asResource("item/summon/hornet_staff"));
+        handheldTextureAlias(SummonItems.OPTIC_STAFF, Confluence.asResource("item/summon/eye_laser_turret_staff"));
 
         /// 眼球激光塔法杖：物品栏用 16x 的 eye_laser_turret_staff，手持/预览用 24x 的 eye_laser_turret_staff_display；
         /// 整套模型由手写 JSON 持有（models/item/eye_laser_turret_staff*.json）。

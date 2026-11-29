@@ -208,6 +208,8 @@ public final class ModClientEvents {
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.EYE_LASER_TURRET.get(), new EyeLaserTurretRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.EYE_FIREBALL.get(), new EyeFireballRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.ZENITH.get(), new ZenithRenderer());
+            AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.TWINS.get(), new TwinsRenderer());
+            AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.LASER.get(), new LaserRenderer());
         });
     }
 

@@ -178,6 +178,33 @@ public class SummonItems {
                     },
                     null
             ));
+    public static final DeferredItem<SummonerWeaponItem<Twins>> OPTIC_STAFF = registerItemWithEnglishName("optic_staff", "魔眼法杖", "Optic Staff", () -> new SummonerWeaponItem<>(
+                    new Item.Properties().stacksTo(1).component(ConfluenceMagicLib.MOD_RARITY, ModRarity.LIGHT_RED),
+                    ModAttachmentEntityTypes.TWINS,
+                    MinionSlotType.Minion,
+                    2.4F,
+                    0.2F,
+                    0.0F,
+                    ModSoundEvents.USE_TERRAPRISM,
+                    (weapon, player, itemStack) -> {
+                        Twins laserEye = weapon.createMinion(player, itemStack);
+                        laserEye.setSlotCost(1);
+                        SummonerHelper summonerHelper = SummonerHelper.get(player);
+                        MinionSlotType slotType = weapon.getSlotType(itemStack);
+                        if (summonerHelper.canSummon(slotType, laserEye.getSlotCost())) {
+                            PathNode pathNode = new PathNode(player.getBoundingBox().getCenter().offsetRandom(player.getRandom(), 2), 0, 0, 0);
+                            Twins flameEye = weapon.createMinion(player, itemStack);
+                            flameEye.setLaserEye(false);
+                            flameEye.setSlotCost(0);
+                            flameEye.setOther(laserEye);
+                            laserEye.init(pathNode);
+                            flameEye.init(pathNode);
+                            summonerHelper.add(laserEye);
+                            summonerHelper.add(flameEye);
+                        }
+                    },
+                    null
+            ));
     public static final DeferredItem<SummonerWeaponItem<TerraprismaMinion>> TERRAPRISMA = registerItem("terraprisma", "泰拉棱镜", () -> new SummonerWeaponItem<>(
                     new Item.Properties().stacksTo(1).component(ConfluenceMagicLib.MOD_RARITY, ModRarity.PINK),
                     ModAttachmentEntityTypes.TERRAPRISMA,

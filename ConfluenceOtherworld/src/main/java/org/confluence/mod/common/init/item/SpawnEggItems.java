@@ -118,7 +118,7 @@ public final class SpawnEggItems {
     public static final PortDeferredItem<ForgeSpawnEggItem> SQUIRREL_SPAWN_EGG = register(CritterEntities.SQUIRREL, "松鼠刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> GLOWING_MOOSHROOM_SPAWN_EGG = register(CritterEntities.GLOWING_MOOSHROOM, "发光哞菇刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> CLOUD_SHEEP_SPAWN_EGG = register(CritterEntities.CLOUD_SHEEP, "飘飘羊刷怪蛋");
-    public static final PortDeferredItem<ForgeSpawnEggItem> CLUCKSHROOM_SPAWN_EGG = register(CritterEntities.CLUCKSHROOM, "红色咯菇刷怪蛋");
+    public static final PortDeferredItem<ForgeSpawnEggItem> CLUCKSHROOM_SPAWN_EGG = register(CritterEntities.CLUCKSHROOM, "咯菇刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> GLOWING_CLUCKSHROOM_SPAWN_EGG = register(CritterEntities.GLOWING_CLUCKSHROOM, "发光咯菇刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> BUNNY_SPAWN_EGG = register(CritterEntities.BUNNY, "兔兔刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> PENGUIN_SPAWN_EGG = register(CritterEntities.PENGUIN, "企鹅刷怪蛋");

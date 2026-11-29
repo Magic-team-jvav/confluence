@@ -101,6 +101,13 @@ public final class DeathEffectHandler {
         event.addBloodColor(MonsterEntities.ANGRY_NIMBUS.get(), 0x7eafbe);
         event.addBloodColor(MonsterEntities.ILLUMINANT_BAT.get(), 0xD952FB);
         event.addBloodColor(MonsterEntities.CHAOS_ELEMENTAL.get(), 0xD952FB);
+        event.addBloodColor(MonsterEntities.EATER_OF_SOULS.get(), 0x8fa660);
+        event.addBloodColor(MonsterEntities.CLINGER.get(), 0x8fa660);
+        event.addBloodColor(MonsterEntities.DEVOURER.get(), 0x8fa660);
+        event.addBloodColor(MonsterEntities.WORLD_FEEDER.get(), 0x8fa660);
+        event.addBloodColor(BossEntities.EATER_OF_WORLDS.get(), 0x8fa660);
+        event.addBloodColor(BossEntities.EATER_OF_WORLDS_SEGMENT.get(), 0x8fa660);
+        event.addBloodColor(MonsterEntities.CORRUPTOR.get(), 0x8fa660);
         PortEventHandler.postEvent(event);
     });
     private static ClientLevel currentLevel;

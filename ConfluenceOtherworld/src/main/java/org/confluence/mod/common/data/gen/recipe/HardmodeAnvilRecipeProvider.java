@@ -43,6 +43,18 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
                 " b ",
                 " b "
         )));
+        /// 迷你撼地锤：4 个神圣锭格（每格 3 个）、2 个魔矿锭格（每格 5 个）、1 个力量之魂格（20 个），
+        /// 合计 12 神圣锭、10 魔矿锭、20 力量之魂。
+        hardmodeAnvil(writer, SummonItems.MINI_EARTH_SHAKER.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(20, MaterialItems.SOUL_OF_MIGHT),
+                'b', AmountIngredient.of(3, ModTags.Items.INGOTS_HALLOWED),
+                'c', AmountIngredient.of(5, ModTags.Items.INGOTS_DEMONITE)
+        ), List.of(
+                "bc",
+                "ba",
+                "bb",
+                "c "
+        )));
         hardmodeAnvil(writer, DrillItems.DRAX.toStack(), PortShapedRecipePattern.of(Map.of(
                 'H', AmountIngredient.of(3, MaterialItems.HALLOWED_INGOT),
                 'F', Ingredient.of(MaterialItems.SOUL_OF_FRIGHT),

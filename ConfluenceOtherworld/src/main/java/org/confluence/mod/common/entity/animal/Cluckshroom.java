@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.IForgeShearable;
+import org.confluence.mod.common.init.ModLootTables;
 import org.confluence.mod.common.init.entity.CritterEntities;
 import org.confluence.mod.common.init.item.MaterialItems;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -56,6 +58,14 @@ public final class Cluckshroom extends Chicken implements GeoEntity, IForgeShear
     @Override
     protected Component getTypeName() {
         return !glowing && isBrown() ? Component.translatable("entity.confluence.brown_cluckshroom") : super.getTypeName();
+    }
+
+    /// 棕色变种用独立战利品表换取棕色蘑菇；红色（默认）回落到实体自身的表。
+    ///
+    /// 发光咯菇与棕色互斥：发光个体固定回落到自身表，否则会掉出棕色蘑菇。
+    @Override
+    public ResourceLocation getDefaultLootTable() {
+        return !glowing && isBrown() ? ModLootTables.CLUCKSHROOM_BROWN : getType().getDefaultLootTable();
     }
 
     @Override

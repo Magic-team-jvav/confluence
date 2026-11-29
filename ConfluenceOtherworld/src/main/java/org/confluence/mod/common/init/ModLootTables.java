@@ -85,6 +85,10 @@ public final class ModLootTables {
     public static final ResourceLocation HERB_BAG_INNER = register("gameplay/herb_bag_inner");
 
     public static final ResourceLocation SHEEP_RAINBOW_WOOL = register("entities/sheep_rainbow_wool");
+    /// 飘飘羊未剪毛时死亡改判到本表，用云块替代原版羊毛。
+    public static final ResourceLocation CLOUD_SHEEP_CLOUD_BLOCK = register("entities/cloud_sheep_cloud_block");
+    /// 咯菇的棕色 NBT 变种使用独立战利品表，以便换取棕色蘑菇。
+    public static final ResourceLocation CLUCKSHROOM_BROWN = register("entities/cluckshroom_brown");
 
     public static final ResourceLocation CAVE_CHESTS = register("chests/cave_chests");
 

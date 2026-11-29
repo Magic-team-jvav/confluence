@@ -274,7 +274,7 @@ public class SummonItems {
             new Item.Properties().stacksTo(1).component(ConfluenceMagicLib.MOD_RARITY, ModRarity.BLUE),
             ModAttachmentEntityTypes.MINI_DESTROYER,
             MinionSlotType.Minion,
-            2.0F,
+            3.5F,
             0.2F,
             0.0F,
             ModSoundEvents.USE_MINION_WEAPON,

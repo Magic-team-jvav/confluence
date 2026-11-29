@@ -340,6 +340,8 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 BossEntities.THE_DESTROYER_PROBE.get(),
                 BossEntities.SKELETRON_PRIME.get(),
                 BossEntities.SKELETRON_PRIME_PART.get(),
+                BossEntities.PLANTERA.get(),
+                BossEntities.PLANTERA_TENTACLE.get(),
                 MonsterEntities.ANGRY_TUMBLER.get(),
                 MonsterEntities.ANGRY_DANDELION.get(),
                 MonsterEntities.SNATCHER.get(),

@@ -80,7 +80,11 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         ))
                 )
         );
-        add(BossEntities.THE_DESTROYER_PROBE.get(), LootTable.lootTable());
+        /// 探测怪：50% 掉落心。节日变种沿用上面 hearts 的同一套规则
+        /// （万圣节换糖果苹果、圣诞节换拐杖糖），与世界吞噬怪体节保持一致。
+        add(BossEntities.THE_DESTROYER_PROBE.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(PercentageLootEntry.independent(false, PercentageLootEntry.rule(50, hearts))))
+        );
         add(BossEntities.LUNATIC_CULTIST_CLONE.get(), LootTable.lootTable());
         // 鬼魂：44% 概率掉落引渡者
         add(MonsterEntities.GHOST.get(), LootTable.lootTable()
@@ -936,20 +940,50 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(VanityArmorItems.CLOTHIERS_HAT))
                 )
         );
-        add(CritterEntities.CLOUD_SHEEP.get(), LootTable.lootTable()
-                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.MUTTON).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot()))))
+        /// 飘飘羊：与其它被动生物一致，掉落 1~2 块生排，受抢夺影响追加数量，
+        /// 着火死亡时经熔炼函数替换为熟飘飘羊排。
+        LootPool.Builder lambChops = LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.FLUTTERING_LAMB_CHOPS)
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+                .apply(random0To1)
+                .apply(SmeltItemFunction.smelted().when(shouldSmeltLoot())));
+        add(CritterEntities.CLOUD_SHEEP.get(), LootTable.lootTable().withPool(lambChops));
+        /// 未剪毛死亡时原版羊会改判到羊毛表，这里把那份羊毛换成云块；
+        /// 数量对齐原版羊毛的 1 个，剪毛仍然走 `CloudSheep#onSheared` 的 1~3 个。
+        add(CritterEntities.CLOUD_SHEEP.get(), ModLootTables.CLOUD_SHEEP_CLOUD_BLOCK, LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(NatureBlocks.CLOUD_BLOCK.get())))
+                .withPool(lambChops)
         );
+        /// 发光变种额外掉落 1~2 个发光蘑菇，与其他被动生物的抢夺规则一致。
+        LootPool.Builder glowingMushroom = LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.GLOWING_MUSHROOM)
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+                .apply(random0To1));
         add(CritterEntities.GLOWING_MOOSHROOM.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.LEATHER).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2)))))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.BEEF).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot()))))
+                .withPool(glowingMushroom)
         );
+        /// 咯菇：羽毛与鸡肉之外再掉 1~2 个对应颜色的蘑菇。棕色是同一实体的 NBT 变种，
+        /// 由 `Cluckshroom#getDefaultLootTable` 分流到独立战利品表，因此两张表共用同样的鸟形掉落。
+        LootPool.Builder cluckshroomFeather = LootPool.lootPool().add(LootItem.lootTableItem(Items.FEATHER).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2))));
+        LootPool.Builder cluckshroomMeat = LootPool.lootPool().add(LootItem.lootTableItem(Items.CHICKEN).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot())));
         add(CritterEntities.CLUCKSHROOM.get(), LootTable.lootTable()
-                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.FEATHER).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2)))))
-                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.CHICKEN).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot()))))
+                .withPool(cluckshroomFeather)
+                .withPool(cluckshroomMeat)
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.RED_MUSHROOM)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+                        .apply(random0To1)))
+        );
+        add(CritterEntities.CLUCKSHROOM.get(), ModLootTables.CLUCKSHROOM_BROWN, LootTable.lootTable()
+                .withPool(cluckshroomFeather)
+                .withPool(cluckshroomMeat)
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.BROWN_MUSHROOM)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+                        .apply(random0To1)))
         );
         add(CritterEntities.GLOWING_CLUCKSHROOM.get(), LootTable.lootTable()
-                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.FEATHER).apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2)))))
-                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.CHICKEN).apply(SmeltItemFunction.smelted().when(shouldSmeltLoot()))))
+                .withPool(cluckshroomFeather)
+                .withPool(cluckshroomMeat)
+                .withPool(glowingMushroom)
         );
         add(CritterEntities.DUCK.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()

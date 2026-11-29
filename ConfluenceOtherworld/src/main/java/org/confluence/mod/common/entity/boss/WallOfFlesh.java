@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -326,6 +327,21 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         return true;
     }
 
+    /// 只沿墙面的前进轴移动，避免普通生物的漂浮和外部竖直速度改变墙体高度。
+    @Override
+    public void travel(Vec3 input) {
+        if (level().isClientSide || needsInitialPlacement || !isAlive()) return;
+        if (!isDisengageRetreating() && getAuthoritativeLivingTarget() == null) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+
+        Vec3 forward = getForwardVector();
+        Vec3 movement = forward.scale(getDeltaMovement().dot(forward));
+        move(MoverType.SELF, movement);
+        setDeltaMovement(movement.scale(PURSUIT_MOMENTUM));
+    }
+
     /// 客户端可能只加载墙面边缘；管理原点区块未加载时仍需推进本体插值。
     @Override
     public boolean isAlwaysTicking() {
@@ -511,8 +527,10 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
 
     @Override
     protected Vec3 getDisengageMovement() {
-        /// 撤离期间基类会屏蔽普通速度写入，包括 travel 的阻力更新，因此在此保留水平阻力。
-        return getDeltaMovement().scale(PURSUIT_MOMENTUM).add(getForwardVector().scale(getAttributeValue(Attributes.MOVEMENT_SPEED) * PURSUIT_ACCELERATION_FACTOR));
+        // 撤离期间基类会屏蔽 travel 的速度写入，因此在此计算沿前进轴的阻力。
+        Vec3 forward = getForwardVector();
+        double speed = getDeltaMovement().dot(forward) * PURSUIT_MOMENTUM;
+        return forward.scale(speed + getAttributeValue(Attributes.MOVEMENT_SPEED) * PURSUIT_ACCELERATION_FACTOR);
     }
 
     @Override
@@ -614,6 +632,8 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     }
 
     private void updateMovement() {
+        if (isDisengageRetreating() || getAuthoritativeLivingTarget() == null) return;
+
         /// 半血后的属性增幅自然提高加速度与巡航速度，不直接跳到固定速度。
         double health = getHealth() / getMaxHealth();
         double acceleration = 1.0 + (health < 0.5 ? (0.5 - health) * 2.0 : 0.0);

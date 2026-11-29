@@ -24,17 +24,17 @@ public abstract class GuiMixin implements IGui {
 
     @ModifyVariable(method = "renderEffects", at = @At(value = "STORE", ordinal = 0/* first */), ordinal = 2/* ISTORE 12 */)
     private int modify0(int i) {
-        return ModClientConfigs.leftEffectIcon ? 25 : i;
+        return ModClientConfigs.LEFT_EFFECT_ICON.isTrue() ? 25 : i;
     }
 
     @ModifyVariable(method = "renderEffects", at = @At(value = "STORE", ordinal = 1/* second */), ordinal = 2/* ISTORE 12 */)
     private int modify1(int i) {
-        return ModClientConfigs.leftEffectIcon ? -i : i;
+        return ModClientConfigs.LEFT_EFFECT_ICON.isTrue() ? -i : i;
     }
 
     @ModifyVariable(method = "renderEffects", at = @At(value = "STORE", ordinal = 2/* third */), ordinal = 2/* ISTORE 12 */)
     private int modify2(int i) {
-        return ModClientConfigs.leftEffectIcon ? -i : i;
+        return ModClientConfigs.LEFT_EFFECT_ICON.isTrue() ? -i : i;
     }
 
     @WrapOperation(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V", ordinal = 0))

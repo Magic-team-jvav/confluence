@@ -24,7 +24,7 @@ public class TerraStyleArmorHud implements LayeredDraw.Layer {
 
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        if (!ModClientConfigs.terraStyleArmor) return;
+        if (ModClientConfigs.TERRA_STYLE_ARMOR.isFalse()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.hideGui || !LibRenderUtils.shouldDrawSurvivalElements(minecraft)) return;
         LibRenderUtils.setupOverlayRenderState(true, false);
@@ -32,7 +32,7 @@ public class TerraStyleArmorHud implements LayeredDraw.Layer {
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(ModClientConfigs.armorLayoutX.get(), ModClientConfigs.armorLayoutY.get(), 0);
-        ModClientConfigs.armorStyle.render(guiGraphics, minecraft);
+        ModClientConfigs.ARMOR_STYLE.get().render(guiGraphics, minecraft);
         guiGraphics.pose().popPose();
 
         minecraft.getProfiler().pop();

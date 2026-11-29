@@ -1344,6 +1344,7 @@ public final class ModClientEvents {
 
     @SubscribeEvent
     public static void addPlayerGeoModel(AddPlayerGeoModelEvent event) {
+        if (ModClientConfigs.WEAPON_PLAYER_ANIMATION.isFalse()) return;
         RawAnimation idle = RawAnimation.begin().thenLoop("greatsword-idle");
         RawAnimation attack = RawAnimation.begin().then("greatsword-attack-1", Animation.LoopType.PLAY_ONCE);
         RawAnimation attackEnd = RawAnimation.begin().then("greatsword-attack-end", Animation.LoopType.PLAY_ONCE);

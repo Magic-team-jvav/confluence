@@ -14,22 +14,22 @@ public class AppleskinHelper {
     public static void addListeners() {
         if (IS_LOADED) {
             NeoForge.EVENT_BUS.addListener((Consumer<HUDOverlayEvent.Exhaustion>) event -> {
-                if (ModClientConfigs.terraStyleFood && ModClientConfigs.foodStyle == TerraStyleFoodHud.Food.LEGACY) {
+                if (ModClientConfigs.TERRA_STYLE_FOOD.isTrue() && ModClientConfigs.FOOD_STYLE.get() == TerraStyleFoodHud.Food.LEGACY) {
                     event.setCanceled(true);
                 }
             });
             NeoForge.EVENT_BUS.addListener((Consumer<HUDOverlayEvent.Saturation>) event -> {
-                if (ModClientConfigs.terraStyleFood) {
+                if (ModClientConfigs.TERRA_STYLE_FOOD.isTrue()) {
                     event.setCanceled(true);
                 }
             });
             NeoForge.EVENT_BUS.addListener((Consumer<HUDOverlayEvent.HungerRestored>) event -> {
-                if (ModClientConfigs.terraStyleFood && ModClientConfigs.foodStyle == TerraStyleFoodHud.Food.LEGACY) {
+                if (ModClientConfigs.TERRA_STYLE_FOOD.isTrue() && ModClientConfigs.FOOD_STYLE.get() == TerraStyleFoodHud.Food.LEGACY) {
                     event.setCanceled(true);
                 }
             });
             NeoForge.EVENT_BUS.addListener((Consumer<HUDOverlayEvent.HealthRestored>) event -> {
-                if (ModClientConfigs.terraStyleFood && ModClientConfigs.foodStyle == TerraStyleFoodHud.Food.LEGACY) {
+                if (ModClientConfigs.TERRA_STYLE_FOOD.isTrue() && ModClientConfigs.FOOD_STYLE.get() == TerraStyleFoodHud.Food.LEGACY) {
                     event.setCanceled(true);
                 }
             });

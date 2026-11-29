@@ -104,17 +104,17 @@ public class SoulSkillBox extends AbstractWidget {
         if (soulSkillStack.isEmpty() || !isTooltip || !isSkill) {
             return;
         }
-        renderTooltip(font, guiGraphics, soulSkillStack, mouseX, mouseY, partialTick);
+        renderTooltip(font, guiGraphics, soulSkillStack, mouseX, mouseY);
     }
 
     /// 在顶层绘制非空技能的提示文本。
     ///
     /// 行序固定：名称 → 伤害 / 冷却 / BUFF持续时间 / 灵魂消耗 → 状态 → 技能描述。
-    public static void renderTooltip(Font font, GuiGraphics guiGraphics, SoulSkillStack skillStack, int mouseX, int mouseY, float partialTick) {
+    public static void renderTooltip(Font font, GuiGraphics guiGraphics, SoulSkillStack skillStack, int mouseX, int mouseY) {
         if (skillStack.isEmpty()) {
             return;
         }
-        List<Component> components = new ArrayList<>(skillStack.getSkillHeaderLines(Minecraft.getInstance().player, ModClientConfigs.weaponTooltipBaseStats));
+        List<Component> components = new ArrayList<>(skillStack.getSkillHeaderLines(Minecraft.getInstance().player, ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.isTrue()));
         components.addAll(getSkillStateComponents(skillStack));
         Component description = skillStack.getSkillDescriptionLine();
         if (description != null) {

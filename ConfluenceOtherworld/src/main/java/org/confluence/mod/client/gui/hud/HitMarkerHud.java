@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -44,12 +43,12 @@ public class HitMarkerHud implements LayeredDraw.Layer {
         Minecraft minecraft = Minecraft.getInstance();
         boolean localDamage = minecraft.player != null
                 && (isLocalDamage(source.getEntity(), minecraft.player) || isLocalDamage(source.getDirectEntity(), minecraft.player));
-        if (!ModClientConfigs.hitMarker || minecraft.player == null || victim == minecraft.player || !localDamage) {
+        if (ModClientConfigs.HIT_MARKER.isFalse() || minecraft.player == null || victim == minecraft.player || !localDamage) {
             return;
         }
 
         ItemStack weapon = source.getWeaponItem();
-        if (weapon != null && ModClientConfigs.hitMarkerBlacklist.contains(BuiltInRegistries.ITEM.getKey(weapon.getItem()).toString())) {
+        if (weapon != null && ModClientConfigs.hitMarkerBlacklist.contains(weapon.getItem())) {
             return;
         }
         if (!isCategoryEnabled(source)) {
@@ -81,18 +80,18 @@ public class HitMarkerHud implements LayeredDraw.Layer {
 
     private static boolean isCategoryEnabled(DamageSource source) {
         if (source.is(LibDamageTypes.SUMMON) || isSummon(source.getEntity()) || isSummon(source.getDirectEntity())) {
-            return ModClientConfigs.hitMarkerSummon;
+            return ModClientConfigs.HIT_MARKER_SUMMON.isTrue();
         }
         if (source.is(Tags.DamageTypes.IS_MAGIC)) {
-            return ModClientConfigs.hitMarkerMagic;
+            return ModClientConfigs.HIT_MARKER_MAGIC.isTrue();
         }
         if (source.is(LibTags.DamageTypes.AS_MELEE_ATTACK)) {
-            return ModClientConfigs.hitMarkerMelee;
+            return ModClientConfigs.HIT_MARKER_MELEE.isTrue();
         }
         if (source.is(DamageTypeTags.IS_PROJECTILE)) {
-            return ModClientConfigs.hitMarkerRanged;
+            return ModClientConfigs.HIT_MARKER_RANGED.isTrue();
         }
-        return ModClientConfigs.hitMarkerOther;
+        return ModClientConfigs.HIT_MARKER_OTHER.isTrue();
     }
 
     public static void clear() {
@@ -102,7 +101,7 @@ public class HitMarkerHud implements LayeredDraw.Layer {
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!ModClientConfigs.hitMarker || minecraft.player == null || minecraft.level == null) {
+        if (ModClientConfigs.HIT_MARKER.isFalse() || minecraft.player == null || minecraft.level == null) {
             clear();
             return;
         }

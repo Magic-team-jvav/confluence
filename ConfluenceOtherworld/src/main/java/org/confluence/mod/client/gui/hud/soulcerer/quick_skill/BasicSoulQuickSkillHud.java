@@ -50,6 +50,6 @@ public abstract class BasicSoulQuickSkillHud extends BasicHudLayer {
 
     /// 判断当前快捷栏是否为配置选中的样式。
     public boolean isType() {
-        return ModClientConfigs.soulQuickSkillStyle == getType();
+        return ModClientConfigs.SOUL_QUICK_SKILL_STYLE.get() == getType();
     }
 }

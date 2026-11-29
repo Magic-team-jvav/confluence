@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class ClientAdvancementsMixin {
     @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/toasts/ToastComponent;addToast(Lnet/minecraft/client/gui/components/toasts/Toast;)V"))
     private void showAchievementToast(ToastComponent instance, Toast toast, Operation<Void> original, @Local AdvancementNode advancementNode) {
-        if (ModClientConfigs.achievementToast) {
+        if (ModClientConfigs.ACHIEVEMENT_TOAST.isTrue()) {
             AchievementToast achievementToast = AchievementToast.getToast(advancementNode.holder().id());
             if (achievementToast != null) {
                 achievementToast.playedSound = false;

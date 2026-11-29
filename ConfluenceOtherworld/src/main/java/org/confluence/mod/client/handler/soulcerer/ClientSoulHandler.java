@@ -192,7 +192,7 @@ public final class ClientSoulHandler {
     /// 方向约定：滚轮向下（scrollDeltaY < 0）= 下一个技能，向上 = 上一个技能；
     /// 卡牌样式的槽位索引方向与滚轮符号相反，所以卡牌样式下要先取反。
     public static boolean scrollSoulSkills(double scrollDeltaY) {
-        ClientSoulHandler.Type style = ModClientConfigs.soulQuickSkillStyle;
+        ClientSoulHandler.Type style = ModClientConfigs.SOUL_QUICK_SKILL_STYLE.get();
         if (style == ClientSoulHandler.Type.ROULETTE_WHEEL_BIG) {
             return false;
         }

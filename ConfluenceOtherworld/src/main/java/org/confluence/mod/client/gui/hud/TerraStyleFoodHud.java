@@ -20,7 +20,7 @@ import static org.confluence.mod.util.ClientUtils.draw;
 public class TerraStyleFoodHud implements LayeredDraw.Layer {
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        if (!ModClientConfigs.terraStyleFood) return;
+        if (ModClientConfigs.TERRA_STYLE_FOOD.isFalse()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.hideGui || !LibRenderUtils.shouldDrawSurvivalElements(minecraft)) return;
         LibRenderUtils.setupOverlayRenderState(true, false);
@@ -28,7 +28,7 @@ public class TerraStyleFoodHud implements LayeredDraw.Layer {
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(ModClientConfigs.foodLayoutX.get(), ModClientConfigs.foodLayoutY.get(), 0);
-        ModClientConfigs.foodStyle.render(guiGraphics, minecraft);
+        ModClientConfigs.FOOD_STYLE.get().render(guiGraphics, minecraft);
         guiGraphics.pose().popPose();
 
         minecraft.getProfiler().pop();

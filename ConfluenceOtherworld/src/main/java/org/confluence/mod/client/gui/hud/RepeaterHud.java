@@ -17,7 +17,7 @@ import org.confluence.mod.mixed.IGui;
 
 public class RepeaterHud implements LayeredDraw.Layer {
     public static void handle() {
-        if (ModClientConfigs.repeaterCrosshairAnimation) {
+        if (ModClientConfigs.REPEATER_CROSSHAIR_ANIMATION.isTrue()) {
             IGui.of(Minecraft.getInstance().gui).confluence$setShooting();
         }
     }

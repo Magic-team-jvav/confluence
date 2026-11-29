@@ -20,7 +20,7 @@ public abstract class AdvancementPlaqueMixin {
     @Dynamic
     @WrapOperation(method = "lambda$drawPlaque$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/advancements/AdvancementType;getDisplayName()Lnet/minecraft/network/chat/Component;"))
     private Component replace(AdvancementType instance, Operation<Component> original) {
-        if (!ModClientConfigs.achievementToast) {
+        if (ModClientConfigs.ACHIEVEMENT_TOAST.isFalse()) {
             AchievementToast achievementToast = AchievementToast.getToast(toast.advancement.id());
             if (achievementToast != null) {
                 return AchievementToast.DISPLAY;

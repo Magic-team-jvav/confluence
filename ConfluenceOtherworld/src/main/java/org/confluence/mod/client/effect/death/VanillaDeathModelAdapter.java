@@ -110,7 +110,7 @@ public final class VanillaDeathModelAdapter {
     ) {
         ItemStack armorItemStack = entity.getItemBySlot(slot);
         Item armorItemStackItem = armorItemStack.getItem();
-        if (ModClientConfigs.goreEffect.isInvalidFor(null, armorItemStackItem) ||
+        if (ModClientConfigs.GORE_EFFECT.get().isInvalidFor(null, armorItemStackItem) ||
                 !(armorItemStackItem instanceof Equipable equipable) ||
                 equipable.getEquipmentSlot() != slot
         ) {

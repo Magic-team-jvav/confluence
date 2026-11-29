@@ -7,7 +7,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -39,22 +38,22 @@ public class CrosshairHud {
     private static float shotTime = -SHOT_DURATION_TICKS;
 
     public static boolean isEnabled(ItemStack stack) {
-        if (!ModClientConfigs.crosshairAnimation || DYNAMIC_CROSSHAIR
-                || ModClientConfigs.crosshairAnimationBlacklist.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())) {
+        if (ModClientConfigs.CROSSHAIR_ANIMATION.isFalse() || DYNAMIC_CROSSHAIR
+                || ModClientConfigs.crosshairAnimationBlacklist.contains(stack.getItem())) {
             return false;
         }
 
         Item item = stack.getItem();
         if (item instanceof BaseTerraRepeaterItem) {
-            return ModClientConfigs.repeaterCrosshairAnimation;
+            return ModClientConfigs.REPEATER_CROSSHAIR_ANIMATION.isTrue();
         }
         if (item == Items.BOW || item instanceof BaseTerraBowItem) {
-            return ModClientConfigs.bowCrosshairAnimation;
+            return ModClientConfigs.BOW_CROSSHAIR_ANIMATION.isTrue();
         }
         if (item == Items.CROSSBOW) {
-            return ModClientConfigs.crossbowCrosshairAnimation;
+            return ModClientConfigs.CROSSBOW_CROSSHAIR_ANIMATION.isTrue();
         }
-        return item instanceof BaseGun && ModClientConfigs.gunCrosshairAnimation;
+        return item instanceof BaseGun && ModClientConfigs.GUN_CROSSHAIR_ANIMATION.isTrue();
     }
 
     private static InteractionHand selectHand(LocalPlayer player) {

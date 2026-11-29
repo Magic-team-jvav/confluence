@@ -120,7 +120,7 @@ public final class DeathEffectHandler {
         if (!dead || wasDead || building != null || !(living.level() instanceof ClientLevel level)
                 || level != Minecraft.getInstance().level || living == Minecraft.getInstance().player
         ) return;
-        if (ModClientConfigs.bloodyEffect && !living.getType().is(ModTags.EntityTypes.NO_BLOOD)) {
+        if (ModClientConfigs.BLOODY_EFFECT.isTrue() && !living.getType().is(ModTags.EntityTypes.NO_BLOOD)) {
             int color = BLOOD_COLOR_RGB.getOrDefault(living.getType(), 0xFF0000);
             ParticleEmitter emitter = new ParticleEmitter(level, living.position(), PARTICLE);
             emitter.attachEntity(living);
@@ -130,7 +130,7 @@ public final class DeathEffectHandler {
             vars.setValue(VARIABLE_COLOR_B, new Variable(VARIABLE_COLOR_B, FastColor.ARGB32.blue(color)));
             MolangParticleEngine.INSTANCE.addEmitter(emitter);
         }
-        if (!ModClientConfigs.goreEffect.isInvalidFor(living, null)) {
+        if (!ModClientConfigs.GORE_EFFECT.get().isInvalidFor(living, null)) {
             EFFECTS.getOrDefault(living.getType(), DeathEffectHandler::gore).accept(living, level);
         }
     }
@@ -173,7 +173,7 @@ public final class DeathEffectHandler {
         active.removeIf(DeadBodyPartEntity::isRemoved);
         try {
             for (DeathEffect effect : pending) {
-                if (effect.removeSource() && ModClientConfigs.goreEffect.isInvalidFor(effect.source(), null))
+                if (effect.removeSource() && ModClientConfigs.GORE_EFFECT.get().isInvalidFor(effect.source(), null))
                     continue;
                 List<DeadBodyPartEntity> added = new ArrayList<>();
                 try {

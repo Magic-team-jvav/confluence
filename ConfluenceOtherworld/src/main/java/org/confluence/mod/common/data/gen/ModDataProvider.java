@@ -101,6 +101,7 @@ import org.confluence.mod.common.worldgen.BannedBiomeNoiseBasedChunkGenerator;
 import org.confluence.mod.common.worldgen.carver.DemonicCaveCarver;
 import org.confluence.mod.common.worldgen.feature.*;
 import org.confluence.mod.common.worldgen.structure.*;
+import org.confluence.mod.common.worldgen.xen.XenDimension;
 import org.confluence.mod.mixed.IWorldOptions;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
@@ -122,7 +123,9 @@ public class ModDataProvider {
             .add(Registries.PLACED_FEATURE, PlacedFeatures::bootstrap)
             .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, BiomeModifierz::bootstrap)
             .add(Registries.CONFIGURED_CARVER, ConfiguredWorldCarvers::bootstrap)
-            .add(Registries.WORLD_PRESET, WorldPresetz::bootstrap);
+            .add(Registries.WORLD_PRESET, WorldPresetz::bootstrap)
+            .add(Registries.DIMENSION_TYPE, XenDimension::dimensionType)
+            .add(Registries.LEVEL_STEM, XenDimension::levelStem);
 
     private static <T> HolderLookup.RegistryLookup<T> registryLookup(ResourceKey<Registry<T>> key, HolderGetter<T> holderGetter) {
         return new HolderLookup.RegistryLookup<>() {

@@ -78,8 +78,8 @@ public class TheHallowSkyRender {
     public static void render(LocalPlayer player, RenderLevelStageEvent event, float alphaMul) {
         if (alphaMul < 0.01F) return;
 
-        boolean change = ModClientConfigs.rainbowGradient;
-        int rainbowCount = ModClientConfigs.rainbowCount;
+        boolean change = ModClientConfigs.RAINBOW_GRADIENT.getAsBoolean();
+        int rainbowCount = ModClientConfigs.RAINBOW_COUNT.getAsInt();
 
         PoseStack poseStack = new PoseStack();
         poseStack.mulPose(event.getModelViewMatrix());

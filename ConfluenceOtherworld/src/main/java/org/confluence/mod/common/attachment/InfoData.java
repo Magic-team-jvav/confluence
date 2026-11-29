@@ -46,7 +46,7 @@ public final class InfoData {
         Vec3 eye = player.getEyePosition();
         for (SummonerBatchedInfoS2C.Number entry : numbers) {
             /// 只有虚拟模式才接收数值：粒子模式的数字由原版指示粒子显示，关闭模式两者都不显示。
-            if (!(entry.type() == Type.HEAL ? ModClientConfigs.healIndicator : ModClientConfigs.damageIndicator).isVirtual())
+            if (!(entry.type() == Type.HEAL ? ModClientConfigs.HEAL_INDICATOR.get() : ModClientConfigs.DAMAGE_INDICATOR.get()).isVirtual())
                 continue;
             NumberInfo info = new NumberInfo(entry.type(), entry.amount(), entry.pos(), entry.velocity());
             if (info.getRenderPos(0.0F).distanceToSqr(eye) <= 64.0D * 64.0D) {

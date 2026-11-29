@@ -132,7 +132,7 @@ public class HotbarWidget extends AbstractWidget {
     public boolean renderDeferredTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         for (HotbarSlot slot : slots) {
             if (!slot.getSkillStack().isEmpty() && slot.isMouseOver(mouseX, mouseY)) {
-                SoulSkillBox.renderTooltip(screen.getFont(), guiGraphics, slot.getSkillStack(), mouseX, mouseY, partialTick);
+                SoulSkillBox.renderTooltip(screen.getFont(), guiGraphics, slot.getSkillStack(), mouseX, mouseY);
                 return true;
             }
         }

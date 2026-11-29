@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EffectMixin {
     @Inject(method = "effectProcessor", at = @At("HEAD"), cancellable = true)
     private static void cancel(CallbackInfoReturnable<int[]> cir, @Local(argsOnly = true, ordinal = 1) int l) {
-        if (ModClientConfigs.leftEffectIcon) {
+        if (ModClientConfigs.LEFT_EFFECT_ICON.isTrue()) {
             int minimapWidth = UIManager.INSTANCE.getMiniMap().getDisplayVars().minimapWidth;
             double guiScale = Minecraft.getInstance().getWindow().getGuiScale();
             cir.setReturnValue(new int[]{(int) (minimapWidth / guiScale) + 4, l});

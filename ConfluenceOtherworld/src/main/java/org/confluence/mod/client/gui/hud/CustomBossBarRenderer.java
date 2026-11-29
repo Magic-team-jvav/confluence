@@ -28,7 +28,7 @@ public final class CustomBossBarRenderer {
     private CustomBossBarRenderer() {}
 
     public static void render(CustomizeGuiOverlayEvent.BossEventProgress event) {
-        if (ModClientConfigs.bossBarStyle == Style.VANILLA) return;
+        if (ModClientConfigs.BOSS_BAR_STYLE.get() == Style.VANILLA) return;
         BossBarData data = ClientBossBarTracker.get(event.getBossEvent().getId());
         if (data == null) return;
         BarStyle style = BossBarStyles.INSTANCE.get(data.styleId());
@@ -58,14 +58,14 @@ public final class CustomBossBarRenderer {
         Minecraft minecraft = Minecraft.getInstance();
         int nameWidth = minecraft.font.width(name);
         int lineHeight = minecraft.font.lineHeight;
-        NamePosition position = ModClientConfigs.bossBarNamePosition;
-        if ((position == NamePosition.LEFT || position == NamePosition.RIGHT) && x + style.sections().get(0).left() - 12 < nameWidth + 4) {
+        NamePosition position = ModClientConfigs.BOSS_BAR_NAME_POSITION.get();
+        if ((position == NamePosition.LEFT || position == NamePosition.RIGHT) && x + style.sections().getFirst().left() - 12 < nameWidth + 4) {
             position = NamePosition.TOP;
         }
         int nameX = x + (style.frameWidth() - nameWidth) / 2;
         int nameY = y + style.nameTopInset() - lineHeight;
         int increment = style.verticalIncrement();
-        boolean numbersVisible = ModClientConfigs.bossBarNumbersVisible;
+        boolean numbersVisible = ModClientConfigs.BOSS_BAR_NUMBERS_VISIBLE.isTrue();
         // 按整段动画的最大占用预留空间，下方的其他血条不会随着帧位置抖动。
         int numberLayoutBottom = style.frameHeight();
         if (numbersVisible) {
@@ -78,12 +78,12 @@ public final class CustomBossBarRenderer {
                 increment = Math.max(increment, nameY - y + lineHeight * 2 + 2);
             }
             case LEFT, RIGHT -> {
-                nameX = position == NamePosition.LEFT ? x + style.sections().get(0).left() - 14 - nameWidth : x + style.frameWidth() - style.sections().get(0).left() + 14;
+                nameX = position == NamePosition.LEFT ? x + style.sections().getFirst().left() - 14 - nameWidth : x + style.frameWidth() - style.sections().getFirst().left() + 14;
                 nameY = y + (style.frameHeight() - lineHeight) / 2;
                 // 同侧显示时，名称放在整组血量数字上方，为双子魔眼的两行读数留出空间。
                 if (numbersVisible && (position == NamePosition.LEFT
-                        ? ModClientConfigs.bossBarNumberPosition == NumberPosition.LEFT
-                        : ModClientConfigs.bossBarNumberPosition == NumberPosition.RIGHT)) {
+                        ? ModClientConfigs.BOSS_BAR_NUMBER_POSITION.get() == NumberPosition.LEFT
+                        : ModClientConfigs.BOSS_BAR_NUMBER_POSITION.get() == NumberPosition.RIGHT)) {
                     nameY = y + (style.frameHeight() - style.sections().size() * lineHeight) / 2 - lineHeight - 2;
                 }
             }
@@ -99,14 +99,14 @@ public final class CustomBossBarRenderer {
         int width = filledWidth(section.width(), health.current(), health.maximum());
         int sourceX = section.left() + (section.reverse() ? section.width() - width : 0);
         if (width > 0) {
-            if (ModClientConfigs.bossBarStyle == Style.DYNAMIC && flowingFillShader != null) {
+            if (ModClientConfigs.BOSS_BAR_STYLE.get() == Style.DYNAMIC && flowingFillShader != null) {
                 graphics.flush();
                 renderFlowingFill(graphics, style.fill(), x + sourceX, y + style.healthY(), width, sourceX, style.fillSourceY(frame), style.fillHeight(), style.textureWidth(), style.fillTextureHeight());
             } else {
                 graphics.blit(style.fill(), x + sourceX, y + style.healthY(), sourceX, style.fillSourceY(frame), width, style.fillHeight(), style.textureWidth(), style.fillTextureHeight());
             }
         }
-        if (!ModClientConfigs.bossBarNumbersVisible || health.maximum() <= 0) return;
+        if (ModClientConfigs.BOSS_BAR_NUMBERS_VISIBLE.isFalse() || health.maximum() <= 0) return;
         var font = Minecraft.getInstance().font;
         String value = String.format(Locale.ROOT, "%.0f / %.0f", Math.max(0.0F, health.current()), health.maximum());
         // 按该段可用宽度缩放，普通血条保持原字号，双子长数字也不会盖到中间眼睛。
@@ -114,11 +114,11 @@ public final class CustomBossBarRenderer {
         graphics.pose().pushPose();
         float center = x + (style.sections().size() == 1 ? style.frameWidth() * 0.5F : section.left() + section.width() * 0.5F);
         int top = y + numberTop;
-        NumberPosition position = ModClientConfigs.bossBarNumberPosition;
+        NumberPosition position = ModClientConfigs.BOSS_BAR_NUMBER_POSITION.get();
         float halfWidth = font.width(value) * scale * 0.5F;
         // 窄屏侧边容不下完整数值时，回到血条下方。
-        if (position != NumberPosition.BOTTOM && x + style.sections().get(0).left() - 14 >= 2 * halfWidth) {
-            center = position == NumberPosition.LEFT ? x + style.sections().get(0).left() - 14 - halfWidth : x + style.frameWidth() - style.sections().get(0).left() + 14 + halfWidth;
+        if (position != NumberPosition.BOTTOM && x + style.sections().getFirst().left() - 14 >= 2 * halfWidth) {
+            center = position == NumberPosition.LEFT ? x + style.sections().getFirst().left() - 14 - halfWidth : x + style.frameWidth() - style.sections().getFirst().left() + 14 + halfWidth;
             top = y + (style.frameHeight() - style.sections().size() * font.lineHeight) / 2
                     + style.sections().indexOf(section) * font.lineHeight;
         }

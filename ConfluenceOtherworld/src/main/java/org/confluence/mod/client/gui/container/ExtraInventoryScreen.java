@@ -371,9 +371,9 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
     }
 
     public static ImageButton getExtraInventoryButton(EffectRenderingInventoryScreen<?> screen, boolean isInventoryScreen) {
-        int x = screen.getGuiLeft() - 16 + ModClientConfigs.extraInventoryButtonOffsetX;
-        if (!isInventoryScreen && ModClientConfigs.extraInventoryButtonOffsetX >= 192) x += 19;
-        int y = screen.getGuiTop() + 2 + ModClientConfigs.extraInventoryButtonOffsetY;
+        int x = screen.getGuiLeft() - 16 + ModClientConfigs.EXTRA_INVENTORY_BUTTON_OFFSET_X.getAsInt();
+        if (!isInventoryScreen && ModClientConfigs.EXTRA_INVENTORY_BUTTON_OFFSET_X.getAsInt() >= 192) x += 19;
+        int y = screen.getGuiTop() + 2 + ModClientConfigs.EXTRA_INVENTORY_BUTTON_OFFSET_Y.getAsInt();
         ImageButton extraInventoryButton = new ImageButton(x, y, 16, 16, ModClientSetups.EXTRA_INVENTORY_BUTTON, button -> {
             LocalPlayer player = Minecraft.getInstance().player;
             if (player != null) {

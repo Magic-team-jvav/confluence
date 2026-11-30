@@ -50,7 +50,6 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
 
     private static final EntityDataAccessor<Vector3f> PLANTED_ANCHOR = SynchedEntityData.defineId(PlanteraTentacle.class, EntityDataSerializers.VECTOR3);
 
-    /// 常驻待机动画，动画文件里叫 `idle`。
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int contactCooldown;

@@ -23,6 +23,7 @@ import net.neoforged.neoforge.common.IShearable;
 import org.confluence.mod.common.init.ModLootTables;
 import org.confluence.mod.common.init.entity.CritterEntities;
 import org.confluence.mod.common.init.item.MaterialItems;
+import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -58,13 +59,10 @@ public final class Cluckshroom extends Chicken implements GeoEntity, IShearable 
     }
 
     @Override
-    protected Component getTypeName() {
+    protected @NotNull Component getTypeName() {
         return !glowing && isBrown() ? Component.translatable("entity.confluence.brown_cluckshroom") : super.getTypeName();
     }
 
-    /// 棕色变种用独立战利品表换取棕色蘑菇；红色（默认）回落到实体自身的表。
-    ///
-    /// 发光咯菇与棕色互斥：发光个体固定回落到自身表，否则会掉出棕色蘑菇。
     @Override
     public ResourceKey<LootTable> getDefaultLootTable() {
         return !glowing && isBrown() ? ModLootTables.CLUCKSHROOM_BROWN : getType().getDefaultLootTable();

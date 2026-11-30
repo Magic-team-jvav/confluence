@@ -66,19 +66,12 @@ public final class CloudSheep extends Sheep implements CritterVisual {
         return child;
     }
 
-    /// 未剪毛死亡时原版羊会改判到羊毛战利品表，这里换成云块表，避免尸体仍掉羊毛。
-    ///
-    /// 剪毛状态才回落到实体自身的表（`confluence:entities/cloud_sheep`）。
+    // 原版未剪毛羊会选用羊毛表，飘飘羊在此改用云块表。
     @Override
     public ResourceKey<LootTable> getDefaultLootTable() {
         return isSheared() ? getType().getDefaultLootTable() : ModLootTables.CLOUD_SHEEP_CLOUD_BLOCK;
     }
 
-    /// 剪毛产出云块而不是羊毛。
-    ///
-    /// 1.21.1 的剪刀交互由 NeoForge `IShearable` 的默认实现转发到本方法，
-    /// 再把 `spawnAtLocation` 产生的物品实体收集成掉落列表，因此保留原版羊
-    /// 的数量与散落方式，只替换产出的物品。
     @Override
     public void shear(SoundSource source) {
         level().playSound(null, this, SoundEvents.SHEEP_SHEAR, source, 1.0F, 1.0F);

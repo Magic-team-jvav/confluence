@@ -32,7 +32,6 @@ import org.confluence.mod.client.renderer.item.PhasebladeRenderer;
 import org.confluence.mod.common.entity.projectile.sword.PhasebladeProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
-import org.confluence.mod.common.init.item.ModItems;
 import software.bernie.geckolib.GeckoLibConstants;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.SingletonGeoAnimatable;
@@ -44,6 +43,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 
@@ -54,15 +54,11 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
     private static final RawAnimation IDLE_ON = RawAnimation.begin().thenLoop("idle_on");
 
     private final PhaseColor color;
-    private final ItemAttributeModifiers turnOnModifiers;
-    private final ItemAttributeModifiers turnOffModifiers;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected BasePhasebladeItem(Tier tier, ModRarity rarity, int rawDamage, float rawSpeed, PhaseColor color) {
-        super(tier, rarity, rawDamage, rawSpeed, SwordDefinition.builder().unbreakable().specialSweep(0.8F).withoutBaseAttributes());
+        super(tier, rarity, rawDamage, rawSpeed, SwordDefinition.builder().unbreakable().specialSweep(0.8F));
         this.color = color;
-        turnOnModifiers = createAttributes(rawDamage - 1, rawSpeed - 4);
-        turnOffModifiers = createAttributes(1, -2);
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
     }
 
@@ -84,14 +80,6 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
 
     public final PhaseColor color() {
         return color;
-    }
-
-    private static ItemAttributeModifiers createAttributes(float attackDamage, float attackSpeed) {
-        return ItemAttributeModifiers.builder()
-                .add(LibAttributes.getAttackDamage(), new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(LibAttributes.getCriticalChance(), new AttributeModifier(ModItems.BASE_CRITICAL_CHANCE_ID, SwordDefinition.DEFAULT_CRITICAL_CHANCE, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .build();
     }
 
     public static boolean isTurnOn(ItemStack stack) {
@@ -134,7 +122,7 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (hand != InteractionHand.MAIN_HAND || !isTurnOn(stack))
+        if (hand != InteractionHand.MAIN_HAND)
             return InteractionResultHolder.pass(stack);
         if (player instanceof ServerPlayer serverPlayer) {
             var active = serverPlayer.serverLevel().getEntitiesOfClass(PhasebladeProjectile.class,
@@ -152,7 +140,6 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
                             (float) player.getAttributeValue(Attributes.ATTACK_KNOCKBACK));
                     if (level.addFreshEntity(projectile)) {
                         LibUtils.updateItemStackNbt(stack, tag -> tag.putUUID(PROJECTILE_KEY, projectile.getUUID()));
-                        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
                         active.forEach(PhasebladeProjectile::recall);
                     }
                 }
@@ -199,10 +186,6 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
             LibUtils.updateItemStackNbt(stack, tag -> tag.remove(PROJECTILE_KEY));
         }
         boolean shouldBeOn = selected && player.getMainHandItem() == stack;
-        ItemAttributeModifiers modifiers = isThrown(stack) ? ItemAttributeModifiers.EMPTY : shouldBeOn ? turnOnModifiers : turnOffModifiers;
-        if (!modifiers.equals(stack.get(DataComponents.ATTRIBUTE_MODIFIERS))) {
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
-        }
         if (isTurnOn(stack) == shouldBeOn) return;
 
         LibUtils.updateItemStackNbt(stack, tag -> tag.putBoolean(TURN_ON_KEY, shouldBeOn));
@@ -211,9 +194,28 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
     }
 
     @Override
-    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-        if (isThrown(stack)) return ItemAttributeModifiers.EMPTY;
-        return isTurnOn(stack) ? turnOnModifiers : turnOffModifiers;
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        super.verifyComponentsAfterLoad(stack);
+        ItemAttributeModifiers defaults = components().get(DataComponents.ATTRIBUTE_MODIFIERS);
+        ItemAttributeModifiers saved = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        if (saved == null || saved.equals(defaults)) return;
+
+        if (saved.equals(ItemAttributeModifiers.EMPTY)) {
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, defaults);
+            return;
+        }
+        if (!saved.showInTooltip() || saved.modifiers().size() != 3) return;
+
+        var base = defaults.modifiers();
+        var previousOrder = List.of(base.get(0), base.get(2), base.get(1));
+        var previousRetracted = ItemAttributeModifiers.builder()
+                .add(LibAttributes.getAttackDamage(), new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(LibAttributes.getCriticalChance(), base.get(2).modifier(), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build();
+        if (saved.modifiers().equals(previousOrder) || saved.equals(previousRetracted)) {
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, defaults);
+        }
     }
 
     @Override

@@ -113,7 +113,6 @@ public record SwordDefinition(
         private boolean canSweep = true;
         private boolean specialSweep;
         private boolean tooltipImage;
-        private boolean baseAttributes = true;
         private double criticalChance = DEFAULT_CRITICAL_CHANCE;
         private Projectile projectile;
         private int modifierIndex;
@@ -140,11 +139,6 @@ public record SwordDefinition(
 
         public Builder criticalChance(double chance) {
             criticalChance = chance;
-            return this;
-        }
-
-        public Builder withoutBaseAttributes() {
-            baseAttributes = false;
             return this;
         }
 
@@ -192,11 +186,9 @@ public record SwordDefinition(
             properties.durability(tier.getUses()).component(ConfluenceMagicLib.MOD_RARITY, rarity);
             PortItemAttributeModifiers.Builder attributesBuilder = PortItemAttributeModifiers.builder();
             attributes.forEach(entry -> attributesBuilder.add(entry.attribute(), entry.modifier(), PortEquipmentSlotGroup.MAINHAND));
-            if (baseAttributes) {
-                attributesBuilder.add(LibAttributes.getAttackDamage(), new PortAttributeModifier(ModItems.BASE_ATTACK_DAMAGE_ID, rawDamage - 1, PortAttributeModifier.Operation.ADD_VALUE), PortEquipmentSlotGroup.MAINHAND);
-                attributesBuilder.add(Attributes.ATTACK_SPEED, new PortAttributeModifier(ModItems.BASE_ATTACK_SPEED_ID, rawSpeed - 4, PortAttributeModifier.Operation.ADD_VALUE), PortEquipmentSlotGroup.MAINHAND);
-                attributesBuilder.add(LibAttributes.getCriticalChance(), new PortAttributeModifier(ModItems.BASE_CRITICAL_CHANCE_ID, criticalChance, PortAttributeModifier.Operation.ADD_VALUE), PortEquipmentSlotGroup.MAINHAND);
-            }
+            attributesBuilder.add(LibAttributes.getAttackDamage(), new PortAttributeModifier(ModItems.BASE_ATTACK_DAMAGE_ID, rawDamage - 1, PortAttributeModifier.Operation.ADD_VALUE), PortEquipmentSlotGroup.MAINHAND);
+            attributesBuilder.add(Attributes.ATTACK_SPEED, new PortAttributeModifier(ModItems.BASE_ATTACK_SPEED_ID, rawSpeed - 4, PortAttributeModifier.Operation.ADD_VALUE), PortEquipmentSlotGroup.MAINHAND);
+            attributesBuilder.add(LibAttributes.getCriticalChance(), new PortAttributeModifier(ModItems.BASE_CRITICAL_CHANCE_ID, criticalChance, PortAttributeModifier.Operation.ADD_VALUE), PortEquipmentSlotGroup.MAINHAND);
             properties.attributes(attributesBuilder.build());
             return new BuildResult(new SwordDefinition(canSweep, specialSweep, tooltipImage, tooltips, projectile), properties);
         }

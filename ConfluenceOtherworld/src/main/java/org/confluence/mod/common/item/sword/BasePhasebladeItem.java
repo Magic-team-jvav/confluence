@@ -34,10 +34,7 @@ import org.confluence.mod.client.renderer.item.PhasebladeRenderer;
 import org.confluence.mod.common.entity.projectile.sword.PhasebladeProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
-import org.confluence.mod.common.init.item.ModItems;
-import org.mesdag.portlib.wrapper.world.entity.PortEquipmentSlotGroup;
-import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
-import org.mesdag.portlib.wrapper.world.item.component.PortItemAttributeModifiers;
+import org.mesdag.portlib.wrapper.common.extensions.IPortItemExtension;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.SingletonGeoAnimatable;
 import software.bernie.geckolib.constant.DataTickets;
@@ -56,15 +53,11 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
     private static final RawAnimation IDLE_ON = RawAnimation.begin().thenLoop("idle_on");
 
     private final PhaseColor color;
-    private final PortItemAttributeModifiers turnOnModifiers;
-    private final PortItemAttributeModifiers turnOffModifiers;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected BasePhasebladeItem(Tier tier, ModRarity rarity, int rawDamage, float rawSpeed, PhaseColor color) {
-        super(tier, rarity, rawDamage, rawSpeed, SwordDefinition.builder().unbreakable().specialSweep(0.8F).withoutBaseAttributes());
+        super(tier, rarity, rawDamage, rawSpeed, SwordDefinition.builder().unbreakable().specialSweep(0.8F));
         this.color = color;
-        turnOnModifiers = createAttributes(rawDamage - 1, rawSpeed - 4);
-        turnOffModifiers = createAttributes(1, -2);
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
     }
 
@@ -86,14 +79,6 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
 
     public final PhaseColor color() {
         return color;
-    }
-
-    private static PortItemAttributeModifiers createAttributes(float attackDamage, float attackSpeed) {
-        return PortItemAttributeModifiers.builder()
-                .add(LibAttributes.getAttackDamage(), ModItems.BASE_ATTACK_DAMAGE_ID, attackDamage, PortAttributeModifier.Operation.ADD_VALUE, PortEquipmentSlotGroup.MAINHAND)
-                .add(LibAttributes.getCriticalChance(), ModItems.BASE_CRITICAL_CHANCE_ID, SwordDefinition.DEFAULT_CRITICAL_CHANCE, PortAttributeModifier.Operation.ADD_VALUE, PortEquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_SPEED, ModItems.BASE_ATTACK_SPEED_ID, attackSpeed, PortAttributeModifier.Operation.ADD_VALUE, PortEquipmentSlotGroup.MAINHAND)
-                .build();
     }
 
     public static boolean isTurnOn(ItemStack stack) {
@@ -136,7 +121,7 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (hand != InteractionHand.MAIN_HAND || !isTurnOn(stack))
+        if (hand != InteractionHand.MAIN_HAND)
             return InteractionResultHolder.pass(stack);
         if (player instanceof ServerPlayer serverPlayer) {
             var active = serverPlayer.serverLevel().getEntitiesOfClass(PhasebladeProjectile.class,
@@ -205,9 +190,10 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
         level.playSound(null, player.blockPosition(), ModSoundEvents.LIGHTSABER_OPEN.get(), SoundSource.PLAYERS, shouldBeOn ? 2.0F : 1.0F, 1.0F);
     }
 
+    // 1.20.1 的 SwordItem 主手属性绕过 PortLib 的 Item 默认实现。
     @Override
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        return (isTurnOn(stack) ? turnOnModifiers : turnOffModifiers).getAttributeModifiers(slot);
+        return IPortItemExtension.of(this).getDefaultPortAttributeModifiers(stack).getAttributeModifiers(slot);
     }
 
     @Override

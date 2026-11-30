@@ -71,18 +71,12 @@ public final class CloudSheep extends Sheep implements CritterVisual {
         return child;
     }
 
-    /// 未剪毛死亡时原版羊会改判到羊毛战利品表，这里换成云块表，避免尸体仍掉羊毛。
-    ///
-    /// 剪毛状态才回落到实体自身的表（`confluence:entities/cloud_sheep`）。
+    // 原版未剪毛羊会选用羊毛表，飘飘羊在此改用云块表。
     @Override
     public ResourceLocation getDefaultLootTable() {
         return isSheared() ? getType().getDefaultLootTable() : ModLootTables.CLOUD_SHEEP_CLOUD_BLOCK;
     }
 
-    /// 剪毛产出云块而不是羊毛。
-    ///
-    /// 1.20.1 的剪刀交互走 Forge 的 `IForgeShearable`，返回的列表由调用方
-    /// 逐个生成物品实体，因此这里只改返回值，数量与散落方式仍与原版羊一致。
     @Override
     public List<ItemStack> onSheared(@Nullable Player player, ItemStack item, Level level, BlockPos pos, int fortune) {
         level.playSound(null, this, SoundEvents.SHEEP_SHEAR, player == null ? SoundSource.BLOCKS : SoundSource.PLAYERS, 1.0F, 1.0F);

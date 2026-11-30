@@ -61,29 +61,19 @@ public class EyeOfCthulhu extends BaseBoss {
     private static final RawAnimation PHASE_TWO_IDLE = RawAnimation.begin().thenLoop("type_2");
     private static final RawAnimation PHASE_TWO_DASH = RawAnimation.begin().thenLoop("type_2_run");
 
-    /// 一阶段悬停注视状态持续时间，单位 tick。
+    // 一阶段悬停注视的时长，单位为游戏刻。
     private static final int PHASE_ONE_STARE_TICKS = 100;
-    /// 二阶段“远距离”判定阈值，单位格。
+    // 经典难度二阶段，目标超过此距离时延长停顿，单位为格。
     private static final float PHASE_TWO_STARE_FAR_DISTANCE = 8.0F;
-    /// 经典难度且目标在 8 格之外时，每 tick 暂停一次计数的概率。
-    ///
-    /// 远距离档位保留“计时偶尔停住”的随机感，但暂停会按 1/(1-p) 放大实际时长：
-    /// 原实现的 1/2 对应 2 倍（5 秒会被拉到 10 秒），而 6.0 秒对 5.0 秒只差 1.2 倍，
-    /// 因此这里取 1/6，放大倍数正好等于 1.2。
-    private static final float PHASE_TWO_STARE_CLASSIC_FAR_SKIP_CHANCE = 1.0F / 6.0F;
-    /// 二阶段冲刺链结束后的悬停停顿基准：经典难度，5.0 秒。
-    ///
-    /// 目标在 8 格之外时叠加下面的暂停概率，实际时长按 1.2 倍收敛到 6.0 秒。
-    /// 所有档位都直接给出最终时长，不再叠加历史实现里的“低血量额外计时”，
-    /// 否则同一档位会得到减半后的意外时长。
+    // 经典难度二阶段，目标在阈值外时的停顿时长，单位为游戏刻。
+    private static final int PHASE_TWO_STARE_CLASSIC_FAR_TICKS = 120;
+    // 经典难度二阶段，目标在阈值内时的停顿时长，单位为游戏刻。
     private static final int PHASE_TWO_STARE_CLASSIC_TICKS = 100;
-    /// 二阶段停顿：专家难度，4.0 秒。
-    private static final int PHASE_TWO_STARE_EXPERT_TICKS = 80;
-    /// 二阶段停顿：大师难度，4.0 秒。
-    private static final int PHASE_TWO_STARE_MASTER_TICKS = 80;
-    /// 二阶段停顿：“受够了”种子且血量不低于 15%，3.5 秒。
+    // 专家及以上难度二阶段的停顿时长，单位为游戏刻。
+    private static final int PHASE_TWO_STARE_EXPERT_AND_ABOVE_TICKS = 80;
+    // FTW种子二阶段，血量至少为 15% 时的停顿时长，单位为游戏刻。
     private static final int PHASE_TWO_STARE_FTW_TICKS = 70;
-    /// 二阶段停顿：“受够了”种子且血量低于 15%，2.0 秒。
+    // FTW种子二阶段，血量低于 15% 时的停顿时长，单位为游戏刻。
     private static final int PHASE_TWO_STARE_FTW_LOW_HEALTH_TICKS = 40;
     /// switching 动画资源长度为 1.5 秒，即 30 tick；状态时长必须覆盖完整单次播放。
     private static final int TRANSFORM_TICKS = 30;
@@ -91,11 +81,6 @@ public class EyeOfCthulhu extends BaseBoss {
     private static final int PHASE_ONE_WINDUP_TICKS = 20;
     /// 一阶段单次冲刺持续时间，单位 tick。
     private static final int PHASE_ONE_DASH_TICKS = 10;
-    /// 二阶段冲刺前的蓄力时间，单位 tick。
-    ///
-    /// 冲刺链内两次冲刺之间没有独立空档，`tickDashing` 数满后直接进入本状态，
-    /// 因此该值同时就是“疯狂冲刺的间隔”。从 10 tick 调整为 14 tick（+0.2 秒），
-    /// 给玩家留出更清晰的闪避反应窗口。
     private static final int PHASE_TWO_WINDUP_TICKS = 14;
     /// 二阶段单次冲刺持续时间，单位 tick。
     private static final int PHASE_TWO_DASH_TICKS = 20;
@@ -248,53 +233,46 @@ public class EyeOfCthulhu extends BaseBoss {
     }
 
     private void tickStaring(LivingEntity target) {
-        if (!isStareTickSkipped(target)) {
-            stateTicks++;
+        boolean phaseTwo = getCombatStage() == 2;
+        // 冲刺可能在墙内结束，飞离方块后才开始计时。
+        if (phaseTwo && level().getBlockCollisions(this, getBoundingBox()).iterator().hasNext()) {
+            setDeltaMovement(0.0, PHASE_TWO_HOVER_SPEED, 0.0);
+            faceTowards(target.getEyePosition(), 30.0F, 30.0F);
+            return;
         }
-        if (getCombatStage() == 2 && isFtw()) {
-            // 连续调用两次带冷却的生成入口，使冷却每 tick 推进两次，
-            // 不是无冷却地直接生成两只实体。
+
+        stateTicks++;
+        if (phaseTwo && isFtw()) {
+            // 二阶段大停顿期间，仆从冷却以双倍速度推进。
             tickServantSummoning(PHASE_ONE_SERVANT_COOLDOWN);
             tickServantSummoning(PHASE_ONE_SERVANT_COOLDOWN);
         }
         hoverAboveTarget(target);
+        if (phaseTwo && level().getBlockCollisions(this, getBoundingBox().expandTowards(getDeltaMovement())).iterator().hasNext()) {
+            setDeltaMovement(Vec3.ZERO);
+        }
         if (getCombatStage() == 1) {
             tickServantSummoning(PHASE_ONE_SERVANT_COOLDOWN);
         }
 
         int duration = getCombatStage() == 1
-                ? PHASE_ONE_STARE_TICKS : getPhaseTwoStareTicks();
+                ? PHASE_ONE_STARE_TICKS : getPhaseTwoStareTicks(target);
         if (stateTicks >= duration) {
             beginDashWindup();
         }
     }
 
-    /// 经典难度远距离档位的“计时暂停”判定。
-    ///
-    /// 只在经典难度（非专家、非“受够了”种子）且目标在 8 格之外时生效，
-    /// 用来给脱节的玩家留出追赶窗口。专家及以上与“受够了”种子一律固定计时。
-    private boolean isStareTickSkipped(LivingEntity target) {
-        return getCombatStage() == 2
-                && !isFtw()
-                && !isExpert()
-                && distanceTo(target) > PHASE_TWO_STARE_FAR_DISTANCE
-                && random.nextFloat() < PHASE_TWO_STARE_CLASSIC_FAR_SKIP_CHANCE;
-    }
-
-    /// 二阶段冲刺链结束后的停顿基准，单位 tick。
-    ///
-    /// 难度梯度全部由本方法给出；“受够了”种子必须最先判定，因为该种子会把
-    /// 难度编号整体加一，放在难度分支之后会让同一组时长被当成专家、大师或传奇档。
-    private int getPhaseTwoStareTicks() {
+    private int getPhaseTwoStareTicks(LivingEntity target) {
         if (isFtw()) {
             return getHealth() / getMaxHealth() < 0.15F
                     ? PHASE_TWO_STARE_FTW_LOW_HEALTH_TICKS
                     : PHASE_TWO_STARE_FTW_TICKS;
         }
         if (isExpert()) {
-            return isMaster() ? PHASE_TWO_STARE_MASTER_TICKS : PHASE_TWO_STARE_EXPERT_TICKS;
+            return PHASE_TWO_STARE_EXPERT_AND_ABOVE_TICKS;
         }
-        return PHASE_TWO_STARE_CLASSIC_TICKS;
+        return distanceToSqr(target) > PHASE_TWO_STARE_FAR_DISTANCE * PHASE_TWO_STARE_FAR_DISTANCE
+                ? PHASE_TWO_STARE_CLASSIC_FAR_TICKS : PHASE_TWO_STARE_CLASSIC_TICKS;
     }
 
     private void beginDashWindup() {

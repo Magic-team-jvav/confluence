@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.shadows.ShadowRenderer", remap = false)
 public class ShadowRendererMixin {
-
     @Inject(method = "renderEntities", at = @At("RETURN"), remap = false)
     private void confluence$renderSummonerShadows(@Coerce Object levelRenderer, EntityRenderDispatcher dispatcher, MultiBufferSource.BufferSource buffers, PoseStack poseStack, float partialTick, Frustum frustum, double cameraX, double cameraY, double cameraZ, CallbackInfoReturnable<Integer> cir) {
         AttachmentEntityRenderDispatcher.renderShadows(Minecraft.getInstance().level, poseStack, buffers, partialTick, cameraX, cameraY, cameraZ);

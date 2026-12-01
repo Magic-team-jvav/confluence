@@ -477,15 +477,6 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
         return LibUtils.switchByDifficulty(level(), false, false, false, true);
     }
 
-    protected static void saveVector(CompoundTag tag, String key, Vec3 vector) {
-        tag.putDouble(key + "X", vector.x);
-        tag.putDouble(key + "Y", vector.y);
-        tag.putDouble(key + "Z", vector.z);
-    }
-
-    protected static Vec3 loadVector(CompoundTag tag, String key) {
-        return new Vec3(tag.getDouble(key + "X"), tag.getDouble(key + "Y"), tag.getDouble(key + "Z"));
-    }
 
     protected abstract boolean isRetinazer();
 

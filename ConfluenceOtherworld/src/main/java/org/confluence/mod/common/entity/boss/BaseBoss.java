@@ -979,7 +979,17 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         if (hasCustomName()) bossEvent.setName(getDisplayName());
     }
 
-    private static ListTag saveUuidSet(Set<UUID> values) {
+    protected static void saveVector(CompoundTag tag, String key, Vec3 vector) {
+        tag.putDouble(key + "X", vector.x);
+        tag.putDouble(key + "Y", vector.y);
+        tag.putDouble(key + "Z", vector.z);
+    }
+
+    protected static Vec3 loadVector(CompoundTag tag, String key) {
+        return new Vec3(tag.getDouble(key + "X"), tag.getDouble(key + "Y"), tag.getDouble(key + "Z"));
+    }
+
+    protected static ListTag saveUuidSet(Set<UUID> values) {
         ListTag list = new ListTag();
         for (UUID value : values) {
             list.add(NbtUtils.createUUID(value));
@@ -987,7 +997,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         return list;
     }
 
-    private static void loadUuidSet(CompoundTag tag, String key, Set<UUID> destination) {
+    protected static void loadUuidSet(CompoundTag tag, String key, Set<UUID> destination) {
         destination.clear();
         ListTag list = tag.getList(key, Tag.TAG_INT_ARRAY);
         for (Tag value : list) {

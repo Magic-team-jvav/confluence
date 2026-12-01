@@ -227,12 +227,43 @@ public class QueenSlime extends BaseBoss {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("Ticks", ticks);
+        tag.putInt("Hops", hops);
+        tag.putInt("TeleportCooldown", teleportCooldown);
+        tag.putInt("ImpactTicks", impactTicks);
+        tag.putInt("BlockedFrames", blockedFrames);
+        tag.putInt("LandingAnimationTicks", landingAnimationTicks);
+        tag.putBoolean("GroundHopsDue", groundHopsDue);
+        tag.putInt("Action", action.ordinal());
+        if (impactCenter != null) saveVector(tag, "Impact", impactCenter);
+        tag.put("ImpactHits", saveUuidSet(impactHits));
+        tag.putByte("HopStage", entityData.get(HOP_STAGE));
+        tag.putFloat("AscentSpeed", entityData.get(ASCENT_SPEED));
+        tag.putBoolean("Diving", entityData.get(DATA_DIVING));
+        tag.putBoolean("Descending", entityData.get(DATA_DESCENDING_FLIGHT));
         tag.putFloat("LastSummonHealth", lastSummonHealth);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("Ticks")) {
+            ticks = tag.getInt("Ticks");
+            hops = tag.getInt("Hops");
+            teleportCooldown = tag.getInt("TeleportCooldown");
+            impactTicks = tag.getInt("ImpactTicks");
+            blockedFrames = tag.getInt("BlockedFrames");
+            landingAnimationTicks = tag.getInt("LandingAnimationTicks");
+            groundHopsDue = tag.getBoolean("GroundHopsDue");
+            action = Action.fromOrdinal(tag.getInt("Action"));
+            entityData.set(DATA_ACTION, (byte) action.ordinal());
+            impactCenter = tag.contains("ImpactX") ? loadVector(tag, "Impact") : null;
+            loadUuidSet(tag, "ImpactHits", impactHits);
+            entityData.set(HOP_STAGE, tag.getByte("HopStage"));
+            entityData.set(ASCENT_SPEED, tag.getFloat("AscentSpeed"));
+            entityData.set(DATA_DIVING, tag.getBoolean("Diving"));
+            entityData.set(DATA_DESCENDING_FLIGHT, tag.getBoolean("Descending"));
+        }
         lastSummonHealth = tag.contains("LastSummonHealth") ? tag.getFloat("LastSummonHealth") : getHealth();
         flying = isFlyingPhase();
     }

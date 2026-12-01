@@ -1050,6 +1050,21 @@ public class TheDestroyer extends MechanicalBoss {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("LaunchTicks", launchTicks);
+        tag.putInt("SpecialTicks", specialTicks);
+        tag.putInt("SpecialCooldown", specialCooldown);
+        tag.putInt("CoilTicksRemaining", coilTicksRemaining);
+        tag.putInt("LaserTicks", laserTicks);
+        tag.putInt("LaserCursor", laserCursor);
+        tag.putInt("CandidateTicks", candidateTicks);
+        tag.putBoolean("NextCoil", nextCoil);
+        tag.putBoolean("AlternateVolley", alternateVolley);
+        tag.putDouble("CoilAngle", coilAngle);
+        saveVector(tag, "DashDirection", dashDirection);
+        tag.putInt("Special", specialAttack.ordinal());
+        tag.putInt("CandidateMode", candidateMode.ordinal());
+        tag.putInt("BeamTick", entityData.get(BEAM_TICK));
+        tag.putInt("SideBeamSeed", entityData.get(SIDE_BEAM_SEED));
         tag.putInt("DestroyerBeamCount", beamCount);
         tag.putInt("DestroyerBeamCooldown", beamCooldown);
         tag.putBoolean("DestroyerMetal", isMetal());
@@ -1072,6 +1087,23 @@ public class TheDestroyer extends MechanicalBoss {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("LaunchTicks")) {
+            launchTicks = tag.getInt("LaunchTicks");
+            specialTicks = tag.getInt("SpecialTicks");
+            specialCooldown = tag.getInt("SpecialCooldown");
+            coilTicksRemaining = tag.getInt("CoilTicksRemaining");
+            laserTicks = tag.getInt("LaserTicks");
+            laserCursor = tag.getInt("LaserCursor");
+            candidateTicks = tag.getInt("CandidateTicks");
+            nextCoil = tag.getBoolean("NextCoil");
+            alternateVolley = tag.getBoolean("AlternateVolley");
+            coilAngle = tag.getDouble("CoilAngle");
+            dashDirection = loadVector(tag, "DashDirection");
+            specialAttack = SpecialAttack.values()[Mth.clamp(tag.getInt("Special"), 0, SpecialAttack.values().length - 1)];
+            candidateMode = Mode.fromOrdinal(tag.getInt("CandidateMode"));
+            entityData.set(BEAM_TICK, tag.getInt("BeamTick"));
+            entityData.set(SIDE_BEAM_SEED, tag.getInt("SideBeamSeed"));
+        }
         beamCount = tag.getInt("DestroyerBeamCount");
         beamCooldown = tag.contains("DestroyerBeamCooldown") ? tag.getInt("DestroyerBeamCooldown") : BEAM_BASE_COOLDOWN;
         entityData.set(METAL, tag.getBoolean("DestroyerMetal"));

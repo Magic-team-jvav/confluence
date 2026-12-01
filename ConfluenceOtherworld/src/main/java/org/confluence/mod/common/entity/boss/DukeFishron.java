@@ -21,6 +21,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -161,6 +162,7 @@ public class DukeFishron extends BaseBoss {
     private int phase = 1, ticks, nextAttack, dashes;
     private Vec3 dash = Vec3.ZERO;
     private Vec3 stormCenter;
+    private boolean restoreStorm;
     private double stormBottom;
     private double orbitStart;
     private boolean enraged;
@@ -169,6 +171,12 @@ public class DukeFishron extends BaseBoss {
 
     public DukeFishron(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        lookControl = new LookControl(this) {
+            @Override
+            protected boolean resetXRotOnTick() {
+                return false;
+            }
+        };
         setNoGravity(true);
     }
 
@@ -253,7 +261,9 @@ public class DukeFishron extends BaseBoss {
             case ALIGN, BLINK_WINDUP -> {
                 setDeltaMovement(phase == 3 ? Vec3.ZERO : getDeltaMovement().scale(0.55));
                 Vec3 direction = dashIntercept(player).subtract(getBoundingBox().getCenter()).normalize();
-                boolean aligned = Vec3.directionFromRotation(getXRot(), yBodyRot).dot(direction) >= DASH_ALIGNMENT;
+                Vec3 facing = Vec3.directionFromRotation(getXRot(), yBodyRot);
+                if (direction.lengthSqr() == 0) direction = facing;
+                boolean aligned = facing.dot(direction) >= DASH_ALIGNMENT;
                 faceCombatDirection(direction, TURN, TURN);
                 if (!aligned || ticks < (phase == 3 ? DARK_WINDUP : enraged ? ENRAGED_WINDUP : WINDUP))
                     return;
@@ -339,6 +349,10 @@ public class DukeFishron extends BaseBoss {
         if (!insideStorm(player.position()) || ticks >= STORM_TIME) {
             finishAttack();
             return;
+        }
+        if (restoreStorm) {
+            stormBottom = FishronProjectile.launch(this, FishronProjectile.Kind.STORM, stormCenter, Vec3.ZERO, false).getY();
+            restoreStorm = false;
         }
         Vec3 toPlayer = player.position().subtract(position());
         hover(toPlayer);
@@ -500,7 +514,24 @@ public class DukeFishron extends BaseBoss {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        if (!isSummoning()) return;
+        if (!isSummoning()) {
+            tag.putString("CombatAction", action.name());
+            tag.putInt("CombatPhase", phase);
+            tag.putInt("ActionTicks", ticks);
+            tag.putInt("NextAttack", nextAttack);
+            tag.putInt("Dashes", dashes);
+            tag.putDouble("DashX", dash.x);
+            tag.putDouble("DashY", dash.y);
+            tag.putDouble("DashZ", dash.z);
+            if (stormCenter != null) {
+                tag.putDouble("StormX", stormCenter.x);
+                tag.putDouble("StormY", stormCenter.y);
+                tag.putDouble("StormZ", stormCenter.z);
+                tag.putDouble("OrbitStart", orbitStart);
+                tag.putDouble("StormBottom", stormBottom);
+            }
+            return;
+        }
         tag.putBoolean("SummonBreaching", action == Action.SUMMON_BREACH);
         tag.putDouble("SummonWaterY", summonWaterY);
         tag.putDouble("SummonStartY", summonStartY);
@@ -511,6 +542,31 @@ public class DukeFishron extends BaseBoss {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("CombatAction")) {
+            Action saved;
+            try {
+                saved = Action.valueOf(tag.getString("CombatAction"));
+            } catch (IllegalArgumentException ignored) {
+                saved = Action.RECOVER;
+            }
+            phase = Mth.clamp(tag.getInt("CombatPhase"), 1, 3);
+            entityData.set(DARK_SKY, phase == 3);
+            nextAttack = Math.max(0, tag.getInt("NextAttack"));
+            dashes = tag.getInt("Dashes");
+            dash = new Vec3(tag.getDouble("DashX"), tag.getDouble("DashY"), tag.getDouble("DashZ"));
+            if (saved == Action.ORBIT || saved == Action.STORM) {
+                if (tag.contains("StormX") && tag.contains("StormY") && tag.contains("StormZ")) {
+                    stormCenter = new Vec3(tag.getDouble("StormX"), tag.getDouble("StormY"), tag.getDouble("StormZ"));
+                    orbitStart = tag.getDouble("OrbitStart");
+                    stormBottom = tag.getDouble("StormBottom");
+                    restoreStorm = saved == Action.STORM;
+                } else saved = Action.RECOVER;
+            }
+            begin(saved);
+            ticks = Math.max(0, tag.getInt("ActionTicks"));
+            entityData.set(ACTION_START, (int) level().getGameTime() - ticks);
+            return;
+        }
         if (!tag.contains("SummonWaterY")) return;
         summonWaterY = tag.getDouble("SummonWaterY");
         summonStartY = tag.getDouble("SummonStartY");
@@ -665,6 +721,7 @@ public class DukeFishron extends BaseBoss {
     }
 
     private void finishAttack() {
+        restoreStorm = false;
         stormCenter = null;
         begin(Action.RECOVER);
     }

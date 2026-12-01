@@ -2,6 +2,7 @@ package org.confluence.mod.common.entity.boss;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,6 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -195,6 +197,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private final List<PollenCloud> pollen = new ArrayList<>();
     private CombatState combatState = CombatState.RECOVER;
     private LivingEntity combatTarget;
+    private UUID savedSkillTarget;
     private float targetHealth;
     private float targetAbsorption;
     private int unhurtTicks;
@@ -220,6 +223,12 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
     public Plantera(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        lookControl = new LookControl(this) {
+            @Override
+            protected boolean resetXRotOnTick() {
+                return false;
+            }
+        };
         this.noPhysics = true;
         setNoGravity(true);
         this.xpReward = 2000;
@@ -396,6 +405,11 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private void updateTarget(LivingEntity current) {
+        if (savedSkillTarget != null) {
+            if (current != null && savedSkillTarget.equals(current.getUUID()))
+                combatTarget = current;
+            savedSkillTarget = null;
+        }
         if (current == null || current != combatTarget || current.getHealth() < targetHealth
                 || current.getAbsorptionAmount() < targetAbsorption) unhurtTicks = 0;
         else unhurtTicks++;
@@ -624,7 +638,8 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private Vec3 aim(LivingEntity victim) {
-        return victim.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter()).normalize();
+        Vec3 direction = victim.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter()).normalize();
+        return direction.lengthSqr() == 0 ? getLookAngle() : direction;
     }
 
     private void fire(Variant variant, Vec3 velocity) {
@@ -1053,6 +1068,38 @@ public class Plantera extends BaseBoss implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("SunlightCooldown", sunlightCooldown);
+        tag.putInt("ActionTicks", actionTicks);
+        tag.putInt("BasicClock", basicClock);
+        tag.putInt("ComboTicks", comboTicks);
+        tag.putInt("PollenCast", pollenCast);
+        tag.putInt("ComboPollenCast", comboPollenCast);
+        tag.putInt("Dashes", dashes);
+        tag.putInt("UnhurtTicks", unhurtTicks);
+        tag.putBoolean("Combo", combo);
+        tag.putBoolean("SkillHit", skillHit);
+        tag.putBoolean("DashHit", dashHit);
+        tag.putBoolean("DashCanSplit", dashCanSplit);
+        tag.putFloat("TargetHealth", targetHealth);
+        tag.putFloat("TargetAbsorption", targetAbsorption);
+        saveVector(tag, "DashVelocity", dashVelocity);
+        tag.putInt("Action", combatState.ordinal());
+        if (combatTarget != null) tag.putUUID("SkillTarget", combatTarget.getUUID());
+        else if (savedSkillTarget != null) tag.putUUID("SkillTarget", savedSkillTarget);
+        tag.putIntArray("Regeneration", regenerationTicks);
+        tag.putIntArray("SunlightHits", sunlightHits.stream().mapToInt(Integer::intValue).toArray());
+        ListTag clouds = new ListTag();
+        for (PollenCloud cloud : pollen) {
+            CompoundTag entry = new CompoundTag();
+            entry.putInt("Cast", cloud.cast);
+            entry.putInt("Age", cloud.age);
+            entry.putBoolean("Thinned", cloud.thinned);
+            entry.putBoolean("Hit", cloud.hitPlayer);
+            saveVector(entry, "Center", cloud.center);
+            saveVector(entry, "Velocity", cloud.velocity);
+            clouds.add(entry);
+        }
+        tag.put("Pollen", clouds);
         tag.putInt(PHASE_TAG, getPhase());
         tag.putLong("DestroyedTentacles", destroyedTentacles);
         tag.putInt(ENRAGED_TICKS_TAG, enragedTicks);
@@ -1061,6 +1108,40 @@ public class Plantera extends BaseBoss implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("SunlightCooldown")) {
+            sunlightCooldown = tag.getInt("SunlightCooldown");
+            actionTicks = tag.getInt("ActionTicks");
+            basicClock = tag.getInt("BasicClock");
+            comboTicks = tag.getInt("ComboTicks");
+            pollenCast = tag.getInt("PollenCast");
+            comboPollenCast = tag.getInt("ComboPollenCast");
+            dashes = tag.getInt("Dashes");
+            unhurtTicks = tag.getInt("UnhurtTicks");
+            combo = tag.getBoolean("Combo");
+            skillHit = tag.getBoolean("SkillHit");
+            dashHit = tag.getBoolean("DashHit");
+            dashCanSplit = tag.getBoolean("DashCanSplit");
+            targetHealth = tag.getFloat("TargetHealth");
+            targetAbsorption = tag.getFloat("TargetAbsorption");
+            dashVelocity = loadVector(tag, "DashVelocity");
+            combatState = CombatState.values()[Mth.clamp(tag.getInt("Action"), 0, CombatState.values().length - 1)];
+            savedSkillTarget = tag.hasUUID("SkillTarget") ? tag.getUUID("SkillTarget") : null;
+            int[] regeneration = tag.getIntArray("Regeneration");
+            System.arraycopy(regeneration, 0, regenerationTicks, 0, Math.min(regeneration.length, regenerationTicks.length));
+            sunlightHits.clear();
+            for (int tick : tag.getIntArray("SunlightHits")) sunlightHits.addLast(tick);
+            pollen.clear();
+            ListTag clouds = tag.getList("Pollen", CompoundTag.TAG_COMPOUND);
+            for (int i = 0; i < clouds.size(); i++) {
+                CompoundTag entry = clouds.getCompound(i);
+                PollenCloud cloud = new PollenCloud(entry.getInt("Cast"), loadVector(entry, "Center"));
+                cloud.velocity = loadVector(entry, "Velocity");
+                cloud.age = entry.getInt("Age");
+                cloud.thinned = entry.getBoolean("Thinned");
+                cloud.hitPlayer = entry.getBoolean("Hit");
+                pollen.add(cloud);
+            }
+        }
         entityData.set(DATA_PHASE, Mth.clamp(tag.getInt(PHASE_TAG), 0, 1));
         destroyedTentacles = tag.getLong("DestroyedTentacles");
         enragedTicks = Mth.clamp(tag.getInt(ENRAGED_TICKS_TAG), 0, 200);

@@ -840,6 +840,11 @@ public class BrainOfCthulhu extends BaseBoss {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (phaseTwoCurveStart != null && phaseTwoCurveControl != null && phaseTwoCurveEnd != null) {
+            saveVector(tag, "CurveStart", phaseTwoCurveStart);
+            saveVector(tag, "CurveControl", phaseTwoCurveControl);
+            saveVector(tag, "CurveEnd", phaseTwoCurveEnd);
+        }
         tag.putBoolean(PHASE_TWO_TAG, phase2);
         tag.putBoolean("OpaqueIllusions", hasOpaqueIllusions());
         tag.putInt(PHASE_TWO_STATE_TAG, phaseTwoState.ordinal());
@@ -879,13 +884,14 @@ public class BrainOfCthulhu extends BaseBoss {
         phaseTwoState = PhaseTwoState.fromOrdinal(tag.getInt(PHASE_TWO_STATE_TAG));
         phaseTwoStateTicks = Math.max(0, tag.getInt(PHASE_TWO_STATE_TICKS_TAG));
         phaseTwoDashRemaining = Math.max(0, tag.getInt(PHASE_TWO_DASH_REMAINING_TAG));
-        // 曲线控制点不写入存档；恢复后从当前位置重新开始当前曲线段，避免跨版本坐标残留。
-        if (phaseTwoState == PhaseTwoState.STALKING || phaseTwoState == PhaseTwoState.DASHING) {
+        if (tag.contains("CurveStartX") && tag.contains("CurveControlX") && tag.contains("CurveEndX")) {
+            phaseTwoCurveStart = loadVector(tag, "CurveStart");
+            phaseTwoCurveControl = loadVector(tag, "CurveControl");
+            phaseTwoCurveEnd = loadVector(tag, "CurveEnd");
+        } else if (phaseTwoState == PhaseTwoState.STALKING
+                || phaseTwoState == PhaseTwoState.DASHING && phaseTwoStateTicks > PHASE2_DASH_WINDUP_TICKS) {
             phaseTwoStateTicks = 0;
         }
-        phaseTwoCurveStart = null;
-        phaseTwoCurveControl = null;
-        phaseTwoCurveEnd = null;
         phaseOneState = PhaseOneState.fromOrdinal(tag.getInt(PHASE_ONE_STATE_TAG));
         phaseOneStateTicks = Math.max(0, tag.getInt(PHASE_ONE_STATE_TICKS_TAG));
         phaseOneInertia = new Vec3(tag.getDouble(PHASE_ONE_INERTIA_X_TAG), tag.getDouble(PHASE_ONE_INERTIA_Y_TAG), tag.getDouble(PHASE_ONE_INERTIA_Z_TAG));

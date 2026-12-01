@@ -1,6 +1,7 @@
 package org.confluence.mod.common.entity.boss;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -510,13 +511,56 @@ public class DeerClops extends BaseBoss {
         lastSolidPosition = null;
     }
 
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("IntroComplete", introComplete);
+        tag.putInt("AttackCooldown", attackCooldown);
+        tag.putInt("IceWaveStep", iceWaveStep);
+        tag.putInt("IceAttackCount", iceAttackCount);
+        tag.putInt("PassiveHandTicks", passiveHandTicks);
+        tag.putInt("PassiveHandWave", passiveHandWave);
+        tag.putInt("RoarCooldown", roarCooldown);
+        tag.putInt("TraversalJumpCooldown", traversalJumpCooldown);
+        tag.putFloat("AttackFacingYaw", attackFacingYaw);
+        saveVector(tag, "IceWaveOrigin", iceWaveOrigin);
+        saveVector(tag, "IceWaveDirection", iceWaveDirection);
+        saveVector(tag, "AttackFacingDirection", attackFacingDirection);
+        tag.putInt("State", getCombatState().ordinal());
+        tag.putInt("StateTicks", stateTicks);
+        tag.putBoolean("Phasing", noPhysics);
+        if (lastSolidPosition != null) saveVector(tag, "Solid", lastSolidPosition);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("IntroComplete")) {
+            introComplete = tag.getBoolean("IntroComplete");
+            attackCooldown = tag.getInt("AttackCooldown");
+            iceWaveStep = tag.getInt("IceWaveStep");
+            iceAttackCount = tag.getInt("IceAttackCount");
+            passiveHandTicks = tag.getInt("PassiveHandTicks");
+            passiveHandWave = tag.getInt("PassiveHandWave");
+            roarCooldown = tag.getInt("RoarCooldown");
+            traversalJumpCooldown = tag.getInt("TraversalJumpCooldown");
+            attackFacingYaw = tag.getFloat("AttackFacingYaw");
+            iceWaveOrigin = loadVector(tag, "IceWaveOrigin");
+            iceWaveDirection = loadVector(tag, "IceWaveDirection");
+            attackFacingDirection = loadVector(tag, "AttackFacingDirection");
+            setCombatState(CombatState.fromOrdinal(tag.getInt("State")));
+            stateTicks = tag.getInt("StateTicks");
+            noPhysics = tag.getBoolean("Phasing");
+            setNoGravity(noPhysics);
+            if (tag.contains("SolidX")) lastSolidPosition = loadVector(tag, "Solid");
+        }
+    }
+
     private void tickWithoutCombatTarget() {
         finishPhasing();
         navigation.stop();
         setFarInvulnerable(false);
         resetTraversalTracking();
-        introComplete = false;
-        attackCooldown = 0;
         iceWaveStep = -1;
         setCombatState(CombatState.IDLE);
     }

@@ -256,6 +256,17 @@ public final class LivingEntityEvents {
         }
         LivingEntity living = event.getEntity();
 
+        /// 神圣盔甲套装：神圣防护闪避下一次伤害（无法闪避无视无敌帧的伤害来源）。
+        if (living instanceof ServerPlayer serverPlayer
+                && !event.isCanceled()
+                && event.getAmount() > 0.0F
+                && serverPlayer.hasEffect(ModEffects.HOLY_PROTECTION)
+                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            ModArmorBonus.consumeHolyProtection(serverPlayer);
+            event.setCanceled(true);
+            return;
+        }
+
         /// 附魔：虚空强袭增伤、偏转闪避投射物、舍己为人治疗队友
         event.setAmount(EnchantmentBehaviors.incomingDamage(event, living, event.getAmount()));
 

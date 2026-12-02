@@ -810,6 +810,7 @@ public final class ModTabs {
                         storage.accept(ChestBlocks.CRIMSON_CHEST.get());
                         storage.accept(ChestBlocks.CORRUPTION_CHEST.get());
                         storage.accept(ChestBlocks.JUNGLE_CHEST.get());
+                        storage.accept(ChestBlocks.LIHZAHRD_CHEST.get());
                         storage.accept(ChestBlocks.ICE_CHEST.get());
                         storage.accept(ChestBlocks.DESERT_CHEST.get());
                         storage.accept(ChestBlocks.OCEAN_CHEST.get());
@@ -1927,7 +1928,7 @@ public final class ModTabs {
                         forbidden_set.accept(ArmorItems.FORBIDDEN_BOOTS.get());
                         /// 盔甲附魔书（统一排在最后，按能附着的部位排布；暂不开放附魔台，只能从创造栏或战利品取得）
                         HolderLookup.RegistryLookup<Enchantment> armorEnchantments = parameters.holders().lookupOrThrow(Registries.ENCHANTMENT);
-                        CreativeModeTab.Output armorEnchantmentBooks = GroupItem.belongsTo("armor_enchantments", output);
+                        CreativeModeTab.Output armorEnchantmentBooks = output;
                         // 头盔
                         armorEnchantmentBooks.accept(LibEnchantmentUtils.enchantedBook(armorEnchantments, ModEnchantments.SUMMONER_PACT, 3));
                         // 胸甲
@@ -2080,17 +2081,17 @@ public final class ModTabs {
                         acceptAll(LanceItems.ITEMS, output, "lance");
                         acceptAll(FlailItems.ITEMS, output, "flail");
 
-                        /// 附魔书：统一排在最后；不足 3 种的分类不单独成组
+                        /// 附魔书：统一排在最后，不再分组
                         HolderLookup.RegistryLookup<Enchantment> registryLookup = parameters.holders().lookupOrThrow(Registries.ENCHANTMENT);
                         output.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.FLAIL_WIND_BURST, 3));
                         output.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.FLAIL_TURBINE, 2));
                         output.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.MULTI_BOOMERANG, 3));
-                        CreativeModeTab.Output weaponEnchantments = GroupItem.belongsTo("weapon_enchantments", output);
+                        CreativeModeTab.Output weaponEnchantments = output;
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.CRITICAL_STRIKE, 3));
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.VIGOROUS, 3));
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.SOUL_RESONANCE, 3));
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.VOID_STRIKE, 3));
-                        CreativeModeTab.Output meleeEnchantments = GroupItem.belongsTo("melee_enchantments", output);
+                        CreativeModeTab.Output meleeEnchantments = output;
                         meleeEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.FLANKING_STRIKE, 3));
                         meleeEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.STUN, 3));
                         meleeEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.SOUL_SIPHON, 3));
@@ -2163,9 +2164,9 @@ public final class ModTabs {
                         CreativeModeTab.Output bullet = GroupItem.belongsTo("bullet", output);
                         GunItems.BULLET_ITEMS.forEach(bullet::accept);
 
-                        /// 弓弩附魔书：统一排在最后
+                        /// 弓弩附魔书：统一排在最后，不再分组
                         HolderLookup.RegistryLookup<Enchantment> registryLookup = parameters.holders().lookupOrThrow(Registries.ENCHANTMENT);
-                        CreativeModeTab.Output rangedEnchantments = GroupItem.belongsTo("ranged_enchantments", output);
+                        CreativeModeTab.Output rangedEnchantments = output;
                         rangedEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.BURST_BOWSTRING, 3));
                         rangedEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.MULTI_CHARGE, 3));
                         rangedEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.RAPID_CHARGE, 3));
@@ -2182,10 +2183,10 @@ public final class ModTabs {
 
                         acceptAll(ManaWeaponItems.ITEMS, output);
 
-                        /// 附魔书：统一排在最后
+                        /// 附魔书：统一排在最后，不再分组
                         HolderLookup.RegistryLookup<Enchantment> registryLookup = parameters.holders().lookupOrThrow(Registries.ENCHANTMENT);
                         /// 魔法武器（奥术防护是纯盔甲附魔，已放到盔甲页）
-                        CreativeModeTab.Output magicEnchantments = GroupItem.belongsTo("magic_enchantments", output);
+                        CreativeModeTab.Output magicEnchantments = output;
                         magicEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.MANA_REGENERATION, 3));
                         magicEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.EFFICIENT_MAGIC, 1));
                         magicEnchantments.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.CELESTIAL_ABSORPTION, 2));
@@ -2209,7 +2210,7 @@ public final class ModTabs {
                         acceptAll(PetItems.ITEMS, output);
                         acceptAll(MountItems.ITEMS, output);
 
-                        /// 附魔书：统一排在最后（召唤师契约是头盔附魔，已放到盔甲页）；只有一种，暂不单独成组
+                        /// 附魔书：统一排在最后（召唤师契约是头盔附魔，已放到盔甲页）
                         HolderLookup.RegistryLookup<Enchantment> registryLookup = parameters.holders().lookupOrThrow(Registries.ENCHANTMENT);
                         output.accept(LibEnchantmentUtils.enchantedBook(registryLookup, ModEnchantments.WHIP_SWEEP, 2));
                     })

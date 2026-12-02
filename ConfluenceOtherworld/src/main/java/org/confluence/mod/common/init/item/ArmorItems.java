@@ -1165,27 +1165,41 @@ public class ArmorItems {
             .geo("armor/crystal_assassin_armor")
             .rarity(ModRarity.PINK));
 
+    /// 神圣盔甲：四个头部件分别对应近战、远程、魔法、召唤。
     public static final DeferredItem<BaseArmorItem> HALLOWED_MASK = register("hallowed_mask", "神圣面具", ModArmorMaterials.HALLOWED_MASK_MATERIAL, ArmorItem.Type.HELMET, builder -> builder
             .geo("armor/hallowed_armor", true)
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .meleeDamage(0.10)
+            .criticalChance(0.10)
+            .attribute(Attributes.ATTACK_SPEED, 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     public static final DeferredItem<BaseArmorItem> HALLOWED_HEADGEAR = register("hallowed_headgear", "神圣头饰", ModArmorMaterials.HALLOWED_HEADGEAR_MATERIAL, ArmorItem.Type.HELMET, builder -> builder
             .geo("armor/hallowed_armor", true)
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .magicDamage(0.12)
+            .criticalChance(0.12)
+            .additionalMana(100));
     public static final DeferredItem<BaseArmorItem> HALLOWED_HOOD = register("hallowed_hood", "神圣兜帽", ModArmorMaterials.HALLOWED_HOOD_MATERIAL, ArmorItem.Type.HELMET, builder -> builder
             .geo("armor/hallowed_armor", true)
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .attribute(ConfluenceMagicLib.MINION_CAPACITY, 1, AttributeModifier.Operation.ADD_VALUE)
+            .summonDamage(0.10));
     public static final DeferredItem<BaseArmorItem> HALLOWED_HELMET = register("hallowed_helmet", "神圣头盔", ModArmorMaterials.HALLOWED_ARMOR_MATERIALS, ArmorItem.Type.HELMET, builder -> builder
             .geo("armor/hallowed_armor", true)
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .rangedDamage(0.15)
+            .criticalChance(0.08));
     public static final DeferredItem<BaseArmorItem> HALLOWED_CHESTPLATE = register("hallowed_chestplate", "神圣胸甲", ModArmorMaterials.HALLOWED_ARMOR_MATERIALS, ArmorItem.Type.CHESTPLATE, builder -> builder
             .geo("armor/hallowed_armor", true)
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .criticalChance(0.07));
     public static final DeferredItem<BaseArmorItem> HALLOWED_LEGGINGS = register("hallowed_leggings", "神圣护腿", ModArmorMaterials.HALLOWED_ARMOR_MATERIALS, ArmorItem.Type.LEGGINGS, builder -> builder
             .geo("armor/hallowed_armor", true)
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .fiveClassesDamage(0.07));
     public static final DeferredItem<BaseArmorItem> HALLOWED_BOOTS = register("hallowed_boots", "神圣靴子", ModArmorMaterials.HALLOWED_ARMOR_MATERIALS, ArmorItem.Type.BOOTS, builder -> builder
             .geo("armor/hallowed_armor", true)
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
     public static final DeferredItem<BaseArmorItem> TIKI_MASK = register("tiki_mask", "提基面具", ModArmorMaterials.TIKI_ARMOR_MATERIALS, ArmorItem.Type.HELMET, builder -> builder
             .geo("armor/tiki_armor")

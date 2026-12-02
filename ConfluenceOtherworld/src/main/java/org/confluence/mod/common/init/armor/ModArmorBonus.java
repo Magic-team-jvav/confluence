@@ -99,6 +99,8 @@ public final class ModArmorBonus {
     public static final ValueType<List<MobEffectInstanceData>, MobEffectInstancesValue> HURT$ENEMY$AWARD$EFFECTS = ValueType.create(Confluence.asResource("hurt_enemy_award_effects"), MobEffectInstancesValue.MERGE, MobEffectInstancesValue.CODEC, List.of(), MobEffectInstancesValue::new);
     public static final ValueType.UnitType FLOWER$PETAL = ValueType.UnitType.of(Confluence.asResource("flower_petal"));
     public static final ValueType.UnitType TITANIUM$SHARDS = ValueType.UnitType.of(Confluence.asResource("titanium_shards"));
+    /// 神圣盔甲套装：命中敌怪时给予神圣防护，闪避下一次伤害。
+    public static final ValueType.UnitType HALLOWED$PROTECTION = ValueType.UnitType.of(Confluence.asResource("hallowed_protection"));
     public static final ValueType.UnitType LAVA$IMMUNE = ValueType.UnitType.of(Confluence.asResource("lava_immune"));
     public static final ValueType.IntegerType DURABILITY$REPAIR$AMOUNT$PER$SECOND$IN$LAVA = ValueType.IntegerType.of(Confluence.asResource("durability_repair_amount_per_second_in_lava"), IntegerValue.GET_MAX, 0);
     public static final ValueType.IntegerType FORTUNE = ValueType.IntegerType.of(Confluence.asResource("fortune"), AS_ENCHANTMENT_INT_CR, 0);
@@ -136,6 +138,11 @@ public final class ModArmorBonus {
     private static final int JUMP_WINDOW_TICKS = 60;
     private static final ResourceLocation HIGHLAND_JUMP_SPEED_ID = Confluence.asResource("highland_jump_speed");
     private static final ResourceLocation HEAVY_JUMP_SLOW_ID = Confluence.asResource("reinforced_mail_jump_slow");
+
+    /// 神圣防护：闪避触发后的冷却起点（世界时间）。
+    public static final String HOLY_PROTECTION_COOLDOWN_TAG = "confluence.holy_protection_cooldown";
+    private static final int HOLY_PROTECTION_COOLDOWN_TICKS = 600;
+    private static final int HOLY_PROTECTION_DURATION_TICKS = 600;
     // endregion
 
     @SuppressWarnings("all")
@@ -323,7 +330,15 @@ public final class ModArmorBonus {
         // 禁戒套装：奖励由 activateArmorSetBonus 主动触发，这里只声明套装身份与提示条数。
         FORBIDDEN_SET = register("forbidden_set", 1, FORBIDDEN_MASK, FORBIDDEN_ROBE, FORBIDDEN_TROUSERS, FORBIDDEN_BOOTS, key -> {});
 
-        // todo	水晶刺客盔甲、神圣盔甲
+        /// 神圣套装：命中敌怪获得神圣防护，闪避后进入 30 秒冷却。兜帽额外 +2 仆从上限。
+        Consumer<ArmorSetBonusKey> hallowedSet = key -> key.unit(HALLOWED$PROTECTION);
+        register("hallowed_mask_set", 1, HALLOWED_MASK, HALLOWED_CHESTPLATE, HALLOWED_LEGGINGS, HALLOWED_BOOTS, hallowedSet);
+        register("hallowed_helmet_set", 1, HALLOWED_HELMET, HALLOWED_CHESTPLATE, HALLOWED_LEGGINGS, HALLOWED_BOOTS, hallowedSet);
+        register("hallowed_headgear_set", 1, HALLOWED_HEADGEAR, HALLOWED_CHESTPLATE, HALLOWED_LEGGINGS, HALLOWED_BOOTS, hallowedSet);
+        register("hallowed_hood_set", 2, HALLOWED_HOOD, HALLOWED_CHESTPLATE, HALLOWED_LEGGINGS, HALLOWED_BOOTS, key -> {
+            key.unit(HALLOWED$PROTECTION);
+            key.entry(TCItems.ATTRIBUTES, AttributeModifiersValue.simple(ConfluenceMagicLib.MINION_CAPACITY, key.id, 2, AttributeModifier.Operation.ADD_VALUE));
+        });
 
         register("diamond_set", 1, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, key -> {
             key.of(FORTUNE, 2);
@@ -506,6 +521,27 @@ public final class ModArmorBonus {
         }
     }
 
+    /// 命中敌怪时给予神圣防护；冷却中或已持有该效果时不重复给予。
+    public static void tryGrantHolyProtection(ServerPlayer player) {
+        if (!hasType(player, HALLOWED$PROTECTION) || player.hasEffect(ModEffects.HOLY_PROTECTION)) return;
+        long gameTime = player.level().getGameTime();
+        if (player.getPersistentData().getLong(HOLY_PROTECTION_COOLDOWN_TAG) > gameTime) return;
+        player.addEffect(new MobEffectInstance(ModEffects.HOLY_PROTECTION, HOLY_PROTECTION_DURATION_TICKS, 0, false, false));
+    }
+
+    /// 神圣防护被消耗：移除效果并从此刻开始 30 秒冷却。
+    public static void consumeHolyProtection(ServerPlayer player) {
+        player.removeEffect(ModEffects.HOLY_PROTECTION);
+        player.getPersistentData().putLong(HOLY_PROTECTION_COOLDOWN_TAG, player.level().getGameTime() + HOLY_PROTECTION_COOLDOWN_TICKS);
+    }
+
+    /// 脱下神圣盔甲后不应继续保留神圣防护。
+    public static void validateHolyProtection(ServerPlayer player) {
+        if (player.hasEffect(ModEffects.HOLY_PROTECTION) && !hasType(player, HALLOWED$PROTECTION)) {
+            player.removeEffect(ModEffects.HOLY_PROTECTION);
+        }
+    }
+
     private static Consumer<ArmorSetBonusKey> armor(double value) {
         return key -> key.entry(TCItems.ATTRIBUTES, AttributeModifiersValue.simple(Attributes.ARMOR, key.id, value, AttributeModifier.Operation.ADD_VALUE));
     }
@@ -628,11 +664,14 @@ public final class ModArmorBonus {
     }
 
     public static void onAttacked(ServerPlayer player, DamageSource damageSource, LivingEntity victim) {
-        if (victim instanceof Enemy) hurtEnemyAwardEffects:{
-            List<MobEffectInstanceData> effects = getValue(player, HURT$ENEMY$AWARD$EFFECTS);
-            if (effects.isEmpty()) break hurtEnemyAwardEffects;
-            for (MobEffectInstanceData effect : effects) {
-                player.addEffect(effect.create());
+        if (victim instanceof Enemy) {
+            tryGrantHolyProtection(player);
+            hurtEnemyAwardEffects:{
+                List<MobEffectInstanceData> effects = getValue(player, HURT$ENEMY$AWARD$EFFECTS);
+                if (effects.isEmpty()) break hurtEnemyAwardEffects;
+                for (MobEffectInstanceData effect : effects) {
+                    player.addEffect(effect.create());
+                }
             }
         }
         if (hasType(player, FLOWER$PETAL)) flowerPetal:{
@@ -694,6 +733,7 @@ public final class ModArmorBonus {
         if (gameTime % 40 == 0 && isArmorSet(player, EMBER_ROBE_SET) && !player.hasEffect(ModEffects.INFERNO)) {
             player.addEffect(new MobEffectInstance(ModEffects.INFERNO, 200, 0, false, false));
         }
+        validateHolyProtection(player);
         /// 跳跃后 3 秒：高地加速，强化链甲减速
         long lastJump = player.getPersistentData().getLong(LAST_JUMP_TAG);
         boolean justJumped = lastJump > 0L && gameTime - lastJump < JUMP_WINDOW_TICKS;

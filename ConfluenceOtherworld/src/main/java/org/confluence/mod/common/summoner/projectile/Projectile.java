@@ -2,8 +2,11 @@ package org.confluence.mod.common.summoner.projectile;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.RegistryObject;
+import org.confluence.lib.common.LibDamageTypes;
+import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityType;
 import org.confluence.mod.common.summoner.attachmentEntity.MomentumAttachmentEntity;
+import org.jetbrains.annotations.NotNull;
 
 public abstract class Projectile extends MomentumAttachmentEntity {
 
@@ -11,6 +14,11 @@ public abstract class Projectile extends MomentumAttachmentEntity {
 
     public Projectile(RegistryObject<? extends AttachmentEntityType<?>> type) {
         super(type);
+    }
+
+    @Override
+    public @NotNull AttachmentEntityDamageSource getDamageSource() {
+        return new AttachmentEntityDamageSource(LibDamageTypes.of(getLevel(), LibDamageTypes.SUMMONER, null, owner).typeHolder(), null, owner, getPos(), this);
     }
 
     @Override

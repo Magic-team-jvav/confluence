@@ -194,6 +194,7 @@ public final class ModClientEvents {
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.IMP_FIREBALL.get(), new ImpFireballRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.DEADLY_SPHERE.get(), new DeadlySphereRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.SANGUINE_BAT.get(), new SanguineBatRenderer());
+            AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.ENCHANTED_THROWING_KNIVES.get(), new EnchantedThrowingKnivesRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.TERRAPRISMA.get(), new TerraprismaRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.SLIME.get(), new SlimeMinionRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.SNOW_FLINX.get(), new SnowFlinxRenderer());
@@ -1240,6 +1241,7 @@ public final class ModClientEvents {
     public static void model$RegisterAdditional(ModelEvent.RegisterAdditional event) {
         event.register(TongueRenderer.SEGMENT_MODEL);
         WhipModelRegister.register(event);
+        event.register(EnchantedThrowingKnivesRenderer.MODEL);
         event.register(Zenith.PowerSource.LIGHTS_BANE.getTexture());
         event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
     }

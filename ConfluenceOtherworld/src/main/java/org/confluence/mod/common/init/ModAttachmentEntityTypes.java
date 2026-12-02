@@ -28,6 +28,7 @@ public final class ModAttachmentEntityTypes {
     public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<VexTotemMinion>> VEX_TOTEM = register("vex_totem", VexTotemMinion::new);
     public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<DeadlySphereMinion>> DEADLY_SPHERE = register("deadly_sphere", DeadlySphereMinion::new);
     public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<SanguineBatMinion>> SANGUINE_BAT = register("sanguine_bat", SanguineBatMinion::new);
+    public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<EnchantedThrowingKnives>> ENCHANTED_THROWING_KNIVES = register("enchanted_throwing_knives", EnchantedThrowingKnives::new);
     public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<TerraprismaMinion>> TERRAPRISMA = register("terraprisma", TerraprismaMinion::new);
     public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<SlimeMinion>> SLIME = register("slime", SlimeMinion::new);
     public static final DeferredHolder<AttachmentEntityType<? extends AttachmentEntity>, AttachmentEntityType<SnowFlinxMinion>> SNOW_FLINX = register("snow_flinx", SnowFlinxMinion::new);

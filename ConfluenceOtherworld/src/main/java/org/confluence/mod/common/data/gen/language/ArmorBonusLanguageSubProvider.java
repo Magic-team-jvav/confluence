@@ -32,6 +32,11 @@ public final class ArmorBonusLanguageSubProvider {
         language.add("armor_set_bonus.confluence.gladiator_set.0", "Immunity to Knockback", "免疫击退");
         language.add("armor_set_bonus.confluence.golden_set.0", "+1 Armor", "+1 护甲值");
         language.add("armor_set_bonus.confluence.guards_set.0", "10% chance to save ammo", "10%几率省下弹药");
+        language.add("armor_set_bonus.confluence.hallowed_headgear_set.0", "Become immune after striking an enemy", "攻击敌人后进入免疫状态");
+        language.add("armor_set_bonus.confluence.hallowed_helmet_set.0", "Become immune after striking an enemy", "攻击敌人后进入免疫状态");
+        language.add("armor_set_bonus.confluence.hallowed_hood_set.0", "Become immune after striking an enemy", "攻击敌人后进入免疫状态");
+        language.add("armor_set_bonus.confluence.hallowed_hood_set.1", "Increases your max number of minions by 2", "仆从数量上限增加2");
+        language.add("armor_set_bonus.confluence.hallowed_mask_set.0", "Become immune after striking an enemy", "攻击敌人后进入免疫状态");
         language.add("armor_set_bonus.confluence.heim_set.0", "Grant you 4 health of absorption, and grant it again every 5 seconds", "赋予4点生命值的伤害吸收，每隔5秒钟再次赋予");
         language.add("armor_set_bonus.confluence.hermit_set.0", "Increase maximum soul capacity by 20", "灵魂上限增加20");
         language.add("armor_set_bonus.confluence.hunters_set.0", "Applies Hunt effect to struck enemies", "为击中的敌人附加狩猎效果");

@@ -344,6 +344,10 @@ public final class ModDataTipProvider implements DataProvider {
                 translate(language, "tooltip.item.terra_curio.mana_regeneration_band.1",
                         "Increases mana regeneration speed",
                         "提高魔力再生速度",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320)),
+                translate(language, "tooltip.item.terra_curio.mana_regeneration_band.2",
+                        "Slowly regenerates life",
+                        "缓慢再生生命",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))), Map.of(), false, true));
         add(root, AccessoryItems.MECHANICAL_LENS.get(), entry(vbox(0,
                 translate(language, "tooltip.item.confluence.mechanical_lens.0",

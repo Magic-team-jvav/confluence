@@ -792,6 +792,7 @@ public final class ModTabs {
                         storage.accept(ChestBlocks.CRIMSON_CHEST.get());
                         storage.accept(ChestBlocks.CORRUPTION_CHEST.get());
                         storage.accept(ChestBlocks.JUNGLE_CHEST.get());
+                        storage.accept(ChestBlocks.LIHZAHRD_CHEST.get());
                         storage.accept(ChestBlocks.ICE_CHEST.get());
                         storage.accept(ChestBlocks.DESERT_CHEST.get());
                         storage.accept(ChestBlocks.OCEAN_CHEST.get());
@@ -1907,7 +1908,7 @@ public final class ModTabs {
                         forbidden_set.accept(ArmorItems.FORBIDDEN_BOOTS.get());
 
                         /// 盔甲附魔书（统一排在最后，按能附着的部位排布；暂不开放附魔台，只能从创造栏或战利品取得）
-                        CreativeModeTab.Output armorEnchantmentBooks = GroupItem.belongsTo("armor_enchantments", output);
+                        CreativeModeTab.Output armorEnchantmentBooks = output;
                         // 头盔
                         armorEnchantmentBooks.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.SUMMONER_PACT.get(), 3));
                         // 胸甲
@@ -2059,16 +2060,16 @@ public final class ModTabs {
                         acceptAll(LanceItems.ITEMS, output, "lance");
                         acceptAll(FlailItems.ITEMS, output, "flail");
 
-                        /// 附魔书：统一排在最后；不足 3 种的分类不单独成组
+                        /// 附魔书：统一排在最后，不再分组
                         output.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.FLAIL_WIND_BURST.get(), 3));
                         output.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.FLAIL_TURBINE.get(), 2));
                         output.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.MULTI_BOOMERANG.get(), 3));
-                        CreativeModeTab.Output weaponEnchantments = GroupItem.belongsTo("weapon_enchantments", output);
+                        CreativeModeTab.Output weaponEnchantments = output;
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.CRITICAL_STRIKE.get(), 3));
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.VIGOROUS.get(), 3));
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.SOUL_RESONANCE.get(), 3));
                         weaponEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.VOID_STRIKE.get(), 3));
-                        CreativeModeTab.Output meleeEnchantments = GroupItem.belongsTo("melee_enchantments", output);
+                        CreativeModeTab.Output meleeEnchantments = output;
                         meleeEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.FLANKING_STRIKE.get(), 3));
                         meleeEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.STUN.get(), 3));
                         meleeEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.SOUL_SIPHON.get(), 3));
@@ -2140,8 +2141,8 @@ public final class ModTabs {
                         CreativeModeTab.Output bullet = GroupItem.belongsTo("bullet", output);
                         GunItems.BULLET_ITEMS.forEach(bullet::accept);
 
-                        /// 弓弩附魔书：统一排在最后
-                        CreativeModeTab.Output rangedEnchantments = GroupItem.belongsTo("ranged_enchantments", output);
+                        /// 弓弩附魔书：统一排在最后，不再分组
+                        CreativeModeTab.Output rangedEnchantments = output;
                         rangedEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.BURST_BOWSTRING.get(), 3));
                         rangedEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.MULTI_CHARGE.get(), 3));
                         rangedEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.RAPID_CHARGE.get(), 3));
@@ -2157,9 +2158,9 @@ public final class ModTabs {
 
                         acceptAll(ManaWeaponItems.ITEMS, output);
 
-                        /// 附魔书：统一排在最后
+                        /// 附魔书：统一排在最后，不再分组
                         /// 魔法武器（奥术防护是纯盔甲附魔，已放到盔甲页）
-                        CreativeModeTab.Output magicEnchantments = GroupItem.belongsTo("magic_enchantments", output);
+                        CreativeModeTab.Output magicEnchantments = output;
                         magicEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.MANA_REGENERATION.get(), 3));
                         magicEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.EFFICIENT_MAGIC.get(), 1));
                         magicEnchantments.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.CELESTIAL_ABSORPTION.get(), 2));
@@ -2183,7 +2184,7 @@ public final class ModTabs {
                         acceptAll(PetItems.ITEMS, output);
                         acceptAll(MountItems.ITEMS, output);
 
-                        /// 附魔书：统一排在最后（召唤师契约是头盔附魔，已放到盔甲页）；只有一种，暂不单独成组
+                        /// 附魔书：统一排在最后（召唤师契约是头盔附魔，已放到盔甲页）
                         output.accept(LibEnchantmentUtils.enchantedBook(ModEnchantments.WHIP_SWEEP.get(), 2));
                     })
                     .withTabsBefore(MAGES.getId())

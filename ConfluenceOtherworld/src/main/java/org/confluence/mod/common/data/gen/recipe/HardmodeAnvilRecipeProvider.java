@@ -646,6 +646,55 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
                 " /  ",
                 "/   "
         )));
+        // 神圣套（a=神圣锭x1，b=神圣锭x2，c=神圣锭x3，各部件总计 12/12/12/12/24/10/8）
+        hardmodeAnvil(writer, ArmorItems.HALLOWED_HEADGEAR.toStack(), PortShapedRecipePattern.of(Map.of(
+                'c', AmountIngredient.of(3, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                "  c",
+                "ccc"
+        )));
+        hardmodeAnvil(writer, ArmorItems.HALLOWED_HELMET.toStack(), PortShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED),
+                'c', AmountIngredient.of(3, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                " cbc",
+                "b  b"
+        )));
+        hardmodeAnvil(writer, ArmorItems.HALLOWED_MASK.toStack(), PortShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                " bbb",
+                "b  b",
+                "   b"
+        )));
+        hardmodeAnvil(writer, ArmorItems.HALLOWED_HOOD.toStack(), PortShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                "  b ",
+                " bbb",
+                "b  b"
+        )));
+        hardmodeAnvil(writer, ArmorItems.HALLOWED_CHESTPLATE.toStack(), PortShapedRecipePattern.of(Map.of(
+                'c', AmountIngredient.of(3, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                "c  c",
+                "ccc ",
+                "ccc "
+        )));
+        hardmodeAnvil(writer, ArmorItems.HALLOWED_LEGGINGS.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(1, ModTags.Items.INGOTS_HALLOWED),
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                "aba ",
+                "a  a",
+                "b  b"
+        )));
+        hardmodeAnvil(writer, ArmorItems.HALLOWED_BOOTS.toStack(), PortShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                "b  b",
+                "b  b"
+        )));
         // 叶绿
         hardmodeAnvil(writer, HoeShovelItems.CHLOROPHYTE_HOE_SHOVEL.toStack(), PortShapedRecipePattern.of(Map.of(
                 'a', AmountIngredient.of(2, ModTags.Items.INGOTS_CHLOROPHYTE),

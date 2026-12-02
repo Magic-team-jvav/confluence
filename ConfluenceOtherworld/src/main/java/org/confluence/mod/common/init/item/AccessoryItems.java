@@ -94,7 +94,10 @@ public class AccessoryItems {
             MAGNET_FLOWER = registerCurio("magnet_flower", "磁花", builder -> builder.noTooltip().rarity(PINK)),
             ARCANE_FLOWER = registerCurio("arcane_flower", "奥术花", builder -> builder.noTooltip().rarity(PINK)),
             BAND_OF_STARPOWER = registerCurioWithEnglishName("band_of_starpower", "星力手环", "Band of Starpower", builder -> builder.noTooltip()),
-            MANA_REGENERATION_BAND = registerCurio("mana_regeneration_band", "魔力再生手环", builder -> builder.noTooltip()),
+            /// 魔力再生手环：魔力侧沿用星力手环的加成，同时必须具备再生手环的生命再生能力，
+            /// 因此改由 `BandOfRegeneration` 承载（生命再生只在 item 类里实现，数据表没有对应标记）。
+            MANA_REGENERATION_BAND = registerDirectlyWithEnglishName("mana_regeneration_band", "魔力再生手环", "Mana Regeneration Band",
+                    name -> new BandOfRegeneration(BaseCurioItem.builder(name).noTooltip())),
             MAGIC_CUFFS = registerCurio("magic_cuffs", "魔法手铐", builder -> builder.noTooltip().rarity(GREEN)),
             CELESTIAL_CUFFS = registerCurio("celestial_cuffs", "天界手铐", builder -> builder.noTooltip().rarity(PINK)),
             MANA_CLOAK = registerCurio("mana_cloak", "魔力斗篷", builder -> builder.noTooltip().rarity(PINK)),

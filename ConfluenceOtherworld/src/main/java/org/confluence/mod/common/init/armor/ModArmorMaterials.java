@@ -322,10 +322,12 @@ public final class ModArmorMaterials {
             16, SoundEvents.ARMOR_EQUIP_LEATHER, Items.BONE,
             "crystal_assassin", 0.0F, 0.0F);
 
-    public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HALLOWED_MASK_MATERIAL = registerSingletonMaterial("hallowed_mask_material", ArmorItem.Type.HELMET, 7, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed_mask", 2.0F, 0);
-    public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HALLOWED_HEADGEAR_MATERIAL = registerSingletonMaterial("hallowed_headgear_material", ArmorItem.Type.HELMET, 3, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed_headgear", 2.0F, 0);
+    /// 神圣套：防御按项目内钛金套拟合——原作里神圣头部件比钛金头部件各高 1 点，
+    /// 胸甲与护腿则完全持平，这里按同样的压缩比例套到本项目的钛金套数值上。
+    public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HALLOWED_MASK_MATERIAL = registerSingletonMaterial("hallowed_mask_material", ArmorItem.Type.HELMET, 8, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed_mask", 2.0F, 0);
+    public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HALLOWED_HEADGEAR_MATERIAL = registerSingletonMaterial("hallowed_headgear_material", ArmorItem.Type.HELMET, 4, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed_headgear", 2.0F, 0);
     public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HALLOWED_HOOD_MATERIAL = registerSingletonMaterial("hallowed_hood_material", ArmorItem.Type.HELMET, 1, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed_hood", 2.0F, 0);
-    public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HALLOWED_ARMOR_MATERIALS = registerArmorMaterial("hallowed_armor_materials", 4, 8, 7, 7, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed", 2.0F, 0);
+    public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HALLOWED_ARMOR_MATERIALS = registerArmorMaterial("hallowed_armor_materials", 5, 7, 7, 6, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed", 2.0F, 0);
 
     public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> HIGHLAND_ARMOR_MATERIALS = registerArmorMaterial("highland_armor_materials",
             4, 6, 6, 4,

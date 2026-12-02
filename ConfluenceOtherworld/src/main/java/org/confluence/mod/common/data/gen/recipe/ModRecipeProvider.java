@@ -256,7 +256,8 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
         )));
 
         workshop(writer, AccessoryItems.ANGLER_TACKLE_BAG.toStack(), Ingredient.of(AccessoryItems.HIGH_TEST_FISHING_LINE), Ingredient.of(AccessoryItems.TACKLE_BOX), Ingredient.of(TCItems.ANGLER_EARRING));
-        workshop(writer, AccessoryItems.MAGIC_CUFFS.toStack(), Ingredient.of(AccessoryItems.MANA_REGENERATION_BAND), Ingredient.of(TCItems.SHACKLE));
+        /// 魔法手铐：星力手环 + 镣铐（与原作一致，不再经过魔力再生手环）。
+        workshop(writer, AccessoryItems.MAGIC_CUFFS.toStack(), Ingredient.of(AccessoryItems.BAND_OF_STARPOWER), Ingredient.of(TCItems.SHACKLE));
         workshop(writer, AccessoryItems.CELESTIAL_CUFFS.toStack(), Ingredient.of(AccessoryItems.MAGIC_CUFFS), Ingredient.of(AccessoryItems.CELESTIAL_MAGNET));
         workshop(writer, AccessoryItems.CELESTIAL_EMBLEM.toStack(), Ingredient.of(AccessoryItems.CELESTIAL_MAGNET), Ingredient.of(TCItems.AVENGER_EMBLEM));
         workshop(writer, AccessoryItems.LAVAPROOF_TACKLE_BAG.toStack(), Ingredient.of(AccessoryItems.LAVAPROOF_FISHING_HOOK), Ingredient.of(AccessoryItems.ANGLER_TACKLE_BAG));

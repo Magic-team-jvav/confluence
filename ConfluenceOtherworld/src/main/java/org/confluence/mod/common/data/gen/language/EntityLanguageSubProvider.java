@@ -119,6 +119,7 @@ public final class EntityLanguageSubProvider {
         language.add("summon.confluence.slime", "Baby Slime", "史莱姆宝宝");
         language.add("summon.confluence.snow_flinx", "Snow Flinx Minion", "小雪怪");
         language.add("summon.confluence.spider", "Spider", "蜘蛛");
+        language.add("summon.confluence.enchanted_throwing_knives", "Enchanted Throwing Knives", "附魔飞刀");
         language.add("summon.confluence.terraprisma", "Terraprisma", "泰拉棱镜");
         language.add("summon.confluence.sanguine_bat", "Sanguine Bat", "血蝙蝠");
         language.add("summon.confluence.twins", "Twins", "双子魔眼");

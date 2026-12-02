@@ -45,6 +45,7 @@ public final class ModAttachmentEntityTypes {
 
     public static final RegistryObject<AttachmentEntityType<SanguineBatMinion>> SANGUINE_BAT = register("sanguine_bat", SanguineBatMinion::new);
 
+    public static final RegistryObject<AttachmentEntityType<EnchantedThrowingKnives>> ENCHANTED_THROWING_KNIVES = register("enchanted_throwing_knives", EnchantedThrowingKnives::new);
     public static final RegistryObject<AttachmentEntityType<TerraprismaMinion>> TERRAPRISMA = register("terraprisma", TerraprismaMinion::new);
 
     public static final RegistryObject<AttachmentEntityType<SlimeMinion>> SLIME = register("slime", SlimeMinion::new);

@@ -1,6 +1,11 @@
 package org.confluence.mod.common.init.item;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.ConfluenceMagicLib;
@@ -207,6 +212,33 @@ public class SummonItems {
                     },
                     null
             ));
+    public static final PortDeferredItem<SummonerWeaponItem<EnchantedThrowingKnives>> BLADE_STAFF = registerItemWithEnglishName("blade_staff", "刃杖", "Blade Staff", () -> new SummonerWeaponItem<>(
+                    new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(ConfluenceMagicLib.MOD_RARITY, ModRarity.BLUE),
+                    ModAttachmentEntityTypes.ENCHANTED_THROWING_KNIVES,
+                    MinionSlotType.Minion,
+                    0.6F,
+                    0.0F,
+                    7.5F,
+                    ModSoundEvents.USE_MINION_WEAPON,
+                    (weapon, player, stack) -> {
+                        EnchantedThrowingKnives minion = weapon.createMinion(player, stack);
+                        SummonerHelper helper = SummonerHelper.get(player);
+                        if (helper.canSummon(weapon.getSlotType(stack), minion.getSlotCost())) {
+                            PathNode idle = minion.getInterpolatedIdleState(1.0F);
+                            Vec3 center = player.getBoundingBox().getCenter();
+                            minion.init(idle.modifyPos(new Vec3(center.x, idle.pos().y, center.z)));
+                            helper.add(minion);
+                        }
+                    },
+                    null
+            ) {
+                @Override
+                public List<Component> getTooltips(ItemStack stack, Player player) {
+                    List<Component> tooltips = super.getTooltips(stack, player);
+                    tooltips.add(Component.translatable("item.confluence.blade_staff.tooltip").withStyle(ChatFormatting.GRAY));
+                    return tooltips;
+                }
+            });
     public static final PortDeferredItem<SummonerWeaponItem<TerraprismaMinion>> TERRAPRISMA = registerItem("terraprisma", "泰拉棱镜", () -> new SummonerWeaponItem<>(
                     new Item.Properties().stacksTo(1).component(ConfluenceMagicLib.MOD_RARITY, ModRarity.PINK),
                     ModAttachmentEntityTypes.TERRAPRISMA,

@@ -70,8 +70,8 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                 .numberGradient(0xE5ADC8, 0xB0E8E3).register(output);
         new Builder(BossEntities.SKELETRON.getId()).tall().fillRegion(25, 25, 6).nameTopInset(8).numberY(58)
                 .sections(new BarSection(37, 182, false, 0xD8BE9D, 0xF8FFF5, Optional.empty(), -12),
-                        new BarSection(56, 45, true, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(43, 33, 66, 24, 11))),
-                        new BarSection(155, 45, false, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(147, 33, 66, 24, 11))))
+                        new BarSection(56, 45, true, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(43, 32, 66, 25, 11))),
+                        new BarSection(155, 45, false, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(147, 32, 66, 25, 11))))
                 .register(output);
         new Builder(BossEntities.THE_DESTROYER.getId()).tall().textures("destroyer", "destroyer").section(37, 182, false)
                 .nameTopInset(12).numberGradient(0x76B8ED, 0xB4F3FF)

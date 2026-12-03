@@ -33,7 +33,7 @@ public final class InterfaceLanguageSubProvider {
         language.add("config.jade.plugin_confluence.jade_network_component", "Mechanical Info", "机械信息");
         language.add("config.jade.plugin_confluence.jade_ponder_component", "Ponder Info", "思索信息");
         language.add("config.jade.plugin_confluence.jade_tombstone_info", "Tombstone Info", "墓石信息");
-        language.add("confluence.difficulty_notice.ask", "You are in mediumcore! Do you want to change to softcore?", "你现在处于中核模式！是否更改为到软核模式？");
+        language.add("confluence.difficulty_notice.ask", "Mediumcore drops items on death! Change to softcore (no item drops)?", "你现在处于中核模式（死亡掉落物品）！是否更改为到软核模式（死亡不掉落物品）？");
         language.add("confluence.difficulty_notice.cancel", "Cancel and ask again later", "取消并在下次询问");
         language.add("confluence.difficulty_notice.confirm", "Confirm and do not ask again", "确认并不再询问");
         language.add("confluence.difficulty_notice.never", "Never", "永不");

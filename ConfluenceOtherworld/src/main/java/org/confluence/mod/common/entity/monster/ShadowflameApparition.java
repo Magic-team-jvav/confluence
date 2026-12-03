@@ -10,11 +10,21 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.init.ModSoundEvents;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
 
 public class ShadowflameApparition extends BaseFlyingMonster {
+    private static final RawAnimation FLY = RawAnimation.begin().thenLoop("move.fly");
+
     public ShadowflameApparition(EntityType<? extends ShadowflameApparition> type, Level level) {
         super(type, level);
         noPhysics = true;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "Fly", 0, state -> state.setAndContinue(FLY)));
     }
 
     @Override

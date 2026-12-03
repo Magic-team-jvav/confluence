@@ -642,7 +642,8 @@ public class MonsterEntities {
                     .build());
 
     // 地下沙漠：蛇蜥怪、沙贼与沙漠蠕虫
-    public static final RegistryObject<EntityType<BaseWarriorMonster>> BASILISK = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("basilisk", "蛇蜥怪", 1.6F, 1.55F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.8, true)),
+    /// 蛇蜥怪：追击时进入疾跑（移动速度 +0.15）并播放 `move.run`，失去目标后回到 `move.walk`。
+    public static final RegistryObject<EntityType<BaseWarriorMonster>> BASILISK = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerAcceleratingLand("basilisk", "蛇蜥怪", 1.6F, 1.55F, 0.15, 1.8, true, BaseWarriorMonster.LandAnimationProfile.WALK_RUN, BaseWarriorMonster.LandSoundProfile.ROUTINE)),
             () -> CreatureAttributeBuilder.creature().maxHealth(141).armor(16).armorToughness(6).attackDamage(34).followRange(32).movementSpeed(0.35).attackKnockback(1).knockbackResistance(0.73).build());
     public static final RegistryObject<EntityType<SandPoacher>> SAND_POACHER = withAttributes(registerEntity("sand_poacher", "沙贼", EntityType.Builder.of(SandPoacher::new, MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(167).armor(11).armorToughness(4).attackDamage(35).followRange(64).attackKnockback(1).knockbackResistance(0.55).stepHeight(3.2).jumpStrength(0.5)

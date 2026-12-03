@@ -50,8 +50,9 @@ public final class GeoDeathModelAdapter {
         poseStack.mulPose(Axis.YP.rotationDegrees(-living.getYRot() + 180));
         Matrix4f pose = poseStack.last().pose();
         Collection<GeoBone> bones = new ArrayList<>();
-        bones.addAll(geoRenderer.getGeoModel().getAnimationProcessor().getRegisteredBones().stream()
-                .filter(GeoBone.class::isInstance).map(GeoBone.class::cast).toList());
+        for (GeoBone root : bakedGeoModel.topLevelBones()) {
+            flattenBone(bones, root);
+        }
         for (GeoBone bone : bones) {
             if (ClientUtils.DEATH_BONE_NAME.equals(bone.getName())) {
                 bones.clear();

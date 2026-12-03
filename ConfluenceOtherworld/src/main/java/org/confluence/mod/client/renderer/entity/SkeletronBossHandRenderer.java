@@ -46,7 +46,7 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
         super(
                 context,
                 new ExplicitGeoModel<>(
-                        Confluence.asResource("geo/entity/boss/skeletron.geo.json"),
+                        Confluence.asResource("geo/entity/boss/skeletron_hand.geo.json"),
                         Confluence.asResource("textures/entity/boss/skeletron.png"),
                         null),
                 false,
@@ -89,6 +89,7 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
         return light;
     }
 
+
     @Override
     public void renderRecursively(
             PoseStack poseStack,
@@ -105,9 +106,6 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
             float green,
             float blue,
             float alpha) {
-        if (!bone.getName().equals("bone3")) {
-            return;
-        }
 
         GeoBone palm = findDirectChild(bone, "hand");
         GeoBone forearm = findDirectChild(bone, "arm2");

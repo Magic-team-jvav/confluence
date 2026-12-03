@@ -180,7 +180,8 @@ public final class DeathEffectHandler {
         active.removeIf(DeadBodyPartEntity::isRemoved);
         try {
             for (DeathEffect effect : pending) {
-                if (effect.removeSource() && ModClientConfigs.GORE_EFFECT.get().isInvalidFor(effect.source(), null))
+                if (effect.source().level() != level || !effect.source().isDeadOrDying()
+                        || effect.removeSource() && ModClientConfigs.GORE_EFFECT.get().isInvalidFor(effect.source(), null))
                     continue;
                 List<DeadBodyPartEntity> added = new ArrayList<>();
                 try {
@@ -189,8 +190,11 @@ public final class DeathEffectHandler {
                         level.addEntity(part);
                         if (level.getEntity(part.getId()) == part) added.add(part);
                     }
-                    // 只有实际加入客户端世界的碎片才能替换原实体。
-                    if (effect.removeSource() && !added.isEmpty() && effect.source().level() == level)
+                    if (added.size() != effect.parts().size()) {
+                        for (DeadBodyPartEntity part : added) part.discard();
+                        continue;
+                    }
+                    if (effect.removeSource() && !added.isEmpty())
                         effect.source().discard();
                     active.addAll(added);
                 } catch (RuntimeException exception) {

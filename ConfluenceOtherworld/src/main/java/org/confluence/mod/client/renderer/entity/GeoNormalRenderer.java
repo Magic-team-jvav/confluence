@@ -27,6 +27,7 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRenderer<T> {
+
     protected final boolean rotateAlongPitch;
     protected final float modelScale;
     protected final float modelOffsetY;

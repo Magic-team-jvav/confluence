@@ -66,8 +66,11 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                 .numberGradient(0xF3AC38, 0xFADE69).register(output);
         new Builder(BossEntities.QUEEN_SLIME.getId()).fillRegion(17, 17, 6).section(38, 181, false)
                 .numberGradient(0xE5ADC8, 0xB0E8E3).register(output);
-        new Builder(BossEntities.SKELETRON.getId())
-                .numberGradient(0xD8BE9D, 0xF8FFF5).register(output);
+        new Builder(BossEntities.SKELETRON.getId()).tall().fillRegion(25, 25, 6).nameTopInset(8).numberY(58)
+                .sections(new BarSection(37, 182, false, 0xD8BE9D, 0xF8FFF5, Optional.empty(), -12),
+                        new BarSection(56, 45, true, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(43, 33, 66, 24, 11))),
+                        new BarSection(155, 45, false, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(147, 33, 66, 24, 11))))
+                .register(output);
         new Builder(BossEntities.THE_DESTROYER.getId()).tall().textures("destroyer", "destroyer").section(37, 182, false)
                 .nameTopInset(12).numberGradient(0x76B8ED, 0xB4F3FF)
                 .phase(TheDestroyer.PHASE_TWO_BAR, phase -> phase.numberGradient(0xFF8868, 0xFFCF8C))
@@ -230,7 +233,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
         /// 单段血条的左边界、满血宽度和扣减方向。
         Builder section(int left, int width, boolean reverse) {
             BarSection old = sections.get(0);
-            return sections(new BarSection(left, width, reverse, old.numberColor(), old.numberEndColor()));
+            return sections(new BarSection(left, width, reverse, old.numberColor(), old.numberEndColor(), old.partRegion(), old.numberOffsetY()));
         }
 
         Builder sections(BarSection... sections) {
@@ -245,7 +248,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
 
         /// 为各段读数设置从左到右的 RGB 渐变。
         Builder numberGradient(int start, int end) {
-            sections = sections.stream().map(s -> new BarSection(s.left(), s.width(), s.reverse(), start, end)).toList();
+            sections = sections.stream().map(s -> new BarSection(s.left(), s.width(), s.reverse(), start, end, s.partRegion(), s.numberOffsetY())).toList();
             return this;
         }
 
@@ -351,8 +354,19 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     /// @param reverse        为 `true` 时保留右端、从左侧扣减，为 `false` 时保留左端、从右侧扣减
     /// @param numberColor    血量数字左侧的 RGB 颜色
     /// @param numberEndColor 血量数字右侧的 RGB 颜色，资源包省略此项时整段使用左侧颜色
+    /// @param partRegion     部件可隐藏的底框区域及填充相对默认位置的纵向偏移
+    /// @param numberOffsetY  下方读数相对样式基准的纵向像素偏移
     public record BarSection(int left, int width, boolean reverse, int numberColor,
-                             int numberEndColor) {
+                             int numberEndColor, Optional<PartRegion> partRegion,
+                             int numberOffsetY) {
+        public BarSection(int left, int width, boolean reverse, int numberColor, int numberEndColor, Optional<PartRegion> partRegion) {
+            this(left, width, reverse, numberColor, numberEndColor, partRegion, 0);
+        }
+
+        public BarSection(int left, int width, boolean reverse, int numberColor, int numberEndColor) {
+            this(left, width, reverse, numberColor, numberEndColor, Optional.empty());
+        }
+
         /// 指定单个血量段的纯色，其余段可独立配色。
         public BarSection(int left, int width, boolean reverse, int numberColor) {
             this(left, width, reverse, numberColor, numberColor);
@@ -364,8 +378,21 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                 Codec.BOOL.fieldOf("reverse").forGetter(BarSection::reverse),
                 Codec.intRange(0, 0xFFFFFF).optionalFieldOf("number_color", 0xBFA268).forGetter(BarSection::numberColor),
                 Codec.intRange(0, 0xFFFFFF).optionalFieldOf("number_end_color").forGetter(section ->
-                        section.numberColor() == section.numberEndColor() ? Optional.empty() : Optional.of(section.numberEndColor()))
-        ).apply(instance, (left, width, reverse, color, endColor) ->
-                new BarSection(left, width, reverse, color, endColor.orElse(color))));
+                        section.numberColor() == section.numberEndColor() ? Optional.empty() : Optional.of(section.numberEndColor())),
+                PartRegion.CODEC.optionalFieldOf("part_region").forGetter(BarSection::partRegion),
+                Codec.intRange(-4096, 4096).optionalFieldOf("number_offset_y", 0).forGetter(BarSection::numberOffsetY)
+        ).apply(instance, (left, width, reverse, color, endColor, part, numberOffsetY) ->
+                new BarSection(left, width, reverse, color, endColor.orElse(color), part, numberOffsetY)));
+    }
+
+    /// 坐标相对底框单帧。血量归零时跳过该区域，填充偏移同时用于取样和绘制。
+    public record PartRegion(int x, int y, int width, int height, int fillOffsetY) {
+        private static final Codec<PartRegion> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 4096).fieldOf("x").forGetter(PartRegion::x),
+                Codec.intRange(0, 4096).fieldOf("y").forGetter(PartRegion::y),
+                Codec.intRange(1, 4096).fieldOf("width").forGetter(PartRegion::width),
+                Codec.intRange(1, 4096).fieldOf("height").forGetter(PartRegion::height),
+                Codec.intRange(-4096, 4096).fieldOf("fill_offset_y").forGetter(PartRegion::fillOffsetY)
+        ).apply(instance, PartRegion::new));
     }
 }

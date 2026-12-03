@@ -56,7 +56,9 @@ public final class GeoDeathModelAdapter {
                     .ifPresentOrElse(root -> flattenBone(bones, root),
                             () -> bones.addAll(wofRenderer.getGeoModel().getAnimationProcessor().getRegisteredBones()));
         } else {
-            bones.addAll(geoRenderer.getGeoModel().getAnimationProcessor().getRegisteredBones());
+            for (GeoBone root : bakedGeoModel.topLevelBones()) {
+                flattenBone(bones, root);
+            }
         }
         for (GeoBone bone : bones) {
             if (ClientUtils.DEATH_BONE_NAME.equals(bone.getName())) {

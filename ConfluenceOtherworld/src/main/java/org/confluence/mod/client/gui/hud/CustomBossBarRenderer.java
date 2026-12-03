@@ -14,12 +14,15 @@ import net.neoforged.neoforge.common.TranslatableEnum;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.gui.hud.BossBarStyles.BarSection;
 import org.confluence.mod.client.gui.hud.BossBarStyles.BarStyle;
+import org.confluence.mod.client.gui.hud.BossBarStyles.PartRegion;
 import org.confluence.mod.client.handler.ClientBossBarTracker;
 import org.confluence.mod.client.handler.ClientBossBarTracker.BossBarData;
 import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.Health;
 import org.jetbrains.annotations.ApiStatus;
 import org.joml.Matrix4f;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public final class CustomBossBarRenderer {
@@ -50,7 +53,13 @@ public final class CustomBossBarRenderer {
         int frame = (int) Math.min(style.frames() - 1, (Util.getMillis() - data.styleSince()) / style.frameMillis());
         int frameY = frame * style.frameHeight();
         int numberTop = style.numberTop(frame);
-        graphics.blit(style.frame(), x, y, 0, frameY, style.frameWidth(), style.frameHeight(), style.textureWidth(), style.textureHeight());
+        List<PartRegion> hidden = new ArrayList<>();
+        for (int i = 0; i < style.sections().size(); i++) {
+            if (i >= data.health().size() || data.health().get(i).current() <= 0) {
+                style.sections().get(i).partRegion().ifPresent(hidden::add);
+            }
+        }
+        drawFrame(graphics, style, x, y, frameY, 0, 0, style.frameWidth(), style.frameHeight(), hidden, 0);
         // 血量与布局按同一顺序配对，渲染器无需认识激光眼、魔焰眼或其他具体 Boss。
         for (int i = 0; i < style.sections().size() && i < data.health().size(); i++) {
             drawHealth(graphics, style, style.sections().get(i), data.health().get(i), x, y, frame, numberTop, valueOffsetX, valueOffsetY);
@@ -94,16 +103,38 @@ public final class CustomBossBarRenderer {
         return increment + Math.max(0, Math.max(nameOffsetY, valueOffsetY));
     }
 
+    private static void drawFrame(GuiGraphics graphics, BarStyle style, int x, int y, int frameY,
+                                  int left, int top, int right, int bottom, List<PartRegion> hidden, int index) {
+        if (left >= right || top >= bottom) return;
+        for (int i = index; i < hidden.size(); i++) {
+            PartRegion part = hidden.get(i);
+            int cutLeft = Math.max(left, part.x());
+            int cutRight = Math.min(right, part.x() + part.width());
+            int cutTop = Math.max(top, part.y());
+            int cutBottom = Math.min(bottom, part.y() + part.height());
+            if (cutLeft >= cutRight || cutTop >= cutBottom) continue;
+            drawFrame(graphics, style, x, y, frameY, left, top, right, cutTop, hidden, i + 1);
+            drawFrame(graphics, style, x, y, frameY, left, cutBottom, right, bottom, hidden, i + 1);
+            drawFrame(graphics, style, x, y, frameY, left, cutTop, cutLeft, cutBottom, hidden, i + 1);
+            drawFrame(graphics, style, x, y, frameY, cutRight, cutTop, right, cutBottom, hidden, i + 1);
+            return;
+        }
+        graphics.blit(style.frame(), x + left, y + top, left, frameY + top, right - left, bottom - top,
+                style.textureWidth(), style.textureHeight());
+    }
+
     // 静态和动态样式只在填充绘制处选择，底框、裁切方向与数字排版保持一致。
     private static void drawHealth(GuiGraphics graphics, BarStyle style, BarSection section, Health health, int x, int y, int frame, int numberTop, int offsetX, int offsetY) {
+        if (section.partRegion().isPresent() && health.current() <= 0) return;
+        int fillOffset = section.partRegion().map(PartRegion::fillOffsetY).orElse(0);
         int width = filledWidth(section.width(), health.current(), health.maximum());
         int sourceX = section.left() + (section.reverse() ? section.width() - width : 0);
         if (width > 0) {
             if (ModClientConfigs.BOSS_BAR_STYLE.get() == Style.DYNAMIC && flowingFillShader != null) {
                 graphics.flush();
-                renderFlowingFill(graphics, style.fill(), x + sourceX, y + style.healthY(), width, sourceX, style.fillSourceY(frame), style.fillHeight(), style.textureWidth(), style.fillTextureHeight());
+                renderFlowingFill(graphics, style.fill(), x + sourceX, y + style.healthY() + fillOffset, width, sourceX, style.fillSourceY(frame) + fillOffset, style.fillHeight(), style.textureWidth(), style.fillTextureHeight());
             } else {
-                graphics.blit(style.fill(), x + sourceX, y + style.healthY(), sourceX, style.fillSourceY(frame), width, style.fillHeight(), style.textureWidth(), style.fillTextureHeight());
+                graphics.blit(style.fill(), x + sourceX, y + style.healthY() + fillOffset, sourceX, style.fillSourceY(frame) + fillOffset, width, style.fillHeight(), style.textureWidth(), style.fillTextureHeight());
             }
         }
         if (ModClientConfigs.BOSS_BAR_NUMBERS_VISIBLE.isFalse() || health.maximum() <= 0) return;
@@ -113,7 +144,7 @@ public final class CustomBossBarRenderer {
         float scale = Math.min(1.0F, (section.width() - 4.0F) / font.width(value));
         graphics.pose().pushPose();
         float center = x + (style.sections().size() == 1 ? style.frameWidth() * 0.5F : section.left() + section.width() * 0.5F);
-        int top = y + numberTop;
+        int top = y + numberTop + section.numberOffsetY();
         NumberPosition position = ModClientConfigs.BOSS_BAR_NUMBER_POSITION.get();
         float halfWidth = font.width(value) * scale * 0.5F;
         // 窄屏侧边容不下完整数值时，回到血条下方。

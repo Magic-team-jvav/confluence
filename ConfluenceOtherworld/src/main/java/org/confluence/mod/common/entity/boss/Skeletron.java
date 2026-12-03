@@ -29,6 +29,9 @@ import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
+import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.Health;
+
+import java.util.List;
 
 /// 骷髅王本体。
 ///
@@ -38,6 +41,7 @@ import org.confluence.mod.common.item.common.TreasureBagItem;
 ///
 /// 手部实体是可重建的临时部件。这里只保存每个槽位是否已摧毁及剩余生命，
 /// 避免区块重载复活已摧毁的手，或复制仍然存活的手。
+
 public class Skeletron extends BaseBoss {
     /// 非旋转阶段相对目标眼睛的悬浮偏移，单位均为方块。
     private static final double FLOAT_HEIGHT_ABOVE_TARGET = 7.0D;
@@ -499,6 +503,13 @@ public class Skeletron extends BaseBoss {
     @Override
     protected float getBossBarMaximumHealth() {
         return getMaxHealth() + handMaxHealth * 2.0F;
+    }
+
+    @Override
+    protected List<Health> getBossBarHealth(float health, float maximumHealth) {
+        return List.of(new Health(getHealth(), getMaxHealth()),
+                new Health(handHealth[0], handMaxHealth),
+                new Health(handHealth[1], handMaxHealth));
     }
 
     @Override

@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRenderer<T> implements ColoredGeoRenderer<T> {
+
     protected final boolean rotateAlongPitch;
     protected final float modelScale;
     protected final float modelOffsetY;

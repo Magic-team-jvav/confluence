@@ -1,6 +1,9 @@
 package org.confluence.mod.common.entity.monster;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -17,8 +20,21 @@ import org.confluence.mod.common.entity.projectile.HostileParticleProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.entity.MonsterEntities;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 
 public class GoblinWarlock extends BaseMonster {
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
+    private static final RawAnimation FLY = RawAnimation.begin().thenLoop("move.fly");
+    private static final RawAnimation SUMMON = RawAnimation.begin().thenLoop("summon");
+    private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack");
+    private static final String BASE_CONTROLLER = "warlock_state";
+    private static final String ACTION_CONTROLLER = "warlock_action";
+    /// 施法与悬浮刻数必须同步到客户端，动画控制器读的是客户端实体。
+    private static final EntityDataAccessor<Integer> DATA_CASTING = SynchedEntityData.defineId(GoblinWarlock.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_FLYING = SynchedEntityData.defineId(GoblinWarlock.class, EntityDataSerializers.INT);
     private int casting;
     private int flying;
     private Vec3 flightDestination = Vec3.ZERO;
@@ -30,6 +46,35 @@ public class GoblinWarlock extends BaseMonster {
 
     public GoblinWarlock(EntityType<? extends GoblinWarlock> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CASTING, 0);
+        builder.define(DATA_FLYING, 0);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) {
+            entityData.set(DATA_CASTING, casting);
+            entityData.set(DATA_FLYING, flying);
+        }
+    }
+
+    /// 两层动画：底层整身播走/悬浮，上层只覆盖手臂与`bone`，
+    /// 因此召唤和混沌球可以叠在悬浮上，腿部动作继续由 {@code move.fly} 驱动。
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, BASE_CONTROLLER, 0, state -> {
+            if (entityData.get(DATA_FLYING) > 0) return state.setAndContinue(FLY);
+            return state.isMoving() ? state.setAndContinue(WALK) : PlayState.STOP;
+        }));
+        controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 0,
+                state -> entityData.get(DATA_CASTING) > 0 ? state.setAndContinue(SUMMON) : PlayState.STOP)
+                .triggerableAnim("attack", ATTACK));
     }
 
     @Override
@@ -62,8 +107,10 @@ public class GoblinWarlock extends BaseMonster {
                                 HostileParticleProjectile ball = ModEntities.CHAOS_BALL_PROJECTILE.get().create(level());
                                 if (ball != null) {
                                     ball.configure(GoblinWarlock.this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
-                                    if (level().addFreshEntity(ball))
+                                    if (level().addFreshEntity(ball)) {
+                                        triggerAnim(ACTION_CONTROLLER, "attack");
                                         playSound(SoundEvents.EVOKER_CAST_SPELL, 1, 0.8F);
+                                    }
                                 }
                             }
                             if (--flying == 0) setNoGravity(false);

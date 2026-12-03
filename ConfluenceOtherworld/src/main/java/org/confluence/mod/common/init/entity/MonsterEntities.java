@@ -360,7 +360,8 @@ public final class MonsterEntities {
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(41).attackDamage(12).armor(6).armorToughness(2))
                     .build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> BASILISK = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("basilisk", "蛇蜥怪", 1.6F, 1.55F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.8, true)),
+    /// 蛇蜥怪：追击时进入疾跑（移动速度 +0.15）并播放 `move.run`，失去目标后回到 `move.walk`。
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> BASILISK = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerAcceleratingLand("basilisk", "蛇蜥怪", 1.6F, 1.55F, 0.15, 1.8, true, BaseWarriorMonster.LandAnimationProfile.WALK_RUN, BaseWarriorMonster.LandSoundProfile.ROUTINE)),
             () -> CreatureAttributeBuilder.creature().maxHealth(141).armor(16).armorToughness(6).attackDamage(34).followRange(32).movementSpeed(0.35).attackKnockback(1).knockbackResistance(0.73).build());
 
     public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> BLOOD_ZOMBIE = withAttributes(registerAcceleratingLand("blood_zombie", "血腥僵尸", 0.75F, 1.95F, 0.25, 0.8, true, BaseWarriorMonster.LandAnimationProfile.WALK_RUN_IDLE_ATTACK, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.DoorBehavior.OPEN),

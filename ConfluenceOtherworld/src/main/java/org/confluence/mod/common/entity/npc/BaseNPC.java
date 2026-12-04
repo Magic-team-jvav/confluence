@@ -14,6 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -112,6 +114,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     protected boolean shouldInteract;
     protected BlockPos spawnAtPos = BlockPos.ZERO;
     private boolean spawnAtPosInitialized;
+    private static final TicketType<Integer> RESCUE_RELOCATION = TicketType.create("confluence:npc_rescue", Integer::compareTo, 200);
+    private @Nullable BlockPos rescueDestination;
+    private boolean rescueChunksRequested;
     private boolean relocatedFromAnotherDimension;
     private final Map<ChatLine, Integer> chatCooldowns = new HashMap<>();
     private int chatForceCooldown = 50;
@@ -184,9 +189,11 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     protected void customServerAiStep() {
         super.customServerAiStep();
         ServerLevel level = (ServerLevel) level();
-        if (getInteractingPlayer() == null) tickBrain(level);
+        Player interacting = getInteractingPlayer();
+        tickRescueRelocation(level, interacting == null);
+        if (interacting == null) tickBrain(level);
         else stopForInteraction();
-        tickFindHouse(level);
+        if (rescueDestination == null) tickFindHouse(level);
         tickMood();
         tickHealthRegeneration();
         ChatManager.tickNPC(this);
@@ -196,7 +203,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
         // 由于NPCHouseBehaviors#walkToHouse疑似不能触发，于是在tick里判断
         // 过远时传送回自己的出生点
-        if (!isLeashed() && spawnAtPos != null &&
+        if (rescueDestination == null && !isLeashed() && spawnAtPos != null &&
                 (house == null || !house.contains(blockPosition())) &&
                 level().getGameTime() % 100 == 2 && level().players().stream().noneMatch(player -> player.distanceToSqr(this) < 32 * 32)
         ) {
@@ -205,6 +212,31 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
                 teleportTo(spawnAtPos.getX(), spawnAtPos.getY(), spawnAtPos.getZ());
             }
         }
+    }
+
+    public void scheduleRescueRelocation(BlockPos destination) {
+        rescueDestination = destination.immutable();
+        rescueChunksRequested = false;
+    }
+
+    private void tickRescueRelocation(ServerLevel level, boolean canRelocate) {
+        if (rescueDestination == null || isLeashed()) return;
+        if (!rescueChunksRequested) {
+            rescueChunksRequested = true;
+            level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, chunkPosition(), 2, getId(), true);
+            level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, new ChunkPos(rescueDestination), 4, getId(), true);
+        }
+        if (!canRelocate || tickCount % 20 != 0) return;
+        NPCSpawner.findSafeSpawnLocation(level, rescueDestination, this).ifPresent(pos -> {
+            getNavigation().stop();
+            getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            setDeltaMovement(Vec3.ZERO);
+            teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            spawnAtPos = pos;
+            spawnAtPosInitialized = true;
+            rescueDestination = null;
+            NPCSpawner.INSTANCE.trackNPC(this);
+        });
     }
 
     // === 心情 ===
@@ -395,6 +427,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         regionInitialized = source.regionInitialized;
         spawnAtPos = source.spawnAtPos;
         spawnAtPosInitialized = source.spawnAtPosInitialized;
+        if (source.rescueDestination != null) scheduleRescueRelocation(source.rescueDestination);
         house = !requiresRescue() && source.house.isValid() && canLiveAt(source.house.center())
                 ? new House(Optional.of(getUUID()), source.house.min(), source.house.max()) : House.EMPTY;
         if (house.isValid()) {
@@ -703,6 +736,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         tag.putBoolean("ShouldInteract", shouldInteract);
         tag.putBoolean("Shimmered", isShimmered());
         tag.putString("HomeDimension", level().dimension().location().toString());
+        if (rescueDestination != null) tag.putLong("RescueDestination", rescueDestination.asLong());
         BlockPos.CODEC.encodeStart(NbtOps.INSTANCE, spawnAtPos).ifSuccess(t -> tag.put("SpawnAtPos", t));
     }
 
@@ -713,6 +747,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         setShimmered(tag.getBoolean("Shimmered"));
         house = House.EMPTY;
         relocatedFromAnotherDimension = tag.contains("HomeDimension") && !tag.getString("HomeDimension").equals(level().dimension().location().toString());
+        if (!relocatedFromAnotherDimension && tag.contains("RescueDestination")) {
+            scheduleRescueRelocation(BlockPos.of(tag.getLong("RescueDestination")));
+        }
         if (!relocatedFromAnotherDimension && tag.contains("House")) {
             House.CODEC.parse(NbtOps.INSTANCE, tag.get("House"))
                     .ifSuccess(loaded -> {

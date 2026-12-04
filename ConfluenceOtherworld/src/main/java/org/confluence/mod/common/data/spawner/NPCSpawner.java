@@ -170,7 +170,9 @@ public enum NPCSpawner implements IGlobalData {
         }
         npc.setRescued();
         addSpawned(npc.getType());
-        moveNPCToAnotherRegion(npc, npc.getRegion(), getNpcSpawnRegion(player));
+        BlockPos destination = getNpcSpawnPos(player);
+        moveNPCToAnotherRegion(npc, npc.getRegion(), new Region(destination));
+        npc.scheduleRescueRelocation(destination);
         for (ServerLevel level : player.server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof BaseNPC other && NpcEntities.isSameProfession(other.getType(), npc.getType())) {

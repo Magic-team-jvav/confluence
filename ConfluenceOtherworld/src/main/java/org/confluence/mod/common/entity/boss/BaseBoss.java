@@ -463,7 +463,9 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
             if (!level().isClientSide) {
                 setTarget(null);
                 synchronizeCombatTarget(null);
-                encounterChunkTicket.release();
+                if (maintainsDeathChunkTicket())
+                    encounterChunkTicket.refresh(this, BossChunkTicket.REGION_DISTANCE);
+                else encounterChunkTicket.release();
             }
             super.tick();
             return;
@@ -516,6 +518,10 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     }
 
     /// 是否由公共遭遇生命周期维持本体区块。具有专用区域票据的巨型 Boss 可覆盖。
+    protected boolean maintainsDeathChunkTicket() {
+        return false;
+    }
+
     protected boolean maintainsEncounterChunkTicket() {
         return true;
     }

@@ -65,8 +65,12 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                 .register(output);
         new Builder(BossEntities.QUEEN_BEE.getId())
                 .numberGradient(0xF3AC38, 0xFADE69).register(output);
-        new Builder(BossEntities.QUEEN_SLIME.getId()).fillRegion(17, 17, 6).section(38, 181, false)
-                .numberGradient(0xE5ADC8, 0xB0E8E3).register(output);
+        new Builder(BossEntities.QUEEN_SLIME.getId()).tall().section(38, 181, false).numberY(57)
+                .numberGradient(0xE5ADC8, 0xB0E8E3)
+                .phase(QueenSlime.PHASE_TWO_BAR, phase -> phase.fill(QueenSlime.PHASE_TWO_BAR.getPath()))
+                .transition(QueenSlime.TRANSITION_BAR, animation -> animation
+                        .animation(QueenSlime.TRANSITION_BAR_FRAMES, QueenSlime.TRANSITION_BAR_FRAME_MILLIS).animatedFill())
+                .register(output);
         new Builder(BossEntities.SKELETRON.getId()).tall().fillRegion(25, 25, 6).nameTopInset(8).numberY(58)
                 .sections(new BarSection(37, 182, false, 0xD8BE9D, 0xF8FFF5, Optional.empty(), -12),
                         new BarSection(56, 45, true, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(43, 32, 66, 25, 11))),

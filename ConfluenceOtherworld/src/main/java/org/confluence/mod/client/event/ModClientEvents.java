@@ -772,7 +772,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.THE_BRIDE.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.zombie(c, MonsterEntities.THE_BRIDE.getId()), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.FLYING_FISH.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.FLYING_FISH.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ANTLION_LARVA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANTLION_LARVA.getId(), false, 1.0F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.SNOW_FLINX.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.SNOW_FLINX.getId(), false, 1.0F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.SNOW_FLINX.get(), SnowFlinxMonsterRenderer::new);
         event.registerEntityRenderer(MonsterEntities.BASILISK.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.BASILISK.getId(), false)));
         event.registerEntityRenderer(MonsterEntities.BLOOD_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new GeoNormalModel<>(MonsterEntities.BLOOD_ZOMBIE.getId(), false)));
         event.registerEntityRenderer(MonsterEntities.MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.MUMMY.getId(), "RightArm", "LeftArm")).withCutout());

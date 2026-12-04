@@ -253,10 +253,14 @@ public class BaseWarriorMonster extends BaseMonster {
         if (behavior.wanderSpeed() > 0.0 || behavior.wanderRadius() > 0 || behavior.idleTicks() > 0) {
             return SequenceNode.of(new WaitAction(behavior.idleTicksOr(20) + self.random.nextInt(40)), new RandomStrollAction(self, behavior.wanderSpeedOr(1.0), behavior.wanderRadiusOr(10)));
         }
+        return self.createDefaultIdleNode();
+    }
+
+    protected BTNode createDefaultIdleNode() {
         return SelectorNode.of(
-                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(self, 1.0)),
-                new VanillaGoalAction(new LookAtPlayerGoal(self, Player.class, 6.0F)),
-                new VanillaGoalAction(new RandomLookAroundGoal(self)));
+                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 1.0)),
+                new VanillaGoalAction(new LookAtPlayerGoal(this, Player.class, 6.0F)),
+                new VanillaGoalAction(new RandomLookAroundGoal(this)));
     }
 
     /// 简单陆行怪的跃击参数。

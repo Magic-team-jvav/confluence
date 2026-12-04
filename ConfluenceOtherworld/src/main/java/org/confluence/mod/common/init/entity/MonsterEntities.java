@@ -355,7 +355,7 @@ public final class MonsterEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> DOCTOR_BONES = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("doctor_bones", "骷髅博士", 1.0F, 2.0F, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.0, true, BaseWarriorMonster.DoorBehavior.BLOOD_MOON)),
             () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(5).armorToughness(2).attackDamage(11).knockbackResistance(0.55).followRange(32).build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> SNOW_FLINX = withAttributes(registerLand("snow_flinx", "小雪怪", 1.25F, 1.25F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 0.8, false),
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowFlinx>> SNOW_FLINX = withAttributes(registerEntity("snow_flinx", "小雪怪", EntityType.Builder.of(SnowFlinx::new, MobCategory.MONSTER).sized(1.25F, 1.25F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(37).armor(6).armorToughness(2).attackDamage(14).followRange(60).attackKnockback(0.1).knockbackResistance(0.1).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(12).armor(6).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(41).attackDamage(12).armor(6).armorToughness(2))
                     .build());

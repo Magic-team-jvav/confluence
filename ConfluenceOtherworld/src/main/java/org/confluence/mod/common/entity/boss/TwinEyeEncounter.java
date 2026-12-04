@@ -112,6 +112,8 @@ public final class TwinEyeEncounter implements IGlobalData {
         float flameHealth;
         float laserMaximum;
         float flameMaximum;
+        long laserDeathTick = -1;
+        long flameDeathTick = -1;
         int defeated;
         int removed;
         boolean settled;
@@ -144,10 +146,15 @@ public final class TwinEyeEncounter implements IGlobalData {
                     && eye.getEncounterUUID().equals(partner.getEncounterUUID()) ? partner : null;
         }
 
-        boolean recordDeath(boolean laserEye) {
+        boolean recordDeath(boolean laserEye, long gameTime) {
             defeated |= laserEye ? 1 : 2;
-            if (laserEye) laserHealth = 0;
-            else flameHealth = 0;
+            if (laserEye) {
+                laserHealth = 0;
+                laserDeathTick = gameTime;
+            } else {
+                flameHealth = 0;
+                flameDeathTick = gameTime;
+            }
             if (defeated != 3 || settled || abandoned) return false;
             settled = true;
             return true;

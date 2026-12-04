@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -78,10 +79,20 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                         .animation(TheDestroyer.TRANSITION_BAR_FRAMES, TheDestroyer.TRANSITION_BAR_FRAME_MILLIS)
                         .animatedFill().numberGradient(0xFF8868, 0xB4F3FF))
                 .register(output);
-        new Builder(AbstractTwinEye.BOSS_BAR).textures("twins", "twins").fillRegion(17, 17, 4)
-                .sections(new BarSection(38, 65, true, 0xFF6868, 0xFFB6A4), new BarSection(153, 65, false, 0x75E65B, 0xD3FF9A)).register(output);
+        new Builder(AbstractTwinEye.BOSS_BAR).textures("twins", "twins").tall().fillRegion(31, 31, 4).nameTopInset(20).numberY(48)
+                .foregroundFrame()
+                .sections(
+                        new BarSection(38, 65, true, 0xFF6868, 0xFFB6A4).withSprites(new SectionSprites(
+                                sprite("twins_retinazer_transform", 19), sprite("twins_retinazer_death", 13), sprite("twins_retinazer_dead", 1))),
+                        new BarSection(153, 65, false, 0x75E65B, 0xD3FF9A).withSprites(new SectionSprites(
+                                sprite("twins_spazmatism_transform", 19), sprite("twins_spazmatism_death", 13), sprite("twins_spazmatism_dead", 1))))
+                .register(output);
         new Builder(BossEntities.WALL_OF_FLESH.getId())
                 .numberGradient(0xD78D80, 0xEEBDA8).register(output);
+    }
+
+    private static SpriteSheet sprite(String path, int frames) {
+        return new SpriteSheet(Confluence.asResource("textures/entity/boss_bar/" + path + ".png"), frames);
     }
 
     public @Nullable BarStyle get(ResourceLocation id) {
@@ -102,6 +113,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     private static final class Builder {
         private final ResourceLocation id;
         private String frame;
+        private boolean foregroundFrame;
         private String fill;
         private String baseFill;
         private int width = BAR_WIDTH;
@@ -127,6 +139,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
 
         private Builder(ResourceLocation id, Builder base) {
             this(id);
+            foregroundFrame = base.foregroundFrame;
             baseFill = base.fill;
             frameSize(base.width, base.height);
             textureSize(base.textureWidth, base.textureHeight);
@@ -233,7 +246,13 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
         /// 单段血条的左边界、满血宽度和扣减方向。
         Builder section(int left, int width, boolean reverse) {
             BarSection old = sections.get(0);
-            return sections(new BarSection(left, width, reverse, old.numberColor(), old.numberEndColor(), old.partRegion(), old.numberOffsetY()));
+            return sections(new BarSection(left, width, reverse, old.numberColor(), old.numberEndColor(), old.partRegion(), old.numberOffsetY(), old.sprites()));
+        }
+
+        /// 将整条共享框绘制在各段贴图和填充上方。
+        Builder foregroundFrame() {
+            foregroundFrame = true;
+            return this;
         }
 
         Builder sections(BarSection... sections) {
@@ -248,7 +267,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
 
         /// 为各段读数设置从左到右的 RGB 渐变。
         Builder numberGradient(int start, int end) {
-            sections = sections.stream().map(s -> new BarSection(s.left(), s.width(), s.reverse(), start, end, s.partRegion(), s.numberOffsetY())).toList();
+            sections = sections.stream().map(s -> new BarSection(s.left(), s.width(), s.reverse(), start, end, s.partRegion(), s.numberOffsetY(), s.sprites())).toList();
             return this;
         }
 
@@ -265,7 +284,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
 
         void register(BiConsumer<ResourceLocation, BarStyle> output) {
             String directory = "textures/entity/boss_bar/";
-            output.accept(id, new BarStyle(Confluence.asResource(directory + frame + "_bar_1.png"),
+            output.accept(id, new BarStyle(new FrameLayer(Confluence.asResource(directory + frame + "_bar_1.png"), foregroundFrame),
                     Confluence.asResource(directory + fill + "_bar_2.png"), textureWidth,
                     textureHeight == 0 ? height * frames : textureHeight, width, height, sourceY, targetY,
                     fillHeight, increment, sections, frames, frameMillis, nameInset, numberY, fillFrames));
@@ -281,7 +300,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     /// 一套血条的贴图、裁切和排版定义，内置注册和资源包共用。
     /// 长度和坐标均以像素为单位。
     ///
-    /// @param frame             底框贴图资源
+    /// @param frame             共享框贴图及其层级
     /// @param fill              填充贴图资源
     /// @param textureWidth      两张完整贴图的宽度，用于换算横向 UV
     /// @param textureHeight     完整底框贴图的高度，沿用底框帧布局的填充也用这个高度
@@ -297,14 +316,14 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     /// @param nameTopInset      名称在上方时，以底框顶部为原点的排版偏移，缺省为 0
     /// @param numberY           下方读数从底框顶部算起的逐帧纵坐标，空列表取帧高减 6，末项覆盖未列出的尾帧
     /// @param fillFrames        填充帧数，填 1 可在转场播放时复用静态贴图，缺省或填 0 时沿用底框帧布局
-    public record BarStyle(ResourceLocation frame, ResourceLocation fill, int textureWidth,
+    public record BarStyle(FrameLayer frame, ResourceLocation fill, int textureWidth,
                            int textureHeight,
                            int frameWidth, int frameHeight, int fillY, int healthY, int fillHeight,
                            int verticalIncrement, List<BarSection> sections, int frames,
                            int frameMillis, int nameTopInset, List<Integer> numberY,
                            int fillFrames) {
         public static final Codec<BarStyle> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("frame").forGetter(BarStyle::frame),
+                FrameLayer.CODEC.forGetter(BarStyle::frame),
                 ResourceLocation.CODEC.fieldOf("fill").forGetter(BarStyle::fill),
                 Codec.intRange(1, 4096).fieldOf("texture_width").forGetter(BarStyle::textureWidth),
                 Codec.intRange(1, 4096).fieldOf("texture_height").forGetter(BarStyle::textureHeight),
@@ -347,6 +366,14 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
         }
     }
 
+    /// 共享框贴图及层级。省略 foreground_frame 时共享框在填充下方。
+    public record FrameLayer(ResourceLocation texture, boolean foreground) {
+        private static final MapCodec<FrameLayer> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("frame").forGetter(FrameLayer::texture),
+                Codec.BOOL.optionalFieldOf("foreground_frame", false).forGetter(FrameLayer::foreground)
+        ).apply(instance, FrameLayer::new));
+    }
+
     /// 一段独立裁切的血量填充及其数字颜色。
     ///
     /// @param left           从血条左侧到填充段左端的像素距离
@@ -356,9 +383,15 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     /// @param numberEndColor 血量数字右侧的 RGB 颜色，资源包省略此项时整段使用左侧颜色
     /// @param partRegion     部件可隐藏的底框区域及填充相对默认位置的纵向偏移
     /// @param numberOffsetY  下方读数相对样式基准的纵向像素偏移
+    /// @param sprites        随该血量段独立播放的贴图，使用样式的帧宽和帧高
     public record BarSection(int left, int width, boolean reverse, int numberColor,
                              int numberEndColor, Optional<PartRegion> partRegion,
-                             int numberOffsetY) {
+                             int numberOffsetY, Optional<SectionSprites> sprites) {
+        public BarSection(int left, int width, boolean reverse, int numberColor, int numberEndColor,
+                          Optional<PartRegion> partRegion, int numberOffsetY) {
+            this(left, width, reverse, numberColor, numberEndColor, partRegion, numberOffsetY, Optional.empty());
+        }
+
         public BarSection(int left, int width, boolean reverse, int numberColor, int numberEndColor, Optional<PartRegion> partRegion) {
             this(left, width, reverse, numberColor, numberEndColor, partRegion, 0);
         }
@@ -372,6 +405,10 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
             this(left, width, reverse, numberColor, numberColor);
         }
 
+        public BarSection withSprites(SectionSprites sprites) {
+            return new BarSection(left, width, reverse, numberColor, numberEndColor, partRegion, numberOffsetY, Optional.of(sprites));
+        }
+
         public static final Codec<BarSection> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 4096).fieldOf("left").forGetter(BarSection::left),
                 Codec.intRange(1, 4096).fieldOf("width").forGetter(BarSection::width),
@@ -380,9 +417,30 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                 Codec.intRange(0, 0xFFFFFF).optionalFieldOf("number_end_color").forGetter(section ->
                         section.numberColor() == section.numberEndColor() ? Optional.empty() : Optional.of(section.numberEndColor())),
                 PartRegion.CODEC.optionalFieldOf("part_region").forGetter(BarSection::partRegion),
-                Codec.intRange(-4096, 4096).optionalFieldOf("number_offset_y", 0).forGetter(BarSection::numberOffsetY)
-        ).apply(instance, (left, width, reverse, color, endColor, part, numberOffsetY) ->
-                new BarSection(left, width, reverse, color, endColor.orElse(color), part, numberOffsetY)));
+                Codec.intRange(-4096, 4096).optionalFieldOf("number_offset_y", 0).forGetter(BarSection::numberOffsetY),
+                SectionSprites.CODEC.optionalFieldOf("sprites").forGetter(BarSection::sprites)
+        ).apply(instance, (left, width, reverse, color, endColor, part, numberOffsetY, sprites) ->
+                new BarSection(left, width, reverse, color, endColor.orElse(color), part, numberOffsetY, sprites)));
+    }
+
+    /// @param transform 首帧为初始状态，末帧为变身完成状态
+    /// @param death     从归零到进入死亡静态状态的动画
+    /// @param defeated  死亡后的贴图，取首帧
+    public record SectionSprites(SpriteSheet transform, SpriteSheet death, SpriteSheet defeated) {
+        private static final Codec<SectionSprites> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                SpriteSheet.CODEC.fieldOf("transform").forGetter(SectionSprites::transform),
+                SpriteSheet.CODEC.fieldOf("death").forGetter(SectionSprites::death),
+                SpriteSheet.CODEC.fieldOf("defeated").forGetter(SectionSprites::defeated)
+        ).apply(instance, SectionSprites::new));
+    }
+
+    /// @param texture 各帧使用整个血条画布，逐帧从上到下排列
+    /// @param frames  贴图中的总帧数
+    public record SpriteSheet(ResourceLocation texture, int frames) {
+        private static final Codec<SpriteSheet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("texture").forGetter(SpriteSheet::texture),
+                Codec.intRange(1, 64).optionalFieldOf("frames", 1).forGetter(SpriteSheet::frames)
+        ).apply(instance, SpriteSheet::new));
     }
 
     /// 坐标相对底框单帧。血量归零时跳过该区域，填充偏移同时用于取样和绘制。

@@ -12,12 +12,11 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.common.TranslatableEnum;
 import org.confluence.mod.client.ModClientConfigs;
-import org.confluence.mod.client.gui.hud.BossBarStyles.BarSection;
-import org.confluence.mod.client.gui.hud.BossBarStyles.BarStyle;
-import org.confluence.mod.client.gui.hud.BossBarStyles.PartRegion;
+import org.confluence.mod.client.gui.hud.BossBarStyles.*;
 import org.confluence.mod.client.handler.ClientBossBarTracker;
 import org.confluence.mod.client.handler.ClientBossBarTracker.BossBarData;
 import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.Health;
+import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.PartPhase;
 import org.jetbrains.annotations.ApiStatus;
 import org.joml.Matrix4f;
 
@@ -59,10 +58,25 @@ public final class CustomBossBarRenderer {
                 style.sections().get(i).partRegion().ifPresent(hidden::add);
             }
         }
-        drawFrame(graphics, style, x, y, frameY, 0, 0, style.frameWidth(), style.frameHeight(), hidden, 0);
-        // 血量与布局按同一顺序配对，渲染器无需认识激光眼、魔焰眼或其他具体 Boss。
-        for (int i = 0; i < style.sections().size() && i < data.health().size(); i++) {
-            drawHealth(graphics, style, style.sections().get(i), data.health().get(i), x, y, frame, numberTop, valueOffsetX, valueOffsetY);
+        if (!style.frame().foreground()) {
+            drawFrame(graphics, style, x, y, frameY, 0, 0, style.frameWidth(), style.frameHeight(), hidden, 0);
+        }
+        int segmentCount = Math.min(style.sections().size(), data.health().size());
+        long sinceSync = Util.getMillis() - data.synchronizedAt();
+        for (int i = 0; i < segmentCount; i++) {
+            drawSectionSprite(graphics, style, style.sections().get(i), data.health().get(i), x, y, sinceSync);
+        }
+        for (int i = 0; i < segmentCount; i++) {
+            drawHealthFill(graphics, style, style.sections().get(i), data.health().get(i), x, y, frame);
+        }
+        if (style.frame().foreground()) {
+            drawFrame(graphics, style, x, y, frameY, 0, 0, style.frameWidth(), style.frameHeight(), hidden, 0);
+        }
+        boolean numbersVisible = ModClientConfigs.BOSS_BAR_NUMBERS_VISIBLE.isTrue();
+        if (numbersVisible) {
+            for (int i = 0; i < segmentCount; i++) {
+                drawHealthNumber(graphics, style, style.sections().get(i), data.health().get(i), x, y, numberTop, valueOffsetX, valueOffsetY);
+            }
         }
         Minecraft minecraft = Minecraft.getInstance();
         int nameWidth = minecraft.font.width(name);
@@ -74,7 +88,6 @@ public final class CustomBossBarRenderer {
         int nameX = x + (style.frameWidth() - nameWidth) / 2;
         int nameY = y + style.nameTopInset() - lineHeight;
         int increment = style.verticalIncrement();
-        boolean numbersVisible = ModClientConfigs.BOSS_BAR_NUMBERS_VISIBLE.isTrue();
         // 按整段动画的最大占用预留空间，下方的其他血条不会随着帧位置抖动。
         int numberLayoutBottom = style.frameHeight();
         if (numbersVisible) {
@@ -119,12 +132,38 @@ public final class CustomBossBarRenderer {
             drawFrame(graphics, style, x, y, frameY, cutRight, cutTop, right, cutBottom, hidden, i + 1);
             return;
         }
-        graphics.blit(style.frame(), x + left, y + top, left, frameY + top, right - left, bottom - top,
+        graphics.blit(style.frame().texture(), x + left, y + top, left, frameY + top, right - left, bottom - top,
                 style.textureWidth(), style.textureHeight());
     }
 
+    private static void drawSectionSprite(GuiGraphics graphics, BarStyle style, BarSection section, Health health,
+                                          int x, int y, long sinceSync) {
+        SectionSprites sprites = section.sprites().orElse(null);
+        if (sprites == null || health.maximum() <= 0) return;
+
+        long elapsed = Math.max(0, health.elapsedTicks() * 50L + sinceSync);
+        long duration = Math.max(1, health.durationTicks()) * 50L;
+        PartPhase phase = health.phase();
+        if (phase == PartPhase.DYING && elapsed >= duration) phase = PartPhase.DEFEATED;
+
+        SpriteSheet sheet = switch (phase) {
+            case INITIAL, TRANSFORMING, TRANSFORMED -> sprites.transform();
+            case DYING -> sprites.death();
+            case DEFEATED -> sprites.defeated();
+        };
+        int frame = switch (phase) {
+            case INITIAL, DEFEATED -> 0;
+            case TRANSFORMED -> sheet.frames() - 1;
+            case TRANSFORMING, DYING ->
+                    (int) Math.min(sheet.frames() - 1, elapsed * sheet.frames() / duration);
+        };
+        int height = style.frameHeight();
+        int width = style.frameWidth();
+        graphics.blit(sheet.texture(), x, y, 0, frame * height, width, height, width, sheet.frames() * height);
+    }
+
     // 静态和动态样式只在填充绘制处选择，底框、裁切方向与数字排版保持一致。
-    private static void drawHealth(GuiGraphics graphics, BarStyle style, BarSection section, Health health, int x, int y, int frame, int numberTop, int offsetX, int offsetY) {
+    private static void drawHealthFill(GuiGraphics graphics, BarStyle style, BarSection section, Health health, int x, int y, int frame) {
         if (section.partRegion().isPresent() && health.current() <= 0) return;
         int fillOffset = section.partRegion().map(PartRegion::fillOffsetY).orElse(0);
         int width = filledWidth(section.width(), health.current(), health.maximum());
@@ -137,7 +176,12 @@ public final class CustomBossBarRenderer {
                 graphics.blit(style.fill(), x + sourceX, y + style.healthY() + fillOffset, sourceX, style.fillSourceY(frame) + fillOffset, width, style.fillHeight(), style.textureWidth(), style.fillTextureHeight());
             }
         }
-        if (ModClientConfigs.BOSS_BAR_NUMBERS_VISIBLE.isFalse() || health.maximum() <= 0) return;
+    }
+
+    private static void drawHealthNumber(GuiGraphics graphics, BarStyle style, BarSection section, Health health,
+                                         int x, int y, int numberTop, int offsetX, int offsetY) {
+        if (health.maximum() <= 0 || (section.partRegion().isPresent() && health.current() <= 0))
+            return;
         var font = Minecraft.getInstance().font;
         String value = String.format(Locale.ROOT, "%.0f / %.0f", Math.max(0.0F, health.current()), health.maximum());
         // 按该段可用宽度缩放，普通血条保持原字号，双子长数字也不会盖到中间眼睛。

@@ -5,6 +5,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.lib.network.IPacketS2C;
 import org.confluence.mod.Confluence;
@@ -31,7 +32,8 @@ public record BossBarSyncPacketS2C(UUID eventId, ResourceLocation styleId, List<
                 throw new IllegalArgumentException("Invalid boss bar segment count: " + count);
             List<Health> health = new ArrayList<>(count);
             for (int i = 0; i < count; i++)
-                health.add(new Health(buffer.readFloat(), buffer.readFloat()));
+                health.add(new Health(buffer.readFloat(), buffer.readFloat(), PartPhase.STREAM_CODEC.decode(buffer),
+                        ByteBufCodecs.VAR_INT.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer)));
             return new BossBarSyncPacketS2C(eventId, styleId, health, visible);
         }
 
@@ -44,6 +46,9 @@ public record BossBarSyncPacketS2C(UUID eventId, ResourceLocation styleId, List<
             for (Health health : value.health) {
                 buffer.writeFloat(health.current);
                 buffer.writeFloat(health.maximum);
+                PartPhase.STREAM_CODEC.encode(buffer, health.phase);
+                ByteBufCodecs.VAR_INT.encode(buffer, health.elapsedTicks);
+                ByteBufCodecs.VAR_INT.encode(buffer, health.durationTicks);
             }
         }
     };
@@ -66,5 +71,17 @@ public record BossBarSyncPacketS2C(UUID eventId, ResourceLocation styleId, List<
         else ClientBossBarTracker.remove(eventId);
     }
 
-    public record Health(float current, float maximum) {}
+    public enum PartPhase {
+        INITIAL, TRANSFORMING, TRANSFORMED, DYING, DEFEATED;
+
+        private static final StreamCodec<ByteBuf, PartPhase> STREAM_CODEC = ByteBufCodecs.idMapper(
+                ByIdMap.continuous(PartPhase::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO), PartPhase::ordinal);
+    }
+
+    public record Health(float current, float maximum, PartPhase phase, int elapsedTicks,
+                         int durationTicks) {
+        public Health(float current, float maximum) {
+            this(current, maximum, PartPhase.INITIAL, 0, 0);
+        }
+    }
 }

@@ -180,6 +180,10 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         for (ServerPlayer player : List.copyOf(bossEvent.getPlayers())) removeBossBarPlayer(player);
     }
 
+    protected final void synchronizeBossBarPlayers() {
+        for (ServerPlayer player : bossEvent.getPlayers()) synchronizeBossBar(player, true);
+    }
+
     private void synchronizeBossBar(ServerPlayer player, boolean visible) {
         if (!visible) {
             sendBossBar(player, 0.0F, 0.0F, false);

@@ -29,7 +29,8 @@ public record BossBarSyncPacketS2C(UUID eventId, ResourceLocation styleId, List<
                 throw new IllegalArgumentException("Invalid boss bar segment count: " + count);
             List<Health> health = new ArrayList<>(count);
             for (int i = 0; i < count; i++)
-                health.add(new Health(buffer.readFloat(), buffer.readFloat()));
+                health.add(new Health(buffer.readFloat(), buffer.readFloat(), buffer.readEnum(PartPhase.class),
+                        buffer.readVarInt(), buffer.readVarInt()));
             return new BossBarSyncPacketS2C(eventId, styleId, health, visible);
         }
 
@@ -42,6 +43,9 @@ public record BossBarSyncPacketS2C(UUID eventId, ResourceLocation styleId, List<
             for (Health health : value.health) {
                 buffer.writeFloat(health.current);
                 buffer.writeFloat(health.maximum);
+                buffer.writeEnum(health.phase);
+                buffer.writeVarInt(health.elapsedTicks);
+                buffer.writeVarInt(health.durationTicks);
             }
         }
     };
@@ -64,5 +68,14 @@ public record BossBarSyncPacketS2C(UUID eventId, ResourceLocation styleId, List<
         else ClientBossBarTracker.remove(eventId);
     }
 
-    public record Health(float current, float maximum) {}
+    public enum PartPhase {
+        INITIAL, TRANSFORMING, TRANSFORMED, DYING, DEFEATED
+    }
+
+    public record Health(float current, float maximum, PartPhase phase, int elapsedTicks,
+                         int durationTicks) {
+        public Health(float current, float maximum) {
+            this(current, maximum, PartPhase.INITIAL, 0, 0);
+        }
+    }
 }

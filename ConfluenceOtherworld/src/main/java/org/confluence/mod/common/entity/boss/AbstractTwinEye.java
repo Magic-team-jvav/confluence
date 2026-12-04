@@ -26,6 +26,7 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
 import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.Health;
+import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.PartPhase;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
@@ -107,7 +108,9 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
     private static final RawAnimation PHASE_TWO_DASH = RawAnimation.begin().thenLoop("type_2_run");
     private boolean settlingDeath;
     private AbstractTwinEye clientPartner;
+    private static final int BAR_DEATH_TICKS = 20;
     private int transitionTicks;
+    private long barDeathTick = -1;
     private int leavingTicks;
     // 锁定方向与眼球视线相差五度以内才允许起冲。
     private static final double DASH_ALIGNMENT = Math.cos(Math.toRadians(5));
@@ -256,12 +259,31 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
     @Override
     protected List<Health> getBossBarHealth(float health, float maximumHealth) {
         if (getEncounterUUID() == null) {
-            Health current = new Health(health, maximumHealth);
+            Health current = barHealth(this, health, maximumHealth, barDeathTick);
             Health absent = new Health(0, 0);
             return isRetinazer() ? List.of(current, absent) : List.of(absent, current);
         }
         TwinEyeEncounter.State state = TwinEyeEncounter.state(this);
-        return List.of(new Health(state.laserHealth, state.laserMaximum), new Health(state.flameHealth, state.flameMaximum));
+        AbstractTwinEye partner = state.partner(this);
+        return List.of(
+                barHealth(isRetinazer() ? this : partner, state.laserHealth, state.laserMaximum, state.laserDeathTick),
+                barHealth(isRetinazer() ? partner : this, state.flameHealth, state.flameMaximum, state.flameDeathTick));
+    }
+
+    private Health barHealth(@Nullable AbstractTwinEye eye, float current, float maximum, long deathTick) {
+        if (maximum <= 0) return new Health(0, 0);
+        if (current <= 0) {
+            long elapsed = level().getGameTime() - deathTick;
+            if (deathTick >= 0 && elapsed < BAR_DEATH_TICKS) {
+                return new Health(0, maximum, PartPhase.DYING, (int) elapsed, BAR_DEATH_TICKS);
+            }
+            return new Health(0, maximum, PartPhase.DEFEATED, 0, 0);
+        }
+        if (eye == null || !eye.isTransformed()) return new Health(current, maximum);
+        int duration = eye.transformationDuration();
+        return eye.transitionTicks > 0
+                ? new Health(current, maximum, PartPhase.TRANSFORMING, duration - eye.transitionTicks, duration)
+                : new Health(current, maximum, PartPhase.TRANSFORMED, 0, 0);
     }
 
     @Override
@@ -293,6 +315,9 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
             transitionTicks = transformationDuration();
             entityData.set(DATA_TRANSITION_TICKS, transitionTicks);
             resetCombatCycle();
+            AbstractTwinEye partner = getEncounterUUID() == null ? null : TwinEyeEncounter.state(this).partner(this);
+            if (partner != null && partner.ownsSharedBossBar()) partner.synchronizeBossBarPlayers();
+            else synchronizeBossBarPlayers();
         }
     }
 
@@ -538,17 +563,29 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
 
     @Override
     public void die(DamageSource source) {
-        if (!level().isClientSide && getEncounterUUID() != null) {
-            TwinEyeEncounter.State encounter = TwinEyeEncounter.state(this);
-            settlingDeath = encounter.recordDeath(isRetinazer());
-            AbstractTwinEye partner = encounter.partner(this);
-            if (partner != null && partner.isAlive()) {
-                partner.mergeEncounterParticipants(encounter.participants, encounter.mayhemParticipants);
-                partner.refreshBossBar(encounter);
+        if (!level().isClientSide) {
+            if (barDeathTick >= 0) return;
+            barDeathTick = level().getGameTime();
+            AbstractTwinEye survivor = null;
+            if (getEncounterUUID() != null) {
+                TwinEyeEncounter.State encounter = TwinEyeEncounter.state(this);
+                settlingDeath = encounter.recordDeath(isRetinazer(), barDeathTick);
+                AbstractTwinEye partner = encounter.partner(this);
+                if (partner != null && partner.isAlive()) {
+                    survivor = partner;
+                    partner.mergeEncounterParticipants(encounter.participants, encounter.mayhemParticipants);
+                    partner.refreshBossBar(encounter);
+                }
+            }
+            if (survivor == null) {
+                bossEvent.setProgress(0.0F);
+                synchronizeBossBarPlayers();
+            } else {
+                survivor.synchronizeBossBarPlayers();
+                removeAllBossBarPlayers();
             }
         }
         xpReward = settlingDeath ? 2000 : 0;
-        removeAllBossBarPlayers();
         super.die(source);
     }
 
@@ -585,6 +622,7 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
 
     @Override
     public void remove(RemovalReason reason) {
+        if (!level().isClientSide && barDeathTick >= 0) removeAllBossBarPlayers();
         if (!level().isClientSide && reason.shouldDestroy() && getEncounterUUID() != null)
             TwinEyeEncounter.removed(this);
         super.remove(reason);

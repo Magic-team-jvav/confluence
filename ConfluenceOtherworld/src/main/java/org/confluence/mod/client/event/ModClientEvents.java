@@ -315,6 +315,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(BouncyGrenadeEntityModel.LAYER_LOCATION, BouncyGrenadeEntityModel::createBodyLayer);
         event.registerLayerDefinition(BeenadeEntityModel.LAYER_LOCATION, BeenadeEntityModel::createBodyLayer);
         event.registerLayerDefinition(TitaniumShardsProjectileModel.LAYER_LOCATION, TitaniumShardsProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(CannonballModel.LAYER_LOCATION, CannonballModel::createBodyLayer);
         event.registerLayerDefinition(SlimeSpikeProjectileModel.LAYER_LOCATION, SlimeSpikeProjectileModel::createBodyLayer);
         event.registerLayerDefinition(CrystalSpikeProjectileModel.LAYER_LOCATION, CrystalSpikeProjectileModel::createBodyLayer);
         event.registerLayerDefinition(HarpyFeatherProjectileModel.LAYER_LOCATION, HarpyFeatherProjectileModel::createBodyLayer);
@@ -493,7 +494,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(NPC_WEAPON_PROJECTILE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(PIRATE_BULLET.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(PIRATE_FLAMING_ARROW.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(PIRATE_CANNONBALL.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(PIRATE_CANNONBALL.get(), CannonballRenderer::new);
         event.registerEntityRenderer(CYBORG_EXPLOSIVE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(BONE_THROWN_KNIVE.get(), BoneThrownKniveProjectileRenderer::new);
         event.registerEntityRenderer(FROST_DAGGERFISH.get(), FrostDaggerfishProjectileRenderer::new);

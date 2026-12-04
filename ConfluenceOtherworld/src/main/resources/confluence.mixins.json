@@ -44,7 +44,6 @@
         "world.entity.EntityMixin",
         "world.entity.EntityType$BuilderAccessor",
         "world.entity.EntityTypeMixin",
-        "world.entity.ExperienceOrbAccessor",
         "world.entity.LightningBoltMixin",
         "world.entity.LivingEntityMixin",
         "world.entity.MobMixin",

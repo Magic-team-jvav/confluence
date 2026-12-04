@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.objects.Reference2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -34,6 +35,7 @@ import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModFluids;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.NatureBlocks;
+import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.item.hook.BaseHookItem;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntity;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
@@ -74,9 +76,50 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity 
     private boolean confluence$breakingEasyCrashBlock;
     @Unique
     private int confluence$extraInvulnerableTicks;
+    @Unique
+    private ServerPlayer confluence$summonExperienceRecipient;
 
     public LivingEntityMixin(EntityType<?> entityType, Level level) {
         super(entityType, level);
+    }
+
+    @WrapOperation(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropExperience(Lnet/minecraft/world/entity/Entity;)V"))
+    private void summonExperienceRecipient(LivingEntity victim, Entity killer, Operation<Void> original,
+                                           @Local(argsOnly = true) DamageSource source) {
+        ServerPlayer previousRecipient = confluence$summonExperienceRecipient;
+        confluence$summonExperienceRecipient = source instanceof AttachmentEntityDamageSource summon
+                && summon.getOwner() instanceof ServerPlayer player
+                && TCUtils.hasType(player, AccessoryItems.AUTO$GET$EXPERIENCE) ? player : null;
+        try {
+            original.call(victim, killer);
+        } finally {
+            confluence$summonExperienceRecipient = previousRecipient;
+        }
+    }
+
+    @WrapOperation(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ExperienceOrb;award(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;I)V"))
+    private void collectSummonExperience(ServerLevel level, Vec3 position, int reward, Operation<Void> original) {
+        ServerPlayer player = confluence$summonExperienceRecipient;
+        if (player != null && reward > 0) {
+            int previousDelay = player.takeXpDelay;
+            int uncollectedExperience = 0;
+            try {
+                while (reward > 0) {
+                    int value = ExperienceOrb.getExperienceValue(reward);
+                    reward -= value;
+                    ExperienceOrb orb = new ExperienceOrb(player.serverLevel(), player.getX(), player.getY(), player.getZ(), value);
+                    player.takeXpDelay = 0;
+                    orb.playerTouch(player);
+                    if (!orb.isRemoved()) {
+                        uncollectedExperience += value;
+                    }
+                }
+            } finally {
+                player.takeXpDelay = previousDelay;
+            }
+            reward = uncollectedExperience;
+        }
+        original.call(level, position, reward);
     }
 
     @Override

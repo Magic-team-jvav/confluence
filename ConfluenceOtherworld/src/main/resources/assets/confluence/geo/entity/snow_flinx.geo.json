@@ -12,7 +12,21 @@
 			},
 			"bones": [
 				{
+                    "name": "forward",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "rotation": [
+                        0,
+                        -90,
+                        0
+                    ]
+                },
+                {
 					"name": "body",
+                    "parent": "forward",
 					"pivot": [0, 7, 0]
 				},
 				{

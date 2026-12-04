@@ -573,7 +573,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(35).attackDamage(17).armor(6).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(52).attackDamage(25).armor(9).armorToughness(3))
                     .build());
-    public static final RegistryObject<EntityType<BaseWarriorMonster>> SNOW_FLINX = withAttributes(registerLand("snow_flinx", "小雪怪", 1.25F, 1.25F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 0.8, false),
+    public static final RegistryObject<EntityType<SnowFlinx>> SNOW_FLINX = withAttributes(registerEntity("snow_flinx", "小雪怪", EntityType.Builder.of(SnowFlinx::new, MobCategory.MONSTER).sized(1.25F, 1.25F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(37).armor(6).armorToughness(2).attackDamage(14).followRange(60).attackKnockback(0.1).knockbackResistance(0.1).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(12).armor(6).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(41).attackDamage(12).armor(6).armorToughness(2))
                     .build());

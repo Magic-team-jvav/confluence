@@ -6,30 +6,50 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.natural.BaseDroopingPlantsHeadBlock;
+import org.confluence.mod.util.OverworldUtils;
 
 import static org.confluence.lib.util.LibFeatureUtils.updateLeavesOptimized;
 
 public class PineTreeFeature extends Feature<PineTreeFeature.Config> {
-    public PineTreeFeature(Codec<Config> pCodec) {
-        super(pCodec);
+    public static final ResourceLocation C_PINE = Confluence.asResource("pine_tree");
+    public static final ResourceLocation V_PINE = ResourceLocation.withDefaultNamespace("pine");
+    public static ConfiguredFeature<?, ?> original;
+    public static Holder<ConfiguredFeature<?, ?>> holder;
+
+    public PineTreeFeature(Codec<Config> codec) {
+        super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<Config> pContext) {
-        RandomSource random = pContext.random();
-        Config config = pContext.config();
-        WorldGenLevel level = pContext.level();
-        BlockPos basePos = pContext.origin();
+    public boolean place(FeaturePlaceContext<Config> context) {
+        if (original != null) {
+            WorldGenLevel gateLevel = context.level();
+            if (gateLevel.getLevel().dimension() != OverworldUtils.dimension()
+                    || !(gateLevel instanceof WorldGenRegion)
+                    || context.random().nextInt(4) != 0
+            ) {
+                return original.place(gateLevel, context.chunkGenerator(), context.random(), context.origin());
+            }
+        }
+        RandomSource random = context.random();
+        Config config = context.config();
+        WorldGenLevel level = context.level();
+        BlockPos basePos = context.origin();
 
         BlockState trunkBlock = config.trunk().getState(random, basePos);
         BlockState vineBlock = config.vine().getState(random, basePos);
@@ -135,9 +155,13 @@ public class PineTreeFeature extends Feature<PineTreeFeature.Config> {
         return true;
     }
 
-    public record Config(BlockStateProvider trunk, BlockStateProvider vine,
-                         BlockStateProvider leaves, int height,
-                         int heightMore) implements FeatureConfiguration {
+    public record Config(
+            BlockStateProvider trunk,
+            BlockStateProvider vine,
+            BlockStateProvider leaves,
+            int height,
+            int heightMore
+    ) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BlockStateProvider.CODEC.fieldOf("trunk_block").forGetter(Config::trunk),
                 BlockStateProvider.CODEC.fieldOf("vine_block").forGetter(Config::vine),

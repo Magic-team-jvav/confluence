@@ -22,7 +22,6 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
-import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.neoforged.neoforge.common.Tags;
 import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.ModFeatures;
@@ -59,7 +58,6 @@ public final class OverworldUtils {
     private static Holder<Biome> plains;
     private static ConfiguredFeature<?, ?> yellowWillowTree;
     private static ConfiguredFeature<?, ?> cherry;
-    private static ConfiguredFeature<?, ?> pineTree;
 
     @ApiStatus.Internal
     public static void open(MinecraftServer server) {
@@ -70,7 +68,6 @@ public final class OverworldUtils {
         Registry<ConfiguredFeature<?, ?>> registry = server.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
         yellowWillowTree = registry.getOrThrow(ModFeatures.Configured.YELLOW_WILLOW_TREE);
         cherry = registry.getOrThrow(TreeFeatures.CHERRY);
-        pineTree = registry.getOrThrow(ModFeatures.Configured.PINE_TREE);
     }
 
     @ApiStatus.Internal
@@ -81,7 +78,6 @@ public final class OverworldUtils {
         plains = null;
         yellowWillowTree = null;
         cherry = null;
-        pineTree = null;
     }
 
     @ApiStatus.Internal
@@ -142,18 +138,6 @@ public final class OverworldUtils {
         return original.call(level, pos, state, i);
     }
 
-    @ApiStatus.Internal
-    public static boolean replacePine(PlacementContext context, RandomSource random, BlockPos pos) {
-        if (uninitialized) return false;
-        WorldGenLevel level = context.getLevel();
-        if (level.getLevel().dimension() == dimension() &&
-                level instanceof WorldGenRegion &&
-                random.nextInt(4) == 0
-        ) {
-            return pineTree.place(level, context.generator(), random, pos);
-        }
-        return false;
-    }
 
     /// 获取主世界
     public static ServerLevel getLevel(MinecraftServer server) {

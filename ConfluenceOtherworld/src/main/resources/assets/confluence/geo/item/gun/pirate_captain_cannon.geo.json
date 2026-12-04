@@ -1,0 +1,66 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.pirate_captain_cannon",
+				"texture_width": 144,
+				"texture_height": 144,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0],
+					"rotation": [15, 0, 0]
+				},
+				{
+					"name": "turntable",
+					"parent": "root",
+					"pivot": [0, 10.24615, 0.03154],
+					"cubes": [
+						{"origin": [-4, 6, -1.4], "size": [8, 8, 3], "uv": [110, 44]}
+					]
+				},
+				{
+					"name": "body",
+					"parent": "turntable",
+					"pivot": [0, 11.96154, 0.11538],
+					"rotation": [-15, 0, 0],
+					"cubes": [
+						{"origin": [-8, 6, -4], "size": [16, 17, 13], "uv": [0, 25]},
+						{"origin": [-7, 7, 9], "size": [14, 15, 4], "uv": [88, 0]},
+						{"origin": [-7, 7, -11], "size": [14, 15, 7], "uv": [58, 25]},
+						{"origin": [-6.5, 8, -32], "size": [13, 13, 5], "uv": [38, 93]},
+						{"origin": [-4, 18.6, -28], "size": [8, 2, 17], "inflate": 0.02, "uv": [0, 55]},
+						{"origin": [-4, 8.4, -28], "size": [8, 2, 17], "inflate": 0.02, "uv": [50, 55]},
+						{"origin": [-6, 10.5, -28], "size": [2, 8, 17], "uv": [0, 74], "mirror": true},
+						{"origin": [4, 10.5, -28], "size": [2, 8, 17], "uv": [0, 74]},
+						{"origin": [-5.37071, 16.27071, -28], "size": [3, 2, 17], "inflate": 0.01, "pivot": [-6, 17.5, -26], "rotation": [0, 0, -45], "uv": [38, 74], "mirror": true},
+						{"origin": [2.37071, 16.27071, -28], "size": [3, 2, 17], "inflate": 0.01, "pivot": [6, 17.5, -26], "rotation": [0, 0, 45], "uv": [38, 74]},
+						{"origin": [2.37071, 10.72929, -28], "size": [3, 2, 17], "inflate": 0.01, "pivot": [6, 11.5, -26], "rotation": [0, 0, -45], "uv": [78, 74]},
+						{"origin": [-5.37071, 10.72929, -28], "size": [3, 2, 17], "inflate": 0.01, "pivot": [-6, 11.5, -26], "rotation": [0, 0, 45], "uv": [78, 74], "mirror": true}
+					]
+				},
+				{
+					"name": "lead",
+					"parent": "body",
+					"pivot": [0, 20.5, 12],
+					"cubes": [
+						{"origin": [0, 17, 9], "size": [0, 13, 12], "uv": [100, 19]}
+					]
+				},
+				{
+					"name": "ball",
+					"parent": "turntable",
+					"pivot": [3, 20, -34],
+					"cubes": [
+						{"origin": [-4, 20, -35], "size": [8, 8, 8], "pivot": [3, 20, -34], "rotation": [-15, 0, 0], "uv": [100, 55]}
+					]
+				}
+			]
+		}
+	]
+}

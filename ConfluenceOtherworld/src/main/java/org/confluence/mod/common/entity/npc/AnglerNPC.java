@@ -219,6 +219,7 @@ public class AnglerNPC extends BaseNPC {
         else AchievementUtils.awardAchievement(player, "servant_in_training");
 
         AnglerQuestRewards.grant(player, questFish, count, getMood().getBuyPriceMultiplier());
+        PortPacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.COMPLETED, Items.AIR, levelName(player), count));
     }
 
     @Override

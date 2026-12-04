@@ -62,7 +62,7 @@ public class AnglerDialogScreen extends NPCDialogScreen {
         switch (state) {
             case COMPLETED -> {
                 String key = ClientNPCDialogs.getRandomDialogKey(npc.getRandom1211(), npc.getType());
-                dialogText = key != null ? Component.translatable(key, levelName) : Component.translatable("dialogs.confluence.angler.completed");
+                dialogText = withQuestCount(key != null ? Component.translatable(key, levelName) : Component.translatable("dialogs.confluence.angler.completed"));
             }
             case NO_QUEST -> {
                 String key = ClientNPCDialogs.getRandomDialogKey(npc.getRandom1211(), npc.getType());

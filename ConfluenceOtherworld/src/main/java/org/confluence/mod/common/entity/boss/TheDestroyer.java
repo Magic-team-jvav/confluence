@@ -1152,6 +1152,11 @@ public class TheDestroyer extends MechanicalBoss {
     }
 
     @Override
+    protected boolean maintainsDeathChunkTicket() {
+        return true;
+    }
+
+    @Override
     protected void tickDeath() {
         ++deathTime;
         if (!(level() instanceof ServerLevel server)) return;

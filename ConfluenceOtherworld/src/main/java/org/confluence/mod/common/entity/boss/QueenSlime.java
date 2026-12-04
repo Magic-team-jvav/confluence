@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.world.BossEvent;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.CameraShake;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
@@ -38,6 +40,11 @@ import java.util.function.IntFunction;
 
 /// 女皇在半血时结束当前地面动作，切换到空中追击。
 public class QueenSlime extends BaseBoss {
+    public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("queen_slime_phase2");
+    public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("queen_slime_transition");
+    public static final int TRANSITION_BAR_FRAMES = 14;
+    public static final int TRANSITION_BAR_FRAME_MILLIS = 75;
+    private static final int TRANSITION_BAR_TICKS = (TRANSITION_BAR_FRAMES * TRANSITION_BAR_FRAME_MILLIS + 49) / 50;
     // 重砸落地时由服务端广播的实体事件编号，客户端收到后触发震屏。
     private static final byte SLAM_IMPACT_EVENT = 70;
     // 震屏半径，单位为格，从女皇落地点算起，偏角随距离线性衰减。
@@ -194,6 +201,7 @@ public class QueenSlime extends BaseBoss {
     private int blockedFrames;
     private float lastSummonHealth = -1;
     private boolean flying;
+    private long bossBarTransitionEnd;
 
     @Override
     public void die(DamageSource source) {
@@ -313,9 +321,16 @@ public class QueenSlime extends BaseBoss {
     }
 
     @Override
+    protected ResourceLocation getBossBarStyle() {
+        if (!isFlyingPhase()) return super.getBossBarStyle();
+        return level().getGameTime() < bossBarTransitionEnd ? TRANSITION_BAR : PHASE_TWO_BAR;
+    }
+
+    @Override
     protected void updateHealthPhase() {
         if (flying != isFlyingPhase()) {
             flying = isFlyingPhase();
+            bossBarTransitionEnd = flying ? level().getGameTime() + TRANSITION_BAR_TICKS : 0;
             groundHopsDue = true;
             setDeltaMovement(Vec3.ZERO);
             begin(Action.IDLE);

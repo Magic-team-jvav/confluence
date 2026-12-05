@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -24,6 +26,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.fluids.FluidType;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.effect.HoneyEffect;
+import org.confluence.mod.api.summon.OwnedSummon;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.block.natural.ThinIceBlock;
 import org.confluence.mod.common.component.prefix.ModPrefix;
@@ -41,6 +44,7 @@ import org.confluence.mod.mixed.ILivingEntity;
 import org.confluence.mod.network.s2c.FlushArmorSetBonusPacketS2C;
 import org.confluence.mod.util.SoulcererUtils;
 import org.confluence.mod.util.VoidSeaHelper;
+import org.confluence.terra_curio.mixin.accessor.ItemEntityAccessor;
 import org.confluence.terra_curio.util.TCUtils;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -52,7 +56,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
+import java.util.Collection;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import static org.confluence.mod.util.VoidSeaConstants.*;
 
@@ -125,6 +131,30 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity 
         return true;
     }
 
+
+    @WrapOperation(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = "Ljava/util/Collection;forEach(Ljava/util/function/Consumer;)V", remap = false))
+    private void collectSummonDrops(Collection<ItemEntity> drops, Consumer<ItemEntity> output, Operation<Void> original,
+                                    @Local(argsOnly = true) DamageSource source) {
+        if (this instanceof Enemy && !(this instanceof OwnedSummon)
+                && source instanceof AttachmentEntityDamageSource summon
+                && summon.getOwner() instanceof ServerPlayer player
+                && TCUtils.hasType(player, AccessoryItems.AUTO$GET$COIN)) {
+            Consumer<ItemEntity> collect = item -> {
+                int pickupDelay = ((ItemEntityAccessor) item).getPickupDelay();
+                if (pickupDelay != Short.MAX_VALUE) {
+                    item.setNoPickUpDelay();
+                    item.playerTouch(player);
+                    item.setPickUpDelay(pickupDelay);
+                }
+                if (!item.isRemoved() && !item.getItem().isEmpty()) {
+                    output.accept(item);
+                }
+            };
+            original.call(drops, collect);
+        } else {
+            original.call(drops, output);
+        }
+    }
 
     @Override
     public void confluence$setBreakEasyCrashBlock(boolean breaking) {

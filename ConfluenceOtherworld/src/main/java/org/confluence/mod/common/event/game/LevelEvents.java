@@ -30,6 +30,7 @@ import org.confluence.mod.common.data.BrushData;
 import org.confluence.mod.common.data.map.BlockBreakSpawns;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.data.spawner.MeteoriteSpawner;
+import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.data.spawner.SpaceSpawner;
 import org.confluence.mod.common.data.spawner.TownCritterSpawner;
 import org.confluence.mod.common.entity.projectile.bomb.BaseBombEntity;
@@ -136,7 +137,7 @@ public final class LevelEvents {
             BoulderWorld.createBoulderWhenBlockDestroy(serverPlayer, state, pos);
             BlockBreakSpawns.spawn(serverPlayer.serverLevel(), pos, state);
             LucyTheAxe.onDestroyBlock(serverPlayer, state);
-            MeteoriteTracker.INSTANCE.markUnavailable(ChunkPos.asLong(pos));
+            MeteoriteTracker.INSTANCE.markUnavailable(NPCSpawner.Region.convertChunk2Region(ChunkPos.asLong(pos)));
         }
     }
 

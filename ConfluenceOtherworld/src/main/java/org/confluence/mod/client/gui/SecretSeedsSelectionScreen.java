@@ -394,14 +394,21 @@ public class SecretSeedsSelectionScreen extends Screen {
             selection.put(0, Arrays.stream(SPECIAL_SEEDS).noneMatch(seed -> selection.get(seed.getFlag())));
         }
         Holder<WorldPreset> preset = uiState.getWorldType().preset();
-        boolean isSkyblock = preset != null && preset.is(OverworldUtils.SKYBLOCK);
-        if (selection.get(ModSecretSeeds.SKYBLOCK.getFlag())) {
-            if (!isSkyblock) {
+        boolean reset = true;
+        if (selection.get(ModSecretSeeds.SKYBLOCK.getFlag())) skyblock:{
+            for (Long2BooleanMap.Entry entry : selection.long2BooleanEntrySet()) {
+                if (entry.getBooleanValue() && entry.getLongKey() != ModSecretSeeds.SKYBLOCK.getFlag()) {
+                    break skyblock;
+                }
+            }
+            reset = false;
+            if (preset == null || !preset.is(OverworldUtils.SKYBLOCK)) {
                 Holder<WorldPreset> skyBlock = uiState.getSettings().worldgenLoadContext().holderOrThrow(OverworldUtils.SKYBLOCK);
                 uiState.setWorldType(new WorldCreationUiState.WorldTypeEntry(skyBlock));
                 uiState.onChanged();
             }
-        } else if (isSkyblock) {
+        }
+        if (reset && (preset == null || !preset.is(WorldPresets.NORMAL))) {
             Holder<WorldPreset> normal = uiState.getSettings().worldgenLoadContext().holderOrThrow(WorldPresets.NORMAL);
             uiState.setWorldType(new WorldCreationUiState.WorldTypeEntry(normal));
             uiState.onChanged();

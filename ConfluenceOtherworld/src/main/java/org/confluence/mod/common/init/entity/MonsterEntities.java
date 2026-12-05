@@ -15,6 +15,7 @@ import org.confluence.mod.common.entity.monster.humanoid.Zombie;
 import org.confluence.mod.common.entity.monster.slime.*;
 import org.confluence.mod.common.entity.npc.TownSlimeRescue;
 import org.confluence.mod.common.entity.projectile.SlimeSpikeEntity;
+import org.confluence.mod.common.init.item.SwordItems;
 
 import java.util.function.Supplier;
 
@@ -760,32 +761,37 @@ public final class MonsterEntities {
                             .attribute(Attributes.ARMOR_TOUGHNESS, byWorldPhase(2, 5, 5)))
                     .build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> PIRATE_DECKHAND = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("pirate_deckhand", "海盗水手", 0.6F, 1.85F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.2, true)),
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> PIRATE_DECKHAND = withAttributes(registerLand("pirate_deckhand", "海盗水手", 0.6F, 1.85F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.2, true),
             () -> CreatureAttributeBuilder.creature().maxHealth(156).armor(8).armorToughness(3).attackDamage(19).movementSpeed(0.3).followRange(40).knockbackResistance(0.64).build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> PIRATE_CORSAIR = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("pirate_corsair", "私船海盗", 0.6F, 1.85F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.3, true)),
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> PIRATE_CORSAIR = withAttributes(registerEntity("pirate_corsair", "私船海盗", EntityType.Builder.<BaseWarriorMonster>of((type, level) -> {
+                BaseWarriorMonster pirate = new BaseWarriorMonster(type, level, 0, BaseWarriorMonster.LandAnimationProfile.NONE, BaseWarriorMonster.LandSoundProfile.ROUTINE, 1.3, true);
+                pirate.setItemSlot(EquipmentSlot.MAINHAND, SwordItems.EXOTIC_SCIMITAR.get().getDefaultInstance());
+                pirate.setDropChance(EquipmentSlot.MAINHAND, 0);
+                return pirate;
+            }, MobCategory.MONSTER).sized(0.6F, 1.85F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(234).armor(10).armorToughness(4).attackDamage(26).movementSpeed(0.3).followRange(40).knockbackResistance(0.82).build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<PirateRangedMonster>> PIRATE_DEADEYE = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("pirate_deadeye", "海盗神射手", EntityType.Builder.<PirateRangedMonster>of((type, level) -> new PirateRangedMonster(type, level, PirateRangedMonster.Profile.DEADEYE), MobCategory.MONSTER).sized(0.6F, 1.85F))),
+    public static final DeferredHolder<EntityType<?>, EntityType<PirateRangedMonster>> PIRATE_DEADEYE = withAttributes(registerEntity("pirate_deadeye", "海盗神射手", EntityType.Builder.<PirateRangedMonster>of((type, level) -> new PirateRangedMonster(type, level, PirateRangedMonster.Profile.DEADEYE), MobCategory.MONSTER).sized(0.6F, 1.85F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(117).armor(7).armorToughness(2).attackDamage(16).movementSpeed(0.3).followRange(40).knockbackResistance(0.73)
                     .projectile(ModEntities.PIRATE_BULLET, projectile -> projectile.damage(25))
                     .build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<PirateRangedMonster>> PIRATE_CROSSBOWER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("pirate_crossbower", "海盗弩手", EntityType.Builder.<PirateRangedMonster>of((type, level) -> new PirateRangedMonster(type, level, PirateRangedMonster.Profile.CROSSBOWER), MobCategory.MONSTER).sized(0.6F, 1.85F))),
+    public static final DeferredHolder<EntityType<?>, EntityType<PirateRangedMonster>> PIRATE_CROSSBOWER = withAttributes(registerEntity("pirate_crossbower", "海盗弩手", EntityType.Builder.<PirateRangedMonster>of((type, level) -> new PirateRangedMonster(type, level, PirateRangedMonster.Profile.CROSSBOWER), MobCategory.MONSTER).sized(0.6F, 1.85F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(182).armor(9).armorToughness(4).attackDamage(19).movementSpeed(0.3).followRange(40).knockbackResistance(0.69)
                     .projectile(ModEntities.PIRATE_FLAMING_ARROW, projectile -> projectile.damage(37))
                     .build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<PirateRangedMonster>> PIRATE_CAPTAIN = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("pirate_captain", "海盗船长", EntityType.Builder.<PirateRangedMonster>of((type, level) -> new PirateRangedMonster(type, level, PirateRangedMonster.Profile.CAPTAIN), MobCategory.MONSTER).sized(0.8F, 2.0F))),
+    public static final DeferredHolder<EntityType<?>, EntityType<PirateRangedMonster>> PIRATE_CAPTAIN = withAttributes(registerEntity("pirate_captain", "海盗船长", EntityType.Builder.<PirateRangedMonster>of((type, level) -> new PirateRangedMonster(type, level, PirateRangedMonster.Profile.CAPTAIN), MobCategory.MONSTER).sized(0.8F, 2.0F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(1560).armor(14).armorToughness(6).attackDamage(37).movementSpeed(0.15).followRange(40).knockbackResistance(1)
                     .projectile(ModEntities.PIRATE_BULLET, projectile -> projectile.damage(16))
                     .projectile(ModEntities.PIRATE_CANNONBALL, projectile -> projectile.damage(104))
                     .build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<PirateFlyingMonster>> PIRATE_PARROT = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("pirate_parrot", "海盗鹦鹉", EntityType.Builder.<PirateFlyingMonster>of((type, level) -> new PirateFlyingMonster(type, level, false), MobCategory.MONSTER).sized(0.5F, 0.7F))),
+    public static final DeferredHolder<EntityType<?>, EntityType<PirateFlyingMonster>> PIRATE_PARROT = withAttributes(registerEntity("pirate_parrot", "海盗鹦鹉", EntityType.Builder.<PirateFlyingMonster>of((type, level) -> new PirateFlyingMonster(type, level, false), MobCategory.MONSTER).sized(0.5F, 0.7F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(52).armor(6).armorToughness(2).attackDamage(42).movementSpeed(0.3).followRange(40).knockbackResistance(0.37).build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<PirateFlyingMonster>> PIRATES_CURSE = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntityWithEnglishName("pirates_curse", "海盗诅咒", "Pirate's Curse", EntityType.Builder.<PirateFlyingMonster>of((type, level) -> new PirateFlyingMonster(type, level, true), MobCategory.MONSTER).sized(0.8F, 1.3F))),
+    public static final DeferredHolder<EntityType<?>, EntityType<PirateFlyingMonster>> PIRATES_CURSE = withAttributes(registerEntityWithEnglishName("pirates_curse", "海盗诅咒", "Pirate's Curse", EntityType.Builder.<PirateFlyingMonster>of((type, level) -> new PirateFlyingMonster(type, level, true), MobCategory.MONSTER).sized(0.8F, 1.3F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(10).armorToughness(4).attackDamage(39).movementSpeed(0.3).followRange(40).knockbackResistance(0.82).build());
 
     /// ------------------------------------------------------------------

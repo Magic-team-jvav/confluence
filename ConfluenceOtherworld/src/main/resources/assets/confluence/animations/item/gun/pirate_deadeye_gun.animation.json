@@ -1,6 +1,20 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
+        "idle": {
+            "loop": true,
+            "bones": {
+                "Fire": {
+                    "scale": {
+                        "vector": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            }
+        },
 		"pick up": {
 			"animation_length": 0.5833,
 			"bones": {

@@ -2,6 +2,8 @@ package org.confluence.mod.network.s2c;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +18,8 @@ public record OpenAnglerDialogPacketS2C(
         byte state,
         Item questFish,
         String levelName,
-        int questCount
+        int questCount,
+        Component catchConditions
 ) implements IPacketS2C {
     public static final byte COMPLETED = 0;
     public static final byte NO_QUEST = 1;
@@ -32,8 +35,13 @@ public record OpenAnglerDialogPacketS2C(
                     ByteBufCodecs.registry(Registries.ITEM), OpenAnglerDialogPacketS2C::questFish,
                     ByteBufCodecs.STRING_UTF8, OpenAnglerDialogPacketS2C::levelName,
                     ByteBufCodecs.VAR_INT, OpenAnglerDialogPacketS2C::questCount,
+                    ComponentSerialization.STREAM_CODEC, OpenAnglerDialogPacketS2C::catchConditions,
                     OpenAnglerDialogPacketS2C::new
             );
+
+    public OpenAnglerDialogPacketS2C(int entityId, byte state, Item questFish, String levelName, int questCount) {
+        this(entityId, state, questFish, levelName, questCount, Component.empty());
+    }
 
     @Override
     public void work(Player player) {
@@ -43,7 +51,7 @@ public record OpenAnglerDialogPacketS2C(
             case WAKE_UP -> AnglerDialogScreen.State.WAKE_UP;
             default -> AnglerDialogScreen.State.SHOW_HINT;
         };
-        AnglerDialogScreen.open(entityId, s, questFish, levelName, questCount);
+        AnglerDialogScreen.open(entityId, s, questFish, levelName, questCount, catchConditions);
     }
 
     @Override

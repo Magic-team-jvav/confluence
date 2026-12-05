@@ -24,8 +24,7 @@ public final class NPCDefenseGoal extends Goal {
     private static final int RETREAT_REPATH_TICKS = 10;
     private final BaseNPC npc;
     private LivingEntity target;
-    private int nextAttackTick;
-    private int attackPreparation;
+    private final NPCAttackCycle attackCycle = new NPCAttackCycle();
     private int retreatRepath;
     private int lostSightTicks;
 
@@ -35,19 +34,18 @@ public final class NPCDefenseGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    /// 仅在非交易状态、允许自卫且附近存在合法敌人时启动。
+    /// 附近存在合法目标且允许自卫时启动。
     @Override
     public boolean canUse() {
-        if (!npc.getCombatProfile().reactsToEnemies(npc) || !npc.canDefendSelf()
-                || npc.getInteractingPlayer() != null) return false;
+        if (!npc.getCombatProfile().reactsToEnemies(npc) || !npc.canDefendSelf()) return false;
         target = findTarget();
         return target != null;
     }
 
-    /// 目标仍有效、未长期失去视线且 NPC 没有开始交易时持续执行。
+    /// 目标仍有效、未长期失去视线时持续执行。
     @Override
     public boolean canContinueToUse() {
-        if (npc.getInteractingPlayer() != null || !npc.canDefendSelf() || !isValid(target)
+        if (!npc.canDefendSelf() || !isValid(target)
                 || lostSightTicks >= LOST_SIGHT_TICKS)
             return false;
         NPCCombatProfile.Values values = npc.getCombatProfile().values(npc);
@@ -59,7 +57,7 @@ public final class NPCDefenseGoal extends Goal {
     @Override
     public void start() {
         npc.setTarget(target);
-        attackPreparation = npc.getCombatProfile().values(npc).prepareTime();
+        attackCycle.interruptPreparation();
         lostSightTicks = 0;
     }
 
@@ -70,7 +68,7 @@ public final class NPCDefenseGoal extends Goal {
         npc.stopUsingItem();
         if (npc.getTarget() == target) npc.setTarget(null);
         target = null;
-        attackPreparation = 0;
+        attackCycle.interruptPreparation();
         retreatRepath = 0;
         lostSightTicks = 0;
     }
@@ -92,35 +90,23 @@ public final class NPCDefenseGoal extends Goal {
         double distanceSqr = npc.distanceToSqr(target);
         boolean visible = npc.getSensing().hasLineOfSight(target);
         lostSightTicks = visible ? 0 : lostSightTicks + 1;
-        boolean coolingDown = npc.tickCount < nextAttackTick;
-        /// 近战挥击准备期间站稳；出手后的冷却阶段才拉开距离。
-        boolean melee = profile.attack() == NPCCombatActions.MELEE;
-        if (distanceSqr < values.retreatRange() * values.retreatRange() && (!melee || coolingDown)) {
+        boolean inRange = distanceSqr <= values.attackRange() * values.attackRange();
+        NPCAttackCycle.Phase phase = attackCycle.advance(npc.tickCount, visible && inRange, values.prepareTime(), values.attackInterval());
+        boolean preparingMelee = profile.attack().holdsGround() && phase != NPCAttackCycle.Phase.WAIT;
+        if (!preparingMelee && npc.getInteractingPlayer() == null
+                && distanceSqr < values.retreatRange() * values.retreatRange()) {
             retreatFromTarget();
         } else {
             npc.getNavigation().stop();
         }
 
-        if (coolingDown) {
-            npc.stopUsingItem();
-            return;
-        }
-        if (distanceSqr > values.attackRange() * values.attackRange()
-                || !visible) {
-            npc.stopUsingItem();
-            attackPreparation = values.prepareTime();
-            return;
-        }
-        if (attackPreparation > 0) {
+        if (phase == NPCAttackCycle.Phase.PREPARE) {
             if (npc.getMainHandItem().getItem() instanceof BowItem && !npc.isUsingItem()) {
                 npc.startUsingItem(InteractionHand.MAIN_HAND);
             }
-            attackPreparation--;
         } else {
             npc.stopUsingItem();
-            profile.attack().perform(npc, target, values);
-            nextAttackTick = npc.tickCount + values.attackInterval();
-            attackPreparation = values.prepareTime();
+            if (phase == NPCAttackCycle.Phase.STRIKE) profile.attack().perform(npc, target, values);
         }
     }
 

@@ -9,6 +9,7 @@ import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.item.BaseBullet;
 import org.confluence.mod.common.item.gun.BaseGun;
+import org.confluence.mod.common.item.gun.PirateWeaponItem;
 import org.confluence.mod.common.item.gun.StarCannonItem;
 import org.confluence.mod.common.item.gun.definition.BulletBehavior;
 import org.confluence.mod.common.item.gun.definition.BulletDefinition;
@@ -118,6 +119,10 @@ public class GunItems {
                     .withImpactEffect(LUMINITE_IMPACT)));
 
     public static final DeferredItem<BaseBullet> DUMMY_BULLET = registerBullet("dummy_bullet", "占位子弹", BaseBullet.Dummy::new);
+
+    public static final DeferredItem<PirateWeaponItem> PIRATE_DEADEYE_GUN = registerItem("pirate_deadeye_gun", "神射手火枪", () -> new PirateWeaponItem("pick up"));
+    public static final DeferredItem<PirateWeaponItem> PIRATE_CAPTAIN_GUN = registerItem("pirate_captain_gun", "海盗船长机枪", () -> new PirateWeaponItem("pickup"));
+    public static final DeferredItem<PirateWeaponItem> PIRATE_CAPTAIN_CANNON = registerItem("pirate_captain_cannon", "海盗船长手炮", PirateWeaponItem::new);
 
     private static DeferredItem<BaseGun> registerGun(String name, Function<Item.Properties, BaseGun> factory) {
         DeferredItem<BaseGun> item = ITEMS.register(name, () -> factory.apply(new Item.Properties()));

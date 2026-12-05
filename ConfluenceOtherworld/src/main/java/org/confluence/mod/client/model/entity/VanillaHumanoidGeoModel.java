@@ -11,6 +11,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import org.confluence.mod.common.item.gun.PirateWeaponItem;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.AnimationState;
@@ -26,6 +28,8 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
     private static final String LEFT_LEG = "Vleft_leg";
     private static final String RIGHT_LEG = "Vright_leg";
 
+    /// 长衣摆随步幅向后让开，给迈步的双腿留出空间。
+    private static final float COAT_WALK_SWING = 0.45F;
     private final HumanoidModel<T> vanillaModel;
     private final @Nullable ResourceLocation explicitModel;
     private final @Nullable ResourceLocation explicitTexture;
@@ -131,6 +135,11 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
 
     private void copyRegisteredBones() {
         for (GeoBone bone : getAnimationProcessor().getRegisteredBones()) {
+            if (bones == Bones.STANDALONE && bone.getName().equals("CoatTail")) {
+                float stride = Math.abs(vanillaModel.rightLeg.xRot - vanillaModel.leftLeg.xRot) * 0.5F;
+                bone.setRotX(-stride * COAT_WALK_SWING);
+                continue;
+            }
             ModelPart source = sourcePart(bone.getName());
             if (source != null) {
                 RenderUtil.matchModelPartRot(source, bone);
@@ -143,10 +152,10 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
             return switch (name) {
                 case "Head", "Vhead" -> vanillaModel.head;
                 case "Body", "Body3" -> vanillaModel.body;
-                case "LeftArm", "Vleft_arm" -> vanillaModel.leftArm;
-                case "RightArm", "Vright_arm" -> vanillaModel.rightArm;
-                case "LeftLeg", "Vleft_leg" -> vanillaModel.leftLeg;
-                case "RightLeg", "RightBoot", "Vright_leg" -> vanillaModel.rightLeg;
+                case "LeftArm", "Left Arm", "Vleft_arm" -> vanillaModel.leftArm;
+                case "RightArm", "Right Arm", "Vright_arm" -> vanillaModel.rightArm;
+                case "LeftLeg", "Left Leg", "Vleft_leg" -> vanillaModel.leftLeg;
+                case "RightLeg", "Right Leg", "RightBoot", "Vright_leg" -> vanillaModel.rightLeg;
                 default -> null;
             };
         }
@@ -169,6 +178,13 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
     }
 
     private static <T extends Mob> void prepareBowPose(HumanoidModel<T> model, T entity) {
+        if (entity.isAggressive() && (entity.getMainHandItem().getItem() instanceof CrossbowItem
+                || entity.getMainHandItem().getItem() instanceof PirateWeaponItem)) {
+            HumanoidModel.ArmPose pose = entity.isUsingItem() ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            if (entity.getMainArm() == HumanoidArm.RIGHT) model.rightArmPose = pose;
+            else model.leftArmPose = pose;
+            return;
+        }
         if (!(entity.getUseItem().getItem() instanceof BowItem)) return;
         HumanoidArm arm = entity.getUsedItemHand() == InteractionHand.MAIN_HAND ? entity.getMainArm() : entity.getMainArm().getOpposite();
         if (arm == HumanoidArm.RIGHT) model.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;

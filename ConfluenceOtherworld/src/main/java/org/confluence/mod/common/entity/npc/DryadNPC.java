@@ -87,7 +87,7 @@ public final class DryadNPC extends BaseNPC {
                     new MobEffectInstance(ModEffects.DRYADS_BANE, EFFECT_DURATION, 0,
                             false, false, false), this);
             if (afflicted && wardTicks % 20 == 10) {
-                float damage = (float) Math.floor(4 * NPCCombatProgression.damageMultiplier(this));
+                float damage = (float) Math.floor(4 * NPCCombatProgression.current().damageScale(this));
                 enemy.hurt(damageSources().magic(), Math.max(1, damage));
             }
         }

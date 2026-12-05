@@ -4,58 +4,61 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.BaseNPC;
-import org.confluence.mod.common.init.entity.BossEntities;
 
-/// 按当前世界难度和已完成进度计算城镇 NPC 的实时战斗成长。
-public final class NPCCombatProgression {
-    private NPCCombatProgression() {}
+import java.util.List;
+import java.util.function.Predicate;
 
-    /// 返回基础攻击伤害最终使用的倍率；进度加值先相加，再乘世界难度倍率。
-    public static double damageMultiplier(BaseNPC npc) {
-        double difficulty = LibUtils.switchByDifficulty(npc.level(), 1.0, 1.5, 1.75, 2.0);
-        return difficulty * (1.0 + bonuses().damage());
-    }
+/// 一次战斗决策使用同一份世界进度，伤害、防御和攻击周期按相同的击败记录结算。
+public record NPCCombatProgression(int defense, double damageBonus, double intervalMultiplier) {
+    private record Milestone(Predicate<KillBoard> reached, int defense, double damage) {}
 
-    /// 返回在 Attribute 护甲之外追加的进度防御值。
-    public static int defenseBonus() {
-        return bonuses().defense();
-    }
+    private static final List<Milestone> MILESTONES = List.of(
+            // 困难模式前
+            new Milestone(KillBoard::isKingSlimeDefeated, 2, 0.05),
+            new Milestone(KillBoard::isEyeOfCthulhuDefeated, 2, 0.05),
+            new Milestone(KillBoard::isEvilDefeated, 3, 0.10),
+            new Milestone(KillBoard::isQueenBeeDefeated, 3, 0.10),
+            new Milestone(KillBoard::isSkeletronDefeated, 3, 0.10),
+            new Milestone(KillBoard::isDeerclopsDefeated, 3, 0.10),
 
-    /// 将注册或数据包给出的基础攻击间隔换算为当前进度下的实际间隔。
-    public static int attackInterval(int baseInterval) {
-        double speed = bonuses().attackSpeed();
+            // 进入困难模式
+            new Milestone(KillBoard::isFleshDefeated, 12, 0.40),
+            new Milestone(KillBoard::isQueenSlimeDefeated, 6, 0.15),
+
+            // 机械三王
+            new Milestone(KillBoard::isDestroyerDefeated, 6, 0.15),
+            new Milestone(KillBoard::isTwinsDefeated, 6, 0.15),
+            new Milestone(KillBoard::isSkeletronPrimeDefeated, 6, 0.15),
+
+            // 机械三王之后
+            new Milestone(KillBoard::isPlanteraDefeated, 8, 0.15),
+            new Milestone(KillBoard::isDukeFishronDefeated, 8, 0.15),
+            new Milestone(KillBoard::isLunaticCultistDefeated, 20, 0.15)
+    );
+
+    public static NPCCombatProgression current() {
         NPCSpawner spawner = NPCSpawner.INSTANCE;
-        if (spawner.isAdvancedCombatTechniquesUsed()) speed *= 1.2;
-        if (spawner.isAdvancedCombatTechniquesVolumeTwoUsed()) speed *= 1.2;
-        return Math.max(1, (int) Math.round(baseInterval / speed));
-    }
-
-    /// 汇总当前已实现 Boss 对应的独立成长项；邪恶 Boss 组只计一次。
-    private static Bonuses bonuses() {
-        KillBoard board = KillBoard.INSTANCE;
-        Bonuses bonuses = Bonuses.EMPTY;
-        if (board.isDefeated(BossEntities.KING_SLIME.get())) bonuses = bonuses.add(2, 0.05);
-        if (board.isDefeated(BossEntities.EYE_OF_CTHULHU.get())) bonuses = bonuses.add(2, 0.05);
-        if (board.isDefeated(BossEntities.DEERCLOPS.get())) bonuses = bonuses.add(3, 0.10);
-        if (board.isEvilDefeated()) bonuses = bonuses.add(3, 0.10);
-        if (board.isDefeated(BossEntities.QUEEN_BEE.get())) bonuses = bonuses.add(3, 0.10);
-        if (board.isDefeated(BossEntities.SKELETRON.get())) bonuses = bonuses.add(3, 0.10);
-        if (board.isFleshDefeated()) bonuses = bonuses.add(12, 0.40);
-        if (board.isTwinsDefeated()) bonuses = bonuses.add(6, 0.15);
-        if (board.isDefeated(BossEntities.THE_DESTROYER.get())) bonuses = bonuses.add(6, 0.15);
-        if (board.isDefeated(BossEntities.SKELETRON_PRIME.get())) bonuses = bonuses.add(6, 0.15);
-        if (board.isDefeated(BossEntities.PLANTERA.get())) bonuses = bonuses.add(8, 0.15);
-        if (board.isDefeated(BossEntities.LUNATIC_CULTIST.get())) bonuses = bonuses.add(20, 0.15);
-        return bonuses;
-    }
-
-    /// 已累计的防御、伤害和乘算攻击速度；每个已击败 Boss 都提供 1.5% 攻速。
-    private record Bonuses(int defense, double damage, double attackSpeed) {
-        private static final Bonuses EMPTY = new Bonuses(0, 0, 1);
-
-        /// 追加一项 Boss 成长并乘入该 Boss 的攻击速度奖励。
-        private Bonuses add(int defense, double damage) {
-            return new Bonuses(this.defense + defense, this.damage + damage, attackSpeed * 1.015);
+        int books = (spawner.isAdvancedCombatTechniquesUsed() ? 1 : 0)
+                + (spawner.isAdvancedCombatTechniquesVolumeTwoUsed() ? 1 : 0);
+        int defense = 0;
+        double damage = books * 0.25;
+        double interval = Math.pow(0.8, books);
+        for (Milestone milestone : MILESTONES) {
+            if (milestone.reached.test(KillBoard.INSTANCE)) {
+                defense += milestone.defense;
+                damage += milestone.damage;
+                interval *= 0.985;
+            }
         }
+        return new NPCCombatProgression(defense, damage, interval);
+    }
+
+    public double damageScale(BaseNPC npc) {
+        double difficulty = LibUtils.switchByDifficulty(npc.level(), 1.0, 1.5, 1.75, 2.0);
+        return difficulty * (1.0 + damageBonus);
+    }
+
+    public int intervalTicks(int baseInterval) {
+        return Math.max(1, (int) Math.round(baseInterval * intervalMultiplier));
     }
 }

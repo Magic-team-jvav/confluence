@@ -8,6 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -142,6 +144,43 @@ public final class AnglerQuestLoader extends SimpleJsonResourceReloadListener {
             if (minY > maxY) {
                 throw new IllegalArgumentException("Angler quest minimum Y cannot exceed maximum Y");
             }
+        }
+
+        /// 三类钓取条件在深色对话框中的文字颜色。
+        private static final int BIOME_TEXT_COLOR = 0xA6E4B0;
+        private static final int HEIGHT_TEXT_COLOR = 0xFFE0A1;
+        private static final int FLUID_TEXT_COLOR = 0xA4D8FF;
+
+        public Component describe() {
+            Component biomes = biomeTags.isEmpty() ? text("any_biome") : describeTags(biomeTags);
+            if (!excludedBiomeTags.isEmpty())
+                biomes = text("excluded", biomes, describeTags(excludedBiomeTags));
+            MutableComponent description = Component.empty().append(text("biomes", biomes)
+                    .withStyle(style -> style.withColor(BIOME_TEXT_COLOR)));
+            if (minY != Integer.MIN_VALUE && maxY != Integer.MAX_VALUE) {
+                description.append("\n").append(text("height_between", minY, maxY).withStyle(style -> style.withColor(HEIGHT_TEXT_COLOR)));
+            } else if (minY != Integer.MIN_VALUE) {
+                description.append("\n").append(text("height_min", minY).withStyle(style -> style.withColor(HEIGHT_TEXT_COLOR)));
+            } else if (maxY != Integer.MAX_VALUE) {
+                description.append("\n").append(text("height_max", maxY).withStyle(style -> style.withColor(HEIGHT_TEXT_COLOR)));
+            }
+            fluid.ifPresent(tag -> description.append("\n").append(text("fluid", tagName(tag))
+                    .withStyle(style -> style.withColor(FLUID_TEXT_COLOR))));
+            return description;
+        }
+
+        private static Component describeTags(List<TagKey<Biome>> tags) {
+            return tags.stream().map(CatchCondition::tagName)
+                    .reduce((left, right) -> text("or", left, right)).orElseThrow();
+        }
+
+        private static Component tagName(TagKey<?> tag) {
+            ResourceLocation id = tag.location();
+            return Component.translatableWithFallback("gui.confluence.angler.catch." + id.toLanguageKey(), id.toString());
+        }
+
+        private static MutableComponent text(String key, Object... args) {
+            return Component.translatable("gui.confluence.angler.catch." + key, args);
         }
 
         public boolean matches(FishingHook hook) {

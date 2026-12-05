@@ -966,11 +966,21 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("pink")));
         event.registerEntityRenderer(MonsterEntities.PIRANHA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRANHA.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.PIRATES_CURSE.get(), c -> new FullbrightGeoRenderer<PirateFlyingMonster>(c, MonsterEntities.PIRATES_CURSE.getId(), -0.75F));
-        event.registerEntityRenderer(MonsterEntities.PIRATE_CAPTAIN.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRATE_CAPTAIN.getId()));
-        event.registerEntityRenderer(MonsterEntities.PIRATE_CORSAIR.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRATE_CORSAIR.getId()));
-        event.registerEntityRenderer(MonsterEntities.PIRATE_CROSSBOWER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRATE_CROSSBOWER.getId()));
-        event.registerEntityRenderer(MonsterEntities.PIRATE_DEADEYE.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/pirate_deadeye.geo.json"), Confluence.asResource("textures/entity/monster/pirate/pirate_deadeye.png"), true)));
-        event.registerEntityRenderer(MonsterEntities.PIRATE_DECKHAND.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/pirate_corsair.geo.json"), Confluence.asResource("textures/entity/monster/pirate/pirate_deckhand.png"), Confluence.asResource("animations/entity/pirate_corsair.animation.json"))));
+        event.registerEntityRenderer(MonsterEntities.PIRATE_CAPTAIN.get(), c -> new VanillaHumanoidRenderer<>(c,
+                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_captain.geo.json"),
+                        Confluence.asResource("textures/entity/monster/pirate/pirate_captain.png")), "Left Arm", "Right Arm"));
+        event.registerEntityRenderer(MonsterEntities.PIRATE_CORSAIR.get(), c -> new VanillaHumanoidRenderer<>(c,
+                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_corsair.geo.json"),
+                        Confluence.asResource("textures/entity/monster/pirate/pirate_corsair.png")), "Left Arm", "Right Arm"));
+        event.registerEntityRenderer(MonsterEntities.PIRATE_CROSSBOWER.get(), c -> new VanillaHumanoidRenderer<>(c,
+                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_crossbower.geo.json"),
+                        Confluence.asResource("textures/entity/monster/pirate/pirate_crossbower.png")), "Left Arm", "Right Arm"));
+        event.registerEntityRenderer(MonsterEntities.PIRATE_DEADEYE.get(), c -> new VanillaHumanoidRenderer<>(c,
+                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_deadeye.geo.json"),
+                        Confluence.asResource("textures/entity/monster/pirate/pirate_deadeye.png")), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.PIRATE_DECKHAND.get(), c -> new VanillaHumanoidRenderer<>(c,
+                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_corsair.geo.json"),
+                        Confluence.asResource("textures/entity/monster/pirate/pirate_deckhand.png")), "Left Arm", "Right Arm"));
         event.registerEntityRenderer(MonsterEntities.PIRATE_PARROT.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRATE_PARROT.getId()));
         event.registerEntityRenderer(MonsterEntities.PIXIE.get(), c -> new FullbrightGeoRenderer<>(c, MonsterEntities.PIXIE.getId()).setBoneToGlow(List.of("Outline", "Outline2", "Outline3"), List.of("bone", "bone2", "bone3")));
         event.registerEntityRenderer(MonsterEntities.POSSESSED_ARMOR.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/possessed_armor.geo.json"), Confluence.asResource("textures/entity/monster/construct/possessed_armor.png"))));
@@ -1191,6 +1201,14 @@ public final class ModClientEvents {
         event.registerItem(new EnemyBannerItemRenderer(), ModItems.ENEMY_BANNER);
         registerGunModel(event, ManaWeaponItems.BEE_GUN);
         registerGunModel(event, ManaWeaponItems.SPACE_GUN);
+        event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_deadeye_gun.geo.json"),
+                Confluence.asResource("textures/item/gun/pirate_deadeye_gun.png"),
+                Confluence.asResource("animations/item/gun/pirate_deadeye_gun.animation.json")), GunItems.PIRATE_DEADEYE_GUN.get());
+        event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_captain_gun.geo.json"),
+                Confluence.asResource("textures/item/gun/pirate_captain_gun.png"),
+                Confluence.asResource("animations/item/gun/pirate_captain_gun.animation.json")), GunItems.PIRATE_CAPTAIN_GUN.get());
+        event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_captain_cannon.geo.json"),
+                Confluence.asResource("textures/item/gun/pirate_captain_cannon.png"), null), GunItems.PIRATE_CAPTAIN_CANNON.get());
         GunItems.GUN_ITEMS.forEach(holder -> registerGunModel(event, holder));
         event.registerMobEffect(ModClientSetups.TRANSLUCENT_EFFECT_ICON, ModEffects.LUCK_EFFECT.get());
     }

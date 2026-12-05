@@ -52,6 +52,50 @@ public enum KillBoard implements IGlobalData {
         return false;
     }
 
+    public boolean isKingSlimeDefeated() {
+        return isDefeated(BossEntities.KING_SLIME.get());
+    }
+
+    public boolean isEyeOfCthulhuDefeated() {
+        return isDefeated(BossEntities.EYE_OF_CTHULHU.get());
+    }
+
+    public boolean isDeerclopsDefeated() {
+        return isDefeated(BossEntities.DEERCLOPS.get());
+    }
+
+    public boolean isQueenBeeDefeated() {
+        return isDefeated(BossEntities.QUEEN_BEE.get());
+    }
+
+    public boolean isSkeletronDefeated() {
+        return isDefeated(BossEntities.SKELETRON.get());
+    }
+
+    public boolean isQueenSlimeDefeated() {
+        return isDefeated(BossEntities.QUEEN_SLIME.get());
+    }
+
+    public boolean isDestroyerDefeated() {
+        return isDefeated(BossEntities.THE_DESTROYER.get());
+    }
+
+    public boolean isSkeletronPrimeDefeated() {
+        return isDefeated(BossEntities.SKELETRON_PRIME.get());
+    }
+
+    public boolean isPlanteraDefeated() {
+        return isDefeated(BossEntities.PLANTERA.get());
+    }
+
+    public boolean isDukeFishronDefeated() {
+        return isDefeated(BossEntities.DUKE_FISHRON.get());
+    }
+
+    public boolean isLunaticCultistDefeated() {
+        return isDefeated(BossEntities.LUNATIC_CULTIST.get());
+    }
+
     public boolean isEvilDefeated() {
         return isAnyDefeated(BossEntities.EATER_OF_WORLDS.get(), BossEntities.BRAIN_OF_CTHULHU.get());
     }

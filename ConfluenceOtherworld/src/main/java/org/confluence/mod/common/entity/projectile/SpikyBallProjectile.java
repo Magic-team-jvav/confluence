@@ -21,19 +21,27 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class SpikyBallProjectile extends Projectile implements Immunity, IAxisZRotate, IBouncy {
+    private static final int DEFAULT_LIFETIME_TICKS = 1597;
+
     public final Rotate rotate = new Rotate();
     private final Set<Entity> passThrough = new HashSet<>();
     ///
     private float damage = 3.2F;
+    private int lifetimeTicks = DEFAULT_LIFETIME_TICKS;
 
     public SpikyBallProjectile(EntityType<SpikyBallProjectile> entityType, Level level) {
         super(entityType, level);
     }
 
     public SpikyBallProjectile(LivingEntity shooter) {
+        this(shooter, DEFAULT_LIFETIME_TICKS);
+    }
+
+    public SpikyBallProjectile(LivingEntity shooter, int lifetimeTicks) {
         super(ModEntities.SPIKY_BALL.get(), shooter.level());
         setPos(shooter.getX(), shooter.getEyeY() - 0.1F, shooter.getZ());
         setOwner(shooter);
+        this.lifetimeTicks = lifetimeTicks;
     }
 
     @Override
@@ -41,7 +49,7 @@ public class SpikyBallProjectile extends Projectile implements Immunity, IAxisZR
 
     @Override
     public void tick() {
-        if (tickCount > 1596) {
+        if (!level().isClientSide && tickCount >= lifetimeTicks) {
             discard();
             return;
         }
@@ -91,6 +99,9 @@ public class SpikyBallProjectile extends Projectile implements Immunity, IAxisZR
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.tickCount = compound.getInt("Age");
+        if (compound.contains("LifetimeTicks")) {
+            this.lifetimeTicks = Math.max(1, compound.getInt("LifetimeTicks"));
+        }
         this.damage = compound.contains("Damage") ? Math.max(0, compound.getFloat("Damage")) : 3.2F;
     }
 
@@ -98,6 +109,7 @@ public class SpikyBallProjectile extends Projectile implements Immunity, IAxisZR
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Age", tickCount);
+        compound.putInt("LifetimeTicks", lifetimeTicks);
         compound.putFloat("Damage", damage);
     }
 

@@ -53,11 +53,11 @@ import org.confluence.mod.common.entity.npc.AnglerNPC;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.OldManNPC;
 import org.confluence.mod.common.entity.npc.TravelingMerchantNPC;
-import org.confluence.mod.common.entity.npc.house.HouseValidater;
 import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.gameevent.GoblinArmyGameEvent;
 import org.confluence.mod.common.gameevent.PartyGameEvent;
 import org.confluence.mod.common.gameevent.SolarEclipseGameEvent;
+import org.confluence.mod.common.init.ModRecipes;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -138,6 +138,7 @@ public enum NPCSpawner implements IGlobalData {
     private Set<EntityType<?>> npcSpawned = new ReferenceOpenHashSet<>();
     private boolean isAdvancedCombatTechniquesUsed = false; // 先进战斗技术
     private boolean isAdvancedCombatTechniquesVolumeTwoUsed = false; // 先进战斗技术：卷二
+    private long lastHomelessArrivalDay = Long.MIN_VALUE;
     private boolean isPeddlersSatchelUsed = false; // 商贩背包
 
     public Iterable<EntityType<?>> getNpcSpawned() {
@@ -210,6 +211,10 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     public int getAliveNpcCount(Region region, Predicate<EntityType<?>> filter) {
+        return getAliveNpcCount(region, filter, false);
+    }
+
+    private int getAliveNpcCount(Region region, Predicate<EntityType<?>> filter, boolean includePets) {
         Reference2BooleanMap<EntityType<?>> map = npcAlive.get(region);
         if (map == null) return 0;
         int count = 0;
@@ -217,7 +222,7 @@ public enum NPCSpawner implements IGlobalData {
         for (Reference2BooleanMap.Entry<EntityType<?>> entry : map.reference2BooleanEntrySet()) {
             if (entry.getBooleanValue() &&
                     entry.getKey() != NpcEntities.SKELETON_MERCHANT.get() &&
-                    NpcEntities.TOWN_SLIMES.stream().noneMatch(type -> type.get() == entry.getKey()) &&
+                    (includePets || NpcEntities.TOWN_SLIMES.stream().noneMatch(type -> type.get() == entry.getKey())) &&
                     filter.test(entry.getKey()) && professions.add(NpcEntities.getProfession(entry.getKey()))
             ) {
                 count++;
@@ -361,6 +366,7 @@ public enum NPCSpawner implements IGlobalData {
 
     @Override
     public void decode(CompoundTag tag) {
+        lastHomelessArrivalDay = tag.contains("HomelessArrivalDay") ? tag.getLong("HomelessArrivalDay") : Long.MIN_VALUE;
         residents.clear();
         deceasedResidents.clear();
         removalNotified.clear();
@@ -396,6 +402,7 @@ public enum NPCSpawner implements IGlobalData {
 
     @Override
     public void encode(CompoundTag tag) {
+        tag.putLong("HomelessArrivalDay", lastHomelessArrivalDay);
         ListTag records = new ListTag();
         residents.forEach((uuid, record) -> {
             CompoundTag entry = new CompoundTag();
@@ -447,6 +454,7 @@ public enum NPCSpawner implements IGlobalData {
         dungeonResidents.clear();
         npcAlive.clear();
         npcSpawned.clear();
+        lastHomelessArrivalDay = Long.MIN_VALUE;
         this.isAdvancedCombatTechniquesUsed = false;
         this.isAdvancedCombatTechniquesVolumeTwoUsed = false;
         this.isPeddlersSatchelUsed = false;
@@ -495,6 +503,7 @@ public enum NPCSpawner implements IGlobalData {
         if (trySpawnClothier(player, pos, region)) return true;
         if (trySpawnMechanic(player, pos, region)) return true;
         for (EntityType<?> entityType : npcSpawned) {
+            if (NpcEntities.TOWN_SLIMES.stream().anyMatch(pet -> pet.get() == entityType)) continue;
             if (!DevelopmentSpawnPolicy.allowsAutomaticSpawn(entityType)) continue;
             if (!hasNPCAlive(region, entityType) && spawnAtPos(serverLevel, pos, entityType)) {
                 return true;
@@ -512,17 +521,19 @@ public enum NPCSpawner implements IGlobalData {
         if (trySpawnArmsDealer(player, pos, region)) return true;
         // 酒馆老板
         // 发型师
-        if (trySpawnGoblinTinkerer(player, pos, region)) return true;
         if (trySpawnWitchDoctor(player, pos, region)) return true;
         if (trySpawnPartyGirl(player, pos, region)) return true;
-        if (trySpawnWizard(player, pos, region)) return true;
         // 税收官
         if (trySpawnTruffle(player, pos, region)) return true;
-        if (trySpawnNerdySlime(serverLevel, region, pos)) return true;
-        if (trySpawnCoolSlime(serverLevel, pos, region)) return true;
         // 海盗
         if (trySpawnSteampumker(serverLevel, region, pos)) return true;
         if (trySpawnCyborg(serverLevel, region, pos)) return true;
+        for (var pet : NpcEntities.TOWN_SLIMES) {
+            if (isNPCUnlocked(pet.get()) && !hasNPCAlive(region, pet.get()) && spawnAtPos(serverLevel, pos, pet.get()))
+                return true;
+        }
+        if (trySpawnNerdySlime(serverLevel, region, pos)) return true;
+        if (trySpawnCoolSlime(serverLevel, pos, region)) return true;
 
         return false;
     }
@@ -543,73 +554,57 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     private boolean trySpawnCoolSlime(ServerLevel level, BlockPos pos, Region region) {
-        if (!canAutomaticallyReturn(region, NpcEntities.COOL_SLIME.get())) return false;
-        if (!PartyGameEvent.INSTANCE.isNatural() ||
-                isNpcAlreadyPresent(level, pos, NpcEntities.COOL_SLIME.get())
-        ) return false;
-        var slime = NpcEntities.COOL_SLIME.get().create(level);
-        if (slime == null) return false;
-        Set<BlockPos> candidates = new HashSet<>();
-        candidates.add(pos);
-        for (var house : HouseHandler.INSTANCE.getOrCreateHouses(level.dimension(), region).values())
-            candidates.add(house.center());
-        for (BlockPos candidate : candidates) {
-            if (!level.isLoaded(candidate)) continue;
-            var house = HouseValidater.scan(level, candidate).make(slime.getUUID());
-            if (!house.isValid() || HouseHandler.INSTANCE.isOccupiedByOther(level.dimension(), house, slime.getUUID(), true))
-                continue;
-            Optional<BlockPos> safePos = findSafeSpawnLocation(level, house.center(), slime);
-            if (safePos.isEmpty()) continue;
-            BlockPos spawn = safePos.get();
-            if (!house.contains(spawn) || !level.noCollision(slime, slime.getBoundingBox().move(spawn.getBottomCenter())))
-                continue;
-            slime.setPos(spawn.getBottomCenter());
-            slime.setHouse(house);
-            if (!level.addFreshEntity(slime)) return false;
-            HouseHandler.INSTANCE.setHouse(slime, house);
-            onNPCAdded(slime);
-            return true;
-        }
-        return false;
+        return PartyGameEvent.INSTANCE.isNatural() && spawnAtPos(level, pos, NpcEntities.COOL_SLIME.get());
     }
 
     private void trySpawnUndergroundVisitor(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         if (level.canSeeSky(player.blockPosition()) || player.getY() >= level.getSeaLevel() - 8)
             return;
-        boolean golfer = !isNPCUnlocked(NpcEntities.GOLFER.get()) && OverworldUtils.isDesert(level.getBiome(player.blockPosition()));
-        EntityType<? extends BaseNPC> type = golfer ? NpcEntities.GOLFER.get() : NpcEntities.SKELETON_MERCHANT.get();
+        if (OverworldUtils.isDesert(level.getBiome(player.blockPosition()))
+                && trySpawnUndergroundNPC(player, NpcEntities.GOLFER.get(), true)) return;
+        if (OverworldUtils.inCave(player.blockPosition().getY())) {
+            if (KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY)
+                    && trySpawnUndergroundNPC(player, NpcEntities.GOBLIN_TINKERER.get(), true))
+                return;
+            if (ModUtils.isHardmode() && trySpawnUndergroundNPC(player, NpcEntities.WIZARD.get(), true))
+                return;
+        }
+        trySpawnUndergroundNPC(player, NpcEntities.SKELETON_MERCHANT.get(), false);
+    }
+
+    private boolean trySpawnUndergroundNPC(ServerPlayer player, EntityType<? extends BaseNPC> type, boolean rescue) {
+        if (!DevelopmentSpawnPolicy.allowsAutomaticSpawn(type)) return false;
+        if (rescue && (isNPCUnlocked(type) || residents.values().stream()
+                .anyMatch(resident -> NpcEntities.isSameProfession(resident.type(), type))))
+            return false;
+        ServerLevel level = player.serverLevel();
         Region region = new Region(player.blockPosition());
         if (isNpcAlreadyPresent(level, player.blockPosition(), type) || player.getRandom().nextInt(8) != 0)
-            return;
+            return false;
         BaseNPC npc = type.create(level);
-        if (npc == null) return;
+        if (npc == null) return false;
         for (int attempt = 0; attempt < 32; attempt++) {
             BlockPos candidate = player.blockPosition().offset(player.getRandom().nextInt(41) - 20, player.getRandom().nextInt(13) - 6, player.getRandom().nextInt(41) - 20);
             if (!level.isLoaded(candidate) || candidate.distSqr(player.blockPosition()) < 64 || level.canSeeSky(candidate)
                     || !level.getFluidState(candidate).isEmpty()
                     || !level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), Direction.UP)
-                    || golfer && !OverworldUtils.isDesert(level.getBiome(candidate))) continue;
+                    || type == NpcEntities.GOLFER.get() && !OverworldUtils.isDesert(level.getBiome(candidate)))
+                continue;
             npc.setPos(candidate.getBottomCenter());
             if (!level.noCollision(npc)) continue;
-            npc.setShouldInteract(golfer);
+            npc.setShouldInteract(rescue);
             npc.setRegion(region);
-            if (!level.addFreshEntity(npc)) return;
+            if (!level.addFreshEntity(npc)) return false;
             getRegionAliveDetails(region).put(type, true);
-            return;
+            return true;
         }
+        return false;
     }
 
     private boolean trySpawnTruffle(ServerPlayer player, BlockPos pos, Region region) {
         if (!hasNPCAlive(region, NpcEntities.TRUFFLE.get())) {
             return ModUtils.isHardmode() && spawnAtPos(player.serverLevel(), pos, NpcEntities.TRUFFLE.get());
-        }
-        return false;
-    }
-
-    private boolean trySpawnWizard(ServerPlayer player, BlockPos pos, Region region) {
-        if (!hasNPCAlive(region, NpcEntities.WIZARD.get())) {
-            return ModUtils.isHardmode() && spawnAtPos(player.serverLevel(), pos, NpcEntities.WIZARD.get());
         }
         return false;
     }
@@ -630,7 +625,7 @@ public enum NPCSpawner implements IGlobalData {
                 return spawnAtPos(player.serverLevel(), pos, NpcEntities.GUIDE.get());
             }
         } else if (!hasNPCAlive(region, NpcEntities.PARTY_GIRL.get())) {
-            if (player.getRandom1211().nextInt(40) == 0 && getAliveNpcCount(region, entityType -> true) >= 14) {
+            if (player.getRandom1211().nextInt(40) == 0 && getAliveNpcCount(region, entityType -> !isVisitor(entityType), true) >= 20) {
                 return spawnAtPos(player.serverLevel(), pos, NpcEntities.PARTY_GIRL.get());
             }
         }
@@ -654,7 +649,8 @@ public enum NPCSpawner implements IGlobalData {
     /// 省去“所有玩家钱币总和50银”的条件，改为单玩家
     private boolean trySpawnMerchant(ServerPlayer player, BlockPos pos, Region region) {
         if (!hasNPCAlive(region, NpcEntities.MERCHANT.get())) {
-            if (PlayerUtils.getMoney(player, true) >= 50 * CoinItem.UPGRADES_COUNT) {
+            if (player.server.getPlayerList().getPlayers().stream()
+                    .mapToLong(online -> PlayerUtils.getMoney(online, true)).sum() >= 50L * CoinItem.UPGRADES_COUNT) {
                 return spawnAtPos(player.serverLevel(), pos, NpcEntities.MERCHANT.get());
             }
         }
@@ -679,19 +675,22 @@ public enum NPCSpawner implements IGlobalData {
         return false;
     }
 
-    // todo 可用于做染料的物品
     private boolean trySpawnDyeTrader(ServerPlayer player, BlockPos pos, Region region) {
-        if (!hasNPCAlive(region, NpcEntities.DYE_TRADER.get())) {
-            if (hasNPCAlive(region, NpcEntities.MERCHANT.get()) &&
-                    player.getInventory().hasAnyMatching(stack -> stack.is(Tags.Items.DYES))
-            ) {
-                return spawnAtPos(player.serverLevel(), pos, NpcEntities.DYE_TRADER.get());
-            }
-        }
-        return false;
+        if (hasNPCAlive(region, NpcEntities.DYE_TRADER.get())
+                || getAliveNpcCount(region, type -> !isVisitor(type)) < 4) return false;
+        var ingredients = player.serverLevel().getRecipeManager().getAllRecipesFor(ModRecipes.DYE_VAT_TYPE.get())
+                .stream().flatMap(recipe -> recipe.getIngredients().stream()).toList();
+        boolean qualifies = player.server.getPlayerList().getPlayers().stream().anyMatch(online ->
+                online.getInventory().hasAnyMatching(stack -> stack.is(Tags.Items.DYES) || stack.is(ModTags.Items.DYE)
+                        || ingredients.stream().anyMatch(ingredient -> ingredient.test(stack))));
+        return qualifies && spawnAtPos(player.serverLevel(), pos, NpcEntities.DYE_TRADER.get());
     }
 
-    /// 仅在存档尚未救醒渔夫时生成海洋睡姿；获救后各区域通过普通城镇入口生成醒着的渔夫。
+    private static boolean isVisitor(EntityType<?> type) {
+        return type == NpcEntities.OLD_MAN.get() || type == NpcEntities.TRAVELING_MERCHANT.get()
+                || type == NpcEntities.SKELETON_MERCHANT.get();
+    }
+
     private boolean trySpawnAngler(ServerPlayer player) {
         if (isAnglerRescued()) return false;
         BlockPos playerPos = player.blockPosition();
@@ -782,15 +781,6 @@ public enum NPCSpawner implements IGlobalData {
         return false;
     }
 
-    private boolean trySpawnGoblinTinkerer(ServerPlayer player, BlockPos pos, Region region) {
-        if (!hasNPCAlive(region, NpcEntities.GOBLIN_TINKERER.get())) {
-            if (KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY)) {
-                return spawnAtPos(player.serverLevel(), pos, NpcEntities.GOBLIN_TINKERER.get());
-            }
-        }
-        return false;
-    }
-
     private boolean trySpawnClothier(ServerPlayer player, BlockPos pos, Region region) {
         if (KillBoard.INSTANCE.isDefeated(BossEntities.SKELETRON.get())) {
             if (!hasNPCAlive(region, NpcEntities.CLOTHIER.get())) {
@@ -839,7 +829,11 @@ public enum NPCSpawner implements IGlobalData {
                 continue;
             DungeonResident resident = entry.getValue();
             /// UUID 未加载不等于死亡；只由死亡或销毁事件清除，防止卸载期间复制老人。
-            if (resident.oldMan != null || resident.skeletron != null) continue;
+            if (resident.oldMan != null) continue;
+            if (resident.skeletron != null && resident.respawnAfter == 0) {
+                // 旧存档可能只保留了已经离场的骷髅王 UUID。
+                resident.respawnAfter = nextOldManArrival(level.getDayTime());
+            }
             if (!entranceEntitiesLoaded(level, pos)) continue;
             /// 兼容旧存档：按原始出生点认领老人，不读取旧 region 的存活布尔值。
             OldManNPC existing = null;
@@ -864,8 +858,11 @@ public enum NPCSpawner implements IGlobalData {
             oldMan.setPos(pos.getBottomCenter());
             oldMan.setDungeonEntrance(entrance);
             oldMan.setRegion(new Region(pos));
-            if (level.noCollision(oldMan) && level.addFreshEntity(oldMan))
+            if (level.noCollision(oldMan) && level.addFreshEntity(oldMan)) {
                 resident.oldMan = oldMan.getUUID();
+                resident.skeletron = null;
+                resident.respawnAfter = 0;
+            }
         }
     }
 
@@ -886,18 +883,26 @@ public enum NPCSpawner implements IGlobalData {
         DungeonResident resident = dungeonResidents.computeIfAbsent(entrance, key -> new DungeonResident());
         resident.oldMan = null;
         resident.skeletron = boss.getUUID();
+        resident.respawnAfter = nextOldManArrival(oldMan.level().getDayTime());
     }
 
     /// 区块卸载不调用；真正移除后只更新对应入口，不影响其他地牢。
     public void dungeonEntityRemoved(Entity entity) {
         for (DungeonResident resident : dungeonResidents.values()) {
             if (entity.getUUID().equals(resident.oldMan) || entity.getUUID().equals(resident.skeletron)) {
-                if (entity.getUUID().equals(resident.oldMan)) resident.oldMan = null;
+                if (entity.getUUID().equals(resident.oldMan)) {
+                    resident.oldMan = null;
+                    resident.respawnAfter = nextOldManArrival(entity.level().getDayTime());
+                }
                 if (entity.getUUID().equals(resident.skeletron)) resident.skeletron = null;
-                long now = entity.level().getDayTime();
-                resident.respawnAfter = now + 24000 - Math.floorMod(now - LibDateUtils._04$30, 24000);
             }
         }
+    }
+
+    private static long nextOldManArrival(long now) {
+        // 泰拉 06:30 比 04:30 日出晚两小时，对应 Minecraft 的 2000 刻。
+        long nextDawn = now + 24000 - Math.floorMod(now - LibDateUtils._04$30, 24000);
+        return nextDawn + 2000;
     }
 
     /// 每座地牢一条记录；实体 UUID 同时覆盖存档重载和战斗离开入口的情况。
@@ -955,16 +960,33 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     public boolean spawnAtPos(ServerLevel level, BlockPos pos, EntityType<?> entityType) {
-        if (!canAutomaticallyReturn(new Region(pos), entityType)) return false;
+        if (!DevelopmentSpawnPolicy.allowsAutomaticSpawn(entityType)
+                || !canAutomaticallyReturn(new Region(pos), entityType)) return false;
         if (isNpcAlreadyPresent(level, pos, entityType)) return false;
         if (!(entityType.create(level) instanceof BaseNPC npc)) return false;
         /// 普通城镇刷新使用醒姿尺寸定位，不能在加入世界后才改变碰撞箱。
         if (npc instanceof AnglerNPC angler) angler.setWakeUp(true);
-        Optional<BlockPos> safePos = findSafeSpawnLocation(level, pos, npc);
+        Optional<HouseArrival> arrival = isVisitor(entityType) ? Optional.empty() : HouseArrival.find(level, pos, npc);
+        Optional<BlockPos> safePos = arrival.map(HouseArrival::position);
+        boolean starter = entityType == NpcEntities.GUIDE.get()
+                || (entityType == NpcEntities.PARTY_GIRL.get() && ModSecretSeeds.DRUNK_WORLD.match(level.getServer()));
+        long elapsedSinceDawn = Math.floorMod(level.getDayTime() - LibDateUtils._04$30, 24000L);
+        long day = level.getDayTime() - elapsedSinceDawn;
+        boolean temporary = arrival.isEmpty() && !starter && !isVisitor(entityType) && !npc.isTownPet()
+                && LibDateUtils.isDay(level) && level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
+                && day != lastHomelessArrivalDay;
+        if (safePos.isEmpty() && (isVisitor(entityType) || starter || temporary)) {
+            safePos = findSafeSpawnLocation(level, pos, npc);
+        }
         if (safePos.isEmpty()) return false;
         npc.setPos(safePos.get().getBottomCenter());
         if (!level.noCollision(npc)) return false;
         if (!level.addFreshEntity(npc)) return false;
+        if (temporary) {
+            lastHomelessArrivalDay = day;
+            npc.setHomelessDeparture(day + Math.floorMod(LibDateUtils._19$30 - LibDateUtils._04$30, 24000));
+        }
+        arrival.ifPresent(value -> value.assignTo(npc));
         onNPCAdded(npc);
         return true;
     }
@@ -992,7 +1014,7 @@ public enum NPCSpawner implements IGlobalData {
         return Optional.empty();
     }
 
-    private static boolean isSafeSpawnLocation(ServerLevel level, BlockPos pos, BaseNPC npc) {
+    static boolean isSafeSpawnLocation(ServerLevel level, BlockPos pos, BaseNPC npc) {
         AABB bounds = npc.getDimensions(Pose.STANDING).makeBoundingBox(pos.getBottomCenter());
         BlockPos min = BlockPos.containing(bounds.minX, bounds.minY - 1, bounds.minZ);
         BlockPos max = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
@@ -1044,7 +1066,7 @@ public enum NPCSpawner implements IGlobalData {
         }
         AttributeInstance attackDamage = living.getAttribute(LibAttributes.getAttackDamage());
         if (attackDamage != null) {
-            attackDamage.addOrReplacePermanentModifier(new AttributeModifier(uuid, id.getPath(), 0.25, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            attackDamage.removeModifier(uuid); // 清理旧存档中由书卷直接施加的伤害加成。
         }
         living.setHealth(wasFullHealth ? living.getMaxHealth() : Math.min(oldHealth, living.getMaxHealth()));
     }

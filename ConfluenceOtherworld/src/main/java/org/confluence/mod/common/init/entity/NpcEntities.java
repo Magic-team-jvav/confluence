@@ -89,7 +89,7 @@ public class NpcEntities {
             () -> CreatureAttributeBuilder.npc().build());
 
     // 地下沙漠救援：高尔夫球手
-    public static final RegistryObject<EntityType<GolferNPC>> GOLFER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("golfer", "高尔夫球手", GolferNPC::new, () -> Items.AIR, NPCCombatActions.thrown(() -> new ItemStack(Items.SNOWBALL), NPCProjectileEffects.NONE), builder -> builder.maxHealth(65).damage(10).attackRange(8).attackInterval(35).projectileSpeed(1.2), 0.6F, 1.85F)),
+    public static final RegistryObject<EntityType<GolferNPC>> GOLFER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("golfer", "高尔夫球手", GolferNPC::new, () -> Items.AIR, NPCCombatActions.thrown(() -> new ItemStack(Items.SNOWBALL), NPCProjectileEffects.NONE, 8 * 20), builder -> builder.maxHealth(65).damage(10).attackRange(8).attackInterval(35).projectileSpeed(1.2), 0.6F, 1.85F)),
             () -> CreatureAttributeBuilder.npc().build());
 
     // 困难模式地下救援：巫师

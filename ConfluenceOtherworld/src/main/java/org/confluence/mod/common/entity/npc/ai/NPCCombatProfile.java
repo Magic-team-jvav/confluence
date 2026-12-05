@@ -34,14 +34,15 @@ public record NPCCombatProfile(Function<BaseNPC, Item> weapon, Attack attack,
     /// 合并实体当前属性、注册默认值和数据包覆盖，生成一次 AI 决策使用的数值快照。
     public Values values(BaseNPC npc) {
         CreatureDefinition.BehaviorOverrides overrides = npc.creatureDefinition().behavior();
+        NPCCombatProgression progression = NPCCombatProgression.current();
         float damage = (float) (npc.getAttributeValue(Attributes.ATTACK_DAMAGE)
-                * NPCCombatProgression.damageMultiplier(npc));
+                * progression.damageScale(npc));
         int attackInterval = overrides.shotCooldownOr(behavior.attackInterval());
         return new Values(damage,
                 overrides.attackRangeOr(behavior.attackRange()),
                 overrides.retreatRangeOr(behavior.retreatRange()),
                 overrides.windupTicksOr(behavior.prepareTime()),
-                NPCCombatProgression.attackInterval(attackInterval),
+                progression.intervalTicks(attackInterval),
                 overrides.projectileSpeedOr(behavior.projectileSpeed()));
     }
 
@@ -53,6 +54,10 @@ public record NPCCombatProfile(Function<BaseNPC, Item> weapon, Attack attack,
     /// 执行已经通过目标、距离、视线和冷却校验的具体攻击。
     @FunctionalInterface
     public interface Attack {
+        default boolean holdsGround() {
+            return false;
+        }
+
         /// 以本次决策的稳定数值对目标发动一次攻击。
         void perform(BaseNPC npc, LivingEntity target, Values values);
     }

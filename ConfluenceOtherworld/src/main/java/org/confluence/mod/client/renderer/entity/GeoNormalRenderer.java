@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -63,7 +64,7 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
                                   MultiBufferSource source, VertexConsumer buffer, boolean isReRender, float partialTick,
                                   int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         // 子骨骼的持物层可能切换共享缓冲区，在骨骼边界恢复模型渲染层。
-        if (!isReRender && source instanceof ColoredLightBufferSource)
+        if (!isReRender && (source instanceof ColoredLightBufferSource || source instanceof OutlineBufferSource))
             buffer = source.getBuffer(renderType);
         super.renderRecursively(poseStack, animatable, bone, renderType, source, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }

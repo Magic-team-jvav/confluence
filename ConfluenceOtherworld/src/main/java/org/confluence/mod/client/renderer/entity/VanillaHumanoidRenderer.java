@@ -26,8 +26,12 @@ public final class VanillaHumanoidRenderer<T extends Mob & GeoEntity> extends Ge
     private static final String RIGHT_ARM = "Vright_arm";
 
     public VanillaHumanoidRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
+        this(context, model, LEFT_ARM, RIGHT_ARM);
+    }
+
+    public VanillaHumanoidRenderer(EntityRendererProvider.Context context, GeoModel<T> model, String leftArm, String rightArm) {
         super(context, model);
-        addRenderLayer(new HeldItemLayer<>(this, LEFT_ARM, RIGHT_ARM));
+        addRenderLayer(new HeldItemLayer<>(this, leftArm, rightArm));
     }
 
     /// 可由怪物和 NPC 共用的手持物层；骨骼名称由模型族显式提供。

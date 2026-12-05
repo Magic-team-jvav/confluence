@@ -16,6 +16,7 @@ import org.confluence.mod.common.entity.projectile.arrow.BaseArrowEntity;
 import org.confluence.mod.common.entity.projectile.mana.BallOfFireProjectile;
 import org.confluence.mod.common.entity.projectile.mana.NPCShadowflameSkullProjectile;
 import org.confluence.mod.common.init.entity.ModEntities;
+import org.confluence.mod.common.init.gun.GunSounds;
 import org.confluence.mod.common.init.item.BoomerangItems;
 import org.confluence.mod.common.init.item.GunItems;
 import org.confluence.mod.common.init.item.MaterialItems;
@@ -42,7 +43,17 @@ public final class NPCCombatActions {
     /// 机械师使用的战斗扳手攻击。
     public static final NPCCombatProfile.Attack COMBAT_WRENCH = NPCCombatActions::combatWrench;
     /// 使用 Attribute 伤害的近战攻击。
-    public static final NPCCombatProfile.Attack MELEE = NPCCombatActions::melee;
+    public static final NPCCombatProfile.Attack MELEE = new NPCCombatProfile.Attack() {
+        @Override
+        public boolean holdsGround() {
+            return true;
+        }
+
+        @Override
+        public void perform(BaseNPC npc, LivingEntity target, NPCCombatProfile.Values values) {
+            melee(npc, target, values);
+        }
+    };
     /// 树妖开始一次持续扩张的守护结界。
     public static final NPCCombatProfile.Attack DRYAD_WARD = NPCCombatActions::dryadWard;
     /// 松露人从周围发射孢子的特殊行为。
@@ -52,8 +63,12 @@ public final class NPCCombatActions {
 
     /// 创建使用指定物品外观和命中策略的虚拟投掷攻击。
     public static NPCCombatProfile.Attack thrown(Supplier<ItemStack> item, ResourceLocation effect) {
+        return thrown(item, effect, NPCWeaponProjectile.DEFAULT_LIFETIME_TICKS);
+    }
+
+    public static NPCCombatProfile.Attack thrown(Supplier<ItemStack> item, ResourceLocation effect, int lifetimeTicks) {
         return (npc, target, values) -> {
-            NPCWeaponProjectile projectile = new NPCWeaponProjectile(npc, item.get(), values.damage(), effect);
+            NPCWeaponProjectile projectile = new NPCWeaponProjectile(npc, item.get(), values.damage(), effect, lifetimeTicks);
             shootAt(projectile, npc, target, values.projectileSpeed(), 1);
         };
     }
@@ -85,8 +100,8 @@ public final class NPCCombatActions {
         bullet.setPenetrate(0);
         Vec3 velocity = target.getEyePosition().subtract(bullet.position()).normalize().scale(speed);
         bullet.setInitialVelocity(velocity);
-        npc.level().addFreshEntity(bullet);
-        npc.playSound(SoundEvents.CROSSBOW_SHOOT, 1, 1);
+        if (npc.level().addFreshEntity(bullet))
+            npc.playSound(GunSounds.getSound(npc.getMainHandItem()), 1, 1);
     }
 
     /// 旅商在困难模式前使用枪弹，进入困难模式后切换为不燃烧的弓矢攻击。
@@ -109,8 +124,11 @@ public final class NPCCombatActions {
     }
 
     /// 发射可反弹并使用静态无敌帧的尖球实体。
+    // Terraria 1.4.5.7 将工匠自卫尖球的寿命缩短到 8 秒。
+    private static final int DEFENSIVE_SPIKY_BALL_LIFETIME_TICKS = 8 * 20;
+
     private static void spikyBall(BaseNPC npc, LivingEntity target, NPCCombatProfile.Values values) {
-        SpikyBallProjectile projectile = new SpikyBallProjectile(npc);
+        SpikyBallProjectile projectile = new SpikyBallProjectile(npc, DEFENSIVE_SPIKY_BALL_LIFETIME_TICKS);
         projectile.setDamage(values.damage());
         shootAt(projectile, npc, target, values.projectileSpeed(), 0.5F);
     }

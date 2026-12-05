@@ -92,6 +92,8 @@ public final class ModClientConfigs {
     public static BooleanValue HIT_MARKER_OTHER;
 
     public static BooleanValue LEFT_EFFECT_ICON;
+    public static IntValue NPC_DIALOG_OFFSET_X;
+    public static IntValue NPC_DIALOG_OFFSET_Y;
     public static IntValue EXTRA_INVENTORY_BUTTON_OFFSET_X;
     public static IntValue EXTRA_INVENTORY_BUTTON_OFFSET_Y;
 
@@ -138,6 +140,8 @@ public final class ModClientConfigs {
                 SELL_PRICE_DISPLAY = builder.defineEnum("sellPriceDisplay", SellPriceDisplay.EVERYWHERE);
                 builder.pop();
             }
+            NPC_DIALOG_OFFSET_X = builder.comment("Saved horizontal NPC dialog position relative to its default.").defineInRange("npcDialogOffsetX", 0, -8192, 8192);
+            NPC_DIALOG_OFFSET_Y = builder.comment("Saved vertical NPC dialog position relative to its default.").defineInRange("npcDialogOffsetY", 0, -8192, 8192);
             ACHIEVEMENT_TOAST = builder.define("achievementToast", true);
             CUSTOM_TITLE = builder.defineListAllowEmpty("customTitle", List.of(), o -> o instanceof String);
             {

@@ -1,0 +1,10 @@
+{
+    "providers": [
+        {
+            "type": "space",
+            "advances": {
+                "\ue000": 17
+            }
+        }
+    ]
+}

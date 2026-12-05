@@ -1,6 +1,10 @@
 package org.confluence.mod.common.entity.npc;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,7 +23,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.minecraftforge.network.NetworkHooks;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
+import org.confluence.mod.common.data.AnglerQuestLoader;
 import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
@@ -31,7 +38,7 @@ import java.util.EnumSet;
 
 /// 渔夫 NPC —— 每日钓鱼任务。
 /// 自然生成于海洋时处于躺下（睡眠）状态，玩家交互后唤醒。
-public class AnglerNPC extends BaseNPC {
+public class AnglerNPC extends BaseNPC implements IEntityAdditionalSpawnData {
     private static final EntityDataAccessor<Boolean> DATA_WAKE_UP = SynchedEntityData.defineId(AnglerNPC.class, EntityDataSerializers.BOOLEAN);
     public static final String WAKE_UP_KEY = "WakeUp";
 
@@ -187,7 +194,8 @@ public class AnglerNPC extends BaseNPC {
                     submitQuest(serverPlayer, questFish, data);
                     return InteractionResult.sidedSuccess(level().isClientSide);
                 } else {
-                    PortPacketDistributor.sendToPlayer(serverPlayer, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.SHOW_HINT, questFish, levelName(serverPlayer), data.getAnglerQuestCount()));
+                    PortPacketDistributor.sendToPlayer(serverPlayer, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.SHOW_HINT, questFish, levelName(serverPlayer), data.getAnglerQuestCount(), AnglerQuestLoader.getInstance().find(questFish)
+                            .map(entry -> entry.condition().describe()).orElseGet(Component::empty)));
                 }
             }
         }
@@ -220,6 +228,22 @@ public class AnglerNPC extends BaseNPC {
 
         AnglerQuestRewards.grant(player, questFish, count, getMood().getBuyPriceMultiplier());
         PortPacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.COMPLETED, Items.AIR, levelName(player), count));
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    /// 初次追踪时连同实体一起发送睡姿，后续唤醒仍由实体数据同步。
+    @Override
+    public void writeSpawnData(FriendlyByteBuf buffer) {
+        buffer.writeBoolean(isWakeUp());
+    }
+
+    @Override
+    public void readSpawnData(FriendlyByteBuf buffer) {
+        entityData.set(DATA_WAKE_UP, buffer.readBoolean());
     }
 
     @Override

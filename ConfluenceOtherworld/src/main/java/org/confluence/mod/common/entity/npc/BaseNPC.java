@@ -46,6 +46,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.data.saved.Bestiary;
 import org.confluence.mod.common.data.saved.HouseHandler;
+import org.confluence.mod.common.data.spawner.HouseArrival;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.ai.*;
 import org.confluence.mod.common.entity.npc.chat.ChatLine;
@@ -111,6 +112,8 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     protected boolean shouldInteract;
     protected BlockPos spawnAtPos = BlockPos.ZERO;
     private boolean spawnAtPosInitialized;
+    private long homelessDeparture = Long.MAX_VALUE;
+
     private static final TicketType<Integer> RESCUE_RELOCATION = TicketType.create("confluence:npc_rescue", Integer::compareTo, 200);
     private @Nullable BlockPos rescueDestination;
     private boolean rescueChunksRequested;
@@ -191,6 +194,10 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (interacting == null) tickBrain(level);
         else stopForInteraction();
         if (rescueDestination == null) tickFindHouse(level);
+        if (level.getDayTime() >= homelessDeparture && !house.isValid()) {
+            discard();
+            return;
+        }
         tickMood();
         tickHealthRegeneration();
         ChatManager.tickNPC(this);
@@ -224,14 +231,14 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, new ChunkPos(rescueDestination), 4, getId(), true);
         }
         if (!canRelocate || tickCount % 20 != 0) return;
-        NPCSpawner.findSafeSpawnLocation(level, rescueDestination, this).ifPresent(pos -> {
+        HouseArrival.find(level, rescueDestination, this).ifPresent(arrival -> {
+            BlockPos pos = arrival.position();
             getNavigation().stop();
             getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
             setDeltaMovement(Vec3.ZERO);
             teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-            spawnAtPos = pos;
-            spawnAtPosInitialized = true;
             rescueDestination = null;
+            arrival.assignTo(this);
             NPCSpawner.INSTANCE.trackNPC(this);
         });
     }
@@ -329,6 +336,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             this.spawnAtPos = blockPosition();
         }
         this.house = house;
+        if (house.isValid()) homelessDeparture = Long.MAX_VALUE;
         if (house.isValid()) {
             this.spawnAtPos = house.center();
             this.spawnAtPosInitialized = true;
@@ -345,6 +353,10 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     public House getHouse() {
         return house;
+    }
+
+    public void setHomelessDeparture(long deadline) {
+        homelessDeparture = deadline;
     }
 
     public boolean isTownPet() {
@@ -425,6 +437,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         setShouldInteract(source.shouldInteract());
         region = source.region;
         regionInitialized = source.regionInitialized;
+        homelessDeparture = source.homelessDeparture;
         spawnAtPos = source.spawnAtPos;
         spawnAtPosInitialized = source.spawnAtPosInitialized;
         if (source.rescueDestination != null) scheduleRescueRelocation(source.rescueDestination);
@@ -448,7 +461,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     /// 在基础护甲和永久增益之外实时加入当前世界进度提供的 NPC 防御。
     @Override
     public int getArmorValue() {
-        int armor = super.getArmorValue() + NPCCombatProgression.defenseBonus();
+        int armor = super.getArmorValue() + NPCCombatProgression.current().defense();
         if (hasEffect(ModEffects.DRYADS_BLESSING.get())) {
             armor += LibUtils.switchByDifficulty(level(), 2, 7, 12, 12);
         }
@@ -457,7 +470,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     /// 子类可在睡眠、被束缚等状态下临时关闭自卫目标。
     public boolean canDefendSelf() {
-        return true;
+        return !requiresRescue();
     }
 
     // 客户端使用同步状态控制自卫武器和战斗姿势，避免读取未同步的攻击目标。
@@ -735,6 +748,8 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             PortDataResultExtension.ifSuccess(House.CODEC.encodeStart(NbtOps.INSTANCE, house), t -> tag.put("House", t));
         }
         PortDataResultExtension.ifSuccess(NPCSpawner.Region.CODEC.encodeStart(NbtOps.INSTANCE, region), t -> tag.put("Region", t));
+        if (homelessDeparture != Long.MAX_VALUE)
+            tag.putLong("HomelessDeparture", homelessDeparture);
         tag.putBoolean("ShouldInteract", shouldInteract);
         tag.putBoolean("Shimmered", isShimmered());
         tag.putString("HomeDimension", level().dimension().location().toString());
@@ -745,6 +760,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        homelessDeparture = tag.contains("HomelessDeparture") ? tag.getLong("HomelessDeparture") : Long.MAX_VALUE;
         this.shouldInteract = tag.getBoolean("ShouldInteract");
         setShimmered(tag.getBoolean("Shimmered"));
         house = House.EMPTY;
@@ -805,7 +821,10 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             NPCSpawner.INSTANCE.moveNPCToAnotherRegion(this, region, new NPCSpawner.Region(blockPosition()));
             relocatedFromAnotherDimension = false;
         }
-        if (!level().isClientSide) NPCSpawner.INSTANCE.trackNPC(this);
+        if (!level().isClientSide) {
+            NPCSpawner.INSTANCE.applyBenedictions(this);
+            NPCSpawner.INSTANCE.trackNPC(this);
+        }
     }
 
     @Override

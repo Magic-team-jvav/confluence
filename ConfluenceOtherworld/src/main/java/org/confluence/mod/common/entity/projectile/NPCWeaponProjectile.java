@@ -22,6 +22,8 @@ import java.util.UUID;
 
 /// NPC 专用的虚拟弹药实体；只承载 NPC 自卫攻击，不消耗或掉落玩家物品。
 public class NPCWeaponProjectile extends ThrowableItemProjectile {
+    public static final int DEFAULT_LIFETIME_TICKS = 101;
+    private int lifetimeTicks = DEFAULT_LIFETIME_TICKS;
     private float damage;
     private ResourceLocation effect = NPCProjectileEffects.NONE;
     @Nullable
@@ -37,6 +39,11 @@ public class NPCWeaponProjectile extends ThrowableItemProjectile {
     /// 创建带物品外观、固定伤害和命中策略 ID 的 NPC 虚拟弹药。
     public NPCWeaponProjectile(LivingEntity owner, ItemStack item, float damage, ResourceLocation effect) {
         this(ModEntities.NPC_WEAPON_PROJECTILE.get(), owner, item, damage, effect);
+    }
+
+    public NPCWeaponProjectile(LivingEntity owner, ItemStack item, float damage, ResourceLocation effect, int lifetimeTicks) {
+        this(owner, item, damage, effect);
+        this.lifetimeTicks = lifetimeTicks;
     }
 
     protected NPCWeaponProjectile(EntityType<? extends NPCWeaponProjectile> type, LivingEntity owner, ItemStack item, float damage, ResourceLocation effect) {
@@ -95,7 +102,7 @@ public class NPCWeaponProjectile extends ThrowableItemProjectile {
         super.tick();
         if (!level().isClientSide) {
             updateHomingMovement();
-            if (tickCount > 100) discard();
+            if (tickCount >= lifetimeTicks) discard();
         }
     }
 
@@ -105,6 +112,7 @@ public class NPCWeaponProjectile extends ThrowableItemProjectile {
         super.addAdditionalSaveData(tag);
         tag.putFloat("Damage", damage);
         tag.putInt("ProjectileAge", tickCount);
+        tag.putInt("LifetimeTicks", lifetimeTicks);
         tag.putString("Effect", effect.toString());
         if (homingTargetId != null) tag.putUUID("HomingTarget", homingTargetId);
     }
@@ -115,6 +123,7 @@ public class NPCWeaponProjectile extends ThrowableItemProjectile {
         super.readAdditionalSaveData(tag);
         damage = Math.max(0, tag.getFloat("Damage"));
         tickCount = Math.max(0, tag.getInt("ProjectileAge"));
+        if (tag.contains("LifetimeTicks")) lifetimeTicks = Math.max(1, tag.getInt("LifetimeTicks"));
         effect = ResourceLocation.tryParse(tag.getString("Effect"));
         if (effect == null) effect = NPCProjectileEffects.NONE;
         homingTargetId = tag.hasUUID("HomingTarget") ? tag.getUUID("HomingTarget") : null;

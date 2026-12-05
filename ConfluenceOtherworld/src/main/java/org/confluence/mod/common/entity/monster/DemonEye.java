@@ -3,6 +3,7 @@ package org.confluence.mod.common.entity.monster;
 import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,6 +25,7 @@ import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeLeaveAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeSurroundAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeWanderAction;
 import org.confluence.mod.util.DateUtils;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -177,6 +179,11 @@ public class DemonEye extends ReboundingFlyingMonster implements VariantHolder<D
         }
     }
 
+
+    @Override
+    protected @NotNull Component getTypeName() {
+        return getVariant().typeName(getType().getDescriptionId());
+    }
 
     public enum Variant implements IVariant {
         NORMAL("normal", false, 1.0F),

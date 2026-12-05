@@ -1,6 +1,5 @@
 package org.confluence.mod.common.entity.animal;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -33,11 +32,6 @@ public class HostileBunny extends Bunny implements Enemy {
             getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(crimson ? 21.0 : 20.0);
             setHealth(getMaxHealth() * healthRatio);
         }
-    }
-
-    @Override
-    protected Component getTypeName() {
-        return Component.translatable(getBunnyVariant() == Variant.VICIOUS ? "entity.confluence.vicious_bunny" : "entity.confluence.corrupt_bunny");
     }
 
     @Override

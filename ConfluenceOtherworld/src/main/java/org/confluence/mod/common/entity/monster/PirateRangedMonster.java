@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -22,6 +23,7 @@ import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.projectile.BaseBulletEntity;
 import org.confluence.mod.common.entity.projectile.PirateShot;
 import org.confluence.mod.common.gameevent.PirateInvasionGameEvent;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -180,14 +182,24 @@ public class PirateRangedMonster extends BaseMonster {
     }
 
     private void fire(Weapon weapon, LivingEntity target) {
-        PirateShot shot = weapon.projectile.get().create(level());
+        Projectile shot = weapon.projectile.get().create(level());
         if (shot == null) return;
         Vec3 targetPosition = target.getEyePosition();
         Vec3 origin = getMuzzlePosition(weapon, targetPosition);
         Vec3 aim = targetPosition.subtract(origin);
         Vec3 velocity = aim.normalize().scale(weapon.speed)
                 .add(0, aim.horizontalDistance() * weapon.liftPerBlock, 0);
-        shot.configure(this, origin, velocity, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), 100);
+        float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+        if (shot instanceof BaseBulletEntity bullet) {
+            bullet.setOwner(this);
+            bullet.setPos(origin);
+            bullet.setBullet(GunItems.MUSKET_BULLET.toStack());
+            bullet.setDamage(damage);
+            bullet.setPenetrate(0);
+            bullet.setInitialVelocity(velocity);
+        } else if (shot instanceof PirateShot pirateShot) {
+            pirateShot.configure(this, origin, velocity, damage, 100);
+        }
         if (level().addFreshEntity(shot)) {
             playSound(weapon.sound.get(), 0.8F, 1);
             animateWeapon(PirateWeaponItem.Action.FIRE);
@@ -253,18 +265,18 @@ public class PirateRangedMonster extends BaseMonster {
     /// 同一武器定义持械物品、弹种、声音、弹速、抬升补偿和枪口前伸距离。
     private enum Weapon {
         CROSSBOW(() -> Items.CROSSBOW, ModEntities.PIRATE_FLAMING_ARROW, () -> SoundEvents.CROSSBOW_SHOOT, 1.0, 0.0125, 0.65),
-        DEADEYE_GUN(GunItems.PIRATE_DEADEYE_GUN, ModEntities.PIRATE_BULLET, ModSoundEvents.GUN_GENERIC, 1.5, 0.0, 0.9),
-        CAPTAIN_GUN(GunItems.PIRATE_CAPTAIN_GUN, ModEntities.PIRATE_BULLET, ModSoundEvents.GUN_GENERIC, 1.5, 0.0, 1.0),
+        DEADEYE_GUN(GunItems.PIRATE_DEADEYE_GUN, ModEntities.BASE_BULLET_ENTITY, ModSoundEvents.GUN_GENERIC, 1.5, 0.0, 0.9),
+        CAPTAIN_GUN(GunItems.PIRATE_CAPTAIN_GUN, ModEntities.BASE_BULLET_ENTITY, ModSoundEvents.GUN_GENERIC, 1.5, 0.0, 1.0),
         CAPTAIN_CANNON(GunItems.PIRATE_CAPTAIN_CANNON, ModEntities.PIRATE_CANNONBALL, () -> SoundEvents.GENERIC_EXPLODE, 0.8, 0.0125 / 0.8, 1.4);
 
         private final Supplier<? extends Item> item;
-        private final Supplier<? extends EntityType<PirateShot>> projectile;
+        private final Supplier<? extends EntityType<? extends Projectile>> projectile;
         private final Supplier<SoundEvent> sound;
         private final double speed;
         private final double liftPerBlock;
         private final double muzzleReach;
 
-        Weapon(Supplier<? extends Item> item, Supplier<? extends EntityType<PirateShot>> projectile,
+        Weapon(Supplier<? extends Item> item, Supplier<? extends EntityType<? extends Projectile>> projectile,
                Supplier<SoundEvent> sound, double speed, double liftPerBlock, double muzzleReach) {
             this.item = item;
             this.projectile = projectile;

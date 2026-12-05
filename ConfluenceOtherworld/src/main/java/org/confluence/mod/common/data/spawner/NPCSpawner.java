@@ -1083,15 +1083,15 @@ public enum NPCSpawner implements IGlobalData {
         public static final Codec<Region> CODEC = Codec.LONG.xmap(Region::new, Region::toLong);
 
         public Region(BlockPos pos) {
-            this((((pos.getX() >> 4) + 8) >> 4 << 4) - 8, (((pos.getZ() >> 4) + 8) >> 4 << 4) - 8);
+            this(convertChunk2Region(SectionPos.blockToSectionCoord(pos.getX())), convertChunk2Region(SectionPos.blockToSectionCoord(pos.getZ())));
         }
 
         public Region(long packed) {
-            this((((int) packed + 8) >> 4 << 4) - 8, (((int) (packed >> 32) + 8) >> 4 << 4) - 8);
+            this(convertChunk2Region(ChunkPos.getX(packed)), convertChunk2Region(ChunkPos.getZ(packed)));
         }
 
         public Region(ChunkPos pos) {
-            this(((pos.x + 8) >> 4 << 4) - 8, ((pos.z + 8) >> 4 << 4) - 8);
+            this(convertChunk2Region(pos.x), convertChunk2Region(pos.z));
         }
 
         public boolean isOnRegion(BlockPos pos) {
@@ -1108,6 +1108,14 @@ public enum NPCSpawner implements IGlobalData {
 
         public long toLong() {
             return ChunkPos.asLong(x, z);
+        }
+
+        public static int convertChunk2Region(int c) {
+            return ((c + 8) >> 4 << 4) - 8;
+        }
+
+        public static long convertChunk2Region(long packed) {
+            return ChunkPos.asLong(convertChunk2Region(ChunkPos.getX(packed)), convertChunk2Region(ChunkPos.getZ(packed)));
         }
 
         @Override

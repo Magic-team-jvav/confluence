@@ -41,6 +41,7 @@ public class OldManNPC extends BaseNPC {
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        registerDoorGoal();
     }
 
     /// 老人守在所属地牢入口，不参与城镇住房分配。

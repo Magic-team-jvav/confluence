@@ -59,6 +59,13 @@ public final class NPCHumanoidGeoModel<T extends BaseNPC> extends GeoNormalModel
     @Override
     public void setCustomAnimations(T npc, long instanceId, AnimationState<T> state) {
         super.setCustomAnimations(npc, instanceId, state);
+        if (npc.isSittingInChair()) {
+            var rightLeg = getAnimationProcessor().getBone("RightLeg");
+            var leftLeg = getAnimationProcessor().getBone("LeftLeg");
+            if (rightLeg != null) rightLeg.setRotX(Mth.HALF_PI);
+            if (leftLeg != null) leftLeg.setRotX(Mth.HALF_PI);
+            return;
+        }
         if (npc.getType() == NpcEntities.TAX_COLLECTOR.get()) return;
         CoreGeoBone right = getAnimationProcessor().getBone("RightArm");
         CoreGeoBone left = getAnimationProcessor().getBone("LeftArm");

@@ -1,7 +1,6 @@
 package org.confluence.mod.common.entity.npc.ai;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 
 import java.util.EnumSet;
@@ -16,14 +15,17 @@ public final class NPCReturnHomeGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!npc.getHouse().isValid() || npc.getTarget() != null || npc.getInteractingPlayer() != null)
-            return false;
-        double distance = npc.blockPosition().distSqr(npc.getHouse().center());
-        return distance >= 4 && (LibDateUtils.isNight(npc.level()) || distance > 400);
+        var house = npc.getHouse();
+        if (!house.isValid() || !npc.canFollowDailyRoutine()) return false;
+        if (npc.getActiveNightRoutine() != NPCNightRoutine.OFF) {
+            return !house.contains(npc.blockPosition()) && (!npc.isPassenger() || npc.isSittingInChair());
+        }
+        return !npc.isPassenger() && npc.blockPosition().distSqr(house.center()) > 400;
     }
 
     @Override
     public void start() {
+        npc.leaveChair();
         moveHome();
     }
 

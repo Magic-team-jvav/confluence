@@ -13,6 +13,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.EnvironmentalMachines;
 import org.confluence.mod.common.entity.monster.MonsterAttributeScaling;
 import org.confluence.mod.common.entity.npc.NPCAttackBlacklist;
+import org.confluence.mod.common.entity.npc.ai.NPCNightRoutine;
 import org.confluence.mod.common.wind.WindMath;
 import org.confluence.mod.common.wind.WindState;
 import org.confluence.mod.network.s2c.DragonChargePlayerConfigPacketS2C;
@@ -74,8 +75,15 @@ public final class ModCommonConfigs {
     public static BooleanValue BROADCAST_NPC_MSG;
     public static BooleanValue TOWN_SUPPRESSES_ENEMY_SPAWNING;
     public static BooleanValue NPC_HAPPINESS_AFFECTS_PRICES;
-    public static BooleanValue BROADCAST_NPC_DEATH_MSG;
     public static BooleanValue NPC_AUTO_RESPAWN;
+    public static BooleanValue BROADCAST_NPC_DEATH_MSG;
+    public static EnumValue<NPCNightRoutine> NPC_NIGHT_ROUTINE;
+    public static IntValue NPC_REST_START_HOUR;
+    public static IntValue NPC_REST_START_MINUTE;
+    public static IntValue NPC_REST_END_HOUR;
+    public static IntValue NPC_REST_END_MINUTE;
+    public static IntValue NPC_DAYTIME_REST_MIN_SECONDS;
+    public static IntValue NPC_DAYTIME_REST_MAX_SECONDS;
     public static BooleanValue SPECIAL_SEED_BOSS_BEHAVIORS;
     public static BooleanValue ALLOW_SLEEP_DURING_BLOOD_MOON;
     private static ConfigValue<List<? extends String>> NPC_ATTACK_BLACKLIST;
@@ -255,6 +263,21 @@ public final class ModCommonConfigs {
             NPC_HAPPINESS_AFFECTS_PRICES = builder.comment("Apply NPC happiness multipliers to buying and selling prices.").define("npcHappinessAffectsPrices", true);
             NPC_AUTO_RESPAWN = builder.comment("Allow deceased resident professions to return automatically in their region. Does not prevent first arrivals or rescues.").define("npcAutoRespawn", true);
             BROADCAST_NPC_DEATH_MSG = builder.comment("Broadcast NPC death messages independently of arrival and departure messages.").define("broadcastNpcDeathMsg", true);
+            NPC_NIGHT_ROUTINE = builder.comment(
+                            "OFF keeps the usual routine during the scheduled rest period.",
+                            "RETURN_HOME keeps residents at home during that period.",
+                            "REST_AT_HOME lets residents sleep in an available bed or rest on a chair at home.")
+                    .defineEnum("npcNightRoutine", NPCNightRoutine.RETURN_HOME);
+            NPC_REST_START_HOUR = builder.comment("Hour to start resting, using the in-game 24-hour clock.")
+                    .defineInRange("npcRestStartHour", 19, 0, 23);
+            NPC_REST_START_MINUTE = builder.defineInRange("npcRestStartMinute", 30, 0, 59);
+            NPC_REST_END_HOUR = builder.comment("Hour to resume normal activities. Matching start and end times disable this schedule.")
+                    .defineInRange("npcRestEndHour", 4, 0, 23);
+            NPC_REST_END_MINUTE = builder.defineInRange("npcRestEndMinute", 30, 0, 59);
+            NPC_DAYTIME_REST_MIN_SECONDS = builder.comment("Lower duration of a short chair rest, in real seconds at 20 TPS. Reversed bounds are sorted.")
+                    .defineInRange("npcDaytimeRestMinSeconds", 12, 1, 300);
+            NPC_DAYTIME_REST_MAX_SECONDS = builder.comment("Upper duration of a short chair rest, in real seconds at 20 TPS.")
+                    .defineInRange("npcDaytimeRestMaxSeconds", 20, 1, 300);
             builder.pop();
         }
         {

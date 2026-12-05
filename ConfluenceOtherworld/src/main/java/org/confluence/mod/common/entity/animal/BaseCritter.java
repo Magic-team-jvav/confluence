@@ -2,6 +2,7 @@ package org.confluence.mod.common.entity.animal;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -157,6 +158,14 @@ public abstract class BaseCritter extends Animal implements CritterVisual {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(DefaultAnimations.genericWalkController(this));
+    }
+
+    @Override
+    protected Component getTypeName() {
+        if (this instanceof VariantHolder<?> holder && holder.getVariant() instanceof IVariant variant) {
+            return variant.typeName(getType().getDescriptionId());
+        }
+        return super.getTypeName();
     }
 
     public ResourceLocation getModelPath() {

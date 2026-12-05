@@ -4,6 +4,7 @@ import PortLib.extensions.com.mojang.serialization.DataResult.PortDataResultExte
 import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -176,6 +177,11 @@ public class DemonEye extends ReboundingFlyingMonster implements VariantHolder<D
         }
     }
 
+
+    @Override
+    protected Component getTypeName() {
+        return getVariant().typeName(getType().getDescriptionId());
+    }
 
     public enum Variant implements IVariant {
         NORMAL("normal", false, 1.0F),

@@ -8,6 +8,9 @@ public final class EntityLanguageSubProvider {
 
     public static void addTranslations(TranslationConsumer language) {
         language.add("entity.confluence.brown_cluckshroom", "Brown Cluckshroom", "棕色咯菇");
+        language.add("entity.confluence.bunny.party", "Party Bunny", "派对兔兔");
+        language.add("entity.confluence.bunny.slimed", "Slimed Bunny", "史莱姆兔兔");
+        language.add("entity.confluence.bunny.xmas", "Christmas Bunny", "圣诞兔兔");
         language.add("entity.confluence.butterfly.gold", "Gold Butterfly", "金蝴蝶");
         language.add("entity.confluence.butterfly.julia", "Julia Butterfly", "珠袖蝶");
         language.add("entity.confluence.butterfly.monarch", "Monarch Butterfly", "帝王蝶");
@@ -32,6 +35,8 @@ public final class EntityLanguageSubProvider {
         language.add("entity.confluence.demon_eye.purple_big", "Big Purple Demon Eye", "大紫色恶魔眼");
         language.add("entity.confluence.demon_eye.sleepy", "Sleepy Demon Eye", "瞌睡恶魔眼");
         language.add("entity.confluence.demon_eye.sleepy_big", "Big Sleepy Demon Eye", "大瞌睡恶魔眼");
+        language.add("entity.confluence.demon_eye.owl", "Demon Eye (Owl Mask)", "恶魔眼（猫头鹰面具）");
+        language.add("entity.confluence.demon_eye.spaceship", "Demon Eye (Spaceship)", "恶魔眼（太空船）");
         language.add("entity.confluence.desert_tiger", "Desert Tiger", "沙漠虎");
         language.add("entity.confluence.dragonfly.black", "Black Dragonfly", "黑蜻蜓");
         language.add("entity.confluence.dragonfly.blue", "Blue Dragonfly", "蓝蜻蜓");
@@ -94,6 +99,11 @@ public final class EntityLanguageSubProvider {
         language.add("entity.confluence.worm.gold", "Gold Worm", "金蠕虫");
         language.add("entity.confluence.worm.nightcrawler", "Enchanted Nightcrawler", "附魔夜行者");
         language.add("entity.confluence.worm.normal", "Worm", "蠕虫");
+        language.add("entity.confluence.zombie.armed", "Armed Zombie", "武装僵尸");
+        language.add("entity.confluence.zombie.bald", "Bald Zombie", "秃头僵尸");
+        language.add("entity.confluence.zombie.pincushion", "Pincushion Zombie", "针垫僵尸");
+        language.add("entity.confluence.zombie.swamp", "Swamp Zombie", "沼泽僵尸");
+        language.add("entity.confluence.zombie.twiggy", "Twiggy Zombie", "细枝僵尸");
         language.add("entity.minecraft.villager.chef", "Chef", "厨师");
         language.add("entity.minecraft.villager.coin", "Banker", "银行家");
         language.add("entity.minecraft.villager.confluence.banker", "Banker", "银行家");

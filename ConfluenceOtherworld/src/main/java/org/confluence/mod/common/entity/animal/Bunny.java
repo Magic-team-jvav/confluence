@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -211,6 +212,20 @@ public class Bunny extends Rabbit implements CritterVisual {
             default -> false;
         }) child.setBunnyVariant(CAVE_VARIANTS.select(random));
         return child;
+    }
+
+    @Override
+    protected Component getTypeName() {
+        Variant variant = getBunnyVariant();
+        return switch (variant) {
+            case NORMAL -> super.getTypeName();
+            case GOLD, AMETHYST, TOPAZ, SAPPHIRE, EMERALD, RUBY, AMBER, DIAMOND ->
+                    variant.typeName("entity.confluence.jewel_bunny");
+            case PARTY, SLIMED, XMAS -> variant.typeName("entity.confluence.bunny");
+            case CORRUPT -> Component.translatable("entity.confluence.corrupt_bunny");
+            case VICIOUS -> Component.translatable("entity.confluence.vicious_bunny");
+            case EXPLOSIVE -> Component.translatable("entity.confluence.explosive_bunny");
+        };
     }
 
     @Override

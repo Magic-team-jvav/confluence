@@ -4,6 +4,7 @@ import PortLib.extensions.com.mojang.serialization.DataResult.PortDataResultExte
 import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -117,6 +118,15 @@ public class Squirrel extends BaseCritter implements VariantHolder<Squirrel.Vari
         @Override
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
+        }
+
+        @Override
+        public Component typeName(String descriptionId) {
+            return switch (this) {
+                case NORMAL, RED, GOLD -> IVariant.super.typeName(descriptionId);
+                case AMETHYST, TOPAZ, SAPPHIRE, EMERALD, RUBY, AMBER, DIAMOND ->
+                        IVariant.super.typeName("entity.confluence.jewel_squirrel");
+            };
         }
 
         @Override

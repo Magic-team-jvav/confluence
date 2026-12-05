@@ -4,6 +4,7 @@ import PortLib.extensions.com.mojang.serialization.DataResult.PortDataResultExte
 import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.entity.IVariant;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
@@ -185,6 +187,20 @@ public class Zombie extends BaseHumanoidMonster implements VariantHolder<Zombie.
         return BloodMoonGameEvent.INSTANCE.started() && getVariant() != Variant.ARMED;
     }
 
+
+    @Override
+    protected Component getTypeName() {
+        Variant variant = getVariant();
+        return switch (variant) {
+            case NORMAL -> super.getTypeName();
+            case SLIMED -> Component.translatable("entity.confluence.slime_zombie");
+            case RAINCOAT -> Component.translatable("entity.confluence.raincoat_zombie");
+            case BLOOD -> Component.translatable("entity.confluence.blood_zombie");
+            case ESKIMO -> Component.translatable("entity.confluence.frozen_zombie");
+            case ARMED, PINCUSHION, TWIGGY, SWAMP, BALD ->
+                    IVariant.typeName(getType().getDescriptionId(), variant);
+        };
+    }
 
     public enum Variant implements StringRepresentable {
         NORMAL("normal", 0xB7C7A5, 1.0F),

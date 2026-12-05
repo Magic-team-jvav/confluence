@@ -85,6 +85,9 @@ public class NPCEntityRenderer<T extends BaseNPC> extends GeoNormalRenderer<T> {
     protected void adjustPose(PoseStack poseStack, T animatable, BakedGeoModel model, float partialTick) {
         if (animatable.getType() == NpcEntities.GOBLIN_TINKERER.get())
             model.getBone("bone").ifPresent(binding -> binding.setHidden(true));
+        if (animatable.isSittingInChair()) {
+            model.getBone("RightLeg").ifPresent(leg -> poseStack.translate(0.0F, -leg.getPivotY() / 16.0F, 0.0F));
+        }
         if (animatable instanceof AnglerNPC angler && !angler.isWakeUp()) {
             if (angler.isPassenger()) poseStack.translate(0.0F, 0.5F, 0.0F);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));

@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.map.CreatureDefinition;
@@ -67,6 +67,7 @@ import org.confluence.mod.common.menu.NPCServiceMenu;
 import org.confluence.mod.network.s2c.OpenNPCDialogPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.OverworldUtils;
+import org.confluence.terra_furniture.common.entity.RideableEntityNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -161,10 +162,24 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         this.goalSelector.addGoal(1, new NPCTradeGoal(this));
         this.goalSelector.addGoal(2, new NPCHurtRetreatGoal(this));
         this.goalSelector.addGoal(4, new NPCDefenseGoal(this));
-        this.goalSelector.addGoal(6, new NPCReturnHomeGoal(this));
-        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
-        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(5, new NPCReturnHomeGoal(this));
+        this.goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(5, new NPCNightRestGoal(this));
+        this.goalSelector.addGoal(4, new NPCShelterGoal(this, NPCShelterGoal.Trigger.INVASION));
+        this.goalSelector.addGoal(6, new NPCShelterGoal(this, NPCShelterGoal.Trigger.RAIN));
+        this.goalSelector.addGoal(7, new NPCChairRestGoal(this));
+        this.goalSelector.addGoal(4, new NPCYieldGoal(this));
+        this.goalSelector.addGoal(9, new NPCObserveSurroundingsGoal(this));
+        registerDoorGoal();
+    }
+
+    protected final void registerDoorGoal() {
+        if (getNavigation() instanceof GroundPathNavigation navigation) {
+            navigation.setCanOpenDoors(true);
+            this.goalSelector.addGoal(0, new NPCDoorGoal(this));
+        }
     }
 
     // === Brain ===
@@ -215,7 +230,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
                 level().getGameTime() % 100 == 2 && level().players().stream().noneMatch(player -> player.distanceToSqr(this) < 32 * 32)
         ) {
             double sqr = blockPosition().distSqr(spawnAtPos);
-            if (sqr > 64 * 64 || (sqr > 500 && LibDateUtils.isNight(level()))) {
+            if (sqr > 64 * 64 || (sqr > 500 && getActiveNightRoutine() != NPCNightRoutine.OFF)) {
                 teleportTo(spawnAtPos.getX(), spawnAtPos.getY(), spawnAtPos.getZ());
             }
         }
@@ -353,6 +368,15 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     public House getHouse() {
         return house;
+    }
+
+    public NPCNightRoutine getActiveNightRoutine() {
+        return NPCNightRoutine.activeAt(level());
+    }
+
+    public boolean canFollowDailyRoutine() {
+        return isAlive() && !requiresRescue() && rescueDestination == null && !isLeashed()
+                && !isInWater() && hurtTime == 0 && getTarget() == null && getInteractingPlayer() == null;
     }
 
     public void setHomelessDeparture(long deadline) {
@@ -643,6 +667,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
+            leaveChair();
             Player player = interactingPlayer;
             interactingPlayer = null;
             dialogExpiresAt = 0;
@@ -654,6 +679,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     }
 
     public void stopForInteraction() {
+        leaveNightRest();
         getNavigation().stop();
         getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         setSpeed(0.0F);
@@ -697,6 +723,12 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         if (level().isClientSide && deathTime > 0 && isAlive()) deathTime = 0;
+        // 睡眠状态可能比当前目标先从存档恢复，起床仍以当前时钟和住所为准。
+        if (!level().isClientSide && isSleeping()
+                && (getActiveNightRoutine() != NPCNightRoutine.REST_AT_HOME || !canFollowDailyRoutine()
+                || !house.isValid() || getSleepingPos().filter(house::contains).isEmpty())) {
+            stopSleeping();
+        }
         super.tick();
         if (!level().isClientSide) {
             LivingEntity target = getTarget();
@@ -721,6 +753,19 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         }
     }
 
+    public boolean isSittingInChair() {
+        return getVehicle() instanceof RideableEntityNull;
+    }
+
+    public void leaveNightRest() {
+        if (isSleeping()) stopSleeping();
+        leaveChair();
+    }
+
+    public void leaveChair() {
+        if (isSittingInChair()) stopRiding();
+    }
+
     // === GeckoLib ===
 
     @Override
@@ -733,7 +778,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<>(this, "movement", 5, state -> {
             if (getType() == NpcEntities.TAX_COLLECTOR.get() && hasCombatTarget() && swinging)
                 return state.setAndContinue(TAX_COLLECTOR_ATTACK);
-            return state.setAndContinue(state.isMoving() ? WALK : IDLE);
+            return state.setAndContinue(state.isMoving() && !isSleeping() && !isSittingInChair() ? WALK : IDLE);
         }));
     }
 

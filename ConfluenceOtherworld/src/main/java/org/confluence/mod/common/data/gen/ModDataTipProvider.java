@@ -424,8 +424,8 @@ public final class ModDataTipProvider implements DataProvider {
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))), Map.of(), false, true));
         add(root, AccessoryItems.HARVEST_TOTEM.get(), entry(vbox(0,
                 translate(language, "tooltip.item.confluence.harvest_totem.0",
-                        "Minions pick up experience and coins from defeated enemies",
-                        "召唤物会拾取被打败敌人的经验和钱币",
+                        "Minions pick up experience and item drops, including coins, from defeated enemies",
+                        "召唤物会拾取被击败敌人的经验和掉落物（含钱币）",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))), Map.of(), false, true));
         add(root, AccessoryItems.SPECTRE_GOGGLES.get(), entry(vbox(0,
                 translate(language, "tooltip.item.confluence.spectre_goggles.0",
@@ -448,8 +448,8 @@ public final class ModDataTipProvider implements DataProvider {
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))), Map.of(), false, true));
         add(root, AccessoryItems.STICKY_CRYSTAL_PENDANT.get(), entry(vbox(0,
                 translate(language, "tooltip.item.confluence.sticky_crystal_pendant.0",
-                        "Minions pick up coins from defeated enemies",
-                        "召唤物会拾取被打败敌人的钱币",
+                        "Minions pick up item drops, including coins, from defeated enemies",
+                        "召唤物会拾取被击败敌人的掉落物（含钱币）",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))), Map.of(), false, true));
         add(root, AccessoryItems.XENON_MOSS_FISHING_BOBBER.get(), entry(vbox(0,
                 translate(language, "tooltip.item.confluence.xenon_moss_fishing_bobber.0",

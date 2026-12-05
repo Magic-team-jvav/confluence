@@ -57,7 +57,6 @@ import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.gameevent.GoblinArmyGameEvent;
 import org.confluence.mod.common.gameevent.PartyGameEvent;
 import org.confluence.mod.common.gameevent.SolarEclipseGameEvent;
-import org.confluence.mod.common.init.ModRecipes;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -675,15 +674,16 @@ public enum NPCSpawner implements IGlobalData {
         return false;
     }
 
+    // todo 可用于做染料的物品
     private boolean trySpawnDyeTrader(ServerPlayer player, BlockPos pos, Region region) {
-        if (hasNPCAlive(region, NpcEntities.DYE_TRADER.get())
-                || getAliveNpcCount(region, type -> !isVisitor(type)) < 4) return false;
-        var ingredients = player.serverLevel().getRecipeManager().getAllRecipesFor(ModRecipes.DYE_VAT_TYPE.get())
-                .stream().flatMap(recipe -> recipe.getIngredients().stream()).toList();
-        boolean qualifies = player.server.getPlayerList().getPlayers().stream().anyMatch(online ->
-                online.getInventory().hasAnyMatching(stack -> stack.is(Tags.Items.DYES) || stack.is(ModTags.Items.DYE)
-                        || ingredients.stream().anyMatch(ingredient -> ingredient.test(stack))));
-        return qualifies && spawnAtPos(player.serverLevel(), pos, NpcEntities.DYE_TRADER.get());
+        if (!hasNPCAlive(region, NpcEntities.DYE_TRADER.get())) {
+            if (hasNPCAlive(region, NpcEntities.MERCHANT.get()) &&
+                    player.getInventory().hasAnyMatching(stack -> stack.is(Tags.Items.DYES))
+            ) {
+                return spawnAtPos(player.serverLevel(), pos, NpcEntities.DYE_TRADER.get());
+            }
+        }
+        return false;
     }
 
     private static boolean isVisitor(EntityType<?> type) {

@@ -1,4 +1,4 @@
-package org.confluence.mod.client.gui.screen;
+package org.confluence.mod.client.gui.npc;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;

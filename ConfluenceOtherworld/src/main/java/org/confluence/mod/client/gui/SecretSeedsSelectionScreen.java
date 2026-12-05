@@ -23,6 +23,7 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +31,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.fml.loading.FMLPaths;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.apache.commons.lang3.tuple.Triple;
@@ -39,6 +42,7 @@ import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.worldgen.secret_seed.SecretSeed;
 import org.confluence.mod.mixed.IWorldOptions;
 import org.confluence.mod.util.ModUtils;
+import org.confluence.mod.util.OverworldUtils;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -388,6 +392,19 @@ public class SecretSeedsSelectionScreen extends Screen {
                 }
             }
             selection.put(0, Arrays.stream(SPECIAL_SEEDS).noneMatch(seed -> selection.get(seed.getFlag())));
+        }
+        Holder<WorldPreset> preset = uiState.getWorldType().preset();
+        boolean isSkyblock = preset != null && preset.is(OverworldUtils.SKYBLOCK);
+        if (selection.get(ModSecretSeeds.SKYBLOCK.getFlag())) {
+            if (!isSkyblock) {
+                Holder<WorldPreset> skyBlock = uiState.getSettings().worldgenLoadContext().holderOrThrow(OverworldUtils.SKYBLOCK);
+                uiState.setWorldType(new WorldCreationUiState.WorldTypeEntry(skyBlock));
+                uiState.onChanged();
+            }
+        } else if (isSkyblock) {
+            Holder<WorldPreset> normal = uiState.getSettings().worldgenLoadContext().holderOrThrow(WorldPresets.NORMAL);
+            uiState.setWorldType(new WorldCreationUiState.WorldTypeEntry(normal));
+            uiState.onChanged();
         }
         return true;
     }

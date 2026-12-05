@@ -1,4 +1,4 @@
-package org.confluence.mod.client.gui.widget.soulcerer.skill.overview;
+package org.confluence.mod.client.gui.widget.overview;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.gui.container.soulcerer.SoulOverviewScreen;
-import org.confluence.mod.client.gui.widget.soulcerer.skill.SoulSkillBox;
+import org.confluence.mod.client.gui.widget.SoulSkillBox;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
 import org.confluence.mod.common.soulcerer.skill.SoulSkill;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillStack;

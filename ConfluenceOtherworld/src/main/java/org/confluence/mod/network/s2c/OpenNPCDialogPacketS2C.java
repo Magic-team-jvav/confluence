@@ -6,7 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.lib.network.IPacketS2C;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.client.gui.screen.NPCDialogScreen;
+import org.confluence.mod.client.gui.npc.NPCDialogScreen;
 
 ///
 public record OpenNPCDialogPacketS2C(int entityId, boolean canTrade) implements IPacketS2C {

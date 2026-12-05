@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.client.gui.widget.soulcerer.skill.SoulSkillBox;
+import org.confluence.mod.client.gui.widget.SoulSkillBox;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillStack;
 import org.confluence.mod.util.SoulQuickSkillHudUtils;

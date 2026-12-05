@@ -22,7 +22,9 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.neoforged.neoforge.common.Tags;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.ModFeatures;
 import org.confluence.mod.common.init.ModSecretSeeds;
@@ -36,6 +38,8 @@ import java.util.function.Supplier;
 
 /// 用于维度补丁模组
 public final class OverworldUtils {
+    public static final ResourceKey<WorldPreset> SKYBLOCK = Confluence.asResourceKey(Registries.WORLD_PRESET, "skyblock");
+
     public static ResourceKey<Level> dimension() {
         return Level.OVERWORLD;
     }

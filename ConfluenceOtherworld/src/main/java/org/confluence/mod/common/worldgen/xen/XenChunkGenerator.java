@@ -20,16 +20,15 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class XenChunkGenerator extends ChunkGenerator {
     public static final MapCodec<XenChunkGenerator> CODEC = Biome.CODEC.fieldOf("the_void").xmap(XenChunkGenerator::new, XenChunkGenerator::theVoid);
-    private static final BiomeGenerationSettings EMPTY = new BiomeGenerationSettings(Map.of(), List.of());
+
     private final Holder<Biome> theVoid;
 
     public XenChunkGenerator(Holder<Biome> theVoid) {
-        super(new FixedBiomeSource(theVoid), biome -> EMPTY);
+        super(new FixedBiomeSource(theVoid), biome -> BiomeGenerationSettings.EMPTY);
         this.theVoid = theVoid;
     }
 

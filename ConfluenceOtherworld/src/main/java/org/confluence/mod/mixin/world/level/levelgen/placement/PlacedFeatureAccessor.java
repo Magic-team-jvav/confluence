@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(PlacedFeature.class)
 public interface PlacedFeatureAccessor {
-    @Accessor("feature")
+    @Accessor
     @Mutable
-    void confluence$setFeature(Holder<ConfiguredFeature<?, ?>> feature);
+    void setFeature(Holder<ConfiguredFeature<?, ?>> feature);
 }

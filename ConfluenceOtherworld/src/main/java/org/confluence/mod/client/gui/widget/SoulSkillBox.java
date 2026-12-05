@@ -1,4 +1,4 @@
-package org.confluence.mod.client.gui.widget.soulcerer.skill;
+package org.confluence.mod.client.gui.widget;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.SharedConstants;

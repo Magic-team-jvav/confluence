@@ -51,7 +51,7 @@ public abstract class RegistryDataLoader$RegistryDataMixin<T> {
                         .orElse(false)
                 ) {
                     PineTreeFeature.original = placed.feature().value();
-                    ((PlacedFeatureAccessor) (Object) placed).confluence$setFeature(PineTreeFeature.holder);
+                    ((PlacedFeatureAccessor) (Record) placed).setFeature(PineTreeFeature.holder);
                 }
             });
         }

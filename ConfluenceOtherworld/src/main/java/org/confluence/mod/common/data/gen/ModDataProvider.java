@@ -98,6 +98,7 @@ import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.item.ModItems;
 import org.confluence.mod.common.worldgen.BannedBiomeNoiseBasedChunkGenerator;
+import org.confluence.mod.common.worldgen.SkyBlockChunkGenerator;
 import org.confluence.mod.common.worldgen.carver.DemonicCaveCarver;
 import org.confluence.mod.common.worldgen.feature.*;
 import org.confluence.mod.common.worldgen.structure.*;
@@ -113,7 +114,7 @@ import java.util.stream.Stream;
 
 public class ModDataProvider {
     public static final RegistrySetBuilder DATA_BUILDER = new RegistrySetBuilder()
-            .add(Registries.BIOME, Biomes::boostrap)
+            .add(Registries.BIOME, Biomez::boostrap)
             .add(Registries.PROCESSOR_LIST, ProcessorListz::bootstrap)
             .add(Registries.TEMPLATE_POOL, TemplatePools::bootstrap)
             .add(Registries.STRUCTURE, Structures::boostrap)
@@ -193,8 +194,9 @@ public class ModDataProvider {
                     noiseGeneratorSettings.getOrThrow(NoiseGeneratorSettings.END)
             ));
 
+            Holder<DimensionType> overworld = dimensionType.getOrThrow(OverworldUtils.dimensionType());
             context.register(THE_CORRUPTION, new WorldPreset(Map.of(
-                    LevelStem.OVERWORLD, new LevelStem(dimensionType.getOrThrow(OverworldUtils.dimensionType()), new BannedBiomeNoiseBasedChunkGenerator(
+                    LevelStem.OVERWORLD, new LevelStem(overworld, new BannedBiomeNoiseBasedChunkGenerator(
                             overworldMultiNoiseBiomeSource,
                             overworldNoiseGeneratorSettings,
                             ModBiomes.THE_CRIMSON,
@@ -204,11 +206,18 @@ public class ModDataProvider {
                     LevelStem.END, end
             )));
             context.register(THE_CRIMSON, new WorldPreset(Map.of(
-                    LevelStem.OVERWORLD, new LevelStem(dimensionType.getOrThrow(OverworldUtils.dimensionType()), new BannedBiomeNoiseBasedChunkGenerator(
+                    LevelStem.OVERWORLD, new LevelStem(overworld, new BannedBiomeNoiseBasedChunkGenerator(
                             overworldMultiNoiseBiomeSource,
                             overworldNoiseGeneratorSettings,
                             ModBiomes.THE_CORRUPTION,
                             ModBiomes.THE_CRIMSON
+                    )),
+                    LevelStem.NETHER, nether,
+                    LevelStem.END, end
+            )));
+            context.register(OverworldUtils.SKYBLOCK, new WorldPreset(Map.of(
+                    LevelStem.OVERWORLD, new LevelStem(overworld, new SkyBlockChunkGenerator(
+                            context.lookup(Registries.BIOME).getOrThrow(Biomes.THE_VOID)
                     )),
                     LevelStem.NETHER, nether,
                     LevelStem.END, end
@@ -1698,7 +1707,7 @@ public class ModDataProvider {
         }
     }
 
-    private static class Biomes {
+    private static class Biomez {
         private static void boostrap(BootstrapContext<Biome> context) {
             HolderGetter<ConfiguredWorldCarver<?>> worldCarvers = context.lookup(Registries.CONFIGURED_CARVER);
             HolderGetter<PlacedFeature> placedFeatures = context.lookup(Registries.PLACED_FEATURE);

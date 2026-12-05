@@ -136,7 +136,7 @@ public enum MeteoriteTracker implements IGlobalData {
         this.shouldGenerate = true;
         this.location = landingPos;
         this.tickUntilLanding = landingTime;
-        markUnavailable(ChunkPos.asLong(x, z));
+        markUnavailable(NPCSpawner.Region.convertChunk2Region(ChunkPos.asLong(x, z)));
         MeteoriteLocationPacketS2C.sendToAll(location, landingTime);
     }
 

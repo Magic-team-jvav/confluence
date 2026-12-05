@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.client.gui.screen.AnglerDialogScreen;
+import org.confluence.mod.client.gui.npc.AnglerDialogScreen;
 import org.mesdag.portlib.network.IPortPacket;
 import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 import org.mesdag.portlib.network.chat.PortComponentSerialization;

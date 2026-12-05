@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 import org.confluence.lib.color.IntegerARGB;
 import org.confluence.lib.util.LibMathUtils;
-import org.confluence.mod.client.gui.widget.soulcerer.skill.SoulSkillBox;
+import org.confluence.mod.client.gui.widget.SoulSkillBox;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillStack;
 import org.confluence.mod.util.SoulcererUtils;

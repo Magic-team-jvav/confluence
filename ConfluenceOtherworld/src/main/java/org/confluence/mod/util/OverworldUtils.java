@@ -22,8 +22,9 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
-import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.storage.ServerLevelData;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.ModFeatures;
 import org.confluence.mod.common.init.ModSecretSeeds;
@@ -38,6 +39,8 @@ import java.util.function.Supplier;
 
 /// 用于维度补丁模组
 public final class OverworldUtils {
+    public static final ResourceKey<WorldPreset> SKYBLOCK = Confluence.asResourceKey(Registries.WORLD_PRESET, "skyblock");
+
     public static ResourceKey<Level> dimension() {
         return Level.OVERWORLD;
     }
@@ -60,7 +63,6 @@ public final class OverworldUtils {
     private static Holder<Biome> plains;
     private static ConfiguredFeature<?, ?> yellowWillowTree;
     private static ConfiguredFeature<?, ?> cherry;
-    private static ConfiguredFeature<?, ?> pineTree;
 
     @ApiStatus.Internal
     public static void open(MinecraftServer server) {
@@ -71,7 +73,6 @@ public final class OverworldUtils {
         Registry<ConfiguredFeature<?, ?>> registry = server.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
         yellowWillowTree = registry.getOrThrow(ModFeatures.Configured.YELLOW_WILLOW_TREE);
         cherry = registry.getOrThrow(TreeFeatures.CHERRY);
-        pineTree = registry.getOrThrow(ModFeatures.Configured.PINE_TREE);
     }
 
     @ApiStatus.Internal
@@ -82,7 +83,6 @@ public final class OverworldUtils {
         plains = null;
         yellowWillowTree = null;
         cherry = null;
-        pineTree = null;
     }
 
     @ApiStatus.Internal
@@ -141,19 +141,6 @@ public final class OverworldUtils {
             state = FunctionalBlocks.OAK_LOG_BOULDER.get().defaultBlockState();
         }
         return original.call(level, pos, state, i);
-    }
-
-    @ApiStatus.Internal
-    public static boolean replacePine(PlacementContext context, RandomSource random, BlockPos pos) {
-        if (uninitialized) return false;
-        WorldGenLevel level = context.getLevel();
-        if (level.getLevel().dimension() == dimension() &&
-                level instanceof WorldGenRegion &&
-                random.nextInt(4) == 0
-        ) {
-            return pineTree.place(level, context.generator(), random, pos);
-        }
-        return false;
     }
 
     /// 获取主世界

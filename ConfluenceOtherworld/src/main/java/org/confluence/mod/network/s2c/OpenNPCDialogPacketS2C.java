@@ -3,7 +3,7 @@ package org.confluence.mod.network.s2c;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.client.gui.screen.NPCDialogScreen;
+import org.confluence.mod.client.gui.npc.NPCDialogScreen;
 import org.mesdag.portlib.network.IPortPacket;
 import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 import org.mesdag.portlib.network.codec.PortByteBufCodecs;

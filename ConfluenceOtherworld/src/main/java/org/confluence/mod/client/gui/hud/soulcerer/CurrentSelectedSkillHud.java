@@ -3,7 +3,7 @@ package org.confluence.mod.client.gui.hud.soulcerer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.HumanoidArm;
 import org.confluence.mod.client.gui.hud.BasicHudLayer;
-import org.confluence.mod.client.gui.widget.soulcerer.skill.SoulSkillBox;
+import org.confluence.mod.client.gui.widget.SoulSkillBox;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillStack;
 import org.confluence.mod.util.SoulcererUtils;
 import org.mesdag.portlib.client.PortDeltaTicker;

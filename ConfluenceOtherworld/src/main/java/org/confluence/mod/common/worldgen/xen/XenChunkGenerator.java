@@ -25,11 +25,11 @@ import java.util.concurrent.Executor;
 
 public class XenChunkGenerator extends ChunkGenerator {
     public static final Codec<XenChunkGenerator> CODEC = Biome.CODEC.fieldOf("the_void").xmap(XenChunkGenerator::new, XenChunkGenerator::theVoid).codec();
-    private static final BiomeGenerationSettings EMPTY = BiomeGenerationSettings.EMPTY;
+
     private final Holder<Biome> theVoid;
 
     public XenChunkGenerator(Holder<Biome> theVoid) {
-        super(new FixedBiomeSource(theVoid), biome -> EMPTY);
+        super(new FixedBiomeSource(theVoid), biome -> BiomeGenerationSettings.EMPTY);
         this.theVoid = theVoid;
     }
 

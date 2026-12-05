@@ -1,4 +1,4 @@
-package org.confluence.mod.client.gui.screen;
+package org.confluence.mod.client.gui.npc;
 
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;

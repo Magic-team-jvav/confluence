@@ -208,6 +208,7 @@ public final class InterfaceLanguageSubProvider {
         language.add("gamerule.confluenceSpreadableChance", "Confluence Spreadable Chance", "邪恶群系蔓延设置");
         language.add("generator.confluence.the_corruption", "The Corruption", "腐化之地");
         language.add("generator.confluence.the_crimson", "The Crimson", "猩红之地");
+        language.add("generator.confluence.skyblock", "Skyblock", "天空之岛");
         language.add("gui.confluence.dialog", "Talk", "对话");
         language.add("gui.confluence.dialog.leave", "Leave", "离开");
         language.add("gui.confluence.heal", "Heal", "治疗");

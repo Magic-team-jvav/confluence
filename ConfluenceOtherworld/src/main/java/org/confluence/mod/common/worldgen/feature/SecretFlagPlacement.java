@@ -4,14 +4,12 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import org.confluence.mod.api.SecretFlagMatcher;
 import org.confluence.mod.common.init.ModFeatures;
 
-import java.util.stream.Stream;
-
-public class SecretFlagPlacement extends PlacementModifier implements SecretFlagMatcher {
+public class SecretFlagPlacement extends PlacementFilter implements SecretFlagMatcher {
     public static final Codec<SecretFlagPlacement> CODEC = SecretFlagMatcher.createCodec(SecretFlagPlacement::new).codec();
 
     private final long flag;
@@ -34,8 +32,8 @@ public class SecretFlagPlacement extends PlacementModifier implements SecretFlag
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
-        return matchesSecretFlag() ? Stream.of(pos) : Stream.empty();
+    protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
+        return matchesSecretFlag();
     }
 
     @Override

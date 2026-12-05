@@ -1,4 +1,4 @@
-package org.confluence.mod.client.gui.widget.soulcerer.skill.overview;
+package org.confluence.mod.client.gui.widget.overview;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

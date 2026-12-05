@@ -120,27 +120,31 @@ public final class ModFeatures {
     }
 
     public static class Configured {
-        public static final ResourceKey<ConfiguredFeature<?, ?>> SHADOW_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("shadow_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> EBONY_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("ebony_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> PALM_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("palm_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> PEARL_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("pearl_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> RUBY_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("ruby_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> AMBER_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("amber_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> TOPAZ_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("topaz_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> JADE_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("jade_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> DIAMOND_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("diamond_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> SAPPHIRE_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("sapphire_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> AMETHYST_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("amethyst_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> ASH_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("ash_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> YELLOW_WILLOW_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("yellow_willow_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> BAOBAB_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("baobab_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> PINE_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("pine_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> MOONGLOW_WILLOW_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("moonglow_willow_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> CHINESE_PINE_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("chinese_pine_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> GLOWING_MUSHROOM_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("glowing_mushroom_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> LIFE_MUSHROOM_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("life_mushroom_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> HUGE_LIFE_MUSHROOM_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("huge_life_mushroom_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> VOID_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource("void_tree"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> SHADOW_TREE = key("shadow_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> EBONY_TREE = key("ebony_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> PALM_TREE = key("palm_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> PEARL_TREE = key("pearl_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> RUBY_TREE = key("ruby_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> AMBER_TREE = key("amber_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> TOPAZ_TREE = key("topaz_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> JADE_TREE = key("jade_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> DIAMOND_TREE = key("diamond_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> SAPPHIRE_TREE = key("sapphire_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> AMETHYST_TREE = key("amethyst_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> ASH_TREE = key("ash_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> YELLOW_WILLOW_TREE = key("yellow_willow_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> BAOBAB_TREE = key("baobab_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> PINE_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, PineTreeFeature.C_PINE);
+        public static final ResourceKey<ConfiguredFeature<?, ?>> MOONGLOW_WILLOW_TREE = key("moonglow_willow_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> CHINESE_PINE_TREE = key("chinese_pine_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> GLOWING_MUSHROOM_TREE = key("glowing_mushroom_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> LIFE_MUSHROOM_TREE = key("life_mushroom_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> HUGE_LIFE_MUSHROOM_TREE = key("huge_life_mushroom_tree");
+        public static final ResourceKey<ConfiguredFeature<?, ?>> VOID_TREE = key("void_tree");
+
+        private static ResourceKey<ConfiguredFeature<?, ?>> key(String name) {
+            return ResourceKey.create(Registries.CONFIGURED_FEATURE, Confluence.asResource(name));
+        }
     }
 
     public static final class TreeGrowers {

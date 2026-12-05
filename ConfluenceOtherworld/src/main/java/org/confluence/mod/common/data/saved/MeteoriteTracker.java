@@ -1,8 +1,8 @@
 package org.confluence.mod.common.data.saved;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongArraySet;
 import it.unimi.dsi.fastutil.longs.LongList;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -22,7 +22,7 @@ import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.ModCommonConfigs;
-import org.confluence.mod.common.worldgen.feature.MeteoriteFeature;
+import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.network.s2c.MeteoriteLocationPacketS2C;
 
 import java.util.ArrayList;
@@ -32,13 +32,15 @@ import java.util.List;
 public enum MeteoriteTracker implements IGlobalData {
     INSTANCE;
     public static final ResourceKey<ConfiguredFeature<?, ?>> METEORITE = Confluence.asResourceKey(Registries.CONFIGURED_FEATURE, "meteorite");
+    public static final int VERSION = 1;
 
     private transient boolean shouldGenerate = true;
     public boolean spawnAtNextNight = false;
     private BlockPos location = BlockPos.ZERO;
     private int tickUntilLanding = 0;
+    private int version = VERSION;
 
-    private final LongSet unavailableChunks = new LongOpenHashSet();
+    private final LongSet unavailableRegions = new LongArraySet();
 
     public void tick(ServerLevel level) {
         if (!ModCommonConfigs.DO_METEORITE_SPAWNING.get()) return;
@@ -138,25 +140,18 @@ public enum MeteoriteTracker implements IGlobalData {
     }
 
     private boolean isUnAvailableChunk(ChunkMap chunkMap, int x, int z) {
-        long pos = ChunkPos.asLong(x, z);
+        long chunk = ChunkPos.asLong(x, z);
+        long region = NPCSpawner.Region.convertChunk2Region(chunk);
         ChunkHolder chunkHolder;
-        return unavailableChunks.contains(pos)
-                && (chunkHolder = chunkMap.getVisibleChunkIfPresent(pos)) != null
+        return unavailableRegions.contains(region)
+                && (chunkHolder = chunkMap.getVisibleChunkIfPresent(chunk)) != null
                 && chunkHolder.getTicketLevel() >= ChunkLevel.byStatus(ChunkStatus.FEATURES);
     }
 
-    /// 陨石落地时覆盖的区块半径：1 表示 3×3 区块（与 [MeteoriteFeature.Config#radius()] 对应）。
-    public static final int LANDING_CHUNK_RADIUS = 1;
-
-    /// 落地时把整片 3×3 区域强制加载再放方块。
-    ///
-    /// 必须这样：陨石现在横跨 3 个区块（半径 23，坑心对齐到区块内 local (7,7)），
-    /// 隔着未加载的区块写方块轻则写入丢失，重则在 tick 里触发级联加载。
-    /// 只强制/释放**本来没被强制**的区块，不动别人的 ticket。
     private void place(ServerLevel level, int chunkX, int chunkZ, BlockPos origin) {
         LongList forced = new LongArrayList();
-        for (int dx = -LANDING_CHUNK_RADIUS; dx <= LANDING_CHUNK_RADIUS; dx++) {
-            for (int dz = -LANDING_CHUNK_RADIUS; dz <= LANDING_CHUNK_RADIUS; dz++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
                 int cx = chunkX + dx;
                 int cz = chunkZ + dz;
                 long key = ChunkPos.asLong(cx, cz);
@@ -198,7 +193,7 @@ public enum MeteoriteTracker implements IGlobalData {
     }
 
     public void markUnavailable(long pos) {
-        unavailableChunks.add(pos);
+        unavailableRegions.add(pos);
     }
 
     @Override
@@ -206,8 +201,21 @@ public enum MeteoriteTracker implements IGlobalData {
         this.spawnAtNextNight = tag.getBoolean("spawnAtNextNight");
         this.location = NbtUtils.readBlockPos(tag, "meteoriteLocation").orElse(BlockPos.ZERO);
         this.tickUntilLanding = tag.getInt("tickUtilMeteoriteLanding");
-        unavailableChunks.clear();
-        for (long pos : tag.getLongArray("unavailableChunks")) {
+        this.version = tag.getInt("version");
+        long[] array;
+        if (version == 0) {
+            array = tag.getLongArray("unavailableChunks");
+            LongSet regions = new LongArraySet();
+            for (long chunk : array) {
+                regions.add(NPCSpawner.Region.convertChunk2Region(chunk));
+            }
+            array = regions.toLongArray();
+            this.version = VERSION;
+        } else {
+            array = tag.getLongArray("unavailableRegions");
+        }
+        unavailableRegions.clear();
+        for (long pos : array) {
             markUnavailable(pos);
         }
     }
@@ -217,7 +225,8 @@ public enum MeteoriteTracker implements IGlobalData {
         tag.putBoolean("spawnAtNextNight", spawnAtNextNight);
         tag.put("meteoriteLocation", NbtUtils.writeBlockPos(location));
         tag.putInt("tickUtilMeteoriteLanding", tickUntilLanding);
-        tag.putLongArray("unavailableChunks", unavailableChunks.longStream().toArray());
+        tag.putLongArray("unavailableRegions", unavailableRegions.toLongArray());
+        tag.putInt("version", version);
     }
 
     @Override
@@ -231,6 +240,7 @@ public enum MeteoriteTracker implements IGlobalData {
         this.spawnAtNextNight = false;
         this.location = BlockPos.ZERO;
         this.tickUntilLanding = 0;
-        unavailableChunks.clear();
+        unavailableRegions.clear();
+        this.version = VERSION;
     }
 }

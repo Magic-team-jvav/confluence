@@ -1588,7 +1588,7 @@ public class ModDataProvider {
             register(context, createModifierKey("common_forest"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
                     biome.getOrThrow(ModTags.Biomes.IS_FOREST),
                     List.of(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLACK_SLIME.get(), 24, 1, 3),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLACK_SLIME.get(), 60, 1, 3),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.MOTHER_SLIME.get(), 36, 1, 3),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.BLUE_SLIME.get(), 30, 2, 4),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.CAVE_BAT.get(), 145, 1, 2),
@@ -1888,7 +1888,7 @@ public class ModDataProvider {
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(10387789).grassColorOverride(9470285).fogColor(-10541025).waterColor(-10541025).waterFogColor(4159204).skyColor(-4592650).build())
                     .mobSpawnSettings(new MobSpawnSettings.Builder()
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DEMON.get(), 10, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.VOODOO_DEMON.get(), 2, 1, 1))
+                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.VOODOO_DEMON.get(), 4, 1, 1))
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FIRE_IMP.get(), 25, 1, 1))
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_SERPENT.get(), 1, 1, 1))
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HELL_BAT.get(), 60, 1, 2))
@@ -1906,7 +1906,7 @@ public class ModDataProvider {
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(10387789).grassColorOverride(9470285).fogColor(-10541025).waterColor(-10541025).waterFogColor(4159204).skyColor(-4592650).build())
                     .mobSpawnSettings(new MobSpawnSettings.Builder()
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DEMON.get(), 15, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.VOODOO_DEMON.get(), 4, 1, 1))
+                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.VOODOO_DEMON.get(), 5, 1, 1))
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FIRE_IMP.get(), 20, 1, 1))
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_SERPENT.get(), 1, 1, 1))
                             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HELL_BAT.get(), 40, 1, 2))
@@ -2350,12 +2350,13 @@ public class ModDataProvider {
                             new MobSpawnSettings.SpawnerData(MonsterEntities.DARK_CASTER.get(), 240, 2, 3),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.WATER_BOLT_MIMIC.get(), 15, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.CURSED_SKULL.get(), 200, 3, 4),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DUNGEON_SLIME.get(), 120, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.PALADIN.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_LEE.get(), 80, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.NECROMANCER.get(), 80, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DIABOLIST.get(), 80, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.RAGGED_CASTER.get(), 80, 1, 1)
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.DUNGEON_SLIME.get(), 120, 1, 2)
+                            // 困难模式后的地牢敌怪暂不启用，等实现完善后再放开
+                            // new MobSpawnSettings.SpawnerData(MonsterEntities.PALADIN.get(), 30, 1, 1),
+                            // new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_LEE.get(), 80, 1, 1),
+                            // new MobSpawnSettings.SpawnerData(MonsterEntities.NECROMANCER.get(), 80, 1, 1),
+                            // new MobSpawnSettings.SpawnerData(MonsterEntities.DIABOLIST.get(), 80, 1, 1),
+                            // new MobSpawnSettings.SpawnerData(MonsterEntities.RAGGED_CASTER.get(), 80, 1, 1)
                     ))
             ), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.DUNGEON_ALTAR, new JigsawStructure(

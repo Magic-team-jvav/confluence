@@ -93,8 +93,8 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 .add(graveyardZombies)
                 .add(EntityType.ZOMBIE_HORSE, EntityType.ZOMBIE, EntityType.ZOMBIE_VILLAGER,
                         EntityType.ZOMBIFIED_PIGLIN, EntityType.ZOGLIN, EntityType.DROWNED, EntityType.HUSK,
-                        MonsterEntities.FACE_MONSTER.get(), MonsterEntities.GHOST.get());
-        //.add(MonsterEntities.DEMON_EYE.get()); fixme 恶魔之眼白天会飞走
+                        MonsterEntities.FACE_MONSTER.get(),
+                        MonsterEntities.GHOST.get(), MonsterEntities.DEMON_EYE.get());
         tag(ModTags.EntityTypes.DO_NOT_DROPS_EVIL_SOUL).addTag(
                 Tags.EntityTypes.BOSSES
         ).add(

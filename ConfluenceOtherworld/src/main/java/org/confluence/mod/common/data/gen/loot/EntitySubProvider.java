@@ -1228,7 +1228,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                 )
         );
         // 血水母 在泰拉普通世界无掉落（怪物肉仅限特殊种子），不建表
-        // 蘑菇水母 无掉落物（仅钱币），掉落表已齐全
+        // 蘑菇鱼 无掉落物（仅钱币），掉落表已齐全
         add(MonsterEntities.FUNGO_FISH.get(), LootTable.lootTable());
         add(MonsterEntities.GREEN_JELLYFISH.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()

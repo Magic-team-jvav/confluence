@@ -163,6 +163,7 @@ public final class TooltipLanguageSubProvider {
         language.add("tooltip.confluence.ability.party_confetti", "Special Effect: Releases confetti when hitting an enemy or block", "特殊效果：命中敌怪或方块时释放彩纸");
         language.add("tooltip.confluence.ability.venom_debuff", "Special Effect: Applies Poison", "特殊效果：施加中毒");
         language.add("item.confluence.blade_staff.tooltip", "Don't let their small size fool you", "别被它们小小的个头给骗了");
+        language.add("item.confluence.vex_totem.tooltip", "Use while in the Soul bar state", "灵魂条状态下使用");
         language.add("tooltip.confluence.armor_penetration", "Armor Penetration: %s", "盔甲穿透：%s");
         language.add("tooltip.confluence.attack_damage", "Damage: %s", "伤害：%s");
         language.add("tooltip.confluence.attack_distance", "Attack Distance: %s", "攻击距离：%s");

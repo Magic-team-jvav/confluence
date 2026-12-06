@@ -2,7 +2,7 @@
     "ambientocclusion":  false,
     "textures":  {
                      "1":  "confluence:block/garden_gnome",
-                     "particle":  "confluence:block/garden_gnome"
+                     "particle":  "confluence:block/particle/garden_gnome_particle"
                  },
     "elements":  [
                      {

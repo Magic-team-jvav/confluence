@@ -338,6 +338,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                                 withExistingParent(path, Confluence.asResource("block/" + path));
                             }
                         }
+
                         default -> withExistingParent(path, Confluence.asResource("block/" + path));
                     }
                 }

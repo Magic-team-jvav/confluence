@@ -19,7 +19,7 @@ import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.lib.util.LibMathUtils;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.util.AchievementUtils;
-import org.confluence.terra_curio.common.init.TCCommonConfigs;
+import org.confluence.terra_curio.common.TCCommonConfigs;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;

@@ -1,5 +1,6 @@
 package org.confluence.mod.common.worldgen.structure;
 
+import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -82,7 +83,7 @@ public class ShimmerLakeStructure extends Structure {
             BlockPos centerPos = startChunk.getMiddleBlockPosition(random.nextInt(-40, 10));
             Object2IntMap<BlockPos> blockMap = new Object2IntOpenHashMap<>();
             Map<BlockPos, ResourceLocation> featureMap = new HashMap<>();
-            List<Vector3f> vctPosList = new LinkedList<>();
+            List<Vector3f> vctPosList = new ArrayList<>();
 
             List<Vector3f> posOut = ellipsoidPos(36, 12, 36, centerPos, 0.03F, random);
             List<Vector3f> posIn = ellipsoidPos(24, 9, 24, centerPos, 0.03F, random);
@@ -100,7 +101,8 @@ public class ShimmerLakeStructure extends Structure {
                 if (dx * dx + dz * dz > VINE_RADIUS * VINE_RADIUS) continue;
                 int vineX = centerPos.getX() + dx;
                 int vineZ = centerPos.getZ() + dz;
-                if (!vineColumns.add(((long) vineX << 32) | (vineZ & 0xFFFFFFFFL))) continue; // 同一列只挂一条
+                if (!vineColumns.add(((long) vineX << 32) | (vineZ & 0xFFFFFFFFL)))
+                    continue; // 同一列只挂一条
                 BlockPos ceilingAir = findTopAir(blockMap, vineX, vineZ, centerPos.getY() + VINE_SCAN_HEIGHT, VINE_SCAN_STEPS);
                 if (ceilingAir != null) {
                     // 离湖心越近越长：把 1（正中）~0（边缘）作为长度期望的权重
@@ -119,14 +121,15 @@ public class ShimmerLakeStructure extends Structure {
                 if (putShimmerlily(blockMap, lilyPos, random)) lilies++;
             }
 
-            List<BlockState> materials = new ArrayList<>();
-            materials.add(Blocks.AIR.defaultBlockState());
-            materials.add(Blocks.STONE.defaultBlockState());
-            materials.add(ModBlocks.SHIMMER.get().defaultBlockState());
-            materials.add(NatureBlocks.SHIMMER_DROOPING_VINE_PLANT.get().defaultBlockState().setValue(CaveVines.BERRIES, false));
-            materials.add(NatureBlocks.SHIMMER_DROOPING_VINE.get().defaultBlockState().setValue(CaveVines.BERRIES, false));
-            materials.add(NatureBlocks.SHIMMER_DROOPING_VINE_PLANT.get().defaultBlockState().setValue(CaveVines.BERRIES, true));
-            materials.add(NatureBlocks.SHIMMER_DROOPING_VINE.get().defaultBlockState().setValue(CaveVines.BERRIES, true));
+            List<BlockState> materials = Lists.newArrayList(
+                    Blocks.AIR.defaultBlockState(),
+                    Blocks.STONE.defaultBlockState(),
+                    ModBlocks.SHIMMER.get().defaultBlockState(),
+                    NatureBlocks.SHIMMER_DROOPING_VINE_PLANT.get().defaultBlockState().setValue(CaveVines.BERRIES, false),
+                    NatureBlocks.SHIMMER_DROOPING_VINE.get().defaultBlockState().setValue(CaveVines.BERRIES, false),
+                    NatureBlocks.SHIMMER_DROOPING_VINE_PLANT.get().defaultBlockState().setValue(CaveVines.BERRIES, true),
+                    NatureBlocks.SHIMMER_DROOPING_VINE.get().defaultBlockState().setValue(CaveVines.BERRIES, true)
+            );
             // 王莲是多方块：4 个朝向 x 4 个部位，下标必须是 LILY_START + facing.get2DDataValue() * 4 + part.ordinal()
             BlockState[] lilyStates = new BlockState[16];
             for (Direction facing : Direction.Plane.HORIZONTAL) {

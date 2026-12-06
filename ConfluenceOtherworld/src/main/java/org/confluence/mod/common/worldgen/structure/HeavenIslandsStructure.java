@@ -63,32 +63,32 @@ public class HeavenIslandsStructure extends Structure {
             Map<BlockPos, ResourceLocation> featureMap = new HashMap<>();
 
             int height = 2;
-            int type = random.nextInt(2);
-            //type = 0;
+            boolean house = random.nextBoolean();
+            // house == true;
             int typeSide0 = random.nextInt(2);
             int typeSide1 = random.nextInt(2);
             int houseFace0 = random.nextInt(2);
-            //houseFace0 = 1;
+            // houseFace0 = 1;
             int houseFace1 = random.nextInt(2);
             int radiusXZ = random.nextInt(24, 30);
             int radiusY = random.nextInt(16, 20);
             int rotateFace = (random.nextInt(2) == 1) ? 1 : -1;
             int rotateCount = random.nextInt(5, 7);
-            float rotateStart = 2 * Mth.PI * random.nextFloat();
-            float rotateStepFirst = 2 * Mth.PI / rotateCount;
+            float rotateStart = Mth.TWO_PI * random.nextFloat();
+            float rotateStepFirst = Mth.TWO_PI / rotateCount;
             float rotateStep = (0.12F + 0.05F * random.nextFloat()) * rotateFace;
             float radiusCloud;
-            List<Vector3f> vctPosList = new LinkedList<>();
+            List<Vector3f> vctPosList = new ArrayList<>();
 
-            if (type == 0) {
+            if (house) {
                 ellipsoid(radiusXZ - 4, radiusY - 2, radiusXZ - 4, centerPos, 0, 3, true, blockMap, centerPos.getY() - 2);
-                lineSetEllipsoid(LibGeometryUtils.ellipsoidPos((float) radiusXZ * 0.5F, 1.99F, radiusXZ * 0.5F, centerPos, 0.2F, random), radiusXZ * 0.5F - 3, 1.9F, (float) radiusXZ * 0.5F - 3, 4, true, blockMap);
+                lineSetEllipsoid(LibGeometryUtils.ellipsoidPos(radiusXZ * 0.5F, 1.99F, radiusXZ * 0.5F, centerPos, 0.2F, random), radiusXZ * 0.5F - 3, 1.9F, (float) radiusXZ * 0.5F - 3, 4, true, blockMap);
 
-                LibGeometryUtils.roundPos(centerPos.offset(0, 3, 0), (float) radiusXZ * 0.5F + 2, random, vctPosList, 7, 32, 0.0F);
+                LibGeometryUtils.roundPos(centerPos.offset(0, 3, 0), radiusXZ * 0.5F + 2, random, vctPosList, 7, 32, 0.0F);
                 lineSetFeature(vctPosList, featureMap, feature, random);
 
                 vctPosList.clear();
-                LibGeometryUtils.roundPos(centerPos.offset(0, 3, 0), (float) radiusXZ * 0.5F + 5, random, vctPosList, 1, 4, 0.78539815F);
+                LibGeometryUtils.roundPos(centerPos.offset(0, 3, 0), radiusXZ * 0.5F + 5, random, vctPosList, 1, 4, 0.78539815F);
                 lineSetFeature(vctPosList, featureMap, featureTree, random);
 
                 rectangular(centerPos.offset(-7, 2, -5), centerPos.offset(7, 2, 5), 3, blockMap, 0);
@@ -120,30 +120,26 @@ public class HeavenIslandsStructure extends Structure {
                 lineSet(LibGeometryUtils.rotateCloudPos(rotateStart + i * rotateStepFirst, -rotateStep, radiusXZ, radiusXZ / -15.0F, random.nextInt(10, 14), centerPos), radiusCloud, 0, 1, true, blockMap);
             }
             vctPosList.clear();
-            Vector3f littleCloudPos;
-            BlockPos littleCloudPosInt;
             LibGeometryUtils.roundPos(centerPos.offset(0, 25, 0), radiusXZ * 0.5F + 8, random, vctPosList, 5, random.nextInt(2, 7), 0.78539815F);
-            for (Vector3f vector3d : vctPosList) {
-                littleCloudPos = vector3d;
-                littleCloudPosInt = new BlockPos(Mth.floor(littleCloudPos.x), Mth.floor((int) littleCloudPos.y + random.nextInt(-5, 6)), Mth.floor(littleCloudPos.z));
+            for (Vector3f littleCloudPos : vctPosList) {
+                BlockPos littleCloudPosInt = new BlockPos(Mth.floor(littleCloudPos.x), Mth.floor((int) littleCloudPos.y + random.nextInt(-5, 6)), Mth.floor(littleCloudPos.z));
                 radiusXZ = random.nextInt(5, 8);
                 radiusY = random.nextInt(3, 6);
-                cloudPos.clear();
-                ellipsoid(radiusXZ - 2, radiusY - 2, radiusXZ - 2, littleCloudPosInt.offset(0, 1, 0), 0, 6, true, blockMap, littleCloudPosInt.getY());
+                ellipsoid(radiusXZ - 2, radiusY - 2, radiusXZ - 2, littleCloudPosInt.offset(0, 1, 0), 0, 2, true, blockMap, littleCloudPosInt.getY());
                 cloudPos = LibGeometryUtils.ellipsoidPos(radiusXZ - 2, radiusY - 2, radiusXZ - 2, radiusXZ, radiusY, radiusXZ, littleCloudPosInt, 0.7F, random, littleCloudPosInt.getY());
-                lineSet(cloudPos, 1.5F, 1.5F, 1, true, blockMap);
+                lineSet(cloudPos, 1.5F, 1.5F, random.nextBoolean() ? 1 : 6, true, blockMap);
             }
 
             GridPiece.addPieces(blockMap, Lists.newArrayList(
                     Blocks.AIR.defaultBlockState(),
                     NatureBlocks.CLOUD_BLOCK.get().defaultBlockState(),
-                    Blocks.WATER.defaultBlockState(),
+                    Blocks.WATER.defaultBlockState(), // 小云团的水需要在生成后开始流动
                     Blocks.STONE.defaultBlockState(),
                     Blocks.GRASS_BLOCK.defaultBlockState(),
                     Blocks.DIRT.defaultBlockState(),
-                    Blocks.WATER.defaultBlockState() // 小云团的水需要在生成后开始流动
-            ), featureMap, builder, 6);
-            if (type == 0) {
+                    NatureBlocks.RAIN_CLOUD_BLOCK.get().defaultBlockState()
+            ), featureMap, builder, 2);
+            if (house) {
                 if (houseFace0 == 0) {
                     builder.addPiece(new SimpleTemplatePiece(context.structureTemplateManager(), "heaven_islands/sky_island_house", centerPos.offset(((houseFace1 == 0) ? 6 : -6), height, ((houseFace1 == 0) ? -12 : 12)), false, true, ((houseFace1 == 0) ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90)));
                     builder.addPiece(new SimpleTemplatePiece(context.structureTemplateManager(), sideMap[typeSide0], centerPos.offset(-7, height, 9), false, true, Rotation.CLOCKWISE_180));

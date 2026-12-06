@@ -10,10 +10,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MinecartRenderer;
-import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -82,6 +79,7 @@ import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.block.*;
 import org.confluence.mod.client.renderer.entity.*;
+import org.confluence.mod.client.renderer.entity.BatRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.BestiaryEntryDisplayRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.SlimeZombieRenderer;
 import org.confluence.mod.client.renderer.entity.bullet.BulletRenderer;
@@ -281,7 +279,6 @@ public final class ModClientEvents {
         ResourceLocation foodHud = Confluence.asResource("food_hud");
         event.registerBelow(manaHud, foodHud, new TerraStyleFoodHud());
 
-        event.registerBelow(VanillaGuiOverlay.CROSSHAIR.id(), Confluence.asResource("house_select"), new HouseSelectHud());
         event.registerBelow(VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id(), Confluence.asResource("goblin_army"), new GoblinArmyProgressRenderer());
 
         event.registerAbove(VanillaGuiOverlay.SUBTITLES.id(), Confluence.asResource("card_horizontal_l_hud"), ClientSoulHandler.CARD_HORIZONTAL_L_HUD_INSTANCE);
@@ -1025,9 +1022,9 @@ public final class ModClientEvents {
         // 陆行怪
         event.registerEntityRenderer(MonsterEntities.ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new ZombieGeoModel(c)));
         // 原版僵尸/骷髅转换来的独立类型：沿用原版模型与装备渲染
-        event.registerEntityRenderer(MonsterEntities.RAINCOAT_ZOMBIE.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-        event.registerEntityRenderer(MonsterEntities.FROZEN_ZOMBIE.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-        event.registerEntityRenderer(MonsterEntities.PINK_FROZEN_ZOMBIE.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.RAINCOAT_ZOMBIE.get(), ZombieRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.FROZEN_ZOMBIE.get(), ZombieRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.PINK_FROZEN_ZOMBIE.get(), ZombieRenderer::new);
         event.registerEntityRenderer(MonsterEntities.SLIME_ZOMBIE.get(), SlimeZombieRenderer::new);
         event.registerEntityRenderer(MonsterEntities.UNDEAD_MINER.get(), net.minecraft.client.renderer.entity.SkeletonRenderer::new);
         event.registerEntityRenderer(MonsterEntities.BLOODY_SPORE.get(), c -> new BloodySporeRenderer(c, MonsterEntities.BLOODY_SPORE.getId()));

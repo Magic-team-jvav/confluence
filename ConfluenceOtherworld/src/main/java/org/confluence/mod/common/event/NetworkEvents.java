@@ -58,6 +58,7 @@ public final class NetworkEvents {
         handler.registerInGameS2C(AchievementOffsetSyncPacketS2C.class, AchievementOffsetSyncPacketS2C.ID, AchievementOffsetSyncPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(AchievementsDataSyncPacketS2C.class, AchievementsDataSyncPacketS2C.ID, AchievementsDataSyncPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(AvailableHouseSelectPacketS2C.class, AvailableHouseSelectPacketS2C.ID, AvailableHouseSelectPacketS2C.STREAM_CODEC);
+        handler.registerInGameS2C(HouseSelectionFeedbackPacketS2C.class, HouseSelectionFeedbackPacketS2C.ID, HouseSelectionFeedbackPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(BestiarySyncPacketS2C.class, BestiarySyncPacketS2C.ID, BestiarySyncPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(BossBarSyncPacketS2C.class, BossBarSyncPacketS2C.ID, BossBarSyncPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(BulletImpactPacketS2C.class, BulletImpactPacketS2C.ID, BulletImpactPacketS2C.STREAM_CODEC);

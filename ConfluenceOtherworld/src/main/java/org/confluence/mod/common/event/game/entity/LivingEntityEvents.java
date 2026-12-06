@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
@@ -24,6 +23,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.eventbus.api.Event;
 import org.confluence.lib.api.entity.Boss;
@@ -31,7 +31,6 @@ import org.confluence.lib.api.event.ArmorPenetrationEvent;
 import org.confluence.lib.api.event.ProcessCriticalDamageEvent;
 import org.confluence.lib.common.LibTags;
 import org.confluence.lib.mixed.ILibMobEffectInstance;
-import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibMathUtils;
 import org.confluence.lib.util.LibUtils;
@@ -45,7 +44,6 @@ import org.confluence.mod.common.data.map.AttackEffects;
 import org.confluence.mod.common.data.map.GamePhase2AttributeModifiers;
 import org.confluence.mod.common.data.map.LivingInvulnerableEffects;
 import org.confluence.mod.common.data.saved.Bestiary;
-import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.effect.beneficial.ArcheryEffect;
 import org.confluence.mod.common.effect.beneficial.DryadsBlessingEffect;
 import org.confluence.mod.common.effect.beneficial.ThornsEffect;
@@ -56,14 +54,11 @@ import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.boss.BossMultiplayerEnhancement;
 import org.confluence.mod.common.entity.boss.BossOwnedEntity;
-import org.confluence.mod.common.entity.boss.Skeletron;
 import org.confluence.mod.common.entity.boss.TheDestroyer;
 import org.confluence.mod.common.entity.monster.Decayeder;
 import org.confluence.mod.common.entity.monster.DungeonSpirit;
 import org.confluence.mod.common.entity.monster.TheHungry;
-import org.confluence.mod.common.entity.monster.slime.GoldenSlime;
 import org.confluence.mod.common.entity.mount.AbstractMountEntity;
-import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.TownPopulation;
 import org.confluence.mod.common.entity.projectile.boulder.TombstoneBoulderEntity;
 import org.confluence.mod.common.entity.projectile.sword.BeeKeeperProjectile;
@@ -78,9 +73,11 @@ import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.armor.ModArmorBonus;
 import org.confluence.mod.common.init.block.NatureBlocks;
-import org.confluence.mod.common.init.entity.*;
+import org.confluence.mod.common.init.entity.BossEntities;
+import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
+import org.confluence.mod.common.init.entity.ModEntities;
+import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.item.*;
-import org.confluence.mod.common.item.accessory.GuideVooDooDollItem;
 import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.BaseLanceItem;
 import org.confluence.mod.common.item.common.HomingBeeItem;
@@ -100,7 +97,6 @@ import org.confluence.mod.network.s2c.DeathMotionPacketS2C;
 import org.confluence.mod.network.s2c.VisibilityPacketS2C;
 import org.confluence.mod.util.*;
 import org.confluence.terra_curio.api.event.AfterAccessoryAbilitiesFlushedEvent;
-import org.confluence.terra_curio.util.TCUtils;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.diff.Diff;
 import org.mesdag.portlib.event.PortEventHandler;
@@ -116,7 +112,6 @@ import static org.confluence.mod.util.PlayerUtils.receiveMana;
 
 public final class LivingEntityEvents {
     // 原版僵尸变为史莱姆僵尸的概率。
-    private static final float SLIME_ZOMBIE_CHANCE = 0.01F;
 
     public static void init() {
         PortEventHandler.addListener(PortEventPriority.HIGHEST, LivingEntityEvents::blockEnemyFriendlyFire);
@@ -187,23 +182,7 @@ public final class LivingEntityEvents {
                     break;
                 }
             }
-            if (victim instanceof BaseNPC npc) {
-                NPCSpawner.INSTANCE.onNPCRemoved(npc);
-                if (attacker != null && npc.getType() == NpcEntities.CLOTHIER.get() &&
-                        attacker instanceof Player player &&
-                        LibDateUtils.isNight(level) && // 晚上杀死才生成
-                        TCUtils.hasType(player, AccessoryItems.CLOTHIER$KILLER)
-                ) {
-                    Skeletron skeletron = new Skeletron(BossEntities.SKELETRON.get(), level);
-                    skeletron.finalizeSpawn(level, level.getCurrentDifficultyAt(skeletron.blockPosition()), MobSpawnType.EVENT, null, null);
-                    ModUtils.summonBoss(level, attacker.blockPosition(), skeletron);
-                }
 
-                // todo 改到Guide类内
-                if (npc.getType() == NpcEntities.GUIDE.get() && OverworldUtils.inUnderworld(level.dimension(), npc.getY()) && damageSource.is(DamageTypes.LAVA)) {
-                    GuideVooDooDollItem.summon(npc, level, npc.getRandom().nextBoolean(), () -> null);
-                }
-            }
             if (victim.hasEffect(ModEffects.BLOOD_BUTCHERED.get())) {
                 NatureBlocks.BLOODTHIRST_CRYSTALLIZED_BLOCK.get().checkVisibility(level, victim);
             }
@@ -587,79 +566,43 @@ public final class LivingEntityEvents {
     private static void finalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         ServerLevel level = event.getLevel().getLevel();
         Mob mob = event.getEntity();
-        EntityType<?> type = mob.getType();
-        if (type == EntityType.ZOMBIE) {
-            BlockPos blockPos = BlockPos.containing(event.getX(), event.getY(), event.getZ());
-            DifficultyInstance difficulty = event.getDifficulty();
-            if (OverworldUtils.isSnowy(level.getBiome(blockPos))) {
-                boolean pink = mob.getRandom1211().nextFloat() < 0.01F;
-                Mob replacement = ModUtils.replaceSpawn(level, mob, (pink ? MonsterEntities.PINK_FROZEN_ZOMBIE : MonsterEntities.FROZEN_ZOMBIE).get());
-                Mob equipped = replacement == null ? mob : replacement;
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.HEAD, (pink ? ArmorItems.PINK_SNOW_CAPS : ArmorItems.SNOW_CAPS).get(), 0.003F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.CHEST, (pink ? ArmorItems.PINK_SNOW_SUITS : ArmorItems.SNOW_SUITS).get(), 0.003F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.LEGS, (pink ? ArmorItems.PINK_INSULATED_PANTS : ArmorItems.INSULATED_PANTS).get(), 0.003F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.FEET, (pink ? ArmorItems.PINK_INSULATED_SHOES : ArmorItems.INSULATED_SHOES).get(), 0.003F);
-                event.setCanceled(true);
-                if (replacement != null && level.addFreshEntity(replacement)) {
+        if (event.isCanceled() || event.isSpawnCancelled()) return;
+        EntityType<? extends Mob> type = replacementType(level, mob, event.getSpawnType());
+        if (type != null) {
+            Mob replacement = ModUtils.replaceSpawn(level, mob, type);
+            if (replacement != null) {
+                ForgeEventFactory.onFinalizeSpawn(replacement, event.getLevel(), event.getDifficulty(), event.getSpawnType(), event.getSpawnData(), event.getSpawnTag());
+                if (event.getLevel().addFreshEntity(replacement)) {
                     event.setSpawnCancelled(true);
+                    event.setCanceled(true);
                     return;
                 }
-            } else if (ModUtils.isRainingAt(level, blockPos)) {
-                Mob replacement = ModUtils.replaceSpawn(level, mob, MonsterEntities.RAINCOAT_ZOMBIE.get());
-                Mob equipped = replacement == null ? mob : replacement;
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.HEAD, ArmorItems.RAIN_CAP.get(), 0.003F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.CHEST, ArmorItems.RAINCOAT.get(), 0.003F);
-                event.setCanceled(true);
-                if (replacement != null && level.addFreshEntity(replacement)) {
-                    event.setSpawnCancelled(true);
-                    return;
-                }
-            } else if (mob.getRandom1211().nextFloat() < SLIME_ZOMBIE_CHANCE) {
-                Mob replacement = ModUtils.replaceSpawn(level, mob, MonsterEntities.SLIME_ZOMBIE.get());
-                if (replacement != null && level.addFreshEntity(replacement)) {
-                    event.setSpawnCancelled(true);
-                    return;
-                }
-            }
-        } else if (type == EntityType.SKELETON) {
-            DifficultyInstance difficulty = event.getDifficulty();
-            if (!level.canSeeSky(BlockPos.containing(event.getX(), event.getY(), event.getZ())) && mob.getRandom1211().nextFloat() < 0.01F) {
-                Mob replacement = ModUtils.replaceSpawn(level, mob, MonsterEntities.UNDEAD_MINER.get());
-                Mob equipped = replacement == null ? mob : replacement;
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.HEAD, ArmorItems.MINING_HELMET.get(), 1.0F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.CHEST, ArmorItems.MINING_CHESTPLATE.get(), 1.0F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.LEGS, ArmorItems.MINING_LEGGINGS.get(), 1.0F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.FEET, ArmorItems.MINING_BOOTS.get(), 1.0F);
-                LibEntityUtils.setItemAndDropChance(equipped, difficulty, EquipmentSlot.MAINHAND, PickaxeItems.BONE_PICKAXE.get(), 0.25F);
-                event.setCanceled(true);
-                if (replacement != null && level.addFreshEntity(replacement)) {
-                    event.setSpawnCancelled(true);
-                    return;
-                }
-            }
-        } else if (event.getSpawnType() == MobSpawnType.NATURAL && mob.getType().is(ModTags.EntityTypes.GOLDEN_SLIME_REPLACEABLE)) {
-            if ((ModSecretSeeds.CELEBRATIONMK10.match() || ModSecretSeeds.GET_FIXED_BOI.match()) && mob.getRandom1211().nextInt(180) == 0) {
-                GoldenSlime goldenSlime = MonsterEntities.GOLDEN_SLIME.get().create(level);
-                if (goldenSlime != null) {
-                    goldenSlime.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), mob.getXRot());
-                    if (level.addFreshEntity(goldenSlime)) event.setCanceled(true);
-                }
-            }
-        }/* else if (type == CritterEntities.WORM.get()) {
-            Worm worm = CritterEntities.WORM.get().tryCast(mob);
-            if (worm != null) {
-                TEHelper.finalizeWormSpawn(worm);
-            }
-        } else if (type == ModEntities.INVERSE_ENDERMAN.get()) {
-            mob.moveTo(mob.getX(), mob.getY() - mob.getBbHeight(), mob.getZ());
-        }*/
-
-        if (!event.isCanceled()) {
-            GamePhase2AttributeModifiers.applyModifiers(mob);
-            if (mob instanceof Boss boss && boss.isMainBody() && boss.shouldEnhanceMultiplayer()) {
-                BossMultiplayerEnhancement.apply(mob, true);
             }
         }
+        GamePhase2AttributeModifiers.applyModifiers(mob);
+        if (mob instanceof Boss boss && boss.isMainBody() && boss.shouldEnhanceMultiplayer()) {
+            BossMultiplayerEnhancement.apply(mob, true);
+        }
+    }
+
+    private static @Nullable EntityType<? extends Mob> replacementType(ServerLevel level, Mob mob, MobSpawnType reason) {
+        BlockPos pos = mob.blockPosition();
+        if (mob.getType() == EntityType.ZOMBIE) {
+            if (OverworldUtils.isSnowy(level.getBiome(pos))) {
+                return mob.getRandom1211().nextFloat() < 0.01F ? MonsterEntities.PINK_FROZEN_ZOMBIE.get() : MonsterEntities.FROZEN_ZOMBIE.get();
+            }
+            if (ModUtils.isRainingAt(level, pos)) return MonsterEntities.RAINCOAT_ZOMBIE.get();
+            if (mob.getRandom1211().nextInt(100) == 0) return MonsterEntities.SLIME_ZOMBIE.get();
+        } else if (mob.getType() == EntityType.SKELETON) {
+            if (!level.canSeeSky(pos) && mob.getRandom1211().nextFloat() < 0.01F)
+                return MonsterEntities.UNDEAD_MINER.get();
+        } else if (reason == MobSpawnType.NATURAL && mob.getType() != MonsterEntities.GOLDEN_SLIME.get()
+                && mob.getType().is(ModTags.EntityTypes.GOLDEN_SLIME_REPLACEABLE)
+                && (ModSecretSeeds.CELEBRATIONMK10.match() || ModSecretSeeds.GET_FIXED_BOI.match())
+                && mob.getRandom1211().nextInt(180) == 0) {
+            return MonsterEntities.GOLDEN_SLIME.get();
+        }
+        return null;
     }
 
     private static void useItem$Start(LivingEntityUseItemEvent.Start event) {

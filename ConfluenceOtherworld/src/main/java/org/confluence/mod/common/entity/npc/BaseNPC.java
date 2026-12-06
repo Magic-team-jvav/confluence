@@ -873,6 +873,18 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     }
 
     @Override
+    public void die(DamageSource source) {
+        boolean wasDead = dead;
+        super.die(source);
+        if (!wasDead && dead && level() instanceof ServerLevel level)
+            onResidentDeath(level, source);
+    }
+
+    protected void onResidentDeath(ServerLevel level, DamageSource source) {
+        NPCSpawner.INSTANCE.onNPCRemoved(this);
+    }
+
+    @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
             if (reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION)

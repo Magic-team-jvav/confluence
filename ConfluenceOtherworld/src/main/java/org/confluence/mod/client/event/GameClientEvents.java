@@ -56,6 +56,7 @@ import org.confluence.mod.api.event.BulletEvent;
 import org.confluence.mod.api.item.ILeftClickStateItem;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.ModKeyBindings;
+import org.confluence.mod.client.camera.SceneCamera;
 import org.confluence.mod.client.effect.*;
 import org.confluence.mod.client.effect.biome.ClientBiomeEffectSystem;
 import org.confluence.mod.client.effect.biome.DukeFishronSkyRenderer;
@@ -67,10 +68,11 @@ import org.confluence.mod.client.gameevent.ClientGameEventSystem;
 import org.confluence.mod.client.gui.AchievementScreen;
 import org.confluence.mod.client.gui.BackgroundLayer;
 import org.confluence.mod.client.gui.container.ExtraInventoryScreen;
+import org.confluence.mod.client.gui.container.HouseOcclusion;
+import org.confluence.mod.client.gui.container.HouseSelectionScreen;
 import org.confluence.mod.client.gui.hud.CrosshairHud;
 import org.confluence.mod.client.gui.hud.CustomBossBarRenderer;
 import org.confluence.mod.client.gui.hud.HitMarkerHud;
-import org.confluence.mod.client.gui.hud.HouseSelectHud;
 import org.confluence.mod.client.handler.*;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
@@ -222,7 +224,7 @@ public final class GameClientEvents {
             SwordProjectileInputHandler.handle(player, attackHeld);
             LeftClickItemHandler.tick(minecraft, player, attackHeld);
             FlailHandler.handle(player, attackHeld);
-            HouseSelectHud.updatePlayerRegionAt(player);
+            if (minecraft.level != null) HouseOcclusion.tick(minecraft.level);
             ClientBiomeEffectSystem.tick(player);
             DukeFishronSkyRenderer.tick(player);
             ScryingOrbHandler.handle(minecraft, player);
@@ -316,6 +318,8 @@ public final class GameClientEvents {
         LucyTheAxeHandler.reset();
         ClientGameEventSystem.reset();
         ClientBossBarTracker.clear();
+        SceneCamera.reset();
+        HouseOcclusion.reset();
 //        AchievementUtils.saveData();
     }
 
@@ -330,25 +334,15 @@ public final class GameClientEvents {
         }
 
         if (event.getHand() == InteractionHand.MAIN_HAND) {
-            if (HouseSelectHud.inSelectHUD) {
-                if (event.isUseItem()) {
-                    HouseSelectHud.selectHouse(player);
-                    player.swing(InteractionHand.MAIN_HAND);
-                } else if (event.isAttack()) {
+            ItemStack stack = player.getMainHandItem();
+            if (stack.is(ModTags.Items.SPEAR) || stack.is(ModTags.Items.FLAIL) || stack.is(ModTags.Items.YOYO)) {
+                if (event.isAttack()) {
                     event.setCanceled(true);
-                    event.setSwingHand(false);
                 }
-            } else {
-                ItemStack stack = player.getMainHandItem();
-                if (stack.is(ModTags.Items.SPEAR) || stack.is(ModTags.Items.FLAIL) || stack.is(ModTags.Items.YOYO)) {
-                    if (event.isAttack()) {
-                        event.setCanceled(true);
-                    }
-                    event.setSwingHand(false);
-                } else if (event.isAttack() && (stack.getItem() instanceof ILeftClickStateItem || ClientWeaponInputManager.blocksAttack(stack))) {
-                    event.setCanceled(true);
-                    event.setSwingHand(false);
-                }
+                event.setSwingHand(false);
+            } else if (event.isAttack() && (stack.getItem() instanceof ILeftClickStateItem || ClientWeaponInputManager.blocksAttack(stack))) {
+                event.setCanceled(true);
+                event.setSwingHand(false);
             }
         }
 
@@ -382,7 +376,7 @@ public final class GameClientEvents {
         if ((ModClientConfigs.TERRA_STYLE_HEALTH.get() && VanillaGuiOverlay.PLAYER_HEALTH.id().equals(name)) ||
                 (ModClientConfigs.TERRA_STYLE_FOOD.get() && VanillaGuiOverlay.FOOD_LEVEL.id().equals(name)) ||
                 (ModClientConfigs.TERRA_STYLE_ARMOR.get() && VanillaGuiOverlay.ARMOR_LEVEL.id().equals(name)) ||
-                (HouseSelectHud.inSelectHUD && VanillaGuiOverlay.CROSSHAIR.id().equals(name))
+                (Minecraft.getInstance().screen instanceof HouseSelectionScreen && VanillaGuiOverlay.CROSSHAIR.id().equals(name))
         ) {
             event.setCanceled(true);
         }
@@ -486,7 +480,8 @@ public final class GameClientEvents {
             DungeonCompassRenderer.renderInWorld(poseStack, player, minecraft);
             HomingBeeRenderer.renderInWorld(poseStack, player, minecraft, partialTick);
             LucyTheAxeDialogRenderer.renderInWorld(minecraft, poseStack);
-            HouseSelectHud.renderRegionInWorld(minecraft);
+            HouseSelectionScreen.renderWorld(minecraft, event.getCamera(), event.getProjectionMatrix(),
+                    poseStack.last().pose(), poseStack, partialTick);
             VoidSeaRenderer.render(event, minecraft, player);
 
             LivingEntity target = player.getData(ModAttachmentTypes.SUMMON_MARK_DATA).getMarkTarget();

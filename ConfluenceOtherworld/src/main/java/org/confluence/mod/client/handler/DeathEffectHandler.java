@@ -127,19 +127,30 @@ public final class DeathEffectHandler {
         if (!dead || wasDead || building != null || !(living.level() instanceof ClientLevel level)
                 || level != Minecraft.getInstance().level || living == Minecraft.getInstance().player
         ) return;
-        if (ModClientConfigs.BLOODY_EFFECT.get() && !living.getType().is(ModTags.EntityTypes.NO_BLOOD)) {
-            int color = BLOOD_COLOR_RGB.getOrDefault(living.getType(), 0xFF0000);
-            ParticleEmitter emitter = new ParticleEmitter(level, living.position(), PARTICLE);
-            emitter.attachEntity(living);
-            VariableTable vars = emitter.getVars();
-            vars.setValue(VARIABLE_COLOR_R, new Variable(VARIABLE_COLOR_R, FastColor.ARGB32.red(color)));
-            vars.setValue(VARIABLE_COLOR_G, new Variable(VARIABLE_COLOR_G, FastColor.ARGB32.green(color)));
-            vars.setValue(VARIABLE_COLOR_B, new Variable(VARIABLE_COLOR_B, FastColor.ARGB32.blue(color)));
-            MolangParticleEngine.INSTANCE.addEmitter(emitter);
-        }
+        spawnBlood(living);
         if (!ModClientConfigs.GORE_EFFECT.get().isInvalidFor(living, null)) {
             EFFECTS.getOrDefault(living.getType(), DeathEffectHandler::gore).accept(living, level);
         }
+    }
+
+    /// 只播放爆血，转阶段等非死亡效果也可共用。
+    public static void spawnBlood(LivingEntity living) {
+        spawnBlood(living, BLOOD_COLOR_RGB.getOrDefault(living.getType(), 0xFF0000));
+    }
+
+    /// rgb 使用 0xRRGGBB，只覆盖本次粒子的颜色。
+    public static void spawnBlood(LivingEntity living, int rgb) {
+        if (!ModClientConfigs.BLOODY_EFFECT.get() || living.getType().is(ModTags.EntityTypes.NO_BLOOD)
+                || !(living.level() instanceof ClientLevel level) || level != Minecraft.getInstance().level)
+            return;
+
+        ParticleEmitter emitter = new ParticleEmitter(level, living.position(), PARTICLE);
+        emitter.attachEntity(living);
+        VariableTable vars = emitter.getVars();
+        vars.setValue(VARIABLE_COLOR_R, new Variable(VARIABLE_COLOR_R, FastColor.ARGB32.red(rgb)));
+        vars.setValue(VARIABLE_COLOR_G, new Variable(VARIABLE_COLOR_G, FastColor.ARGB32.green(rgb)));
+        vars.setValue(VARIABLE_COLOR_B, new Variable(VARIABLE_COLOR_B, FastColor.ARGB32.blue(rgb)));
+        MolangParticleEngine.INSTANCE.addEmitter(emitter);
     }
 
     public static void gore(LivingEntity living, ClientLevel level) {

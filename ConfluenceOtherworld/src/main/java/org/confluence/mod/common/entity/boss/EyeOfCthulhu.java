@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.client.handler.DeathEffectHandler;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
@@ -345,6 +346,11 @@ public class EyeOfCthulhu extends BaseBoss {
         }
     }
 
+    @Override
+    protected void spawnPhaseTransitionParticles() {
+        DeathEffectHandler.spawnBlood(this);
+    }
+
     private void beginTransformation() {
         entityData.set(DATA_COMBAT_STAGE, 2);
         stateTicks = 0;
@@ -352,6 +358,7 @@ public class EyeOfCthulhu extends BaseBoss {
         remainingDashCount = calculatePhaseTwoDashCount();
         lockedDashDirection = Vec3.ZERO;
         setCombatState(CombatState.TRANSFORMING);
+        broadcastPhaseTransition();
         playSound(ModSoundEvents.HURRIED_ROARING.get(), 1.0F, 1.0F);
     }
 

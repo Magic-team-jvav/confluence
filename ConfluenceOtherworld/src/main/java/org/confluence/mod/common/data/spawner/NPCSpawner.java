@@ -234,6 +234,11 @@ public enum NPCSpawner implements IGlobalData {
         return npcAlive.computeIfAbsent(region, region1 -> new Reference2BooleanOpenHashMap<>());
     }
 
+    public EntityType<?> getResidentType(UUID uuid) {
+        ResidentRecord resident = residents.get(uuid);
+        return resident == null ? null : resident.type();
+    }
+
     public boolean hasNPCAlive(Region region, EntityType<?> entityType) {
         Reference2BooleanMap<EntityType<?>> map = npcAlive.get(region);
         if (map == null) return false;
@@ -1079,6 +1084,7 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     public record Region(int x, int z) {
+        public static final int SIZE_IN_CHUNKS = 16;
         public static final Region ZERO = new NPCSpawner.Region(BlockPos.ZERO);
         public static final Codec<Region> CODEC = Codec.LONG.xmap(Region::new, Region::toLong);
 
@@ -1103,7 +1109,7 @@ public enum NPCSpawner implements IGlobalData {
         }
 
         public boolean isOnRegion(int chunkX, int chunkZ) {
-            return chunkX >= x && chunkX < x + 16 && chunkZ >= z && chunkZ < z + 16;
+            return chunkX >= x && chunkX < x + SIZE_IN_CHUNKS && chunkZ >= z && chunkZ < z + SIZE_IN_CHUNKS;
         }
 
         public long toLong() {

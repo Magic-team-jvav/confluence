@@ -1,9 +1,12 @@
 package org.confluence.mod.mixin.client.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.world.entity.Entity;
+import org.confluence.mod.client.camera.SceneCamera;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.worldgen.secret_seed.TheConstant;
 import org.spongepowered.asm.mixin.Final;
@@ -37,5 +40,10 @@ public abstract class GameRendererMixin {
         if (ModSecretSeeds.THE_CONSTANT.match() && postEffect != null && TheConstant.POST_EFFECT.toString().equals(postEffect.getName())) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
+    private void confluence$hideHandInScene(PoseStack poseStack, Camera camera, float partialTick, CallbackInfo ci) {
+        if (SceneCamera.controlsView()) ci.cancel();
     }
 }

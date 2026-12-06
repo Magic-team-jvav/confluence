@@ -11,6 +11,9 @@ import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.entity.monster.*;
+import org.confluence.mod.common.entity.monster.humanoid.FrozenZombie;
+import org.confluence.mod.common.entity.monster.humanoid.RaincoatZombie;
+import org.confluence.mod.common.entity.monster.humanoid.UndeadMiner;
 import org.confluence.mod.common.entity.monster.humanoid.Zombie;
 import org.confluence.mod.common.entity.monster.slime.*;
 import org.confluence.mod.common.entity.npc.TownSlimeRescue;
@@ -123,20 +126,20 @@ public class MonsterEntities {
     // 雨衣僵尸 / 冰冻僵尸 / 粉红冰冻僵尸 / 史莱姆僵尸：由原版僵尸转换来的独立类型。
     // 外观沿用原版僵尸 + 对应装备/头顶史莱姆，行为与数值保持原版。
     public static final RegistryObject<EntityType<net.minecraft.world.entity.monster.Zombie>> RAINCOAT_ZOMBIE = withAttributes(
-            registerEntity("raincoat_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
+            registerEntity("raincoat_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(RaincoatZombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     public static final RegistryObject<EntityType<net.minecraft.world.entity.monster.Zombie>> SLIME_ZOMBIE = withAttributes(
             registerEntity("slime_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     public static final RegistryObject<EntityType<net.minecraft.world.entity.monster.Zombie>> FROZEN_ZOMBIE = withAttributes(
-            registerEntity("frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
+            registerEntity("frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(FrozenZombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     public static final RegistryObject<EntityType<net.minecraft.world.entity.monster.Zombie>> PINK_FROZEN_ZOMBIE = withAttributes(
-            registerEntity("pink_frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
+            registerEntity("pink_frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(FrozenZombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     // 不死矿工：洞穴里由原版骷髅转换来的独立类型。
     public static final RegistryObject<EntityType<net.minecraft.world.entity.monster.Skeleton>> UNDEAD_MINER = withAttributes(
-            registerEntity("undead_miner", EntityType.Builder.<net.minecraft.world.entity.monster.Skeleton>of(net.minecraft.world.entity.monster.Skeleton::new, MobCategory.MONSTER).sized(0.6F, 1.99F).clientTrackingRange(8)),
+            registerEntity("undead_miner", EntityType.Builder.<net.minecraft.world.entity.monster.Skeleton>of(UndeadMiner::new, MobCategory.MONSTER).sized(0.6F, 1.99F).clientTrackingRange(8)),
             MonsterEntities::vanillaSkeletonAttributes);
     public static final RegistryObject<EntityType<DemonEye>> DEMON_EYE = withAttributes(registerEntity("demon_eye", "恶魔眼", EntityType.Builder.<DemonEye>of(DemonEye::new, MobCategory.MONSTER).sized(1.1F, 1.1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(32).armor(1).armorToughness(0).attackDamage(10).followRange(40).attackKnockback(0).knockbackResistance(0).movementSpeed(0.2).flyingSpeed(0.6)

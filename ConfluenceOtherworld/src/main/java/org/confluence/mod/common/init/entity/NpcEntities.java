@@ -31,7 +31,7 @@ public class NpcEntities {
             net.minecraft.core.registries.Registries.ENTITY_TYPE, Confluence.MODID);
 
     // 常驻城镇：向导
-    public static final RegistryObject<EntityType<SimpleNPC>> GUIDE = withAttributes(register("guide", "向导", () -> Items.BOW, NPCCombatActions.ARROW, builder -> builder.maxHealth(65).damage(3).defense(30).projectileSpeed(1.5).healthRegeneration(2)),
+    public static final RegistryObject<EntityType<GuideNPC>> GUIDE = withAttributes(register("guide", "向导", GuideNPC::new, () -> Items.BOW, NPCCombatActions.ARROW, builder -> builder.maxHealth(65).damage(3).defense(30).projectileSpeed(1.5).healthRegeneration(2), 0.6F, 1.85F),
             () -> CreatureAttributeBuilder.npc().build());
 
     // 常驻城镇：商人与护士
@@ -62,7 +62,7 @@ public class NpcEntities {
     // 常驻城镇：巫医与服装商
     public static final RegistryObject<EntityType<SimpleNPC>> WITCH_DOCTOR = withAttributes(register("witch_doctor", "巫医", GunItems.BLOWGUN, NPCCombatActions.thrown(() -> new ItemStack(Items.ARROW), NPCProjectileEffects.POISON), builder -> builder.maxHealth(65).damage(6).attackRange(12).attackInterval(25).projectileSpeed(1.6)),
             () -> CreatureAttributeBuilder.npc().build());
-    public static final RegistryObject<EntityType<SimpleNPC>> CLOTHIER = withAttributes(register("clothier", "服装商", ManaWeaponItems.BOOK_OF_SKULLS, NPCCombatActions.SHADOWFLAME_SKULL, builder -> builder.maxHealth(65).damage(5).attackRange(12).attackInterval(35).projectileSpeed(0.7)),
+    public static final RegistryObject<EntityType<ClothierNPC>> CLOTHIER = withAttributes(register("clothier", "服装商", ClothierNPC::new, ManaWeaponItems.BOOK_OF_SKULLS, NPCCombatActions.SHADOWFLAME_SKULL, builder -> builder.maxHealth(65).damage(5).attackRange(12).attackInterval(35).projectileSpeed(0.7), 0.6F, 1.85F),
             () -> CreatureAttributeBuilder.npc().build());
 
     // 常驻城镇：派对女孩

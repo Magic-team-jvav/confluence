@@ -25,7 +25,6 @@ import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.event.ModClientSetups;
 import org.confluence.mod.client.gui.BestiaryScreen;
 import org.confluence.mod.client.gui.GuiSprite;
-import org.confluence.mod.client.gui.hud.HouseSelectHud;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
@@ -105,7 +104,7 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
         addRenderableWidget(new PortImageButton(leftPos + 109, topPos + 166, 16, 16, HOUSE_BUTTON, button -> {
             if (menu.getCarried().isEmpty()) {
                 super.onClose();
-                HouseSelectHud.inSelectHUD = true;
+                HouseSelectionScreen.open(minecraft);
             }
         }));
         addRenderableWidget(this.bestiaryButton = new PortImageButton(leftPos + 125, topPos + 166, 16, 16, BESTIARY_BUTTON, button -> {

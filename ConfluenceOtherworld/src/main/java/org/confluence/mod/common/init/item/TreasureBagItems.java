@@ -58,7 +58,7 @@ public class TreasureBagItems {
             if (LibUtils.isAtLeastExpert(serverLevel)) {
                 CuriosApi.getCuriosInventory(player).ifPresent(iCuriosItemHandler -> {
                     ICurioStacksHandler iCurioStacksHandler = iCuriosItemHandler.getCurios().get(TerraCurio.CURIO_SLOT);
-                    if (TCCommonConfigs.MAX_ACCESSORIES.get() - iCurioStacksHandler.getSlots() > 0) {
+                    if (TCCommonConfigs.getMaxAccessories() - iCurioStacksHandler.getSlots() > 0) {
                         items.add(TCItems.DEMON_HEART.toStack());
                     }
                 });
@@ -72,7 +72,7 @@ public class TreasureBagItems {
             if (LibUtils.isAtLeastExpert(serverLevel)) {
                 CuriosApi.getCuriosInventory(player).ifPresent(iCuriosItemHandler -> {
                     ICurioStacksHandler iCurioStacksHandler = iCuriosItemHandler.getCurios().get(TerraCurio.CURIO_SLOT);
-                    if (TCCommonConfigs.MAX_ACCESSORIES.get() - iCurioStacksHandler.getSlots() > 0) {
+                    if (TCCommonConfigs.getMaxAccessories() - iCurioStacksHandler.getSlots() > 0) {
                         items.add(TCItems.DEMON_HEART.toStack());
                     }
                 });

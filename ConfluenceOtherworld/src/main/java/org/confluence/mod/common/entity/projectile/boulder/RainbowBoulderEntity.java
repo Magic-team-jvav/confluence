@@ -129,7 +129,7 @@ public class RainbowBoulderEntity extends BoulderEntity {
                 cachedRareBlocks.clear();
                 BlockPos.betweenClosedStream(area).forEach(pos -> {
                     BlockState state = level().getBlockState(pos);
-                    if (TCCommonConfigs.rareBlocks.containsKey(state)) {
+                    if (TCCommonConfigs.getRareBlocks().containsKey(state)) {
                         cachedRareBlocks.add(pos.immutable());
                     }
                 });

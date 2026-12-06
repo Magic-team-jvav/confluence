@@ -91,8 +91,9 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 .add(graveyardZombies)
                 .add(EntityType.ZOMBIE_HORSE, EntityType.ZOMBIE, EntityType.ZOMBIE_VILLAGER,
                         EntityType.ZOMBIFIED_PIGLIN, EntityType.ZOGLIN, EntityType.DROWNED, EntityType.HUSK,
-                        MonsterEntities.FACE_MONSTER.get(), MonsterEntities.GHOST.get());
-        //.add(MonsterEntities.DEMON_EYE.get()); fixme 恶魔之眼白天会飞走
+                        MonsterEntities.FACE_MONSTER.get(),
+                        MonsterEntities.GHOST.get(), MonsterEntities.DEMON_EYE.get());
+        // 恶魔眼按需求放开墓地放置限制；它白天主动飞走属于遗留 AI 行为，此处不改。
         tag(ModTags.EntityTypes.DO_NOT_DROPS_EVIL_SOUL).addTag(
                 Tags.EntityTypes.BOSSES
         ).add(

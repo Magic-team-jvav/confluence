@@ -297,7 +297,14 @@ public class SummonItems {
                     ModSoundEvents.USE_MINION_WEAPON,
                     null,
                     null
-            ));
+            ) {
+                @Override
+                public List<Component> getTooltips(ItemStack stack, Player player) {
+                    List<Component> tooltips = super.getTooltips(stack, player);
+                    tooltips.add(Component.translatable("item.confluence.vex_totem.tooltip").withStyle(ChatFormatting.GRAY));
+                    return tooltips;
+                }
+            });
 
     public static final DeferredItem<SummonerWeaponItem<MiniDestroyerMinion>> MINI_EARTH_SHAKER = registerItemWithEnglishName("mini_earth_shaker", "迷你撼地锤", "Mini Earth Shaker", () -> new SummonerWeaponItem<>(
             new Item.Properties().stacksTo(1).component(ConfluenceMagicLib.MOD_RARITY, ModRarity.BLUE),

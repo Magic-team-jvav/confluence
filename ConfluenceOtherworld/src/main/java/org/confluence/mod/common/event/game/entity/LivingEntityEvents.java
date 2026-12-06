@@ -698,12 +698,7 @@ public final class LivingEntityEvents {
         if (event.getResult() == MobSpawnEvent.SpawnPlacementCheck.Result.FAIL) return;
         if (event.getSpawnType() == MobSpawnType.NATURAL && !event.getPlacementCheckResult()) {
             EntityType<?> entityType = event.getEntityType();
-///            if (entityType == MonsterEntities.GHOST.get()) {
-///                ILevelChunkSection iSection = DynamicBiomeUtils.getISection(event.getLevel(), event.getPos());
-///                event.setResult(iSection != null && iSection.confluence$isGraveyard()
-///                        ? MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED
-///                        : MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
-///            } else
+            // 鬼魂等墓地生物统一走 SPAWN_AT_GRAVEYARD 标签放行，不再单独特判
             if (entityType.is(ModTags.EntityTypes.SPAWN_AT_GRAVEYARD)) {
                 if (ModBlockCounters.isGraveyard(event.getLevel(), event.getPos())) {
                     event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED);

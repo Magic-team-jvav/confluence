@@ -229,7 +229,7 @@ public final class SpawnEggItems {
     public static final DeferredItem<DeferredSpawnEggItem> PINK_JELLYFISH_SPAWN_EGG = register(MonsterEntities.PINK_JELLYFISH, "粉水母刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> GREEN_JELLYFISH_SPAWN_EGG = register(MonsterEntities.GREEN_JELLYFISH, "绿水母刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> BLOOD_JELLY_SPAWN_EGG = register(MonsterEntities.BLOOD_JELLY, "血水母刷怪蛋");
-    public static final DeferredItem<DeferredSpawnEggItem> FUNGO_FISH_SPAWN_EGG = register(MonsterEntities.FUNGO_FISH, "蘑菇水母刷怪蛋");
+    public static final DeferredItem<DeferredSpawnEggItem> FUNGO_FISH_SPAWN_EGG = register(MonsterEntities.FUNGO_FISH, "蘑菇鱼刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> WANDERING_EYE_FISH_SPAWN_EGG = register(MonsterEntities.WANDERING_EYE_FISH, "游荡眼球怪鱼刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> CRAB_SPAWN_EGG = register(CritterEntities.CRAB, "螃蟹刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> GLOWING_SNAIL_SPAWN_EGG = register(CritterEntities.GLOWING_SNAIL, "发光蜗牛刷怪蛋");

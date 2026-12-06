@@ -1091,7 +1091,7 @@ public final class MonsterEntities {
                     .projectile(ModEntities.FUNGI_SPORE, projectile -> projectile.damage(byWorldPhase(42, 42, 37)))
                     .build());
 
-    /// 发光蘑菇水域：蘑菇水母
+    /// 发光蘑菇水域：蘑菇鱼
     public static final DeferredHolder<EntityType<?>, EntityType<JellyFish>> FUNGO_FISH = withAttributes(registerEntity("fungo_fish", "蘑菇鱼", EntityType.Builder.<JellyFish>of((type, level) -> new JellyFish(type, level, JellyFish.Profile.FUNGO), MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.aquatic().maxHealth(73).armor(9).armorToughness(4).attackDamage(47).followRange(20).movementSpeed(1.2).attackKnockback(0.5).knockbackResistance(0.1)
                     .state(JellyFish.CombatState.PURSUING, state -> state.duration(150))

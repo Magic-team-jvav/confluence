@@ -24,6 +24,7 @@ import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeLeaveAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeSurroundAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeWanderAction;
+import org.confluence.mod.common.init.ModBlockCounters;
 import org.confluence.mod.util.DateUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -88,20 +89,25 @@ public class DemonEye extends ReboundingFlyingMonster implements VariantHolder<D
     }
 
     // 白天离场时不能被共用索敌重新选回玩家或反击目标。
+    /// 墓地里的恶魔眼白天同样保持活动：墓地本身就是它的生成条件之一，昼间不会离场。
+    private boolean isActiveTime() {
+        return LibDateUtils.isNight(level()) || ModBlockCounters.isGraveyard(level(), blockPosition());
+    }
+
     @Override
     public boolean shouldDiscardFriction() {
         // 泰拉的追击不会每刻叠加地面生物的空气阻力，保留冲过目标后的飞行惯性。
-        return super.shouldDiscardFriction() || (getTarget() != null && LibDateUtils.isNight(level()));
+        return super.shouldDiscardFriction() || (getTarget() != null && isActiveTime());
     }
 
     @Override
     protected boolean usesSharedTargeting() {
-        return LibDateUtils.isNight(level());
+        return isActiveTime();
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return LibDateUtils.isNight(level()) && super.canAttack(target);
+        return isActiveTime() && super.canAttack(target);
     }
 
     @Override
@@ -109,7 +115,7 @@ public class DemonEye extends ReboundingFlyingMonster implements VariantHolder<D
         DemonEyeSurroundAction surroundAction = new DemonEyeSurroundAction(this);
         BTNode night = new ConditionalSwitchNode(() -> getTarget() != null && getTarget().isAlive(), surroundAction, new DemonEyeWanderAction(this));
 
-        BTNode root = new ConditionalSwitchNode(() -> LibDateUtils.isDay(level()), new DemonEyeLeaveAction(this), night);
+        BTNode root = new ConditionalSwitchNode(() -> !isActiveTime(), new DemonEyeLeaveAction(this), night);
 
         return new BTRoot() {
             @Override
@@ -169,11 +175,11 @@ public class DemonEye extends ReboundingFlyingMonster implements VariantHolder<D
 
     @Override
     public void tick() {
-        if (!level().isClientSide && LibDateUtils.isDay(level())) setTarget(null);
+        if (!level().isClientSide && !isActiveTime()) setTarget(null);
         super.tick();
         if (!level().isClientSide && tickCount % 20 == 0) applyVariantStats(getVariant());
         if (level().isClientSide) return;
-        if (LibDateUtils.isDay(level())) setTarget(null);
+        if (!isActiveTime()) setTarget(null);
         if (isAlive()) {
             faceCombatMovement(360.0F, 180.0F);
         }

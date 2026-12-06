@@ -328,7 +328,6 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.healthStyle.overlay", "Health Style: Overlay", "生命值样式:叠加");
         language.add("confluence.configuration.healthStyle.tooltip", "Health Display", "生命值显示");
         language.add("confluence.configuration.indicatorMode.off", "Off", "关闭");
-        language.add("confluence.configuration.indicatorMode.particle", "Particle Info", "粒子信息");
         language.add("confluence.configuration.indicatorMode.virtual", "Virtual Info", "虚拟信息");
         language.add("confluence.configuration.instantlyHardmodeConversion", "Instant Hard Mode Conversion", "困难模式快速转换");
         language.add("confluence.configuration.instantlyHardmodeConversion.tooltip", "When enabled, the transition to Hard Mode will be accelerated and happen as a complete server stall. Please assess your computer's performance before enabling this configuration.", "启用后，转换至困难模式的过程将会加快并以服务器完全阻塞的形式进行，请评估电脑性能斟酌打开此配置");

@@ -364,6 +364,7 @@ public class ModDataProvider {
         private static final ResourceKey<ConfiguredFeature<?, ?>> MOONGLOW_WILLOW_TREE = key("moonglow_willow_tree");
         private static final ResourceKey<ConfiguredFeature<?, ?>> WITHERED_SEA_SILK = key("withered_sea_silk");
         private static final ResourceKey<ConfiguredFeature<?, ?>> SAND_LAYER = key("sand_layer");
+        private static final ResourceKey<ConfiguredFeature<?, ?>> MOSS_PATCH = key("moss_patch");
 
         private static ResourceKey<ConfiguredFeature<?, ?>> key(String path) {
             return Confluence.asResourceKey(Registries.CONFIGURED_FEATURE, path);
@@ -777,6 +778,20 @@ public class ModDataProvider {
                             OreConfiguration.target(deepslateOreReplaceables, Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState())
                     ), 27)
             )), 32, 1));
+            // 苔藓斑块：每次生成随机抽一种苔藓，整片同色，只覆盖石头与深板岩
+            register(context, MOSS_PATCH, ModFeatures.MOSS_PATCH.get(), new MossPatchFeature.Config(HolderSet.direct(
+                    NatureBlocks.GREEN_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.BROWN_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.RED_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.BLUE_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.PURPLE_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.LAVA_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.KRYPTON_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.XENON_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.ARGON_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.NEON_MOSS.get().builtInRegistryHolder(),
+                    NatureBlocks.HELIUM_MOSS.get().builtInRegistryHolder()
+            ), 128, 45, 0.08F, 25));
         }
 
         private static <FC extends FeatureConfiguration, F extends Feature<FC>> void register(BootstrapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, F feature, FC config) {
@@ -1001,6 +1016,7 @@ public class ModDataProvider {
         private static final ResourceKey<PlacedFeature> MOONGLOW_WILLOW_TREE = key("moonglow_willow_tree");
         private static final ResourceKey<PlacedFeature> MOONGLOW_WILLOW_TREE_LESS = key("moonglow_willow_tree_less");
         private static final ResourceKey<PlacedFeature> WITHERED_SEA_SILK = key("withered_sea_silk");
+        private static final ResourceKey<PlacedFeature> MOSS_PATCH = key("moss_patch");
 
         private static ResourceKey<PlacedFeature> key(String path) {
             return Confluence.asResourceKey(Registries.PLACED_FEATURE, path);
@@ -1237,6 +1253,9 @@ public class ModDataProvider {
             chest(context, CAVE_FROZEN_CHESTS, configured.getOrThrow(ConfiguredFeatures.CAVE_FROZEN_CHESTS), scatterCount(2, 8), -110, -80); // 每区块最多 1 个，平均 2/8 = 0.25 个/区块
             chest(context, UNDERGROUND_FROZEN_CHESTS, configured.getOrThrow(ConfiguredFeatures.UNDERGROUND_FROZEN_CHESTS), scatterCount(4, 8), -80, -23); // 每区块最多 1 个，平均 4/8 = 0.5 个/区块
 
+            // 苔藓斑块：地底到地下层，每次尝试先找一处贴着固体方块的空气（洞穴壁面），命中后由地物自己铺开成片
+            register(context, MOSS_PATCH, configured.getOrThrow(ConfiguredFeatures.MOSS_PATCH), CountPlacement.of(1), inSquare, biome);
+
         }
 
         private static void register(BootstrapContext<PlacedFeature> context, ResourceKey<PlacedFeature> key, Holder<ConfiguredFeature<?, ?>> feature, PlacementModifier... modifiers) {
@@ -1445,7 +1464,8 @@ public class ModDataProvider {
                     PlacedFeatures.CRIMSON_ALTAR_WORLD, PlacedFeatures.DEMON_ALTAR_WORLD,
                     PlacedFeatures.NO_TRAPS_GRAVITATION_TRAP, PlacedFeatures.NO_TRAPS_PNEUMATIC_TRAP, PlacedFeatures.NO_TRAPS_SCULK_TRAP, PlacedFeatures.NO_TRAPS_SHIMMER_TRAP,
                     PlacedFeatures.DART_TRAP, PlacedFeatures.BOULDER_TRAP, PlacedFeatures.DEATH_CHEST_TRAP,
-                    PlacedFeatures.LIFE_CRYSTAL, PlacedFeatures.WATER_CHESTS_ABOVE_30, PlacedFeatures.WATER_CHESTS_BELOW_30, PlacedFeatures.PLATINUM_VEIN_WITH_DETONATOR, PlacedFeatures.GOLD_VEIN_WITH_DETONATOR
+                    PlacedFeatures.LIFE_CRYSTAL, PlacedFeatures.WATER_CHESTS_ABOVE_30, PlacedFeatures.WATER_CHESTS_BELOW_30, PlacedFeatures.PLATINUM_VEIN_WITH_DETONATOR, PlacedFeatures.GOLD_VEIN_WITH_DETONATOR,
+                    PlacedFeatures.MOSS_PATCH
             ), GenerationStep.Decoration.UNDERGROUND_DECORATION);
             addFeatures(context, "overworld_vd", overworld, HolderSet.direct(factory,
                     PlacedFeatures.LIFE_MUSHROOM

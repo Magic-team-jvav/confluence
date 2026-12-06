@@ -406,14 +406,9 @@ public final class ModClientConfigs {
     }
 
     public enum IndicatorMode implements PortTranslatableEnum {
-        PARTICLE,
         VIRTUAL,
         /// 关闭：既不生成原版伤害指示粒子，也不显示虚拟信息
         OFF;
-
-        public boolean isParticle() {
-            return this == PARTICLE;
-        }
 
         public boolean isVirtual() {
             return this == VIRTUAL;

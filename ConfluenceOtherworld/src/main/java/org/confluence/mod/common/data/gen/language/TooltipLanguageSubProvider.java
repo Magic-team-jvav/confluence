@@ -197,8 +197,6 @@ public final class TooltipLanguageSubProvider {
         language.add("tooltip.confluence.phantom_base_station.quote", "\"Advisory: make absolutely sure your radio cannot receive this frequency, otherwise the consequences are yours to bear\"", "“忠告：请务必确保您的收音机不会接收到这个频段的信号，否则后果自负”");
         language.add("tooltip.confluence.effect_duration", "%s minutes duration", "%s分钟持续时间");
         language.add("tooltip.confluence.hammer_power", "Hammer Power: %s%%", "锤力：%s%%");
-        language.add("tooltip.confluence.house_detect.mode.add.success", "Add House success!", "添加房屋成功！");
-        language.add("tooltip.confluence.house_detect.mode.delete.success", "Delete House success!", "删除房屋成功！");
         language.add("tooltip.confluence.knockback", "Knockback: %s", "击退：%s");
         language.add("tooltip.confluence.mana_cost", "Mana Cost: %s", "魔力消耗：%s");
         language.add("tooltip.confluence.pickaxe_power", "Pickaxe Power: %s%%", "镐力：%s%%");

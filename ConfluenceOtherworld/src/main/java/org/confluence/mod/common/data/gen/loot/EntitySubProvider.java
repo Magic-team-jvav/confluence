@@ -38,6 +38,7 @@ import org.confluence.mod.common.item.soulcerer.SoulBooks;
 import org.confluence.mod.common.loot.*;
 import org.confluence.mod.mixin.data.loot.EntityLootSubProviderAccessor;
 import org.confluence.terra_curio.common.init.TCItems;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -308,7 +309,10 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.RAINCOAT_ZOMBIE.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 2.0F)).add(LootItem.lootTableItem(Items.ROTTEN_FLESH))));
         add(MonsterEntities.FROZEN_ZOMBIE.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 2.0F)).add(LootItem.lootTableItem(Items.ROTTEN_FLESH))));
         add(MonsterEntities.PINK_FROZEN_ZOMBIE.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 2.0F)).add(LootItem.lootTableItem(Items.ROTTEN_FLESH))));
-        add(MonsterEntities.SLIME_ZOMBIE.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 2.0F)).add(LootItem.lootTableItem(Items.ROTTEN_FLESH))));
+        add(MonsterEntities.SLIME_ZOMBIE.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.GEL).apply(count1To2)))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(SummonItems.SLIME_STAFF)
+                        .when(difficultyLootChance(registries, 100F / 10000, 100F / 7000)))));
         add(MonsterEntities.UNDEAD_MINER.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 2.0F)).add(LootItem.lootTableItem(Items.BONE)))
                 .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 2.0F)).add(LootItem.lootTableItem(Items.ARROW))));
@@ -1769,7 +1773,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
     }
 
     @Override
-    protected Stream<EntityType<?>> getKnownEntityTypes() {
+    protected @NotNull Stream<EntityType<?>> getKnownEntityTypes() {
         return ModEntities.getEntities().stream().flatMap(r -> r.getEntries().stream()).map(DeferredHolder::get);
     }
 

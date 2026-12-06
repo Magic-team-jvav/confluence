@@ -11,6 +11,9 @@ import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.entity.monster.*;
+import org.confluence.mod.common.entity.monster.humanoid.FrozenZombie;
+import org.confluence.mod.common.entity.monster.humanoid.RaincoatZombie;
+import org.confluence.mod.common.entity.monster.humanoid.UndeadMiner;
 import org.confluence.mod.common.entity.monster.humanoid.Zombie;
 import org.confluence.mod.common.entity.monster.slime.*;
 import org.confluence.mod.common.entity.npc.TownSlimeRescue;
@@ -21,21 +24,6 @@ import java.util.function.Supplier;
 
 import static org.confluence.mod.common.entity.monster.CreatureAttributeBuilder.DynamicValue.byWorldPhase;
 
-/// 怪物注册层（1.20.1 分叉后架构的 `common/init/entity/MonsterEntities`）。
-///
-/// **为什么新建这个包**：1.20 侧的注册层住在 `common/init/entity/`（`ModEntities`、
-/// `MonsterEntities`、`BossEntities`、`NpcEntities`、`CritterEntities`、
-/// `CreatureSpawnPlacements`、`DevelopmentSpawnPolicy` 共 7 个文件），而 1.21 侧的 `ModEntities`
-/// 住在扁平的 `common/init/`。按本仓库「1.21 对齐 1.20」的方针，**新搬来的注册类一律放
-/// `common/init/entity/`** —— 这样 31 个待移植物种里
-/// `import org.confluence.mod.common.init.entity.MonsterEntities;` 这句可以原样照搬，
-/// 不必逐个改包路径。`ModEntities` 留在原处是历史原因（1b 落地时它已经在那儿，
-/// 靠 `dep_subset.py` 的 `--alias` 处理）。
-///
-/// **本文件是增量落地**：1.20 的 `MonsterEntities` 有 945 行 / 94 条注册，这里先搬**已落地物种**
-/// 的条目，其余随物种批次一起长（与 1.21 侧 `ModEntities` 的增量注册是同一做法）。
-/// 属性声明统一汇入 {@link ModEntities#withAttributes}，由 `ModEvents.entityAttributeCreation`
-/// → `ModEntities.registerAttributes` 一次注册，不另开一套。
 public final class MonsterEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Confluence.MODID);
 
@@ -334,20 +322,20 @@ public final class MonsterEntities {
     /// 雨衣僵尸 / 冰冻僵尸 / 粉红冰冻僵尸 / 史莱姆僵尸：由原版僵尸转换来的独立类型。
     /// 外观沿用原版僵尸 + 对应装备/头顶史莱姆，行为与数值保持原版。
     public static final DeferredHolder<EntityType<?>, EntityType<net.minecraft.world.entity.monster.Zombie>> RAINCOAT_ZOMBIE = withAttributes(
-            registerEntity("raincoat_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
+            registerEntity("raincoat_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(RaincoatZombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     public static final DeferredHolder<EntityType<?>, EntityType<net.minecraft.world.entity.monster.Zombie>> SLIME_ZOMBIE = withAttributes(
             registerEntity("slime_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     public static final DeferredHolder<EntityType<?>, EntityType<net.minecraft.world.entity.monster.Zombie>> FROZEN_ZOMBIE = withAttributes(
-            registerEntity("frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
+            registerEntity("frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(FrozenZombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     public static final DeferredHolder<EntityType<?>, EntityType<net.minecraft.world.entity.monster.Zombie>> PINK_FROZEN_ZOMBIE = withAttributes(
-            registerEntity("pink_frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(net.minecraft.world.entity.monster.Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
+            registerEntity("pink_frozen_zombie", EntityType.Builder.<net.minecraft.world.entity.monster.Zombie>of(FrozenZombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10)),
             MonsterEntities::vanillaZombieAttributes);
     /// 不死矿工：洞穴里由原版骷髅转换来的独立类型。
     public static final DeferredHolder<EntityType<?>, EntityType<net.minecraft.world.entity.monster.Skeleton>> UNDEAD_MINER = withAttributes(
-            registerEntity("undead_miner", EntityType.Builder.<net.minecraft.world.entity.monster.Skeleton>of(net.minecraft.world.entity.monster.Skeleton::new, MobCategory.MONSTER).sized(0.6F, 1.99F).clientTrackingRange(8)),
+            registerEntity("undead_miner", EntityType.Builder.<net.minecraft.world.entity.monster.Skeleton>of(UndeadMiner::new, MobCategory.MONSTER).sized(0.6F, 1.99F).clientTrackingRange(8)),
             MonsterEntities::vanillaSkeletonAttributes);
 
     /// ------------------------------------------------------------------

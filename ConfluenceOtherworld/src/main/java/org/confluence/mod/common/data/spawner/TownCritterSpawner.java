@@ -3,6 +3,7 @@ package org.confluence.mod.common.data.spawner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import org.confluence.lib.util.NaturalSpawnerUtils;
 import org.confluence.mod.common.entity.npc.TownPopulation;
 import org.confluence.mod.common.init.ModMiniBiomes;
 import org.confluence.mod.common.init.ModTags;
@@ -36,15 +38,25 @@ public final class TownCritterSpawner implements CustomSpawner {
         for (ServerPlayer player : level.players()) {
             if (!player.isAlive() || player.isSpectator() || player.isCreative()) continue;
             double chance = TownPopulation.critterChance(player);
-            if (chance <= 0 || level.random.nextDouble() >= chance) continue;
+            if (chance <= 0) continue;
+            NaturalSpawnerUtils.ChunkSpawnData data = NaturalSpawnerUtils.getChunkSpawnData(level.dimension(), player.chunkPosition());
+            // 成熟城镇的基础概率可达 100%，超出的倍率变成额外抽取次数。
+            double expectedSpawns = chance * data.speedMultiplier();
+            int attempts = Mth.floor(expectedSpawns);
+            if (level.random.nextDouble() < expectedSpawns - attempts) attempts++;
+            if (attempts == 0) continue;
             double capFactor = OverworldUtils.inUnderworld(level.dimension(), player.getY()) ? 0.5 : 0.6;
-            int cap = (int) (MobCategory.CREATURE.getMaxInstancesPerChunk() * capFactor);
-            AABB area = new AABB(player.blockPosition()).inflate(ModMiniBiomes.TOWN.horizontalRadius(),
-                    ModMiniBiomes.TOWN.verticalRadius(), ModMiniBiomes.TOWN.horizontalRadius());
-            long nearby = level.getEntitiesOfClass(Mob.class, area, mob -> mob.isAlive()
-                    && mob.getType().is(ModTags.EntityTypes.TOWN_CRITTERS)).size();
-            if (nearby >= cap) continue;
-            if (spawnAround(level, player)) spawned++;
+            int baseCap = (int) (MobCategory.CREATURE.getMaxInstancesPerChunk() * capFactor);
+            int cap = data.getCount(baseCap);
+            AABB area = new AABB(player.blockPosition()).inflate(ModMiniBiomes.TOWN.horizontalRadius(), ModMiniBiomes.TOWN.verticalRadius(), ModMiniBiomes.TOWN.horizontalRadius());
+            long nearby = level.getEntitiesOfClass(Mob.class, area, mob -> mob.isAlive() && mob.getType().is(ModTags.EntityTypes.TOWN_CRITTERS)).size();
+            // 成功生成才占用剩余名额，每个候选点仍走原有的群系与放置检查。
+            for (int attempt = 0; attempt < attempts && nearby < cap; attempt++) {
+                if (spawnAround(level, player)) {
+                    spawned++;
+                    nearby++;
+                }
+            }
         }
         return spawned;
     }

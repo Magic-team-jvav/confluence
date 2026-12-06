@@ -32,6 +32,7 @@ import org.confluence.lib.common.LibEffects;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.client.handler.DeathEffectHandler;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
@@ -487,6 +488,12 @@ public class BrainOfCthulhu extends BaseBoss {
 
     private void lookAtTarget(LivingEntity target) {
         faceCombatPosition(target.getEyePosition(), 10.0F, 30.0F);
+    }
+
+    @Override
+    protected void spawnPhaseTransitionParticles() {
+        super.spawnPhaseTransitionParticles();
+        DeathEffectHandler.spawnBlood(this);
     }
 
     private void enterPhaseTwo() {

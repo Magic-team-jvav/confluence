@@ -18,6 +18,7 @@ import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.house.House;
 import org.confluence.mod.common.entity.npc.house.HouseValidater;
 import org.confluence.mod.network.s2c.AvailableHouseSelectPacketS2C;
+import org.confluence.mod.network.s2c.HouseSelectionFeedbackPacketS2C;
 
 import java.util.Comparator;
 import java.util.function.Consumer;
@@ -55,38 +56,40 @@ public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPacke
 
         if (selected == 0) { // 检测模式
             if (isEmptyHouse) { // 如果是空房子，输出消息
-                player.sendSystemMessage(result.message());
+                HouseSelectionFeedbackPacketS2C.sendToClient(player, result.message());
             } else if (player.serverLevel().getEntity(house.uuid().get()) instanceof BaseNPC npc) { // 如果不是空房子，获取所有者并告知已被占领
-                player.sendSystemMessage(Component.translatable("message.confluence.house_detect.occupied", npc.getType().getDescription(), npc.getDisplayName()));
+                HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.occupied", npc.getType().getDescription()));
             } else {
                 HouseHandler.INSTANCE.removeHouse(dimension, house.uuid().get());
-                player.sendSystemMessage(result.message());
+                HouseSelectionFeedbackPacketS2C.sendToClient(player, result.message());
             }
         } else if (!result.isValid()) { // 添加、删除房屋模式，但房屋检测失败
-            player.sendSystemMessage(result.message());
+            HouseSelectionFeedbackPacketS2C.sendToClient(player, result.message());
         } else { // 添加、删除房屋模式
             if (isEmptyHouse) { // 如果是空房子就为该类型的npc添加房屋
                 getNpc(player, selected, region, npc -> {
                     House candidate = result.make(npc.getUUID());
                     if (!npc.canLiveAt(candidate.center())) {
-                        player.sendSystemMessage(Component.translatable("message.confluence.house_detect.truffle_requires_surface_mushroom"));
+                        HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.truffle_requires_surface_mushroom"));
                         return;
                     }
                     npc.setHouse(candidate);
                     if (!npc.getHouse().isValid()) return;
                     HouseHandler.INSTANCE.setHouse(npc, npc.getHouse());
-                    player.sendSystemMessage(Component.translatable("tooltip.confluence.house_detect.mode.add.success"));
+                    PacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
+                    HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.assigned"));
                 });
             } else if (player.serverLevel().getEntity(house.uuid().get()) instanceof BaseNPC npc) { // 不是空房子，可以通过uuid获取到所有者
                 if (AvailableHouseSelectPacketS2C.matchesSelection(selected, npc.getType())) { // 是该NPC的房屋时删除房屋
                     HouseHandler.INSTANCE.removeHouse(dimension, npc.getUUID());
                     npc.setHouse(House.EMPTY);
-                    player.sendSystemMessage(Component.translatable("tooltip.confluence.house_detect.mode.delete.success"));
+                    PacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
+                    HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.removed"));
                 } else { // 告知已被占领
-                    player.sendSystemMessage(Component.translatable("message.confluence.house_detect.occupied", npc.getType().getDescription(), npc.getDisplayName()));
+                    HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.occupied", npc.getType().getDescription()));
                 }
             } else { // 获取不到房屋所有者
-                player.sendSystemMessage(Component.translatable("message.confluence.house_detect.npc_not_fount"));
+                HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.npc_not_found"));
             }
         }
     }
@@ -99,7 +102,7 @@ public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPacke
                 .filter(npc -> AvailableHouseSelectPacketS2C.matchesSelection(selected, npc.getType()))
                 .filter(npc -> region.equals(npc.getRegion()))
                 .min(Comparator.comparingDouble(npc -> npc.distanceToSqr(player)))
-                .ifPresentOrElse(ifSuccess, () -> player.sendSystemMessage(Component.translatable("message.confluence.house_detect.npc_not_fount")));
+                .ifPresentOrElse(ifSuccess, () -> HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.npc_not_found")));
     }
 
     public static void sendToServer(int selected, BlockPos pos) {

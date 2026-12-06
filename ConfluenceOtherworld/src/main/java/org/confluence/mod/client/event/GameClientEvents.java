@@ -76,10 +76,11 @@ import org.confluence.mod.client.gameevent.ClientGameEventSystem;
 import org.confluence.mod.client.gui.AchievementScreen;
 import org.confluence.mod.client.gui.BackgroundLayer;
 import org.confluence.mod.client.gui.container.ExtraInventoryScreen;
+import org.confluence.mod.client.gui.container.HouseOcclusion;
+import org.confluence.mod.client.gui.container.HouseSelectionScreen;
 import org.confluence.mod.client.gui.hud.CrosshairHud;
 import org.confluence.mod.client.gui.hud.CustomBossBarRenderer;
 import org.confluence.mod.client.gui.hud.HitMarkerHud;
-import org.confluence.mod.client.gui.hud.HouseSelectHud;
 import org.confluence.mod.client.handler.*;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
@@ -219,7 +220,7 @@ public final class GameClientEvents {
             SwordProjectileInputHandler.handle(player, attackHeld);
             LeftClickItemHandler.tick(minecraft, player, attackHeld);
             FlailHandler.handle(player, attackHeld);
-            HouseSelectHud.updatePlayerRegionAt(player);
+            if (minecraft.level != null) HouseOcclusion.tick(minecraft.level);
             ClientBiomeEffectSystem.tick(player);
             DukeFishronSkyRenderer.tick(player);
             ScryingOrbHandler.handle(minecraft, player);
@@ -327,25 +328,15 @@ public final class GameClientEvents {
         }
 
         if (event.getHand() == InteractionHand.MAIN_HAND) {
-            if (HouseSelectHud.inSelectHUD) {
-                if (event.isUseItem()) {
-                    HouseSelectHud.selectHouse(player);
-                    player.swing(InteractionHand.MAIN_HAND);
-                } else if (event.isAttack()) {
+            ItemStack stack = player.getMainHandItem();
+            if (stack.is(ModTags.Items.SPEAR) || stack.is(ModTags.Items.FLAIL) || stack.is(ModTags.Items.YOYO)) {
+                if (event.isAttack()) {
                     event.setCanceled(true);
-                    event.setSwingHand(false);
                 }
-            } else {
-                ItemStack stack = player.getMainHandItem();
-                if (stack.is(ModTags.Items.SPEAR) || stack.is(ModTags.Items.FLAIL) || stack.is(ModTags.Items.YOYO)) {
-                    if (event.isAttack()) {
-                        event.setCanceled(true);
-                    }
-                    event.setSwingHand(false);
-                } else if (event.isAttack() && (stack.getItem() instanceof ILeftClickStateItem || ClientWeaponInputManager.blocksAttack(stack))) {
-                    event.setCanceled(true);
-                    event.setSwingHand(false);
-                }
+                event.setSwingHand(false);
+            } else if (event.isAttack() && (stack.getItem() instanceof ILeftClickStateItem || ClientWeaponInputManager.blocksAttack(stack))) {
+                event.setCanceled(true);
+                event.setSwingHand(false);
             }
         }
 
@@ -399,7 +390,7 @@ public final class GameClientEvents {
                 (ModClientConfigs.TERRA_STYLE_ARMOR.isTrue() && VanillaGuiLayers.ARMOR_LEVEL.equals(name)) ||
                 ArsNouveauHelper.cancelRenderManaBar(name) ||
                 IronSpellHelper.cancelRenderManaOverlay(name) ||
-                (HouseSelectHud.inSelectHUD && VanillaGuiLayers.CROSSHAIR.equals(name))
+                (Minecraft.getInstance().screen instanceof HouseSelectionScreen && VanillaGuiLayers.CROSSHAIR.equals(name))
         ) {
             event.setCanceled(true);
         }
@@ -519,7 +510,8 @@ public final class GameClientEvents {
             DungeonCompassRenderer.renderInWorld(poseStack, player, minecraft);
             HomingBeeRenderer.renderInWorld(poseStack, player, minecraft, partialTick);
             LucyTheAxeDialogRenderer.renderInWorld(minecraft, poseStack);
-            HouseSelectHud.renderRegionInWorld(minecraft);
+            HouseSelectionScreen.renderWorld(minecraft, event.getCamera(), event.getProjectionMatrix(),
+                    event.getModelViewMatrix(), poseStack, partialTick);
             MuralPlacementPreviewRenderer.render(minecraft, player, event);
             VoidSeaRenderer.render(event, minecraft, player);
 

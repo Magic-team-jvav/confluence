@@ -940,10 +940,14 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         if (!level().isClientSide) level().broadcastEntityEvent(this, PHASE_PARTICLE_EVENT);
     }
 
+    protected void spawnPhaseTransitionParticles() {
+        spawnParticleBurst(ParticleTypes.ENCHANTED_HIT, 40, 0.24);
+    }
+
     @Override
     public void handleEntityEvent(byte eventId) {
         if (eventId == PHASE_PARTICLE_EVENT) {
-            spawnParticleBurst(ParticleTypes.ENCHANTED_HIT, 40, 0.24);
+            spawnPhaseTransitionParticles();
             return;
         }
         if (eventId == DEATH_PARTICLE_EVENT) {

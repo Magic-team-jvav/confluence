@@ -269,7 +269,6 @@ public final class ModClientEvents {
         ResourceLocation foodHud = Confluence.asResource("food_hud");
         event.registerBelow(manaHud, foodHud, new TerraStyleFoodHud());
 
-        event.registerBelow(VanillaGuiLayers.CROSSHAIR, Confluence.asResource("house_select"), new HouseSelectHud());
         event.registerBelow(VanillaGuiLayers.BOSS_OVERLAY, Confluence.asResource("goblin_army"), new GoblinArmyProgressRenderer());
 
         event.registerAbove(VanillaGuiLayers.SUBTITLE_OVERLAY, Confluence.asResource("card_horizontal_l_hud"), ClientSoulHandler.CARD_HORIZONTAL_L_HUD_INSTANCE);
@@ -763,9 +762,9 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.HAT_SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new GeoNormalModel<>(MonsterEntities.HAT_SPORE_ZOMBIE.getId(), false)));
         event.registerEntityRenderer(MonsterEntities.ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new ZombieGeoModel(c)));
         // 原版僵尸/骷髅转换来的独立类型：沿用原版模型与装备渲染
-        event.registerEntityRenderer(MonsterEntities.RAINCOAT_ZOMBIE.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-        event.registerEntityRenderer(MonsterEntities.FROZEN_ZOMBIE.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-        event.registerEntityRenderer(MonsterEntities.PINK_FROZEN_ZOMBIE.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.RAINCOAT_ZOMBIE.get(), ZombieRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.FROZEN_ZOMBIE.get(), ZombieRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.PINK_FROZEN_ZOMBIE.get(), ZombieRenderer::new);
         event.registerEntityRenderer(MonsterEntities.SLIME_ZOMBIE.get(), SlimeZombieRenderer::new);
         event.registerEntityRenderer(MonsterEntities.UNDEAD_MINER.get(), net.minecraft.client.renderer.entity.SkeletonRenderer::new);
         event.registerEntityRenderer(MonsterEntities.DOCTOR_BONES.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.DOCTOR_BONES.getId(), false, 1.0F, 0.0F));

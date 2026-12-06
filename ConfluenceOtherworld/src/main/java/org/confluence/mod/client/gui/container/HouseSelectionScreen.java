@@ -1,0 +1,698 @@
+package org.confluence.mod.client.gui.container;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.Util;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.Confluence;
+import org.confluence.mod.client.camera.SceneCamera;
+import org.confluence.mod.client.effect.ModRenderTypes;
+import org.confluence.mod.client.gui.GuiSprite;
+import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.entity.npc.house.HouseValidater;
+import org.confluence.mod.network.c2s.HouseSelectPacketC2S;
+import org.confluence.mod.network.s2c.AvailableHouseSelectPacketS2C;
+import org.confluence.mod.network.s2c.AvailableHouseSelectPacketS2C.RoomMarker;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+public final class HouseSelectionScreen extends Screen {
+    private static final ResourceLocation BUTTON = ResourceLocation.withDefaultNamespace("widget/button");
+    private static final ResourceLocation SELECTED_BUTTON = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+    private static final Component REGION = Component.translatable("message.confluence.house_select.region");
+    private static final Component CHECK = Component.translatable("message.confluence.house_select.check");
+    private static final Component PAN_HINT = Component.translatable("message.confluence.house_select.controls.pan");
+    private static final Component LOOK_HINT = Component.translatable("message.confluence.house_select.controls.mouse_look");
+    private static final Component ORBIT_HINT = Component.translatable("message.confluence.house_select.controls.orbit");
+    private static final Component ZOOM_HINT = Component.translatable("message.confluence.house_select.controls.zoom");
+    private static final Component HEIGHT_HINT = Component.translatable("message.confluence.house_select.controls.height");
+    private static final Component CHECK_HINT = Component.translatable("message.confluence.house_select.controls.check");
+    private static final Component ASSIGN_HINT = Component.translatable("message.confluence.house_select.controls.assign");
+    private static final Component EXIT_HINT = Component.translatable("message.confluence.house_select.controls.exit");
+    private static final int ICON_SIZE = 24;
+    private static final int PANEL_PADDING = 8;
+    private static final int PANEL_TOP = 8;
+    private static final int REGION_BLOCK_SIZE = NPCSpawner.Region.SIZE_IN_CHUNKS * 16;
+    private static final int CAMERA_REGION_MARGIN = 16;
+    private static final int FLOOR_RANGE = 16;
+    private static final double MAX_SELECTION_DISTANCE = 64.0;
+    private static final int PREVIEW_INTERVAL = 3;
+    private static final int PREVIEW_REFRESH = 10;
+
+    private static final GuiSprite[] sprites = Util.make(new GuiSprite[AvailableHouseSelectPacketS2C.size], a -> {
+        ResourceLocation i = Confluence.asResource("hud/house_select/npc_head");
+        int w = 128, h = 128;
+        a[0] = new GuiSprite(i, w, h, 0, 0, 8, 12);
+        a[1] = new GuiSprite(i, w, h, 9, 0, 12, 11);
+        a[2] = new GuiSprite(i, w, h, 22, 0, 15, 14);
+        a[3] = new GuiSprite(i, w, h, 38, 0, 14, 11);
+        a[4] = new GuiSprite(i, w, h, 53, 0, 9, 13);
+        a[5] = new GuiSprite(i, w, h, 63, 0, 13, 11);
+        a[6] = new GuiSprite(i, w, h, 77, 0, 11, 11);
+        a[7] = new GuiSprite(i, w, h, 89, 0, 14, 13);
+        a[8] = new GuiSprite(i, w, h, 104, 0, 11, 10);
+        a[9] = new GuiSprite(i, w, h, 116, 0, 11, 9);
+
+        a[10] = new GuiSprite(i, w, h, 0, 15, 17, 21); // 巫师：npc_head 第二行第一个
+        a[11] = new GuiSprite(i, w, h, 59, 15, 11, 11); // 染料商：npc_head 第二行第五个
+        a[12] = new GuiSprite(i, w, h, 31, 15, 15, 15);
+        a[13] = null;
+        a[14] = new GuiSprite(i, w, h, 71, 15, 15, 10); // 派对女孩：npc_head 第二行第六个
+        a[15] = null;
+        a[16] = new GuiSprite(i, w, h, 99, 15, 10, 10);
+        a[17] = new GuiSprite(i, w, h, 110, 15, 16, 12);
+
+        a[18] = null;
+        a[19] = null;
+        a[20] = new GuiSprite(i, w, h, 30, 37, 15, 15);
+        a[21] = new GuiSprite(i, w, h, 46, 37, 12, 12);
+        a[22] = null;
+        a[23] = null;
+        a[24] = new GuiSprite(i, w, h, 94, 37, 14, 14);
+    });
+
+    private static final GuiSprite HOUSE_FLAG = new GuiSprite(Confluence.asResource("world_icon/normal_crimson"), 64, 64, 1, 0, 20, 29);
+    private static final GuiSprite QUERY_ITEM_BACKPLATE = new GuiSprite(Confluence.asResource("hud/house_select/query_item_backplate"), 24, 24);
+    private static List<RoomMarker> rooms = List.of();
+    private static boolean[] available = new boolean[AvailableHouseSelectPacketS2C.size];
+
+    private final ClientLevel level;
+    private final boolean previousHideGui;
+    private final Vec3 origin;
+    private final NPCSpawner.Region cameraRegion;
+    private List<FormattedCharSequence> regionLines = List.of();
+    private int regionPanelWidth;
+    private final SceneCamera.Scene camera = partialTick -> cameraView();
+    private double focusX;
+    private double focusY;
+    private double focusZ;
+    private @Nullable BlockPos pickedRoom;
+    private int pickedX, pickedY;
+    private long pickedAt = Long.MIN_VALUE;
+    private float yaw;
+    private float pitch = 76.0F;
+    private double distance = 20.0;
+    private int selected;
+    private @Nullable CameraFrame frame;
+    private @Nullable BlockPos hovered;
+    private @Nullable HouseValidater.Result preview;
+    private static final int FEEDBACK_DURATION_MS = 4000;
+    private Component feedback;
+    private long feedbackUntil;
+    private static final double QUERY_CUBE_HALF_SIZE = 0.13;
+    private static final int QUERY_DURATION_MS = 3000;
+    private List<QueryMarker> queryMarkers = List.of();
+    private BlockPos queryOrigin;
+    private long queryStarted;
+    private boolean looking;
+    private double previousMouseX = Double.NaN;
+    private double previousMouseY;
+    private Set<BlockPos> roomInterior = Set.of();
+    private Set<BlockPos> fadedInterior = Set.of();
+    private BlockHitResult surface;
+    private BlockHitResult fadedSurface;
+
+    private long nextPreview;
+    private long lastPreview;
+
+    public HouseSelectionScreen(ClientLevel level, Vec3 origin, float yaw) {
+        super(Component.translatable("message.confluence.house_select.title"));
+        this.level = level;
+        this.previousHideGui = Minecraft.getInstance().options.hideGui;
+        this.origin = origin;
+        this.cameraRegion = new NPCSpawner.Region(BlockPos.containing(origin));
+        this.focusX = origin.x;
+        this.focusY = origin.y + 0.5;
+        this.focusZ = origin.z;
+        this.yaw = yaw;
+    }
+
+    @Override
+    protected void init() {
+        int minX = cameraRegion.x() * 16;
+        int minZ = cameraRegion.z() * 16;
+        Component bounds = Component.translatable("message.confluence.house_select.region_bounds",
+                minX, minX + REGION_BLOCK_SIZE - 1, minZ, minZ + REGION_BLOCK_SIZE - 1);
+        regionPanelWidth = Math.max(font.width(REGION), Math.min(font.width(bounds), width / 2 - PANEL_PADDING));
+        regionLines = font.split(bounds, regionPanelWidth);
+        Minecraft.getInstance().options.hideGui = true;
+        SceneCamera.enter(camera);
+        setLooking(true);
+    }
+
+    @Override
+    public void removed() {
+        Minecraft.getInstance().options.hideGui = previousHideGui;
+        setLooking(false);
+        SceneCamera.exit(camera);
+        HouseOcclusion.finish(level);
+        frame = null;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        if (minecraft == null || minecraft.level != level || minecraft.player == null || !minecraft.player.isAlive()
+                || minecraft.getCameraEntity() != minecraft.player) {
+            onClose();
+            return;
+        }
+        long window = minecraft.getWindow().getWindow();
+        setLooking(!hasAltDown() && minecraft.isWindowActive());
+        yaw = Mth.wrapDegrees(yaw + 4.0F * keyAxis(window, InputConstants.KEY_E, InputConstants.KEY_Q));
+        if (minecraft.isWindowActive()) {
+            int rise = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_SPACE) ? 1 : 0;
+            int descend = hasShiftDown() ? 1 : 0;
+            focusY += (rise - descend) * distance * 0.04;
+        }
+        int advance = keyAxis(window, InputConstants.KEY_W, InputConstants.KEY_S);
+        int strafe = keyAxis(window, InputConstants.KEY_D, InputConstants.KEY_A);
+        if (advance != 0 || strafe != 0) {
+            double step = distance * 0.04 / Math.hypot(advance, strafe);
+            pan(advance * step, strafe * step);
+        }
+
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (minecraft == null || minecraft.player == null) return;
+
+        if (looking) {
+            mouseX = width / 2;
+            mouseY = height / 2;
+            graphics.fill(mouseX - 2, mouseY, mouseX + 3, mouseY + 1, 0xFFFFFFFF);
+            graphics.fill(mouseX, mouseY - 2, mouseX + 1, mouseY + 3, 0xFFFFFFFF);
+        }
+        drawRoomQuery(graphics);
+        drawRoomMarkers(graphics);
+        drawRegionPanel(graphics);
+
+        drawControls(graphics);
+        if (feedback != null && Util.getMillis() < feedbackUntil) {
+            var lines = font.split(feedback, Math.max(1, width - 2 * PANEL_PADDING));
+            int y = height - PANEL_PADDING - lines.size() * (font.lineHeight + 2);
+            for (var line : lines) {
+                int x = (width - font.width(line)) / 2;
+                graphics.fill(x - 4, y - 2, x + font.width(line) + 4, y + font.lineHeight + 2, 0xC0000000);
+                graphics.drawString(font, line, x, y, 0xFFFFFF);
+                y += font.lineHeight + 2;
+            }
+        }
+        Component tooltip = null;
+        for (int index = 0, slot = 0; index < sprites.length; index++) {
+            if (!shown(index)) continue;
+            int x = iconLeft(slot);
+            int y = iconTop(slot++);
+            graphics.blitSprite(index == selected ? SELECTED_BUTTON : BUTTON, x, y, ICON_SIZE, ICON_SIZE);
+            sprites[index].setPos(x, y).renderAligned(graphics, ICON_SIZE, ICON_SIZE);
+            if (insideIcon(mouseX, mouseY, x, y))
+                tooltip = index == 0 ? CHECK : AvailableHouseSelectPacketS2C.getTypes()[index].getDescription();
+        }
+
+        BlockPos pos = overRegion(mouseX, mouseY) || overTray(mouseX, mouseY) ? null : pick(mouseX, mouseY);
+        updatePreview(pos);
+        updateSurfaceFade(pos);
+        if (tooltip != null) graphics.renderTooltip(font, tooltip, mouseX, mouseY);
+        else if (pos != null) {
+            Component status = roomStatus(pos);
+            if (status != null) graphics.renderTooltip(font, status, mouseX, mouseY);
+        }
+
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        if (button != 0) return button == 2 || super.mouseClicked(x, y, button);
+        if (looking) {
+            x = width / 2;
+            y = height / 2;
+        }
+        if (overRegion(x, y)) return true;
+        if (overTray(x, y)) {
+            for (int index = 0, slot = 0; index < sprites.length; index++) {
+                if (!shown(index)) continue;
+                int iconX = iconLeft(slot);
+                int iconY = iconTop(slot++);
+                if (insideIcon(x, y, iconX, iconY) && index != AvailableHouseSelectPacketS2C.traveling_merchant) {
+                    selected = index;
+                    break;
+                }
+            }
+        } else {
+            BlockPos pos = pick(x, y);
+            if (pos != null && shown(selected)) {
+                if (selected == 0) startRoomQuery(pos);
+                HouseSelectPacketC2S.sendToServer(selected, pos);
+            }
+        }
+        return true;
+    }
+
+    private void setLooking(boolean enabled) {
+        if (looking == enabled) return;
+        looking = enabled;
+        previousMouseX = Double.NaN;
+        GLFW.glfwSetInputMode(minecraft.getWindow().getWindow(), GLFW.GLFW_CURSOR,
+                enabled ? GLFW.GLFW_CURSOR_DISABLED : GLFW.GLFW_CURSOR_NORMAL);
+    }
+
+    @Override
+    public void mouseMoved(double x, double y) {
+        if (!looking) return;
+        double dx = x - previousMouseX;
+        double dy = y - previousMouseY;
+        previousMouseX = x;
+        previousMouseY = y;
+        if (Double.isNaN(dx) || GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS)
+            return;
+        Vec3 eye = cameraView().position();
+        double sensitivity = minecraft.options.sensitivity().get() * 0.6 + 0.2;
+        double degrees = sensitivity * sensitivity * sensitivity * 8.0 * 0.15;
+        var window = minecraft.getWindow();
+        yaw = Mth.wrapDegrees(yaw + (float) (dx * window.getScreenWidth() / width * degrees));
+        double vertical = dy * window.getScreenHeight() / height * degrees;
+        pitch = Mth.clamp(pitch + (float) (minecraft.options.invertYMouse().get() ? -vertical : vertical), -90, 90);
+        Vec3 focus = eye.add(Vec3.directionFromRotation(pitch, yaw).scale(distance));
+        focusX = focus.x;
+        focusY = focus.y;
+        focusZ = focus.z;
+    }
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (button == 2) {
+            double scale = distance / Math.max(1, height);
+            pan(dy * scale, -dx * scale);
+            return true;
+        }
+        return super.mouseDragged(x, y, button, dx, dy);
+    }
+
+    private static int keyAxis(long window, int positive, int negative) {
+        return (InputConstants.isKeyDown(window, positive) ? 1 : 0)
+                - (InputConstants.isKeyDown(window, negative) ? 1 : 0);
+    }
+
+    private void pan(double advance, double strafe) {
+        Vec3 forward = Vec3.directionFromRotation(0, yaw);
+        moveFocus(forward.x * advance - forward.z * strafe, forward.z * advance + forward.x * strafe);
+    }
+
+    private void moveFocus(double dx, double dz) {
+        int minX = cameraRegion.x() * 16;
+        int minZ = cameraRegion.z() * 16;
+        // 给区域边缘留出取景空间。房屋交互距离在选取和服务端分别校验。
+        focusX = Mth.clamp(focusX + dx, minX - CAMERA_REGION_MARGIN, minX + REGION_BLOCK_SIZE + CAMERA_REGION_MARGIN);
+        focusZ = Mth.clamp(focusZ + dz, minZ - CAMERA_REGION_MARGIN, minZ + REGION_BLOCK_SIZE + CAMERA_REGION_MARGIN);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (looking) {
+            mouseX = width / 2;
+            mouseY = height / 2;
+        }
+        if (vertical == 0) return false;
+        double next = Mth.clamp(distance * Math.pow(0.85, vertical), 3.0, 48.0);
+        if (frame != null && next < distance && !overTray(mouseX, mouseY)) {
+            float x = (float) (mouseX * 2.0 / width - 1.0);
+            float y = (float) (1.0 - mouseY * 2.0 / height);
+            Vec3 near = frame.unproject(x, y, -1.0F);
+            Vec3 far = frame.unproject(x, y, 1.0F);
+            if (far.y < near.y) {
+                double t = (focusY - near.y) / (far.y - near.y);
+                if (t >= 0 && t <= 1) {
+                    Vec3 anchor = near.lerp(far, t);
+                    double fraction = 1.0 - next / distance;
+                    moveFocus((anchor.x - focusX) * fraction, (anchor.z - focusZ) * fraction);
+                }
+            }
+        }
+        distance = next;
+        return true;
+    }
+
+    public static void open(Minecraft minecraft) {
+        if (minecraft.player != null && minecraft.level != null && minecraft.getCameraEntity() == minecraft.player) {
+            minecraft.setScreen(new HouseSelectionScreen(minecraft.level, minecraft.player.position(), minecraft.player.getYRot()));
+        }
+    }
+
+    public static void showFeedback(Component message) {
+        if (Minecraft.getInstance().screen instanceof HouseSelectionScreen screen) {
+            screen.feedback = message;
+            screen.feedbackUntil = Util.getMillis() + FEEDBACK_DURATION_MS;
+        }
+    }
+
+    public static void handlePacket(boolean[] choices, List<RoomMarker> markers) {
+        available = choices;
+        rooms = markers;
+    }
+
+    public static void renderWorld(Minecraft minecraft, Camera camera, Matrix4f projection, Matrix4f view, PoseStack poseStack, float partialTick) {
+        HouseOcclusion.render(minecraft, camera.getPosition(), poseStack, partialTick);
+        if (!(minecraft.screen instanceof HouseSelectionScreen screen)) return;
+        screen.frame = new CameraFrame(camera.getPosition(), new Matrix4f(projection).mul(view).invert());
+        screen.renderRegionBoundary(minecraft, camera.getPosition(), poseStack);
+        screen.renderQueryCubes(minecraft, camera.getPosition(), poseStack);
+    }
+
+    private void renderRegionBoundary(Minecraft minecraft, Vec3 camera, PoseStack poses) {
+        float minX = (float) (cameraRegion.x() * 16 - camera.x);
+        float minZ = (float) (cameraRegion.z() * 16 - camera.z);
+        float maxX = minX + REGION_BLOCK_SIZE;
+        float maxZ = minZ + REGION_BLOCK_SIZE;
+        float bottom = (float) (level.getMinBuildHeight() - camera.y);
+        float top = (float) (level.getMaxBuildHeight() - camera.y);
+
+        var buffers = minecraft.renderBuffers().bufferSource();
+        var layer = ModRenderTypes.NPC_REGION_BOUNDARY;
+        var vertices = buffers.getBuffer(layer);
+        Matrix4f pose = poses.last().pose();
+        drawBoundaryWall(vertices, pose, minX, minZ, minX, maxZ, bottom, top, Math.abs(minX));
+        drawBoundaryWall(vertices, pose, maxX, maxZ, maxX, minZ, bottom, top, Math.abs(maxX));
+        drawBoundaryWall(vertices, pose, maxX, minZ, minX, minZ, bottom, top, Math.abs(minZ));
+        drawBoundaryWall(vertices, pose, minX, maxZ, maxX, maxZ, bottom, top, Math.abs(maxZ));
+        buffers.endBatch(layer);
+    }
+
+    private static void drawBoundaryWall(VertexConsumer vertices, Matrix4f pose,
+                                         float x1, float z1, float x2, float z2, float bottom, float top, float distance) {
+        float proximity = 1.0F - Mth.clamp(distance / (REGION_BLOCK_SIZE / 2.0F), 0.0F, 1.0F);
+        int alpha = Math.round(Mth.lerp(proximity * proximity, 21.0F, 72.0F));
+        vertices.addVertex(pose, x1, bottom, z1).setColor(153, 255, 70, alpha);
+        vertices.addVertex(pose, x2, bottom, z2).setColor(153, 255, 70, alpha);
+        vertices.addVertex(pose, x2, top, z2).setColor(153, 255, 70, alpha);
+        vertices.addVertex(pose, x1, top, z1).setColor(153, 255, 70, alpha);
+    }
+
+    private SceneCamera.View cameraView() {
+        return SceneCamera.View.lookingAt(new Vec3(focusX, focusY, focusZ), yaw, pitch, distance);
+    }
+
+    private @Nullable BlockPos pick(double mouseX, double mouseY) {
+        if (frame == null || minecraft == null || minecraft.player == null || !SceneCamera.isSettled(camera))
+            return null;
+        float x = (float) (mouseX * 2.0 / width - 1.0);
+        float y = (float) (1.0 - mouseY * 2.0 / height);
+        Vec3 near = frame.unproject(x, y, -1.0F);
+        Vec3 far = frame.unproject(x, y, 1.0F);
+        double dy = far.y - near.y;
+        surface = level.clip(new ClipContext(near, near.add(far.subtract(near).normalize().scale(160)),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, minecraft.player));
+        long now = level.getGameTime();
+        if (pickedAt != now || pickedX != (int) mouseX || pickedY != (int) mouseY) {
+            pickedAt = now;
+            pickedX = (int) mouseX;
+            pickedY = (int) mouseY;
+            pickedRoom = null;
+            int low = Math.max(level.getMinBuildHeight() + 1, Mth.floor(origin.y) - FLOOR_RANGE);
+            int high = Math.min(level.getMaxBuildHeight() - 2, Mth.floor(origin.y) + FLOOR_RANGE);
+            if (surface.getType() == HitResult.Type.BLOCK && surface.getDirection().getAxis().isHorizontal()) {
+                BlockPos inside = surface.getBlockPos().relative(surface.getDirection().getOpposite());
+                if (level.getBlockState(inside).isAir()) {
+                    while (inside.getY() > low && level.getBlockState(inside.below()).isAir())
+                        inside = inside.below();
+                    if (inside.getY() >= low && inside.getY() <= high && !level.getBlockState(inside.below()).isAir()
+                            && level.getHeight(Heightmap.Types.MOTION_BLOCKING, inside.getX(), inside.getZ()) > inside.getY()
+                            && minecraft.player.position().distanceToSqr(Vec3.atCenterOf(inside)) <= MAX_SELECTION_DISTANCE * MAX_SELECTION_DISTANCE)
+                        pickedRoom = inside;
+                }
+            }
+            for (int height = high; pickedRoom == null && dy < -1e-5 && height >= low; height--) {
+                double t = (height + 0.5 - near.y) / dy;
+                if (t < 0 || t > 1) continue;
+                BlockPos pos = BlockPos.containing(near.lerp(far, t));
+                if (!level.hasChunkAt(pos) || minecraft.player.position().distanceToSqr(Vec3.atCenterOf(pos))
+                        > MAX_SELECTION_DISTANCE * MAX_SELECTION_DISTANCE) continue;
+                if (!level.getBlockState(pos).isAir() || level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty())
+                    continue;
+                // 同一条视线可能穿过多层。露天的屋顶表面不作为一个房间。
+                if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= height)
+                    continue;
+                pickedRoom = pos;
+            }
+        }
+        return pickedRoom;
+    }
+
+    private @Nullable Component roomStatus(BlockPos pos) {
+        for (RoomMarker marker : rooms) {
+            if (marker.contains(pos)) return null;
+        }
+        return preview == null ? null : preview.message();
+    }
+
+    private void startRoomQuery(BlockPos origin) {
+        List<QueryMarker> markers = new ArrayList<>();
+        HouseValidater.Result result = HouseValidater.scan(level, origin, interior -> {
+            for (BlockPos pos : interior) {
+                if (level.getBlockState(pos).isAir())
+                    markers.add(new QueryMarker(pos, ItemStack.EMPTY));
+            }
+        });
+        if (result.fixtures() != null) {
+            var fixtures = result.fixtures();
+            Set<BlockPos> positions = new LinkedHashSet<>();
+            positions.add(fixtures.light());
+            positions.add(fixtures.table());
+            positions.add(fixtures.chair());
+            positions.add(fixtures.door());
+            positions.remove(null);
+            for (BlockPos pos : positions) {
+                ItemStack item = new ItemStack(level.getBlockState(pos).getBlock());
+                if (!item.isEmpty()) markers.add(new QueryMarker(pos, item));
+            }
+        }
+        queryMarkers = markers;
+        queryOrigin = origin;
+        queryStarted = Util.getMillis();
+    }
+
+    private void renderQueryCubes(Minecraft minecraft, Vec3 camera, PoseStack poses) {
+        long elapsed = Util.getMillis() - queryStarted;
+        if (queryMarkers.isEmpty() || elapsed >= QUERY_DURATION_MS) return;
+
+        var buffers = minecraft.renderBuffers().bufferSource();
+        var lines = buffers.getBuffer(ModRenderTypes.HOUSE_QUERY_LINES);
+        double size = QUERY_CUBE_HALF_SIZE;
+        for (QueryMarker marker : queryMarkers) {
+            if (!marker.icon().isEmpty()) continue;
+            double age = queryMarkerAge(marker, elapsed);
+            if (age < 0) continue;
+            float alpha = (float) (0.8 * Math.min(Mth.clamp(age / 150.0, 0, 1),
+                    Mth.clamp((QUERY_DURATION_MS - elapsed) / 500.0, 0, 1)));
+            Vec3 center = Vec3.atCenterOf(marker.pos()).subtract(camera);
+            AABB box = new AABB(center.x - size, center.y - size, center.z - size,
+                    center.x + size, center.y + size, center.z + size);
+            LevelRenderer.renderLineBox(poses, lines, box, 0.45F, 0.89F, 0.77F, alpha);
+        }
+        buffers.endBatch(ModRenderTypes.HOUSE_QUERY_LINES);
+    }
+
+    private void drawRoomQuery(GuiGraphics graphics) {
+        long elapsed = Util.getMillis() - queryStarted;
+        if (frame == null || queryMarkers.isEmpty() || elapsed >= QUERY_DURATION_MS) return;
+        Matrix4f projection = new Matrix4f(frame.inverse()).invert();
+        for (QueryMarker marker : queryMarkers) {
+            if (marker.icon().isEmpty()) continue;
+            double age = queryMarkerAge(marker, elapsed);
+            if (age < 0) continue;
+
+            Vec3 anchor = Vec3.atCenterOf(marker.pos()).add(0, 0.7 + Math.sin(age * 0.006) * 0.12, 0);
+            Vec3 relative = anchor.subtract(frame.position());
+            Vector4f clip = projection.transform(new Vector4f((float) relative.x, (float) relative.y, (float) relative.z, 1));
+            if (clip.w <= 0 || Math.abs(clip.z) > clip.w || Math.abs(clip.x) > clip.w || Math.abs(clip.y) > clip.w)
+                continue;
+            int x = Math.round((1 + clip.x / clip.w) * width / 2);
+            int y = Math.round((1 - clip.y / clip.w) * height / 2);
+            RenderSystem.enableBlend();
+            QUERY_ITEM_BACKPLATE.setPos(x - QUERY_ITEM_BACKPLATE.getW() / 2, y - QUERY_ITEM_BACKPLATE.getH() / 2).render(graphics);
+            RenderSystem.disableBlend();
+            graphics.renderItem(marker.icon(), x - 8, y - 8);
+        }
+    }
+
+    private double queryMarkerAge(QueryMarker marker, long elapsed) {
+        return elapsed - Math.min(600, Math.sqrt(marker.pos().distSqr(queryOrigin)) * 55);
+    }
+
+    private record QueryMarker(BlockPos pos, ItemStack icon) {}
+
+    private void updatePreview(@Nullable BlockPos pos) {
+        if (pos == null) {
+            hovered = null;
+            preview = null;
+            return;
+        }
+
+        long now = level.getGameTime();
+        if (pos.equals(hovered) && now < lastPreview + PREVIEW_REFRESH) return;
+        if (preview != null && preview.hasBounds() && now < lastPreview + PREVIEW_REFRESH
+                && pos.getX() >= preview.min().getX() && pos.getX() <= preview.max().getX()
+                && pos.getY() >= preview.min().getY() && pos.getY() <= preview.max().getY()
+                && pos.getZ() >= preview.min().getZ() && pos.getZ() <= preview.max().getZ()) {
+            hovered = pos;
+            return;
+        }
+        if (!pos.equals(hovered) && now < nextPreview) {
+            hovered = null;
+            preview = null;
+            return;
+        }
+        hovered = pos;
+        roomInterior = Set.of();
+        preview = HouseValidater.scan(level, pos, interior -> roomInterior = interior);
+        lastPreview = now;
+        nextPreview = now + PREVIEW_INTERVAL;
+    }
+
+    private void updateSurfaceFade(@Nullable BlockPos pos) {
+        if (pos == null || preview == null || !preview.hasBounds() || surface == null
+                || surface.getType() != HitResult.Type.BLOCK || surface.getDirection() == Direction.DOWN) {
+            HouseOcclusion.finish(level);
+            fadedSurface = null;
+            return;
+        }
+        if (fadedInterior == roomInterior && fadedSurface != null && fadedSurface.getDirection() == surface.getDirection()
+                && fadedSurface.getBlockPos().equals(surface.getBlockPos())) return;
+        HouseOcclusion.update(level, roomInterior, surface.getDirection(), surface.getBlockPos());
+        fadedInterior = roomInterior;
+        fadedSurface = surface;
+    }
+
+    private boolean shown(int index) {
+        return index != AvailableHouseSelectPacketS2C.traveling_merchant && sprites[index] != null && (index == 0 || available[index])
+                && AvailableHouseSelectPacketS2C.getTypes()[index] != null;
+    }
+
+    private int rowsPerColumn() {
+        return Math.max(1, (height - trayTop() - 24) / ICON_SIZE);
+    }
+
+    private int visibleCount() {
+        int count = 0;
+        for (int i = 0; i < sprites.length; i++) if (shown(i)) count++;
+        return Math.max(1, count);
+    }
+
+    private int trayLeft() {
+        int columns = (visibleCount() + rowsPerColumn() - 1) / rowsPerColumn();
+        return width - 3 * PANEL_PADDING - columns * ICON_SIZE;
+    }
+
+    private int iconTop(int slot) {
+        return trayTop() + slot % rowsPerColumn() * ICON_SIZE;
+    }
+
+    private int iconLeft(int slot) {
+        return width - 2 * PANEL_PADDING - (slot / rowsPerColumn() + 1) * ICON_SIZE;
+    }
+
+    private int trayBottom() {
+        return trayTop() + PANEL_PADDING + Math.min(visibleCount(), rowsPerColumn()) * ICON_SIZE;
+    }
+
+    private boolean overTray(double x, double y) {
+        return x >= trayLeft() && x < width - PANEL_PADDING && y >= trayTop() && y < trayBottom();
+    }
+
+    private int regionPanelBottom() {
+        return PANEL_TOP + (regionLines.size() + 1) * (font.lineHeight + 2);
+    }
+
+    private int trayTop() {
+        return regionPanelBottom() + PANEL_PADDING;
+    }
+
+    private boolean overRegion(double x, double y) {
+        int right = width - PANEL_PADDING;
+        return x >= right - regionPanelWidth - 3 && x < right + 3 && y >= PANEL_TOP - 2 && y < regionPanelBottom();
+    }
+
+    private void drawRegionPanel(GuiGraphics graphics) {
+        int right = width - PANEL_PADDING;
+        graphics.fill(right - regionPanelWidth - 3, PANEL_TOP - 2, right + 3, regionPanelBottom(), 0xB0182420);
+        graphics.drawString(font, REGION, right - font.width(REGION), PANEL_TOP, 0xB5E5A1);
+        int y = PANEL_TOP + font.lineHeight + 2;
+        for (FormattedCharSequence line : regionLines) {
+            graphics.drawString(font, line, right - font.width(line), y, 0xFFFFFF);
+            y += font.lineHeight + 2;
+        }
+    }
+
+    private static boolean insideIcon(double x, double y, int iconX, int iconY) {
+        return x >= iconX && y >= iconY && x < iconX + ICON_SIZE && y < iconY + ICON_SIZE;
+    }
+
+    private void drawRoomMarkers(GuiGraphics graphics) {
+        if (frame == null || rooms.isEmpty()) return;
+        Matrix4f projection = new Matrix4f(frame.inverse()).invert();
+        for (RoomMarker marker : rooms) {
+            if (marker.slot() >= sprites.length || sprites[marker.slot()] == null) continue;
+            Vec3 relative = Vec3.atCenterOf(marker.center()).subtract(frame.position());
+            Vector4f clip = projection.transform(new Vector4f((float) relative.x, (float) relative.y, (float) relative.z, 1));
+            if (clip.w <= 0 || Math.abs(clip.z) > clip.w) continue;
+            int x = Math.round((1 + clip.x / clip.w) * width / 2) - 10;
+            int y = Math.round((1 - clip.y / clip.w) * height / 2) - 29;
+            HOUSE_FLAG.setPos(x, y).render(graphics);
+            graphics.fill(x + 4, y + 5, x + 17, y + 21, 0xFF64C653);
+            sprites[marker.slot()].setPos(x, y + 2).renderAligned(graphics, 20, 22);
+        }
+    }
+
+    private void drawControls(GuiGraphics graphics) {
+        int x = PANEL_PADDING;
+        int y = PANEL_TOP;
+        int maxWidth = Math.max(1, Math.min(width - ICON_SIZE - 4 * PANEL_PADDING,
+                width - regionPanelWidth - 2 * PANEL_PADDING - 8));
+        for (Component hint : List.of(PAN_HINT, HEIGHT_HINT, LOOK_HINT, ORBIT_HINT, ZOOM_HINT,
+                selected == 0 ? CHECK_HINT : ASSIGN_HINT, EXIT_HINT)) {
+            for (var line : font.split(hint, maxWidth)) {
+                graphics.fill(x - 2, y - 1, x + font.width(line) + 2, y + font.lineHeight + 1, 0x90000000);
+                graphics.drawString(font, line, x, y, 0xFFFFFF);
+                y += font.lineHeight + 2;
+            }
+        }
+    }
+
+    private record CameraFrame(Vec3 position, Matrix4f inverse) {
+        Vec3 unproject(float x, float y, float depth) {
+            Vector4f vertex = inverse.transform(new Vector4f(x, y, depth, 1.0F));
+            return position.add(vertex.x / vertex.w, vertex.y / vertex.w, vertex.z / vertex.w);
+        }
+    }
+}

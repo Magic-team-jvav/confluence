@@ -17,7 +17,7 @@ public final class StarFearWhipItem extends BaseWhipItem {
     private static final float DROP_CHANCE = 0.10F;
 
     public StarFearWhipItem(Supplier<? extends SummonMarkType> summonMarkType) {
-        super("star_fear", ModRarity.GREEN, 22.0F, 0.6F, 2.0F, 15, summonMarkType);
+        super("star_fear", ModRarity.GREEN, 18.0F, 0.6F, 2.0F, 15, summonMarkType);
     }
 
     @Override

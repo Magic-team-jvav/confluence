@@ -23,6 +23,7 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraftforge.registries.RegistryObject;
 import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.init.ModLootTables;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.ModBlocks;
@@ -110,10 +111,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(MaterialItems.TATTERED_CLOTH).apply(count1To2)).apply(random0To1)
                 )
         );
-        // 丛林蜘蛛 无掉落物（仅钱币），掉落表已齐全
-        add(MonsterEntities.JUNGLE_CREEPER.get(), LootTable.lootTable());
-        // 沙漠幽魂 缺少未加入物品：沙漠幽魂灯(Desert Spirit Lamp, 2.5%)、神灯诅咒(Djinn's Curse, 3.25%)、生命吞噬者(Eater Of Life, 0.67%)
-        add(MonsterEntities.DESERT_SPIRIT.get(), LootTable.lootTable());
+        // 沙漠幽魂 缺少未加入物品：沙漠幽魂灯(Desert Spirit Lamp, 2.5%)、神灯诅咒(Djinn's Curse, 3.25%)、生命吞噬者(Eater Of Life, 0.67%)；物品齐备后再建表
         add(MonsterEntities.WALL_CREEPER.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.FRIED_EGG).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.03333333333333333F))))
         );
@@ -129,10 +127,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(100.0 / 3, LootItem.lootTableItem(MaterialItems.ANTLION_MANDIBLE).apply(count1To2).apply(LootingBonusCountFunction.lootingBonusCount()))
                         )))
-                .withPool(LootPool.lootPool()
-                        .add(PercentageLootEntry.independent(false,
-                                PercentageLootEntry.rule(2, LootItem.lootTableItem(FoodItems.BANANA_SPLIT))
-                        )))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.BANANA_SPLIT).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.02F))))
         );
         add(MonsterEntities.ANTLION_LARVA.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
@@ -145,14 +140,8 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                                 PercentageLootEntry.rule(100.0 / 3, LootItem.lootTableItem(MaterialItems.ANTLION_MANDIBLE).apply(count1To2).apply(LootingBonusCountFunction.lootingBonusCount()))
                         ))
                 )
-                .withPool(LootPool.lootPool()
-                        .add(PercentageLootEntry.independent(false,
-                                PercentageLootEntry.rule(2, LootItem.lootTableItem(FoodItems.BANANA_SPLIT))
-                        )))
-                .withPool(LootPool.lootPool()
-                        .add(PercentageLootEntry.independent(false,
-                                PercentageLootEntry.rule(2, LootItem.lootTableItem(SwordItems.MANDIBLE_BLADE))
-                        )))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.BANANA_SPLIT).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.02F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(SwordItems.MANDIBLE_BLADE).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.02F))))
         );
         add(MonsterEntities.ANTLION_SWARMER.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
@@ -335,14 +324,13 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(PetItems.MONEY_TROUGH.get())).when(() -> new DifficultyChanceLootItemCondition(0.5F / 100F, 1F / 100F))
                 )
         );
-        // 僵尸新娘 缺少未加入物品：婚纱(Wedding Dress, 100%)
+        // 僵尸新娘 缺少未加入物品：新娘头纱(The Bride Hat, 100%)、新娘婚纱(The Bride Dress, 100%)
         add(MonsterEntities.THE_BRIDE.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(20, LootItem.lootTableItem(ConsumableItems.BLOOD_TEAR).apply(LootingBonusCountFunction.lootingBonusCount()))
                         )))
         );
-        // 僵尸新郎 缺少未加入物品：大脑(Brain, 75%)（高顶礼帽、血泪已实现）
         add(MonsterEntities.THE_GROOM.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(VanityArmorItems.TOP_HAT)))
                 .withPool(LootPool.lootPool()
@@ -382,7 +370,6 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.GIANT_BAT.get(), batCommon()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.TRIFOLD_MAP))
                         .when(() -> new DifficultyChanceLootItemCondition(0.01F, 0.0199F))));
-        // 巨型蝙蝠 缺少未加入物品：深度计(Depth Meter, 1%)（三折地图已实现）
         // 装甲骷髅 缺少未加入物品：光束剑(Beam Sword, 0.67%)
         add(MonsterEntities.ARMORED_SKELETON.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH))
@@ -390,7 +377,6 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         // 岩石巨人 缺少未加入物品：岩石巨人头(Rock Golem Head, 33.33%)
         add(MonsterEntities.ROCK_GOLEM.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.STONE)).apply(SetItemCountFunction.setCount(UniformGenerator.between(10, 20)))));
-        // 狼人 缺少未加入物品：狼牙(Wolf Fang, 1.5%)
         add(MonsterEntities.WEREWOLF.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.MOON_CHARM).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.016666666666666666F))))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE))
@@ -475,8 +461,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(FoodItems.MILKSHAKE).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.013333333333333334F)))
                 )
         );
-        // 冰雪精 缺少未加入物品：冰雪镰刀(Ice Sickle, 1%)、寒冰法杖(Frost Staff, 2%)
-        add(MonsterEntities.ICE_ELEMENTAL.get(), LootTable.lootTable());
+        // 冰雪精 缺少未加入物品：冰雪镰刀(Ice Sickle, 1%)、寒冰法杖(Frost Staff, 2%)；物品齐备后再建表
         // 冰雪陆龟 缺少未加入物品：冰雪镰刀(Ice Sickle, 1%)（龟壳、奶昔已实现）
         add(MonsterEntities.ICE_TORTOISE.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
@@ -590,10 +575,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         )).apply(random0To1)
                 )
         );
-        // 真菌球怪 / 巨型真菌球怪 无掉落物（仅钱币），掉落表已齐全
-        add(MonsterEntities.FUNGI_BULB.get(), LootTable.lootTable());
-        add(MonsterEntities.GIANT_FUNGI_BULB.get(), LootTable.lootTable());
-        // 爬藤怪 缺少未加入物品：怪物肉(Monster Meat, 0.07%)、生命吞噬者(Eater Of Life, 0.67%)（诅咒焰已实现，但缺专家掉率提升）
+        // 爬藤怪 缺少未加入物品：生命吞噬者(Eater Of Life, 普通 0.5%、专家 0.67%)（诅咒焰、绞肉机已实现）
         add(MonsterEntities.CLINGER.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModBlocks.CURSED_FLAME)).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 5))))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FunctionalBlocks.MEAT_GRINDER).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.005F)))));
@@ -678,23 +660,21 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         ))
                 )
         );
-        // 挖掘怪 缺少未加入物品：怪物肉(Monster Meat, 0.07%)、可疑苹果(Suspicious Looking Apple, 40%)
         add(MonsterEntities.DIGGER.get(), LootTable.lootTable()
-                .withPool(LootPool.lootPool()
-                        .add(PercentageLootEntry.independent(false,
-                                PercentageLootEntry.rule(2, LootItem.lootTableItem(ModItems.WHOOPIE_CUSHION))
-                        ))
-                )
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.WHOOPIE_CUSHION).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.02F))))
         );
-        // 吞世怪 缺少未加入物品：怪物肉(Monster Meat, 0.07%)、生命吞噬者(Eater Of Life, 0.67%)、吞世怪风筝(World Feeder Kite, 4%)、可疑苹果(Suspicious Looking Apple, 45%)
+        // 吞世怪 缺少未加入物品：生命吞噬者(Eater Of Life, 普通 0.5%、专家 0.67%)、吞世怪风筝(World Feeder Kite, 4%)（诅咒焰、绞肉机已实现）
         add(MonsterEntities.WORLD_FEEDER.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .add(LootItem.lootTableItem(ModBlocks.CURSED_FLAME))
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 5)))
                 )
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FunctionalBlocks.MEAT_GRINDER).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.005F))))
         );
-        // 符文法师 缺少未加入物品：符文帽(Rune Hat, 100%)、符文长袍(Rune Robe, 100%)
-        add(MonsterEntities.RUNE_WIZARD.get(), LootTable.lootTable());
+        add(MonsterEntities.RUNE_WIZARD.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(VanityArmorItems.RUNE_HAT)))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(VanityArmorItems.RUNE_ROBE)))
+        );
         // 提姆 掉落物已齐全（巫师帽）
         add(MonsterEntities.TIM.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ArmorItems.WIZARD_HAT)))
@@ -740,9 +720,14 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.WINDY_BALLOON.get(), LootTable.lootTable());
         add(MonsterEntities.OLD_SHAKING_CHEST.get(), LootTable.lootTable());
         add(MonsterEntities.CLUMSY_BALLOON_SLIME.get(), LootTable.lootTable());
-        // 红魔鬼 缺少未加入物品：火焰羽(Fire Feather, 2%)、烈火之花(Flower of Fire, 3.33%)（热狗、邪恶三叉戟已实现）
+        // 红魔鬼 缺少未加入物品：邪血三叉戟(Unholy Trident, 非 Remix 1/30，工程只有同名弹射物没有物品)；烈火之花按泰拉 Remix(dont_dig_up) 种子限定
         add(MonsterEntities.RED_DEVIL.get(), LootTable.lootTable()
-                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.HOTDOG).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.03333333333333333F)))));
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.HOTDOG).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.03333333333333333F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.FIRE_FEATHER).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.02F))))
+                .withPool(LootPool.lootPool()
+                        .add(LootItem.lootTableItem(ManaWeaponItems.FLOWER_OF_FIRE))
+                        .when(() -> new SecretFlagLootItemCondition(ModSecretSeeds.DONT_DIG_UP.getFlag(), false))
+                        .when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.03333333333333333F))));
         add(MonsterEntities.DEMON.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().when(afterSkeletronBehindWallOfFlesh)
                         .add(LootItem.lootTableItem(YoyoItems.CASCADE).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.0025F)))
@@ -803,10 +788,6 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(MaterialItems.HOOK).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.0332F)))
                 )
         );
-        // 腐化金鱼 / 毒金鱼 无掉落物（仅钱币），掉落表已齐全
-        add(MonsterEntities.CORRUPT_GOLDFISH.get(), LootTable.lootTable());
-        add(MonsterEntities.VICIOUS_GOLDFISH.get(), LootTable.lootTable());
-        // 琵琶鱼 缺少未加入物品：机器人帽(Robot Hat, 0.4%)（粘性绷带已实现）
         add(MonsterEntities.ANGLER_FISH.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(VanityArmorItems.ROBOT_HAT).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.004F))))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE))
@@ -883,11 +864,12 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.GOBLIN_ARCHER.get(), goblinCommon(49.75F));
         add(MonsterEntities.GOBLIN_PEON.get(), goblinCommon(49.75F));
         add(MonsterEntities.GOBLIN_SORCERER.get(), goblinCommon(49.75F));
-        // 哥布林术士 缺少未加入物品：暗影焰弓(Shadowflame Bow, 33.3%)、暗影焰巫术娃娃(Shadowflame Hex Doll, 33.3%)、暗影焰刀(Shadowflame Knife, 33.3%)
-        add(MonsterEntities.GOBLIN_WARLOCK.get(), goblinCommon(50F));
+        // 哥布林术士 缺少未加入物品：暗影焰巫术娃娃(Shadowflame Hex Doll, 三选一之一)、暗影焰刀(Shadowflame Knife, 三选一之一)（暗影焰弓已实现；泰拉为三选一，普通 1/2、专家 100%）
+        add(MonsterEntities.GOBLIN_WARLOCK.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .add(LootItem.lootTableItem(BowItems.SHADOWFLAME_BOW))
+                        .when(() -> new DifficultyChanceLootItemCondition(0.5F, 1F))));
         add(MonsterEntities.SHADOWFLAME_APPARITION.get(), LootTable.lootTable());
-        // 侏儒 无掉落物（仅钱币），掉落表已齐全
-        add(MonsterEntities.GNOME.get(), LootTable.lootTable());
         add(MonsterEntities.GOBLIN_THIEF.get(), goblinCommon(49.75F));
         add(MonsterEntities.GOBLIN_WARRIOR.get(), goblinCommon(49.75F));
         // 海盗七怪（水手/私船海盗/神射手/弩手/船长/诅咒/鹦鹉）缺少未加入物品：钱币枪、桶式发射器、海盗法杖、弯刀、水手帽/眼罩/水手上衣/水手裤、金平台、船长帽、诅咒之眼等
@@ -896,8 +878,6 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.PIRATE_CROSSBOWER.get(), pirateCommon(1));
         add(MonsterEntities.PIRATE_CORSAIR.get(), pirateCommon(1));
         add(MonsterEntities.PIRATE_CAPTAIN.get(), pirateCommon(4));
-        add(MonsterEntities.PIRATE_PARROT.get(), LootTable.lootTable());
-        add(MonsterEntities.PIRATES_CURSE.get(), LootTable.lootTable());
         //火星人事件
         add(MonsterEntities.MARTIAN_PROBE.get(), LootTable.lootTable());
         add(MonsterEntities.BRAIN_SCRAMBLER.get(), LootTable.lootTable());
@@ -1028,18 +1008,13 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         )).apply(random0To1)
                 )
         );
-        add(CritterEntities.HOSTILE_BUNNY.get(), LootTable.lootTable());
-        add(CritterEntities.PENGUIN.get(), LootTable.lootTable());
+        // 腐化兔兔 / 猩红兔兔（CritterEntities.BUNNY 的血月变体，共用 HOSTILE_BUNNY）
+        add(CritterEntities.HOSTILE_BUNNY.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(VanityArmorItems.BUNNY_HOOD).when(LootingScaledChanceLootItemCondition.lootingScaledChance(1F / 75))))
+        );
         add(CritterEntities.MYSTIC_FROG.get(), LootTable.lootTable());
-        add(CritterEntities.GOLDFISH.get(), LootTable.lootTable());
-        // 腐化企鹅 / 猩红企鹅 缺少未加入物品：Pedguin 套装（兜帽/夹克/裤子，各 0.67%）
-        add(MonsterEntities.CORRUPT_PENGUIN.get(), LootTable.lootTable());
-        add(MonsterEntities.VICIOUS_PENGUIN.get(), LootTable.lootTable());
-        add(CritterEntities.STINKBUG.get(), LootTable.lootTable());
-        add(CritterEntities.FIREFLY.get(), LootTable.lootTable());
-        add(CritterEntities.TRUFFLE_WORM.get(), LootTable.lootTable());
-        add(CritterEntities.BUGGY.get(), LootTable.lootTable());
-        add(CritterEntities.LIGHTNING_BUG.get(), LootTable.lootTable());
+        // 腐化企鹅 / 猩红企鹅 缺少未加入物品：Pedguin 套装（兜帽/夹克/裤子，三选一 2%）；物品齐备后再建表
+        // 臭虫、萤火虫、松露虫、蚜虫、荧光虫、金鱼三者与侏儒在泰拉均无掉落，一律不建表
         add(MonsterEntities.ANGRY_NIMBUS.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
@@ -1058,11 +1033,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.GRANITE_GOLEM.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(NatureBlocks.GRANITE))
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 10))))
-                .withPool(LootPool.lootPool()
-                        .add(PercentageLootEntry.independent(false,
-                                PercentageLootEntry.rule(2, LootItem.lootTableItem(FoodItems.SPAGHETTI))
-                        ))
-                )
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.SPAGHETTI).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.02F))))
         );
         add(MonsterEntities.GRANITE_ELEMENTAL.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
@@ -1074,7 +1045,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(NatureBlocks.GRANITE)).apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 10))).apply(random0To1)
                 )
         );
-        // 装甲步兵 缺少未加入物品：压力球(Stress Ball, 1%)、角斗士胸甲(Gladiator Breastplate, 4.76%)（标枪、角斗士头盔/护腿、短剑、钩爪、披萨已实现）
+        // 装甲步兵 护甲四件套为工程自定（泰拉为三选一 1/7 且无靴子）
         add(MonsterEntities.HOPLITE.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
@@ -1082,7 +1053,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         )))
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
-                                PercentageLootEntry.rule(50, LootItem.lootTableItem(ConsumableItems.JAVELIN).apply(LootingBonusCountFunction.lootingBonusCount()))
+                                PercentageLootEntry.rule(50, LootItem.lootTableItem(ConsumableItems.JAVELIN).apply(SetItemCountFunction.setCount(UniformGenerator.between(40, 80))).apply(LootingBonusCountFunction.lootingBonusCount()))
                         )))
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.exclusive(false,
@@ -1096,6 +1067,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                                 PercentageLootEntry.rule(5, LootItem.lootTableItem(SwordItems.GLADIUS).apply(LootingBonusCountFunction.lootingBonusCount()))
                         )))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.HOOK).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.04F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.STRESS_BALL).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.01F))))
         );
         add(MonsterEntities.METEOR_HEAD.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().when(beforeSkeletronBehindWallOfFlesh)
@@ -1255,8 +1227,7 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(TCItems.FAST_CLOCK)).when(() -> new DifficultyChanceLootItemCondition(1 / 100F, 1.99F / 100F))
                 )
         );
-        // 血水母 缺少未加入物品：怪物肉(Monster Meat, 0.07%)
-        add(MonsterEntities.BLOOD_JELLY.get(), LootTable.lootTable());
+        // 血水母 在泰拉普通世界无掉落（怪物肉仅限特殊种子），不建表
         // 蘑菇水母 无掉落物（仅钱币），掉落表已齐全
         add(MonsterEntities.FUNGO_FISH.get(), LootTable.lootTable());
         add(MonsterEntities.GREEN_JELLYFISH.get(), LootTable.lootTable()

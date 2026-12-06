@@ -35,7 +35,8 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(MonsterEntities.BIG_ANGER_BONES, MobEffects.POISON)
                 .add(MonsterEntities.BIG_MUSCLE_ANGER_BONES, MobEffects.POISON)
                 .add(MonsterEntities.BIG_HELMET_ANGER_BONES, MobEffects.POISON)
-                // TODO 歪尾真菌 蚁狮 蚁狮马/巨型蚁狮马 蚁狮幼虫
+                // TODO 歪尾真菌 蚁狮马/巨型蚁狮马 蚁狮幼虫
+                .add(MonsterEntities.ANTLION, LibEffects.CONFUSED)
                 .add(MonsterEntities.LITTLE_HORNET, MobEffects.POISON, LibEffects.CONFUSED.get())
                 .add(MonsterEntities.BLACK_SLIME, MobEffects.POISON)
                 .add(MonsterEntities.MOTHER_SLIME, MobEffects.POISON)
@@ -44,7 +45,8 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(MonsterEntities.BLUE_JELLYFISH, LibEffects.CONFUSED)
                 .add(MonsterEntities.PINK_JELLYFISH, LibEffects.CONFUSED)
                 .add(MonsterEntities.GREEN_JELLYFISH, LibEffects.CONFUSED)
-                // TODO 血水母 蘑菇鱼
+                // TODO 蘑菇鱼
+                .add(MonsterEntities.BLOOD_JELLY, LibEffects.CONFUSED)
                 .add(MonsterEntities.BLUE_SLIME, MobEffects.POISON)
                 .add(MonsterEntities.BONE_SERPENT, MobEffects.POISON, LibEffects.CONFUSED.get(), ModEffects.HELLFIRE.get())
                 .add(MonsterEntities.WITHER_BONE_SERPENT, MobEffects.POISON, MobEffects.WITHER, LibEffects.CONFUSED.get(), ModEffects.HELLFIRE.get())
@@ -59,23 +61,32 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(MonsterEntities.EATER_OF_SOULS, LibEffects.CONFUSED)
                 .add(MonsterEntities.FACE_MONSTER, MobEffects.POISON)
                 .add(MonsterEntities.FIRE_IMP, LibEffects.CONFUSED, ModEffects.HELLFIRE)
-                // TODO 冰冻僵尸 真菌球怪
+                // TODO 冰冻僵尸
+                .add(MonsterEntities.FUNGI_BULB, MobEffects.POISON, LibEffects.CONFUSED.get())
+                .add(MonsterEntities.GIANT_FUNGI_BULB, MobEffects.POISON, LibEffects.CONFUSED.get())
                 .add(MonsterEntities.GHOST, ModEffects.ACID_VENOM, ModEffects.FROSTBITE, ModEffects.SHADOWFLAME, LibEffects.CONFUSED, ModEffects.ICHOR, poison, ModEffects.FROST_BURN, ModEffects.HELLFIRE) //TODO 涂油 破晓
                 .add(MonsterEntities.WRAITH, new AnyHolderSet<>(provider.lookupOrThrow(Registries.MOB_EFFECT)), LivingInvulnerableEffects.Category.HARMFUL_EXCEPT_WHIP_TAG)
                 .add(MonsterEntities.GIANT_SHELLY, LibEffects.CONFUSED)
                 .add(MonsterEntities.GIANT_WORM, LibEffects.CONFUSED)
                 .add(MonsterEntities.DIGGER, LibEffects.CONFUSED)
                 .add(MonsterEntities.WORLD_FEEDER, LibEffects.CONFUSED)
-                // TODO 侏儒
+                .add(MonsterEntities.GNOME, LibEffects.CONFUSED)
                 .add(MonsterEntities.GRANITE_ELEMENTAL, MobEffects.POISON, LibEffects.CONFUSED.get(), ModEffects.HELLFIRE.get())
-                .add(MonsterEntities.GRANITE_GOLEM, MobEffects.POISON, LibEffects.CONFUSED.get())
+                .add(MonsterEntities.GRANITE_GOLEM, MobEffects.POISON, LibEffects.CONFUSED.get(), ModEffects.HELLFIRE.get())
                 .add(MonsterEntities.GREEN_SLIME, MobEffects.POISON)
                 .add(MonsterEntities.HARPY, MobEffects.POISON)
                 .add(MonsterEntities.HELL_BAT, ModEffects.HELLFIRE)
                 // TODO 装甲步兵
+                .add(MonsterEntities.HOPLITE, MobEffects.POISON)
                 .add(MonsterEntities.HORNET, MobEffects.POISON, LibEffects.CONFUSED.get())
                 .add(MonsterEntities.ICE_BAT, ModEffects.FROST_BURN, ModEffects.FROSTBITE)
                 .add(MonsterEntities.ICE_SLIME, ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get(), MobEffects.POISON)
+                .add(MonsterEntities.ICE_ELEMENTAL, MobEffects.POISON, LibEffects.CONFUSED.get(), ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get())
+                .add(MonsterEntities.ICE_GOLEM, MobEffects.POISON, LibEffects.CONFUSED.get(), ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get())
+                .add(MonsterEntities.ICE_TORTOISE, ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get())
+                .add(MonsterEntities.ICY_MERMAN, ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get())
+                .add(MonsterEntities.ILLUMINANT_BAT, MobEffects.POISON)
+                .add(MonsterEntities.LAVA_BAT, ModEffects.HELLFIRE)
                 .add(MonsterEntities.JUNGLE_SLIME, MobEffects.POISON)
                 // TODO 紫胶虫
                 .add(MonsterEntities.LAVA_SLIME, MobEffects.POISON)
@@ -95,15 +106,20 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(MonsterEntities.SPIKED_JUNGLE_SLIME, MobEffects.POISON)
                 .add(MonsterEntities.SPIKED_ICE_SLIME, MobEffects.POISON, ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get())
                 .add(MonsterEntities.SPORE_SKELETON, MobEffects.POISON)
-                // TODO 乌贼 蒂姆
+                // TODO 乌贼
+                .add(MonsterEntities.TIM, MobEffects.POISON, LibEffects.CONFUSED.get())
+                .add(MonsterEntities.RUNE_WIZARD, MobEffects.POISON, LibEffects.CONFUSED.get())
                 .add(MonsterEntities.TOMB_CRAWLER, LibEffects.CONFUSED)
                 // TODO 不死矿工
                 .add(MonsterEntities.UNDEAD_VIKING, ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get(), MobEffects.POISON)
                 .add(MonsterEntities.ARMORED_VIKING, ModEffects.FROST_BURN.get(), ModEffects.FROSTBITE.get(), MobEffects.POISON)
                 .add(MonsterEntities.VOODOO_DEMON, LibEffects.CONFUSED, ModEffects.SHADOWFLAME, ModEffects.HELLFIRE)
-                // TODO 秃鹰 爬墙蜘蛛
+                // TODO 秃鹰
                 .add(MonsterEntities.YELLOW_SLIME, MobEffects.POISON)
-                // TODO 琵琶鱼 愤怒捕手 巨骨舌鱼 装甲骷髅 装甲维京海盗 黑隐士 嗜血怪 拜月教忠教徒 邪教徒弓箭手 蓝装甲骷髅 骷髅李 混沌精 爬藤怪
+                // TODO 愤怒捕手 巨骨舌鱼 黑隐士 嗜血怪 拜月教忠教徒 邪教徒弓箭手 蓝装甲骷髅 骷髅李 混沌精
+                .add(MonsterEntities.ANGLER_FISH, LibEffects.CONFUSED)
+                .add(MonsterEntities.ARMORED_SKELETON, MobEffects.POISON)
+                .add(MonsterEntities.CLINGER, ModEffects.CURSED_INFERNO.get(), LibEffects.CONFUSED.get())
                 .add(MonsterEntities.WOODEN_MIMIC, poison_confused_hellfire)
                 .add(MonsterEntities.GOLDEN_MIMIC, poison_confused_hellfire)
                 .add(MonsterEntities.SHADOW_MIMIC, poison_confused_hellfire)
@@ -117,10 +133,13 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(MonsterEntities.CORRUPTOR, LibEffects.CONFUSED)
                 .add(MonsterEntities.CRIMSLIME, MobEffects.POISON)
                 .add(MonsterEntities.CHAOS_ELEMENTAL, MobEffects.POISON)
+                .add(MonsterEntities.MOSS_HORNET, MobEffects.POISON, LibEffects.CONFUSED.get())
+                .add(MonsterEntities.RED_DEVIL, LibEffects.CONFUSED.get(), ModEffects.SHADOWFLAME.get(), ModEffects.HELLFIRE.get())
+                .add(MonsterEntities.ROCK_GOLEM, MobEffects.POISON, LibEffects.CONFUSED.get(), ModEffects.HELLFIRE.get())
                 /*
-                TODO 猩红斧 诅咒锤 沙漠幽魂 魔教徒 挖掘怪 沙虫 附魔剑 恶心浮游怪 巨型诅咒骷髅头 巨型真菌球怪 地狱装甲骷髅
-                 弹跳杰克南瓜灯 冰雪精 冰雪陆龟 灵液黏黏怪 冰雪人鱼 夜明蝙蝠 丛林蜘蛛 熔岩蝙蝠 丛林蜥蜴 火星探测器 蛇发女妖 苔藓黄蜂 蛾
-                   褴褛邪教徒法师 红魔鬼 岩石巨人 符文巫师 生锈装甲骷髅 骷髅弓箭手 骷髅突击手 骷髅狙击手 骷髅特警 毒泥 吞世怪
+                TODO 猩红斧 诅咒锤 跳跳兽 沙漠幽魂 魔教徒 沙虫 附魔剑 恶心浮游怪 巨型诅咒骷髅头 地狱装甲骷髅
+                 弹跳杰克南瓜灯 灵液黏黏怪 丛林蜥蜴 火星探测器 蛇发女妖 蛾
+                  装甲幻影魔 褴褛邪教徒法师 生锈装甲骷髅 骷髅弓箭手 骷髅突击手 骷髅狙击手 骷髅特警 毒泥
                  */
                 .add(MonsterEntities.WYVERN, LibEffects.CONFUSED)
                 .add(MonsterEntities.GREEN_DUMPLING_SLIME, MobEffects.POISON)
@@ -129,11 +148,28 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(MonsterEntities.HERPLING, LibEffects.CONFUSED)
                 .add(MonsterEntities.DERPLING, LibEffects.CONFUSED)
                 .add(MonsterEntities.SAND_POACHER, MobEffects.POISON)
-                .add(MonsterEntities.LUMINOUS_SLIME, MobEffects.POISON)
+                .add(MonsterEntities.LUMINOUS_SLIME, MobEffects.POISON, ModEffects.BLEEDING.get(), ModEffects.BLOOD_BUTCHERED.get())
                 .add(MonsterEntities.POSSESSED_ARMOR, poison_confused_hellfire)
                 .add(MonsterEntities.SLIMELING, MobEffects.POISON)
                 .add(MonsterEntities.SLIMER, MobEffects.POISON)
                 .add(MonsterEntities.WINGLESS_SLIMER, MobEffects.POISON)
+                /// 泰拉 NPCID.Sets.DebuffImmunitySets 的剩余条目（混乱为主）
+                .add(MonsterEntities.ANGRY_DANDELION, LibEffects.CONFUSED)
+                .add(MonsterEntities.ANGRY_NIMBUS, MobEffects.POISON, LibEffects.CONFUSED.get())
+                .add(MonsterEntities.SAND_SHARK, LibEffects.CONFUSED)
+                .add(MonsterEntities.BONE_BITER, LibEffects.CONFUSED)
+                .add(MonsterEntities.FLESH_REAVER, LibEffects.CONFUSED)
+                .add(MonsterEntities.CRYSTAL_THRESHER, LibEffects.CONFUSED)
+                .add(MonsterEntities.GOBLIN_WARLOCK, LibEffects.CONFUSED.get(), ModEffects.SHADOWFLAME.get())
+                .add(MonsterEntities.PIRATE_CAPTAIN, LibEffects.CONFUSED)
+                .add(MonsterEntities.CORRUPT_GOLDFISH, LibEffects.CONFUSED)
+                .add(MonsterEntities.VICIOUS_GOLDFISH, LibEffects.CONFUSED)
+                .add(CritterEntities.GOLDFISH, LibEffects.CONFUSED)
+                .add(CritterEntities.PENGUIN, LibEffects.CONFUSED)
+                .add(CritterEntities.STINKBUG, LibEffects.CONFUSED)
+                .add(CritterEntities.BUGGY, LibEffects.CONFUSED)
+                .add(CritterEntities.TRUFFLE_WORM, LibEffects.CONFUSED)
+                .add(CritterEntities.LIGHTNING_BUG, LibEffects.CONFUSED)
                 //boss
                 .add(BossEntities.BRAIN_OF_CTHULHU, LibEffects.CONFUSED)
                 .add(BossEntities.EATER_OF_WORLDS, LibEffects.CONFUSED)

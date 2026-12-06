@@ -299,7 +299,7 @@ public class MonsterEntities {
                     .build());
 
     // 地下与洞穴：骷髅与蝙蝠
-    public static final RegistryObject<EntityType<MeleeSkeleton>> ARMORED_SKELETON = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerSkeleton("armored_skeleton", "装甲骷髅", 0.8F, 2.45F, MeleeSkeleton.BehaviorProfile.NORMAL)),
+    public static final RegistryObject<EntityType<MeleeSkeleton>> ARMORED_SKELETON = withAttributes(registerSkeleton("armored_skeleton", "装甲骷髅", 0.8F, 2.45F, MeleeSkeleton.BehaviorProfile.NORMAL),
             () -> CreatureAttributeBuilder.creature().maxHealth(136).armor(13).armorToughness(5).attackDamage(21).knockbackResistance(0.64).movementSpeed(0.23).followRange(32).build());
     public static final RegistryObject<EntityType<Decayeder>> DECAYEDER = withAttributes(registerEntity("decayeder", "腐骴", EntityType.Builder.of(Decayeder::new, MobCategory.MONSTER).sized(1F, 1.8F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(10).armor(3).attackDamage(6).armorToughness(1)
@@ -311,7 +311,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(37).attackDamage(24).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(46).attackDamage(31).armor(5).armorToughness(2))
                     .build());
-    public static final RegistryObject<EntityType<CaveBat>> GIANT_BAT = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("giant_bat", "巨型蝙蝠", EntityType.Builder.<CaveBat>of((type, level) -> new CaveBat(type, level, CaveBat.Variant.ROUTINE), MobCategory.MONSTER).sized(0.6F, 1.4F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<CaveBat>> GIANT_BAT = withAttributes(registerEntity("giant_bat", "巨型蝙蝠", EntityType.Builder.<CaveBat>of((type, level) -> new CaveBat(type, level, CaveBat.Variant.ROUTINE), MobCategory.MONSTER).sized(0.6F, 1.4F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(52).armor(8).armorToughness(3).attackDamage(24).followRange(32).attackKnockback(0.2).knockbackResistance(0.33).phase(GamePhase.PLANTERA, phase -> phase.maxHealth(58).attackDamage(21).armor(8).armorToughness(3))
                     .build());
 
@@ -335,7 +335,7 @@ public class MonsterEntities {
                             .attribute(Attributes.ARMOR_TOUGHNESS, byWorldPhase(1, 4, 6)))
                     .build());
     public static final RegistryObject<EntityType<BaseWormPart>> DIGGER_SEGMENT = registerWormSegment("digger_segment", "挖掘怪体节");
-    public static final RegistryObject<EntityType<SimpleWormMonster>> DIGGER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("digger", "挖掘怪", EntityType.Builder.<SimpleWormMonster>of((type, level) -> new SimpleWormMonster(type, level, SimpleWormMonster.Role.UNDERGROUND, SimpleWormMonster.Anatomy.DIGGER, MonsterEntities.DIGGER_SEGMENT.get()), MobCategory.MONSTER).sized(1.6F, 1.05F).clientTrackingRange(10).updateInterval(1))),
+    public static final RegistryObject<EntityType<SimpleWormMonster>> DIGGER = withAttributes(registerEntity("digger", "挖掘怪", EntityType.Builder.<SimpleWormMonster>of((type, level) -> new SimpleWormMonster(type, level, SimpleWormMonster.Role.UNDERGROUND, SimpleWormMonster.Anatomy.DIGGER, MonsterEntities.DIGGER_SEGMENT.get()), MobCategory.MONSTER).sized(1.6F, 1.05F).clientTrackingRange(10).updateInterval(1)),
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(5).armorToughness(2).attackDamage(24).knockbackResistance(1.0).followRange(32).state(BaseWormMonster.BodySection.HEAD, state -> state.attribute(Attributes.ATTACK_DAMAGE, 24).attribute(Attributes.ARMOR, 5).attribute(Attributes.ARMOR_TOUGHNESS, 2))
                     .state(BaseWormMonster.BodySection.BODY, state -> state
                             .attribute(Attributes.ATTACK_DAMAGE, byWorldPhase(15, 15, 13))
@@ -345,19 +345,19 @@ public class MonsterEntities {
                     .build());
 
     // 地下与洞穴：法师
-    public static final RegistryObject<EntityType<DarkCaster>> TIM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerCaster("tim", "蒂姆", 1.0F, 3.2F, DarkCaster.Profile.TIM)),
+    public static final RegistryObject<EntityType<DarkCaster>> TIM = withAttributes(registerCaster("tim", "蒂姆", 1.0F, 3.2F, DarkCaster.Profile.TIM),
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(2).armorToughness(0).attackDamage(11).knockbackResistance(0.46).followRange(32)
                     .projectile(ModEntities.CHAOS_BALL_PROJECTILE, projectile -> projectile.damage(byWorldPhase(11, 37, 47)))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(115).attackDamage(9).armor(2).armorToughness(0))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(115).attackDamage(9).armor(2).armorToughness(0))
                     .build());
-    public static final RegistryObject<EntityType<DarkCaster>> RUNE_WIZARD = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerCaster("rune_wizard", "符文巫师", 1.0F, 3.2F, DarkCaster.Profile.RUNE_WIZARD)),
+    public static final RegistryObject<EntityType<DarkCaster>> RUNE_WIZARD = withAttributes(registerCaster("rune_wizard", "符文巫师", 1.0F, 3.2F, DarkCaster.Profile.RUNE_WIZARD),
             () -> CreatureAttributeBuilder.creature().maxHealth(312).armor(14).armorToughness(6).attackDamage(104).knockbackResistance(0.73).followRange(32)
                     .projectile(ModEntities.RUNE_BLAST, projectile -> projectile.damage(42))
                     .build());
 
     // 地下与洞穴：岩石巨人及稀有敌怪
-    public static final RegistryObject<EntityType<RockGolem>> ROCK_GOLEM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("rock_golem", "岩石巨人", EntityType.Builder.of(RockGolem::new, MobCategory.MONSTER).sized(1.5F, 2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<RockGolem>> ROCK_GOLEM = withAttributes(registerEntity("rock_golem", "岩石巨人", EntityType.Builder.of(RockGolem::new, MobCategory.MONSTER).sized(1.5F, 2F).fireImmune().clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(520).armor(16).armorToughness(7).attackDamage(45).knockbackResistance(0.91).movementSpeed(0.2).followRange(32)
                     .projectile(ModEntities.THROWN_ROCK, projectile -> projectile.damage(21))
                     .build());
@@ -402,17 +402,17 @@ public class MonsterEntities {
                     .state(JellyFish.CombatState.PULSING, state -> state.duration(80).attackInterval(20))
                     .state(JellyFish.SpecialAttack.THORNS, state -> state.multiply(Attributes.ATTACK_DAMAGE, 1.3))
                     .build());
-    public static final RegistryObject<EntityType<AnglerFish>> ANGLER_FISH = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("angler_fish", "琵琶鱼", EntityType.Builder.of(AnglerFish::new, MobCategory.MONSTER).sized(0.8F, 0.6F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<AnglerFish>> ANGLER_FISH = withAttributes(registerEntity("angler_fish", "琵琶鱼", EntityType.Builder.of(AnglerFish::new, MobCategory.MONSTER).sized(0.8F, 0.6F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.aquatic().maxHealth(47).armor(10).armorToughness(4).attackDamage(42).followRange(24).movementSpeed(1.5).attackKnockback(0.5).knockbackResistance(0.1).build());
 
     // 蜘蛛洞：爬墙蜘蛛与黑隐士
-    public static final RegistryObject<EntityType<ClimbingSpider>> WALL_CREEPER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("wall_creeper", "爬墙蜘蛛", EntityType.Builder.<ClimbingSpider>of((type, level) -> new ClimbingSpider(type, level, ClimbingSpider.Kind.WALL), MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<ClimbingSpider>> WALL_CREEPER = withAttributes(registerEntity("wall_creeper", "爬墙蜘蛛", EntityType.Builder.<ClimbingSpider>of((type, level) -> new ClimbingSpider(type, level, ClimbingSpider.Kind.WALL), MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(42).armor(5).armorToughness(2).attackDamage(16).followRange(32).knockbackResistance(0.78).movementSpeed(0.23)
                     .state(ClimbingSpider.CombatState.SPITTING, state -> state.attackInterval(60))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(46).attackDamage(14).armor(5).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(46).attackDamage(14).armor(5).armorToughness(2))
                     .build());
-    public static final RegistryObject<EntityType<ClimbingSpider>> BLACK_RECLUSE = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("black_recluse", "黑隐士", EntityType.Builder.<ClimbingSpider>of((type, level) -> new ClimbingSpider(type, level, ClimbingSpider.Kind.BLACK_RECLUSE), MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<ClimbingSpider>> BLACK_RECLUSE = withAttributes(registerEntity("black_recluse", "黑隐士", EntityType.Builder.<ClimbingSpider>of((type, level) -> new ClimbingSpider(type, level, ClimbingSpider.Kind.BLACK_RECLUSE), MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(182).armor(18).armorToughness(8).attackDamage(47).followRange(32).knockbackResistance(0.78).movementSpeed(0.28)
                     .state(ClimbingSpider.CombatState.CLIMBING, state -> state.multiply(Attributes.ATTACK_DAMAGE, 10.0 / 9.0))
                     .state(ClimbingSpider.CombatState.SPITTING, state -> state.attackInterval(60))
@@ -420,7 +420,7 @@ public class MonsterEntities {
                     .build());
 
     // 生命树：侏儒
-    public static final RegistryObject<EntityType<Gnome>> GNOME = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("gnome", "侏儒", EntityType.Builder.of(Gnome::new, MobCategory.MONSTER).sized(0.5F, 0.8F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<Gnome>> GNOME = withAttributes(registerEntity("gnome", "侏儒", EntityType.Builder.of(Gnome::new, MobCategory.MONSTER).sized(0.5F, 0.8F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(13).armor(0).armorToughness(0).attackDamage(6).movementSpeed(0.3).followRange(24).knockbackResistance(0.1).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(72).attackDamage(23).armor(0).armorToughness(0))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(86).attackDamage(28).armor(0).armorToughness(0))
                     .build());
@@ -434,7 +434,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(23).attackDamage(11).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(46).attackDamage(23).armor(8).armorToughness(3))
                     .build());
-    public static final RegistryObject<EntityType<GraniteGolem>> GRANITE_GOLEM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("granite_golem", "花岗岩巨人", EntityType.Builder.of(GraniteGolem::new, MobCategory.MONSTER).sized(1.7F, 2.3F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<GraniteGolem>> GRANITE_GOLEM = withAttributes(registerEntity("granite_golem", "花岗岩巨人", EntityType.Builder.of(GraniteGolem::new, MobCategory.MONSTER).sized(1.7F, 2.3F).fireImmune().clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(58).armor(9).armorToughness(3).attackDamage(16).knockbackResistance(0.69).movementSpeed(0.2)
                     .state(GraniteGolem.DefensePhase.ACTIVE, state -> state.attackInterval(100))
                     .state(GraniteGolem.DefensePhase.ENTERING, state -> state.duration(5))
@@ -445,7 +445,7 @@ public class MonsterEntities {
                     .build());
 
     // 大理石洞：装甲步兵
-    public static final RegistryObject<EntityType<Hoplite>> HOPLITE = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("hoplite", "装甲步兵", EntityType.Builder.of(Hoplite::new, MobCategory.MONSTER).sized(1.0F, 2.7F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<Hoplite>> HOPLITE = withAttributes(registerEntity("hoplite", "装甲步兵", EntityType.Builder.of(Hoplite::new, MobCategory.MONSTER).sized(1.0F, 2.7F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(37).armor(5).armorToughness(2).attackDamage(12).knockbackResistance(0.64).movementSpeed(0.23).followRange(32)
                     .projectile(ModEntities.HOPLITE_JAVELIN, projectile -> projectile.damage(19))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(10).armor(5).armorToughness(2))
@@ -472,7 +472,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(28).attackDamage(12).armor(6).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(55).attackDamage(24).armor(11).armorToughness(4))
                     .build());
-    public static final RegistryObject<EntityType<Hornet>> MOSS_HORNET = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("moss_hornet", "苔藓黄蜂", EntityType.Builder.<Hornet>of(Hornet::new, MobCategory.MONSTER).sized(0.8F, 1.8F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<Hornet>> MOSS_HORNET = withAttributes(registerEntity("moss_hornet", "苔藓黄蜂", EntityType.Builder.<Hornet>of(Hornet::new, MobCategory.MONSTER).sized(0.8F, 1.8F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(115).armor(10).armorToughness(4).attackDamage(37).followRange(32).attackKnockback(0).knockbackResistance(0.55).movementSpeed(0.5)
                     .projectile(ModEntities.HORNET_STINGER, projectile -> projectile.damage(32))
                     .build());
@@ -509,7 +509,7 @@ public class MonsterEntities {
                     .build());
 
     // 丛林：蜘蛛、蹦跳兽与陆龟
-    public static final RegistryObject<EntityType<ClimbingSpider>> JUNGLE_CREEPER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("jungle_creeper", "丛林蜘蛛", EntityType.Builder.<ClimbingSpider>of((type, level) -> new ClimbingSpider(type, level, ClimbingSpider.Kind.JUNGLE), MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<ClimbingSpider>> JUNGLE_CREEPER = withAttributes(registerEntity("jungle_creeper", "丛林蜘蛛", EntityType.Builder.<ClimbingSpider>of((type, level) -> new ClimbingSpider(type, level, ClimbingSpider.Kind.JUNGLE), MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(13).armorToughness(5).attackDamage(52).followRange(32).knockbackResistance(0.78).movementSpeed(0.28)
                     .state(ClimbingSpider.CombatState.SPITTING, state -> state.attackInterval(60))
                     .projectile(ModEntities.SPIDER_WEB_SPIT, projectile -> projectile.damage(10).speed(0.8).lifetime(80))
@@ -526,7 +526,7 @@ public class MonsterEntities {
                     .build());
 
     // 丛林：骷髅博士
-    public static final RegistryObject<EntityType<BaseWarriorMonster>> DOCTOR_BONES = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("doctor_bones", "骷髅博士", 1.0F, 2.0F, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.0, true, BaseWarriorMonster.DoorBehavior.BLOOD_MOON)),
+    public static final RegistryObject<EntityType<BaseWarriorMonster>> DOCTOR_BONES = withAttributes(registerLand("doctor_bones", "骷髅博士", 1.0F, 2.0F, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.0, true, BaseWarriorMonster.DoorBehavior.BLOOD_MOON),
             () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(5).armorToughness(2).attackDamage(11).knockbackResistance(0.55).followRange(32).build());
 
     // 丛林水域：食人鱼与巨骨舌鱼
@@ -565,7 +565,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(11).armor(5).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(41).attackDamage(11).armor(5).armorToughness(2))
                     .build());
-    public static final RegistryObject<EntityType<MeleeSkeleton>> ARMORED_VIKING = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerSkeleton("armored_viking", "装甲维京海盗", 0.8F, 2.35F, MeleeSkeleton.BehaviorProfile.ARMORED_VIKING)),
+    public static final RegistryObject<EntityType<MeleeSkeleton>> ARMORED_VIKING = withAttributes(registerSkeleton("armored_viking", "装甲维京海盗", 0.8F, 2.35F, MeleeSkeleton.BehaviorProfile.ARMORED_VIKING),
             () -> CreatureAttributeBuilder.creature().maxHealth(146).armor(13).armorToughness(5).attackDamage(26).knockbackResistance(0.6).movementSpeed(0.23).followRange(32).build());
 
     // 冰雪：蝙蝠、雪怪与陆龟
@@ -578,7 +578,7 @@ public class MonsterEntities {
             () -> CreatureAttributeBuilder.creature().maxHealth(37).armor(6).armorToughness(2).attackDamage(14).followRange(60).attackKnockback(0.1).knockbackResistance(0.1).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(12).armor(6).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(41).attackDamage(12).armor(6).armorToughness(2))
                     .build());
-    public static final RegistryObject<EntityType<GiantTortoise>> ICE_TORTOISE = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("ice_tortoise", "冰雪陆龟", EntityType.Builder.of(GiantTortoise::new, MobCategory.MONSTER).sized(2.25F, 1.85F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<GiantTortoise>> ICE_TORTOISE = withAttributes(registerEntity("ice_tortoise", "冰雪陆龟", EntityType.Builder.of(GiantTortoise::new, MobCategory.MONSTER).sized(2.25F, 1.85F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(13).armorToughness(5).attackDamage(29).followRange(48).attackKnockback(1).knockbackResistance(0.73).movementSpeed(0.2)
                     .state(GiantTortoise.Phase.SPINNING, state -> state.multiply(Attributes.ATTACK_DAMAGE, 1.8).multiplyBase(Attributes.ARMOR, 2))
                     .state(GiantTortoise.Phase.RETRACTING, state -> state.duration(10))
@@ -588,11 +588,11 @@ public class MonsterEntities {
                     .build());
 
     // 冰雪：冰雪精与鱼人
-    public static final RegistryObject<EntityType<IceElemental>> ICE_ELEMENTAL = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("ice_elemental", "冰雪精", EntityType.Builder.of(IceElemental::new, MobCategory.MONSTER).sized(1.2F, 1.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<IceElemental>> ICE_ELEMENTAL = withAttributes(registerEntity("ice_elemental", "冰雪精", EntityType.Builder.of(IceElemental::new, MobCategory.MONSTER).sized(1.2F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(9).armorToughness(4).attackDamage(29).knockbackResistance(0.46).movementSpeed(0.18).followRange(40)
                     .projectile(ModEntities.FROST_BLAST, projectile -> projectile.damage(47))
                     .build());
-    public static final RegistryObject<EntityType<FrostFighter>> ICY_MERMAN = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("icy_merman", "冰雪人鱼", EntityType.Builder.<FrostFighter>of((type, level) -> new FrostFighter(type, level, FrostFighter.Kind.MERMAN), MobCategory.MONSTER).sized(0.8F, 2.1F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<FrostFighter>> ICY_MERMAN = withAttributes(registerEntity("icy_merman", "冰雪人鱼", EntityType.Builder.<FrostFighter>of((type, level) -> new FrostFighter(type, level, FrostFighter.Kind.MERMAN), MobCategory.MONSTER).sized(0.8F, 2.1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(146).armor(14).armorToughness(6).attackDamage(32).knockbackResistance(0.55).movementSpeed(0.23).followRange(32)
                     .state(FrostFighter.CombatState.SHOOTING, state -> state.moveSpeed(1).attackInterval(35))
                     .state(FrostFighter.CombatState.WOUNDED, state -> state.moveSpeed(2).attackInterval(10))
@@ -618,16 +618,16 @@ public class MonsterEntities {
                     .build());
 
     // 地下沙漠：蚁狮及幼虫
-    public static final RegistryObject<EntityType<Antlion>> ANTLION = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("antlion", "蚁狮", EntityType.Builder.of(Antlion::new, MobCategory.MONSTER).sized(1.2F, 0.8F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<Antlion>> ANTLION = withAttributes(registerEntity("antlion", "蚁狮", EntityType.Builder.of(Antlion::new, MobCategory.MONSTER).sized(1.2F, 0.8F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(24).armor(3).armorToughness(1).attackDamage(6).movementSpeed(0.0).knockbackResistance(1.0).followRange(24).projectile(ModEntities.ANTLION_SAND_BALL, projectile -> projectile.damage(10).speed(1.1).lifetime(120))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(52).attackDamage(9).armor(6).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(77).attackDamage(14).armor(9).armorToughness(3))
                     .build());
-    public static final RegistryObject<EntityType<BaseWarriorMonster>> ANTLION_LARVA = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("antlion_larva", "蚁狮幼虫", 0.7F, 0.5F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.3, true)),
+    public static final RegistryObject<EntityType<BaseWarriorMonster>> ANTLION_LARVA = withAttributes(registerLand("antlion_larva", "蚁狮幼虫", 0.7F, 0.5F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.3, true),
             () -> CreatureAttributeBuilder.creature().maxHealth(16).armor(1).armorToughness(0).attackDamage(6).movementSpeed(0.3).knockbackResistance(0.33).followRange(24).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(69).attackDamage(19).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(86).attackDamage(23).armor(5).armorToughness(2))
                     .build());
-    public static final RegistryObject<EntityType<AntlionCharger>> ANTLION_CHARGER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("antlion_charger", "蚁狮马", EntityType.Builder.of(AntlionCharger::new, MobCategory.MONSTER).sized(1.2F, 0.8F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<AntlionCharger>> ANTLION_CHARGER = withAttributes(registerEntity("antlion_charger", "蚁狮马", EntityType.Builder.of(AntlionCharger::new, MobCategory.MONSTER).sized(1.2F, 0.8F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(42).armor(5).armorToughness(2).attackDamage(13).movementSpeed(0.25).knockbackResistance(0.55).followRange(32).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(46).attackDamage(12).armor(5).armorToughness(2))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(46).attackDamage(12).armor(5).armorToughness(2))
                     .build());
@@ -644,7 +644,7 @@ public class MonsterEntities {
 
     // 地下沙漠：蛇蜥怪、沙贼与沙漠蠕虫
     /// 蛇蜥怪：追击时进入疾跑（移动速度 +0.15）并播放 `move.run`，失去目标后回到 `move.walk`。
-    public static final RegistryObject<EntityType<BaseWarriorMonster>> BASILISK = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerAcceleratingLand("basilisk", "蛇蜥怪", 1.6F, 1.55F, 0.15, 1.8, true, BaseWarriorMonster.LandAnimationProfile.WALK_RUN, BaseWarriorMonster.LandSoundProfile.ROUTINE)),
+    public static final RegistryObject<EntityType<BaseWarriorMonster>> BASILISK = withAttributes(registerAcceleratingLand("basilisk", "蛇蜥怪", 1.6F, 1.55F, 0.15, 1.8, true, BaseWarriorMonster.LandAnimationProfile.WALK_RUN, BaseWarriorMonster.LandSoundProfile.ROUTINE),
             () -> CreatureAttributeBuilder.creature().maxHealth(141).armor(16).armorToughness(6).attackDamage(34).followRange(32).movementSpeed(0.35).attackKnockback(1).knockbackResistance(0.73).build());
     public static final RegistryObject<EntityType<SandPoacher>> SAND_POACHER = withAttributes(registerEntity("sand_poacher", "沙贼", EntityType.Builder.of(SandPoacher::new, MobCategory.MONSTER).sized(1.8F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(167).armor(11).armorToughness(4).attackDamage(35).followRange(64).attackKnockback(1).knockbackResistance(0.55).stepHeight(3.2).jumpStrength(0.5)
@@ -692,7 +692,7 @@ public class MonsterEntities {
             () -> CreatureAttributeBuilder.creature().maxHealth(94).armor(9).armorToughness(3).attackDamage(32).followRange(48).attackKnockback(1).knockbackResistance(0.55).stepHeight(3.2).jumpStrength(0.5)
                     .state(JumpingWarriorMonster.CombatState.WOUNDED, state -> state.multiply(Attributes.MOVEMENT_SPEED, 2))
                     .build());
-    public static final RegistryObject<EntityType<DesertSpirit>> DESERT_SPIRIT = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("desert_spirit", "沙漠幽魂", EntityType.Builder.of(DesertSpirit::new, MobCategory.MONSTER).sized(1.0F, 2.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<DesertSpirit>> DESERT_SPIRIT = withAttributes(registerEntity("desert_spirit", "沙漠幽魂", EntityType.Builder.of(DesertSpirit::new, MobCategory.MONSTER).sized(1.0F, 2.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(115).armor(9).armorToughness(4).attackDamage(21).knockbackResistance(1.0).followRange(32)
                     .projectile(ModEntities.DESERT_SPIRIT_CURSE, projectile -> projectile.damage(23))
                     .build());
@@ -750,14 +750,14 @@ public class MonsterEntities {
                             .attribute(Attributes.ARMOR_TOUGHNESS, byWorldPhase(2, 2, 4)))
                     .build());
     public static final RegistryObject<EntityType<BaseWormPart>> WORLD_FEEDER_SEGMENT = registerWormSegment("world_feeder_segment", "吞世怪体节");
-    public static final RegistryObject<EntityType<SimpleWormMonster>> WORLD_FEEDER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("world_feeder", "吞世怪", EntityType.Builder.<SimpleWormMonster>of((type, level) -> new SimpleWormMonster(type, level, SimpleWormMonster.Role.CORRUPTION, SimpleWormMonster.Anatomy.WORLD_FEEDER, MonsterEntities.WORLD_FEEDER_SEGMENT.get()), MobCategory.MONSTER).sized(2.0F, 1.1F).clientTrackingRange(10).updateInterval(1))),
+    public static final RegistryObject<EntityType<SimpleWormMonster>> WORLD_FEEDER = withAttributes(registerEntity("world_feeder", "吞世怪", EntityType.Builder.<SimpleWormMonster>of((type, level) -> new SimpleWormMonster(type, level, SimpleWormMonster.Role.CORRUPTION, SimpleWormMonster.Anatomy.WORLD_FEEDER, MonsterEntities.WORLD_FEEDER_SEGMENT.get()), MobCategory.MONSTER).sized(2.0F, 1.1F).clientTrackingRange(10).updateInterval(1)),
             () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(17).armorToughness(7).attackDamage(37).knockbackResistance(1.0).followRange(32).state(BaseWormMonster.BodySection.HEAD, state -> state.attribute(Attributes.ATTACK_DAMAGE, 37).attribute(Attributes.ARMOR, 17).attribute(Attributes.ARMOR_TOUGHNESS, 7))
                     .state(BaseWormMonster.BodySection.BODY, state -> state.attribute(Attributes.ATTACK_DAMAGE, 29).attribute(Attributes.ARMOR, 18).attribute(Attributes.ARMOR_TOUGHNESS, 8))
                     .state(BaseWormMonster.BodySection.TAIL, state -> state.attribute(Attributes.ATTACK_DAMAGE, 21).attribute(Attributes.ARMOR, 20).attribute(Attributes.ARMOR_TOUGHNESS, 8))
                     .build());
 
     // 腐化：爬藤怪与宝箱怪
-    public static final RegistryObject<EntityType<SpittingPlant>> CLINGER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("clinger", "爬藤怪", EntityType.Builder.<SpittingPlant>of((type, level) -> new SpittingPlant(type, level, Snatcher.Profile.CLINGER), MobCategory.MONSTER).sized(1.0F, 1.0F).fireImmune().clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<SpittingPlant>> CLINGER = withAttributes(registerEntity("clinger", "爬藤怪", EntityType.Builder.<SpittingPlant>of((type, level) -> new SpittingPlant(type, level, Snatcher.Profile.CLINGER), MobCategory.MONSTER).sized(1.0F, 1.0F).fireImmune().clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(167).armor(14).armorToughness(6).attackDamage(37).followRange(32).knockbackResistance(0.82)
                     .projectile(ModEntities.CLINGER_FLAME, projectile -> projectile.damage(18))
                     .build());
@@ -798,7 +798,7 @@ public class MonsterEntities {
     // 猩红水域：血蛭与血水母
     public static final RegistryObject<EntityType<Piranha>> BLOOD_FEEDER = withAttributes(registerEntity("blood_feeder", "嗜血怪", EntityType.Builder.<Piranha>of(Piranha::new, MobCategory.MONSTER).sized(0.7F, 0.5F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.aquatic().maxHealth(78).armor(9).armorToughness(4).attackDamage(26).followRange(32).movementSpeed(1.2).attackKnockback(0.5).knockbackResistance(0.10).build());
-    public static final RegistryObject<EntityType<JellyFish>> BLOOD_JELLY = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("blood_jelly", "血水母", EntityType.Builder.<JellyFish>of((type, level) -> new JellyFish(type, level, JellyFish.Profile.ROUTINE), MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<JellyFish>> BLOOD_JELLY = withAttributes(registerEntity("blood_jelly", "血水母", EntityType.Builder.<JellyFish>of((type, level) -> new JellyFish(type, level, JellyFish.Profile.ROUTINE), MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.aquatic().maxHealth(78).armor(9).armorToughness(4).attackDamage(39).followRange(20).movementSpeed(1.2).attackKnockback(0.5).knockbackResistance(0.1)
                     .state(JellyFish.CombatState.PURSUING, state -> state.duration(150))
                     .state(JellyFish.CombatState.PULSING, state -> state.duration(80).attackInterval(20))
@@ -816,7 +816,7 @@ public class MonsterEntities {
     // 神圣：史莱姆、蝙蝠与妖精
     public static final RegistryObject<EntityType<LuminousSlime>> LUMINOUS_SLIME = withAttributes(registerEntity("luminous_slime", "夜明史莱姆", EntityType.Builder.of(LuminousSlime::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.slime().maxHealth(94).armor(14).armorToughness(6).attackDamage(37).build());
-    public static final RegistryObject<EntityType<CaveBat>> ILLUMINANT_BAT = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("illuminant_bat", "夜明蝙蝠", EntityType.Builder.<CaveBat>of((type, level) -> new CaveBat(type, level, CaveBat.Variant.ILLUMINANT), MobCategory.MONSTER).sized(0.8F, 1.35F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<CaveBat>> ILLUMINANT_BAT = withAttributes(registerEntity("illuminant_bat", "夜明蝙蝠", EntityType.Builder.<CaveBat>of((type, level) -> new CaveBat(type, level, CaveBat.Variant.ILLUMINANT), MobCategory.MONSTER).sized(0.8F, 1.35F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(14).armorToughness(6).attackDamage(39).followRange(32).attackKnockback(0.2).knockbackResistance(0.33).build());
     public static final RegistryObject<EntityType<Pixie>> PIXIE = withAttributes(registerEntity("pixie", "妖精", EntityType.Builder.of(Pixie::new, MobCategory.MONSTER).sized(1.0F, 1.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(78).armor(9).armorToughness(4).attackDamage(29).followRange(16).attackKnockback(1).knockbackResistance(0.46).build());
@@ -865,17 +865,17 @@ public class MonsterEntities {
                     .build());
 
     // 发光蘑菇：真菌球怪
-    public static final RegistryObject<EntityType<Snatcher>> FUNGI_BULB = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerSnatcher("fungi_bulb", "真菌球怪", Snatcher.Profile.FUNGI_BULB)),
+    public static final RegistryObject<EntityType<Snatcher>> FUNGI_BULB = withAttributes(registerSnatcher("fungi_bulb", "真菌球怪", Snatcher.Profile.FUNGI_BULB),
             () -> CreatureAttributeBuilder.creature().maxHealth(47).armor(2).armorToughness(0).attackDamage(13).followRange(20).knockbackResistance(1).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(52).attackDamage(11).armor(2).armorToughness(0))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(103).attackDamage(23).armor(4).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<SpittingPlant>> GIANT_FUNGI_BULB = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("giant_fungi_bulb", "巨型真菌球怪", EntityType.Builder.<SpittingPlant>of((type, level) -> new SpittingPlant(type, level, Snatcher.Profile.GIANT_FUNGI_BULB), MobCategory.MONSTER).sized(1.0F, 1.0F).fireImmune().clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<SpittingPlant>> GIANT_FUNGI_BULB = withAttributes(registerEntity("giant_fungi_bulb", "巨型真菌球怪", EntityType.Builder.<SpittingPlant>of((type, level) -> new SpittingPlant(type, level, Snatcher.Profile.GIANT_FUNGI_BULB), MobCategory.MONSTER).sized(1.0F, 1.0F).fireImmune().clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(156).armor(9).armorToughness(4).attackDamage(37).followRange(40).knockbackResistance(1)
                     .projectile(ModEntities.FUNGI_SPORE, projectile -> projectile.damage(byWorldPhase(42, 42, 37)))
                     .build());
 
     // 发光蘑菇水域：蘑菇水母
-    public static final RegistryObject<EntityType<JellyFish>> FUNGO_FISH = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("fungo_fish", "蘑菇鱼", EntityType.Builder.<JellyFish>of((type, level) -> new JellyFish(type, level, JellyFish.Profile.FUNGO), MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<JellyFish>> FUNGO_FISH = withAttributes(registerEntity("fungo_fish", "蘑菇鱼", EntityType.Builder.<JellyFish>of((type, level) -> new JellyFish(type, level, JellyFish.Profile.FUNGO), MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.aquatic().maxHealth(73).armor(9).armorToughness(4).attackDamage(47).followRange(20).movementSpeed(1.2).attackKnockback(0.5).knockbackResistance(0.1)
                     .state(JellyFish.CombatState.PURSUING, state -> state.duration(150))
                     .state(JellyFish.CombatState.PULSING, state -> state.duration(80).attackInterval(20))
@@ -958,8 +958,8 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(23).attackDamage(17).armor(3).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(23).attackDamage(17).armor(3).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<DungeonSpirit>> DUNGEON_SPIRIT = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("dungeon_spirit", "地牢幽魂", EntityType.Builder.of(DungeonSpirit::new, MobCategory.MONSTER).sized(0.8F, 0.7F).clientTrackingRange(10))),
-            () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(14).armorToughness(6).attackDamage(37).movementSpeed(0.35).followRange(32).knockbackResistance(0.8).gravity(0).build());
+    public static final RegistryObject<EntityType<DungeonSpirit>> DUNGEON_SPIRIT = withAttributes(registerEntity("dungeon_spirit", "地牢幽魂", EntityType.Builder.of(DungeonSpirit::new, MobCategory.MONSTER).sized(0.8F, 0.7F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(14).armorToughness(6).attackDamage(37).movementSpeed(0.35).followRange(32).knockbackResistance(0.82).gravity(0).build());
 
     // 地牢：圣骑士与骷髅李
     public static final RegistryObject<EntityType<Paladin>> PALADIN = withAttributes(registerEntity("paladin", "圣骑士", EntityType.Builder.of(Paladin::new, MobCategory.MONSTER).sized(1.2F, 2.4F).clientTrackingRange(10)),
@@ -975,7 +975,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(86).attackDamage(14).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(86).attackDamage(14).armor(4).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<WaterBoltMimic>> WATER_BOLT_MIMIC = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("water_bolt_mimic", "水矢宝箱怪", EntityType.Builder.of(WaterBoltMimic::new, MobCategory.MONSTER).sized(1.0F, 0.9F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<WaterBoltMimic>> WATER_BOLT_MIMIC = withAttributes(registerEntity("water_bolt_mimic", "水矢宝箱怪", EntityType.Builder.of(WaterBoltMimic::new, MobCategory.MONSTER).sized(1.0F, 0.9F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(32).armor(2).armorToughness(0).attackDamage(11).followRange(32).knockbackResistance(0.82)
                     .projectile(ModEntities.DARK_CASTER_PROJECTILE, projectile -> projectile.attackDamage(1))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(69).attackDamage(19).armor(4).armorToughness(1))
@@ -993,7 +993,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(26).attackDamage(17).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(26).attackDamage(17).armor(4).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<CaveBat>> LAVA_BAT = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("lava_bat", "熔岩蝙蝠", EntityType.Builder.<CaveBat>of((type, level) -> new CaveBat(type, level, CaveBat.Variant.LAVA), MobCategory.MONSTER).sized(0.8F, 1.25F).clientTrackingRange(10).fireImmune())),
+    public static final RegistryObject<EntityType<CaveBat>> LAVA_BAT = withAttributes(registerEntity("lava_bat", "熔岩蝙蝠", EntityType.Builder.<CaveBat>of((type, level) -> new CaveBat(type, level, CaveBat.Variant.LAVA), MobCategory.MONSTER).sized(0.8F, 1.25F).clientTrackingRange(10).fireImmune()),
             () -> CreatureAttributeBuilder.creature().maxHealth(84).armor(8).armorToughness(3).attackDamage(26).followRange(32).attackKnockback(0.2).knockbackResistance(0.46).build());
 
     // 地狱：恶魔与火小鬼
@@ -1009,7 +1009,7 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(81).attackDamage(15).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(81).attackDamage(15).armor(4).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<RedDevil>> RED_DEVIL = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("red_devil", "红魔鬼", EntityType.Builder.<RedDevil>of(RedDevil::new, MobCategory.MONSTER).sized(1.0F, 2.0F).clientTrackingRange(10).fireImmune())),
+    public static final RegistryObject<EntityType<RedDevil>> RED_DEVIL = withAttributes(registerEntity("red_devil", "红魔鬼", EntityType.Builder.<RedDevil>of(RedDevil::new, MobCategory.MONSTER).sized(1.0F, 2.0F).clientTrackingRange(10).fireImmune()),
             () -> CreatureAttributeBuilder.creature().maxHealth(312).armor(18).armorToughness(8).attackDamage(26).followRange(32).knockbackResistance(0.55)
                     .projectile(ModEntities.UNHOLY_TRIDENT, projectile -> projectile.damage(84))
                     .build());
@@ -1062,11 +1062,11 @@ public class MonsterEntities {
                     .build());
 
     // 血月与墓地：僵尸新郎、新娘
-    public static final RegistryObject<EntityType<BaseWarriorMonster>> THE_GROOM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("the_groom", "僵尸新郎", 1.0F, 2.5F, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.0, true, BaseWarriorMonster.DoorBehavior.BLOOD_MOON)),
+    public static final RegistryObject<EntityType<BaseWarriorMonster>> THE_GROOM = withAttributes(registerLand("the_groom", "僵尸新郎", 1.0F, 2.5F, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.0, true, BaseWarriorMonster.DoorBehavior.BLOOD_MOON),
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(4).armorToughness(1).attackDamage(8).knockbackResistance(0.55).followRange(32).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(115).attackDamage(7).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(115).attackDamage(7).armor(4).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<BaseWarriorMonster>> THE_BRIDE = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerLand("the_bride", "僵尸新娘", 1.0F, 2.0F, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.0, true, BaseWarriorMonster.DoorBehavior.BLOOD_MOON)),
+    public static final RegistryObject<EntityType<BaseWarriorMonster>> THE_BRIDE = withAttributes(registerLand("the_bride", "僵尸新娘", 1.0F, 2.0F, BaseWarriorMonster.LandSoundProfile.ZOMBIE, BaseWarriorMonster.LandAnimationProfile.NONE, 1.0, true, BaseWarriorMonster.DoorBehavior.BLOOD_MOON),
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(4).armorToughness(1).attackDamage(8).knockbackResistance(0.55).followRange(32).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(115).attackDamage(7).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(115).attackDamage(7).armor(4).armorToughness(1))
                     .build());
@@ -1074,32 +1074,32 @@ public class MonsterEntities {
     // 血月垂钓：游荡眼球怪与僵尸鱼人
     public static final RegistryObject<EntityType<FlyingFishMonster>> WANDERING_EYE_FISH = withAttributes(registerFlyingFish("wandering_eye_fish", "游荡眼球怪鱼", 1.2F, 1.2F, new FlyingFishMonster.PursuitProfile(0.98, 2.2, 0.01, 10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(156).armor(9).armorToughness(3).attackDamage(19).followRange(60).attackKnockback(1).knockbackResistance(1).movementSpeed(2.2).build());
-    public static final RegistryObject<EntityType<ZombieMerman>> ZOMBIE_MERMAN = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("zombie_merman", "僵尸人鱼", EntityType.Builder.<ZombieMerman>of(ZombieMerman::new, MobCategory.MONSTER).sized(1.0F, 2.0F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<ZombieMerman>> ZOMBIE_MERMAN = withAttributes(registerEntity("zombie_merman", "僵尸人鱼", EntityType.Builder.<ZombieMerman>of(ZombieMerman::new, MobCategory.MONSTER).sized(1.0F, 2.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(9).armorToughness(4).attackDamage(21).followRange(48).knockbackResistance(1).movementSpeed(0.2)
                     .state(ZombieMerman.MovementState.SWIMMING, state -> state.moveSpeed(0.6))
                     .state(ZombieMerman.MovementState.WOUNDED, state -> state.multiply(Attributes.MOVEMENT_SPEED, 3.5))
                     .build());
 
     // 血月与邪恶转化：企鹅和金鱼
-    public static final RegistryObject<EntityType<EvilPenguin>> CORRUPT_PENGUIN = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("corrupt_penguin", "腐化企鹅", EntityType.Builder.of(EvilPenguin::new, MobCategory.MONSTER).sized(0.7F, 1.0F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<EvilPenguin>> CORRUPT_PENGUIN = withAttributes(registerEntity("corrupt_penguin", "腐化企鹅", EntityType.Builder.of(EvilPenguin::new, MobCategory.MONSTER).sized(0.7F, 1.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(37).armor(2).armorToughness(0).attackDamage(11).followRange(32).attackKnockback(1).knockbackResistance(0.1).movementSpeed(0.25).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(9).armor(2).armorToughness(0))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(81).attackDamage(19).armor(4).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<EvilPenguin>> VICIOUS_PENGUIN = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("vicious_penguin", "毒企鹅", EntityType.Builder.of(EvilPenguin::new, MobCategory.MONSTER).sized(0.7F, 1.0F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<EvilPenguin>> VICIOUS_PENGUIN = withAttributes(registerEntity("vicious_penguin", "毒企鹅", EntityType.Builder.of(EvilPenguin::new, MobCategory.MONSTER).sized(0.7F, 1.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(39).armor(3).armorToughness(1).attackDamage(11).followRange(32).attackKnockback(1).knockbackResistance(0.1).movementSpeed(0.25).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(43).attackDamage(10).armor(3).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(86).attackDamage(20).armor(5).armorToughness(2))
                     .build());
-    public static final RegistryObject<EntityType<Piranha>> CORRUPT_GOLDFISH = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("corrupt_goldfish", "腐化金鱼", EntityType.Builder.<Piranha>of((type, level) -> new Piranha(type, level, Piranha.AnimationProfile.GOLDFISH), MobCategory.MONSTER).sized(0.6F, 0.45F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<Piranha>> CORRUPT_GOLDFISH = withAttributes(registerEntity("corrupt_goldfish", "腐化金鱼", EntityType.Builder.<Piranha>of((type, level) -> new Piranha(type, level, Piranha.AnimationProfile.GOLDFISH), MobCategory.MONSTER).sized(0.6F, 0.45F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.aquatic().maxHealth(52).armor(3).armorToughness(1).attackDamage(16).followRange(20).movementSpeed(1.2).attackKnockback(0.5).knockbackResistance(0.1).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(58).attackDamage(14).armor(3).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(58).attackDamage(14).armor(3).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<Piranha>> VICIOUS_GOLDFISH = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("vicious_goldfish", "毒金鱼", EntityType.Builder.<Piranha>of((type, level) -> new Piranha(type, level, Piranha.AnimationProfile.GOLDFISH), MobCategory.MONSTER).sized(0.6F, 0.45F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<Piranha>> VICIOUS_GOLDFISH = withAttributes(registerEntity("vicious_goldfish", "毒金鱼", EntityType.Builder.<Piranha>of((type, level) -> new Piranha(type, level, Piranha.AnimationProfile.GOLDFISH), MobCategory.MONSTER).sized(0.6F, 0.45F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.aquatic().maxHealth(58).armor(4).armorToughness(1).attackDamage(17).followRange(20).movementSpeed(1.2).attackKnockback(0.5).knockbackResistance(0.1).phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(63).attackDamage(15).armor(4).armorToughness(1))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(63).attackDamage(15).armor(4).armorToughness(1))
                     .build());
 
     // 满月：狼人
-    public static final RegistryObject<EntityType<Werewolf>> WEREWOLF = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("werewolf", "狼人", EntityType.Builder.of(Werewolf::new, MobCategory.MONSTER).sized(0.9F, 2.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<Werewolf>> WEREWOLF = withAttributes(registerEntity("werewolf", "狼人", EntityType.Builder.of(Werewolf::new, MobCategory.MONSTER).sized(0.9F, 2.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(182).armor(18).armorToughness(7).attackDamage(37).followRange(32).attackKnockback(1).knockbackResistance(0.64).movementSpeed(0.3).build());
 
     // 雨天：飞鱼与愤怒雨云怪
@@ -1108,13 +1108,13 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(46).attackDamage(17).armor(8).armorToughness(3))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(58).attackDamage(21).armor(9).armorToughness(4))
                     .build());
-    public static final RegistryObject<EntityType<AngryNimbus>> ANGRY_NIMBUS = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("angry_nimbus", "愤怒雨云怪", EntityType.Builder.of(AngryNimbus::new, MobCategory.MONSTER).sized(2.0F, 1.4F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<AngryNimbus>> ANGRY_NIMBUS = withAttributes(registerEntity("angry_nimbus", "愤怒雨云怪", EntityType.Builder.of(AngryNimbus::new, MobCategory.MONSTER).sized(2.0F, 1.4F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(156).armor(11).armorToughness(4).attackDamage(26).knockbackResistance(0.73).movementSpeed(0.3).flyingSpeed(0.5).followRange(48)
                     .projectile(ModEntities.NIMBUS_RAIN, projectile -> projectile.damage(21))
                     .build());
 
     // 暴风雪：冰雪巨人
-    public static final RegistryObject<EntityType<FrostFighter>> ICE_GOLEM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("ice_golem", "冰雪巨人", EntityType.Builder.<FrostFighter>of((type, level) -> new FrostFighter(type, level, FrostFighter.Kind.GOLEM), MobCategory.MONSTER).sized(3F, 8.0F).clientTrackingRange(12))),
+    public static final RegistryObject<EntityType<FrostFighter>> ICE_GOLEM = withAttributes(registerEntity("ice_golem", "冰雪巨人", EntityType.Builder.<FrostFighter>of((type, level) -> new FrostFighter(type, level, FrostFighter.Kind.GOLEM), MobCategory.MONSTER).sized(3F, 8.0F).clientTrackingRange(12)),
             () -> CreatureAttributeBuilder.creature().maxHealth(2080).armor(15).armorToughness(6).attackDamage(32).knockbackResistance(0.96).movementSpeed(0.2).followRange(48)
                     .state(FrostFighter.CombatState.SHOOTING, state -> state.moveSpeed(0.6).attackInterval(20, 309))
                     .state(FrostFighter.CombatState.WOUNDED, state -> state.moveSpeed(2).attackInterval(10))
@@ -1122,9 +1122,9 @@ public class MonsterEntities {
                     .build());
 
     // 大风天：大风气球怪与愤怒蒲公英
-    public static final RegistryObject<EntityType<WindyBalloon>> WINDY_BALLOON = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("windy_balloon", "大风气球怪", EntityType.Builder.<WindyBalloon>of(WindyBalloon::new, MobCategory.MONSTER).sized(0.8F, 1.0F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<WindyBalloon>> WINDY_BALLOON = withAttributes(registerEntity("windy_balloon", "大风气球怪", EntityType.Builder.<WindyBalloon>of(WindyBalloon::new, MobCategory.MONSTER).sized(0.8F, 1.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(1).armor(0).attackDamage(0).knockbackResistance(0.7).followRange(16).build());
-    public static final RegistryObject<EntityType<AngryDandelion>> ANGRY_DANDELION = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("angry_dandelion", "愤怒蒲公英", EntityType.Builder.of(AngryDandelion::new, MobCategory.MONSTER).sized(1.0F, 1.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<AngryDandelion>> ANGRY_DANDELION = withAttributes(registerEntity("angry_dandelion", "愤怒蒲公英", EntityType.Builder.of(AngryDandelion::new, MobCategory.MONSTER).sized(1.0F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(26).armor(0).armorToughness(0).attackDamage(8).knockbackResistance(1.0).movementSpeed(0.0).followRange(32)
                     .projectile(ModEntities.DANDELION_SEED, projectile -> projectile.damage(8))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(58).attackDamage(14).armor(0).armorToughness(0))
@@ -1132,7 +1132,7 @@ public class MonsterEntities {
                     .build());
 
     // 沙尘暴：愤怒翻滚怪
-    public static final RegistryObject<EntityType<AngryTumbler>> ANGRY_TUMBLER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("angry_tumbler", "愤怒翻滚怪", EntityType.Builder.<AngryTumbler>of(AngryTumbler::new, MobCategory.MONSTER).sized(1.0F, 1.0F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<AngryTumbler>> ANGRY_TUMBLER = withAttributes(registerEntity("angry_tumbler", "愤怒翻滚怪", EntityType.Builder.<AngryTumbler>of(AngryTumbler::new, MobCategory.MONSTER).sized(1.0F, 1.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(26).armor(3).armorToughness(1).attackDamage(16).knockbackResistance(0.28).movementSpeed(0.25).followRange(32)
                     .state(AngryTumbler.MovementState.PURSUING, state -> state.chargeSpeed(2).duration(25))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(29).attackDamage(14).armor(3).armorToughness(1))
@@ -1140,13 +1140,13 @@ public class MonsterEntities {
                     .build());
 
     // 沙尘暴：普通、腐化、猩红与神圣沙鲨
-    public static final RegistryObject<EntityType<SandShark>> SAND_SHARK = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("sand_shark", "沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<SandShark>> SAND_SHARK = withAttributes(registerEntity("sand_shark", "沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(188).armor(9).armorToughness(4).attackDamage(26).knockbackResistance(0.19).followRange(40).build());
-    public static final RegistryObject<EntityType<SandShark>> BONE_BITER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("bone_biter", "噬骨沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<SandShark>> BONE_BITER = withAttributes(registerEntity("bone_biter", "噬骨沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(198).armor(11).armorToughness(4).attackDamage(32).knockbackResistance(0.28).followRange(40).build());
-    public static final RegistryObject<EntityType<SandShark>> FLESH_REAVER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("flesh_reaver", "戮血沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<SandShark>> FLESH_REAVER = withAttributes(registerEntity("flesh_reaver", "戮血沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(10).armorToughness(4).attackDamage(34).knockbackResistance(0.28).followRange(40).build());
-    public static final RegistryObject<EntityType<SandShark>> CRYSTAL_THRESHER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("crystal_thresher", "水晶沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<SandShark>> CRYSTAL_THRESHER = withAttributes(registerEntity("crystal_thresher", "水晶沙鲨", EntityType.Builder.<SandShark>of(SandShark::new, MobCategory.MONSTER).sized(1.8F, 1.1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(234).armor(12).armorToughness(5).attackDamage(29).knockbackResistance(0.37).followRange(40).build());
 
     // 哥布林入侵前哨：侦察兵
@@ -1189,11 +1189,11 @@ public class MonsterEntities {
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(46).attackDamage(19).armor(2).armorToughness(0))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(69).attackDamage(28).armor(3).armorToughness(1))
                     .build());
-    public static final RegistryObject<EntityType<GoblinWarlock>> GOBLIN_WARLOCK = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("goblin_warlock", "哥布林术士", EntityType.Builder.of(GoblinWarlock::new, MobCategory.MONSTER).sized(0.8F, 1.9F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<GoblinWarlock>> GOBLIN_WARLOCK = withAttributes(registerEntity("goblin_warlock", "哥布林术士", EntityType.Builder.of(GoblinWarlock::new, MobCategory.MONSTER).sized(0.8F, 1.9F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(884).armor(12).armorToughness(5).attackDamage(42).movementSpeed(0.3).followRange(48).knockbackResistance(0.87)
                     .projectile(ModEntities.CHAOS_BALL_PROJECTILE, projectile -> projectile.damage(42).scaleWithAttack(42))
                     .build());
-    public static final RegistryObject<EntityType<ShadowflameApparition>> SHADOWFLAME_APPARITION = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("shadowflame_apparition", "暗影焰幻鬼", EntityType.Builder.of(ShadowflameApparition::new, MobCategory.MONSTER).sized(0.8F, 1.0F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<ShadowflameApparition>> SHADOWFLAME_APPARITION = withAttributes(registerEntity("shadowflame_apparition", "暗影焰幻鬼", EntityType.Builder.of(ShadowflameApparition::new, MobCategory.MONSTER).sized(0.8F, 1.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(80).armor(9).armorToughness(3).attackDamage(21).followRange(48).knockbackResistance(1).build());
 
     // 海盗入侵：水手与私船海盗
@@ -1229,13 +1229,13 @@ public class MonsterEntities {
     public static final RegistryObject<EntityType<PirateFlyingMonster>> PIRATES_CURSE = withAttributes(registerEntityWithEnglishName("pirates_curse", "海盗诅咒", "Pirate's Curse", EntityType.Builder.<PirateFlyingMonster>of((type, level) -> new PirateFlyingMonster(type, level, true), MobCategory.MONSTER).sized(0.8F, 1.3F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(10).armorToughness(4).attackDamage(39).movementSpeed(0.3).followRange(40).knockbackResistance(0.82).build());
     //火星人事件
-    public static final RegistryObject<EntityType<MartianProbe>> MARTIAN_PROBE = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("martian_probe", "火星探测器", EntityType.Builder.of(MartianProbe::new, MobCategory.MONSTER).sized(1.4F, 1.0F).clientTrackingRange(12))),
+    public static final RegistryObject<EntityType<MartianProbe>> MARTIAN_PROBE = withAttributes(registerEntity("martian_probe", "火星探测器", EntityType.Builder.of(MartianProbe::new, MobCategory.MONSTER).sized(1.4F, 1.0F).clientTrackingRange(12)),
             () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(3).armorToughness(1).attackDamage(3).followRange(48).movementSpeed(0.25).flyingSpeed(0.65).knockbackResistance(0.4).build());
-    public static final RegistryObject<EntityType<MartianEngineer>> MARTIAN_ENGINEER = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("martian_engineer", "火星工程师", EntityType.Builder.of(MartianEngineer::new, MobCategory.MONSTER).sized(0.8F, 2.0F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<MartianEngineer>> MARTIAN_ENGINEER = withAttributes(registerEntity("martian_engineer", "火星工程师", EntityType.Builder.of(MartianEngineer::new, MobCategory.MONSTER).sized(0.8F, 2.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(16).armorToughness(6).attackDamage(21).followRange(40).movementSpeed(0.24).knockbackResistance(0.55)
                     .projectile(ModEntities.MONSTER_LASER, projectile -> projectile.damage(16))
                     .build());
-    public static final RegistryObject<EntityType<TeslaTurret>> TESLA_TURRET = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("tesla_turret", "特斯拉炮塔", EntityType.Builder.of(TeslaTurret::new, MobCategory.MONSTER).sized(1.0F, 1.2F).clientTrackingRange(10))),
+    public static final RegistryObject<EntityType<TeslaTurret>> TESLA_TURRET = withAttributes(registerEntity("tesla_turret", "特斯拉炮塔", EntityType.Builder.of(TeslaTurret::new, MobCategory.MONSTER).sized(1.0F, 1.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(18).armorToughness(8).attackDamage(6).followRange(36).movementSpeed(0.01).knockbackResistance(1.0)
                     .projectile(ModEntities.MARTIAN_ELECTRIC_BOLT, projectile -> projectile.damage(30))
                     .build());
@@ -1254,7 +1254,7 @@ public class MonsterEntities {
                     .state(MartianOfficer.ShieldState.BARRIER, state -> state.attribute(Attributes.MAX_HEALTH, 260).armor(9).attribute(Attributes.ARMOR_TOUGHNESS, 4))
                     .build());
     public static final RegistryObject<EntityType<MartianWalker>> MARTIAN_WALKER = withAttributes(registerEntity("martian_walker", "火星走妖", EntityType.Builder.of(MartianWalker::new, MobCategory.MONSTER).sized(2.8F, 7.5F).clientTrackingRange(16)),
-            () -> CreatureAttributeBuilder.creature().maxHealth(1040).armor(18).armorToughness(8).attackDamage(32).followRange(48).movementSpeed(0.55).knockbackResistance(1)
+            () -> CreatureAttributeBuilder.creature().maxHealth(884).armor(18).armorToughness(8).attackDamage(32).followRange(48).movementSpeed(0.55).knockbackResistance(1)
                     .projectile(ModEntities.MONSTER_LASER, projectile -> projectile.damage(37))
                     .build());
 
@@ -1312,9 +1312,9 @@ public class MonsterEntities {
                     .build());
 
     // 城镇史莱姆救援：摇晃宝箱与气球史莱姆
-    public static final RegistryObject<EntityType<TownSlimeRescue>> OLD_SHAKING_CHEST = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("old_shaking_chest", "老旧摇摇箱", EntityType.Builder.<TownSlimeRescue>of((type, level) -> new TownSlimeRescue(type, level, false), MobCategory.CREATURE).sized(0.8F, 0.8F))),
+    public static final RegistryObject<EntityType<TownSlimeRescue>> OLD_SHAKING_CHEST = withAttributes(registerEntity("old_shaking_chest", "老旧摇摇箱", EntityType.Builder.<TownSlimeRescue>of((type, level) -> new TownSlimeRescue(type, level, false), MobCategory.CREATURE).sized(0.8F, 0.8F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(250).armor(5).attackDamage(0).movementSpeed(0.2).knockbackResistance(0.3).armorToughness(2).build());
-    public static final RegistryObject<EntityType<TownSlimeRescue>> CLUMSY_BALLOON_SLIME = withAttributes(DevelopmentSpawnPolicy.developmentOnly(registerEntity("clumsy_balloon_slime", "笨拙气球史莱姆", EntityType.Builder.<TownSlimeRescue>of((type, level) -> new TownSlimeRescue(type, level, true), MobCategory.CREATURE).sized(0.8F, 0.8F))),
+    public static final RegistryObject<EntityType<TownSlimeRescue>> CLUMSY_BALLOON_SLIME = withAttributes(registerEntity("clumsy_balloon_slime", "笨拙气球史莱姆", EntityType.Builder.<TownSlimeRescue>of((type, level) -> new TownSlimeRescue(type, level, true), MobCategory.CREATURE).sized(0.8F, 0.8F)),
             () -> CreatureAttributeBuilder.creature().maxHealth(1).attackDamage(0).movementSpeed(0.0).build());
 
     // 特殊史莱姆：青团与甜蜜变种

@@ -27,9 +27,9 @@ public class HostileBunny extends Bunny implements Enemy {
         super.setBunnyVariant(crimson ? Variant.VICIOUS : Variant.CORRUPT);
         if (!level().isClientSide) {
             float healthRatio = getHealth() / getMaxHealth();
-            getAttribute(Attributes.MAX_HEALTH).setBaseValue(crimson ? 75.0 : 70.0);
-            getAttribute(Attributes.ARMOR).setBaseValue(crimson ? 5.0 : 4.0);
-            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(crimson ? 21.0 : 20.0);
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(crimson ? 39.0 : 37.0);
+            getAttribute(Attributes.ARMOR).setBaseValue(crimson ? 3.0 : 2.0);
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(11.0);
             setHealth(getMaxHealth() * healthRatio);
         }
     }

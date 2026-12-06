@@ -45,25 +45,25 @@ public class CritterEntities {
             () -> CreatureAttributeBuilder.flyingCritter().build());
     public static final RegistryObject<EntityType<Grasshopper>> GRASSHOPPER = withAttributes(registerInsect("grasshopper", "蚱蜢", Grasshopper::new),
             () -> CreatureAttributeBuilder.insect().build());
-    public static final RegistryObject<EntityType<Stinkbug>> STINKBUG = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("stinkbug", "臭虫", Stinkbug::new, 0.6F, 0.3F, 8)),
+    public static final RegistryObject<EntityType<Stinkbug>> STINKBUG = withAttributes(register("stinkbug", "臭虫", Stinkbug::new, 0.6F, 0.3F, 8),
             () -> CreatureAttributeBuilder.flyingCritter().maxHealth(5).build());
 
     // 地表夜间：萤火虫与仙灵
-    public static final RegistryObject<EntityType<GlowBug>> FIREFLY = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("firefly", "萤火虫", (type, level) -> new GlowBug(type, level, "fly"), 0.4F, 0.3F, 8)),
+    public static final RegistryObject<EntityType<GlowBug>> FIREFLY = withAttributes(register("firefly", "萤火虫", (type, level) -> new GlowBug(type, level, "fly"), 0.4F, 0.3F, 8),
             () -> CreatureAttributeBuilder.flyingCritter().build());
     public static final RegistryObject<EntityType<Fairy>> FAIRY = withAttributes(registerInsect("fairy", "仙灵", Fairy::new),
             () -> CreatureAttributeBuilder.flyingCritter().build());
 
     // 地表动物：飘飘羊与红棕咯菇
-    public static final RegistryObject<EntityType<CloudSheep>> CLOUD_SHEEP = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("cloud_sheep", "飘飘羊", CloudSheep::new, 1.2F, 1.2F, 10)),
+    public static final RegistryObject<EntityType<CloudSheep>> CLOUD_SHEEP = withAttributes(register("cloud_sheep", "飘飘羊", CloudSheep::new, 1.2F, 1.2F, 10),
             () -> CreatureAttributeBuilder.from(Sheep.createAttributes()).build());
-    public static final RegistryObject<EntityType<Cluckshroom>> CLUCKSHROOM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("cluckshroom", "咯菇", (type, level) -> new Cluckshroom(type, level, false), 0.6F, 1.2F, 10)),
+    public static final RegistryObject<EntityType<Cluckshroom>> CLUCKSHROOM = withAttributes(register("cluckshroom", "咯菇", (type, level) -> new Cluckshroom(type, level, false), 0.6F, 1.2F, 10),
             () -> CreatureAttributeBuilder.from(Chicken.createAttributes()).build());
 
     // 淡水与岸边：鸭、金鱼与蜻蜓
     public static final RegistryObject<EntityType<Duck>> DUCK = withAttributes(registerEntityType("duck", "鸭", id -> EntityType.Builder.of(Duck::new, MobCategory.CREATURE).sized(0.4F, 0.7F).eyeHeight(0.644F).passengerAttachments(new Vec3(0.0, 0.7, -0.1)).clientTrackingRange(10).build(id.toString())),
             () -> CreatureAttributeBuilder.critter().maxHealth(4).movementSpeed(0.25).flyingSpeed(0.35).waterMovementEfficiency(1).fallDamageMultiplier(0).build());
-    public static final RegistryObject<EntityType<Goldfish>> GOLDFISH = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("goldfish", "金鱼", Goldfish::new, 0.6F, 0.45F, 8)),
+    public static final RegistryObject<EntityType<Goldfish>> GOLDFISH = withAttributes(register("goldfish", "金鱼", Goldfish::new, 0.6F, 0.45F, 8),
             () -> CreatureAttributeBuilder.critter().maxHealth(5).movementSpeed(0.2).build());
     public static final RegistryObject<EntityType<Dragonfly>> DRAGONFLY = withAttributes(registerInsect("dragonfly", "蜻蜓", Dragonfly::new),
             () -> CreatureAttributeBuilder.flyingCritter().build());
@@ -73,7 +73,7 @@ public class CritterEntities {
             () -> CreatureAttributeBuilder.critter().maxHealth(21).armor(5).attackDamage(10).movementSpeed(0.2).followRange(20).knockbackResistance(0.25).build());
 
     // 冰雪：企鹅
-    public static final RegistryObject<EntityType<Penguin>> PENGUIN = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("penguin", "企鹅", Penguin::new, 0.7F, 1.0F, 8)),
+    public static final RegistryObject<EntityType<Penguin>> PENGUIN = withAttributes(register("penguin", "企鹅", Penguin::new, 0.7F, 1.0F, 8),
             () -> CreatureAttributeBuilder.critter().maxHealth(5).movementSpeed(0.2).build());
 
     // 沙漠：蝎子
@@ -85,11 +85,11 @@ public class CritterEntities {
             () -> CreatureAttributeBuilder.insect().build());
     public static final RegistryObject<EntityType<Sluggy>> SLUGGY = withAttributes(registerInsect("sluggy", "鼻涕虫", Sluggy::new),
             () -> CreatureAttributeBuilder.insect().build());
-    public static final RegistryObject<EntityType<SimpleCritter>> BUGGY = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("buggy", "蚜虫", (type, level) -> new SimpleCritter(type, level, "no_wing"), 0.45F, 0.35F, 8)),
+    public static final RegistryObject<EntityType<SimpleCritter>> BUGGY = withAttributes(register("buggy", "蚜虫", (type, level) -> new SimpleCritter(type, level, "no_wing"), 0.45F, 0.35F, 8),
             () -> CreatureAttributeBuilder.insect().maxHealth(5).build());
 
     // 丛林：神秘青蛙
-    public static final RegistryObject<EntityType<MysticFrog>> MYSTIC_FROG = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("mystic_frog", "神秘青蛙", MysticFrog::new, 0.5F, 0.5F, 8)),
+    public static final RegistryObject<EntityType<MysticFrog>> MYSTIC_FROG = withAttributes(register("mystic_frog", "神秘青蛙", MysticFrog::new, 0.5F, 0.5F, 8),
             () -> CreatureAttributeBuilder.from(Frog.createAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 5)).build());
 
     // 地下与洞穴：蠕虫和蜗牛
@@ -107,17 +107,17 @@ public class CritterEntities {
     // 发光蘑菇：发光蜗牛与松露虫
     public static final RegistryObject<EntityType<Snail>> GLOWING_SNAIL = withAttributes(registerInsect("glowing_snail", "发光蜗牛", (type, level) -> new Snail(type, level, Snail.Profile.GLOWING)),
             () -> CreatureAttributeBuilder.insect().build());
-    public static final RegistryObject<EntityType<TruffleWorm>> TRUFFLE_WORM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("truffle_worm", "松露虫", TruffleWorm::new, 0.7F, 0.25F, 8)),
+    public static final RegistryObject<EntityType<TruffleWorm>> TRUFFLE_WORM = withAttributes(register("truffle_worm", "松露虫", TruffleWorm::new, 0.7F, 0.25F, 8),
             () -> CreatureAttributeBuilder.insect().build());
 
     // 发光蘑菇：发光哞菇与发光咯菇
-    public static final RegistryObject<EntityType<GlowingMooshroom>> GLOWING_MOOSHROOM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("glowing_mooshroom", "发光哞菇", GlowingMooshroom::new, 1.0F, 2.15F, 10)),
+    public static final RegistryObject<EntityType<GlowingMooshroom>> GLOWING_MOOSHROOM = withAttributes(register("glowing_mooshroom", "发光哞菇", GlowingMooshroom::new, 1.0F, 2.15F, 10),
             () -> CreatureAttributeBuilder.from(Cow.createAttributes()).build());
-    public static final RegistryObject<EntityType<Cluckshroom>> GLOWING_CLUCKSHROOM = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("glowing_cluckshroom", "发光咯菇", (type, level) -> new Cluckshroom(type, level, true), 0.6F, 1.2F, 10)),
+    public static final RegistryObject<EntityType<Cluckshroom>> GLOWING_CLUCKSHROOM = withAttributes(register("glowing_cluckshroom", "发光咯菇", (type, level) -> new Cluckshroom(type, level, true), 0.6F, 1.2F, 10),
             () -> CreatureAttributeBuilder.from(Chicken.createAttributes()).build());
 
     // 神圣：荧光虫与七彩草蛉
-    public static final RegistryObject<EntityType<GlowBug>> LIGHTNING_BUG = withAttributes(DevelopmentSpawnPolicy.developmentOnly(register("lightning_bug", "荧光虫", (type, level) -> new GlowBug(type, level, "idle"), 0.4F, 0.3F, 8)),
+    public static final RegistryObject<EntityType<GlowBug>> LIGHTNING_BUG = withAttributes(register("lightning_bug", "荧光虫", (type, level) -> new GlowBug(type, level, "idle"), 0.4F, 0.3F, 8),
             () -> CreatureAttributeBuilder.flyingCritter().build());
     public static final RegistryObject<EntityType<PrismaticLacewing>> PRISMATIC_LACEWING = withAttributes(registerInsect("prismatic_lacewing", "七彩草蛉", PrismaticLacewing::new),
             () -> CreatureAttributeBuilder.flyingCritter().build());

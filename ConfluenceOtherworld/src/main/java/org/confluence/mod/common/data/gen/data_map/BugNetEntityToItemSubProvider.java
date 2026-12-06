@@ -13,6 +13,7 @@ import org.confluence.mod.common.entity.animal.*;
 import org.confluence.mod.common.init.ModDataMaps;
 import org.confluence.mod.common.init.entity.CritterEntities;
 import org.confluence.mod.common.init.item.BaitItems;
+import org.confluence.mod.common.init.item.FoodItems;
 import org.mesdag.portlib.datamap.PortDataMapProvider;
 import org.mesdag.portlib.registries.PortDeferredItem;
 
@@ -35,6 +36,7 @@ public final class BugNetEntityToItemSubProvider {
                 .add(CritterEntities.STINKBUG, BaitItems.STINKBUG)
                 .add(CritterEntities.SNAIL, BaitItems.SNAIL)
                 .add(CritterEntities.TRUFFLE_WORM, BaitItems.TRUFFLE_WORM)
+                .add(CritterEntities.GOLDFISH, FoodItems.GOLDFISH)
                 .add(CritterEntities.FIREFLY, BaitItems.FIREFLY)
                 .add(CritterEntities.LIGHTNING_BUG, BaitItems.LIGHTNING_BUG)
                 .add(CritterEntities.BUTTERFLY, List.of(

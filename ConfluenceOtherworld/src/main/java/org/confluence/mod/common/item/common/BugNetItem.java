@@ -61,12 +61,15 @@ public class BugNetItem extends CustomRarityItem {
             }
             if (player.isLocalPlayer()) {
                 ((LocalPlayer) player).connection.send(ServerboundInteractPacket.createInteractionPacket(interactionTarget, false, InteractionHand.MAIN_HAND));
-            } else if (predicate.test(interactionTarget) && interactionTarget.getBoundingBox().getSize() <= maxSize) {
+            } else if (predicate.test(interactionTarget)) {
                 if (interactionTarget instanceof org.confluence.mod.common.entity.animal.MysticFrog frog) {
                     frog.escapeNet();
                     break l;
                 }
                 ItemStack itemStack = BugNetEntityToItem.getItem((ServerPlayer) player, interactionTarget);
+                // 配了捕获产物的生物不受尺寸限制（金鱼、松露虫这种比阈值略大的小动物），
+                // 没配产物的仍按 maxSize 兜底，免得把大型动物装成展示框物品。
+                if (itemStack == null && interactionTarget.getBoundingBox().getSize() > maxSize) break l;
                 if (itemStack == null) {
                     itemStack = ModItems.ENTITY_DISPLAY.toStack();
                     interactionTarget.setYRot(0.0F);

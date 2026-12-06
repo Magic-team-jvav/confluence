@@ -1623,7 +1623,6 @@ public class ModDataProvider {
                             new MobSpawnSettings.SpawnerData(MonsterEntities.THE_BRIDE.get(), 2, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_DANDELION.get(), 10, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.WINDY_BALLOON.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GNOME.get(), 10, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_NIMBUS.get(), 10, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GREEN_DUMPLING_SLIME.get(), 30, 1, 3),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GREEN_SLIME.get(), 45, 3, 3),
@@ -2416,7 +2415,12 @@ public class ModDataProvider {
             context.register(ModStructures.Keys.HEAVEN_ISLANDS, new HeavenIslandsStructure(settings(overworld, GenerationStep.Decoration.TOP_LAYER_MODIFICATION)));
             context.register(ModStructures.Keys.ICE_THORN, new IceThornStructure(settings(biome.getOrThrow(PortTags.Biomes.IS_SNOWY), GenerationStep.Decoration.TOP_LAYER_MODIFICATION)));
             context.register(ModStructures.Keys.LIVING_MAHOGANY_TREE, new LivingMahoganyTreeStructure(settings(biome.getOrThrow(PortTags.Biomes.IS_JUNGLE), GenerationStep.Decoration.VEGETAL_DECORATION)));
-            context.register(ModStructures.Keys.LIVING_TREE, new LivingTreeStructure(settings(biome.getOrThrow(PortTags.Biomes.IS_FOREST), GenerationStep.Decoration.VEGETAL_DECORATION)));
+            /// 生命树：侏儒只在这里生成；结构生成覆盖会替换该结构范围内的原版 monster 生成表
+            context.register(ModStructures.Keys.LIVING_TREE, new LivingTreeStructure(new Structure.StructureSettings(biome.getOrThrow(PortTags.Biomes.IS_FOREST), Map.of(
+                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.PIECE, WeightedRandomList.create(
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.GNOME.get(), 10, 1, 1)
+                    ))
+            ), GenerationStep.Decoration.VEGETAL_DECORATION, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.MINE_TUNNELS, new MineTunnelsStructure(settings(biome.getOrThrow(ModTags.Biomes.HAS_STRUCTURE_MINE_TUNNELS), GenerationStep.Decoration.UNDERGROUND_STRUCTURES)));
             context.register(ModStructures.Keys.OASIS, new OasisStructure(settings(biome.getOrThrow(PortTags.Biomes.IS_DESERT), GenerationStep.Decoration.TOP_LAYER_MODIFICATION)));
             context.register(ModStructures.Keys.OBSIDIAN_PILLAR, new ObsidianPillarStructure(settings(HolderSet.direct(biome.getOrThrow(ModBiomes.CHORUS_FOREST)), GenerationStep.Decoration.VEGETAL_DECORATION)));

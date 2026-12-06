@@ -28,6 +28,8 @@ public final class ModParticleTypes {
     public static final PortRegistryEntry<ParticleType<?>, SimpleParticleType> LIGHT_BANE_DUST = PARTICLES.register("lights_bane_dust", true);
     public static final PortRegistryEntry<ParticleType<?>, SimpleParticleType> LIGHT_BANE_FADE = PARTICLES.register("lights_bane_fade", true);
     public static final PortRegistryEntry<ParticleType<?>, SimpleParticleType> ECTO_MIST = PARTICLES.register("ecto_mist", true);
+    /// 花园侏儒的破坏粒子。
+    public static final PortRegistryEntry<ParticleType<?>, SimpleParticleType> GARDEN_GNOME_PARTICLE = PARTICLES.register("garden_gnome_particle", true);
     public static final PortRegistryEntry<ParticleType<?>, SimpleParticleType> SPORE_CLOUD = PARTICLES.register("spore_cloud", true);
     public static final PortRegistryEntry<ParticleType<?>, SimpleParticleType> SPIT_GLOW = PARTICLES.register("spit_glow", true);
     public static final PortRegistryEntry<ParticleType<?>, SimpleParticleType> VOID_SEA_SUSPENDED = PARTICLES.register("void_sea_suspended", true);

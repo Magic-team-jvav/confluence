@@ -257,13 +257,12 @@ public final class SpawnPlacementChecks {
         return OverworldUtils.belowSurface(pos.getY()) && !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, spawnType, pos, random);
     }
 
-    /// 侏儒只在不露天的生命树结构内生成。
+    /// 侏儒只在不露天的生命树内部生成。
+    ///
+    /// 结构归属交给 `living_tree` 的 `spawn_overrides`（结构范围内的 monster 表被替换成侏儒），
+    /// 这里只负责剩下的环境条件，不再自己查结构——旧写法「群系表 + 结构判定」会让它占着森林的刷新权重。
     public static boolean checkGnomeSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (level.canSeeSky(pos) || !checkMonsterSpawnRules(type, level, reason, pos, random))
-            return false;
-        ServerLevel world = level.getLevel();
-        var tree = world.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ModStructures.Keys.LIVING_TREE);
-        return tree != null && world.structureManager().getStructureWithPieceAt(pos, tree).isValid();
+        return !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, reason, pos, random);
     }
 
     /// 普通敌怪的宽松高度入口，适用于由候选群系另行限定环境的类型。

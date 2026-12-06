@@ -337,7 +337,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(MonsterEntities.ICE_SLIME, builder -> builder.order(21800).rarity(1).background(SNOW).filters(FilterEntry.SNOW, FilterEntry.DAYTIME))
                 .add(MonsterEntities.FROZEN_ZOMBIE, builder -> builder.order(21900).rarity(2).background(SNOW_MOON).filters(FilterEntry.SNOW, FilterEntry.NIGHTTIME))
                 .add(MonsterEntities.PINK_FROZEN_ZOMBIE, builder -> builder.order(21910).rarity(5).background(SNOW_MOON).filters(FilterEntry.SNOW, FilterEntry.NIGHTTIME))
-                .add(MonsterEntities.ICE_GOLEM, builder -> builder.order(22300).rarity(5).background(SNOW).filters(FilterEntry.RARE_CREATURE, FilterEntry.RAIN, FilterEntry.SNOW))
+                .add(MonsterEntities.ICE_GOLEM, builder -> builder.order(22300).rarity(5).background(SNOW).filters(FilterEntry.RARE_CREATURE, FilterEntry.RAIN, FilterEntry.SNOW, FilterEntry.BLIZZARD))
                 /// 冰雪巨人
                 /// 狼
                 .add(MonsterEntities.SPIKED_ICE_SLIME, builder -> builder.order(22200).rarity(2).background(UNDERGROUND_SNOW).filters(FilterEntry.ICE))
@@ -367,7 +367,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(MonsterEntities.TOMB_CRAWLER, builder -> builder.order(23900).rarity(1).background(UNDERGROUND_DESERT).filters(FilterEntry.UNDERGROUND_DESERT))
                 /// 蚁狮
                 .add(MonsterEntities.SAND_POACHER, builder -> builder.order(24100).rarity(2).background(UNDERGROUND_DESERT).filters(FilterEntry.UNDERGROUND_DESERT))
-                .add(MonsterEntities.ANTLION_CHARGER, builder -> builder.order(24600).rarity(2).background(DESERT).filters(FilterEntry.DESERT, FilterEntry.UNDERGROUND_DESERT, FilterEntry.SANDSTORM))
+                .add(MonsterEntities.ANTLION_CHARGER, builder -> builder.order(24600).rarity(2).background(DESERT).filters(FilterEntry.UNDERGROUND_DESERT))
                 .add(MonsterEntities.ANGRY_TUMBLER, builder -> builder.order(24800).rarity(2).background(DESERT).filters(FilterEntry.DESERT, FilterEntry.SANDSTORM))
                 .add(MonsterEntities.GIANT_ANTLION_SWARMER, builder -> builder.order(24200).rarity(2).background(UNDERGROUND_DESERT).filters(FilterEntry.UNDERGROUND_DESERT))
                 /// 蚁狮马
@@ -505,7 +505,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 /// 戮血沙鲨
                 .add(MonsterEntities.BLOOD_MUMMY, builder -> builder.order(35200).rarity(2).background(CRIMSON_DESERT).filters(FilterEntry.CRIMSON_DESERT))
                 .add(MonsterEntities.TAINTED_GHOUL, builder -> builder.order(35300).rarity(2).background(CRIMSON_CAVE_DESERT).filters(FilterEntry.CAVE, FilterEntry.CRIMSON_DESERT))
-                .add(MonsterEntities.DESERT_SPIRIT, builder -> builder.order(36100).rarity(2).background(CORRUPT_CAVE_DESERT).filters(FilterEntry.CORRUPT_CAVE_DESERT, FilterEntry.CRIMSON_CAVE_DESERT))
+                .add(MonsterEntities.DESERT_SPIRIT, builder -> builder.order(36100).rarity(2).background(CORRUPT_CAVE_DESERT).filters(FilterEntry.CORRUPT_CAVE_DESERT, FilterEntry.CRIMSON_CAVE_DESERT, FilterEntry.UNDERGROUND_DESERT))
                 .add(MonsterEntities.DARK_LAMIA, builder -> builder.order(35400).rarity(2).background(CORRUPT_CAVE_DESERT).filters(FilterEntry.CORRUPT_CAVE_DESERT, FilterEntry.CRIMSON_CAVE_DESERT))
                 /// 沙漠幽魂
                 /// 彩虹史莱姆
@@ -727,7 +727,6 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(EntityType.ARMADILLO, builder -> builder.order(60100).rarity(2).background(SURFACE_SUN).filters(surfaceDaytime))
                 .add(EntityType.BAT, builder -> builder.order(60200).rarity(1).background(CAVE).filters(FilterEntry.CAVE))
                 .add(EntityType.CAMEL, builder -> builder.order(60300).rarity(2).background(DESERT_SUN).filters(FilterEntry.DESERT,FilterEntry.DAYTIME))
-                .add(CritterEntities.CLUCKSHROOM, builder -> builder.order(60401).rarity(2).background(SURFACE_SUN).filters(FilterEntry.SURFACE, FilterEntry.DAYTIME))
                 .add(CritterEntities.CLUCKSHROOM, "entity.confluence.brown_cluckshroom", "brown", builder -> builder.order(60402).rarity(3).background(SURFACE_SUN).filters(FilterEntry.SURFACE).entityNbt(tag -> tag.putBoolean("Brown", true)))
                 .add(CritterEntities.GLOWING_CLUCKSHROOM, builder -> builder.order(60403).rarity(3).background(GLOWING_MUSHROOM).filters(FilterEntry.UNDERGROUND_MUSHROOM))
                 .add(EntityType.CHICKEN, builder -> builder.order(60400).rarity(2).background(SURFACE_SUN).filters(surfaceDaytime))
@@ -736,12 +735,10 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(EntityType.DONKEY, builder -> builder.order(60700).rarity(1).background(SURFACE_SUN).filters(surfaceDaytime))
                 .add(EntityType.GLOW_SQUID, builder -> builder.order(60800).rarity(3).background(CAVE).filters(FilterEntry.CAVE))
                 .add(EntityType.HORSE, builder -> builder.order(60900).rarity(1).background(SURFACE_SUN).filters(surfaceDaytime))
-                .add(CritterEntities.GLOWING_MOOSHROOM, builder -> builder.order(61001).rarity(4).background(GLOWING_MUSHROOM).filters(FilterEntry.UNDERGROUND_MUSHROOM))
                 .add(EntityType.MOOSHROOM, builder -> builder.order(61000).rarity(4).background(SURFACE_SUN).filters(surfaceDaytime))
                 .add(EntityType.MULE, builder -> builder.order(61100).rarity(2).background(SURFACE_SUN).filters(surfaceDaytime))
                 .add(EntityType.PIG, builder -> builder.order(61200).rarity(1).background(SURFACE_SUN).filters(surfaceDaytime))
                 .add(EntityType.SALMON, builder -> builder.order(61300).rarity(1).background(OCEAN).filters(FilterEntry.OCEAN,FilterEntry.DAYTIME))
-                .add(CritterEntities.CLOUD_SHEEP, builder -> builder.order(61401).rarity(3).background(SURFACE_SUN).filters(FilterEntry.SURFACE, FilterEntry.DAYTIME))
                 .add(EntityType.SHEEP, builder -> builder.order(61400).rarity(1).background(SURFACE_SUN).filters(surfaceDaytime))
                 .add(EntityType.SKELETON_HORSE, builder -> builder.order(61500).rarity(4).background(SURFACE_NIGHTTIME_RAIN).filters(FilterEntry.SURFACE,FilterEntry.NIGHTTIME,FilterEntry.RAIN))
                 .add(EntityType.SNIFFER, builder -> builder.order(61600).rarity(4).background(SURFACE_SUN).filters(surfaceDaytime))
@@ -807,6 +804,9 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(MonsterEntities.BLOODY_SPORE, builder -> builder.order(70100).rarity(2).background(THE_CRIMSON).filters(FilterEntry.SURFACE,FilterEntry.DAYTIME,FilterEntry.THE_CRIMSON))
                 .add(BossEntities.HILL_OF_FLESH, builder -> builder.order(70200).rarity(4).background(THE_NETHER).filters(FilterEntry.BOSS_ENEMY, FilterEntry.THE_NETHER))
                 .add(MonsterEntities.WITHER_BONE_SERPENT, builder -> builder.order(70300).rarity(3).background(THE_NETHER).filters(FilterEntry.THE_NETHER))
+                .add(CritterEntities.GLOWING_MOOSHROOM, builder -> builder.order(70400).rarity(3).background(GLOWING_MUSHROOM).filters(FilterEntry.UNDERGROUND_MUSHROOM))
+                .add(CritterEntities.CLUCKSHROOM, builder -> builder.order(70500).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
+                .add(CritterEntities.CLOUD_SHEEP, builder -> builder.order(70600).rarity(3).background(SKY).filters(FilterEntry.SKY))
                 .map);
     }
 

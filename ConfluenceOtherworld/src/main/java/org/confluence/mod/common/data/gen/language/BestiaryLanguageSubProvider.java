@@ -584,6 +584,14 @@ public final class BestiaryLanguageSubProvider {
         language.add("bestiary.entity.confluence.slime_zombie.desc", "Sometimes, a slime's victim will turn into a zombie mid-digestion. Walking around like that is quite awkward for both parties.", "有时，史莱姆的猎物在被消化的过程中会变成僵尸。这样“半消化半僵尸”地四处游荡，对双方来说都很尴尬。");
         language.add("bestiary.entity.minecraft.zombie_villager.desc", "Zombie Villagers are infected villagers that can be cured with a Weakness potion and a Golden Apple.", "僵尸村民是被感染的村民，可通过虚弱药水和金苹果治愈。");
         language.add("bestiary.entity.minecraft.zombified_piglin.desc", "Zombified Piglins are neutral mobs in the Nether that counterattack in groups when attacked.", "僵尸猪灵是下界的中立生物，被攻击时会群体反击。");
+        language.add("bestiary.entity.confluence.corrupt_bunny.corrupt.desc", "Bunnies are pure beings that normally resist all forms of Corruption, but will succumb under the effects of a Blood Moon.", "兔兔是纯洁的生物，一般能抵挡各种腐化，但会在血月的影响下屈服。");
+        language.add("bestiary.entity.confluence.vicious_bunny.vicious.desc", "Bunnies are pure beings that normally cannot be afflicted by Crimson, but will succumb under the effects of a Blood Moon.", "兔兔是纯洁的生物，一般不会被猩红折磨，但会在血月的影响下屈服。");
+        /// 原创生物
+        language.add("bestiary.entity.confluence.glowing_mooshroom.desc", "A cow parasitized by shining fungus, it wanders deep into caves and glows all on its own.", "被闪亮真菌寄生的牛，进入了洞穴中独自发光。");
+        language.add("bestiary.entity.confluence.cluckshroom.desc", "The creature in nature that best knows how to pair its own flavor.", "自然界中最懂得搭配自己味道的生物。");
+        language.add("bestiary.entity.confluence.brown_cluckshroom.brown.desc", "The brown ones are harder to spot among dry leaves, but they taste just as good.", "棕色咯菇在枯叶堆里更难发现，但味道一样好。");
+        language.add("bestiary.entity.confluence.glowing_cluckshroom.desc", "The spores it releases let it shine in the dark, and everything it walks past shines along with it.", "它散发的孢子让它在黑暗中发亮，连路过的地方也跟着发光。");
+        language.add("bestiary.entity.confluence.cloud_sheep.desc", "Their weightless bodies let them come and go freely among the floating islands, and sky-island villagers now raise them in great numbers.", "它们轻盈的身躯使得自己能够在空岛中来去自如，现正在被空岛的村民大量养殖。");
         language.add("bestiary.sort_type.attack", "Attack", "攻击");
         language.add("bestiary.sort_type.bestiary_id", "Bestiary ID", "怪物图鉴ID");
         language.add("bestiary.sort_type.coins", "Coins", "钱币");

@@ -1617,7 +1617,7 @@ public class ModDataProvider {
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GHOST.get(), 5, 1, 1),
                             new MobSpawnSettings.SpawnerData(CritterEntities.FAIRY.get(), 3, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.OLD_SHAKING_CHEST.get(), 1, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.GOLDFISH.get(), 10, 1, 3),
+                            new MobSpawnSettings.SpawnerData(CritterEntities.GOLDFISH.get(), 15, 2, 3),
                             new MobSpawnSettings.SpawnerData(CritterEntities.BUNNY.get(), 2, 1, 1),
                             new MobSpawnSettings.SpawnerData(CritterEntities.SQUIRREL.get(), 2, 1, 1)
                     )
@@ -1665,7 +1665,6 @@ public class ModDataProvider {
                             new MobSpawnSettings.SpawnerData(MonsterEntities.THE_BRIDE.get(), 2, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_DANDELION.get(), 10, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.WINDY_BALLOON.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GNOME.get(), 10, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_NIMBUS.get(), 10, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GREEN_DUMPLING_SLIME.get(), 30, 1, 3),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GREEN_SLIME.get(), 45, 3, 3),
@@ -1736,9 +1735,8 @@ public class ModDataProvider {
             ));
             register(context, createModifierKey("night_glow_bugs"), new BiomeModifiers.AddSpawnsBiomeModifier(
                     overworld, List.of(new MobSpawnSettings.SpawnerData(CritterEntities.FIREFLY.get(), 5, 1, 5), new MobSpawnSettings.SpawnerData(CritterEntities.LIGHTNING_BUG.get(), 5, 1, 5))));
-            /// 金鱼的下雨陆地途径（放置判定里限定雨天露天，权重按该途径给到 30）。
             register(context, createModifierKey("rain_goldfish"), new BiomeModifiers.AddSpawnsBiomeModifier(
-                    overworld, List.of(new MobSpawnSettings.SpawnerData(CritterEntities.GOLDFISH.get(), 30, 1, 2))));
+                    overworld, List.of(new MobSpawnSettings.SpawnerData(CritterEntities.GOLDFISH.get(), 600, 2, 2))));
             register(context, createModifierKey("truffle_worm"), new BiomeModifiers.AddSpawnsBiomeModifier(
                     HolderSet.direct(biome.getOrThrow(ModBiomes.GLOWING_MUSHROOM)), List.of(new MobSpawnSettings.SpawnerData(CritterEntities.TRUFFLE_WORM.get(), 2, 1, 1))));
             register(context, createModifierKey("mushroom_animals"), new BiomeModifiers.AddSpawnsBiomeModifier(

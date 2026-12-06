@@ -1877,7 +1877,6 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 Confluence.asResourceKey(Registries.ITEM, "evocation_robe"),
                 Confluence.asResourceKey(Registries.ITEM, "eye_patch"),
                 Confluence.asResourceKey(Registries.ITEM, "gangsta_hat"),
-                Confluence.asResourceKey(Registries.ITEM, "garden_gnome"),
                 Confluence.asResourceKey(Registries.ITEM, "gaze_door"),
                 Confluence.asResourceKey(Registries.ITEM, "gaze_hanging_sign"),
                 Confluence.asResourceKey(Registries.ITEM, "gaze_sign"),

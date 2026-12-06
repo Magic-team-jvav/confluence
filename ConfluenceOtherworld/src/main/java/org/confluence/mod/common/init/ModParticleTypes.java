@@ -33,6 +33,8 @@ public final class ModParticleTypes {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHT_BANE_DUST = register("lights_bane_dust", true);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIGHT_BANE_FADE = register("lights_bane_fade", true);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ECTO_MIST = register("ecto_mist", true);
+    /// 花园侏儒的破坏粒子。
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GARDEN_GNOME_PARTICLE = register("garden_gnome_particle", true);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPORE_CLOUD = register("spore_cloud", true);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPIT_GLOW = register("spit_glow", true);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VOID_SEA_SUSPENDED = register("void_sea_suspended", true);

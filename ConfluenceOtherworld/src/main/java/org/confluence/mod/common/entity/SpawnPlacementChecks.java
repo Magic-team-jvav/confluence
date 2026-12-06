@@ -24,6 +24,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.animal.Worm;
 import org.confluence.mod.common.entity.monster.WaterBoltMimic;
+import org.confluence.mod.common.gameevent.BlizzardGameEvent;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.SandstormGameEvent;
 import org.confluence.mod.common.init.ModBlockCounters;
@@ -77,10 +78,20 @@ public final class SpawnPlacementChecks {
                 && checkMobSpawnRules(type, level, spawnType, pos, random);
     }
 
-    /// 企鹅只在露天雪原地表生成，群系由候选表限定。
-    public static boolean checkSurfacePenguinSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+    /// 地表露天的小动物（企鹅、咯菇）：地表高度 + 露天 + 原版 Mob 基础检查。
+    public static boolean checkSurfaceSkyMobSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return OverworldUtils.inSurface(pos.getY()) && level.canSeeSky(pos)
                 && checkMobSpawnRules(type, level, spawnType, pos, random);
+    }
+
+    /// 飘飘羊只在空岛村结构内生成；云块被登记为「不可生成」（`Blocks::never`），
+    /// 所以这里不用 `checkMobSpawnRules`，改为自检「脚下可站立 + 头顶两格空」。
+    public static boolean checkCloudSheepSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        ServerLevel world = level.getLevel();
+        var village = world.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ModStructures.Keys.SKY_VILLAGE);
+        if (village == null || !world.structureManager().getStructureWithPieceAt(pos, village).isValid()) return false;
+        return level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())
+                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
     }
 
     /// 虫子在浅层地下常驻，降雨时也允许出现在露天地表。
@@ -192,6 +203,14 @@ public final class SpawnPlacementChecks {
     /// 海洋等地表水生小动物（金鱼）要求地表高度的深水体。
     public static boolean checkSurfaceWaterMonsterSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return OverworldUtils.inSurface(pos.getY()) && hasDeepWater(level, pos);
+    }
+
+    /// 金鱼：地表深水体，或**雨天露天地表**（泰拉下雨时金鱼会蹦到陆地上，多生成途径）。
+    public static boolean checkGoldfishSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        if (!OverworldUtils.inSurface(pos.getY())) return false;
+        if (hasDeepWater(level, pos)) return true;
+        return level instanceof ServerLevel world && world.isRaining() && level.canSeeSky(pos)
+                && Mob.checkMobSpawnRules(type, level, spawnType, pos, random);
     }
 
     // ===================== 地表敌怪基础规则 =====================
@@ -689,9 +708,9 @@ public final class SpawnPlacementChecks {
                 || LibDateUtils.isNight(level.getLevel()) && checkGroundSpawn(type, level, spawnType, pos, random);
     }
 
-    /// 冰雪巨人只在露天雪原暴雪期间生成，且同一世界限制数量。
+    /// 冰雪巨人只在露天雪原**暴风雪**期间生成，且同一世界限制数量。
     public static boolean checkIceGolemSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        if (!(level instanceof ServerLevel world) || !world.isRaining() || !level.canSeeSky(pos)
+        if (!(level instanceof ServerLevel world) || !BlizzardGameEvent.INSTANCE.started() || !level.canSeeSky(pos)
                 || !checkSurfaceMobSpawn(type, level, spawnType, pos, random)) return false;
         for (Entity entity : world.getAllEntities()) {
             if (entity.getType() == type && entity.isAlive()) return false;

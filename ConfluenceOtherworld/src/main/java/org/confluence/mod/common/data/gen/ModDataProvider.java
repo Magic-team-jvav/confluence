@@ -1482,15 +1482,15 @@ public class ModDataProvider {
                             new MobSpawnSettings.SpawnerData(MonsterEntities.MUMMY.get(), 53, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.LIGHT_LAMIA.get(), 68, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GHOUL.get(), 53, 2, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BASILISK.get(), 38, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANTLION_CHARGER.get(), 90, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.BASILISK.get(), 30, 1, 1),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANTLION_CHARGER.get(), 70, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ANTLION.get(), 60, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_TUMBLER.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SAND_SHARK.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_BITER.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.FLESH_REAVER.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CRYSTAL_THRESHER.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DESERT_SPIRIT.get(), 30, 1, 1),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.SAND_SHARK.get(), 60, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_BITER.get(), 60, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.FLESH_REAVER.get(), 60, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.CRYSTAL_THRESHER.get(), 60, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.DESERT_SPIRIT.get(), 60, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.SAND_POACHER.get(), 68, 1, 1)
                     )
             ));
@@ -1500,11 +1500,11 @@ public class ModDataProvider {
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_BAT.get(), 210, 1, 2),
                             new MobSpawnSettings.SpawnerData(CritterEntities.PENGUIN.get(), 10, 1, 3),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.UNDEAD_VIKING.get(), 210, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_TORTOISE.get(), 45, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ARMORED_VIKING.get(), 150, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_ELEMENTAL.get(), 90, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICY_MERMAN.get(), 90, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_GOLEM.get(), 3, 1, 1),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_TORTOISE.get(), 25, 1, 1),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.ARMORED_VIKING.get(), 30, 1, 1),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_ELEMENTAL.get(), 30, 1, 1),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICY_MERMAN.get(), 30, 1, 1),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_GOLEM.get(), 15, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.SNOW_FLINX.get(), 195, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.SPIKED_ICE_SLIME.get(), 195, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_SLIME.get(), 23, 1, 2),
@@ -1517,8 +1517,8 @@ public class ModDataProvider {
                     List.of(
                             new MobSpawnSettings.SpawnerData(CritterEntities.MYSTIC_FROG.get(), 10, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.HORNET.get(), 255, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.MOSS_HORNET.get(), 135, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.JUNGLE_CREEPER.get(), 60, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.MOSS_HORNET.get(), 60, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.JUNGLE_CREEPER.get(), 60, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.JUNGLE_BAT.get(), 60, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_FLYING_FOX.get(), 60, 1, 1),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_TORTOISE.get(), 60, 1, 1),
@@ -1648,6 +1648,9 @@ public class ModDataProvider {
             ));
             register(context, createModifierKey("night_glow_bugs"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
                     overworld, List.of(new MobSpawnSettings.SpawnerData(CritterEntities.FIREFLY.get(), 5, 1, 5), new MobSpawnSettings.SpawnerData(CritterEntities.LIGHTNING_BUG.get(), 5, 1, 5))));
+            /// 金鱼的下雨陆地途径（放置判定里限定雨天露天，权重按该途径给到 30）。
+            register(context, createModifierKey("rain_goldfish"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+                    overworld, List.of(new MobSpawnSettings.SpawnerData(CritterEntities.GOLDFISH.get(), 30, 1, 2))));
             register(context, createModifierKey("truffle_worm"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
                     HolderSet.direct(biome.getOrThrow(ModBiomes.GLOWING_MUSHROOM)), List.of(new MobSpawnSettings.SpawnerData(CritterEntities.TRUFFLE_WORM.get(), 2, 1, 1))));
             register(context, createModifierKey("mushroom_animals"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
@@ -2311,19 +2314,19 @@ public class ModDataProvider {
             ));
             context.register(ModStructures.Keys.SPIDER_NEST, new SpiderNestStructure(new Structure.StructureSettings(overworld, Map.of(
                     MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WALL_CREEPER.get(), 80, 2, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLACK_RECLUSE.get(), 80, 2, 3)
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.WALL_CREEPER.get(), 70, 1, 2),
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLACK_RECLUSE.get(), 70, 1, 2)
                     ))
             ), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.GRANITE_CAVE, new GraniteCaveStructure(new Structure.StructureSettings(overworld, Map.of(
                     MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GRANITE_ELEMENTAL.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GRANITE_GOLEM.get(), 30, 1, 1)
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.GRANITE_GOLEM.get(), 60, 1, 1)
                     ))
             ), GenerationStep.Decoration.LOCAL_MODIFICATIONS, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.MARBLE_CAVE, new MarbleCaveStructure(new Structure.StructureSettings(overworld, Map.of(
                     MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.HOPLITE.get(), 30, 1, 2)
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.HOPLITE.get(), 60, 1, 2)
                     ))
             ), GenerationStep.Decoration.LOCAL_MODIFICATIONS, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.DESERT_UNDERGROUND_CABINS, new JigsawStructure(
@@ -2384,7 +2387,7 @@ public class ModDataProvider {
             /// 空岛村庄：飘飘羊只在这里生成；结构生成覆盖会替换该结构范围内的原版 creature 生成表
             context.register(ModStructures.Keys.SKY_VILLAGE, jigsaw(biome.getOrThrow(ModTags.Biomes.HAS_STRUCTURE_SKY_VILLAGE), Map.of(
                     MobCategory.CREATURE, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.PIECE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(CritterEntities.CLOUD_SHEEP.get(), 10, 2, 3)
+                            new MobSpawnSettings.SpawnerData(CritterEntities.CLOUD_SHEEP.get(), 40, 1, 2)
                     ))
             ), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, TerrainAdjustment.NONE, templatePool.getOrThrow(TemplatePools.SKY_VILLAGE$CENTER), 250, 260, 128));
             context.register(ModStructures.Keys.UNDERGROUND_CABINS, jigsaw(biome.getOrThrow(ModTags.Biomes.HAS_STRUCTURE_UNDERGROUND_CABINS), GenerationStep.Decoration.UNDERGROUND_STRUCTURES, TerrainAdjustment.BEARD_THIN, templatePool.getOrThrow(TemplatePools.UNDERGROUND_CABINS$MAIN), -50, 10, 116));

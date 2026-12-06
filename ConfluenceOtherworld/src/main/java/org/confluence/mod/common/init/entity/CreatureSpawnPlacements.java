@@ -31,14 +31,15 @@ public final class CreatureSpawnPlacements {
     }
 
     private static void registerCritters(PortRegisterSpawnPlacementsEvent event) {
-        group(event, PortSpawnPlacementTypes.IN_WATER, SpawnPlacementChecks::checkSurfaceWaterMonsterSpawn, CritterEntities.GOLDFISH);
-        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSurfacePenguinSpawn, CritterEntities.PENGUIN);
-        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkMobSpawnRules, CritterEntities.GLOWING_MOOSHROOM, CritterEntities.GLOWING_CLUCKSHROOM, CritterEntities.CLUCKSHROOM);
+        group(event, PortSpawnPlacementTypes.NO_RESTRICTIONS, SpawnPlacementChecks::checkGoldfishSpawn, CritterEntities.GOLDFISH);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSurfaceSkyMobSpawn, CritterEntities.PENGUIN);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkMobSpawnRules, CritterEntities.GLOWING_MOOSHROOM, CritterEntities.GLOWING_CLUCKSHROOM);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSurfaceSkyMobSpawn, CritterEntities.CLUCKSHROOM);
+        group(event, PortSpawnPlacementTypes.NO_RESTRICTIONS, SpawnPlacementChecks::checkCloudSheepSpawn, CritterEntities.CLOUD_SHEEP);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkFireflySpawn, CritterEntities.FIREFLY);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkLightningBugSpawn, CritterEntities.LIGHTNING_BUG);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkTruffleWormSpawn), CritterEntities.TRUFFLE_WORM);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkAnimalSpawnRules,
-                CritterEntities.CLOUD_SHEEP,
                 CritterEntities.EXPLOSIVE_BUNNY, CritterEntities.HOSTILE_BUNNY,
                 CritterEntities.BIRD, CritterEntities.BLUE_JAY, CritterEntities.CARDINAL,
                 CritterEntities.DUCK,

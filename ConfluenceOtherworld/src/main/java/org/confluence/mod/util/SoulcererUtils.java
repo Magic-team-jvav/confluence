@@ -977,7 +977,7 @@ public final class SoulcererUtils {
         return containers.isEmpty() ? null : containers.peek();
     }
 
-    public static void soulPrefixKnockback(LivingKnockBackEvent event) {
+    public static void soulDamageKnockback(LivingKnockBackEvent event) {
         PortDamageContainer container = currentDamageContainer(event.getEntity());
         if (container == null) {
             return;

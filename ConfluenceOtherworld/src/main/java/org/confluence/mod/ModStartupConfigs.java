@@ -1,11 +1,11 @@
 package org.confluence.mod;
 
+import net.minecraft.resources.ResourceLocation;
 import org.mesdag.portlib.config.PortConfigSpec;
 
 import java.util.List;
 
 public final class ModStartupConfigs {
-    public static final List<String> DEFAULT_BANNED_MOD = List.of();
     private static PortConfigSpec.BooleanValue PAINTS_REPLACE_TEXTURE;
     private static PortConfigSpec.ListValue<String> BANNED_MOD_FOR_PAINTS;
     private static PortConfigSpec.BooleanValue FORCE_ALLOW_WIP_ITEMS_DISPLAY_IN_CREATIVE_MODE_TAB;
@@ -16,7 +16,7 @@ public final class ModStartupConfigs {
 
         builder.push("Paints");
         PAINTS_REPLACE_TEXTURE = builder.define("paintsReplaceTexture", false);
-        BANNED_MOD_FOR_PAINTS = builder.defineListAllowEmpty("bannedModForPaints", DEFAULT_BANNED_MOD, () -> "modid", o -> o instanceof String s && !s.contains(":"));
+        BANNED_MOD_FOR_PAINTS = builder.defineListAllowEmpty("bannedModForPaints", List.of(), () -> "modid", o -> o instanceof String s && ResourceLocation.isValidNamespace(s));
         builder.pop();
 
         FORCE_ALLOW_WIP_ITEMS_DISPLAY_IN_CREATIVE_MODE_TAB = builder.define("forceAllowWipItemsDisplayInCreativeModeTab", false);
@@ -31,7 +31,7 @@ public final class ModStartupConfigs {
     }
 
     public static List<? extends String> bannedModForPaints() {
-        return BANNED_MOD_FOR_PAINTS == null ? DEFAULT_BANNED_MOD : BANNED_MOD_FOR_PAINTS.get();
+        return BANNED_MOD_FOR_PAINTS == null ? List.of() : BANNED_MOD_FOR_PAINTS.get();
     }
 
     public static boolean forceAllowWipItemsDisplayInCreativeModeTab() {

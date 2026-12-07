@@ -25,6 +25,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -60,6 +61,7 @@ import org.confluence.mod.common.entity.npc.trade.NPCTradeList;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeMenu;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeOffer;
 import org.confluence.mod.common.init.ModEffects;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.menu.NPCReforgeMenu;
 import org.confluence.mod.common.menu.NPCServiceMenu;
@@ -85,6 +87,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<CompoundTag> DATA_MOOD = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Boolean> DATA_SHIMMERED = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_COMBAT_TARGET = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
+    private static final UUID SKYBLOCK_ATTACK_MODIFIER = PortAttributeModifier.rl2uuid(Confluence.asResource("skyblock_town_attack"));
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation TAX_COLLECTOR_ATTACK = RawAnimation.begin().thenPlay("attack");
@@ -549,7 +552,13 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         removeAttributeModifier(Attributes.MAX_HEALTH, obsoleteModifier);
         NPCCombatProfile.AttributesDefaults defaults = combatProfile.attributes();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(defaults.maxHealth());
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(defaults.attackDamage());
+        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        attack.setBaseValue(defaults.attackDamage());
+        // 天空之岛：城镇 NPC 攻击力 +50%（wiki 另有的攻速加成暂未建模）。
+        attack.removeModifier(SKYBLOCK_ATTACK_MODIFIER);
+        if (level() instanceof ServerLevel serverLevel && ModSecretSeeds.SKYBLOCK.match(serverLevel)) {
+            attack.addPermanentModifier(new AttributeModifier(SKYBLOCK_ATTACK_MODIFIER, "Skyblock town attack", 0.5, AttributeModifier.Operation.MULTIPLY_BASE));
+        }
         getAttribute(Attributes.ARMOR).setBaseValue(defaults.armor());
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(defaults.movementSpeed());
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(defaults.followRange());

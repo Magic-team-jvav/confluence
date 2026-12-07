@@ -26,7 +26,7 @@ public class BeeKeeperItem extends EffectSwordItem {
         int beeCount = 1 + attacker.getRandom().nextInt(3);
         if (hivePack && attacker.getRandom().nextInt(3) == 0) beeCount++;
         for (int index = 0; index < beeCount; index++) {
-            BeeKeeperProjectile projectile = ModEntities.BEE.get().create(attacker.level());
+            BeeKeeperProjectile projectile = ModEntities.BEE_KEEPER.get().create(attacker.level());
             if (projectile == null) continue;
             boolean giant = hivePack && attacker.getRandom().nextBoolean();
             projectile.configure(attacker, 2.0F, (float) attacker.getAttributeValue(LibAttributes.getCriticalChance()),

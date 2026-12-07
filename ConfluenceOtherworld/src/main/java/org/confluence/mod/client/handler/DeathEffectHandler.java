@@ -17,13 +17,13 @@ import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.effect.death.DeathAnimUtils;
 import org.confluence.mod.common.entity.DeadBodyPartEntity;
 import org.confluence.mod.common.entity.boss.TheDestroyer;
+import org.confluence.mod.common.entity.monster.slime.VariantSlime;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.mixed.IClientLivingEntity;
 import org.mesdag.particlestorm.data.molang.VariableTable;
-import org.mesdag.particlestorm.data.molang.compiler.value.Variable;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 import org.mesdag.portlib.event.PortEventHandler;
@@ -31,19 +31,18 @@ import org.mesdag.portlib.event.PortEventHandler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.ToIntFunction;
 
 public final class DeathEffectHandler {
     private static final ResourceLocation PARTICLE = Confluence.asResource("blood");
-    private static final String VARIABLE_COLOR_R = "variable.colorR";
-    private static final String VARIABLE_COLOR_G = "variable.colorG";
-    private static final String VARIABLE_COLOR_B = "variable.colorB";
     private static final int MAX_PARTS_PER_DEATH = 64;
     private static final int MAX_ACTIVE_PARTS = 512;
     private static final List<DeathEffect> pending = new ArrayList<>();
     private static final List<DeadBodyPartEntity> active = new ArrayList<>();
     private static final Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> EFFECTS = new Reference2ObjectOpenHashMap<>();
+    private static final Reference2ObjectMap<EntityType<?>, ToIntFunction<?>> BLOOD_COLOR_FUNC = new Reference2ObjectOpenHashMap<>();
     private static final Reference2IntMap<EntityType<?>> BLOOD_COLOR_RGB = Util.make(new Reference2IntOpenHashMap<>(), map -> {
-        RegisterCustomDeathEffectEvent event = new RegisterCustomDeathEffectEvent(map, EFFECTS);
+        RegisterCustomDeathEffectEvent event = new RegisterCustomDeathEffectEvent(map, EFFECTS, BLOOD_COLOR_FUNC);
         event.addBloodColor(EntityType.SPIDER, 0x999999);
         event.addBloodColor(EntityType.ENDERMAN, 0x731ad0);
         event.addBloodColor(EntityType.ENDER_DRAGON, 0x731ad0);
@@ -108,6 +107,7 @@ public final class DeathEffectHandler {
         event.addBloodColor(BossEntities.EATER_OF_WORLDS.get(), 0x8fa660);
         event.addBloodColor(BossEntities.EATER_OF_WORLDS_SEGMENT.get(), 0x8fa660);
         event.addBloodColor(MonsterEntities.CORRUPTOR.get(), 0x8fa660);
+        event.addBloodColor(MonsterEntities.VARIANT_SLIME.get(), VariantSlime::getTintColor);
         PortEventHandler.postEvent(event);
     });
     private static ClientLevel currentLevel;
@@ -133,24 +133,28 @@ public final class DeathEffectHandler {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    public static int getBloodColor(LivingEntity living) {
+        return ((ToIntFunction<LivingEntity>) BLOOD_COLOR_FUNC.getOrDefault(living.getType(),
+                l -> BLOOD_COLOR_RGB.getOrDefault(living.getType(), 0xFF0000))).applyAsInt(living);
+    }
+
     /// 只播放爆血，转阶段等非死亡效果也可共用。
     public static void spawnBlood(LivingEntity living) {
-        spawnBlood(living, BLOOD_COLOR_RGB.getOrDefault(living.getType(), 0xFF0000));
+        spawnBlood(living, getBloodColor(living));
     }
 
     /// rgb 使用 0xRRGGBB，只覆盖本次粒子的颜色。
     public static void spawnBlood(LivingEntity living, int rgb) {
-        if (!ModClientConfigs.BLOODY_EFFECT.get() || living.getType().is(ModTags.EntityTypes.NO_BLOOD)
-                || !(living.level() instanceof ClientLevel level) || level != Minecraft.getInstance().level)
-            return;
-
-        ParticleEmitter emitter = new ParticleEmitter(level, living.position(), PARTICLE);
-        emitter.attachEntity(living);
-        VariableTable vars = emitter.getVars();
-        vars.setValue(VARIABLE_COLOR_R, new Variable(VARIABLE_COLOR_R, FastColor.ARGB32.red(rgb)));
-        vars.setValue(VARIABLE_COLOR_G, new Variable(VARIABLE_COLOR_G, FastColor.ARGB32.green(rgb)));
-        vars.setValue(VARIABLE_COLOR_B, new Variable(VARIABLE_COLOR_B, FastColor.ARGB32.blue(rgb)));
-        MolangParticleEngine.INSTANCE.addEmitter(emitter);
+        if (living.level().isClientSide && ModClientConfigs.BLOODY_EFFECT.get() && !living.getType().is(ModTags.EntityTypes.NO_BLOOD)) {
+            ParticleEmitter emitter = new ParticleEmitter(living.level(), living.position(), PARTICLE);
+            emitter.attachEntity(living);
+            VariableTable vars = emitter.getVars();
+            vars.setValue("variable.colorR", i -> FastColor.ARGB32.red(rgb));
+            vars.setValue("variable.colorG", i -> FastColor.ARGB32.green(rgb));
+            vars.setValue("variable.colorB", i -> FastColor.ARGB32.blue(rgb));
+            MolangParticleEngine.INSTANCE.addEmitter(emitter);
+        }
     }
 
     public static void gore(LivingEntity living, ClientLevel level) {

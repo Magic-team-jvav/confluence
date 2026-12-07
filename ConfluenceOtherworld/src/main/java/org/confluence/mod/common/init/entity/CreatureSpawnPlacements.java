@@ -87,6 +87,8 @@ public final class CreatureSpawnPlacements {
                 MonsterEntities.LAVA_SLIME);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkGreenDumplingSlimeSpawn,
                 MonsterEntities.GREEN_DUMPLING_SLIME);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkMonsterSpawnRules,
+                MonsterEntities.VARIANT_SLIME);
     }
 
     private static void registerPreHardmodeMonsters(PortRegisterSpawnPlacementsEvent event) {

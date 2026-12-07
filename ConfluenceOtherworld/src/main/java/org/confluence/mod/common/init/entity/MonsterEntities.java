@@ -53,6 +53,11 @@ public class MonsterEntities {
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(172).attackDamage(5).armor(5).armorToughness(2))
                     .build());
 
+    // 天空之岛等特殊世界使用的变体史莱姆，具体变体由同步数据决定。
+    public static final RegistryObject<EntityType<VariantSlime>> VARIANT_SLIME = withAttributes(
+            registerEntity("variant_slime", "变体史莱姆", EntityType.Builder.<VariantSlime>of(VariantSlime::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.slime().maxHealth(13).armor(1).attackDamage(4).build());
+
     // 地表与森林：金史莱姆
     public static final RegistryObject<EntityType<GoldenSlime>> GOLDEN_SLIME = withAttributes(registerEntity("golden_slime", "金史莱姆", EntityType.Builder.of(GoldenSlime::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.slime().maxHealth(156).armor(3).armorToughness(1).attackDamage(3).phase(GamePhase.PLANTERA, phase -> phase.maxHealth(172).attackDamage(3).armor(3).armorToughness(1))

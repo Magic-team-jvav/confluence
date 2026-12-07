@@ -174,19 +174,19 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<NPCShadowflameSkullProjectile>> NPC_SHADOWFLAME_SKULL = register("npc_shadowflame_skull", "NPC暗影焰头骨", id -> EntityType.Builder.of(NPCShadowflameSkullProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).build(id.toString()));
 
     // 剑气
-    public static final RegistryObject<EntityType<GeoSwordProjectile>> GEO_SWORD_PROJECTILE = register("geo_sword_projectile", "地质剑射弹", id -> EntityType.Builder.of(GeoSwordProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(1).build(id.toString()));
-    public static final RegistryObject<EntityType<IceBladeSwordProjectile>> ICE_BLADE_SWORD = register("ice_blade_sword", "冰刃剑", id -> EntityType.Builder.of(IceBladeSwordProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
+    public static final RegistryObject<EntityType<GeoSwordProjectile>> GEO_SWORD = register("geo_sword", "地质剑射弹", id -> EntityType.Builder.of(GeoSwordProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(1).build(id.toString()));
+    public static final RegistryObject<EntityType<IceBladeSwordProjectile>> ICE_BLADE = register("ice_blade", "冰刃剑", id -> EntityType.Builder.of(IceBladeSwordProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
     public static final RegistryObject<EntityType<StarFuryProjectile>> STAR_FURY = register("star_fury", "天堂怒火", id -> EntityType.Builder.of(StarFuryProjectile::new, MobCategory.MISC).sized(1F, 1F).build(id.toString()));//星怒弹幕
     public static final RegistryObject<EntityType<EnchantedSwordProjectile>> ENCHANTED_SWORD = registerWithEnglishName("enchanted_sword", "附魔剑射弹", "Enchanted Sword Projectile", id -> EntityType.Builder.of(EnchantedSwordProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
     public static final RegistryObject<EntityType<LightBaneProjectile>> LIGHTS_BANE = register("lights_bane", "魔光剑射弹", id -> EntityType.Builder.of(LightBaneProjectile::new, MobCategory.MISC).sized(1F, 1F).build(id.toString()));
     public static final RegistryObject<EntityType<IchorStreamProjectile>> ICHOR_STREAM = register("ichor_stream", "灵液流射弹", id -> EntityType.Builder.<IchorStreamProjectile>of(IchorStreamProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
     public static final RegistryObject<EntityType<MuramasaSlashProjectile>> MURAMASA_SLASH = register("muramasa_slash", "村正斩击射弹", id -> EntityType.Builder.<MuramasaSlashProjectile>of(MuramasaSlashProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
-    public static final RegistryObject<EntityType<GrassSwordProjectile>> GRASS = register("grass", "草剑射弹", id -> EntityType.Builder.of(GrassSwordProjectile::new, MobCategory.MISC).sized(2F, 2F).build(id.toString()));
-    public static final RegistryObject<EntityType<BeeKeeperProjectile>> BEE = registerWithEnglishName("bee", "养蜂人射弹", "Beekeeper Projectile", id -> EntityType.Builder.of(BeeKeeperProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
+    public static final RegistryObject<EntityType<GrassSwordProjectile>> GRASS_SWORD = register("grass_sword", "草剑射弹", id -> EntityType.Builder.of(GrassSwordProjectile::new, MobCategory.MISC).sized(2F, 2F).build(id.toString()));
+    public static final RegistryObject<EntityType<BeeKeeperProjectile>> BEE_KEEPER = registerWithEnglishName("bee_keeper", "养蜂人射弹", "Beekeeper Projectile", id -> EntityType.Builder.of(BeeKeeperProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
     public static final RegistryObject<EntityType<NightEdgeProjectile>> NIGHTS_EDGE = register("nights_edge", "永夜刃射弹", id -> EntityType.Builder.of(NightEdgeProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
 
     // 弓箭
-    public static final RegistryObject<EntityType<BaseArrowEntity>> BASE_ARROW = register("arrow", "泰拉箭", id -> EntityType.Builder.<BaseArrowEntity>of(BaseArrowEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
+    public static final RegistryObject<EntityType<BaseArrowEntity>> BASE_ARROW = register("base_arrow", "泰拉箭", id -> EntityType.Builder.<BaseArrowEntity>of(BaseArrowEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
     public static final RegistryObject<EntityType<BeeArrowEntity>> BEE_ARROW = register("bee_arrow", "蜜蜂箭", id -> EntityType.Builder.<BeeArrowEntity>of(BeeArrowEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
     public static final RegistryObject<EntityType<HellBatArrowEntity>> HELL_BAT_ARROW = register("hell_bat_arrow", "地狱蝙蝠箭", id -> EntityType.Builder.<HellBatArrowEntity>of(HellBatArrowEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
     public static final RegistryObject<EntityType<FlamingArrowEntity>> FLAMING_ARROW = register("flaming_arrow", "烈焰箭", id -> EntityType.Builder.<FlamingArrowEntity>of(FlamingArrowEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
@@ -432,14 +432,14 @@ public final class ModEntities {
                     .noSave()
                     .noSummon()
                     .build(id.toString()));
-    public static final RegistryObject<EntityType<ThrownPhasebladeProjectile>> PHASEBLADE_PROJECTILE = register("phaseblade_projectile", "晶光刃射弹", id -> EntityType.Builder.of(ThrownPhasebladeProjectile::new, MobCategory.MISC)
+    public static final RegistryObject<EntityType<ThrownPhasebladeProjectile>> PHASEBLADE = register("phaseblade", "晶光刃射弹", id -> EntityType.Builder.of(ThrownPhasebladeProjectile::new, MobCategory.MISC)
                     .sized(0.55F, 0.55F)
                     .clientTrackingRange(10)
                     .updateInterval(1)
                     .noSave()
                     .noSummon()
                     .build(id.toString()));
-    public static final RegistryObject<EntityType<ThrownPhasesaberProjectile>> PHASESABER_PROJECTILE = register("phasesaber_projectile", "晶光剑射弹", id -> EntityType.Builder.of(ThrownPhasesaberProjectile::new, MobCategory.MISC)
+    public static final RegistryObject<EntityType<ThrownPhasesaberProjectile>> PHASESABER = register("phasesaber", "晶光剑射弹", id -> EntityType.Builder.of(ThrownPhasesaberProjectile::new, MobCategory.MISC)
                     .sized(0.55F, 0.55F)
                     .clientTrackingRange(10)
                     .updateInterval(1)

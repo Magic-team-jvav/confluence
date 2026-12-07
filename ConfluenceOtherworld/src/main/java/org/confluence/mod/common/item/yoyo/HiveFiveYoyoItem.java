@@ -25,7 +25,7 @@ public final class HiveFiveYoyoItem extends YoyoItem {
     @Override
     protected void onHitTarget(YoyoEntity yoyo, ServerPlayer owner, LivingEntity target) {
         if (owner.getRandom1211().nextInt(procDenominator) != 0) return;
-        BeeKeeperProjectile bee = ModEntities.BEE.get().create(owner.level());
+        BeeKeeperProjectile bee = ModEntities.BEE_KEEPER.get().create(owner.level());
         if (bee == null) return;
         boolean giant = CuriosUtils.hasCurio(owner, TCItems.HIVE_PACK.get()) && owner.getRandom().nextBoolean();
         bee.configure(owner, yoyo.getDamage() * beeDamageMultiplier, yoyo.getCriticalChance(), yoyo.getKnockback(), giant);

@@ -419,13 +419,13 @@ public final class ModClientEvents {
         event.registerEntityRenderer(WATER_BOLT.get(), NoopRenderer::new);
         event.registerEntityRenderer(BALL_OF_FIRE.get(), NoopRenderer::new);
         event.registerEntityRenderer(EFFECT_THROWN_POTION.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(GEO_SWORD_PROJECTILE.get(), SwordProjectileRenderer::new);
-        event.registerEntityRenderer(ICE_BLADE_SWORD.get(), SwordProjectileRenderer::new);
+        event.registerEntityRenderer(GEO_SWORD.get(), SwordProjectileRenderer::new);
+        event.registerEntityRenderer(ICE_BLADE.get(), SwordProjectileRenderer::new);
         event.registerEntityRenderer(STAR_FURY.get(), SwordProjectileRenderer::new);
         event.registerEntityRenderer(ENCHANTED_SWORD.get(), SwordProjectileRenderer::new);
         event.registerEntityRenderer(LIGHTS_BANE.get(), SwordProjectileRenderer::new);
-        event.registerEntityRenderer(GRASS.get(), SwordProjectileRenderer::new);
-        event.registerEntityRenderer(BEE.get(), context -> new ForwardProjectileRenderer<BeeKeeperProjectile, BeeProjectileModel<BeeKeeperProjectile>>(context, new BeeProjectileModel<>(context.bakeLayer(BeeProjectileModel.LAYER_LOCATION)), Confluence.asResource("textures/entity/projectile/bee_projectile.png")) {
+        event.registerEntityRenderer(GRASS_SWORD.get(), SwordProjectileRenderer::new);
+        event.registerEntityRenderer(BEE_KEEPER.get(), context -> new ForwardProjectileRenderer<BeeKeeperProjectile, BeeProjectileModel<BeeKeeperProjectile>>(context, new BeeProjectileModel<>(context.bakeLayer(BeeProjectileModel.LAYER_LOCATION)), Confluence.asResource("textures/entity/projectile/bee_projectile.png")) {
             @Override
             public void render(BeeKeeperProjectile bee, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
                 poses.pushPose();
@@ -700,6 +700,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.YELLOW_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "yellow"));
         event.registerEntityRenderer(MonsterEntities.DUNGEON_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "dungeon"));
         event.registerEntityRenderer(MonsterEntities.PINK_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "pink"));
+        event.registerEntityRenderer(MonsterEntities.VARIANT_SLIME.get(), VariantSlimeRenderer::new);
         event.registerEntityRenderer(MonsterEntities.ICE_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "ice"));
         event.registerEntityRenderer(MonsterEntities.LAVA_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "lava"));
         event.registerEntityRenderer(MonsterEntities.TROPIC_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "tropic"));
@@ -874,8 +875,8 @@ public final class ModClientEvents {
         event.registerEntityRenderer(BossEntities.DEERCLOPS.get(), DeerclopsRenderer::new);
         event.registerEntityRenderer(THROWN_ICE_PROJECTILE.get(), DeerclopsThrownIceRenderer::new);
         event.registerEntityRenderer(ICE_PILLAR.get(), DeerclopsIcePillarRenderer::new);
-        event.registerEntityRenderer(PHASEBLADE_PROJECTILE.get(), PhasebladeProjectileRenderer::new);
-        event.registerEntityRenderer(PHASESABER_PROJECTILE.get(), PhasebladeProjectileRenderer::new);
+        event.registerEntityRenderer(PHASEBLADE.get(), PhasebladeProjectileRenderer::new);
+        event.registerEntityRenderer(PHASESABER.get(), PhasebladeProjectileRenderer::new);
         event.registerEntityRenderer(SHADOW_HAND.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/shadow_hand.geo.json"), Confluence.asResource("textures/entity/proj/shadow_hand.png"), null)));
         event.registerEntityRenderer(BossEntities.HILL_OF_FLESH.get(), HillOfFleshRenderer::new);
         // 父实体模型已经包含全部眼睛和嘴部网格，这些子实体只承担命中判定，不单独渲染。

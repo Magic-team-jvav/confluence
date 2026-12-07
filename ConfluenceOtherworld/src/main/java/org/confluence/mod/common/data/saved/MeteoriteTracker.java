@@ -23,6 +23,7 @@ import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.network.s2c.MeteoriteLocationPacketS2C;
 
 import java.util.ArrayList;
@@ -44,6 +45,8 @@ public enum MeteoriteTracker implements IGlobalData {
     private final LongSet unavailableRegions = new LongArraySet();
 
     public void tick(ServerLevel level) {
+        // 天空之岛不落陨石，改为陨石雨事件。
+        if (ModSecretSeeds.SKYBLOCK.match(level)) return;
         if (!ModCommonConfigs.DO_METEORITE_SPAWNING.get()) return;
         if (spawnAtNextNight && LibDateUtils.getDayTime(level) == LibDateUtils._00$00) {
             this.spawnAtNextNight = false;
@@ -180,6 +183,8 @@ public enum MeteoriteTracker implements IGlobalData {
     }
 
     public static void spawnMeteor(ServerLevel level) {
+        // 天空之岛不落陨石，改为陨石雨事件。
+        if (ModSecretSeeds.SKYBLOCK.match(level)) return;
         if (KillBoard.INSTANCE.isEvilDefeated() && level.random.nextInt(50) == 0) {
             INSTANCE.spawnAtNextNight = true;
         }

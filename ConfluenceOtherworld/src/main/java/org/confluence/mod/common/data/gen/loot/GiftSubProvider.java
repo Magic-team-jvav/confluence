@@ -17,6 +17,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.ModLootTables;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.ModBlocks;
@@ -26,6 +27,7 @@ import org.confluence.mod.common.item.soulcerer.SoulBooks;
 import org.confluence.mod.common.loot.BindSoulSkillFunction;
 import org.confluence.mod.common.loot.DateLootItemCondition;
 import org.confluence.mod.common.loot.PercentageLootEntry;
+import org.confluence.mod.common.loot.SecretFlagLootItemCondition;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_furniture.common.init.TFBlocks;
 
@@ -210,6 +212,12 @@ public record GiftSubProvider() implements LootTableSubProvider {
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(100.0 / 40, LootItem.lootTableItem(TCItems.FLEDGLING_WINGS))
                         ))
+                )
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.independent(false,
+                                PercentageLootEntry.rule(100.0 / 3, LootItem.lootTableItem(FunctionalBlocks.SKY_MILL))
+                        ))
+                        .when(() -> new SecretFlagLootItemCondition(ModSecretSeeds.SKYBLOCK.getFlag(), false))
                 )
         );
         output.accept(Confluence.asResource("gameplay/crate/crimson_crate"), environmentCrateCommon()
@@ -549,6 +557,12 @@ public record GiftSubProvider() implements LootTableSubProvider {
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(100.0 / 40, LootItem.lootTableItem(TCItems.FLEDGLING_WINGS))
                         ))
+                )
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.independent(false,
+                                PercentageLootEntry.rule(100.0 / 3, LootItem.lootTableItem(FunctionalBlocks.SKY_MILL))
+                        ))
+                        .when(() -> new SecretFlagLootItemCondition(ModSecretSeeds.SKYBLOCK.getFlag(), false))
                 )
         );
         output.accept(Confluence.asResource("gameplay/crate/hematic_crate"), environmentCrateHardModeCommon()

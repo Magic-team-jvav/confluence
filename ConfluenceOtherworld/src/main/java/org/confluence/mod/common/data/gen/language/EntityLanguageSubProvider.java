@@ -83,6 +83,7 @@ public final class EntityLanguageSubProvider {
         language.add("entity.confluence.model_pending", "%s (model pending)", "%s（模型待补）");
         language.add("entity.confluence.raincoat_zombie", "Raincoat Zombie", "雨衣僵尸");
         language.add("entity.confluence.slime_zombie", "Slime Zombie", "史莱姆僵尸");
+        language.add("entity.confluence.variant_slime.named", "%s Slime", "%s史莱姆");
         language.add("entity.confluence.scorpion.black", "Black Scorpion", "黑蝎子");
         language.add("entity.confluence.scorpion.normal", "Scorpion", "蝎子");
         language.add("entity.confluence.snatcher_segment", "Snatcher Segment", "抓人草体节");

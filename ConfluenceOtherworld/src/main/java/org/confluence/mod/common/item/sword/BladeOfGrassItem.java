@@ -22,7 +22,7 @@ public class BladeOfGrassItem extends BaseSwordItem {
     public BladeOfGrassItem() {
         super(ModTiers.UNBREAKABLE, ModRarity.GREEN, 10, 2.0F, SwordDefinition.builder()
                 .projectile(new Projectile(0.25F, 0.8F, 0.9F, 20, 0.0F, 10,
-                        ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(), ModEntities.GRASS.getId(), Optional.empty(), ForwardGeneration.of(0.0F, 20.0F),
+                        ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(), ModEntities.GRASS_SWORD.getId(), Optional.empty(), ForwardGeneration.of(0.0F, 20.0F),
                         SwordProjectileAppearance.Hidden.INSTANCE,
                         List.of(SwordProjectileParticleEffect.emitter(SwordProjectileParticleEffect.Event.TRAIL, Confluence.asResource("grass_sword_trail")))))
                 .tooltipImage()

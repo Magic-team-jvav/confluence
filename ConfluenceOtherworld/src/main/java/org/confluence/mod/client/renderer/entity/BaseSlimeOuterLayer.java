@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
 import org.confluence.mod.client.model.entity.BaseSlimeModel;
+import org.confluence.mod.common.entity.monster.slime.VariantSlime;
 
 /// 普通史莱姆的半透明外壳。
 ///
@@ -37,6 +38,8 @@ public final class BaseSlimeOuterLayer<T extends LivingEntity> extends RenderLay
                 ? RenderType.outline(getTextureLocation(slime))
                 : RenderType.entityTranslucent(getTextureLocation(slime));
         VertexConsumer buffer = bufferSource.getBuffer(renderType);
-        outerModel.renderToBuffer(poseStack, buffer, packedLight, LivingEntityRenderer.getOverlayCoords(slime, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
+        int tint = slime instanceof VariantSlime variant ? variant.getTintColor() : 0xFFFFFFFF;
+        outerModel.renderToBuffer(poseStack, buffer, packedLight, LivingEntityRenderer.getOverlayCoords(slime, 0.0F),
+                ((tint >> 16) & 0xFF) / 255.0F, ((tint >> 8) & 0xFF) / 255.0F, (tint & 0xFF) / 255.0F, 1.0F);
     }
 }

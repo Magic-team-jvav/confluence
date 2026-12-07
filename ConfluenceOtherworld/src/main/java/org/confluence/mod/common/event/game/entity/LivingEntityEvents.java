@@ -1,7 +1,6 @@
 package org.confluence.mod.common.event.game.entity;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -76,7 +75,6 @@ import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
 import org.confluence.mod.common.init.entity.ModEntities;
-import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.BaseLanceItem;
@@ -90,6 +88,7 @@ import org.confluence.mod.common.item.whip.WhipDamageSource;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
 import org.confluence.mod.common.worldgen.secret_seed.NoTraps;
+import org.confluence.mod.common.worldgen.secret_seed.Skyblock;
 import org.confluence.mod.common.worldgen.secret_seed.TheConstant;
 import org.confluence.mod.common.worldgen.structure.DungeonStructure;
 import org.confluence.mod.mixed.Immunity;
@@ -114,35 +113,38 @@ public final class LivingEntityEvents {
     // 原版僵尸变为史莱姆僵尸的概率。
 
     public static void init() {
-        PortEventHandler.addListener(PortEventPriority.HIGHEST, LivingEntityEvents::blockEnemyFriendlyFire);
+        PortEventHandler.addListener(LivingEntityEvents::knockBack);
         PortEventHandler.addListener(LivingEntityEvents::death);
-        PortEventHandler.addListener(LivingEntityEvents::jump);
         PortEventHandler.addListener(PortEventPriority.LOWEST, LivingEntityEvents::death$Lowest);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, LivingEntityEvents::heal);
+        PortEventHandler.addListener(PortEventPriority.LOWEST, LivingEntityEvents::heal$Lowest);
+        PortEventHandler.addListener(PortEventPriority.LOWEST, true, LivingEntityEvents::incomingDamage$Lowest$ReceiveCanceled);
         PortEventHandler.addListener(LivingEntityEvents::incomingDamage);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, true, SoulcererUtils::clearCanceledSoulDamage);
-        PortEventHandler.addListener(SoulcererUtils::soulPrefixKnockback);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::damage$Pre);
-        PortEventHandler.addListener(LivingEntityEvents::damage$Post);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::processCriticalDamage);
+        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::livingDamage$Pre$Low);
+        PortEventHandler.addListener(LivingEntityEvents::livingDamage$Post);
+        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::processCriticalDamage$Low);
         PortEventHandler.addListener(LivingEntityEvents::mobEffect$Applicable);
+        PortEventHandler.addListener(LivingEntityEvents::jump);
         PortEventHandler.addListener(LivingEntityEvents::mobEffect$Added);
         PortEventHandler.addListener(LivingEntityEvents::mobEffect$Remove);
         PortEventHandler.addListener(LivingEntityEvents::equipmentChange);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::drops);
+        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::drops$Low);
         PortEventHandler.addListener(LivingEntityEvents::getProjectile);
         PortEventHandler.addListener(LivingEntityEvents::breathe);
-        PortEventHandler.addListener(PortEventPriority.HIGHEST, LivingEntityEvents::finalizeSpawn);
+        PortEventHandler.addListener(PortEventPriority.HIGHEST, LivingEntityEvents::finalizeSpawn$Highest);
         PortEventHandler.addListener(LivingEntityEvents::useItem$Start);
         PortEventHandler.addListener(LivingEntityEvents::useItem$Finish);
         PortEventHandler.addListener(LivingEntityEvents::mobSpawn$PositionCheck);
         PortEventHandler.addListener(LivingEntityEvents::mobSpawn$SpawnPlacementCheck);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::spawnClusterSize);
+        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::spawnClusterSize$Low);
         PortEventHandler.addListener(LivingEntityEvents::afterAccessoryAbilitiesFlushed);
         PortEventHandler.addListener(LivingEntityEvents::curioChange);
         PortEventHandler.addListener(LivingEntityEvents::toBeBestiaryEntry);
         PortEventHandler.addListener(LivingEntityEvents::armorPenetration);
         PortEventHandler.addListener(LivingEntityEvents::potionColorCalculation);
+    }
+
+    private static void knockBack(LivingKnockBackEvent event) {
+        SoulcererUtils.soulDamageKnockback(event);
     }
 
     private static void death(LivingDeathEvent event) {
@@ -215,7 +217,7 @@ public final class LivingEntityEvents {
         DungeonSpirit.onDeath(event);
     }
 
-    private static void heal(PortLivingHealEvent event) {
+    private static void heal$Lowest(PortLivingHealEvent event) {
         LivingEntity living = event.getEntity();
         if (!living.isAddedToWorld() ||
                 !(living.level() instanceof ServerLevel level) ||
@@ -240,10 +242,8 @@ public final class LivingEntityEvents {
         InfoData.heal(amount, level, living);
     }
 
-    private static void blockEnemyFriendlyFire(LivingAttackEvent event) {
-        if (EnemyDamageRules.blocks(event.getEntity(), event.getSource())) {
-            event.setCanceled(true);
-        }
+    public static void incomingDamage$Lowest$ReceiveCanceled(PortLivingIncomingDamageEvent event) {
+        SoulcererUtils.clearCanceledSoulDamage(event);
     }
 
     private static void incomingDamage(PortLivingIncomingDamageEvent event) {
@@ -302,7 +302,7 @@ public final class LivingEntityEvents {
         SoulcererUtils.soulSkillOnHurt(event);
     }
 
-    private static void damage$Pre(PortLivingDamageEvent.Pre event) {
+    private static void livingDamage$Pre$Low(PortLivingDamageEvent.Pre event) {
         float amount = event.getNewDamage();
         if (amount <= 0.0F) return; // 防止莫名的负数伤害
         LivingEntity victim = event.getEntity();
@@ -343,7 +343,7 @@ public final class LivingEntityEvents {
         event.setNewDamage(amount);
     }
 
-    private static void damage$Post(PortLivingDamageEvent.Post event) {
+    private static void livingDamage$Post(PortLivingDamageEvent.Post event) {
         SoulcererUtils.commitSoulDamage(event);
         float amount = event.getNewDamage();
         if (amount <= 0.0F) return; // 防止莫名的负数伤害
@@ -390,7 +390,7 @@ public final class LivingEntityEvents {
         InfoData.post(serverLevel, amount, attacker, victim, damageSource);
     }
 
-    private static void processCriticalDamage(ProcessCriticalDamageEvent event) {
+    private static void processCriticalDamage$Low(ProcessCriticalDamageEvent event) {
         Entity directEntity = event.getDamageSource().getDirectEntity();
         if (directEntity instanceof BeeKeeperProjectile bee) {
             event.setCritical(bee.getRandom1211().nextFloat() < bee.getCriticalChance());
@@ -485,7 +485,7 @@ public final class LivingEntityEvents {
         }
     }
 
-    private static void drops(LivingDropsEvent event) {
+    private static void drops$Low(LivingDropsEvent event) {
         LivingEntity living = event.getEntity();
         ServerLevel level = (ServerLevel) living.level();
         if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
@@ -494,6 +494,21 @@ public final class LivingEntityEvents {
         double y = living.getY();
         double z = living.getZ();
 
+        if (living instanceof Player player) { // 掉落玩家的钱币
+            ExtraInventory data = ExtraInventory.of(player);
+            for (int i = 0; i < ExtraInventory.SIZE_COINS; i++) {
+                ItemStack itemStack = data.getCoins(i);
+                if (!itemStack.isEmpty()) {
+                    data.setItem(i, ItemStack.EMPTY);
+                }
+                drops.add(new ItemEntity(level, x, y, z, itemStack));
+            }
+            /// 附魔「死亡交易」：本次死亡不掉落任何物品，触发后移除该附魔
+            if (player instanceof ServerPlayer serverPlayer && EnchantmentBehaviors.triggerDeathBargain(serverPlayer)) {
+                event.setCanceled(true);
+                return;
+            }
+        }
         if (LibMathUtils.checkChance(0.011F, living.getRandom1211())) dropsHolidayGift:{ // 掉落节日礼物
             Item holidayGift = DateUtils.getHolidayGift(living.getRandom1211());
             if (holidayGift == Items.AIR) break dropsHolidayGift;
@@ -522,11 +537,7 @@ public final class LivingEntityEvents {
         if (isEnemy && OverworldUtils.inUnderworld(level.dimension(), living.getY()) && living.getRandom1211().nextInt(400) == 0) { // 掉落喷流球
             drops.add(new ItemEntity(level, x, y, z, YoyoItems.CASCADE.toStack()));
         }
-        /// 附魔「死亡交易」：本次死亡不掉落任何物品，触发后移除该附魔
-        if (living instanceof ServerPlayer serverPlayer && EnchantmentBehaviors.triggerDeathBargain(serverPlayer)) {
-            event.setCanceled(true);
-            return;
-        }
+        Skyblock.addExtraDrops(living, level, x, y, z, drops);
 
         for (ItemEntity entity : drops) {
             ModUtils.makeItemAntigravity(entity);
@@ -563,11 +574,11 @@ public final class LivingEntityEvents {
         ModArmorBonus.onBreath(event);
     }
 
-    private static void finalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
+    private static void finalizeSpawn$Highest(MobSpawnEvent.FinalizeSpawn event) {
         ServerLevel level = event.getLevel().getLevel();
         Mob mob = event.getEntity();
-        if (event.isCanceled() || event.isSpawnCancelled()) return;
-        EntityType<? extends Mob> type = replacementType(level, mob, event.getSpawnType());
+        if (event.isSpawnCancelled()) return;
+        EntityType<? extends Mob> type = ModUtils.replacementType(level, mob, event.getSpawnType());
         if (type != null) {
             Mob replacement = ModUtils.replaceSpawn(level, mob, type);
             if (replacement != null) {
@@ -583,26 +594,6 @@ public final class LivingEntityEvents {
         if (mob instanceof Boss boss && boss.isMainBody() && boss.shouldEnhanceMultiplayer()) {
             BossMultiplayerEnhancement.apply(mob, true);
         }
-    }
-
-    private static @Nullable EntityType<? extends Mob> replacementType(ServerLevel level, Mob mob, MobSpawnType reason) {
-        BlockPos pos = mob.blockPosition();
-        if (mob.getType() == EntityType.ZOMBIE) {
-            if (OverworldUtils.isSnowy(level.getBiome(pos))) {
-                return mob.getRandom1211().nextFloat() < 0.01F ? MonsterEntities.PINK_FROZEN_ZOMBIE.get() : MonsterEntities.FROZEN_ZOMBIE.get();
-            }
-            if (ModUtils.isRainingAt(level, pos)) return MonsterEntities.RAINCOAT_ZOMBIE.get();
-            if (mob.getRandom1211().nextInt(100) == 0) return MonsterEntities.SLIME_ZOMBIE.get();
-        } else if (mob.getType() == EntityType.SKELETON) {
-            if (!level.canSeeSky(pos) && mob.getRandom1211().nextFloat() < 0.01F)
-                return MonsterEntities.UNDEAD_MINER.get();
-        } else if (reason == MobSpawnType.NATURAL && mob.getType() != MonsterEntities.GOLDEN_SLIME.get()
-                && mob.getType().is(ModTags.EntityTypes.GOLDEN_SLIME_REPLACEABLE)
-                && (ModSecretSeeds.CELEBRATIONMK10.match() || ModSecretSeeds.GET_FIXED_BOI.match())
-                && mob.getRandom1211().nextInt(180) == 0) {
-            return MonsterEntities.GOLDEN_SLIME.get();
-        }
-        return null;
     }
 
     private static void useItem$Start(LivingEntityUseItemEvent.Start event) {
@@ -673,7 +664,9 @@ public final class LivingEntityEvents {
             return;
         }
         if (event.getResult() == Event.Result.DENY) return;
-        if (event.getSpawnType() == MobSpawnType.NATURAL && !getPlacementCheckResult(event)) {
+        if (event.getSpawnType() == MobSpawnType.NATURAL
+                && event.getResult() != Event.Result.ALLOW
+                && !(event.getResult() == Event.Result.DEFAULT && event.getDefaultResult())) {
             EntityType<?> entityType = event.getEntityType();
             if (entityType.is(ModTags.EntityTypes.SPAWN_AT_GRAVEYARD)) {
                 if (ModBlockCounters.isGraveyard(event.getLevel(), event.getPos())) {
@@ -683,14 +676,7 @@ public final class LivingEntityEvents {
         }
     }
 
-    private static boolean getPlacementCheckResult(MobSpawnEvent.SpawnPlacementCheck event) {
-        if (event.getResult() == Event.Result.ALLOW) {
-            return true;
-        }
-        return event.getResult() == Event.Result.DEFAULT && event.getDefaultResult();
-    }
-
-    private static void spawnClusterSize(PortSpawnClusterSizeEvent event) {
+    private static void spawnClusterSize$Low(PortSpawnClusterSizeEvent event) {
         if (BloodMoonGameEvent.INSTANCE.started()) {
             Mob mob = event.getEntity();
             if (mob instanceof Enemy && OverworldUtils.inSurface(mob.getY())) {
@@ -731,12 +717,14 @@ public final class LivingEntityEvents {
         if (direct != null && direct.getType() == ModEntities.CRYSTAL_VILE_SHARD.get()) {
             event.setPenetration(event.getPenetration() + CrystalVileShardItem.ARMOR_PENETRATION);
         }
-        if (direct instanceof org.confluence.mod.common.entity.projectile.sword.GrassSwordProjectile) {
-            event.setPenetration(event.getPenetration() + 20.0F);
-        } else if (direct instanceof org.confluence.mod.common.entity.projectile.sword.LightBaneProjectile) {
-            event.setPenetration(event.getPenetration() + 5.0F);
-        } else if (direct instanceof org.confluence.mod.common.entity.projectile.sword.MuramasaSlashProjectile) {
-            event.setPenetration(event.getPenetration() + 5.0F);
+        if (direct != null) {
+            if (direct.getType() == ModEntities.GRASS_SWORD.get()) {
+                event.setPenetration(event.getPenetration() + 20.0F);
+            } else if (direct.getType() == ModEntities.LIGHTS_BANE.get()) {
+                event.setPenetration(event.getPenetration() + 5.0F);
+            } else if (direct.getType() == ModEntities.MURAMASA_SLASH.get()) {
+                event.setPenetration(event.getPenetration() + 5.0F);
+            }
         }
 
         if (damageSource.getEntity() instanceof LivingEntity living &&

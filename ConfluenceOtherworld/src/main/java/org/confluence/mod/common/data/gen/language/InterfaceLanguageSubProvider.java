@@ -338,7 +338,8 @@ public final class InterfaceLanguageSubProvider {
         language.add("message.confluence.house_select.region_bounds", "Block coordinates: X %s…%s, Z %s…%s", "方块坐标  X %s 至 %s，Z %s 至 %s");
         language.add("message.confluence.house_select.controls.pan", "WASD or middle drag: pan", "WASD 或中键拖动：平移");
         language.add("message.confluence.house_select.controls.height", "Space: raise camera    Shift: lower camera", "空格：升高镜头　Shift：降低镜头");
-        language.add("message.confluence.house_select.controls.mouse_look", "Mouse: look around    Hold Alt: cursor", "移动鼠标：转头　按住 Alt：使用指针");
+        language.add("message.confluence.house_select.controls.mouse_look", "Mouse: look around", "移动鼠标：转头");
+        language.add("message.confluence.house_select.controls.cursor", "Hold Alt: show the mouse cursor", "按住 Alt：显示鼠标指针");
         language.add("message.confluence.house_select.controls.orbit", "Q / E: orbit left / right", "Q / E：向左 / 向右环绕");
         language.add("message.confluence.house_select.controls.zoom", "Scroll: zoom", "滚轮：拉近 / 拉远");
         language.add("message.confluence.house_select.controls.check", "Left click: inspect room", "左键点击房间：检查入住条件");

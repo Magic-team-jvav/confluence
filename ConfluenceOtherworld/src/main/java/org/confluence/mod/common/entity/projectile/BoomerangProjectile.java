@@ -275,7 +275,7 @@ public class BoomerangProjectile extends Projectile {
         return closest;
     }
 
-    // Sweep the projectile base against obstacles expanded by its dimensions.
+    // 按投掷物的尺寸扩大目标碰撞范围，再检测投掷物底部中心的移动轨迹。
     private AABB expandForProjectile(AABB bounds) {
         double radius = getBbWidth() * 0.5;
         return bounds.inflate(radius, 0.0, radius).expandTowards(0.0, -getBbHeight(), 0.0);

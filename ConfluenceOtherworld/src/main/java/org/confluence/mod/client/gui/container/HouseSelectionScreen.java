@@ -49,6 +49,7 @@ public final class HouseSelectionScreen extends Screen {
     private static final Component REGION = Component.translatable("message.confluence.house_select.region");
     private static final Component CHECK = Component.translatable("message.confluence.house_select.check");
     private static final Component PAN_HINT = Component.translatable("message.confluence.house_select.controls.pan");
+    private static final Component CURSOR_HINT = Component.translatable("message.confluence.house_select.controls.cursor");
     private static final Component LOOK_HINT = Component.translatable("message.confluence.house_select.controls.mouse_look");
     private static final Component ORBIT_HINT = Component.translatable("message.confluence.house_select.controls.orbit");
     private static final Component ZOOM_HINT = Component.translatable("message.confluence.house_select.controls.zoom");
@@ -219,11 +220,12 @@ public final class HouseSelectionScreen extends Screen {
         drawRoomMarkers(graphics);
         drawRegionPanel(graphics);
 
-        drawControls(graphics);
-        if (feedback != null && Util.getMillis() < feedbackUntil) {
-            var lines = font.split(feedback, Math.max(1, width - 2 * PANEL_PADDING));
-            int y = height - PANEL_PADDING - lines.size() * (font.lineHeight + 2);
-            for (var line : lines) {
+        List<FormattedCharSequence> feedbackLines = feedback != null && Util.getMillis() < feedbackUntil
+                ? font.split(feedback, Math.max(1, width - 2 * PANEL_PADDING)) : List.of();
+        drawControls(graphics, feedbackLines.size());
+        if (!feedbackLines.isEmpty()) {
+            int y = height - PANEL_PADDING - feedbackLines.size() * (font.lineHeight + 2);
+            for (var line : feedbackLines) {
                 int x = (width - font.width(line)) / 2;
                 graphics.fill(x - 4, y - 2, x + font.width(line) + 4, y + font.lineHeight + 2, 0xC0000000);
                 graphics.drawString(font, line, x, y, 0xFFFFFF);
@@ -674,18 +676,22 @@ public final class HouseSelectionScreen extends Screen {
         }
     }
 
-    private void drawControls(GuiGraphics graphics) {
-        int x = PANEL_PADDING;
-        int y = PANEL_TOP;
-        int maxWidth = Math.max(1, Math.min(width - ICON_SIZE - 4 * PANEL_PADDING,
-                width - regionPanelWidth - 2 * PANEL_PADDING - 8));
-        for (Component hint : List.of(PAN_HINT, HEIGHT_HINT, LOOK_HINT, ORBIT_HINT, ZOOM_HINT,
+    private void drawControls(GuiGraphics graphics, int feedbackLineCount) {
+        int maxWidth = Math.max(1, width - 2 * PANEL_PADDING);
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        for (Component hint : List.of(CURSOR_HINT, LOOK_HINT, PAN_HINT, HEIGHT_HINT, ORBIT_HINT, ZOOM_HINT,
                 selected == 0 ? CHECK_HINT : ASSIGN_HINT, EXIT_HINT)) {
-            for (var line : font.split(hint, maxWidth)) {
-                graphics.fill(x - 2, y - 1, x + font.width(line) + 2, y + font.lineHeight + 1, 0x90000000);
-                graphics.drawString(font, line, x, y, 0xFFFFFF);
-                y += font.lineHeight + 2;
-            }
+            lines.addAll(font.split(hint, maxWidth));
+        }
+
+        int x = PANEL_PADDING;
+        int lineHeight = font.lineHeight + 2;
+        int y = height - PANEL_PADDING - (lines.size() + feedbackLineCount) * lineHeight;
+        if (feedbackLineCount > 0) y -= PANEL_PADDING;
+        for (var line : lines) {
+            graphics.fill(x - 2, y - 1, x + font.width(line) + 2, y + font.lineHeight + 1, 0x90000000);
+            graphics.drawString(font, line, x, y, 0xFFFFFF);
+            y += lineHeight;
         }
     }
 

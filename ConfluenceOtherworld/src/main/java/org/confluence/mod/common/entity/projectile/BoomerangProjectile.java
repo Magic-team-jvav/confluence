@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.projectile;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -7,19 +8,15 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import org.confluence.lib.common.LibAttributes;
@@ -101,6 +98,24 @@ public class BoomerangProjectile extends Projectile {
         return entityData.get(DATA_WEAPON);
     }
 
+    public @Nullable EntityDimensions getConfiguredDimensions() {
+        return getWeapon().getItem() instanceof BoomerangItem item ? item.projectileDimensions() : null;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions dimensions = getConfiguredDimensions();
+        return dimensions == null ? super.getDimensions(pose) : dimensions;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_WEAPON.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
     /// 由武器在发射瞬间调用一次；-1 表示这把回旋镖不带符文。
     public void setRune(int rune) {
         entityData.set(DATA_RUNE, rune);
@@ -166,8 +181,24 @@ public class BoomerangProjectile extends Projectile {
             return;
         }
         super.tick();
-        HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        if (hit.getType() != HitResult.Type.MISS && !NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(this, hit)).isCanceled()) {
+        boolean ricochets = getWeapon().getItem() instanceof BoomerangItem item && item.bouncesOffBlocks();
+        Vec3 start = position();
+        Vec3 velocity = getDeltaMovement();
+        HitResult hit;
+        boolean passThroughBlocks = ricochets && isReturning();
+        if (getConfiguredDimensions() != null) {
+            hit = traceBoundingBox(start, velocity, passThroughBlocks);
+        } else if (passThroughBlocks) {
+            hit = ProjectileUtil.getEntityHitResult(level(), this, start, start.add(velocity),
+                    getBoundingBox().expandTowards(velocity).inflate(1.0), this::canHitEntity);
+        } else {
+            hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        }
+        if (hit != null && hit.getType() != HitResult.Type.MISS && !NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(this, hit)).isCanceled()) {
+            if (ricochets && !isReturning() && hit instanceof BlockHitResult blockHit && tickCount < forwardTicks) {
+                ricochet(blockHit, velocity);
+                return;
+            }
             hitTargetOrDeflectSelf(hit);
         }
         if (!isReturning() && tickCount >= forwardTicks) {
@@ -206,7 +237,64 @@ public class BoomerangProjectile extends Projectile {
         this.runeEmitter = emitter;
     }
 
+    private @Nullable HitResult traceBoundingBox(Vec3 start, Vec3 velocity, boolean passThroughBlocks) {
+        AABB swept = getBoundingBox().expandTowards(velocity);
+        Vec3 end = start.add(velocity);
+        HitResult closest = passThroughBlocks ? null : traceBlockCollisions(start, end, swept);
+        double closestDistance = closest == null ? Double.POSITIVE_INFINITY : start.distanceToSqr(closest.getLocation());
+        for (Entity target : level().getEntities(this, swept, this::canHitEntity)) {
+            AABB bounds = expandForProjectile(target.getBoundingBox());
+            Vec3 contact = bounds.contains(start) ? start : bounds.clip(start, end).orElse(null);
+            if (contact != null) {
+                double distance = start.distanceToSqr(contact);
+                if (distance < closestDistance) {
+                    closest = new EntityHitResult(target, contact);
+                    closestDistance = distance;
+                }
+            }
+        }
+        return closest;
+    }
+
+    private @Nullable BlockHitResult traceBlockCollisions(Vec3 start, Vec3 end, AABB swept) {
+        BlockHitResult closest = null;
+        double closestDistance = Double.POSITIVE_INFINITY;
+        CollisionContext context = CollisionContext.of(this);
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(swept.minX, swept.minY - 1.0, swept.minZ),
+                BlockPos.containing(swept.maxX, swept.maxY, swept.maxZ))) {
+            var boxes = level().getBlockState(pos).getCollisionShape(level(), pos, context).toAabbs();
+            if (boxes.isEmpty()) continue;
+            BlockHitResult hit = AABB.clip(boxes.stream().map(this::expandForProjectile).toList(), start, end, pos.immutable());
+            if (hit != null) {
+                double distance = start.distanceToSqr(hit.getLocation());
+                if (distance < closestDistance) {
+                    closest = hit;
+                    closestDistance = distance;
+                }
+            }
+        }
+        return closest;
+    }
+
+    // Sweep the projectile base against obstacles expanded by its dimensions.
+    private AABB expandForProjectile(AABB bounds) {
+        double radius = getBbWidth() * 0.5;
+        return bounds.inflate(radius, 0.0, radius).expandTowards(0.0, -getBbHeight(), 0.0);
+    }
+
+    private void ricochet(BlockHitResult hit, Vec3 velocity) {
+        Vec3 normal = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
+        Vec3 rebound = velocity.subtract(normal.scale(2.0 * velocity.dot(normal)));
+        Vec3 contact = hit.getLocation().add(normal.scale(0.01));
+        setPos(contact.x, contact.y, contact.z);
+        setDeltaMovement(rebound);
+        hasImpulse = true;
+        playSound(SoundEvents.WOOD_HIT, 0.5F, 1.35F);
+        updateRotation();
+    }
+
     private void startReturning() {
+        if (isReturning()) return;
         entityData.set(DATA_RETURNING, true);
         noPhysics = true;
         hitEntities.clear();
@@ -236,8 +324,6 @@ public class BoomerangProjectile extends Projectile {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        /// 1.21 差异：`ItemStack.of(CompoundTag)` 已删 → `ItemStack.parseOptional(HolderLookup.Provider, CompoundTag)`
-        /// （先例：`BaseBulletEntity.java:420-421`）。
         entityData.set(DATA_WEAPON, ItemStack.parseOptional(level().registryAccess(), tag.getCompound("Weapon")));
         entityData.set(DATA_RETURNING, tag.getBoolean("Returning"));
         entityData.set(DATA_DAMAGE, Math.max(0.0F, tag.getFloat("Damage")));

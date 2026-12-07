@@ -1093,7 +1093,7 @@ public final class ModClientEvents {
         event.registerBlockEntityRenderer(NatureBlocks.PLANTERA_BULB_ENTITY.get(), context -> new GeoBlockRenderer<>(new PlanteraBulbBlockModel<>()));
         event.registerBlockEntityRenderer(FunctionalBlocks.LIFECRYSTAL_BOULDER_ENTITY.get(), context -> new GeoBlockRenderer<GeoBoulderBlock.BEntity>(new LifeCrystalBlockModel()));
         event.registerBlockEntityRenderer(DecorativeBlocks.RELIC_ENTITY.get(), context -> new IgnoreEnvironmentLightGeoBlockRenderer<>(new RelicBlockModel()));
-        event.registerBlockEntityRenderer(DecorativeBlocks.GARDEN_GNOME_ENTITY.get(), context -> new GardenGnomeBlockRenderer());
+        event.registerBlockEntityRenderer(DecorativeBlocks.GARDEN_GNOME_ENTITY.get(), context -> new GeoBlockRenderer<>(new GardenGnomeBlockModel()));
         event.registerBlockEntityRenderer(StatueBlocks.BLOCK_ENTITY.get(), ClientUtils.rendererProvider(MechanicalBlockRenderer::new));
         event.registerBlockEntityRenderer(FunctionalBlocks.COOKING_POT_ENTITY.get(), context -> new GeoBlockRenderer<>(new DefaultedBlockGeoModel<CookingPotBlock.BEntity>(Confluence.asResource("cooking_pot")).withAltTexture(Confluence.asResource("functional/workstation/cooking_pot"))));
         event.registerBlockEntityRenderer(FunctionalBlocks.ANNOUNCEMENT_BOX_ENTITY.get(), SignRenderer::new);

@@ -1,11 +1,15 @@
 package org.confluence.mod.common.init.item;
 
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.item.boomerang.BeiDouBoomerangItem;
 import org.confluence.mod.common.item.boomerang.BoomerangItem;
+import org.confluence.mod.common.item.boomerang.LightDiscItem;
+import org.confluence.mod.common.item.boomerang.ThornChakramItem;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
@@ -22,13 +26,26 @@ public class BoomerangItems {
     public static final DeferredItem<BoomerangItem> COMBAT_WRENCH = register("combat_wrench", "战斗扳手", 9.0F, 3.0F, 1.85F, 10, 10, 1, 1, false, 1500);
     public static final DeferredItem<BoomerangItem> WOOD_BOOMERANG = register("wood_boomerang", "木回旋镖", 3.8F, 1.52F, 1.52F, 15, 10, 1, 1, false, 100);
 
+    public static final DeferredItem<ThornChakramItem> THORN_CHAKRAM = registerItem("thorn_chakram", "荆棘旋刃", ThornChakramItem::new);
+    public static final DeferredItem<LightDiscItem> LIGHT_DISC = registerItem("light_disc", "光辉飞盘", LightDiscItem::new);
+
     public static final DeferredItem<BoomerangItem> BEIDOU_BOOMERANG = registerItem("bei_dou_boomerang", "北斗飞镖", BeiDouBoomerangItem::new);
     public static final DeferredItem<BoomerangItem> DEVELOPER_BOOMERANG = register("developer_boomerang", "开发者回旋镖", 9999.0F, 2.0F, 2.0F, 50, 0, 10, 8, false, 0);
 
     private static DeferredItem<BoomerangItem> register(String registryId, String chineseName, float damage, float flySpeed, float backSpeed, int forwardTicks, int cooldown, int maxCount, int penetration, boolean fire, int durability) {
-        DeferredItem<BoomerangItem> entry = ITEMS.register(registryId, () -> new BoomerangItem(new BoomerangItem.Settings(damage, flySpeed, backSpeed, forwardTicks, cooldown, maxCount, penetration, fire, durability > 0 ? new Item.Properties().durability(durability).stacksTo(1) : new Item.Properties().stacksTo(1))));
-        Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));
-        return entry;
+        return register(registryId, chineseName, damage, flySpeed, backSpeed, forwardTicks, cooldown, maxCount, penetration, fire, durability, null);
+    }
+
+    private static DeferredItem<BoomerangItem> register(String registryId, String chineseName,
+                                                        float damage, float flySpeed, float backSpeed, int forwardTicks,
+                                                        int cooldown, int maxCount, int penetration, boolean fire,
+                                                        int durability, @Nullable EntityDimensions projectileDimensions) {
+        return registerItem(registryId, chineseName, () -> {
+            Item.Properties properties = new Item.Properties().stacksTo(1);
+            if (durability > 0) properties.durability(durability);
+            return new BoomerangItem(new BoomerangItem.Settings(damage, flySpeed, backSpeed, forwardTicks,
+                    cooldown, maxCount, penetration, fire, projectileDimensions, properties));
+        });
     }
 
     private static <T extends Item> DeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {

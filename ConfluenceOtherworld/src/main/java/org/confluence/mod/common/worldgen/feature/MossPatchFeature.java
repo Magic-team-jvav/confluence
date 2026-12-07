@@ -2,12 +2,7 @@ package org.confluence.mod.common.worldgen.feature;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryCodecs;
-import net.minecraft.core.SectionPos;
+import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -19,24 +14,10 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-/// 一大片单一品种的苔藓。
-///
-/// **为什么不是“从一个点往外铺”**：`ChunkStatus.FEATURES` 的 `blockStateWriteRadius` 是 1，
-/// 一个地物实例只能改自己所在区块 ±1 区块（48×48）内的方块，写更远会被
-/// `WorldGenRegion#ensureCanWrite` 直接丢弃（开发环境还会抛 "Detected setBlock in a far chunk"）。
-/// 所以靠加大搜索半径永远做不出超过 48 格的斑块。
-///
-/// **这里的做法**：把世界切成 `cell_size` 见方的粗网格，每个网格用哈希掷一次骰子，
-/// 决定是否长苔藓、长哪种苔藓、圆心/半径/竖直厚度；每个区块只遍历**自己 16×16 的列**，
-/// 落在圆内的列就把该列石头/深板岩上的空气面全部挂上苔藓。
-/// 因为参数是纯函数（同一网格在所有区块里算出来完全一致），拼起来就是一整片同色苔藓，
-/// 而单区块开销只跟自己 16×16×2×`half_height` 的体量有关，**与斑块半径无关**——
-/// 半径 240 和半径 24 的耗时是一样的。
+/// 各区块根据同一网格种子拼接苔藓斑块，写入限制在当前区块。
 public class MossPatchFeature extends Feature<MossPatchFeature.Config> {
-    /// 单个区块最多铺多少格，兜底防止极端洞穴把单区块写爆。
     public static final int MAX_PER_CHUNK = 256;
     private static final Direction[] DIRECTIONS = Direction.values();
-    /// 与其它哈希用途区分开的盐。
     private static final long SALT = 0x9E37_79B9_7F4A_7C15L;
 
     public MossPatchFeature(Codec<Config> codec) {
@@ -49,31 +30,31 @@ public class MossPatchFeature extends Feature<MossPatchFeature.Config> {
         BlockPos origin = context.origin();
         Config config = context.config();
         int cellSize = config.cellSize();
+        int radius = config.radius();
+        int radiusSqr = radius * radius;
+        int margin = Math.max(0, cellSize - 2 * radius);
+        // 圆心距网格最小坐标至少 radius，只有末端可能越过网格。
+        int spill = Math.max(0, 2 * radius - cellSize + 1);
         int chunkMinX = SectionPos.blockToSectionCoord(origin.getX()) << 4;
         int chunkMinZ = SectionPos.blockToSectionCoord(origin.getZ()) << 4;
         int minY = level.getMinBuildHeight() + 8;
         int maxY = level.getMaxBuildHeight() - 8;
         // 斑块中心层只落在“石头/深板岩为主”的地带：世界底部往上 96 格（主世界即 -56..39）
         int bandLow = minY;
-        int bandSpan = Math.max(1, Math.min(maxY - minY, 96));
+        int bandSpan = Math.clamp(maxY - minY, 1, 96);
 
         int placed = 0;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
-        // 16×16 的区块最多横跨 2×2 个网格，逐个网格算自己那一份
-        for (int cellX = Math.floorDiv(chunkMinX, cellSize), lastX = Math.floorDiv(chunkMinX + 15, cellSize); cellX <= lastX; cellX++) {
-            for (int cellZ = Math.floorDiv(chunkMinZ, cellSize), lastZ = Math.floorDiv(chunkMinZ + 15, cellSize); cellZ <= lastZ; cellZ++) {
+        for (int cellX = Math.floorDiv(chunkMinX - spill, cellSize), lastX = Math.floorDiv(chunkMinX + 15, cellSize); cellX <= lastX; cellX++) {
+            for (int cellZ = Math.floorDiv(chunkMinZ - spill, cellSize), lastZ = Math.floorDiv(chunkMinZ + 15, cellSize); cellZ <= lastZ; cellZ++) {
                 RandomSource random = createRandom(level, cellX, cellZ);
                 if (random.nextFloat() >= config.chance()) continue;
                 Holder<Block> holder = config.mosses().getRandomElement(random).orElse(null);
                 if (holder == null || !(holder.value() instanceof MultifaceBlock moss)) continue;
 
-                int radius = config.radius();
-                // 圆心限制在网格中部，保证相邻网格的斑块不会互相重叠（不同苔藓叠在一起会互相顶掉）
-                int margin = Math.max(0, cellSize - 2 * radius);
                 int centerX = cellX * cellSize + radius + (margin > 0 ? random.nextInt(margin) : 0);
                 int centerZ = cellZ * cellSize + radius + (margin > 0 ? random.nextInt(margin) : 0);
-                int radiusSqr = radius * radius;
                 int centerY = bandLow + random.nextInt(bandSpan);
                 int fromY = Math.max(level.getMinBuildHeight(), centerY - config.halfHeight());
                 int toY = Math.min(level.getMaxBuildHeight() - 1, centerY + config.halfHeight());
@@ -103,24 +84,21 @@ public class MossPatchFeature extends Feature<MossPatchFeature.Config> {
             BlockState state = level.getBlockState(cursor);
             if (!isReplaceable(state)) continue;
             BlockState current = state;
-            boolean touched = false;
             for (Direction direction : DIRECTIONS) {
                 neighbor.setWithOffset(cursor, direction);
                 if (!isSupport(level.getBlockState(neighbor))) continue;
                 BlockState placedState = moss.getStateForPlacement(current, level, cursor, direction);
                 if (placedState == null) continue;
-                level.setBlock(cursor, placedState, 3);
                 current = placedState;
-                touched = true;
+            }
+            if (current != state && level.setBlock(cursor, current, 3)) {
+                level.getChunk(cursor).markPosForPostprocessing(cursor.immutable());
                 if (++placed >= limit) break;
             }
-            if (touched) level.getChunk(cursor).markPosForPostprocessing(cursor.immutable());
-            if (placed >= limit) break;
         }
         return placed;
     }
 
-    /// 网格骰子：同一网格在所有区块里算出的种子必须完全一致。
     private static RandomSource createRandom(WorldGenLevel level, int cellX, int cellZ) {
         long seed = level.getLevel().getSeed()
                 ^ (cellX * 341873128712L)

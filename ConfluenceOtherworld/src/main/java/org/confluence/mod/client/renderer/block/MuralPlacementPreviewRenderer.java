@@ -19,6 +19,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.confluence.mod.common.block.common.MuralBlock;
+import org.confluence.mod.common.block.common.LihzahrdDoorBlock;
+import net.minecraft.world.phys.AABB;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 
 public final class MuralPlacementPreviewRenderer {
@@ -35,6 +37,14 @@ public final class MuralPlacementPreviewRenderer {
         if (hand == null) return;
 
         ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(DecorativeBlocks.LIHZAHRD_DOOR.get().asItem())) {
+            BlockPlaceContext context = new BlockPlaceContext(player, hand, stack, hit);
+            AABB bounds = LihzahrdDoorBlock.placementBounds(context.getClickedPos(), context.getHorizontalDirection());
+            renderBounds(event.getPoseStack(), minecraft.renderBuffers().bufferSource(),
+                    minecraft.gameRenderer.getMainCamera(), bounds,
+                    DecorativeBlocks.LIHZAHRD_DOOR.get().getStateForPlacement(context) != null);
+            return;
+        }
         int width = MuralBlock.getMuralWidth(stack);
         int height = MuralBlock.getMuralHeight(stack);
         if (width < 1 || height < 1) return;
@@ -57,13 +67,27 @@ public final class MuralPlacementPreviewRenderer {
     }
 
     private static InteractionHand getMuralHand(LocalPlayer player) {
-        if (player.getMainHandItem().is(DecorativeBlocks.MURAL_BLOCK.get().asItem())) {
+        if (isPreviewItem(player.getMainHandItem())) {
             return InteractionHand.MAIN_HAND;
         }
-        if (player.getOffhandItem().is(DecorativeBlocks.MURAL_BLOCK.get().asItem())) {
+        if (isPreviewItem(player.getOffhandItem())) {
             return InteractionHand.OFF_HAND;
         }
         return null;
+    }
+
+    private static boolean isPreviewItem(ItemStack stack) {
+        return stack.is(DecorativeBlocks.MURAL_BLOCK.get().asItem()) || stack.is(DecorativeBlocks.LIHZAHRD_DOOR.get().asItem());
+    }
+
+    private static void renderBounds(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, Camera camera, AABB bounds, boolean canPlace) {
+        Vec3 cameraPos = camera.getPosition();
+        poseStack.pushPose();
+        poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+        LevelRenderer.renderLineBox(poseStack, bufferSource.getBuffer(RenderType.lines()), bounds.inflate(EPSILON),
+                1.0F, canPlace ? 1.0F : 0.2F, canPlace ? 1.0F : 0.2F, canPlace ? 0.75F : 0.8F);
+        poseStack.popPose();
+        bufferSource.endBatch(RenderType.lines());
     }
 
     private static void renderBox(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, Camera camera, BlockPos pos, Direction facing, int width, int height, boolean canPlace) {

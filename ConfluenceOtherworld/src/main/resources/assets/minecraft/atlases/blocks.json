@@ -3,6 +3,9 @@
         {
             "type": "minecraft:single",
             "resource": "neoforge:white"
+        },
+        {
+            "type": "confluence:void_fluid"
         }
     ]
 }

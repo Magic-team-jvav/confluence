@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "confluence:block/lihzahrd/lihzahrd_door"
+  }
+}

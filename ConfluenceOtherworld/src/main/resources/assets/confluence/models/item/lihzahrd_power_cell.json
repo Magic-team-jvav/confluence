@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "confluence:item/materials/lihzahrd_power_cell"
+  },
+  "parent": "minecraft:item/generated"
+}

@@ -157,6 +157,8 @@ public final class ModItems {
 
     public static final DeferredItem<DeferredSpawnEggItem> RAINBOW_SHEEP_SPAWN_EGG = registerItem("rainbow_sheep_spawn_egg", "彩虹羊刷怪蛋", () -> new DeferredSpawnEggItem(ModEntities.RAINBOW_SHEEP, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
+    public static final DeferredItem<TemplePortalActivatorItem> TEMPLE_PORTAL_ACTIVATOR = registerHiddenWithEnglishName("temple_portal_activator", "丛林蜥蜴传送门开启工具", "Lihzahrd Portal Activator", TemplePortalActivatorItem::new);
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
         HIDDEN.register(eventBus);

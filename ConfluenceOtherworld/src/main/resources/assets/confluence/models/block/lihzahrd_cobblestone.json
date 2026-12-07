@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "all": "confluence:block/lihzahrd/lihzahrd_cobblestone"
+  },
+  "parent": "minecraft:block/cube_all"
+}

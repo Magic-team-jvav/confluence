@@ -196,6 +196,7 @@ public class MaterialItems {
     public static final DeferredItem<Item> VORTEX_FRAGMENT = register("vortex_fragment", "星旋碎片", ModRarity.CYAN);
     public static final DeferredItem<Item> NEBULA_FRAGMENT = register("nebula_fragment", "星云碎片", ModRarity.CYAN);
     public static final DeferredItem<Item> STARDUST_FRAGMENT = register("stardust_fragment", "星尘碎片", ModRarity.CYAN);
+    public static final DeferredItem<Item> LIHZAHRD_POWER_CELL = registerWithEnglishName("lihzahrd_power_cell", "丛林蜥蜴电池", "Lihzahrd Power Cell");
 
     public static DeferredItem<Item> register(String id) {
         return ITEMS.register(id, () -> new Item(new Item.Properties()));

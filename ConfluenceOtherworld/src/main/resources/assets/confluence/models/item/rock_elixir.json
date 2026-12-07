@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "confluence:item/potion/rock_elixir"
+  },
+  "parent": "minecraft:item/generated"
+}

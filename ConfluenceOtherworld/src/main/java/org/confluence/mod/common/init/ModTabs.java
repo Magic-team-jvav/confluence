@@ -450,6 +450,11 @@ public final class ModTabs {
                         oreStorageBlocks.accept(OreBlocks.OPAL_BLOCK);
                         oreStorageBlocks.accept(OreBlocks.GELSTONE_BLOCK);
                         oreStorageBlocks.accept(OreBlocks.COLD_CRYSTAL_BLOCK);
+                        CreativeModeTab.Output jungleTemple = GroupItem.belongsTo("jungle_temple", output);
+                        jungleTemple.accept(DecorativeBlocks.LIHZAHRD_STONE);
+                        jungleTemple.accept(DecorativeBlocks.LIHZAHRD_COBBLESTONE);
+                        jungleTemple.accept(FunctionalBlocks.TEMPLE_PORTAL_FRAME);
+                        jungleTemple.accept(FunctionalBlocks.STURDY_TEMPLE_BRICKS);
                     })
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
                     .build()
@@ -1066,6 +1071,7 @@ public final class ModTabs {
                         crafting_materials.accept(MaterialItems.BELL.get());
                         crafting_materials.accept(MaterialItems.HARP.get());
                         crafting_materials.accept(MaterialItems.STARFURY_CORE.get());
+                        crafting_materials.accept(MaterialItems.LIHZAHRD_POWER_CELL.get());
                     })
                     .withTabsBefore(MECHANICAL.getId())
                     .build());
@@ -2592,6 +2598,7 @@ public final class ModTabs {
                         output.accept(ModBlocks.TEST_BLOCK);
                         output.accept(ModBlocks.AETHERIUM_CAULDRON);
                         output.accept(ModBlocks.HONEY_CAULDRON);
+                        output.accept(FunctionalBlocks.TEMPLE_PORTAL);
                     })
                     .withTabsBefore(SUMMONERS.getId())
                     .build());

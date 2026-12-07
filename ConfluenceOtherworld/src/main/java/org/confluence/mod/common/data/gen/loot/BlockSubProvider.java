@@ -32,6 +32,7 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.confluence.mod.common.block.natural.CoinPileBlock;
+import org.confluence.mod.common.block.common.LihzahrdDoorBlock;
 import org.confluence.mod.common.block.natural.LogBlockSet;
 import org.confluence.mod.common.block.natural.SwordInStoneBlock;
 import org.confluence.mod.common.block.natural.herbs.BaseHerbBlock;
@@ -64,6 +65,7 @@ public final class BlockSubProvider extends BlockLootSubProvider {
     @Override
     protected void generate() {
         HolderLookup.RegistryLookup<Enchantment> registrylookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
+
 
 
         // region ore
@@ -712,7 +714,12 @@ public final class BlockSubProvider extends BlockLootSubProvider {
         add(DUNGEON_DOOR.get(), this::createDoorTable);
         add(TRADITIONAL_DYNASTY_DOOR.get(), this::createDoorTable);
         add(CHRISTMAS_PINE_DOOR.get(), this::createDoorTable);
-        add(LIHZAHRD_DOOR.get(), this::createDoorTable);
+        add(LIHZAHRD_DOOR.get(), block -> LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1)).add(LootItem.lootTableItem(block))
+                .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(
+                        StatePropertiesPredicate.Builder.properties().hasProperty(LihzahrdDoorBlock.PART_X, 2)
+                                .hasProperty(LihzahrdDoorBlock.PART_Y, 1).hasProperty(LihzahrdDoorBlock.PART_Z, 2)))
+                .when(survivesExplosion())));
         dropSelf(CHRISTMAS_PINE_TRAPDOOR.get());
 
         // 发光蘑菇
@@ -780,6 +787,8 @@ public final class BlockSubProvider extends BlockLootSubProvider {
         }
 
         CrateBlocks.BLOCKS.getEntries().forEach(block -> dropSelf(block.get()));
+        add(LIHZAHRD_STONE.get(), block -> createSingleItemTableWithSilkTouch(block, LIHZAHRD_COBBLESTONE.get()));
+        dropSelf(LIHZAHRD_COBBLESTONE.get());
         // 草药
         addHerbDrop(NatureBlocks.WATERLEAF.get(), MaterialItems.WATERLEAF.get(), FoodItems.WATERLEAF_SEED.get());
         addHerbDrop(NatureBlocks.FIREBLOSSOM.get(), MaterialItems.FIREBLOSSOM.get(), FoodItems.FIREBLOSSOM_SEED.get());
@@ -1090,6 +1099,7 @@ public final class BlockSubProvider extends BlockLootSubProvider {
         addCoinPileDrop(SILVER_COIN.get());
         addCoinPileDrop(GOLD_COIN.get());
         addCoinPileDrop(PLATINUM_COIN.get());
+        dropSelf(TEMPLE_PORTAL_FRAME.get());
     }
 
     @Override

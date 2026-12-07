@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "confluence:block/functional/temple_portal_frame_side",
+    "top": "confluence:block/decorative/bricks/lihzahrd_bricks",
+    "bottom": "confluence:block/decorative/bricks/lihzahrd_bricks"
+  }
+}

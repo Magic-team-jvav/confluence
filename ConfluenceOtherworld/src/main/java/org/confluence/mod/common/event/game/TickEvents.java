@@ -22,6 +22,7 @@ import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.data.spawner.BossDelaySpawner;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.enchantment.EnchantmentBehaviors;
+import org.confluence.mod.common.effect.beneficial.LihzahrdElixirs;
 import org.confluence.mod.common.entity.FallingStarItemEntity;
 import org.confluence.mod.common.entity.mount.MountManager;
 import org.confluence.mod.common.gameevent.GameEventSystem;
@@ -112,6 +113,7 @@ public final class TickEvents {
             SoulcererUtils.tickSoulSkillStates(player, gameTime);
             SoulcererUtils.tickSoulArtifactCooldowns(player);
             ArtifactEffects.tick(player);
+            LihzahrdElixirs.tick(player);
             /// 附魔：药水护盾 / 灵魂促行 / 速度协同 / 莽撞 / 精力充沛 / 爆裂弓弦
             EnchantmentBehaviors.tick(player);
             ExtraInventory.of(player).sync(player);
@@ -153,6 +155,7 @@ public final class TickEvents {
         EnchantmentBehaviors.voidLiquidTick(event.getEntity());
         // 平时（含大风天）第一行就返回：风不影响实体，只有沙尘暴/暴风雪激活时才会走到下面
         GameEventSystem.INSTANCE.pushEventWind(event.getEntity());
+        TemplePortalFallProtection.tick(event.getEntity());
     }
 
     @SubscribeEvent

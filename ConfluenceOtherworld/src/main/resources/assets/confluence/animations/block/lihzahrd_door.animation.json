@@ -1,0 +1,481 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.untitled.animation_1": {
+      "bones": {
+        "group_2": {
+          "position": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.5": {
+              "vector": [
+                0,
+                -1,
+                0
+              ],
+              "easing": "easeinbounce"
+            },
+            "1.0416666666666667": {
+              "vector": [
+                0,
+                -11,
+                0
+              ],
+              "easing": "easeinbounce",
+              "easingArgs": [
+                0.1
+              ]
+            },
+            "1.7916666666666667": {
+              "vector": [
+                0,
+                -11,
+                0
+              ],
+              "easing": "linear"
+            }
+          },
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "group_2_2": {
+          "position": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1.625": {
+              "vector": [
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.625))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.625-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((1+(((query.anim_time*24)-39)/3))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));return ((-(temp.cbe_result)));",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.625))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.625-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((1+(((query.anim_time*24)-39)/3))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));return (temp.cbe_result);",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.625))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.625-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((1+(((query.anim_time*24)-39)/3))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));return (temp.cbe_result);"
+              ],
+              "easing": "linear"
+            },
+            "1.75": {
+              "vector": [
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.75))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(1)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(1)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=((-(29)))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((0.5+(2*(((query.anim_time*24)-39)/3)))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));((((query.anim_time>(1.75+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=((1*(((((((query.anim_time*24)-42)/46)<=0.000000000001)||((((query.anim_time*24)-42)/46)>=0.999999999999)))?(1):(((1-((((((query.anim_time*24)-42)/46)>((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))))?(((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))):((math.max(0,((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))-((((((query.anim_time*24)-42)/46)<(math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))*(1/math.max(2,math.floor(40))))))?(1):(0)))+(((((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)<(math.max(2,math.floor(40))-1))&&((((query.anim_time*24)-42)/46)>=((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)*(1/math.max(2,math.floor(40)))))))?(1):(0))))*(1/math.max(2,math.floor(40)))))))/(1-(((query.anim_time*24)-42)/46)))))))):(0));return ((-(temp.cbe_result)));",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.75))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((0.5+(2*(((query.anim_time*24)-39)/3)))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));((((query.anim_time>(1.75+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));return (temp.cbe_result);",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.75))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((0.5+(2*(((query.anim_time*24)-39)/3)))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));((((query.anim_time>(1.75+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));return (temp.cbe_result);"
+              ],
+              "easing": "linear"
+            },
+            "3.6666666666666665": {
+              "vector": [
+                "(-((((math.abs((query.anim_time-3.6666666666666665))<=0.000000000001))?((-(29))):((((query.anim_time<3.6666666666666665))?(((-(29))*(((((((query.anim_time*24)-42)/46)<=0.000000000001)||((((query.anim_time*24)-42)/46)>=0.999999999999)))?(1):((((((((query.anim_time*24)-42)/46)>((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))))?(((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))):((math.max(0,((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))-((((((query.anim_time*24)-42)/46)<(math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))*(1/math.max(2,math.floor(40))))))?(1):(0)))+(((((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)<(math.max(2,math.floor(40))-1))&&((((query.anim_time*24)-42)/46)>=((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)*(1/math.max(2,math.floor(40)))))))?(1):(0))))*(1/math.max(2,math.floor(40))))))/(((query.anim_time*24)-42)/46)))))):((-(29))))))))",
+                0,
+                0
+              ],
+              "easing": "linear"
+            },
+            "3.7916666666666665": {
+              "vector": [
+                28,
+                0,
+                0
+              ],
+              "easing": "easeinbounce"
+            }
+          },
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "group_2_1": {
+          "position": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1.625": {
+              "vector": [
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.625))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.625-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((1+(((query.anim_time*24)-39)/3))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));return ((-(temp.cbe_result)));",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.625))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.625-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((1+(((query.anim_time*24)-39)/3))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));return (temp.cbe_result);",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.625))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.625-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((1+(((query.anim_time*24)-39)/3))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time>(1.625+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));return (temp.cbe_result);"
+              ],
+              "easing": "linear"
+            },
+            "1.75": {
+              "vector": [
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.75))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=((-(1)))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=((-(1)))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(29)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((0.5+(2*(((query.anim_time*24)-39)/3)))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));((((query.anim_time>(1.75+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((-(1))*(((((((query.anim_time*24)-42)/46)<=0.000000000001)||((((query.anim_time*24)-42)/46)>=0.999999999999)))?(1):(((1-((((((query.anim_time*24)-42)/46)>((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))))?(((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))):((math.max(0,((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))-((((((query.anim_time*24)-42)/46)<(math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))*(1/math.max(2,math.floor(40))))))?(1):(0)))+(((((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)<(math.max(2,math.floor(40))-1))&&((((query.anim_time*24)-42)/46)>=((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)*(1/math.max(2,math.floor(40)))))))?(1):(0))))*(1/math.max(2,math.floor(40)))))))/(1-(((query.anim_time*24)-42)/46)))))))):(0));return ((-(temp.cbe_result)));",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.75))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((0.5+(2*(((query.anim_time*24)-39)/3)))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));((((query.anim_time>(1.75+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));return (temp.cbe_result);",
+                "temp.cbe_result=(0);temp.cbe_done=(0);((((math.abs((query.anim_time-1.75))<=0.000000000001)&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_0=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cb_curve_1=(0)):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(((temp.cb_curve_0*((0.5+(2*(((query.anim_time*24)-39)/3)))-((1.5*(((query.anim_time*24)-39)/3))*(((query.anim_time*24)-39)/3))))+(temp.cb_curve_1*(((-(0.5))*(((query.anim_time*24)-39)/3))*(1-(((query.anim_time*24)-39)/3))))))):(0));((((query.anim_time<(1.75-0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_done=(1)):(0));((((query.anim_time>(1.75+0.000000000001))&&(!(temp.cbe_done))))?(temp.cbe_result=(0)):(0));return (temp.cbe_result);"
+              ],
+              "easing": "linear"
+            },
+            "3.6666666666666665": {
+              "vector": [
+                "(-((((math.abs((query.anim_time-3.6666666666666665))<=0.000000000001))?(29):((((query.anim_time<3.6666666666666665))?((29*(((((((query.anim_time*24)-42)/46)<=0.000000000001)||((((query.anim_time*24)-42)/46)>=0.999999999999)))?(1):((((((((query.anim_time*24)-42)/46)>((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))))?(((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))):((math.max(0,((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))-((((((query.anim_time*24)-42)/46)<(math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))*(1/math.max(2,math.floor(40))))))?(1):(0)))+(((((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)<(math.max(2,math.floor(40))-1))&&((((query.anim_time*24)-42)/46)>=((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-42)/46)/(1/math.max(2,math.floor(40)))))))+1)*(1/math.max(2,math.floor(40)))))))?(1):(0))))*(1/math.max(2,math.floor(40))))))/(((query.anim_time*24)-42)/46)))))):(29))))))",
+                0,
+                0
+              ],
+              "easing": "linear"
+            },
+            "3.7916666666666665": {
+              "vector": [
+                -28,
+                0,
+                0
+              ],
+              "easing": "easeinbounce"
+            }
+          },
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "loop": "hold_on_last_frame",
+      "animation_length": 3.7916666666666665
+    },
+    "closed": {
+      "bones": {
+        "group_2": {
+          "position": {
+            "0": {
+              "vector": [
+                0,
+                -11,
+                0
+              ]
+            },
+            "1.875": {
+              "vector": [
+                0,
+                -11,
+                0
+              ],
+              "easing": "linear"
+            },
+            "2.7083333333333335": {
+              "vector": [
+                0,
+                -11,
+                0
+              ],
+              "easing": "linear"
+            },
+            "3.375": {
+              "vector": [
+                0,
+                -1,
+                0
+              ],
+              "easing": "easeinbounce",
+              "easingArgs": [
+                0.1
+              ]
+            },
+            "3.7916666666666665": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeinbounce"
+            }
+          },
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "3.7916666666666665": {
+              "vector": [
+                1,
+                1,
+                1
+              ],
+              "easing": "linear"
+            }
+          },
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeinelastic",
+              "easingArgs": [
+                7.4
+              ]
+            },
+            "1.8333333333333333": {
+              "vector": [
+                0,
+                0.25,
+                0
+              ],
+              "easing": "linear"
+            },
+            "1.875": {
+              "vector": [
+                0,
+                -1.1553191489361703,
+                0
+              ],
+              "easing": "easeinelastic",
+              "easingArgs": [
+                7.4
+              ]
+            },
+            "1.9166666666666667": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeinelastic",
+              "easingArgs": [
+                7.4
+              ]
+            },
+            "1.9583333333333333": {
+              "vector": [
+                0,
+                -1.1553191489361703,
+                0
+              ],
+              "easing": "linear"
+            },
+            "2.0416666666666665": {
+              "vector": [
+                0,
+                -1.1553191489361703,
+                0
+              ],
+              "easing": "linear"
+            },
+            "2.0833333333333335": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "easeinelastic",
+              "easingArgs": [
+                7.4
+              ]
+            },
+            "3.7916666666666665": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "linear"
+            }
+          }
+        },
+        "group_2_2": {
+          "position": {
+            "0": {
+              "vector": [
+                29,
+                0,
+                0
+              ]
+            },
+            "0.16666666666666666": {
+              "vector": [
+                "(-((((math.abs((query.anim_time-0.16666666666666666))<=0.000000000001))?((-(28))):((((query.anim_time<0.16666666666666666))?((-(28))):(((-(28))*(((((((query.anim_time*24)-4)/40)<=0.000000000001)||((((query.anim_time*24)-4)/40)>=0.999999999999)))?(1):(((1-((((((query.anim_time*24)-4)/40)>((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))))?(((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))):((math.max(0,((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))-((((((query.anim_time*24)-4)/40)<(math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))*(1/math.max(2,math.floor(40))))))?(1):(0)))+(((((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))+1)<(math.max(2,math.floor(40))-1))&&((((query.anim_time*24)-4)/40)>=((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))+1)*(1/math.max(2,math.floor(40)))))))?(1):(0))))*(1/math.max(2,math.floor(40)))))))/(1-(((query.anim_time*24)-4)/40))))))))))))",
+                0,
+                0
+              ],
+              "easing": "easeinbounce"
+            },
+            "1.8333333333333333": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "linear"
+            },
+            "3.7916666666666665": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "linear"
+            }
+          },
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "3.7916666666666665": {
+              "vector": [
+                1,
+                1,
+                1
+              ],
+              "easing": "linear"
+            }
+          },
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "3.7916666666666665": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "linear"
+            }
+          }
+        },
+        "group_2_1": {
+          "position": {
+            "0": {
+              "vector": [
+                -29,
+                0,
+                0
+              ]
+            },
+            "0.16666666666666666": {
+              "vector": [
+                "(-((((math.abs((query.anim_time-0.16666666666666666))<=0.000000000001))?(28):((((query.anim_time<0.16666666666666666))?(28):((28*(((((((query.anim_time*24)-4)/40)<=0.000000000001)||((((query.anim_time*24)-4)/40)>=0.999999999999)))?(1):(((1-((((((query.anim_time*24)-4)/40)>((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))))?(((math.max(2,math.floor(40))-1)*(1/math.max(2,math.floor(40))))):((math.max(0,((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))-((((((query.anim_time*24)-4)/40)<(math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))*(1/math.max(2,math.floor(40))))))?(1):(0)))+(((((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))+1)<(math.max(2,math.floor(40))-1))&&((((query.anim_time*24)-4)/40)>=((math.min((math.max(2,math.floor(40))-2),math.max(0,math.floor(((((query.anim_time*24)-4)/40)/(1/math.max(2,math.floor(40)))))))+1)*(1/math.max(2,math.floor(40)))))))?(1):(0))))*(1/math.max(2,math.floor(40)))))))/(1-(((query.anim_time*24)-4)/40))))))))))))",
+                0,
+                0
+              ],
+              "easing": "easeinbounce"
+            },
+            "1.8333333333333333": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "linear"
+            },
+            "3.7916666666666665": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "linear"
+            }
+          },
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "3.7916666666666665": {
+              "vector": [
+                1,
+                1,
+                1
+              ],
+              "easing": "linear"
+            }
+          },
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "3.7916666666666665": {
+              "vector": [
+                0,
+                0,
+                0
+              ],
+              "easing": "linear"
+            }
+          }
+        }
+      },
+      "loop": "hold_on_last_frame",
+      "animation_length": 7.583333333333333
+    }
+  }
+}

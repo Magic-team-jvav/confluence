@@ -1,5 +1,6 @@
 package org.confluence.mod.common.init;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -40,4 +41,6 @@ public final class ModAttachmentTypes {
     /// 玩家持有天顶剑时的蓄力与挥砍状态。
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ZenithData>> ZENITH_DATA = TYPES.register("zenith_data", () -> AttachmentType.builder(ZenithData::new).build());
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ArcSurgeData>> ARC_SURGE_DATA = TYPES.register("arc_surge_data", () -> AttachmentType.builder(ArcSurgeData::new).build());
+    public static final Supplier<AttachmentType<Integer>> TEMPLE_PORTAL_FALL_PROTECTION = TYPES.register("temple_portal_fall_protection", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).build());
+    public static final Supplier<AttachmentType<LihzahrdElixirState>> LIHZAHRD_ELIXIR_STATE = TYPES.register("lihzahrd_elixir_state", () -> AttachmentType.serializable(LihzahrdElixirState::new).sync(new LihzahrdElixirState.SyncHandler()).build());
 }

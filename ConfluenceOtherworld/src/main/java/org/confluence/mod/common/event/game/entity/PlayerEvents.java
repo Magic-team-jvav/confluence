@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import org.confluence.mod.common.attachment.LihzahrdElixirState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -31,8 +32,10 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -87,6 +90,7 @@ import org.confluence.mod.common.worldgen.secret_seed.BoulderWorld;
 import org.confluence.mod.common.worldgen.secret_seed.NeverSleep;
 import org.confluence.mod.common.worldgen.secret_seed.ReallySmall;
 import org.confluence.mod.common.worldgen.secret_seed.TooEasy;
+import org.confluence.mod.util.OverworldUtils;
 import org.confluence.mod.integration.ageratum.AgeratumHelper;
 import org.confluence.mod.mixed.*;
 import org.confluence.mod.network.s2c.AchievementsDataSyncPacketS2C;
@@ -144,6 +148,7 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void interact$LeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (LihzahrdElixirState.isPetrified(event.getEntity())) { event.setCanceled(true); return; }
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
         if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
@@ -153,11 +158,25 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void interact$RightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (LihzahrdElixirState.isPetrified(event.getEntity())) { event.setCanceled(true); return; }
         Player player = event.getEntity();
         Level level = event.getLevel();
         BlockPos blockPos = event.getPos();
         BlockState blockState = level.getBlockState(blockPos);
         Block block = blockState.getBlock();
+
+        // Stop before charging an anchor, activating a bed, or the Never Sleep seed's explosion.
+        if (!player.isCreative() && !player.isSpectator() && OverworldUtils.isXen(level) &&
+                (block instanceof BedBlock || block instanceof RespawnAnchorBlock)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable(block instanceof BedBlock
+                        ? "message.confluence.xen.cannot_sleep"
+                        : "message.confluence.xen.cannot_set_spawn"), true);
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+            event.setCanceled(true);
+            return;
+        }
 
         if (!event.getUseBlock().isTrue() && block instanceof AltarBlock) {
             event.setUseBlock(TriState.TRUE);
@@ -226,6 +245,7 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void interact$EntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (LihzahrdElixirState.isPetrified(event.getEntity())) { event.setCanceled(true); return; }
         if (event.getEntity() instanceof ServerPlayer player &&
                 event.getTarget() instanceof LivingEntity living
         ) healChocking:{
@@ -342,6 +362,7 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void interact$RightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (LihzahrdElixirState.isPetrified(event.getEntity())) { event.setCanceled(true); return; }
         Player player = event.getEntity();
         if (player.isSpectator()) return;
         ItemStack stack = event.getItemStack();
@@ -378,6 +399,7 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void attackEntity(AttackEntityEvent event) {
+        if (LihzahrdElixirState.isPetrified(event.getEntity())) { event.setCanceled(true); return; }
         Player player = event.getEntity();
         if (player instanceof ServerPlayer serverPlayer) {
             AccessoryItems.applyLuckyCoin(serverPlayer, event.getTarget());
@@ -387,6 +409,11 @@ public final class PlayerEvents {
             event.setCanceled(true);
         }
         SoulcererUtils.soulKnifeReach(event);
+    }
+
+    @SubscribeEvent
+    public static void interact$EntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (LihzahrdElixirState.isPetrified(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent

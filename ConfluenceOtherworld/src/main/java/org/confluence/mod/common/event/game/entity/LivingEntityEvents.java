@@ -47,6 +47,7 @@ import org.confluence.mod.common.data.map.GamePhase2AttributeModifiers;
 import org.confluence.mod.common.data.map.LivingInvulnerableEffects;
 import org.confluence.mod.common.data.saved.Bestiary;
 import org.confluence.mod.common.effect.beneficial.ArcheryEffect;
+import org.confluence.mod.common.effect.beneficial.LihzahrdElixirs;
 import org.confluence.mod.common.effect.beneficial.ThornsEffect;
 import org.confluence.mod.common.effect.flask.FlaskEffect;
 import org.confluence.mod.common.effect.harmful.ManaSicknessEffect;
@@ -85,6 +86,7 @@ import org.confluence.mod.common.item.gun.BaseGun;
 import org.confluence.mod.common.item.mana.CrystalVileShardItem;
 import org.confluence.mod.common.item.potion.HealingPotionItem;
 import org.confluence.mod.common.item.sword.StarSteelSword;
+import org.confluence.mod.common.item.sword.MarlinSpikeSwordItem;
 import org.confluence.mod.common.item.sword.SweetSword;
 import org.confluence.mod.common.item.whip.WhipDamageSource;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
@@ -98,6 +100,8 @@ import org.confluence.mod.network.s2c.DeathMotionPacketS2C;
 import org.confluence.mod.network.s2c.VisibilityPacketS2C;
 import org.confluence.mod.util.*;
 import org.confluence.terra_curio.api.event.AfterAccessoryAbilitiesFlushedEvent;
+import org.confluence.terra_curio.api.event.AccessoryMovementModifiersEvent;
+import org.confluence.terra_curio.api.event.AccessoryJumpEvent;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.event.CurioChangeEvent;
 
@@ -110,6 +114,10 @@ import static org.confluence.mod.util.PlayerUtils.receiveMana;
 public final class LivingEntityEvents {
     @SubscribeEvent
     public static void knockBack(LivingKnockBackEvent event) {
+        if (event.getEntity() instanceof Player player && LihzahrdElixirState.isPetrified(player)) {
+            event.setCanceled(true);
+            return;
+        }
         SoulcererUtils.soulDamageKnockback(event);
     }
 
@@ -304,6 +312,7 @@ public final class LivingEntityEvents {
         }
 
         amount = WhipMarkTracker.process(damageSource, victim, amount);
+        amount = LihzahrdElixirs.modifyDamage(victim, damageSource, amount);
 
         event.setNewDamage(amount);
     }
@@ -579,6 +588,10 @@ public final class LivingEntityEvents {
     @SubscribeEvent
     public static void useItem$Start(LivingEntityUseItemEvent.Start event) {
         LivingEntity living = event.getEntity();
+        if (living instanceof Player player && LihzahrdElixirState.isPetrified(player)) {
+            event.setCanceled(true);
+            return;
+        }
         if (!living.level().isClientSide && living.hasEffect(ModEffects.CHOKING)) {
             ItemStack itemStack = event.getItem();
 
@@ -692,6 +705,19 @@ public final class LivingEntityEvents {
     }
 
     @SubscribeEvent
+    public static void accessoryMovementModifiers(AccessoryMovementModifiersEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+        if (LihzahrdElixirState.isPetrified(player)) {
+            event.setCanceled(true);
+            return;
+        }
+        if (player.hasEffect(ModEffects.DOWNY_SKIN)) {
+            event.multiplyFlightTime(1.2);
+            if (!player.onGround()) event.multiplyExtraJump(1.5F);
+        }
+    }
+
+    @SubscribeEvent
     public static void curioChange(CurioChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (PrefixUtils.canInit(event.getTo())) {
@@ -746,5 +772,10 @@ public final class LivingEntityEvents {
         if (damageSource instanceof AttachmentEntityDamageSource source) {
             event.setPenetration(event.getPenetration() + source.getArmorPenetration());
         }
+    }
+
+    @SubscribeEvent
+    public static void accessoryJump(AccessoryJumpEvent event) {
+        MarlinSpikeSwordItem.onMultiJump(event.getEntity());
     }
 }

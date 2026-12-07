@@ -18,6 +18,7 @@ import org.confluence.lib.util.MobEffectInstanceData;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.item.storage.VoidBagItem;
+import org.confluence.mod.common.attachment.LihzahrdElixirState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +49,7 @@ public class EffectPotionItem extends AbstractPotionItem {
 
     /// 服务端使用副手、背包及已开启虚空袋中的增益药水与食物，已有同级或更强效果时不重复消耗。
     public static void quickBuff(Player player) {
-        if (player.level().isClientSide || !player.isAlive() || player.isSpectator() || player.isUsingItem())
+        if (player.level().isClientSide || !player.isAlive() || player.isSpectator() || player.isUsingItem() || LihzahrdElixirState.isPetrified(player))
             return;
         List<ItemStack> candidates = new ArrayList<>();
         candidates.add(player.getOffhandItem());
@@ -62,6 +63,7 @@ public class EffectPotionItem extends AbstractPotionItem {
             if (stack.getItem() instanceof EffectPotionItem potion) {
                 if (!potion.canUse(stack, player.level(), player)) continue;
                 MobEffectInstance effect = potion.data.create();
+                if (effect.is(ModEffects.SCALY_SKIN) && player.hasEffect(ModEffects.DOWNY_SKIN)) continue;
                 if (!effect.getEffect().value().isBeneficial() || effect.getEffect().value().isInstantenous() || player.hasEffect(effect.getEffect()) || !player.canBeAffected(effect))
                     continue;
                 drank = true;

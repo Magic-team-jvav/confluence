@@ -1,0 +1,119 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "portal": "confluence:block/functional/temple_portal",
+    "particle": "confluence:block/functional/temple_portal"
+  },
+  "elements": [
+    {
+      "from": [
+        16,
+        32,
+        15.99
+      ],
+      "to": [
+        0,
+        0,
+        0.01
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.764705882352941,
+            7.529411764705882
+          ],
+          "texture": "#portal",
+          "cullface": "south"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            7.764705882352941,
+            3.764705882352941,
+            15.294117647058824
+          ],
+          "texture": "#portal",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        32,
+        16
+      ],
+      "to": [
+        0,
+        0.01,
+        0
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11.764705882352942,
+            3.764705882352941,
+            8.0,
+            0.0
+          ],
+          "texture": "#portal"
+        }
+      }
+    },
+    {
+      "from": [
+        15.99,
+        32,
+        16
+      ],
+      "to": [
+        0.01,
+        0,
+        0
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.764705882352941,
+            7.529411764705882
+          ],
+          "texture": "#portal",
+          "cullface": "west"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            7.764705882352941,
+            7.764705882352941,
+            15.294117647058824
+          ],
+          "texture": "#portal",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

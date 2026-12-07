@@ -1985,5 +1985,15 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 Confluence.asResourceKey(Registries.ITEM, "wolf_helmet"),
                 Confluence.asResourceKey(Registries.ITEM, "wolf_leggings")
         );
+
+        // 从已有饰品能力生成可扩展标签，覆盖瓶子、组合气球、全部翅膀和火箭靴上位。
+        var flightAccessories = tag(ModTags.Items.FLIGHT_ACCESSORIES);
+        var flightTypes = java.util.Set.of(TCItems.MAY$FLY, TCItems.CLOUD, TCItems.BLIZZARD, TCItems.SAND$STORM, TCItems.FART, TCItems.TSUNAMI);
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.forEach(item -> {
+            var component = org.confluence.terra_curio.util.TCUtils.getAccessoriesComponent(item.getDefaultInstance());
+            if (component != null && flightTypes.stream().anyMatch(component.types()::containsKey)) flightAccessories.add(item);
+        });
+        flightAccessories.add(Items.ELYTRA);
+        tag(ModTags.Items.MATERIALS).add(MaterialItems.LIHZAHRD_POWER_CELL.get());
     }
 }

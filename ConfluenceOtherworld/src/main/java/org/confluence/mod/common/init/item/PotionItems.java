@@ -104,6 +104,10 @@ public class PotionItems {
 
     public static final DeferredItem<AbstractPotionItem> SATIETY_POTION = registerItem("satiety_potion", "耐饿药水", () -> new EffectPotionItem(ModRarity.ORANGE, ModEffects.HUNGER_DELAYED, 24000));
 
+    public static final DeferredItem<AbstractPotionItem> SOLAR_ELIXIR = registerItem("solar_elixir", "太阳秘药", () -> new LihzahrdElixirItem(ModEffects.PHOTOSYNTHETIC_BLESSING, 1));
+    public static final DeferredItem<AbstractPotionItem> SCALY_ELIXIR = registerItem("scaly_elixir", "鳞甲秘药", () -> new LihzahrdElixirItem(ModEffects.SCALY_SKIN, 3));
+    public static final DeferredItem<AbstractPotionItem> ROCK_ELIXIR = registerItem("rock_elixir", "岩石秘药", () -> new LihzahrdElixirItem(ModEffects.TEMPLE_ROCK, 3));
+
     private static <T extends Item> DeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {
         DeferredItem<T> entry = ITEMS.register(registryId, factory);
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));

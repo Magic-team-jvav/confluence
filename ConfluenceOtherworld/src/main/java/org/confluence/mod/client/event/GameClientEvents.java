@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -60,6 +61,11 @@ import org.confluence.lib.client.color.ExpertColorAnimation;
 import org.confluence.lib.util.LibClientUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.util.OverworldUtils;
+import org.confluence.mod.client.effect.lightning.LightningShaderBridge;
+import org.confluence.mod.client.renderer.TemplePortalTransition;
+import org.confluence.mod.client.handler.LihzahrdElixirClient;
+import org.confluence.mod.common.attachment.LihzahrdElixirState;
 import org.confluence.mod.api.event.AfterFlushArmorSetBonusEvent;
 import org.confluence.mod.api.event.BulletEvent;
 import org.confluence.mod.api.item.ILeftClickStateItem;
@@ -100,7 +106,6 @@ import org.confluence.mod.client.summoner.AfterimageManager;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
 import org.confluence.mod.client.summoner.RenderUtil;
 import org.confluence.mod.client.summoner.WholeModelTransparency;
-import org.confluence.mod.client.summoner.model.virtual.VirtualEntityRenderer;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.component.ValueComponent;
@@ -121,7 +126,6 @@ import org.confluence.mod.common.item.spear.AbstractSpearItem;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
 import org.confluence.mod.integration.ars_nouveau.ArsNouveauHelper;
 import org.confluence.mod.integration.irons_spell.IronSpellHelper;
-import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.integration.prism_lib.PrismLibHelper;
 import org.confluence.mod.mixed.ILocalPlayer;
 import org.confluence.mod.network.c2s.ElectrifiedInputPacketC2S;
@@ -141,9 +145,16 @@ import java.util.Optional;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = Confluence.MODID)
 public final class GameClientEvents {
-    @SubscribeEvent
-    public static void viewport$ComputeFogColor(ViewportEvent.ComputeFogColor event) {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void viewport$ComputeFogColor$Lowest(ViewportEvent.ComputeFogColor event) {
         VoidSeaFilterRenderer.computeFogColor(event);
+        ClientLevel level = Minecraft.getInstance().level;
+        if (OverworldUtils.isXen(level)) {
+            // 在水、熔岩、夜视等原版雾色计算完成后，亚空间仍保持纯黑。
+            event.setRed(0);
+            event.setGreen(0);
+            event.setBlue(0);
+        }
     }
 
     @SubscribeEvent
@@ -173,6 +184,7 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void clientTick$Pre(ClientTickEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
+        LihzahrdElixirClient.tick(minecraft);
         LocalPlayer player = minecraft.player;
         if (player == null) {
             VoidSeaSwimEffects.reset();
@@ -207,6 +219,7 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void clientTick$Post(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        TemplePortalTransition.tick(minecraft);
         ArcSurgeVfx.tick(minecraft);
         ThunderstrikeVfx.tick(minecraft);
         WormDigSoundHandler.tick(minecraft);
@@ -267,35 +280,25 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void level$Unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
-        clearClientWorldReferences();
+        ClientWorldReferences.clear();
     }
 
-    /// 释放所有会跨维度持有旧 ClientLevel/LocalPlayer 的客户端静态缓存。
-    private static void clearClientWorldReferences() {
-        DeathEffectHandler.reset();
-        DestroyerShellEffectHandler.reset();
-        CameraShake.clear();
-        DukeFishronSkyRenderer.clear();
-        EmpPulseRenderer.clear();
-        ArcSurgeVfx.clear();
-        ThunderstrikeVfx.clear();
-        HitMarkerHud.clear();
-        CrosshairHud.clear();
-        ClientBestiary.getInstance().clearLevel();
-        ParticleHandler.clear();
-        ScryingOrbHandler.clear();
-        VirtualEntityRenderer.clear();
-        AfterimageManager.close();
-        WholeModelTransparency.close();
-        /// 世界卸载时清理生物显示物品渲染器中缓存的实体和假玩家。
-        ModClientSetups.ENTITY_DISPLAY.clear();
-        ClientSoulHandler.clearHudPlayers();
-        OpalLightIntegration.clearWorld();
+    @SubscribeEvent
+    public static void addSectionGeometry(net.neoforged.neoforge.client.event.AddSectionGeometryEvent event) {
+        org.confluence.mod.client.renderer.fluid.VoidFluidShaderRenderer.addSection(event);
+    }
+
+    @SubscribeEvent
+    public static void chunk$Unload(net.neoforged.neoforge.event.level.ChunkEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            var pos = event.getChunk().getPos();
+            org.confluence.mod.client.renderer.fluid.VoidFluidShaderRenderer.unloadChunk(pos.x, pos.z);
+        }
     }
 
     @SubscribeEvent
     public static void clientPlayerNetwork$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        clearClientWorldReferences();
+        ClientWorldReferences.clear();
         FlailHandler.reset();
         LeftClickItemHandler.reset();
         ClientNPCDialogs.clear();
@@ -318,10 +321,15 @@ public final class GameClientEvents {
 
     @SubscribeEvent
     public static void input$InteractionKeyMappingTriggered(InputEvent.InteractionKeyMappingTriggered event) {
+        if (TemplePortalTransition.isLoading()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         if (event.isUseItem() || event.isAttack() || event.isPickBlock()) {
-            if (!ILocalPlayer.of(player).confluence$isCanMove() || player.hasEffect(ModEffects.CURSED)) {
+            if (!ILocalPlayer.of(player).confluence$isCanMove() || player.hasEffect(ModEffects.CURSED) || LihzahrdElixirState.isPetrified(player)) {
                 event.setCanceled(true);
                 event.setSwingHand(false);
             }
@@ -357,6 +365,8 @@ public final class GameClientEvents {
 
     @SubscribeEvent
     public static void input$MouseScrolling(InputEvent.MouseScrollingEvent event) {
+        var stonePlayer = Minecraft.getInstance().player;
+        if (stonePlayer != null && LihzahrdElixirState.isPetrified(stonePlayer)) { event.setCanceled(true); return; }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         double scrollDeltaY = event.getScrollDeltaY();
@@ -452,12 +462,14 @@ public final class GameClientEvents {
         ModAttributeUtils.addPrefixTooltips(event);
     }
 
-    @SubscribeEvent
-    public static void movementInputUpdate(MovementInputUpdateEvent event) {
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void movementInputUpdate$Highest(MovementInputUpdateEvent event) {
         Input input = event.getInput();
         LocalPlayer player = (LocalPlayer) event.getEntity();
-        boolean cannotMove = player.hasEffect(ModEffects.STONED) || player.hasEffect(ModEffects.FROZEN) || player.hasEffect(ModEffects.WEBBED) || ScryingOrbHandler.spectatingPlayer != null;
+        boolean petrified = LihzahrdElixirState.isPetrified(player);
+        boolean cannotMove = petrified || player.hasEffect(ModEffects.STONED) || player.hasEffect(ModEffects.FROZEN) || player.hasEffect(ModEffects.WEBBED) || ScryingOrbHandler.spectatingPlayer != null;
         ILocalPlayer.of(player).confluence$setCanMove(!cannotMove);
+        if (petrified) LihzahrdElixirClient.stopMovement(input);
         if (!player.hasInfiniteMaterials()) {
             if (cannotMove || player.hasEffect(ModEffects.SHIMMER) || player.getInBlockState().is(NatureBlocks.CRIMSON_VENUS_FLYTRAP_BLOCK.get())) {
                 input.jumping = false;
@@ -502,6 +514,8 @@ public final class GameClientEvents {
                 AttachmentEntityRenderDispatcher.render(minecraft.level, camera, poseStack, bufferSource, partialTick);
                 bufferSource.endBatch();
             }
+        } else if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+            org.confluence.mod.client.renderer.fluid.VoidFluidShaderRenderer.render(event);
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
             PoseStack poseStack = event.getPoseStack();
@@ -527,6 +541,39 @@ public final class GameClientEvents {
         }
     }
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void screen$Opening$Highest(ScreenEvent.Opening event) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && LihzahrdElixirState.isPetrified(player)
+                && event.getNewScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) {
+            event.setCanceled(true);
+            return;
+        }
+        TemplePortalTransition.interceptLoadingScreen(event);
+    }
+
+    @SubscribeEvent
+    public static void clientPlayerNetwork$Clone(ClientPlayerNetworkEvent.Clone event) {
+        TemplePortalTransition.preservePlayerState(event);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void renderGui$Pre$Lowest(RenderGuiEvent.Pre event) {
+        LightningShaderBridge.beforeGui(event.getGuiGraphics());
+        TemplePortalTransition.render(event.getGuiGraphics());
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void renderFrame$Pre$Highest(RenderFrameEvent.Pre event) {
+        LightningShaderBridge.beginFrame();
+        TemplePortalTransition.beginFrame();
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void renderFrame$Post$Highest(RenderFrameEvent.Post event) {
+        LightningShaderBridge.endFrame();
+    }
+
     @SubscribeEvent
     public static void screen$Render$Post(ScreenEvent.Render.Post event) {
         LucyTheAxeDialogRenderer.renderDelayed(event.getGuiGraphics());
@@ -534,6 +581,7 @@ public final class GameClientEvents {
 
     @SubscribeEvent
     public static void renderGui$Post(RenderGuiEvent.Post event) {
+        TemplePortalTransition.hudRendered();
         if (Minecraft.getInstance().screen == null) {
             LucyTheAxeDialogRenderer.renderDelayed(event.getGuiGraphics());
         }

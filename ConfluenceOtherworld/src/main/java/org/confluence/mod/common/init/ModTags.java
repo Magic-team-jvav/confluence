@@ -486,6 +486,9 @@ public final class ModTags {
         public static final TagKey<Item> MELEE_WEAPON_ENCHANTABLE = register("enchantable/melee_weapon");
         public static final TagKey<Item> REPEATER_CROSSBOW_ENCHANTABLE = common("enchantable/repeater_crossbow");
 
+        public static final TagKey<Item> FLIGHT_ACCESSORIES = register("flight_accessories");
+        public static final TagKey<Item> MATERIALS = register("materials");
+
         private static TagKey<Item> common(String name) {
             return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", name));
         }

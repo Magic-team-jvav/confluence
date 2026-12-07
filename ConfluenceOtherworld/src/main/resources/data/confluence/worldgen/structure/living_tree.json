@@ -14,5 +14,99 @@
       ]
     }
   },
-  "step": "vegetal_decoration"
+  "step": "vegetal_decoration",
+  "tree": {
+    "trunk": {
+      "height": {
+        "min": 55,
+        "max": 64
+      },
+      "end_offset": 4,
+      "start_radius": 5.9,
+      "end_radius": 1.0
+    },
+    "branches": {
+      "length": 20,
+      "length_random_addition": 15,
+      "end_offset": -20,
+      "start_radius": 2,
+      "start_radius_random_addition": 2,
+      "end_radius": 1,
+      "count": 5,
+      "count_random_addition": 5
+    },
+    "roots": {
+      "enabled": true,
+      "shape": {
+        "length": 10,
+        "length_random_addition": 7,
+        "end_offset": -10,
+        "start_radius": 2,
+        "start_radius_random_addition": 2,
+        "end_radius": 1,
+        "count": 5,
+        "count_random_addition": 5
+      },
+      "end_block": {
+        "Name": "confluence:living_wood"
+      },
+      "end_segment": 5,
+      "end_wrap_count": 0
+    },
+    "large_root": {
+      "length": {
+        "min": 65,
+        "max": 94
+      },
+      "end_offset": 4,
+      "start_radius": 4.9,
+      "end_radius": 1.0,
+      "enabled": true,
+      "entrance_radius": 4.9,
+      "hollow_end_inset": 0.1
+    },
+    "foliage": {
+      "branch_radius_xz": 20,
+      "branch_radius_y": 10,
+      "trunk_radius_xz": 30,
+      "trunk_radius_y": 15,
+      "blob_radius_xz": 4,
+      "blob_radius_y": 2,
+      "position_density": 0.01,
+      "density": 0.75
+    },
+    "materials": {
+      "wood": {
+        "Name": "confluence:living_wood"
+      },
+      "leaves": {
+        "Name": "confluence:living_leaves",
+        "Properties": {
+          "persistent": "true"
+        }
+      }
+    },
+    "placement": {
+      "min_distance_from_origin": 400,
+      "min_surface_offset_from_sea_level": -16
+    },
+    "features": [
+      {
+        "feature": "confluence:surface_chests",
+        "offset": [
+          0,
+          -3,
+          3
+        ]
+      }
+    ],
+    "room": {
+      "template": "living_room",
+      "offset": [
+        1,
+        0,
+        -5
+      ]
+    }
+  }
 }

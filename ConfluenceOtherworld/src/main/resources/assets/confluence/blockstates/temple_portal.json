@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "confluence:block/temple_portal"
+    },
+    "hanging=true": {
+      "model": "confluence:block/temple_portal",
+      "x": 180
+    }
+  }
+}

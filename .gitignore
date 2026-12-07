@@ -43,3 +43,6 @@ notes/_tmp_**/*
 notes/codex-backups
 # Local lightning development checks and probes
 /ConfluenceOtherworld/src/test/
+
+# Local headless verification log archives
+/ConfluenceOtherworld/logs/

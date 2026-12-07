@@ -294,5 +294,6 @@ public final class ItemGroupLanguageSubProvider {
         language.add("itemGroup.confluence.wolf_armor", "Wolf Armor", "狼套装");
         language.add("itemGroup.confluence.yellow_willow", "Yellow Willow Wood", "黄柳木");
         language.add("itemGroup.confluence.yoyo", "Yoyo", "悠悠球");
+        language.add("itemGroup.confluence.jungle_temple", "Jungle Temple", "丛林神庙");
     }
 }

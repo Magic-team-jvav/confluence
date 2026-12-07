@@ -9,60 +9,63 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 
-/// 只负责关闭本目标亲手打开的门。门口还有人通行时延后关门。
+import java.util.HashMap;
+import java.util.Map;
+
+/// 记住 NPC 打开的门，等门口腾空后再关。
 public final class NPCDoorGoal extends DoorInteractGoal {
-    private static final int CLOSE_DELAY = 10;
-    private static final int MAX_WAIT = 80;
-    private final BaseNPC npc;
-    private BlockPos lowerDoor;
-    private DoorBlock openedDoor;
-    private long closeAfter;
-    private long giveUpAt;
+    private static final int CLOSE_DELAY = 20;
+    private final Map<BlockPos, OpenDoor> pendingDoors = new HashMap<>();
 
     public NPCDoorGoal(BaseNPC npc) {
         super(npc);
-        this.npc = npc;
     }
 
     @Override
     public boolean canUse() {
-        if (!super.canUse() || isOpen()) return false;
-        BlockState state = npc.level().getBlockState(doorPos);
-        return state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.POWERED);
-    }
-
-    @Override
-    public void start() {
-        super.start();
-        BlockState state = npc.level().getBlockState(doorPos);
-        lowerDoor = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? doorPos.below() : doorPos;
-        openedDoor = (DoorBlock) state.getBlock();
-        setOpen(true);
-        long now = npc.level().getGameTime();
-        closeAfter = now + CLOSE_DELAY;
-        giveUpAt = now + MAX_WAIT;
+        return !pendingDoors.isEmpty() || findClosedDoor();
     }
 
     @Override
     public boolean canContinueToUse() {
-        long now = npc.level().getGameTime();
-        return now < giveUpAt && isStillOurOpenDoor() && (now < closeAfter || doorwayOccupied());
+        return !pendingDoors.isEmpty();
     }
 
     @Override
-    public void stop() {
-        if (isStillOurOpenDoor() && !doorwayOccupied()) setOpen(false);
-        openedDoor = null;
+    public void tick() {
+        if (findClosedDoor()) {
+            BlockState state = mob.level().getBlockState(doorPos);
+            BlockPos lower = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? doorPos.below() : doorPos;
+            setOpen(true);
+            pendingDoors.put(lower, new OpenDoor((DoorBlock) state.getBlock(), mob.level().getGameTime() + CLOSE_DELAY));
+        }
+
+        pendingDoors.entrySet().removeIf(entry -> closeWhenClear(entry.getKey(), entry.getValue()));
     }
 
-    private boolean isStillOurOpenDoor() {
-        if (openedDoor == null || !npc.level().hasChunkAt(lowerDoor)) return false;
-        BlockState state = npc.level().getBlockState(lowerDoor);
-        return state.is(openedDoor) && state.getValue(DoorBlock.OPEN) && !state.getValue(DoorBlock.POWERED);
+    private boolean findClosedDoor() {
+        if (!super.canUse() || isOpen()) return false;
+        BlockState state = mob.level().getBlockState(doorPos);
+        return state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.POWERED);
     }
 
-    private boolean doorwayOccupied() {
-        AABB doorway = new AABB(lowerDoor).expandTowards(0, 1, 0).inflate(0.65, 0, 0.65);
-        return !npc.level().getEntitiesOfClass(LivingEntity.class, doorway, LivingEntity::isAlive).isEmpty();
+    private boolean closeWhenClear(BlockPos lower, OpenDoor opened) {
+        var level = mob.level();
+        if (!level.hasChunkAt(lower)) return true;
+        BlockState state = level.getBlockState(lower);
+        if (!state.is(opened.block()) || state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER
+                || !state.getValue(DoorBlock.OPEN) || state.getValue(DoorBlock.POWERED)) {
+            return true;
+        }
+        if (level.getGameTime() < opened.closeAfter()) return false;
+
+        AABB doorway = new AABB(lower).expandTowards(0, 1, 0).inflate(0.15, 0, 0.15);
+        if (!level.getEntitiesOfClass(LivingEntity.class, doorway, LivingEntity::isAlive).isEmpty()) {
+            return false;
+        }
+        opened.block().setOpen(mob, level, state, lower, false);
+        return true;
     }
+
+    private record OpenDoor(DoorBlock block, long closeAfter) {}
 }

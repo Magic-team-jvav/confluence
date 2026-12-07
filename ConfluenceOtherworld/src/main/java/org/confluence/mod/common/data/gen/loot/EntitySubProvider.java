@@ -1730,28 +1730,11 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                 );
     }
 
-    /// 低概率池专用的抢夺适配：基础掉落率为 {@code base}，抢夺等级每高一级使最终掉落率多乘一倍。
-
-    /// 即 无抢夺 {@code base} → 抢夺I {@code 2 * base} → 抢夺II {@code 3 * base} → 抢夺III及以上 {@code 4 * base}。
-
-    /// 注意必须这样构造，不能用 {@code randomChanceAndLootingBoost}：原版
-
-    /// {@code LootItemRandomChanceWithEnchantedBonusCondition} 在等级大于 0 时只取
-
-    /// {@code enchantedChance.calculate(level)}，完全忽略 {@code unenchanted_chance}，
-
-    /// 而 {@code randomChanceAndLootingBoost} 生成的 {@code Linear(base + perLevel, perLevel)}
-
-    /// 是“加算”的，等级越高越会退化成必定掉落。
-
-    /// 抢夺III之后按III级封顶：{@code Linear(1, 1)} 在等级 3 得 4，等级 4 得 5，
-
-    /// 这里通过 {@code LevelBasedValue.Lookup} 显式封顶。
+    /// 兼容会以 0 级调用附魔概率的模组，同时将抢夺倍率封顶在 4 倍。
     private static LootItemCondition.Builder lootingScaledChance(HolderLookup.Provider registries, float base) {
         HolderLookup.RegistryLookup<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
-        LevelBasedValue multiplier = LevelBasedValue.lookup(List.of(base * 2.0F, base * 3.0F), LevelBasedValue.constant(base * 4.0F));
-        return () -> new LootItemRandomChanceWithEnchantedBonusCondition(
-                base, multiplier, enchantments.getOrThrow(Enchantments.LOOTING));
+        LevelBasedValue enchantedChance = new LevelBasedValue.Clamped(LevelBasedValue.perLevel(base * 2.0F, base), base, base * 4.0F);
+        return () -> new LootItemRandomChanceWithEnchantedBonusCondition(base, enchantedChance, enchantments.getOrThrow(Enchantments.LOOTING));
     }
 
     /// 按难度选择百分比概率，并保留原有抢夺倍率；1、1.99 分别表示普通 1% 和专家 1.99%。

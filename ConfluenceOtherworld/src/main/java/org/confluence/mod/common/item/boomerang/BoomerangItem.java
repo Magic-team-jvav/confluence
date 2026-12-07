@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -46,7 +47,7 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
     public void throwBoomerang(ServerPlayer player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         int maximumActive = settings.maxCount() + EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.MULTI_BOOMERANG.get(), stack);
-        if (player.getCooldowns().isOnCooldown(this) || activeCount(player, stack) >= maximumActive) {
+        if (player.getCooldowns().isOnCooldown(this) || activeCount(player, stack) >= capActiveProjectiles(maximumActive)) {
             return;
         }
         BoomerangProjectile projectile = new BoomerangProjectile(ModEntities.BOOMERANG_PROJECTILE.get(), player.level());
@@ -109,6 +110,14 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
     /// 射弹成功命中后在服务端结算武器专属效果。
     public void onProjectileHit(BoomerangProjectile projectile, LivingEntity owner, LivingEntity target) {}
 
+    public boolean bouncesOffBlocks() {
+        return false;
+    }
+
+    protected int capActiveProjectiles(int maximumActive) {
+        return maximumActive;
+    }
+
     /// 由客户端实体 tick 生成拖尾，不依赖渲染帧率。
     public void emitFlightParticles(BoomerangProjectile projectile, Vec3 movement) {}
 
@@ -118,10 +127,20 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
         return null;
     }
 
+    public @Nullable EntityDimensions projectileDimensions() {
+        return settings.projectileDimensions();
+    }
+
     public record Settings(float damage, float flySpeed, float backSpeed, int forwardTicks,
                            int cooldown, int maxCount, int penetration, boolean fire,
+                           @Nullable EntityDimensions projectileDimensions,
                            Item.Properties properties) {
         private static final double DEFAULT_ACTIVE_SEARCH_RANGE = 96.0;
+
+        public Settings(float damage, float flySpeed, float backSpeed, int forwardTicks,
+                        int cooldown, int maxCount, int penetration, boolean fire, Item.Properties properties) {
+            this(damage, flySpeed, backSpeed, forwardTicks, cooldown, maxCount, penetration, fire, null, properties);
+        }
 
         public Settings {
             if (damage < 0.0F || flySpeed <= 0.0F || backSpeed <= 0.0F) {

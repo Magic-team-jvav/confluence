@@ -19,7 +19,6 @@ public class GardenGnomeBlockModel extends GeoModel<GardenGnomeBlock.BEntity> {
         return TEXTURE;
     }
 
-    /// 方块没有独立动画，静止即可。
     @Override
     public ResourceLocation getAnimationResource(GardenGnomeBlock.BEntity animatable) {
         return null;

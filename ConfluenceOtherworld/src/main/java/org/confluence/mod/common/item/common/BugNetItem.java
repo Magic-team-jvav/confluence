@@ -67,8 +67,7 @@ public class BugNetItem extends CustomRarityItem {
                     break l;
                 }
                 ItemStack itemStack = BugNetEntityToItem.getItem((ServerPlayer) player, interactionTarget);
-                // 配了捕获产物的生物不受尺寸限制（金鱼、松露虫这种比阈值略大的小动物），
-                // 没配产物的仍按 maxSize 兜底，免得把大型动物装成展示框物品。
+                // 尺寸上限只用于展示框形式的捕获。
                 if (itemStack == null && interactionTarget.getBoundingBox().getSize() > maxSize) break l;
                 if (itemStack == null) {
                     itemStack = ModItems.ENTITY_DISPLAY.toStack();

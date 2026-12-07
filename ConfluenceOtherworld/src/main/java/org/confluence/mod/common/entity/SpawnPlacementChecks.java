@@ -84,8 +84,7 @@ public final class SpawnPlacementChecks {
                 && checkMobSpawnRules(type, level, spawnType, pos, random);
     }
 
-    /// 飘飘羊只在空岛村结构内生成；云块被登记为「不可生成」（`Blocks::never`），
-    /// 所以这里不用 `checkMobSpawnRules`，改为自检「脚下可站立 + 头顶两格空」。
+    /// 云块禁止原版刷怪，空岛村内需直接检查支撑面和净空。
     public static boolean checkCloudSheepSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         ServerLevel world = level.getLevel();
         var village = world.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ModStructures.Keys.SKY_VILLAGE);
@@ -257,10 +256,7 @@ public final class SpawnPlacementChecks {
         return OverworldUtils.belowSurface(pos.getY()) && !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, spawnType, pos, random);
     }
 
-    /// 侏儒只在不露天的生命树内部生成。
-    ///
-    /// 结构归属交给 `living_tree` 的 `spawn_overrides`（结构范围内的 monster 表被替换成侏儒），
-    /// 这里只负责剩下的环境条件，不再自己查结构——旧写法「群系表 + 结构判定」会让它占着森林的刷新权重。
+    /// 生命树的结构刷怪表负责限定生成范围。
     public static boolean checkGnomeSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, reason, pos, random);
     }

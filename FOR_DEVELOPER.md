@@ -5,7 +5,7 @@
 高度、群系、维度用OverworldUtils，且高度范围尽量用返回boolean的方法而不是返回int的方法
 游戏阶段用Killboard.INSTANCE.isDefeated衍生而不是Killboard.INSTANCE.getGamePhase衍生
 服务端游戏事件用GameEventSystem，客户端游戏事件用ClientGameEventSystem
-少用forge事件判断模组内实体，改用实体的类中判断
+少用neoforge事件判断模组内实体，改用实体的类中判断
 困难模式用ModUtils.isHardmode判断
 游戏难度用LibUtils
 
@@ -22,6 +22,7 @@
 
 事件订阅类里不要写非事件订阅方法，如各类工具方法
 事件的订阅位置要看该事件继承自什么类，如果是PlayerEvent，就必须在PlayerEvents订阅
+没有设置receiveCanceled=true的事件，不用写if (event.isCanceled()) return
 
 套装奖励见ModArmorBonus，判断玩家有没有套装奖励见PlayerSpecialData.of(player).getArmorSetBonusKey()
 对于已存在的旧列表式代码，不允许把列表式的新增代码插到列表头
@@ -49,3 +50,5 @@
 - 静态字段的定义顺序必须和赋值顺序相匹配
 - 配置静态字段必须写成蛇形大写，缓存静态字段写成小驼峰
 - 有缓存静态字段的，配置静态字段访问性为private，
+
+非必要不用new ItemStack(item)，改用Item#getDefaultInstance()

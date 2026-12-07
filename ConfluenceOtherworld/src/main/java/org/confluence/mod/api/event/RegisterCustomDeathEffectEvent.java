@@ -9,19 +9,27 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.function.BiConsumer;
+import java.util.function.ToIntFunction;
 
 public class RegisterCustomDeathEffectEvent extends Event implements IModBusEvent {
     private final Reference2IntMap<EntityType<?>> bloodColor;
     private final Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> effects;
+    private final Reference2ObjectMap<EntityType<?>, ToIntFunction<?>> bloodColorFunc;
 
-    public RegisterCustomDeathEffectEvent(Reference2IntMap<EntityType<?>> bloodColor, Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> effects) {
+    public RegisterCustomDeathEffectEvent(Reference2IntMap<EntityType<?>> bloodColor, Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> effects, Reference2ObjectMap<EntityType<?>, ToIntFunction<?>> bloodColorFunc) {
         this.bloodColor = bloodColor;
         this.effects = effects;
+        this.bloodColorFunc = bloodColorFunc;
     }
 
     /// RGB
     public void addBloodColor(EntityType<?> type, int color) {
         bloodColor.put(type, color);
+    }
+
+    /// RGB
+    public <T extends LivingEntity> void addBloodColor(EntityType<T> type, ToIntFunction<T> color) {
+        bloodColorFunc.put(type, color);
     }
 
     public void addCustomEffect(EntityType<?> type, BiConsumer<LivingEntity, ClientLevel> onDeath) {

@@ -148,6 +148,8 @@ public final class CreatureSpawnPlacements {
                 MonsterEntities.LAVA_SLIME);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkGreenDumplingSlimeSpawn,
                 MonsterEntities.GREEN_DUMPLING_SLIME);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkRoutineMonsterSpawn,
+                MonsterEntities.VARIANT_SLIME);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkDemonEyeSpawn,
                 MonsterEntities.DEMON_EYE);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkRoutineMonsterSpawn,

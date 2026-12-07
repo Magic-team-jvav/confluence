@@ -28,7 +28,7 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 ModEntities.BOMB_ENTITY.get(), ModEntities.BOUNCY_BOMB_ENTITY.get(), ModEntities.STICKY_BOMB_ENTITY.get(),
                 ModEntities.SCARAB_BOMB_ENTITY.get(), ModEntities.BOMB_FISH_ENTITY.get(),
                 ModEntities.GRENADE.get(), ModEntities.BOUNCY_GRENADE.get(), ModEntities.STICKY_GRENADE.get(), ModEntities.BEENADE.get(),
-                ModEntities.DYNAMITE.get(), ModEntities.BOUNCY_DYNAMITE.get(), ModEntities.STICKY_DYNAMITE.get(), ModEntities.BEE.get(), ModEntities.BEE_GUN_BULLET.get(), TCEntities.BEE_PROJECTILE.get()
+                ModEntities.DYNAMITE.get(), ModEntities.BOUNCY_DYNAMITE.get(), ModEntities.STICKY_DYNAMITE.get(), ModEntities.BEE_KEEPER.get(), ModEntities.BEE_GUN_BULLET.get(), TCEntities.BEE_PROJECTILE.get()
         );
         tag(ModTags.EntityTypes.SPAWN_AT_DUNGEON).add(
                 MonsterEntities.ANGER_BONES.get(),
@@ -109,7 +109,8 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 MonsterEntities.JUNGLE_SLIME.get(),
                 MonsterEntities.SPIKED_ICE_SLIME.get(),
                 MonsterEntities.SPIKED_JUNGLE_SLIME.get(),
-                MonsterEntities.SPIKED_SLIME.get()
+                MonsterEntities.SPIKED_SLIME.get(),
+                MonsterEntities.VARIANT_SLIME.get()
         );
         tag(ModTags.EntityTypes.CRITTER_COMPANIONSHIP_WHITELIST).add(
                 EntityType.BAT
@@ -169,6 +170,7 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 MonsterEntities.WINGLESS_SLIMER.get(),
                 MonsterEntities.GASTROPOD.get(),
                 MonsterEntities.FLESH_SLIME.get(),
+                MonsterEntities.VARIANT_SLIME.get(),
                 EntityType.SLIME
         );
 

@@ -18,6 +18,7 @@ import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.gameevent.LanternNightGameEvent;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.OverworldUtils;
@@ -85,7 +86,9 @@ public enum BossDelaySpawner {
             return;
         }
         for (ServerPlayer player : level.players()) {
-            if (!BossDelaySpawner.eyeOfCthulhuChecker(player) || level.random.nextFloat() >= 0.3333F) {
+            // 天空之岛把自然生成概率从 1/3 降到 1/10。
+            float chance = ModSecretSeeds.SKYBLOCK.match(level) ? 0.1F : 0.3333F;
+            if (!BossDelaySpawner.eyeOfCthulhuChecker(player) || level.random.nextFloat() >= chance) {
                 continue;
             }
             BossDelaySpawner.INSTANCE.pushBoss(1350, BossEntities.EYE_OF_CTHULHU.get(), player1 -> {

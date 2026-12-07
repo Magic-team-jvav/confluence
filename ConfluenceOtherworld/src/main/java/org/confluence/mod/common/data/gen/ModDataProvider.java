@@ -98,9 +98,9 @@ import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.item.ModItems;
 import org.confluence.mod.common.worldgen.BannedBiomeNoiseBasedChunkGenerator;
-import org.confluence.mod.common.worldgen.SkyBlockChunkGenerator;
 import org.confluence.mod.common.worldgen.carver.DemonicCaveCarver;
 import org.confluence.mod.common.worldgen.feature.*;
+import org.confluence.mod.common.worldgen.secret_seed.Skyblock;
 import org.confluence.mod.common.worldgen.structure.*;
 import org.confluence.mod.common.worldgen.xen.XenDimension;
 import org.confluence.mod.mixed.IWorldOptions;
@@ -216,7 +216,7 @@ public class ModDataProvider {
                     LevelStem.END, end
             )));
             context.register(OverworldUtils.SKYBLOCK, new WorldPreset(Map.of(
-                    LevelStem.OVERWORLD, new LevelStem(overworld, new SkyBlockChunkGenerator(
+                    LevelStem.OVERWORLD, new LevelStem(overworld, new Skyblock.Generator(
                             context.lookup(Registries.BIOME).getOrThrow(Biomes.THE_VOID)
                     )),
                     LevelStem.NETHER, nether,

@@ -157,7 +157,7 @@ public class SwordItems {
     public static final DeferredItem<BaseSwordItem> ICE_BLADE = register("ice_blade", "冰雪刃", ModTiers.UNBREAKABLE, 10, 2.0F, ModRarity.BLUE, () -> SwordDefinition.builder()
             .criticalChance(0.06)
             .projectile(new Projectile(1.0F, 0.6F, 0.9F, 40, 0.0F, 15,
-                    ModSoundEvents.FROZEN_ARROW.getId(), ModEntities.ICE_BLADE_SWORD.getId(), Optional.empty(), ForwardGeneration.of(0.0F, 0.0F),
+                    ModSoundEvents.FROZEN_ARROW.getId(), ModEntities.ICE_BLADE.getId(), Optional.empty(), ForwardGeneration.of(0.0F, 0.0F),
                     new SwordProjectileAppearance.Model(Confluence.asResource("ice_blade_sword_projectile"),
                             Confluence.asResource("textures/entity/projectile/ice_blade_sword_projectile.png"), 1.0F, 0.0F, 0.0F, 0.0F,
                             SwordProjectileAppearance.Lifecycle.GROW, SwordProjectileAppearance.Material.CUTOUT),
@@ -189,7 +189,7 @@ public class SwordItems {
             .specialSweep(0.8F));
     public static final DeferredItem<BaseSwordItem> WAFFLES_IRON = registerWithEnglishName("waffles_iron", "华夫饼烘烤模", "Waffle's Iron", () -> new EffectSwordItem(ModTiers.UNBREAKABLE, ModRarity.PINK, 27, 2.5F,
             SwordDefinition.builder().projectile(new Projectile(1.0F, 0.8F, 1.0F, 60, 0.06F, 10,
-                    ModSoundEvents.ITEM_WAFFLE_IRON.getId(), ModEntities.ICE_BLADE_SWORD.getId(), Optional.empty(), ForwardGeneration.of(0.0F, 0.0F),
+                    ModSoundEvents.ITEM_WAFFLE_IRON.getId(), ModEntities.ICE_BLADE.getId(), Optional.empty(), ForwardGeneration.of(0.0F, 0.0F),
                     new SwordProjectileAppearance.Cross(Confluence.asResource("textures/entity/model/waffle.png"),
                             0xFFFFFFFF, 1.0F, 0.0F, 0))).tooltipImage(),
             ModEffects.HELLFIRE, 100, 0, 1.0F / 3.0F));

@@ -133,8 +133,8 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
                     thrown.recall();
             } else {
                 PhasebladeProjectile projectile = this instanceof Phasesaber
-                        ? ModEntities.PHASESABER_PROJECTILE.get().create(serverPlayer.serverLevel())
-                        : ModEntities.PHASEBLADE_PROJECTILE.get().create(serverPlayer.serverLevel());
+                        ? ModEntities.PHASESABER.get().create(serverPlayer.serverLevel())
+                        : ModEntities.PHASEBLADE.get().create(serverPlayer.serverLevel());
                 if (projectile != null) {
                     projectile.configure(player, stack, (float) player.getAttributeValue(LibAttributes.getAttackDamage()),
                             (float) player.getAttributeValue(Attributes.ATTACK_KNOCKBACK));

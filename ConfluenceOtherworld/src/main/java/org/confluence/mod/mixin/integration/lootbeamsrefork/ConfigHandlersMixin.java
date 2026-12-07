@@ -15,7 +15,8 @@ import java.util.List;
 @Pseudo
 @Mixin(targets = "me.clefal.lootbeams.config.ConfigHandlers", remap = false)
 public abstract class ConfigHandlersMixin {
-    @Shadow private List<ModifyingConfigHandler> handlers;
+    @Shadow
+    private List<ModifyingConfigHandler> handlers;
 
     @Inject(method = "registerAll", at = @At("TAIL"))
     private void registerModRarity(CallbackInfo ci) {

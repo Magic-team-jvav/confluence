@@ -29,6 +29,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.gameevent.GameEventSpawnerDataModificationEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.util.AchievementUtils;
@@ -195,6 +196,8 @@ public enum SlimeRainGameEvent implements GameEvent {
         if (invChance > 0) {
             if (KillBoard.INSTANCE.isDefeated(BossEntities.KING_SLIME.get())) { // 击败史莱姆王
                 invChance *= 2;
+            } else if (ModSecretSeeds.SKYBLOCK.match(level)) { // 天空之岛：史莱姆王前概率 ×5
+                invChance = Math.max(1, invChance / 5);
             }
             if (ModUtils.isHardmode()) { // 困难模式
                 invChance = invChance * 3 / 2;

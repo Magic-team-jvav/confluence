@@ -5,8 +5,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -21,6 +23,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.Confluence;
+import org.confluence.mod.client.handler.DeathEffectHandler;
 import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
@@ -35,11 +39,15 @@ import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.particlestorm.data.molang.compiler.value.Variable;
+import org.mesdag.particlestorm.particle.MolangParticleEngine;
+import org.mesdag.particlestorm.particle.attach.PresetVarsParticleEmitter;
 
 import java.util.UUID;
 
 
 public class BaseSlime extends BaseMonster implements BossOwnedEntity {
+    public static final ResourceLocation SLIME_SQUISH = Confluence.asResource("slime_squish");
     protected static final String SIZE_KEY = "SlimeSize";
     private static final int HONEY_SOAK_CHECK_INTERVAL = 20;
     private static final int HONEY_SOAK_CHECKS_REQUIRED = 120;
@@ -200,36 +208,35 @@ public class BaseSlime extends BaseMonster implements BossOwnedEntity {
 
     @Override
     public void tick() {
-        if (!level().isClientSide && tickCount % 5 == 0 && TownSlimeNPC.tryEquipSquire(this))
-            return;
-        LivingEntity inheritedTarget = null;
-        boolean bossOwned = !level().isClientSide && getBossOwnerUUID() != null;
-        if (bossOwned) {
-            bossOwnerTracker.tickDependent(this, true, 100);
-            inheritedTarget = getTarget();
-            if (isRemoved()) return;
-        }
+        if (tickCount % 5 == 0 && TownSlimeNPC.tryEquipSquire(this)) return;
+
+        this.squish = this.squish + (this.targetSquish - this.squish) * 0.5F;
+        this.oldSquish = this.squish;
+        super.tick();
         if (!level().isClientSide) {
+            LivingEntity inheritedTarget = null;
+            boolean bossOwned = getBossOwnerUUID() != null;
+            if (bossOwned) {
+                bossOwnerTracker.tickDependent(this, true, 100);
+                inheritedTarget = getTarget();
+                if (isRemoved()) return;
+            }
             if (tickCount % HONEY_SOAK_CHECK_INTERVAL == 0) updateHoneySoaking();
             if (isRemoved()) {
                 return;
             }
+            if (bossOwned && getTarget() != inheritedTarget) {
+                setTarget(inheritedTarget);
+            }
         }
-        oldSquish = squish;
-        boolean groundedBeforeTick = onGround();
-        super.tick();
-        if (bossOwned && getTarget() != inheritedTarget) {
-            setTarget(inheritedTarget);
-        }
-        if (onGround() && !groundedBeforeTick) {
-            targetSquish = -0.5F;
+        if (onGround() && !wasOnGround) {
+            this.targetSquish = -0.5F;
             onLanded();
         } else if (!onGround() && wasOnGround) {
-            targetSquish = 1.0F;
+            this.targetSquish = 1.0F;
         }
-        squish += (targetSquish - squish) * 0.5F;
-        targetSquish *= 0.6F;
-        wasOnGround = onGround();
+        this.wasOnGround = onGround();
+        this.targetSquish *= 0.6F;
     }
 
     @Override
@@ -365,7 +372,18 @@ public class BaseSlime extends BaseMonster implements BossOwnedEntity {
     // === 子类可重写的行为钩子 ===
 
     /// 从空中落地时触发，用于特殊史莱姆补充落地效果。
-    protected void onLanded() {}
+    protected void onLanded() {
+        if (!level().isClientSide) return;
+        float size = getDimensions(getPose()).width() * 2;
+        int color = DeathEffectHandler.getBloodColor(this);
+        MolangParticleEngine.INSTANCE.addEmitter(new PresetVarsParticleEmitter(level(), position(), SLIME_SQUISH, true,
+                new Variable("variable.count", (int) (size * 16)),
+                new Variable("variable.radius", size * 0.5F),
+                new Variable("variable.r", FastColor.ARGB32.red(color) / 255F),
+                new Variable("variable.g", FastColor.ARGB32.green(color) / 255F),
+                new Variable("variable.b", FastColor.ARGB32.blue(color) / 255F)
+        ));
+    }
 
     /// 对目标造成接触伤害。
     protected void dealContactDamage(LivingEntity target) {

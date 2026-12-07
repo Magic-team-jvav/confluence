@@ -28,6 +28,7 @@ import org.confluence.mod.common.gameevent.BlizzardGameEvent;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.SandstormGameEvent;
 import org.confluence.mod.common.init.ModBlockCounters;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModStructures;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.NatureBlocks;
@@ -256,9 +257,9 @@ public final class SpawnPlacementChecks {
         return OverworldUtils.belowSurface(pos.getY()) && !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, spawnType, pos, random);
     }
 
-    /// 生命树的结构刷怪表负责限定生成范围。
+    /// 侏儒只在不露天的生命树结构内生成；天空之岛把基础概率降到 1/20。
     public static boolean checkGnomeSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, reason, pos, random);
+        return !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, reason, pos, random) && (!ModSecretSeeds.SKYBLOCK.match(level.getLevel()) || random.nextInt(20) == 0);
     }
 
     /// 普通敌怪的宽松高度入口，适用于由候选群系另行限定环境的类型。

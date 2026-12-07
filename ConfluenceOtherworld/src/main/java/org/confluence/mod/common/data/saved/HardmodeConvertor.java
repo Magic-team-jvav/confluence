@@ -31,6 +31,7 @@ import org.confluence.lib.util.LibCodecUtils;
 import org.confluence.mod.api.event.EnterHardmodeEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.mixed.IDedicatedServer;
 import org.confluence.mod.util.AchievementUtils;
@@ -83,6 +84,16 @@ public enum HardmodeConvertor implements IGlobalData {
 
     public void start(MinecraftServer server) {
         if (started || completed) return;
+        // 天空之岛跳过困难模式的地形转换（圣化/腐化条带），但困难模式本身照常开启。
+        if (ModSecretSeeds.SKYBLOCK.match(server)) {
+            this.completed = true;
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                AchievementUtils.awardAchievement(player, "its_hard");
+            }
+            server.getPlayerList().broadcastSystemMessage(Component.translatable("event.confluence.hardmode_conversion.finished").withColor(GlobalColors.MESSAGE.get()), false);
+            NeoForge.EVENT_BUS.post(new EnterHardmodeEvent(server));
+            return;
+        }
         if (server instanceof IDedicatedServer dedicatedServer) {
             dedicatedServer.confluence$setOnHardmodeConversation(true);
         }

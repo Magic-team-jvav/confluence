@@ -38,6 +38,7 @@ import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GoblinArmyGameEvent;
 import org.confluence.mod.common.gameevent.MeteorShowerGameEvent;
 import org.confluence.mod.common.gameevent.PirateInvasionGameEvent;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.armor.ModArmorBonus;
 import org.confluence.mod.common.init.block.ModBlocks;
@@ -46,6 +47,7 @@ import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.StaffOfRegrowth;
 import org.confluence.mod.common.worldgen.secret_seed.BoulderWorld;
 import org.confluence.mod.common.worldgen.secret_seed.NoTraps;
+import org.confluence.mod.common.worldgen.secret_seed.Skyblock;
 import org.confluence.mod.network.s2c.BrushingColorPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.OverworldUtils;
@@ -159,6 +161,9 @@ public final class LevelEvents {
             event.addCustomSpawner(MeteorShowerGameEvent.INSTANCE.spawner);
             event.addCustomSpawner(new SpaceSpawner());
             event.addCustomSpawner(new MeteoriteSpawner());
+            if (ModSecretSeeds.SKYBLOCK.match(event.getLevel())) {
+                event.addCustomSpawner(new Skyblock.Spawner());
+            }
         }
     }
 }

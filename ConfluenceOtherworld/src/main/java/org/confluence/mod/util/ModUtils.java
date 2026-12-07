@@ -20,9 +20,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -74,14 +72,12 @@ import org.confluence.mod.common.entity.boss.BossOwnedEntity;
 import org.confluence.mod.common.entity.boss.WallOfFlesh;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.gameevent.GameEventSystem;
-import org.confluence.mod.common.init.ModEffects;
-import org.confluence.mod.common.init.ModFluids;
-import org.confluence.mod.common.init.ModSoundEvents;
-import org.confluence.mod.common.init.ModTags;
+import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.block.OreBlocks;
 import org.confluence.mod.common.init.entity.BossEntities;
+import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
 import org.confluence.mod.mixed.IMinecraftServer;
@@ -381,5 +377,41 @@ public final class ModUtils {
 
     public static boolean shouldDenyNatureSpawn() {
         return GameEventSystem.anyInvasionStarted(); // todo 日食，四柱
+    }
+
+    /// 把即将生成的生物替换成独立类型；位置、朝向与速度保持一致。
+    ///
+    /// 返回 null 表示创建失败，调用方需要退回到直接修改原生物的做法。
+    public static <T extends Mob> @Nullable T replaceSpawn(ServerLevel level, Mob original, EntityType<T> replacementType) {
+        T replacement = replacementType.create(level);
+        if (replacement == null) return null;
+        replacement.moveTo(original.getX(), original.getY(), original.getZ(), original.getYRot(), original.getXRot());
+        replacement.setYHeadRot(original.getYHeadRot());
+        replacement.yBodyRot = original.yBodyRot;
+        replacement.setDeltaMovement(original.getDeltaMovement());
+        return replacement;
+    }
+
+    /// 按天气、群系与秘密种子决定自然生成的僵尸/骷髅要替换成哪种独立类型。
+    ///
+    /// 返回 null 表示不替换，调用方继续使用原生物。
+    public static @Nullable EntityType<? extends Mob> replacementType(ServerLevel level, Mob mob, MobSpawnType reason) {
+        BlockPos pos = mob.blockPosition();
+        if (mob.getType() == EntityType.ZOMBIE) {
+            if (OverworldUtils.isSnowy(level.getBiome(pos))) {
+                return mob.getRandom().nextFloat() < 0.01F ? MonsterEntities.PINK_FROZEN_ZOMBIE.get() : MonsterEntities.FROZEN_ZOMBIE.get();
+            }
+            if (isRainingAt(level, pos)) return MonsterEntities.RAINCOAT_ZOMBIE.get();
+            if (mob.getRandom().nextInt(100) == 0) return MonsterEntities.SLIME_ZOMBIE.get();
+        } else if (mob.getType() == EntityType.SKELETON) {
+            if (!level.canSeeSky(pos) && mob.getRandom().nextFloat() < 0.01F)
+                return MonsterEntities.UNDEAD_MINER.get();
+        } else if (reason == MobSpawnType.NATURAL && mob.getType() != MonsterEntities.GOLDEN_SLIME.get()
+                && mob.getType().is(ModTags.EntityTypes.GOLDEN_SLIME_REPLACEABLE)
+                && (ModSecretSeeds.CELEBRATIONMK10.match() || ModSecretSeeds.GET_FIXED_BOI.match())
+                && mob.getRandom().nextInt(180) == 0) {
+            return MonsterEntities.GOLDEN_SLIME.get();
+        }
+        return null;
     }
 }

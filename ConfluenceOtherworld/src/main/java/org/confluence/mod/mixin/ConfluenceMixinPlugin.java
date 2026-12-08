@@ -11,10 +11,12 @@ import java.util.Set;
 /// 1.21.1 Only
 public class ConfluenceMixinPlugin implements IMixinConfigPlugin {
     private boolean immersivePortals;
+    private boolean sodium;
 
     @Override
     public void onLoad(String mixinPackage) {
         this.immersivePortals = LoadingModList.get().getModFileById("immersive_portals_core") != null;
+        this.sodium = LoadingModList.get().getModFileById("sodium") != null;
     }
 
     @Override
@@ -24,6 +26,8 @@ public class ConfluenceMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.equals("org.confluence.mod.mixin.integration.sodium.HouseLevelSliceMixin"))
+            return sodium;
         if (!immersivePortals) return true;
         return !mixinClassName.equals("org.confluence.mod.mixin.world.level.chunk.ChunkMapMixin$TrackedEntityMixin");
     }

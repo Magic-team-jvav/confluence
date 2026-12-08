@@ -157,6 +157,7 @@
         "integration.journeymap.EffectMixin",
         "integration.lootbeamsrefork.ConfigHandlersMixin",
         "integration.magiclib.LibKeyBindingsMixin",
+        "integration.sodium.HouseLevelSliceMixin",
         "integration.sodium.iris.IdMapMixin",
         "integration.sodium.iris.ShadowRendererMixin",
         "integration.terracurio.InformationHandlerMixin",

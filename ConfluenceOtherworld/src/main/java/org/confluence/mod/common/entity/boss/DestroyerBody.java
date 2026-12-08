@@ -3,8 +3,10 @@ package org.confluence.mod.common.entity.boss;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.WormSteering;
@@ -12,9 +14,7 @@ import org.confluence.mod.common.summoner.attachmentEntity.PathNode;
 import org.joml.Quaternionf;
 
 import java.nio.ByteBuffer;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /// 毁灭者身体的唯一状态管理者：维护轨迹、碰撞部件和整链快照，客户端整链共用插值时刻。
 public final class DestroyerBody {
@@ -48,6 +48,7 @@ public final class DestroyerBody {
     private final boolean[] exposed = new boolean[TheDestroyer.SEGMENT_COUNT];
     private final boolean[] ascending = new boolean[TheDestroyer.SEGMENT_COUNT];
 
+    private final Map<ChunkPos, BossChunkTicket> deathChunkTickets = new HashMap<>();
     private Vec3[] deathVelocity;
     private boolean[] pinned;
 
@@ -77,7 +78,26 @@ public final class DestroyerBody {
         for (int i = 0; i < parts.length; i++) parts[i].setId(headId + i + 1);
     }
 
+    /// 死亡体节跨越多个区块，逐区块保留碰撞和播放所需的地形。
+    void retainDeathChunks(ServerLevel level) {
+        Set<ChunkPos> occupied = new HashSet<>();
+        for (int index = 1; index < TheDestroyer.SEGMENT_COUNT; index++) {
+            if (head.isSectionExploded(index)) continue;
+            occupied.add(getSection(index).chunkPosition());
+        }
+        for (ChunkPos chunk : occupied) {
+            deathChunkTickets.computeIfAbsent(chunk, ignored -> new BossChunkTicket()).refresh(level, chunk, 2);
+        }
+        deathChunkTickets.entrySet().removeIf(entry -> {
+            if (occupied.contains(entry.getKey())) return false;
+            entry.getValue().release();
+            return true;
+        });
+    }
+
     void remove() {
+        deathChunkTickets.values().forEach(BossChunkTicket::release);
+        deathChunkTickets.clear();
         for (DestroyerPart part : parts) part.setRemoved(Entity.RemovalReason.DISCARDED);
     }
 

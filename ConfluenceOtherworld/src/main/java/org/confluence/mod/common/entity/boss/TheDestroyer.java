@@ -1152,14 +1152,10 @@ public class TheDestroyer extends MechanicalBoss {
     }
 
     @Override
-    protected boolean maintainsDeathChunkTicket() {
-        return true;
-    }
-
-    @Override
     protected void tickDeath() {
         ++deathTime;
         if (!(level() instanceof ServerLevel server)) return;
+        body.retainDeathChunks(server);
         body.tickDeathChain(SEGMENT_COUNT);
         if (deathTime <= DEATH_FALL_TICKS) return;
         int shakeTick = deathTime - DEATH_FALL_TICKS;
@@ -1225,7 +1221,8 @@ public class TheDestroyer extends MechanicalBoss {
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        if (!level().isClientSide && !isAlive()) {
+        if (level() instanceof ServerLevel serverLevel && !isAlive() && !isRemoved()) {
+            body.retainDeathChunks(serverLevel);
             entityData.set(BEAM_TICK, -1);
             entityData.set(SHELL_OPEN, false);
             finishSpecialAttack();

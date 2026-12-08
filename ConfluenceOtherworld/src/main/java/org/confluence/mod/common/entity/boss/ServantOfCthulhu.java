@@ -38,7 +38,7 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
     /// 仆从追击目标的基础速度，单位格/tick。
     private static final double CHASE_BASE_SPEED = 0.28D;
     /// 仆从追击目标的速度上限，单位格/tick。
-    private static final double CHASE_MAX_SPEED = 0.62D;
+    private static final double CHASE_MAX_SPEED = 0.78D;
     /// 每格目标距离额外增加的仆从追击速度。
     private static final double CHASE_DISTANCE_ACCELERATION = 0.018D;
     /// 追击时每 tick 保留的旧速度比例。
@@ -61,7 +61,11 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
     public void setMaster(EyeOfCthulhu master) {
         ownerTracker.bind(this, master);
         entityData.set(OWNER_UUID, Optional.of(master.getUUID()));
-        setTarget(master.getTarget());
+        setPersistenceRequired();
+        LivingEntity target = master.getAuthoritativeLivingTarget();
+        setTarget(target);
+        if (target != null)
+            setDeltaMovement(target.getEyePosition().subtract(getEyePosition()).normalize().scale(0.45D));
         BossMinionCoordinator.faceTargetImmediately(this, getTarget());
     }
 
@@ -123,7 +127,8 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
             return;
         }
 
-        boolean coordinatedDive = masterForCoordination() != null && BossMinionCoordinator.isAttackWindow(this, DIVE_WINDOW_PERIOD, DIVE_WINDOW_TICKS);
+        boolean coordinatedDive = masterForCoordination() == null || distanceToSqr(target) > 100.0D
+                || BossMinionCoordinator.isAttackWindow(this, DIVE_WINDOW_PERIOD, DIVE_WINDOW_TICKS);
         Vec3 destination = coordinatedDive
                 ? BossMinionCoordinator.predict(target, 5.0D, 4.0D)
                 : BossMinionCoordinator.orbitPoint(this, target, 6.0D, 1.8D, 0.035D, 8);

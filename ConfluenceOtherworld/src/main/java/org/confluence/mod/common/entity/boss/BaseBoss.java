@@ -97,7 +97,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     private ResourceLocation lastSynchronizedBossBarStyle;
     private float lastSynchronizedBossBarHealth = Float.NaN;
     private float lastSynchronizedBossBarMaximumHealth = Float.NaN;
-    private final BossChunkTicket encounterChunkTicket = new BossChunkTicket(getUUID());
+    private final BossChunkTicket encounterChunkTicket = new BossChunkTicket();
 
     public BaseBoss(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -287,7 +287,8 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
                 /// 区块卸载时只清理可重建的临时部件；主动撤离和真正销毁必须
                 /// 清理全部尚未移除的从属。不能用 isAlive() 过滤，因为已经
                 /// 进入死亡动画但仍留在世界中的从属同样属于本场遭遇。
-                if (!part.isRemoved() && (part instanceof BaseBossPart<?> || reason == RemovalReason.DISCARDED || reason.shouldDestroy())) {
+                boolean rebuiltOnLoad = part instanceof BaseBossPart<?> || part instanceof BaseLivingBossPart<?>;
+                if (!part.isRemoved() && (rebuiltOnLoad || reason == RemovalReason.DISCARDED || reason.shouldDestroy())) {
                     part.remove(reason);
                 }
             }
@@ -467,9 +468,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
             if (!level().isClientSide) {
                 setTarget(null);
                 synchronizeCombatTarget(null);
-                if (maintainsDeathChunkTicket())
-                    encounterChunkTicket.refresh(this, BossChunkTicket.REGION_DISTANCE);
-                else encounterChunkTicket.release();
+                encounterChunkTicket.refresh(this, BossChunkTicket.REGION_DISTANCE);
             }
             super.tick();
             return;
@@ -522,10 +521,6 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     }
 
     /// 是否由公共遭遇生命周期维持本体区块。具有专用区域票据的巨型 Boss 可覆盖。
-    protected boolean maintainsDeathChunkTicket() {
-        return false;
-    }
-
     protected boolean maintainsEncounterChunkTicket() {
         return true;
     }
@@ -1038,6 +1033,18 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
 // === Death ===
 
     @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
+        retainDeathChunk();
+    }
+
+    private void retainDeathChunk() {
+        if (!level().isClientSide && !isRemoved() && isDeadOrDying()) {
+            encounterChunkTicket.refresh(this, BossChunkTicket.REGION_DISTANCE);
+        }
+    }
+
+    @Override
     public void die(DamageSource source) {
         if (!level().isClientSide && !deathAnnouncementSent) {
             deathAnnouncementSent = true;
@@ -1045,5 +1052,6 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
             Boss.sendBossDeathMessage(this);
         }
         super.die(source);
+        retainDeathChunk();
     }
 }

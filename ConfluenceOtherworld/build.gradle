@@ -240,8 +240,8 @@ dependencies {
         runtimeOnly("com.tterrag.registrate:Registrate:${registrate_version}")
 
         // 航空学 v1.3.2
-        implementation "curse.maven:create-aeronautics-676721:8763471"
-        implementation "curse.maven:sable-1312371:9043865"
+        runtimeOnly "curse.maven:create-aeronautics-676721:8763471"
+        runtimeOnly "curse.maven:sable-1312371:9043865"
     }
 
     api "dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"
@@ -363,7 +363,12 @@ dependencies {
     if (false) {
         runtimeOnly "curse.maven:terrablender-neoforge-940057:6054947"
         runtimeOnly "curse.maven:terralith-513688:8222737"
-        runtimeOnly "curse.maven:lithostitched-936015:8944659"
+    }
+    boolean enderscape = false
+    if (enderscape) {
+        runtimeOnly("curse.maven:enderscape-536638:6875961")
+        runtimeOnly("curse.maven:lithostitched-936015:8944659")
+        runtimeOnly("curse.maven:trimmed-857036:5424737")
     }
     if (false) {
         runtimeOnly "maven.modrinth:l_enders-cataclysm:3.16"
@@ -373,8 +378,8 @@ dependencies {
     if (dynamicCrosshair) {
         runtimeOnly "maven.modrinth:dynamiccrosshair:9.11+1.21.1-neoforge"
     }
-    if (dynamicCrosshair) {
-        runtimeOnly("maven.modrinth:yacl:3.8.2+1.21.1-neoforge")
+    if (dynamicCrosshair || enderscape) {
+        runtimeOnly("curse.maven:yacl-667299:7437845")
     }
     if (false) {
         runtimeOnly "curse.maven:enhanced-celestials-438447:7093308"

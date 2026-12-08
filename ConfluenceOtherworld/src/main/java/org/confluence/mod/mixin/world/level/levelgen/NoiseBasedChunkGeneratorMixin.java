@@ -26,15 +26,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.function.UnaryOperator;
+
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin implements IInjectChunkGenerator, SelfGetter<NoiseBasedChunkGenerator> {
     @Shadow
     public abstract Holder<NoiseGeneratorSettings> generatorSettings();
 
     /// 由 [org.confluence.mod.common.worldgen.biome.injector.ConfluenceBiomeInjector#install] 在服务器启动时写入，之后只读。
+    ///
+    /// 存的是**转换函数**而不是拼好的规则源：`NoiseGeneratorSettings#surfaceRule` 会被
+    /// lithostitched（`AddSurfaceRuleModifier`，在 `initServer` 内、`ServerAboutToStartEvent`
+    /// 之后）和 Enderscape（`createLevels` TAIL mixin）等晚于 install 的代码改写，
+    /// 提前烘焙成固定对象就等于把这些改写全部丢弃。
     @Unique
     @Nullable
-    private SurfaceRules.RuleSource confluence$surfaceRules;
+    private volatile UnaryOperator<SurfaceRules.RuleSource> confluence$surfaceRulesTransform;
 
     @Override
     public SurfaceRules.RuleSource confluence$getOriginalSurfaceRules() {
@@ -42,8 +49,8 @@ public abstract class NoiseBasedChunkGeneratorMixin implements IInjectChunkGener
     }
 
     @Override
-    public void confluence$setOverrideSurfaceRules(SurfaceRules.RuleSource rules) {
-        this.confluence$surfaceRules = rules;
+    public void confluence$setSurfaceRulesTransform(@Nullable UnaryOperator<SurfaceRules.RuleSource> transform) {
+        this.confluence$surfaceRulesTransform = transform;
     }
 
     @Override
@@ -60,6 +67,10 @@ public abstract class NoiseBasedChunkGeneratorMixin implements IInjectChunkGener
     }
 
     /// 建面时的规则替换点：原版 7 参 `buildSurface` 里唯一一处 `settings.surfaceRule()`。
+    ///
+    /// 注意 `original.call(instance)` 是**读取现场**的调用，不是构造时的快照：
+    /// 别的模组在 `ServerAboutToStartEvent` 之后改写 `NoiseGeneratorSettings` 注入的规则
+    /// 因此能被读到，它们与本模组的规则前后拼接，谁先谁后都不丢。
     @WrapOperation(method = "buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/WorldGenerationContext;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/core/Registry;Lnet/minecraft/world/level/levelgen/blending/Blender;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;surfaceRule()Lnet/minecraft/world/level/levelgen/SurfaceRules$RuleSource;"))
     private SurfaceRules.RuleSource confluence$replaceBuildSurfaceRules(NoiseGeneratorSettings instance, Operation<SurfaceRules.RuleSource> original) {
         return confluence$resolveRules(instance, original);
@@ -74,10 +85,8 @@ public abstract class NoiseBasedChunkGeneratorMixin implements IInjectChunkGener
 
     @Unique
     private SurfaceRules.RuleSource confluence$resolveRules(NoiseGeneratorSettings instance, Operation<SurfaceRules.RuleSource> original) {
-        SurfaceRules.RuleSource composed = this.confluence$surfaceRules;
-        if (composed == null) {
-            return original.call(instance);
-        }
-        return composed;
+        SurfaceRules.RuleSource live = original.call(instance);
+        UnaryOperator<SurfaceRules.RuleSource> transform = this.confluence$surfaceRulesTransform;
+        return transform == null ? live : transform.apply(live);
     }
 }

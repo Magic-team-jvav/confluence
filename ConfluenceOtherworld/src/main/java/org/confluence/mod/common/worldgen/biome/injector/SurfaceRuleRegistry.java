@@ -9,20 +9,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
-/// 地表规则注册表。
-///
-/// ## 与 TerraBlender 的区别
-///
-/// TerraBlender 为了在「原版规则之前 / 之后」两个位置插入规则，整份复制了原版
-/// `SurfaceRuleData.overworldLike` / `nether`（700+ 行），并且必须随 MC 版本同步维护。
-/// 这里只用 `SurfaceRules.sequence` 在**真正的**原版规则对象前后拼接：
-///
-/// - {@link Stage#PREPEND}：本模组规则在前，抢在原版之前。等价于 TerraBlender 的
-///   `BEFORE_BEDROCK`（它在序列里就是第一个），因为 `sequence` 是「首个非 null 获胜」。
-/// - {@link Stage#APPEND}：本模组规则在后，只在该列原版规则返回 null 时生效，作为兜底。
-///
-/// 原版规则对象来自 `settings.value().surfaceRule()`，永远不漂移。
 public final class SurfaceRuleRegistry {
     public enum Stage {
         PREPEND,
@@ -37,7 +26,19 @@ public final class SurfaceRuleRegistry {
 
     private record Rule(String owner, Stage stage, int priority, SurfaceRules.RuleSource source) {}
 
+    /// 缓存条目。`vanilla` 用**身份**比较：`NoiseGeneratorSettings#surfaceRule()` 每次返回的是
+    /// 字段里存的同一个对象，别人改写字段则换成新对象，身份比较正好区分「有没有变」。
+    private record Composition(SurfaceRules.RuleSource vanilla, long version, SurfaceRules.RuleSource composed) {}
+
     private static final Map<Category, List<Rule>> RULES = new EnumMap<>(Category.class);
+
+    /// 规则表每次增删都自增。缓存靠它判断「注册表有没有变」，避免在 `add` / `remove` 里
+    /// 逐个去清理缓存（注册表本身不是热路径，缓存是）。
+    private static final AtomicLong VERSION = new AtomicLong();
+
+    /// 下标 = {@link Category#ordinal()}。用 `AtomicReferenceArray` 而不是 `Map`：
+    /// 读路径无锁、无哈希、无装箱，写入也只是一次 CAS。
+    private static final AtomicReferenceArray<Composition> COMPOSITIONS = new AtomicReferenceArray<>(Category.values().length);
 
     static {
         for (Category category : Category.values()) {
@@ -63,16 +64,21 @@ public final class SurfaceRuleRegistry {
         List<Rule> rules = RULES.get(category);
         rules.removeIf(rule -> rule.owner().equals(owner) && rule.stage() == stage && rule.priority() == priority);
         rules.add(new Rule(owner, stage, priority, source));
+        VERSION.incrementAndGet();
     }
 
     /// 移除某个注册方在该类别下的**全部**规则。
     public static void remove(Category category, String owner) {
-        RULES.get(category).removeIf(rule -> rule.owner().equals(owner));
+        if (RULES.get(category).removeIf(rule -> rule.owner().equals(owner))) {
+            VERSION.incrementAndGet();
+        }
     }
 
     /// 移除某个注册方在该类别下指定优先级的那一条。
     public static void remove(Category category, String owner, Stage stage, int priority) {
-        RULES.get(category).removeIf(rule -> rule.owner().equals(owner) && rule.stage() == stage && rule.priority() == priority);
+        if (RULES.get(category).removeIf(rule -> rule.owner().equals(owner) && rule.stage() == stage && rule.priority() == priority)) {
+            VERSION.incrementAndGet();
+        }
     }
 
     /// 供启动日志使用的描述，用来确认「到底注册进去了几条」。
@@ -81,7 +87,7 @@ public final class SurfaceRuleRegistry {
         if (rules.isEmpty()) return "<none>";
         StringBuilder builder = new StringBuilder();
         for (Rule rule : rules) {
-            if (builder.length() > 0) builder.append(", ");
+            if (!builder.isEmpty()) builder.append(", ");
             builder.append(rule.owner()).append('(').append(rule.stage()).append(",p=").append(rule.priority()).append(')');
         }
         return builder.toString();
@@ -91,10 +97,20 @@ public final class SurfaceRuleRegistry {
         return !RULES.get(category).isEmpty();
     }
 
-    /// 把原版规则与注册的规则拼成最终规则源。没有任何注册时直接返回原对象。
+    /// 把**此刻的**原版规则与注册的规则拼成最终规则源。没有任何注册时直接返回传入对象。
+    ///
+    /// 参数必须传读取现场拿到的那份规则（而不是 install 时缓存下来的），否则晚到的
+    /// 地表规则注入会被丢掉，见类文档。可以按区块反复调用：命中缓存时只有两次指针比较
+    /// 加一次 `long` 比较。
     public static SurfaceRules.RuleSource compose(Category category, SurfaceRules.RuleSource vanilla) {
         List<Rule> rules = RULES.get(category);
         if (rules.isEmpty()) return vanilla;
+
+        long version = VERSION.get();
+        Composition cached = COMPOSITIONS.get(category.ordinal());
+        if (cached != null && cached.vanilla() == vanilla && cached.version() == version) {
+            return cached.composed();
+        }
 
         List<SurfaceRules.RuleSource> prepend = collect(rules, Stage.PREPEND);
         List<SurfaceRules.RuleSource> append = collect(rules, Stage.APPEND);
@@ -104,7 +120,9 @@ public final class SurfaceRuleRegistry {
         sequence.addAll(prepend);
         sequence.add(vanilla);
         sequence.addAll(append);
-        return SurfaceRules.sequence(sequence.toArray(SurfaceRules.RuleSource[]::new));
+        SurfaceRules.RuleSource composed = SurfaceRules.sequence(sequence.toArray(SurfaceRules.RuleSource[]::new));
+        COMPOSITIONS.set(category.ordinal(), new Composition(vanilla, version, composed));
+        return composed;
     }
 
     private static List<SurfaceRules.RuleSource> collect(List<Rule> rules, Stage stage) {
@@ -116,7 +134,7 @@ public final class SurfaceRuleRegistry {
     }
 
     /// 按维度类型解析类别。`ConfluenceBiomeInjector#install` 用它给每个 `LevelStem`
-    /// 生成器算好规则；返回 `null` 表示该维度不在本框架覆盖范围内，规则源保持原样。
+    /// 生成器登记规则类别；返回 `null` 表示该维度不在本框架覆盖范围内，规则源保持原样。
     @Nullable
     public static Category categoryOf(Holder<DimensionType> dimensionType) {
         if (dimensionType.is(OverworldUtils.dimensionType())) return Category.OVERWORLD;

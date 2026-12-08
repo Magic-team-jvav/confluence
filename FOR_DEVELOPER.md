@@ -52,3 +52,5 @@
 - 有缓存静态字段的，配置静态字段访问性为private，
 
 非必要不用new ItemStack(item)，改用Item#getDefaultInstance()
+
+杜绝任何形式的build.gradle任务修改（模组依赖除外）

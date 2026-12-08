@@ -81,13 +81,20 @@ public final class ConfluenceBiomeInjector {
             LevelStem stem = stemEntry.getValue();
             Holder<DimensionType> dimensionType = stem.type();
 
-            // 地表规则：按维度类别把本模组规则拼到真正的原版规则源上，再挂到生成器实例。
-            // 注入点（NoiseBasedChunkGeneratorMixin）只做替换，不需要自己判断维度。
+            // 地表规则：只给生成器登记「用哪一类规则」，**不在这里拼**。
+            //
+            // `NoiseGeneratorSettings#surfaceRule` 是可变字段，lithostitched 的
+            // `AddSurfaceRuleModifier`（在 initServer 内、本事件之后）和 Enderscape 的
+            // `createLevels` TAIL mixin 都会往里注入，而且都晚于 install。若在这里把
+            // `compose(category, 当前值)` 烘焙成固定对象，那些晚到的注入会被整个丢掉
+            // —— 表现就是依赖 lithostitched 的模组的末地地表规则失效。
+            //
+            // 所以拼接延迟到 `NoiseBasedChunkGeneratorMixin` 每次读取 `surfaceRule()` 时进行，
+            // 参数就是当场读到的那份规则（已含别人的注入）。详见 `SurfaceRuleRegistry` 类文档。
             if (stem.generator() instanceof IInjectChunkGenerator injectGenerator) {
                 SurfaceRuleRegistry.Category category = SurfaceRuleRegistry.categoryOf(dimensionType);
                 if (category != null) {
-                    SurfaceRules.RuleSource vanilla = injectGenerator.confluence$getOriginalSurfaceRules();
-                    injectGenerator.confluence$setOverrideSurfaceRules(SurfaceRuleRegistry.compose(category, vanilla));
+                    injectGenerator.confluence$setSurfaceRulesTransform(rules -> SurfaceRuleRegistry.compose(category, rules));
                 }
                 BiomeSource source = injectGenerator.confluence$getGenerationBiomeSource();
                 if (source instanceof IInjectBiomeSource injectSource) {

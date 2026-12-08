@@ -4,7 +4,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.SplittableRandom;
 
-/** Straight particle rays sampled uniformly in solid angle around the outgoing current tangent. */
 public final class ArcSurgeSparks {
     public static final int PER_CAST = 12, PER_TICK = 24, CAPACITY = 128;
     private static final double COS_MIN = Math.cos(Math.toRadians(45));
@@ -18,13 +17,15 @@ public final class ArcSurgeSparks {
         Vec3 up = side.cross(axis);
         double cos = random.nextDouble(COS_MIN, COS_MAX);
         double sin = Math.sqrt(1 - cos * cos), azimuth = random.nextDouble(0, Math.PI * 2);
-        return axis.scale(cos).add(side.scale(sin * Math.cos(azimuth)))
-                .add(up.scale(sin * Math.sin(azimuth))).scale(random.nextDouble(0.3, 0.6));
+        Vec3 direction = axis.scale(cos).add(side.scale(sin * Math.cos(azimuth)))
+                .add(up.scale(sin * Math.sin(azimuth)));
+        return new Vec3(direction.x, Math.min(direction.y, Math.max(0, axis.y) + 0.12), direction.z)
+                .scale(random.nextDouble(0.2, 0.4));
     }
 
     public static int color(SplittableRandom random) {
         double brightness = random.nextDouble(0.8, 1);
         return ((int) Math.round(255 * brightness) << 16)
-                | ((int) Math.round(135 * brightness) << 8) | (int) Math.round(145 * brightness);
+                | ((int) Math.round(55 * brightness) << 8) | (int) Math.round(65 * brightness);
     }
 }

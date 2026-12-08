@@ -1,5 +1,8 @@
 package org.confluence.mod.common.item.mana;
 
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.util.ConductorArcPath;
@@ -39,6 +42,18 @@ public final class ArcSurgePattern {
                 && delta.normalize().dot(look.normalize()) >= Math.cos(Math.toRadians(HALF_ANGLE));
     }
 
+    public static Vec3 emissionOrigin(Player player, float partialTick) {
+        Vec3 eye = player.getEyePosition(partialTick);
+        Vec3 forward = player.getViewVector(partialTick);
+        Vec3 right = Vec3.directionFromRotation(0, player.getViewYRot(partialTick) + 90);
+        Vec3 up = right.cross(forward);
+        double handOffset = player.getMainArm() == HumanoidArm.RIGHT ? 0.34 : -0.34;
+        Vec3 hand = eye.add(forward.scale(0.78)).add(right.scale(handOffset)).subtract(up.scale(0.31));
+        // 贴墙施法时把发射点留在墙的玩家侧。
+        return player.level().clip(new ClipContext(eye, hand, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.ANY, player)).getLocation();
+    }
+
     public static List<Path> create(Vec3 source, Vec3 look, long seed, List<Target> targets,
                                     BiFunction<Vec3, Vec3, Vec3> clipper) {
         return create(source, look, seed, targets, clipper, (a, b) -> Vec3.ZERO);
@@ -58,7 +73,8 @@ public final class ArcSurgePattern {
         for (int i = 0; i < count; i++) {
             double angle = rotation + i * Math.PI * 2 / count + random.nextDouble(-0.16, 0.16);
             double radius = Math.sqrt((i + 0.3 + random.nextDouble(0.4)) / count) * Math.tan(Math.toRadians(HALF_ANGLE));
-            Vec3 direction = forward.add(side.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius)).normalize();
+            Vec3 direction = i == 0 ? forward : forward.add(side.scale(Math.cos(angle) * radius))
+                    .add(up.scale(Math.sin(angle) * radius * 0.40)).normalize();
             var group = distribution.groups.get(i);
             if (!group.isEmpty()) {
                 Vec3 center = Vec3.ZERO;

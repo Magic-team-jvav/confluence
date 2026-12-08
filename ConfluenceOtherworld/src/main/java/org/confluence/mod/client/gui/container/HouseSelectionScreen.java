@@ -18,12 +18,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.camera.SceneCamera;
 import org.confluence.mod.client.effect.ModRenderTypes;
@@ -61,8 +65,6 @@ public final class HouseSelectionScreen extends Screen {
     private static final int PANEL_PADDING = 8;
     private static final int PANEL_TOP = 8;
     private static final int REGION_BLOCK_SIZE = NPCSpawner.Region.SIZE_IN_CHUNKS * 16;
-    private static final int CAMERA_REGION_MARGIN = 16;
-    private static final int FLOOR_RANGE = 16;
     private static final double MAX_SELECTION_DISTANCE = 64.0;
     private static final int PREVIEW_INTERVAL = 3;
     private static final int PREVIEW_REFRESH = 10;
@@ -106,17 +108,29 @@ public final class HouseSelectionScreen extends Screen {
 
     private final ClientLevel level;
     private final boolean previousHideGui;
-    private final Vec3 origin;
     private final NPCSpawner.Region cameraRegion;
     private List<FormattedCharSequence> regionLines = List.of();
     private int regionPanelWidth;
-    private final SceneCamera.Scene camera = partialTick -> cameraView();
+    private @Nullable Vec3 lastCameraPosition;
+    private final SceneCamera.Scene camera = new SceneCamera.Scene() {
+        @Override
+        public SceneCamera.View view(float partialTick) {
+            return cameraView();
+        }
+
+        @Override
+        public SceneCamera.View constrain(SceneCamera.View view, float partialTick) {
+            if (minecraft == null || minecraft.level != level || minecraft.player == null)
+                return view;
+            Vec3 anchor = minecraft.player.getEyePosition(partialTick);
+            lastCameraPosition = HouseCameraBounds.move(level, anchor, lastCameraPosition, view.position());
+            return new SceneCamera.View(lastCameraPosition, view.yaw(), view.pitch());
+        }
+    };
     private double focusX;
     private double focusY;
     private double focusZ;
-    private @Nullable BlockPos pickedRoom;
-    private int pickedX, pickedY;
-    private long pickedAt = Long.MIN_VALUE;
+    private boolean pickingThroughWall;
     private float yaw;
     private float pitch = 76.0F;
     private double distance = 20.0;
@@ -147,7 +161,6 @@ public final class HouseSelectionScreen extends Screen {
         super(Component.translatable("message.confluence.house_select.title"));
         this.level = level;
         this.previousHideGui = Minecraft.getInstance().options.hideGui;
-        this.origin = origin;
         this.cameraRegion = new NPCSpawner.Region(BlockPos.containing(origin));
         this.focusX = origin.x;
         this.focusY = origin.y + 0.5;
@@ -195,7 +208,7 @@ public final class HouseSelectionScreen extends Screen {
         if (minecraft.isWindowActive()) {
             int rise = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_SPACE) ? 1 : 0;
             int descend = hasShiftDown() ? 1 : 0;
-            focusY += (rise - descend) * distance * 0.04;
+            if (rise != descend) moveFocus(0.0, (rise - descend) * distance * 0.04, 0.0);
         }
         int advance = keyAxis(window, InputConstants.KEY_W, InputConstants.KEY_S);
         int strafe = keyAxis(window, InputConstants.KEY_D, InputConstants.KEY_A);
@@ -247,7 +260,7 @@ public final class HouseSelectionScreen extends Screen {
         updatePreview(pos);
         updateSurfaceFade(pos);
         if (tooltip != null) graphics.renderTooltip(font, tooltip, mouseX, mouseY);
-        else if (pos != null) {
+        else if (pos != null && (!pickingThroughWall || canInspectThroughWall(pos))) {
             Component status = roomStatus(pos);
             if (status != null) graphics.renderTooltip(font, status, mouseX, mouseY);
         }
@@ -275,6 +288,10 @@ public final class HouseSelectionScreen extends Screen {
         } else {
             BlockPos pos = pick(x, y);
             if (pos != null && shown(selected)) {
+                if (pickingThroughWall) {
+                    updatePreview(pos);
+                    if (!canInspectThroughWall(pos)) return true;
+                }
                 if (selected == 0) startRoomQuery(pos);
                 HouseSelectPacketC2S.sendToServer(selected, pos);
             }
@@ -299,17 +316,14 @@ public final class HouseSelectionScreen extends Screen {
         previousMouseY = y;
         if (Double.isNaN(dx) || GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS)
             return;
-        Vec3 eye = cameraView().position();
+        Vec3 eye = lastCameraPosition == null ? cameraInputPosition() : lastCameraPosition;
         double sensitivity = minecraft.options.sensitivity().get() * 0.6 + 0.2;
         double degrees = sensitivity * sensitivity * sensitivity * 8.0 * 0.15;
         var window = minecraft.getWindow();
         yaw = Mth.wrapDegrees(yaw + (float) (dx * window.getScreenWidth() / width * degrees));
         double vertical = dy * window.getScreenHeight() / height * degrees;
         pitch = Mth.clamp(pitch + (float) (minecraft.options.invertYMouse().get() ? -vertical : vertical), -90, 90);
-        Vec3 focus = eye.add(Vec3.directionFromRotation(pitch, yaw).scale(distance));
-        focusX = focus.x;
-        focusY = focus.y;
-        focusZ = focus.z;
+        setCameraPosition(eye);
     }
 
     @Override
@@ -329,15 +343,23 @@ public final class HouseSelectionScreen extends Screen {
 
     private void pan(double advance, double strafe) {
         Vec3 forward = Vec3.directionFromRotation(0, yaw);
-        moveFocus(forward.x * advance - forward.z * strafe, forward.z * advance + forward.x * strafe);
+        moveFocus(forward.x * advance - forward.z * strafe, 0.0, forward.z * advance + forward.x * strafe);
     }
 
-    private void moveFocus(double dx, double dz) {
-        int minX = cameraRegion.x() * 16;
-        int minZ = cameraRegion.z() * 16;
-        // 给区域边缘留出取景空间。房屋交互距离在选取和服务端分别校验。
-        focusX = Mth.clamp(focusX + dx, minX - CAMERA_REGION_MARGIN, minX + REGION_BLOCK_SIZE + CAMERA_REGION_MARGIN);
-        focusZ = Mth.clamp(focusZ + dz, minZ - CAMERA_REGION_MARGIN, minZ + REGION_BLOCK_SIZE + CAMERA_REGION_MARGIN);
+    private void moveFocus(double dx, double dy, double dz) {
+        Vec3 eye = cameraInputPosition();
+        setCameraPosition(HouseCameraBounds.move(level, minecraft.player.getEyePosition(), eye, eye.add(dx, dy, dz)));
+    }
+
+    private Vec3 cameraInputPosition() {
+        return HouseCameraBounds.move(level, minecraft.player.getEyePosition(), lastCameraPosition, cameraView().position());
+    }
+
+    private void setCameraPosition(Vec3 position) {
+        Vec3 focus = position.add(Vec3.directionFromRotation(pitch, yaw).scale(distance));
+        focusX = focus.x;
+        focusY = focus.y;
+        focusZ = focus.z;
     }
 
     @Override
@@ -346,7 +368,7 @@ public final class HouseSelectionScreen extends Screen {
             mouseX = width / 2;
             mouseY = height / 2;
         }
-        if (vertical == 0) return false;
+        if (vertical == 0 || minecraft.player == null) return false;
         double next = Mth.clamp(distance * Math.pow(0.85, vertical), 3.0, 48.0);
         if (frame != null && next < distance && !overTray(mouseX, mouseY)) {
             float x = (float) (mouseX * 2.0 / width - 1.0);
@@ -358,11 +380,14 @@ public final class HouseSelectionScreen extends Screen {
                 if (t >= 0 && t <= 1) {
                     Vec3 anchor = near.lerp(far, t);
                     double fraction = 1.0 - next / distance;
-                    moveFocus((anchor.x - focusX) * fraction, (anchor.z - focusZ) * fraction);
+                    moveFocus((anchor.x - focusX) * fraction, 0.0, (anchor.z - focusZ) * fraction);
                 }
             }
         }
+        Vec3 eye = cameraInputPosition();
+        Vec3 target = eye.add(Vec3.directionFromRotation(pitch, yaw).scale(distance - next));
         distance = next;
+        setCameraPosition(HouseCameraBounds.move(level, minecraft.player.getEyePosition(), eye, target));
         return true;
     }
 
@@ -385,11 +410,15 @@ public final class HouseSelectionScreen extends Screen {
     }
 
     public static void renderWorld(Minecraft minecraft, Camera camera, Matrix4f projection, Matrix4f view, PoseStack poseStack, float partialTick) {
-        HouseOcclusion.render(minecraft, camera.getPosition(), poseStack, partialTick);
-        if (!(minecraft.screen instanceof HouseSelectionScreen screen)) return;
-        screen.frame = new CameraFrame(camera.getPosition(), new Matrix4f(projection).mul(view).invert());
-        screen.renderRegionBoundary(minecraft, camera.getPosition(), poseStack);
-        screen.renderQueryCubes(minecraft, camera.getPosition(), poseStack);
+        Vec3 position = camera.getPosition();
+        if (minecraft.screen instanceof HouseSelectionScreen screen && minecraft.player != null) {
+            Vec3 playerEye = minecraft.player.getEyePosition(partialTick);
+            screen.frame = new CameraFrame(position, playerEye, new Matrix4f(projection).mul(view).invert());
+            HouseCameraBounds.render(minecraft, playerEye, position, poseStack);
+            screen.renderRegionBoundary(minecraft, position, poseStack);
+            screen.renderQueryCubes(minecraft, position, poseStack);
+        }
+        HouseOcclusion.render(minecraft, position, poseStack, partialTick);
     }
 
     private void renderRegionBoundary(Minecraft minecraft, Vec3 camera, PoseStack poses) {
@@ -426,49 +455,58 @@ public final class HouseSelectionScreen extends Screen {
     }
 
     private @Nullable BlockPos pick(double mouseX, double mouseY) {
+        pickingThroughWall = false;
         if (frame == null || minecraft == null || minecraft.player == null || !SceneCamera.isSettled(camera))
             return null;
         float x = (float) (mouseX * 2.0 / width - 1.0);
         float y = (float) (1.0 - mouseY * 2.0 / height);
         Vec3 near = frame.unproject(x, y, -1.0F);
-        Vec3 far = frame.unproject(x, y, 1.0F);
-        double dy = far.y - near.y;
-        surface = level.clip(new ClipContext(near, near.add(far.subtract(near).normalize().scale(160)),
-                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, minecraft.player));
-        long now = level.getGameTime();
-        if (pickedAt != now || pickedX != (int) mouseX || pickedY != (int) mouseY) {
-            pickedAt = now;
-            pickedX = (int) mouseX;
-            pickedY = (int) mouseY;
-            pickedRoom = null;
-            int low = Math.max(level.getMinBuildHeight() + 1, Mth.floor(origin.y) - FLOOR_RANGE);
-            int high = Math.min(level.getMaxBuildHeight() - 2, Mth.floor(origin.y) + FLOOR_RANGE);
-            if (surface.getType() == HitResult.Type.BLOCK && surface.getDirection().getAxis().isHorizontal()) {
-                BlockPos inside = surface.getBlockPos().relative(surface.getDirection().getOpposite());
-                if (level.getBlockState(inside).isAir()) {
-                    while (inside.getY() > low && level.getBlockState(inside.below()).isAir())
-                        inside = inside.below();
-                    if (inside.getY() >= low && inside.getY() <= high && !level.getBlockState(inside.below()).isAir()
-                            && level.getHeight(Heightmap.Types.MOTION_BLOCKING, inside.getX(), inside.getZ()) > inside.getY()
-                            && minecraft.player.position().distanceToSqr(Vec3.atCenterOf(inside)) <= MAX_SELECTION_DISTANCE * MAX_SELECTION_DISTANCE)
-                        pickedRoom = inside;
-                }
-            }
-            for (int height = high; pickedRoom == null && dy < -1e-5 && height >= low; height--) {
-                double t = (height + 0.5 - near.y) / dy;
-                if (t < 0 || t > 1) continue;
-                BlockPos pos = BlockPos.containing(near.lerp(far, t));
-                if (!level.hasChunkAt(pos) || minecraft.player.position().distanceToSqr(Vec3.atCenterOf(pos))
-                        > MAX_SELECTION_DISTANCE * MAX_SELECTION_DISTANCE) continue;
-                if (!level.getBlockState(pos).isAir() || level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty())
-                    continue;
-                // 同一条视线可能穿过多层。露天的屋顶表面不作为一个房间。
-                if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= height)
-                    continue;
-                pickedRoom = pos;
-            }
+        Vec3 ray = frame.unproject(x, y, 1.0F).subtract(near).normalize();
+        surface = level.clip(new ClipContext(frame.position(), frame.position().add(ray.scale(MAX_SELECTION_DISTANCE)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, minecraft.player));
+        if (surface.getType() != HitResult.Type.BLOCK) return null;
+
+        BlockPos wall = surface.getBlockPos();
+        Direction face = surface.getDirection();
+        BlockPos visible = findRoomFloor(wall.relative(face));
+        if (visible != null) return visible;
+        if (face == Direction.DOWN || !HouseOcclusion.isCutawayMaterial(level.getBlockState(wall)))
+            return null;
+
+        // 只允许从首个命中的建筑方块检查紧邻内侧的空间。
+        BlockPos inside = findRoomFloor(wall.relative(face.getOpposite()));
+        pickingThroughWall = inside != null;
+        return inside;
+    }
+
+    private @Nullable BlockPos findRoomFloor(BlockPos pos) {
+        int low = Math.max(level.getMinBuildHeight() + 1, Mth.floor(frame.playerEye().y) - 16);
+        if (pos.getY() < low || !level.hasChunkAt(pos) || !level.getBlockState(pos).isAir()
+                || level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= pos.getY()) {
+            return null;
         }
-        return pickedRoom;
+        while (pos.getY() > low && level.getBlockState(pos.below()).isAir()) pos = pos.below();
+        BlockPos below = pos.below();
+        return !level.getBlockState(below).getCollisionShape(level, below).isEmpty()
+                && frame.playerEye().distanceToSqr(Vec3.atCenterOf(pos)) <= MAX_SELECTION_DISTANCE * MAX_SELECTION_DISTANCE ? pos : null;
+    }
+
+    private boolean canInspectThroughWall(BlockPos pos) {
+        return pos.equals(hovered) && preview != null && preview.hasBounds() && roomInterior.contains(pos)
+                && (preview.isValid() || preview.fixtures().door() != null)
+                && surface != null && surface.getType() == HitResult.Type.BLOCK && surface.getDirection() != Direction.DOWN
+                && HouseOcclusion.isCutawayMaterial(level.getBlockState(surface.getBlockPos()))
+                && roomInterior.contains(surface.getBlockPos().relative(surface.getDirection().getOpposite()));
+    }
+
+    private BlockHitResult findMarkerObstruction(Vec3 target) {
+        return level.clip(new ClipContext(frame.position(), target,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, minecraft.player) {
+            @Override
+            public VoxelShape getBlockShape(BlockState state, BlockGetter getter, BlockPos pos) {
+                return HouseOcclusion.isCurrentCutaway(level, pos) ? Shapes.empty() : super.getBlockShape(state, getter, pos);
+            }
+        });
     }
 
     private @Nullable Component roomStatus(BlockPos pos) {
@@ -539,6 +577,9 @@ public final class HouseSelectionScreen extends Screen {
             Vector4f clip = projection.transform(new Vector4f((float) relative.x, (float) relative.y, (float) relative.z, 1));
             if (clip.w <= 0 || Math.abs(clip.z) > clip.w || Math.abs(clip.x) > clip.w || Math.abs(clip.y) > clip.w)
                 continue;
+            BlockHitResult obstruction = findMarkerObstruction(anchor);
+            if (obstruction.getType() == HitResult.Type.BLOCK && !obstruction.getBlockPos().equals(marker.pos()))
+                continue;
             int x = Math.round((1 + clip.x / clip.w) * width / 2);
             int y = Math.round((1 - clip.y / clip.w) * height / 2);
             RenderSystem.enableBlend();
@@ -563,10 +604,7 @@ public final class HouseSelectionScreen extends Screen {
 
         long now = level.getGameTime();
         if (pos.equals(hovered) && now < lastPreview + PREVIEW_REFRESH) return;
-        if (preview != null && preview.hasBounds() && now < lastPreview + PREVIEW_REFRESH
-                && pos.getX() >= preview.min().getX() && pos.getX() <= preview.max().getX()
-                && pos.getY() >= preview.min().getY() && pos.getY() <= preview.max().getY()
-                && pos.getZ() >= preview.min().getZ() && pos.getZ() <= preview.max().getZ()) {
+        if (roomInterior.contains(pos) && preview != null && preview.hasBounds() && now < lastPreview + PREVIEW_REFRESH) {
             hovered = pos;
             return;
         }
@@ -583,8 +621,7 @@ public final class HouseSelectionScreen extends Screen {
     }
 
     private void updateSurfaceFade(@Nullable BlockPos pos) {
-        if (pos == null || preview == null || !preview.hasBounds() || surface == null
-                || surface.getType() != HitResult.Type.BLOCK || surface.getDirection() == Direction.DOWN) {
+        if (pos == null || !canInspectThroughWall(pos)) {
             HouseOcclusion.finish(level);
             fadedSurface = null;
             return;
@@ -665,9 +702,20 @@ public final class HouseSelectionScreen extends Screen {
         Matrix4f projection = new Matrix4f(frame.inverse()).invert();
         for (RoomMarker marker : rooms) {
             if (marker.slot() >= sprites.length || sprites[marker.slot()] == null) continue;
-            Vec3 relative = Vec3.atCenterOf(marker.center()).subtract(frame.position());
+            Vec3 center = Vec3.atCenterOf(marker.center());
+            if (frame.playerEye().distanceToSqr(center) > MAX_SELECTION_DISTANCE * MAX_SELECTION_DISTANCE)
+                continue;
+            Vec3 relative = center.subtract(frame.position());
             Vector4f clip = projection.transform(new Vector4f((float) relative.x, (float) relative.y, (float) relative.z, 1));
-            if (clip.w <= 0 || Math.abs(clip.z) > clip.w) continue;
+            if (clip.w <= 0 || Math.abs(clip.z) > clip.w || Math.abs(clip.x) > clip.w || Math.abs(clip.y) > clip.w)
+                continue;
+            BlockHitResult obstruction = findMarkerObstruction(center);
+            if (obstruction.getType() == HitResult.Type.BLOCK) {
+                BlockPos wall = obstruction.getBlockPos();
+                if (!HouseOcclusion.isCutawayMaterial(level.getBlockState(wall))
+                        || !marker.contains(wall.relative(obstruction.getDirection().getOpposite())))
+                    continue;
+            }
             int x = Math.round((1 + clip.x / clip.w) * width / 2) - 10;
             int y = Math.round((1 - clip.y / clip.w) * height / 2) - 29;
             HOUSE_FLAG.setPos(x, y).render(graphics);
@@ -695,7 +743,7 @@ public final class HouseSelectionScreen extends Screen {
         }
     }
 
-    private record CameraFrame(Vec3 position, Matrix4f inverse) {
+    private record CameraFrame(Vec3 position, Vec3 playerEye, Matrix4f inverse) {
         Vec3 unproject(float x, float y, float depth) {
             Vector4f vertex = inverse.transform(new Vector4f(x, y, depth, 1.0F));
             return position.add(vertex.x / vertex.w, vertex.y / vertex.w, vertex.z / vertex.w);

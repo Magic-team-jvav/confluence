@@ -10,6 +10,7 @@ public final class SceneCamera {
     private static final double TRANSITION_SECONDS = 0.22;
     private static @Nullable Scene active;
     private static @Nullable View previous;
+    private static @Nullable Scene constraint;
     private static double blend;
     private static long lastFrame;
 
@@ -17,6 +18,7 @@ public final class SceneCamera {
 
     public static void enter(Scene scene) {
         active = scene;
+        constraint = scene;
     }
 
     public static void exit(Scene scene) {
@@ -25,6 +27,7 @@ public final class SceneCamera {
 
     public static void reset() {
         active = null;
+        constraint = null;
         previous = null;
         blend = 0;
         lastFrame = 0;
@@ -44,11 +47,13 @@ public final class SceneCamera {
         }
         if (blend == 0 || previous == null) {
             previous = null;
+            if (active == null) constraint = null;
             return null;
         }
 
         double eased = blend * blend * (3.0 - 2.0 * blend);
-        return interpolate(new View(vanilla.getPosition(), vanilla.getYRot(), vanilla.getXRot()), previous, eased);
+        View view = interpolate(new View(vanilla.getPosition(), vanilla.getYRot(), vanilla.getXRot()), previous, eased);
+        return constraint == null ? view : constraint.constrain(view, partialTick);
     }
 
     public static boolean controlsView() {
@@ -68,6 +73,10 @@ public final class SceneCamera {
     @FunctionalInterface
     public interface Scene {
         View view(float partialTick);
+
+        default View constrain(View view, float partialTick) {
+            return view;
+        }
     }
 
     public record View(Vec3 position, float yaw, float pitch) {

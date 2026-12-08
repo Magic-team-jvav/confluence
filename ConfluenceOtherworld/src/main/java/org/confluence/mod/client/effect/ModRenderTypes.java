@@ -23,8 +23,19 @@ public class ModRenderTypes extends RenderStateShard {
             RenderType.CompositeState.builder()
                     .setShaderState(RENDERTYPE_LINES_SHADER)
                     .setLineState(new LineStateShard(OptionalDouble.of(2.5)))
-                    .setDepthTestState(NO_DEPTH_TEST)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false));
+
+    public static final RenderType HOUSE_CAMERA_BOUNDARY = RenderType.create("confluence_house_camera_boundary",
+            DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new ShaderStateShard(GameRenderer::getPositionTexColorShader))
+                    .setTextureState(new TextureStateShard(ResourceLocation.withDefaultNamespace("textures/misc/forcefield.png"), false, false))
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(COLOR_WRITE)
                     .setCullState(NO_CULL)
                     .createCompositeState(false));

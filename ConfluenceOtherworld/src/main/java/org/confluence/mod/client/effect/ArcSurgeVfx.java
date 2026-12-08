@@ -1,34 +1,41 @@
 package org.confluence.mod.client.effect;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.confluence.mod.Confluence;
-import org.confluence.mod.client.effect.lightning.ArcSurgeLightning;
 import org.confluence.mod.common.item.mana.ArcSurgePattern;
 import org.confluence.mod.common.particle.ZenithParticleOptions;
 import org.confluence.mod.network.s2c.ArcSurgePacketS2C;
 
+import org.mesdag.opallight.light.color.OpalColor;
+import org.mesdag.opallight.light.engine.DynamicLights;
+
 import java.util.*;
 
-/// Authoritative discharge snapshots with a short, visual-only afterimage.
 public final class ArcSurgeVfx {
+    private static final int LIFETIME_TICKS = 8;
     private static final boolean DEBUG = Boolean.getBoolean("confluence.arcSurge.probe");
-    private static volatile int renderedFrames, lateVisibleFrames, followedFrames, retractingFrames;
+    private static volatile int renderedFrames, lateVisibleFrames, followedFrames;
     private static int receivedPackets, spawnedZenithParticles;
     private static long clockDelta;
     private static long localTick;
+    private static long nextLightId;
+    private static int submittedLights;
+    private static final int LIGHT_BUDGET = 24;
+    private static final OpalColor LIGHT_COLOR = OpalColor.of(1.0F, 0.13F, 0.18F);
 
     private static final class Cast {
         final long tick;
         final long seed;
         final long receivedTick;
+        final long lightId = nextLightId++ << 4;
         final int casterId;
         final Vec3 origin;
-        ArcSurgeLightning.Event effect;
+        ArcSurgeMotion motion;
         final List<ArcSurgePattern.Path> particlePaths = new ArrayList<>();
         boolean particlesEmitted;
 
@@ -63,7 +70,7 @@ public final class ArcSurgeVfx {
             CASTS.put(packet.casterId(), current);
         }
         current.particlePaths.addAll(packet.paths());
-        current.effect = null; // Assemble all ordered packet batches before resolving shared junctions.
+        current.motion = null; // 路径补齐后重新计算分支接点。
     }
 
     public static void tick(Minecraft mc) {
@@ -74,8 +81,8 @@ public final class ArcSurgeVfx {
         }
         if (mc.isPaused()) return;
         localTick++;
-        CASTS.values().removeIf(c -> localTick - c.receivedTick >= ArcSurgeLightning.ARC_SURGE_LIFETIME_TICKS);
-        AFTERIMAGES.removeIf(c -> localTick - c.receivedTick >= ArcSurgeLightning.ARC_SURGE_LIFETIME_TICKS);
+        CASTS.values().removeIf(c -> localTick - c.receivedTick >= LIFETIME_TICKS);
+        AFTERIMAGES.removeIf(c -> localTick - c.receivedTick >= LIFETIME_TICKS);
         SPARKS.removeIf(particle -> !particle.isAlive());
         int remaining = ArcSurgeSparks.PER_TICK;
         for (Cast cast : CASTS.values()) remaining -= emitParticles(mc, cast, remaining);
@@ -86,48 +93,45 @@ public final class ArcSurgeVfx {
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || level == null)
             return;
-        var frames = new ArrayList<ArcSurgeLightning.Frame>();
-        for (Cast cast : AFTERIMAGES) {
-            double age = Math.max(0, localTick - cast.receivedTick + event.getPartialTick().getGameTimeDeltaPartialTick(false));
-            addFrame(cast, age, event.getPartialTick().getGameTimeDeltaPartialTick(false), frames);
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        boolean rendered = false;
+        for (Cast cast : AFTERIMAGES) rendered |= renderCast(cast, partialTick, event);
+        for (Cast cast : CASTS.values()) rendered |= renderCast(cast, partialTick, event);
+        if (rendered) {
+            buffers.endBatch(ModRenderTypes.TRANSLUCENT_LASER);
+            if (DEBUG) renderedFrames++;
         }
-        for (Cast cast : CASTS.values()) {
-            double age = Math.max(0, localTick - cast.receivedTick + event.getPartialTick().getGameTimeDeltaPartialTick(false));
-            addFrame(cast, age, event.getPartialTick().getGameTimeDeltaPartialTick(false), frames);
-        }
-        ArcSurgeLightning.render(frames, event);
-        if (DEBUG && !frames.isEmpty()) renderedFrames++;
-        if (DEBUG && frames.stream().anyMatch(f -> f.age() >= ArcSurgeLightning.SNAPSHOT_LIFETIME_TICKS
-                && f.event().visibleAt(f.age()))) lateVisibleFrames++;
-        if (DEBUG && frames.stream().anyMatch(f -> f.age() > ArcSurgeLightning.ARC_SURGE_HOLD_TICKS
-                && f.event().visibleAt(f.age()))) retractingFrames++;
     }
 
     private record SparkSegment(Vec3 a, Vec3 b, double length) {}
 
-    private static ArcSurgeLightning.Event effect(Cast cast) {
-        if (cast.effect == null) try {
-            cast.effect = ArcSurgeLightning.createArcSurge(cast.particlePaths, cast.seed);
-        } catch (Exception error) {
-            Confluence.LOGGER.error("Unable to create red glove discharge", error);
-        }
-        return cast.effect;
+    private static ArcSurgeMotion motion(Cast cast) {
+        if (cast.motion == null) cast.motion = new ArcSurgeMotion(cast.particlePaths);
+        return cast.motion;
     }
 
     private static Vec3 displacement(Cast cast, float partialTick) {
-        var caster = level.getEntity(cast.casterId);
-        if (caster == null) return Vec3.ZERO;
-        return caster.getEyePosition(partialTick).add(caster.getViewVector(partialTick).scale(0.35))
-                .add(0, -0.12, 0).subtract(cast.origin);
+        if (!(level.getEntity(cast.casterId) instanceof Player caster)) return Vec3.ZERO;
+        return ArcSurgePattern.emissionOrigin(caster, partialTick).subtract(cast.origin);
     }
 
-    private static void addFrame(Cast cast, double age, float partialTick, List<ArcSurgeLightning.Frame> frames) {
-        var effect = effect(cast);
-        if (effect != null) {
-            Vec3 delta = displacement(cast, partialTick);
-            frames.add(new ArcSurgeLightning.Frame(effect, age, delta));
-            if (DEBUG && effect.visibleAt(age) && delta.lengthSqr() > 0.25) followedFrames++;
+    private static boolean renderCast(Cast cast, float partialTick, RenderLevelStageEvent event) {
+        double age = Math.max(0, localTick - cast.receivedTick + partialTick);
+        Vec3 delta = displacement(cast, partialTick);
+        if (age >= LIFETIME_TICKS) return false;
+        var paths = motion(cast).paths(delta);
+        if (paths.isEmpty()) return false;
+
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        float fade = 1.0F - (float) (age / LIFETIME_TICKS);
+        ArcSurgeMesh.draw(paths, event.getCamera().getPosition(), event.getPoseStack().last().pose(),
+                buffers.getBuffer(ModRenderTypes.TRANSLUCENT_LASER), fade * fade, cast.seed);
+        if (DEBUG) {
+            if (age >= LIFETIME_TICKS / 2.0) lateVisibleFrames++;
+            if (delta.lengthSqr() > 0.25) followedFrames++;
         }
+        return true;
     }
 
     private static int emitParticles(Minecraft mc, Cast cast, int budget) {
@@ -136,9 +140,7 @@ public final class ArcSurgeVfx {
         if (localTick - cast.receivedTick > 4) return 0;
         List<SparkSegment> segments = new ArrayList<>();
         double length = 0;
-        var effect = effect(cast);
-        if (effect == null) return 0;
-        for (var path : effect.particlePaths(displacement(cast, 1)))
+        for (var path : motion(cast).paths(displacement(cast, 1)))
             for (int i = 1; i < path.points().size(); i++) {
                 Vec3 a = path.points().get(i - 1), b = path.points().get(i);
                 double size = a.distanceTo(b);
@@ -173,18 +175,37 @@ public final class ArcSurgeVfx {
         return emitted;
     }
 
+    public static void collectLights(ClientLevel world, DynamicLights.Sink sink) {
+        if (world != level) return;
+        submittedLights = 0;
+        for (Cast cast : CASTS.values()) {
+            int strength = 10 - (int) (localTick - cast.receivedTick) * 2;
+            if (strength <= 0) continue;
+            int slot = 0;
+            for (var path : cast.particlePaths) {
+                if (path.depth() != 0 || path.points().size() < 2) continue;
+                for (int sample = 1; sample <= 3; sample++) {
+                    if (submittedLights >= LIGHT_BUDGET) return;
+                    int last = path.points().size() - 1;
+                    int index = (last * sample + 2) / 3;
+                    if (sample > 1 && index == (last * (sample - 1) + 2) / 3) continue;
+                    sink.point(cast.lightId | slot++, path.points().get(index), LIGHT_COLOR, strength);
+                    submittedLights++;
+                }
+                if (slot >= 12) break;
+            }
+        }
+    }
+
     public static Map<String, Object> debugSnapshot() {
         return Map.ofEntries(Map.entry("receivedPackets", receivedPackets), Map.entry("renderedFrames", renderedFrames),
                 Map.entry("activeCasters", CASTS.size()), Map.entry("afterimages", AFTERIMAGES.size()),
                 Map.entry("activeSegments", CASTS.values().stream().flatMap(c -> c.particlePaths.stream())
-                        .mapToInt(p -> p.points().size() - 1).sum()), Map.entry("submittedLights", 0),
-                Map.entry("lifetimeTicks", ArcSurgeLightning.ARC_SURGE_LIFETIME_TICKS),
-                Map.entry("holdTicks", ArcSurgeLightning.ARC_SURGE_HOLD_TICKS),
-                Map.entry("retractTicks", ArcSurgeLightning.ARC_SURGE_RETRACT_TICKS),
+                        .mapToInt(p -> p.points().size() - 1).sum()), Map.entry("submittedLights", submittedLights),
+                Map.entry("lifetimeTicks", LIFETIME_TICKS),
                 Map.entry("particlesPerCast", ArcSurgeSparks.PER_CAST),
                 Map.entry("zenithParticles", SPARKS.size()), Map.entry("spawnedZenithParticles", spawnedZenithParticles),
                 Map.entry("lateVisibleFrames", lateVisibleFrames), Map.entry("followedFrames", followedFrames),
-                Map.entry("retractingFrames", retractingFrames),
                 Map.entry("rawClientServerClockDelta", clockDelta));
     }
 
@@ -194,7 +215,6 @@ public final class ArcSurgeVfx {
 
     public static int followedFrameCount() {return followedFrames;}
 
-    public static int retractingFrameCount() {return retractingFrames;}
 
     public static void clear() {
         CASTS.clear();
@@ -203,5 +223,6 @@ public final class ArcSurgeVfx {
         SPARKS.clear();
         level = null;
         localTick = 0;
+        submittedLights = 0;
     }
 }

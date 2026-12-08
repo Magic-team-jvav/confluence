@@ -62,8 +62,7 @@ public final class ArcSurgeData {
         lastCast = now;
         // Restore the requested lava exception: it can be used there, but all rays still clip lava.
         Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
-        Vec3 source = player.level().clip(new ClipContext(eye, eye.add(look.scale(0.35)).add(0, -0.12, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)).getLocation();
+        Vec3 source = ArcSurgePattern.emissionOrigin(player, 1.0F);
         if (blockedByFluid(player)) return;
         if (!PlayerUtils.extractMana(player, active, () -> PrefixUtils.calculateManaCost(active, ArcSurgeItem.MANA_COST))) return;
         ServerLevel level = player.serverLevel();

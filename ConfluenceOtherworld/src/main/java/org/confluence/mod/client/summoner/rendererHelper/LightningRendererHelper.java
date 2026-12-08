@@ -70,6 +70,7 @@ public class LightningRendererHelper {
     private float radiusCore = 0.05f;   // 最内层半径
     private float radiusOuter = 0.20f;  // 最外层半径
     private int colorRGB = 0xFFFFFFFF;
+    private Integer coreColor;
     private float alpha = 0.9f;
     private float innerRatio = 0.25f;   // 最内层相对半径(0~1)
 
@@ -103,7 +104,7 @@ public class LightningRendererHelper {
         return this;
     }
 
-    /** Use an already sampled world-space path, without adding straight-axis jitter. */
+    // 沿给定的世界坐标点绘制电弧。
     public LightningRendererHelper path(List<Vec3> points) {
         if (points.size() < 2) throw new IllegalArgumentException("A lightning path needs two points");
         for (Vec3 point : points) {
@@ -186,6 +187,11 @@ public class LightningRendererHelper {
         return this;
     }
 
+    public LightningRendererHelper coreColor(int color) {
+        this.coreColor = color;
+        return this;
+    }
+
     /**
      * 整体基础透明度 0~1。
      */
@@ -250,7 +256,11 @@ public class LightningRendererHelper {
             float radius = mix(radiusCore, radiusOuter, mix(innerRatio, 1.0f, layerRatio));
             float layerAlpha = mix(1.0f, 0.15f, layerRatio);
             int a = Math.max(0, Math.min(255, Math.round(baseA * layerAlpha)));
-            int vertexColor = FastColor.ARGB32.color(a, baseR, baseG, baseB);
+            int vertexColor = coreColor == null ? FastColor.ARGB32.color(a, baseR, baseG, baseB)
+                    : FastColor.ARGB32.color(a,
+                    Math.round(mix(FastColor.ARGB32.red(coreColor), baseR, layerRatio)),
+                    Math.round(mix(FastColor.ARGB32.green(coreColor), baseG, layerRatio)),
+                    Math.round(mix(FastColor.ARGB32.blue(coreColor), baseB, layerRatio)));
             renderLayer(consumer, pose, points, perpA, perpB, radius, vertexColor);
         }
 

@@ -1,12 +1,10 @@
 package org.confluence.mod.client.effect.lightning;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
-import org.confluence.mod.Confluence;
 import org.confluence.mod.common.item.mana.ArcSurgePattern;
 import org.mesdag.opallight.light.color.OpalColor;
 import org.mesdag.opallight.light.engine.DynamicLights;
@@ -34,18 +32,42 @@ public final class ArcSurgeLightning {
     public static void reload() throws IOException {
         Minecraft minecraft = Minecraft.getInstance();
         Path config = minecraft.gameDirectory.toPath().resolve("config/confluence/arc_surge_lightning.json");
-        LightningRecipe parsed;
-        if (Files.isRegularFile(config)) {
-            parsed = LightningRecipe.read(config);
-        } else {
-            var resource = minecraft.getResourceManager().getResource(Confluence.asResource("lightning/arc_surge.json"))
-                    .orElseThrow(() -> new IOException("Missing arc surge lightning preset"));
-            try (var reader = resource.openAsReader()) {
-                parsed = LightningRecipe.parse(JsonParser.parseReader(reader));
-            }
-        }
+        LightningRecipe parsed = Files.isRegularFile(config) ? LightningRecipe.read(config) : defaultAppearance();
         if (!parsed.mode.equals("strike")) throw new IllegalArgumentException("Arc surge recipe mode must be strike");
         appearance = parsed;
+    }
+
+    private static LightningRecipe defaultAppearance() {
+        LightningRecipe recipe = new LightningRecipe();
+        recipe.mode = "strike";
+
+        recipe.glowWidth = 0.18;
+        recipe.coreGain = 2.5;
+        recipe.glowGain = 1.8;
+        recipe.gradientEnabled = true;
+        recipe.glowColor = "#ff4f65";
+        recipe.gradientStart = "#ffb2bd";
+        recipe.gradientEnd = "#ff3156";
+
+        recipe.strikeHeight = 12;
+        recipe.strikeWidth = 0.018;
+        recipe.strikeDisplacement = 0.6;
+        recipe.strikeRoughness = 0.68;
+        recipe.strikeGenerations = 6;
+        recipe.branchProbability = 0.7;
+        recipe.branchDecay = 0.52;
+        recipe.branchLength = 0.2;
+        recipe.branchAngle = 0.8;
+        recipe.branchJitter = 0.12;
+        recipe.maxSegments = 320;
+        recipe.branchLimit = 10;
+
+        recipe.progressionTicks = 0.1;
+        recipe.durationTicks = 4;
+        recipe.restrikeCount = 1;
+        recipe.flicker = 0.55;
+        recipe.impactEnabled = false;
+        return recipe.validate();
     }
 
     public static Event create(List<Vec3> guide, Vec3 normal, long seed) {

@@ -97,8 +97,6 @@ public final class NetworkEvents {
 
                 .playBidirectional(TeamPacket.TYPE, TeamPacket.STREAM_CODEC, TeamPacket::handle)
                 .playBidirectional(AskForSoftcorePacket.TYPE, AskForSoftcorePacket.STREAM_CODEC, AskForSoftcorePacket::handle)
-                .playToClient(TemplePortalRejectedPacketS2C.TYPE, TemplePortalRejectedPacketS2C.STREAM_CODEC, TemplePortalRejectedPacketS2C::handle)
-                .playToClient(TemplePortalLaunchPacketS2C.TYPE, TemplePortalLaunchPacketS2C.STREAM_CODEC, TemplePortalLaunchPacketS2C::handle)
         ;
     }
 }

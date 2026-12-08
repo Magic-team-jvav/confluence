@@ -519,7 +519,7 @@ public class DecorativeBlocks {
             SoundEvents.STONE_BUTTON_CLICK_OFF,
             SoundEvents.STONE_BUTTON_CLICK_ON
     ));
-    public static final DeferredBlock<LihzahrdDoorBlock> LIHZAHRD_DOOR = registerWithItem("lihzahrd_door", "丛林蜥蜴门", () -> new LihzahrdDoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().noOcclusion().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F)).pushReaction(PushReaction.BLOCK)));
+    public static final DeferredBlock<LihzahrdDoorBlock> LIHZAHRD_DOOR = registerWithItem("lihzahrd_door", "丛林蜥蜴门", () -> new LihzahrdDoorBlock(LIHZAHRD, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().noOcclusion().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F)).pushReaction(PushReaction.BLOCK)));
     public static final DecoBlockSet LIHZAHRD_BRICKS = DecoBlockSet.builder("lihzahrd_bricks", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F))).stonecutting().build((set, language) -> {
         language.add(set.FULL.get(), "丛林蜥蜴砖");
         language.add(set.SLAB.get(), "丛林蜥蜴砖台阶");
@@ -535,11 +535,6 @@ public class DecorativeBlocks {
     public static final DeferredBlock<Block> LIHZAHRD_COLUMN = registerWithItem("lihzahrd_column", "丛林蜥蜴柱", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F))));
     public static final DeferredBlock<Block> POLISHED_LIHZAHRD = registerWithItem("polished_lihzahrd", "磨制丛林蜥蜴石", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F))));
     public static final DeferredBlock<Block> LIHZAHRD_TILES = registerWithItem("lihzahrd_tiles", "丛林蜥蜴瓦", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F))));
-    public static final Supplier<BlockEntityType<LihzahrdDoorBlock.BEntity>> LIHZAHRD_DOOR_ENTITY = ModBlocks.BLOCK_ENTITIES.register("lihzahrd_door", () -> BlockEntityType.Builder.of(LihzahrdDoorBlock.BEntity::new, LIHZAHRD_DOOR.get()).build(DSL.remainderType()));
-
-    public static final DeferredBlock<Block> LIHZAHRD_STONE = registerWithItem("lihzahrd_stone", "丛林蜥蜴石", () -> new Block(BlockBehaviour.Properties.ofFullCopy(STONE).mapColor(MapColor.COLOR_BROWN)));
-    public static final DeferredBlock<Block> LIHZAHRD_COBBLESTONE = registerWithItem("lihzahrd_cobblestone", "丛林蜥蜴圆石", () -> new Block(BlockBehaviour.Properties.ofFullCopy(COBBLESTONE).mapColor(MapColor.COLOR_BROWN)));
-
     private static DeferredBlock<Block> copyBlockRegister(String newName, Block originalBlock) {
         DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(newName, BlockBehaviour.Properties.ofFullCopy(originalBlock));
         ModItems.BLOCK_ITEMS.registerSimpleBlockItem(newName, block);

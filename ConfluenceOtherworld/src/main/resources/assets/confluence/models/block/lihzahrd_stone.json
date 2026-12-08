@@ -1,6 +1,0 @@
-{
-  "textures": {
-    "all": "confluence:block/lihzahrd/lihzahrd_stone"
-  },
-  "parent": "minecraft:block/cube_all"
-}

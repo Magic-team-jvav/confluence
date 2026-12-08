@@ -10,6 +10,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import org.confluence.mod.Confluence;
@@ -25,7 +26,7 @@ public class XenDimension {
     public static void dimensionType(BootstrapContext<DimensionType> context) {
         context.register(DIMENSION_TYPE, new DimensionType(
                 OptionalLong.empty(),
-                false,
+                true,
                 false,
                 false,
                 true,
@@ -36,7 +37,7 @@ public class XenDimension {
                 384,
                 384,
                 BlockTags.INFINIBURN_OVERWORLD,
-                ID,
+                BuiltinDimensionTypes.OVERWORLD_EFFECTS,
                 0,
                 new DimensionType.MonsterSettings(false, false, UniformInt.of(0, 15), 0)
         ));

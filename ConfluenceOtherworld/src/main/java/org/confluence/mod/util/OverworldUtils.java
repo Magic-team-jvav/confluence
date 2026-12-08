@@ -11,7 +11,6 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -32,8 +31,6 @@ import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.worldgen.secret_seed.NotTheBees;
-import org.confluence.mod.common.worldgen.xen.XenDimension;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
@@ -57,52 +54,6 @@ public final class OverworldUtils {
 
     public static ResourceKey<DimensionType> underworldType() {
         return BuiltinDimensionTypes.NETHER;
-    }
-
-    public static ResourceKey<Level> xen() {
-        return XenDimension.LEVEL;
-    }
-
-    public static boolean isXen(@Nullable Level level) {
-        return level != null && level.dimension().equals(xen());
-    }
-
-    public static @Nullable ServerLevel getLevel(MinecraftServer server, ResourceKey<Level> dimension) {
-        return server.getLevel(dimension);
-    }
-
-    /** 传送落点需要具体坐标，返回世界高度范围内最高一格的 Y。 */
-    public static int getMaxBlockY(LevelHeightAccessor level) {
-        return level.getMaxBuildHeight() - 1;
-    }
-
-    public static int getMinBlockY(LevelHeightAccessor level) {
-        return level.getMinBuildHeight();
-    }
-
-    public static boolean isInBuildHeight(LevelHeightAccessor level, int y) {
-        return !level.isOutsideBuildHeight(y);
-    }
-
-    public static boolean isInBuildHeight(LevelHeightAccessor level, double bottom, double top) {
-        return bottom >= level.getMinBuildHeight() && top <= level.getMaxBuildHeight();
-    }
-
-    public static int getSeaLevel(Level level) {
-        return level.getSeaLevel();
-    }
-
-    /** 普通世界保留海平面限制；超平坦无实际海平面，改为门面上方 16 格。 */
-    public static int getPortalSearchCeiling(ServerLevel level, int portalY) {
-        return level.isFlat() ? Math.min(portalY + 16, getMaxBlockY(level)) : getSeaLevel(level);
-    }
-
-    public static boolean isOverworld(@Nullable Level level) {
-        return level != null && level.dimension().equals(dimension());
-    }
-
-    public static boolean isSameDimension(Level first, Level second) {
-        return first.dimension().equals(second.dimension());
     }
 
     private static boolean uninitialized = true;

@@ -49,11 +49,6 @@ import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
 import org.confluence.lib.client.render.item.SimpleClientItemExtensions;
 import org.confluence.lib.common.item.ColoredItem;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.client.renderer.XenDimensionEffects;
-import org.confluence.mod.client.renderer.TemplePortalTransition;
-import org.confluence.mod.client.renderer.fluid.VoidFluidSpriteSource;
-import org.confluence.mod.client.renderer.fluid.VoidFluidShaderRenderer;
-import org.confluence.mod.common.worldgen.xen.XenDimension;
 import org.confluence.mod.ModStartupConfigs;
 import org.confluence.mod.api.event.bestiary.RegisterCustomBestiaryEntryRendererEvent;
 import org.confluence.mod.client.ModClientConfigs;
@@ -149,7 +144,6 @@ import org.confluence.mod.integration.create.ponder.PonderHelper;
 import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.integration.prism_lib.PrismLibHelper;
 import org.confluence.mod.util.ClientUtils;
-import org.confluence.mod.util.OverworldUtils;
 import org.confluence.terra_curio.client.renderer.entity.BeeProjectileRenderer;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.particlestorm.api.geckolib.RegisterLocatorPreTransformerEvent;
@@ -159,6 +153,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
+import software.bernie.geckolib.model.DefaultedItemGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
 import java.io.IOException;
@@ -888,7 +883,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.BLOOD_FEEDER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_FEEDER.getId(), true, 1.2F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.BLOOD_JELLY.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/blood_jelly.geo.json"), Confluence.asResource("textures/entity/monster/aquatic/blood_jelly.png"), Confluence.asResource("animations/entity/blood_jelly.animation.json")), 0.0F, true));
         event.registerEntityRenderer(MonsterEntities.BLOOD_TUMORS.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_TUMORS.getId()));
-        event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("blue")));
+        event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("blue")));
         event.registerEntityRenderer(MonsterEntities.BONE_BITER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BONE_BITER.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.BONE_LEE.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.CHAOS_ELEMENTAL.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.CHAOS_ELEMENTAL.getId()));
@@ -919,7 +914,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.GOBLIN_SORCERER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GOBLIN_SORCERER.getId().withPrefix("goblin/")));
         event.registerEntityRenderer(MonsterEntities.GOBLIN_WARLOCK.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GOBLIN_WARLOCK.getId().withPrefix("goblin/")));
         event.registerEntityRenderer(SHADOW_HAND.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/shadow_hand.geo.json"), Confluence.asResource("textures/entity/proj/shadow_hand.png"), null)));
-        event.registerEntityRenderer(MonsterEntities.GREEN_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("green")));
+        event.registerEntityRenderer(MonsterEntities.GREEN_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("green")));
         event.registerEntityRenderer(MonsterEntities.HARPY.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.HARPY.getId()));
         event.registerEntityRenderer(MonsterEntities.HOPLITE.get(), c -> new GeoNormalRenderer<>(c, new HopliteModel(c)));
         event.registerEntityRenderer(MonsterEntities.HORNET.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.HORNET.getId(), false), true, 1.0F, 0.2F));
@@ -969,7 +964,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.NYMPH.get(), c -> new GeoNormalRenderer<>(c, new NymphModel(MonsterEntities.NYMPH.getId())));
         event.registerEntityRenderer(MonsterEntities.OLD_SHAKING_CHEST.get(), OldShakingChestRenderer::new);
         event.registerEntityRenderer(MonsterEntities.PALADIN.get(), MissingModelRenderer::new); // todo 专用模型
-        event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("pink")));
+        event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("pink")));
         event.registerEntityRenderer(MonsterEntities.PIRANHA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRANHA.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.PIRATES_CURSE.get(), c -> new FullbrightGeoRenderer<PirateFlyingMonster>(c, MonsterEntities.PIRATES_CURSE.getId(), -0.75F));
         event.registerEntityRenderer(MonsterEntities.PIRATE_CAPTAIN.get(), c -> new VanillaHumanoidRenderer<>(c,
@@ -1110,9 +1105,9 @@ public final class ModClientEvents {
         event.registerBlockEntityRenderer(FunctionalBlocks.LOOM_ENTITY.get(), ClientUtils.rendererProvider(LoomBlockRenderer::new));
         event.registerBlockEntityRenderer(FunctionalBlocks.SOUL_BOTTLE_ENTITY.get(), ClientUtils.rendererProvider(SoulBottleBlockRenderer::new));
         event.registerBlockEntityRenderer(FunctionalBlocks.TUFF_BOOTH_ENTITY.get(), ClientUtils.rendererProvider(TuffBoothBlockRenderer::new));
+        event.registerBlockEntityRenderer(ModBlocks.VOID_BLOCK_ENTITY.get(), ClientUtils.rendererProvider(VoidBlockRenderer::new));
         event.registerBlockEntityRenderer(NatureBlocks.VOID_TREE_ROOT_BLOCK_ENTITY.get(), ClientUtils.rendererProvider(VoidTreeRootBlockRenderer::new));
         event.registerBlockEntityRenderer(ModBlocks.ENEMY_BANNER_ENTITY.get(), EnemyBannerBlockRenderer::new);
-        event.registerBlockEntityRenderer(DecorativeBlocks.LIHZAHRD_DOOR_ENTITY.get(), context -> new LihzahrdDoorBlockRenderer());
         event.registerBlockEntityRenderer(PylonBlocks.PYLON_ENTITY.get(), context -> new GeoBlockRenderer<>(new BasePylonModel()) {
             @Override
             public void defaultRender(PoseStack poseStack, BasePylonBlock.BEntity animatable, MultiBufferSource bufferSource, @Nullable RenderType renderType, @Nullable VertexConsumer buffer, float yaw, float partialTick, int packedLight) {
@@ -1205,8 +1200,8 @@ public final class ModClientEvents {
 
         event.registerItem(ModClientSetups.GLINT_RAINBOW_EXTENSIONS, TreasureBagItems.ITEMS.getEntries().stream().map(DeferredHolder::get).toArray(Item[]::new));
         event.registerItem(new EnemyBannerItemRenderer(), ModItems.ENEMY_BANNER);
-        ModClientSetups.registerGunModel(event, ManaWeaponItems.BEE_GUN);
-        ModClientSetups.registerGunModel(event, ManaWeaponItems.SPACE_GUN);
+        registerGunModel(event, ManaWeaponItems.BEE_GUN);
+        registerGunModel(event, ManaWeaponItems.SPACE_GUN);
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_deadeye_gun.geo.json"),
                 Confluence.asResource("textures/item/gun/pirate_deadeye_gun.png"),
                 Confluence.asResource("animations/item/gun/pirate_deadeye_gun.animation.json")), GunItems.PIRATE_DEADEYE_GUN.get());
@@ -1215,8 +1210,13 @@ public final class ModClientEvents {
                 Confluence.asResource("animations/item/gun/pirate_captain_gun.animation.json")), GunItems.PIRATE_CAPTAIN_GUN.get());
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_captain_cannon.geo.json"),
                 Confluence.asResource("textures/item/gun/pirate_captain_cannon.png"), null), GunItems.PIRATE_CAPTAIN_CANNON.get());
-        GunItems.GUN_ITEMS.forEach(holder -> ModClientSetups.registerGunModel(event, holder));
+        GunItems.GUN_ITEMS.forEach(holder -> registerGunModel(event, holder));
         event.registerMobEffect(ModClientSetups.TRANSLUCENT_EFFECT_ICON, ModEffects.LUCK_EFFECT.get());
+    }
+
+    private static void registerGunModel(RegisterClientExtensionsEvent event, DeferredHolder<Item, ? extends Item> gunSupplier) {
+        ResourceLocation loc = Confluence.asResource("gun/" + gunSupplier.getId().getPath());
+        event.registerItem(new SimpleGeoItemRenderer<>(new DefaultedItemGeoModel<>(loc)), gunSupplier.get());
     }
 
     @SubscribeEvent
@@ -1410,6 +1410,10 @@ public final class ModClientEvents {
         event.add(SwordItems.NIGHTS_EDGE.getId(), player -> player.getMainHandItem().is(SwordItems.NIGHTS_EDGE) ? group : null);
     }
 
+    private static ExplicitGeoModel<JellyFish> jellyfishModel(String color) {
+        return new ExplicitGeoModel<>(Confluence.asResource("geo/entity/jellyfish.geo.json"), Confluence.asResource("textures/entity/jellyfish/" + color + "_jellyfish.png"), Confluence.asResource("animations/entity/jellyfish.animation.json"));
+    }
+
     @SubscribeEvent
     public static void registerLocatorPreTransformer(RegisterLocatorPreTransformerEvent event) {
         event.register(BossEntities.THE_DESTROYER.get(), DestroyerRenderer.locatorTransformer());
@@ -1424,23 +1428,5 @@ public final class ModClientEvents {
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("boss_bar_flow"), DefaultVertexFormat.POSITION_TEX), CustomBossBarRenderer::setShader);
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("trade_item_outline"), DefaultVertexFormat.POSITION_TEX_COLOR), NPCTradeItemOutline::setShader);
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("model_transparency"), DefaultVertexFormat.PARTICLE), WholeModelTransparency::setShader);
-        event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_fluid"), DefaultVertexFormat.BLOCK), VoidFluidShaderRenderer::setShader);
     }
-
-    @SubscribeEvent
-    public static void registerDimensionSpecialEffects(RegisterDimensionSpecialEffectsEvent event) {
-        event.register(XenDimension.ID, new XenDimensionEffects());
-    }
-
-    @SubscribeEvent
-    public static void registerSpriteSourceTypes(RegisterSpriteSourceTypesEvent event) {
-        event.register(VoidFluidSpriteSource.ID, VoidFluidSpriteSource.TYPE);
-    }
-
-    @SubscribeEvent
-    public static void registerDimensionTransitionScreen(RegisterDimensionTransitionScreenEvent event) {
-        event.registerIncomingEffect(OverworldUtils.xen(), TemplePortalTransition.BlackScreen::new);
-        event.registerConditionalEffect(OverworldUtils.dimension(), OverworldUtils.xen(), TemplePortalTransition.BlackScreen::new);
-    }
-
 }

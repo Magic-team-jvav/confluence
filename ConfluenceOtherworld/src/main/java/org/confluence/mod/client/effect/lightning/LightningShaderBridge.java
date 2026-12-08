@@ -5,7 +5,12 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.gui.GuiGraphics;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import org.confluence.mod.Confluence;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -13,6 +18,7 @@ import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 
 /** Preserve world projection/depth, then render after the shader pack's final composite. */
+@EventBusSubscriber(modid = Confluence.MODID, value = Dist.CLIENT)
 public final class LightningShaderBridge {
     private static Object api;
     private static java.lang.reflect.Method enabled;
@@ -67,9 +73,22 @@ public final class LightningShaderBridge {
             try{draw.run();draws++;}finally{late=false;}
         }
     }
-    public static void beforeGui(GuiGraphics graphics){if(pending!=null){graphics.flush();flush();}}
-    public static void beginFrame(){pending=null;}
-    public static void endFrame(){if(Minecraft.getInstance().options.hideGui)flush();}
+
+    @SubscribeEvent
+    public static void gui(RenderGuiEvent.Pre event) {
+        if (pending != null) {
+            event.getGuiGraphics().flush();
+            flush();
+        }
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void frameStart(RenderFrameEvent.Pre event) {pending = null;}
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void frameEnd(RenderFrameEvent.Post event) {
+        if (Minecraft.getInstance().options.hideGui) flush();
+    }
     static void release(){pending=null;if(depth>=0){RenderSystem.deleteTexture(depth);depth=-1;}width=height=0;}
     private LightningShaderBridge(){}
 }

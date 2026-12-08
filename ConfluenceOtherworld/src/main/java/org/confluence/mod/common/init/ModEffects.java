@@ -230,13 +230,6 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> VOID_STRIKE = registerEffectWithEnglishName("void_strike", "虚空强袭", "Void Strike", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x6A2FA0));
     public static final DeferredHolder<MobEffect, MobEffect> EMP = registerEffectWithEnglishName("emp", "电磁脉冲", "Electromagnetic Pulse", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x70DFFF));
 
-    public static final DeferredHolder<MobEffect, MobEffect> PHOTOSYNTHETIC_BLESSING = registerEffectWithEnglishName("photosynthetic_blessing", "光合祝福", "Photosynthetic Blessing", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xFFBD39));
-    public static final DeferredHolder<MobEffect, MobEffect> SCALY_SKIN = registerEffectWithEnglishName("scaly_skin", "鳞甲皮肤", "Scaly Skin", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x529A38));
-    public static final DeferredHolder<MobEffect, MobEffect> DOWNY_SKIN = registerEffectWithEnglishName("downy_skin", "羽绒皮肤", "Downy Skin", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xE8D9BD));
-    // 与英雄护盾等饰品共用仇恨属性，取相反的 -400；仅在存在其他可选玩家时影响目标优先级。
-    public static final DeferredHolder<MobEffect, MobEffect> TEMPLE_ROCK = registerEffectWithEnglishName("temple_rock", "神庙之岩", "Rock of the Temple", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xA17351)
-            .addAttributeModifier(ConfluenceMagicLib.AGGRO, id, -400, ADD_VALUE));
-
     private static double exquisitelyStuffed(int v, double v0, double v1, double v2) {
         if (v == 1) return v1;
         if (v == 2) return v2;

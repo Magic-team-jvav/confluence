@@ -95,19 +95,6 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-// Windows 上旧开发客户端可能一直持有依赖 JAR。AT 改变时写入新目录，
-// 不覆盖仍被占用的旧文件；相同 AT 配置复用同一路径，配置缓存也能跟踪文件变化。
-def atArtifactFingerprint = providers.fileContents(layout.projectDirectory.file('src/main/resources/META-INF/accesstransformer.cfg'))
-        .asBytes.map { bytes -> java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString().take(12) }
-tasks.named('createMinecraftArtifacts').configure {
-    [gameJarArtifact, gameJarWithSourcesArtifact, gameSourcesArtifact, resourcesArtifact].each { artifact ->
-        if (artifact.isPresent()) {
-            def artifactName = artifact.get().asFile.name
-            artifact.set(layout.buildDirectory.file(atArtifactFingerprint.map { fingerprint -> "moddev/artifacts/at-${fingerprint}/${artifactName}" }))
-        }
-    }
-}
-
 configurations.configureEach {
     resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
 }
@@ -480,7 +467,6 @@ tasks.withType(ProcessResources).configureEach {
                              mod_name               : mod_name,
                              mod_license            : mod_license,
                              mod_version            : mod_version,
-                             terra_curio_min_version: project(':TerraCurio').mod_version,
                              mod_authors            : mod_authors,
                              mod_description        : mod_description,
                              curios_version         : curios_version,

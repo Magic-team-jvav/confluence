@@ -238,10 +238,6 @@ public class FunctionalBlocks {
             ).build(DSL.remainderType())
     );
 
-    public static final DeferredBlock<TemplePortalFrameBlock> TEMPLE_PORTAL_FRAME = registerWithItemWithEnglishName("temple_portal_frame", "丛林蜥蜴传送门框架", "Lihzahrd Portal Frame", () -> new TemplePortalFrameBlock(BlockBehaviour.Properties.ofFullCopy(DecorativeBlocks.LIHZAHRD_BRICKS.FULL.get()).explosionResistance(3600000).pushReaction(PushReaction.BLOCK)));
-    public static final DeferredBlock<TemplePortalBlock> TEMPLE_PORTAL = registerWithItemWithEnglishName("temple_portal", "丛林蜥蜴传送门", "Lihzahrd Portal", () -> new TemplePortalBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.END_PORTAL).lightLevel(state -> 0).noOcclusion()));
-    public static final DeferredBlock<SturdyTempleBricksBlock> STURDY_TEMPLE_BRICKS = registerWithItemWithEnglishName("sturdy_temple_bricks", "丛林蜥蜴坚固砖", "Sturdy Lihzahrd Bricks", () -> new SturdyTempleBricksBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK)));
-
     private static <B extends Block> DeferredBlock<B> registerWithItem(String id, Supplier<B> supplier) {
         DeferredBlock<B> block = BLOCKS.register(id, supplier);
         ModItems.BLOCK_ITEMS.registerSimpleBlockItem(block);

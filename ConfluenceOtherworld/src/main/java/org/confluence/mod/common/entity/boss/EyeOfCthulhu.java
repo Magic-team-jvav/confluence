@@ -489,7 +489,6 @@ public class EyeOfCthulhu extends BaseBoss {
         }
         servant.setPos(position().subtract(backward.normalize()));
         servant.setMaster(this);
-        servant.setTarget(getTarget());
         if (!serverLevel.addFreshEntity(servant)) {
             servant.discard();
         }

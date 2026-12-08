@@ -138,7 +138,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     private boolean hungryInitialized;
     private boolean layoutGenerated;
     private boolean needsInitialPlacement;
-    private final BossChunkTicket placementChunkTicket = new BossChunkTicket(getUUID());
+    private final BossChunkTicket placementChunkTicket = new BossChunkTicket();
     private final List<Vec3> eyeAnchors = new ArrayList<>();
     private final List<Vec3> mouthAnchors = new ArrayList<>();
     private final List<Vec3> hungryAnchors = new ArrayList<>();
@@ -428,6 +428,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     }
 
     private void refreshWallChunkTickets(ServerLevel serverLevel) {
+        BossChunkTicket.keepDimensionTicking(serverLevel);
         WallChunkRetention.refresh(serverLevel, getUUID(), getWallBounds(), serverLevel.getGameTime());
     }
 

@@ -73,6 +73,9 @@ public class BrainOfCthulhu extends BaseBoss {
     private static final EntityDataAccessor<Integer> DATA_TARGET_ID = SynchedEntityData.defineId(BrainOfCthulhu.class, EntityDataSerializers.INT);
     /// 第一阶段初始召唤的飞眼怪数量。
     private static final int NEURON_COUNT = 20;
+    private static final int NEURON_VOLLEY_COOLDOWN = 60;
+    private int neuronVolleyCooldown;
+    private int neuronReinforcements;
     private final Map<UUID, NeuronHealth> neuronHealth = new HashMap<>();
     private float estimatedNeuronMaximum;
     private int neuronHealthUpdateTick = Integer.MIN_VALUE;
@@ -95,7 +98,7 @@ public class BrainOfCthulhu extends BaseBoss {
     private static final double NEARBY_PLAYER_SEARCH_RANGE = 250.0;
 
     /// 每次更新神经元编队时随机旋转其位置的概率。
-    private static final float NEURON_HOME_ROTATION_CHANCE = 0.5F;
+    private static final int NEURON_ORBIT_PERIOD = 300;
     /// 二阶段重新定位时的移动速度，单位格/tick。
     private static final double PHASE_TWO_REPOSITION_SPEED = 0.25;
     /// 受到击退后每 tick 保留的击退速度比例。
@@ -185,25 +188,25 @@ public class BrainOfCthulhu extends BaseBoss {
         super.tick();
         if (!isAlive() || level().isClientSide) return;
 
+        LivingEntity target = getAuthoritativeLivingTarget();
+        entityData.set(DATA_TARGET_ID, target == null ? -1 : target.getId());
         if (!phase2) {
             applyRecordedNeuronDeaths();
 
             List<VisualNeuron> loadedNeurons = findOwnedLoadedNeurons();
             aliveNeurons = loadedNeurons.size();
             updateNeuronHomes(loadedNeurons);
-            tickPhaseOneCycle(loadedNeurons);
+            tickPhaseOneCycle(loadedNeurons, target);
 
             if (summoningComplete() && activeNeuronUUIDs.isEmpty()) {
                 enterPhaseTwo();
             }
         } else {
             ensureIllusions();
-            tickPhaseTwoCycle();
+            tickPhaseTwoCycle(target);
             applyPhaseTwoKnockback();
             tickForcedGravity();
         }
-        Entity target = getTarget();
-        entityData.set(DATA_TARGET_ID, target != null && target.isAlive() ? target.getId() : -1);
         tickEntityContactAttack();
     }
 
@@ -232,10 +235,20 @@ public class BrainOfCthulhu extends BaseBoss {
 
     /// 第一阶段依次执行靠近、惯性淡出、重新定位和淡入。
     /// 飞眼怪不会随本体瞬移，而是继续追逐更新后的编队位置，形成跨越玩家的大范围扫掠轨迹。
-    private void tickPhaseOneCycle(List<VisualNeuron> loadedNeurons) {
+    private void tickPhaseOneCycle(List<VisualNeuron> loadedNeurons, LivingEntity target) {
+        if (target == null) {
+            if (phaseOneState == PhaseOneState.FADING_OUT || phaseOneState == PhaseOneState.FADING_IN) {
+                enterPhaseOneState(PhaseOneState.APPROACHING);
+            }
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        if (neuronVolleyCooldown > 0) neuronVolleyCooldown--;
+
         switch (phaseOneState) {
             case SUMMONING -> {
                 tickNeuronSummoning();
+                phaseOneStateTicks = summonTicks;
                 setDeltaMovement(0.0, 0.05, 0.0);
                 if (summoningComplete()) {
                     enterPhaseOneState(PhaseOneState.APPROACHING);
@@ -243,7 +256,7 @@ public class BrainOfCthulhu extends BaseBoss {
             }
             case APPROACHING -> {
                 tickPhaseOneMovement(5.0);
-                dispatchReadyNeuron(loadedNeurons);
+                dispatchNeuronVolley(loadedNeurons, target);
                 if (++phaseOneStateTicks >= PHASE1_APPROACH_TICKS) {
                     phaseOneInertia = getDeltaMovement();
                     enterPhaseOneState(PhaseOneState.FADING_OUT);
@@ -280,13 +293,13 @@ public class BrainOfCthulhu extends BaseBoss {
         if (summonTicks < SUMMON_START_TICK || (summonTicks - SUMMON_START_TICK) % SUMMON_INTERVAL_TICKS != 0) {
             return;
         }
-        spawnNeuron(spawnedNeuronCount);
+        if (spawnNeuron()) spawnedNeuronCount++;
     }
 
-    private void spawnNeuron(int index) {
-        if (!(level() instanceof ServerLevel serverLevel)) return;
+    private boolean spawnNeuron() {
+        if (!(level() instanceof ServerLevel serverLevel)) return false;
         VisualNeuron neuron = MonsterEntities.VISUAL_NEURON.get().create(level());
-        if (neuron == null) return;
+        if (neuron == null) return false;
 
         Vec3 homeOffset = createNeuronHomeOffset();
         Vec3 home = position().add(homeOffset);
@@ -297,36 +310,31 @@ public class BrainOfCthulhu extends BaseBoss {
         if (serverLevel.addFreshEntity(neuron)) {
             activeNeuronUUIDs.add(neuron.getUUID());
             neuronHealth.put(neuron.getUUID(), new NeuronHealth(neuron.getHealth(), neuron.getMaxHealth()));
-            spawnedNeuronCount++;
-        } else {
-            neuron.cancelPendingSpawn();
+            return true;
         }
+        neuron.cancelPendingSpawn();
+        return false;
     }
 
     /// 在限定球面范围内生成神经元的初始编队偏移。
     private Vec3 createNeuronHomeOffset() {
         double radius = random.nextFloat() + 5.0;
-        double theta = random.nextFloat() * Math.PI;
-        double beta = random.nextFloat() * Math.PI;
-        double sinBeta = Math.sin(beta);
-        return new Vec3(radius * sinBeta * Math.cos(theta), radius * Math.cos(beta), radius * sinBeta * Math.sin(theta));
+        double azimuth = random.nextDouble() * 2.0 * Math.PI;
+        double height = random.nextDouble() * 2.0 - 1.0;
+        double horizontal = Math.sqrt(1.0 - height * height);
+        return new Vec3(radius * horizontal * Math.cos(azimuth), radius * height,
+                radius * horizontal * Math.sin(azimuth));
     }
 
     private void updateNeuronHomes(List<VisualNeuron> loadedNeurons) {
+        float angle = (float) (level().getGameTime() % NEURON_ORBIT_PERIOD * (2.0 * Math.PI / NEURON_ORBIT_PERIOD));
         for (VisualNeuron neuron : loadedNeurons) {
-            Vec3 baseOffset = neuron.getHomeOffset();
-            if (baseOffset == null) {
-                baseOffset = createNeuronHomeOffset();
-                neuron.setHomeOffset(baseOffset);
+            Vec3 offset = neuron.getHomeOffset();
+            if (offset == null) {
+                offset = createNeuronHomeOffset();
+                neuron.setHomeOffset(offset);
             }
-            Vec3 currentOffset = baseOffset;
-            if (random.nextFloat() < NEURON_HOME_ROTATION_CHANCE) {
-                double angle = random.nextDouble() * 20.0;
-                double cosine = Math.cos(angle);
-                double sine = Math.sin(angle);
-                currentOffset = new Vec3(baseOffset.x * cosine + baseOffset.z * sine, baseOffset.y, -baseOffset.x * sine + baseOffset.z * cosine);
-            }
-            neuron.setHomePosition(position().add(currentOffset));
+            neuron.setHomePosition(position().add(offset.yRot(angle)));
         }
     }
 
@@ -346,22 +354,31 @@ public class BrainOfCthulhu extends BaseBoss {
         faceCombatPosition(target.getEyePosition(), 10.0F, 30.0F);
     }
 
-    private void dispatchReadyNeuron(List<VisualNeuron> loadedNeurons) {
-        if (!summoningComplete() || getTarget() == null) return;
-        int interval = isMaster() ? 5 : isExpert() ? 6 : 10;
-        if (tickCount % interval != 0) return;
-
-        for (VisualNeuron neuron : loadedNeurons) {
-            if (neuron.attack(getTarget())) return;
+    private void dispatchNeuronVolley(List<VisualNeuron> loadedNeurons, LivingEntity target) {
+        if (neuronVolleyCooldown > 0 || activeNeuronUUIDs.isEmpty()) return;
+        if (activeNeuronUUIDs.size() < neuronCount() / 2 && neuronReinforcements < neuronCount() / 4 && spawnNeuron()) {
+            neuronReinforcements++;
         }
+        int available = loadedNeurons.size() / 2;
+        for (VisualNeuron neuron : loadedNeurons) {
+            if (neuron.isAttacking()) available--;
+        }
+        int remaining = Math.min(available, isExpert() ? 4 : 3);
+        List<VisualNeuron> formation = new ArrayList<>(loadedNeurons);
+        Collections.shuffle(formation);
+        for (VisualNeuron neuron : formation) {
+            if (remaining <= 0) break;
+            if (neuron.attack(target)) remaining--;
+        }
+        neuronVolleyCooldown = isMaster() ? 45 : isExpert() ? 50 : NEURON_VOLLEY_COOLDOWN;
     }
 
     /// 第二阶段依次执行短暂变形、曲线绕行、冲刺、淡出、重新定位和淡入。
     /// 额外冲刺前会重新经过绕行段，不能直接在上一段冲刺结束的位置再次启动冲刺。
-    private void tickPhaseTwoCycle() {
-        LivingEntity target = getTarget();
+    private void tickPhaseTwoCycle(LivingEntity target) {
         if (target == null || !target.isAlive() || !canAttack(target)) {
-            if (phaseTwoCurveStart != null || phaseTwoState == PhaseTwoState.DASHING) {
+            if (phaseTwoCurveStart != null || phaseTwoState == PhaseTwoState.DASHING
+                    || phaseTwoState == PhaseTwoState.FADING_OUT || phaseTwoState == PhaseTwoState.FADING_IN) {
                 phaseTwoDashRemaining = phaseTwoDashCount() - 1;
                 enterPhaseTwoState(PhaseTwoState.STALKING);
             }
@@ -762,6 +779,7 @@ public class BrainOfCthulhu extends BaseBoss {
 
     /// 返回客户端插值后的显隐进度。第一阶段生成时由半透明逐渐显现，重新定位前后分别淡出和淡入。
     public float getFadeProgress(float partialTick) {
+        if (entityData.get(DATA_TARGET_ID) < 0) return 1.0F;
         if (isPhase2()) {
             PhaseTwoState state = level().isClientSide
                     ? PhaseTwoState.fromOrdinal(entityData.get(DATA_PHASE_TWO_STATE))
@@ -782,7 +800,7 @@ public class BrainOfCthulhu extends BaseBoss {
                 ? entityData.get(DATA_PHASE_ONE_STATE_TICKS)
                 : phaseOneStateTicks) + partialTick;
         return switch (state) {
-            case SUMMONING -> Mth.clamp(tickCount / 51.0F, 0.0F, 1.0F);
+            case SUMMONING -> Mth.clamp(ticks / 51.0F, 0.0F, 1.0F);
             case APPROACHING -> 1.0F;
             case FADING_OUT -> 1.0F - Mth.clamp(ticks / PHASE1_FADE_OUT_TICKS, 0.0F, 1.0F);
             case FADING_IN -> Mth.clamp(ticks / PHASE1_FADE_IN_TICKS, 0.0F, 1.0F);
@@ -863,6 +881,8 @@ public class BrainOfCthulhu extends BaseBoss {
         tag.putDouble(PHASE_ONE_INERTIA_Y_TAG, phaseOneInertia.y);
         tag.putDouble(PHASE_ONE_INERTIA_Z_TAG, phaseOneInertia.z);
         tag.putInt(SUMMON_TICKS_TAG, summonTicks);
+        tag.putInt("NeuronVolleyCooldown", neuronVolleyCooldown);
+        tag.putInt("NeuronReinforcements", neuronReinforcements);
         tag.putInt(SPAWNED_NEURON_COUNT_TAG, spawnedNeuronCount);
         tag.putFloat("EstimatedNeuronMaximum", estimatedNeuronMaximum);
         ListTag healthSnapshots = new ListTag();
@@ -908,6 +928,8 @@ public class BrainOfCthulhu extends BaseBoss {
         entityData.set(DATA_PHASE_ONE_STATE, phaseOneState.ordinal());
         entityData.set(DATA_PHASE_ONE_STATE_TICKS, phaseOneStateTicks);
         summonTicks = Math.max(0, tag.getInt(SUMMON_TICKS_TAG));
+        neuronVolleyCooldown = Mth.clamp(tag.getInt("NeuronVolleyCooldown"), 0, NEURON_VOLLEY_COOLDOWN);
+        neuronReinforcements = Mth.clamp(tag.getInt("NeuronReinforcements"), 0, neuronCount() / 4);
         spawnedNeuronCount = Mth.clamp(tag.getInt(SPAWNED_NEURON_COUNT_TAG), 0, neuronCount());
         estimatedNeuronMaximum = tag.getFloat("EstimatedNeuronMaximum");
         if (!Float.isFinite(estimatedNeuronMaximum) || estimatedNeuronMaximum < 0.0F)

@@ -4,7 +4,6 @@ import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -39,20 +38,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.FishingRodItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.confluence.lib.client.render.item.SimpleClientItemExtensions;
 import org.confluence.lib.color.IntegerRGB;
@@ -62,16 +57,12 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ColoredGlintContext;
 import org.confluence.mod.client.handler.MeteorLandingHandler;
 import org.confluence.mod.client.model.WrappedBakedModel;
-import org.confluence.mod.client.model.entity.ExplicitGeoModel;
-import org.confluence.mod.client.renderer.fluid.VoidFluidSpriteSource;
 import org.confluence.mod.client.renderer.item.CustomLightItemExtension;
 import org.confluence.mod.client.renderer.item.EntityDisplayItemRenderer;
 import org.confluence.mod.client.renderer.item.MutableRenderTypeItemExtension;
-import org.confluence.mod.client.renderer.item.SimpleGeoItemRenderer;
 import org.confluence.mod.client.security.SecurityFace;
 import org.confluence.mod.common.attachment.LeftClickCooldowns;
 import org.confluence.mod.common.component.RepeaterContents;
-import org.confluence.mod.common.entity.monster.JellyFish;
 import org.confluence.mod.common.init.ModArmPoses;
 import org.confluence.mod.common.init.ModAttachmentEntityTypes;
 import org.confluence.mod.common.init.ModDataComponentTypes;
@@ -89,7 +80,6 @@ import org.confluence.mod.common.summoner.SummonerHelper;
 import org.confluence.mod.util.EnchantmentUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
-import software.bernie.geckolib.model.DefaultedItemGeoModel;
 
 import java.awt.*;
 import java.io.IOException;
@@ -138,9 +128,9 @@ public final class ModClientSetups {
         }
     };
     static final IClientFluidTypeExtensions VOID_CLIENT_EXTENSIONS = new IClientFluidTypeExtensions() {
-        private static final ResourceLocation STILL = VoidFluidSpriteSource.STILL;
-        private static final ResourceLocation FLOWING = VoidFluidSpriteSource.FLOWING;
-        private static final Vector3f FOG_COLOR = new Vector3f(0.0F, 0.0F, 0.0F);
+        private static final ResourceLocation STILL = Confluence.asResource("block/fluid/void_still");
+        private static final ResourceLocation FLOWING = Confluence.asResource("block/fluid/void_flowing");
+        private static final Vector3f FOG_COLOR = new Vector3f(1.0F, 1.0F, 0.0F);
 
         @Override
         public ResourceLocation getStillTexture() {
@@ -150,12 +140,6 @@ public final class ModClientSetups {
         @Override
         public ResourceLocation getFlowingTexture() {
             return FLOWING;
-        }
-
-        @Override
-        public boolean renderFluid(FluidState fluidState, BlockAndTintGetter getter, BlockPos pos, VertexConsumer vertexConsumer, BlockState blockState) {
-            // The section event builds this fluid once into its dedicated shader batch.
-            return true;
         }
 
         @Override
@@ -496,18 +480,5 @@ public final class ModClientSetups {
             return SecurityFace.S3.decrypt(result, seKey.get());
         }
         return result;
-    }
-
-    static void registerGunModel(RegisterClientExtensionsEvent event, DeferredHolder<Item, ? extends Item> gunSupplier) {
-        ResourceLocation loc = Confluence.asResource("gun/" + gunSupplier.getId().getPath());
-        event.registerItem(new SimpleGeoItemRenderer<>(new DefaultedItemGeoModel<>(loc)), gunSupplier.get());
-    }
-
-    static ExplicitGeoModel<JellyFish> jellyfishModel(String color) {
-        return new ExplicitGeoModel<>(Confluence.asResource("geo/entity/jellyfish.geo.json"), Confluence.asResource("textures/entity/jellyfish/" + color + "_jellyfish.png"), Confluence.asResource("animations/entity/jellyfish.animation.json"));
-    }
-
-    public static void clearEntityDisplay() {
-        ENTITY_DISPLAY.clear();
     }
 }

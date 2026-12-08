@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /// 克苏鲁之脑第一阶段召唤的视神经元。
 ///
-/// 视神经元不会自行搜索玩家。克苏鲁之脑为每只神经元分配一个待命位置，并在攻击间隔到达时命令一只
+/// 视神经元不会自行搜索玩家。克苏鲁之脑为每只神经元分配一个待命位置，并在攻击间隔到达时命令部分
 /// 已就绪的神经元出击。出击中的神经元持续修正速度；一旦冲过目标、目标失效或受到伤害，便切换为返回状态。
 /// 返回到待命位置附近后才会重新接受下一次出击命令。
 ///
@@ -185,9 +185,9 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
                 return;
             }
             LivingEntity target = getTarget();
-            if (target != null && !canAttack(target)) {
+            if (target == null || target != owner.getTarget() || !canAttack(target)) {
                 setTarget(null);
-                beginReturn();
+                if (isAttacking()) beginReturn();
             }
         }
         super.tick();
@@ -223,6 +223,7 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
 
         Vec3 toTarget = target.getEyePosition().subtract(position());
         if (toTarget.lengthSqr() < 1.0E-6) {
+            beginReturn();
             return;
         }
 

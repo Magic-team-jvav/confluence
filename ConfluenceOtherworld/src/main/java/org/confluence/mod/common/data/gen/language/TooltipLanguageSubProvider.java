@@ -456,17 +456,5 @@ public final class TooltipLanguageSubProvider {
         language.add("tooltip.item.confluence.lightning_rod.0", "Right-click: lock onto the enemy near your crosshair, then Terra lightning strikes after a warning.", "右键：自动锁定准星附近的敌怪，预警后落下泰拉闪电。");
         language.add("tooltip.item.confluence.snack_basket.0", "Right-click: receive Bread, Steak, Cooked Porkchop, Apple or Cooked Fish at random.", "右键：随机获得面包 / 熟牛排 / 熟猪排 / 苹果 / 熟鱼之一。");
         language.add("message.confluence.artifact.need_soul_mode", "Artifacts require the Soul bar", "需处于灵魂条状态才能使用法器");
-        language.add("tooltip.effect.confluence.photosynthetic_blessing.0", "Damage follows Overworld time: 125% at noon, 75% at midnight, 100% at dawn and dusk", "伤害随主世界时间平滑变化：正午125%，午夜75%，日出与日落100%");
-        language.add("tooltip.effect.confluence.scaly_skin.0", "30% damage reduction without flight accessories; equipping one converts this to Downy Skin without resetting its duration", "无飞行饰品时受到伤害减少30%；装备飞行饰品会转为羽绒皮肤，保留剩余时间");
-        language.add("tooltip.effect.confluence.downy_skin.0", "+20% flight time, +50% bottle extra-jump power, but +20% damage taken; removing flight accessories restores Scaly Skin", "飞行时间+20%，瓶子二段跳力度+50%，但受到伤害增加20%；卸下飞行饰品后恢复鳞甲皮肤");
-        language.add("tooltip.effect.confluence.temple_rock.0", "Hold crouch on the ground to petrify for at least 3 seconds: no movement or actions, 90% damage reduction and knockback immunity; enemies are less likely to target you when other players are nearby", "在地面按住下蹲石化，单次至少3秒：无法移动和操作，受到伤害减少90%，免疫击退；附近有其他玩家时更不容易成为怪物的目标");
-        language.add("tooltip.item.confluence.solar_elixir.0", "Damage follows Overworld time: 125% at noon and 75% at midnight", "伤害随主世界时间变化：正午125%，午夜75%，日出与日落100%");
-        language.add("tooltip.item.confluence.scaly_elixir.0", "Without flight accessories: 30% damage reduction", "未装备飞行饰品时：受到伤害减少30%");
-        language.add("tooltip.item.confluence.scaly_elixir.1", "With flight accessories: Downy Skin, but 20% more damage taken", "装备飞行饰品时：转为羽绒皮肤，但受到伤害增加20%");
-        language.add("tooltip.item.confluence.scaly_elixir.2", "Downy Skin: +20% flight time and +50% bottle extra-jump power", "羽绒皮肤：飞行时间+20%，瓶子二段跳力度+50%");
-        language.add("tooltip.item.confluence.rock_elixir.0", "Hold crouch on the ground to petrify; each activation lasts at least 3 seconds", "在地面按住下蹲石化，单次至少持续3秒");
-        language.add("tooltip.item.confluence.rock_elixir.1", "While petrified: no movement or actions, 90% damage reduction and knockback immunity", "石化时无法移动和操作，受到伤害减少90%，完全免疫击退");
-        language.add("tooltip.item.confluence.rock_elixir.2", "Enemies are less likely to target you when other players are nearby", "附近有其他玩家时更不容易成为怪物的目标");
-        language.add("message.confluence.photosynthesis_overexposure", "Your skin feels like it is burning. This is the price of tampering with time.", "你感到皮肤在燃烧，这是玩弄时间的代价");
     }
 }

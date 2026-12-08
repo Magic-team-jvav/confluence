@@ -1297,6 +1297,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 SKYWARE_DOOR.get(),
                 SKYWARE_GLASS_DOOR.get(),
                 OBSIDIAN_BRICKS_DOOR.get(),
+                LIHZAHRD_DOOR.get(),
                 TRADITIONAL_DYNASTY_DOOR.get(),
                 CHRISTMAS_PINE_DOOR.get()
         );
@@ -2123,9 +2124,5 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             mineableWithPickaxe.add(holder.get());
             needs1Level.add(holder.get());
         });
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(TEMPLE_PORTAL_FRAME.get());
-        tag(ModTags.Blocks.NEEDS_9_LEVEL).add(TEMPLE_PORTAL_FRAME.get());
-        tag(ModTags.Blocks.UNBREAKABLE_IF_CANNOT_HARVEST).add(TEMPLE_PORTAL_FRAME.get());
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(LIHZAHRD_STONE.get(), LIHZAHRD_COBBLESTONE.get());
     }
 }

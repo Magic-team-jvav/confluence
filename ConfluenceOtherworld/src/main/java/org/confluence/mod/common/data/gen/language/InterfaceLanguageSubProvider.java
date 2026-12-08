@@ -586,12 +586,5 @@ public final class InterfaceLanguageSubProvider {
         language.add("title.confluence.window.70", "Confluence: Fusion Rise!", "汇流来世：融合升华！");
         language.add("title.confluence.window.8", "Confluence: The Grass is Greener on This Side", "汇流来世：这边的草地更绿");
         language.add("title.confluence.window.9", "Confluence: Small Blocks, Not for Children Under the Age of 5", "汇流来世：内含小块块，不适合5岁以下的儿童");
-        language.add("message.confluence.temple_portal.break_warning", "A destroyed portal cannot be restored. Hold %s while mining to destroy it.", "传送门破坏后无法恢复，如需破坏请按%s挖掘");
-        language.add("message.confluence.temple_portal.invalid_frame", "Requires a complete horizontal temple portal frame with an empty opening, 2 to 8 blocks in each direction.", "需要完整的水平神庙传送门框架，内部宽、长均为2～8格且必须为空。");
-        language.add("message.confluence.temple_portal.missing_dimension", "The Xen dimension is unavailable.", "亚空间维度尚未加载。");
-        language.add("message.confluence.xen.cannot_sleep", "This environment makes you uneasy. You cannot fall asleep.", "这里的环境让你感到不安，你无法入眠");
-        language.add("message.confluence.xen.cannot_set_spawn", "This environment disrupts coordinate recording. You cannot set your respawn point.", "这里的环境干扰了坐标记录，你无法记录重生点");
-        language.add("message.confluence.temple_portal.cannot_pair", "Cannot link the portal: its counterpart is already linked to another portal.", "无法连接传送门：对应门已有其他有效配对。");
-        language.add("message.confluence.temple_portal.cannot_travel", "The linked portal cannot be reached safely.", "无法安全到达对应的传送门。");
     }
 }

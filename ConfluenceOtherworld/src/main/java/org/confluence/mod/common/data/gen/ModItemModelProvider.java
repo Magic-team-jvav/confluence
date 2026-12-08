@@ -60,11 +60,9 @@ public class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         skip.add(ToolItems.BOSS_TARGET_SELECTOR.get());
-        skip.add(ModItems.TEMPLE_PORTAL_ACTIVATOR.get());
         for (var solution : Solution.values()) skip.add(solution.item());
         skip.add(FunctionalBlocks.CLENTAMINATOR.get().asItem());
         skip.add(FunctionalBlocks.TERRAFORMER.get().asItem());
-        skip.add(FunctionalBlocks.TEMPLE_PORTAL.get().asItem());
         GunItems.BULLET_ITEMS.forEach(item -> {
             // 占位子弹暂无贴图，跳过模型生成，避免贴图校验失败
             if (item == GunItems.DUMMY_BULLET) return;
@@ -299,7 +297,6 @@ public class ModItemModelProvider extends ItemModelProvider {
         // 方块物品
         for (DeferredHolder<Item, ? extends Item> item : ModItems.BLOCK_ITEMS.getEntries()) {
             Item item1 = item.get();
-            if (skip.contains(item1)) continue;
             String path = item.getId().getPath();
             try {
                 if (item1 instanceof SignItem) {

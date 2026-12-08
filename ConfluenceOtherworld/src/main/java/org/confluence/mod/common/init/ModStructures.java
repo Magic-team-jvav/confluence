@@ -14,6 +14,8 @@ public final class ModStructures {
     public static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(BuiltInRegistries.STRUCTURE_TYPE, Confluence.MODID);
 
     public static final DeferredHolder<StructureType<?>, StructureType<LivingTreeStructure>> LIVING_TREE = TYPES.register("living_tree", () -> () -> LivingTreeStructure.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<LivingMahoganyTreeStructure>> LIVING_MAHOGANY_TREE = TYPES.register("living_mahogany_tree", () -> () -> LivingMahoganyTreeStructure.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<SmallLivingMahoganyTreeStructure>> SMALL_LIVING_MAHOGANY_TREE = TYPES.register("small_living_mahogany_tree", () -> () -> SmallLivingMahoganyTreeStructure.CODEC);
     public static final DeferredHolder<StructureType<?>, StructureType<CrimsonCaveStructure>> CRIMSON_CAVE = TYPES.register("crimson_cave", () -> () -> CrimsonCaveStructure.CODEC);
     public static final DeferredHolder<StructureType<?>, StructureType<QueenBeeHiveStructure>> QUEEN_BEE_HIVE = TYPES.register("queen_bee_hive", () -> () -> QueenBeeHiveStructure.CODEC);
     public static final DeferredHolder<StructureType<?>, StructureType<ShimmerLakeStructure>> SHIMMER_LAKE = TYPES.register("shimmer_lake", () -> () -> ShimmerLakeStructure.CODEC);
@@ -27,7 +29,6 @@ public final class ModStructures {
     public static final DeferredHolder<StructureType<?>, StructureType<GraniteCaveStructure>> GRANITE_CAVE = TYPES.register("granite_cave", () -> () -> GraniteCaveStructure.CODEC);
     public static final DeferredHolder<StructureType<?>, StructureType<SpiderNestStructure>> SPIDER_NEST = TYPES.register("spider_nest", () -> () -> SpiderNestStructure.CODEC);
     public static final DeferredHolder<StructureType<?>, StructureType<ObsidianPillarStructure>> OBSIDIAN_PILLAR = TYPES.register("obsidian_pillar", () -> () -> ObsidianPillarStructure.CODEC);
-    public static final DeferredHolder<StructureType<?>, StructureType<TempleStructure>> TEMPLE = TYPES.register("temple", () -> () -> TempleStructure.CODEC);
 
     public static class Keys {
         public static final ResourceKey<Structure> AIR = key("air");
@@ -60,7 +61,6 @@ public final class ModStructures {
         public static final ResourceKey<Structure> SKY_VILLAGE = key("sky_village");
         public static final ResourceKey<Structure> SMALL_LIVING_MAHOGANY_TREE = key("small_living_mahogany_tree");
         public static final ResourceKey<Structure> UNDERGROUND_CABINS = key("underground_cabins");
-        public static final ResourceKey<Structure> TEMPLE = key("temple");
 
         private static ResourceKey<Structure> key(String path) {
             return Confluence.asResourceKey(Registries.STRUCTURE, path);

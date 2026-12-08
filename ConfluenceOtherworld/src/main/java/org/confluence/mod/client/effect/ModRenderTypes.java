@@ -10,8 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.voidsea.VoidSeaRenderer;
-import org.confluence.mod.client.renderer.fluid.VoidFluidShaderRenderer;
-import net.minecraft.world.inventory.InventoryMenu;
 
 import java.util.OptionalDouble;
 import java.util.function.BiFunction;
@@ -199,11 +197,6 @@ public class ModRenderTypes extends RenderStateShard {
     public static RenderType entityEmissiveNoCullUnshaded(ResourceLocation texture) {
         return ENTITY_EMISSIVE_NO_CULL_UNSHADED.apply(texture);
     }
-
-    public static final RenderType VOID_FLUID = RenderType.create("confluence_void_fluid", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 65536, false, false,
-            RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(VoidFluidShaderRenderer::shader))
-                    .setTextureState(new TextureStateShard(InventoryMenu.BLOCK_ATLAS, false, true))
-                    .setLightmapState(LIGHTMAP).setCullState(CULL).setWriteMaskState(COLOR_DEPTH_WRITE).createCompositeState(false));
 
     private ModRenderTypes() {
         super(null, null, null);

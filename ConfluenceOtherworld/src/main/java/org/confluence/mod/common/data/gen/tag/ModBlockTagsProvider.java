@@ -605,6 +605,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 SMALL_MARBLE_PILES.get(),
                 SMALL_REMAINS_PILES.get(),
                 ANTLION_EGGS.get(),
+                SPIDER_EGGS.get(),
 
                 KING_SLIME_RELIC.get(),
                 EYE_OF_CTHULHU_RELIC.get(),
@@ -1080,6 +1081,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 SMALL_MARBLE_PILES.get(),
                 SMALL_REMAINS_PILES.get(),
                 ANTLION_EGGS.get(),
+                SPIDER_EGGS.get(),
                 END_DIRT.get(),
                 END_MUD.get(),
 

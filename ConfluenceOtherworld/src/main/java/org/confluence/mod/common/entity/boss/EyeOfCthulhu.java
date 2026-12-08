@@ -67,11 +67,11 @@ public class EyeOfCthulhu extends BaseBoss {
     // 经典难度二阶段，目标超过此距离时延长停顿，单位为格。
     private static final float PHASE_TWO_STARE_FAR_DISTANCE = 8.0F;
     // 经典难度二阶段，目标在阈值外时的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_CLASSIC_FAR_TICKS = 120;
+    private static final int PHASE_TWO_STARE_CLASSIC_FAR_TICKS = 140;
     // 经典难度二阶段，目标在阈值内时的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_CLASSIC_TICKS = 100;
+    private static final int PHASE_TWO_STARE_CLASSIC_TICKS = 120;
     // 专家及以上难度二阶段的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_EXPERT_AND_ABOVE_TICKS = 80;
+    private static final int PHASE_TWO_STARE_EXPERT_AND_ABOVE_TICKS = 100;
     // “受够了”种子二阶段，血量至少为 15% 时的停顿时长，单位为游戏刻。
     private static final int PHASE_TWO_STARE_FTW_TICKS = 70;
     // “受够了”种子二阶段，血量低于 15% 时的停顿时长，单位为游戏刻。

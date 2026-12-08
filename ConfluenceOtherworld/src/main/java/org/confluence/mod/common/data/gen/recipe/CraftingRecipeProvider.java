@@ -3,9 +3,7 @@ package org.confluence.mod.common.data.gen.recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -368,15 +366,7 @@ public class CraftingRecipeProvider extends AbstractRecipeProvider {
         registerHammerRecipe(output, Ingredient.of(Tags.Items.INGOTS_GOLD), HammerItems.GOLDEN_HAMMER);
         registerHammerRecipe(output, Ingredient.of(Tags.Items.INGOTS_IRON), HammerItems.IRON_HAMMER);
         registerBroadswordRecipe(output, Ingredient.of(Items.CACTUS), SwordItems.CACTUS_SWORD);
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, SummonItems.BLADE_STAFF)
-                .pattern("  I")
-                .pattern(" A ")
-                .pattern("S  ")
-                .define('I', Items.IRON_SWORD)
-                .define('A', Items.AMETHYST_SHARD)
-                .define('S', Items.STICK)
-                .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
-                .save(output, Confluence.asResource("crafting/blade_staff"));
+        // 刃杖：不再提供合成配方，改为由史莱姆皇后宝藏袋掉落
         shaped(output, ShapedRecipePattern.of(Map.of(
                 '#', Ingredient.of(Items.CACTUS),
                 '/', Ingredient.of(Items.STICK)

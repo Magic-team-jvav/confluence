@@ -115,7 +115,9 @@ public class NatureBlocks {
     public static final DeferredBlock<SmallPilesBlock> SMALL_GRANITE_PILES = registerWithItem("small_granite_piles", "小型花岗岩堆", () -> new SmallPilesBlock(BlockBehaviour.Properties.ofFullCopy(STONE).mapColor(MapColor.TERRACOTTA_BLUE)));
     public static final DeferredBlock<SmallPilesBlock> SMALL_MARBLE_PILES = registerWithItem("small_marble_piles", "小型大理石堆", () -> new SmallPilesBlock(BlockBehaviour.Properties.ofFullCopy(STONE).mapColor(MapColor.TERRACOTTA_WHITE)));
     public static final DeferredBlock<SmallPilesBlock> SMALL_REMAINS_PILES = registerWithItem("small_remains_piles", "小型遗骸堆", () -> new SmallPilesBlock(BlockBehaviour.Properties.ofFullCopy(STONE).mapColor(MapColor.TERRACOTTA_BLUE)));
-    public static final DeferredBlock<SmallPilesBlock> ANTLION_EGGS = registerWithItem("antlion_eggs", "蚁狮卵", () -> new SmallPilesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.STONE).strength(0.05F)));
+    public static final DeferredBlock<AntlionEggBlock> ANTLION_EGGS = registerWithItem("antlion_eggs", "蚁狮卵", () -> new AntlionEggBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.STONE).strength(0.05F)));
+    /// 蜘蛛卵：与蚁狮卵同为孵化方块，破坏时孵出蜘蛛，主要零散分布在蜘蛛巢结构中。
+    public static final DeferredBlock<SpiderEggBlock> SPIDER_EGGS = registerWithItem("spider_eggs", "蜘蛛卵", () -> new SpiderEggBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.05F).sound(SoundType.BONE_BLOCK).noLootTable()));
 
     public static final DeferredBlock<Block> GRANITE = registerWithItem("granite", "花岗岩", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)));
     public static final DeferredBlock<TaperedTwoPartBlock> GRANITE_TAPERED_BLOCK = registerWithItem("granite_tapered_block", "花岗岩石笋", TaperedTwoPartBlock::new);

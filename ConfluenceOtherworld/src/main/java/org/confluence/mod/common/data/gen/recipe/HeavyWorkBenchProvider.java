@@ -136,6 +136,15 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
                 " b ",
                 " b "
         )), HammerItems.SEAFLOOR_CRACKER.toStack());
+        // 荆棘旋刃：丛林孢子×2 + 毒刺×2 交替，共 8 丛林孢子 + 8 毒刺
+        shaped(recipeOutput, ShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, MaterialItems.JUNGLE_SPORE),
+                'b', AmountIngredient.of(2, MaterialItems.STINGER)
+        ), List.of(
+                "aba",
+                "b b",
+                "aba"
+        )), BoomerangItems.THORN_CHAKRAM.toStack());
 
         // 欧泊法杖：欧泊×2 + 海沫
         shaped(recipeOutput, ShapedRecipePattern.of(Map.of(

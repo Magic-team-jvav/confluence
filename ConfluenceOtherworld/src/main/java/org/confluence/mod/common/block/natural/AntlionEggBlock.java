@@ -1,5 +1,6 @@
 package org.confluence.mod.common.block.natural;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobSpawnType;
@@ -7,15 +8,23 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.confluence.mod.common.entity.monster.BaseWarriorMonster;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 
-public class AntlionEggBlock extends Block {
+/// 蚁狮卵：小堆外观（继承 {@link SmallPilesBlock} 的朝向与模型变体），被攻击、破坏、箭矢命中或炸毁时钻出蚁狮幼虫。
+public class AntlionEggBlock extends SmallPilesBlock {
+    public static final MapCodec<AntlionEggBlock> CODEC = simpleCodec(AntlionEggBlock::new);
+
     public AntlionEggBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return CODEC;
     }
 
     @Override

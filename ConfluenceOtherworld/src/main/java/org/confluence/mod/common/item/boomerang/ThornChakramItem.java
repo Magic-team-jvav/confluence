@@ -6,11 +6,14 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import org.confluence.lib.ConfluenceMagicLib;
+import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.common.entity.projectile.BoomerangProjectile;
 
 public final class ThornChakramItem extends BoomerangItem {
-    public ThornChakramItem() {
-        super(new Settings(12.0F, 1.55F, 2.0F, 10, 5, 1, 1, false, EntityDimensions.fixed(1.25F, 0.0625F), new Item.Properties()));
+    public ThornChakramItem(ModRarity rarity) {
+        super(new Settings(12.0F, 1.55F, 2.0F, 10, 5, 1, 1, false, EntityDimensions.fixed(1.25F, 0.0625F),
+                new Item.Properties().component(ConfluenceMagicLib.MOD_RARITY, rarity)));
     }
 
     @Override

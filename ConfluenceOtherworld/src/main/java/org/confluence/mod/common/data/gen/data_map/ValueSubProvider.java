@@ -359,6 +359,8 @@ public final class ValueSubProvider {
                 .add(BoomerangItems.TRIMARANG, gold2)
                 .add(BoomerangItems.COMBAT_WRENCH, silver50)
                 .add(BoomerangItems.WOOD_BOOMERANG, silver20)
+                .add(BoomerangItems.THORN_CHAKRAM, gold1)
+                .add(BoomerangItems.LIGHT_DISC, gold10 + gold5)
                 .add(SwordItems.BREAKER_BLADE, gold1 + gold2);
         builder
                 .add(FlailItems.MACE, gold2)
@@ -710,6 +712,8 @@ public final class ValueSubProvider {
                 .add(SummonItems.SCULK_WISP_STAFF, gold1)
                 .add(SummonItems.IRON_GOLEM_STAFF, gold2)
                 .add(SummonItems.TERRAPRISMA, gold20)
+                .add(SummonItems.OPTIC_STAFF, gold2)
+                .add(SummonItems.MINI_EARTH_SHAKER, gold2)
                 .add(PetItems.CHESTER_STAFF, gold2)
                 .add(ToolItems.VOID_BAG, gold2)
                 .add(FunctionalBlocks.VOID_VAULT, gold2)
@@ -1598,6 +1602,7 @@ public final class ValueSubProvider {
                 .add(TreasureBagItems.DEERCLOPS_TREASURE_BAG, gold5)
                 .add(TreasureBagItems.WALL_OF_FLESH_TREASURE_BAG, gold10 - silver50)
                 .add(TreasureBagItems.HILL_OF_FLESH_TREASURE_BAG, gold10 - silver50)
+                .add(TreasureBagItems.QUEEN_SLIME_TREASURE_BAG, gold10 + gold5)
                 .add(TreasureBagItems.THE_TWINS_TREASURE_BAG, gold10 + gold2)
                 .add(TreasureBagItems.SKELETRON_PRIME_TREASURE_BAG, gold10 + gold2)
                 .add(TreasureBagItems.THE_DESTROYER_TREASURE_BAG, gold10 + gold2)

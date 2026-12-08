@@ -80,6 +80,7 @@ public final class ModTabs {
                         natural_environment.accept(NatureBlocks.MARBLE);
                         natural_environment.accept(NatureBlocks.MARBLE_TAPERED_BLOCK);
                         natural_environment.accept(NatureBlocks.SPIDER_NEST_STONE);
+                        natural_environment.accept(NatureBlocks.SPIDER_EGGS);
                         natural_environment.accept(NatureBlocks.PINE_SAPLING);
                         natural_environment.accept(NatureBlocks.POO);
 

@@ -506,6 +506,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 GRANITE.get(),
                 MARBLE.get(),
                 NatureBlocks.SPIDER_NEST_STONE.get(),
+                NatureBlocks.SPIDER_EGGS.get(),
 
                 TUFF_BOOTH.get(),
                 HEART_LANTERN.get(),

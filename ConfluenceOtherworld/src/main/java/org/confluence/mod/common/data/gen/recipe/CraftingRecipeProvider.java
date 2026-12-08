@@ -370,15 +370,7 @@ public class CraftingRecipeProvider extends AbstractRecipeProvider {
         registerHammerRecipe(writer, Ingredient.of(Tags.Items.INGOTS_GOLD), HammerItems.GOLDEN_HAMMER);
         registerHammerRecipe(writer, Ingredient.of(Tags.Items.INGOTS_IRON), HammerItems.IRON_HAMMER);
         registerBroadswordRecipe(writer, Ingredient.of(Items.CACTUS), SwordItems.CACTUS_SWORD);
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, SummonItems.BLADE_STAFF)
-                .pattern("  I")
-                .pattern(" A ")
-                .pattern("S  ")
-                .define('I', Items.IRON_SWORD)
-                .define('A', Items.AMETHYST_SHARD)
-                .define('S', Items.STICK)
-                .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
-                .save(writer, Confluence.asResource("crafting/blade_staff"));
+        // 刃杖：不再提供合成配方，改为由史莱姆皇后宝藏袋掉落
         shaped(writer, PortShapedRecipePattern.of(Map.of(
                 '#', Ingredient.of(Items.CACTUS),
                 '/', Ingredient.of(Items.STICK)

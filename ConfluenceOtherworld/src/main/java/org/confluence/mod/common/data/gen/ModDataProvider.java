@@ -622,10 +622,16 @@ public class ModDataProvider {
             register(context, THIN_ICE_PATCH, ModFeatures.COLUMN_PATCH.get(), new ColumnPatchFeature.Config(3, 4, 32, 32, 0.5F, BlockStateProvider.simple(NatureBlocks.THIN_ICE_BLOCK.get())));
             register(context, POWDER_SNOW_PATCH, ModFeatures.COLUMN_PATCH.get(), new ColumnPatchFeature.Config(0, 2, 10, 32, 0.3F, BlockStateProvider.simple(Blocks.POWDER_SNOW)));
             register(context, FALLING_SAND_TRAP, ModFeatures.FALLING_SAND_TRAP.get(), new FallingSandTrapFeature.Config(BlockStateProvider.simple(Blocks.SAND), 4, 4, 4, 16));
-            register(context, ANTLION_EGGS, Feature.RANDOM_PATCH, new RandomPatchConfiguration(24, 7, 3, direct(
+            /// 蚁狮卵：地下沙漠的硬化沙 / 砂岩 / 沙漠化石地面上成簇生成。
+            /// 判定原先只认砂岩 / 红砂岩，而地下沙漠主体是 hardened_sand 等方块，导致地物实际从不生成。
+            register(context, ANTLION_EGGS, Feature.RANDOM_PATCH, new RandomPatchConfiguration(8, 7, 3, direct(
                     Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(NatureBlocks.ANTLION_EGGS.get())),
                     BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR),
-                            BlockPredicate.matchesBlocks(new Vec3i(0, -1, 0), Blocks.SANDSTONE, Blocks.RED_SANDSTONE))))));
+                            BlockPredicate.matchesBlocks(new Vec3i(0, -1, 0),
+                                    Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE,
+                                    NatureBlocks.HARDENED_SAND_BLOCK.get(), NatureBlocks.HARDENED_RED_SAND_BLOCK.get(),
+                                    NatureBlocks.MOISTENED_SAND_BLOCK.get(), NatureBlocks.MOISTENED_RED_SAND_BLOCK.get(),
+                                    NatureBlocks.DESERT_FOSSIL.get()))))));
             register(context, CAVE_CHESTS, ModFeatures.SIMPLE_BLOCK_NBT.get(), new SimpleBlockNBTFeature.Config(new WeightedStateProvider(randomState(ChestBlocks.GOLDEN_CHEST.get().defaultBlockState().setValue(BaseChestBlock.UNLOCKED, true), ChestBlock.FACING)), tag -> tag.putString("LootTable", "confluence:chests/cave_chests")));
             // 白南瓜：保留原版 minecraft:patch_pumpkin 的落点判定（7/3 扩散、仅落在草方块上的空气中），
             // 但每簇只尝试 8 次（原版 96 次），成簇通常只有 1~4 株；配合更高的放置频率得到零星散布而不是大团
@@ -1070,7 +1076,7 @@ public class ModDataProvider {
             register(context, POWDER_SNOW_PATCH, configured.getOrThrow(ConfiguredFeatures.POWDER_SNOW_PATCH), RarityFilter.onAverageOnceEvery(2), inSquare, throughUnderground, biome);
             register(context, DESERT_FOSSIL, configured.getOrThrow(ConfiguredFeatures.DESERT_FOSSIL), count14, inSquare, bottomThroughTop, biome);
             register(context, FALLING_SAND_TRAP, configured.getOrThrow(ConfiguredFeatures.FALLING_SAND_TRAP), inSquare, bottomThroughUnderground, biome);
-            register(context, ANTLION_EGGS, configured.getOrThrow(ConfiguredFeatures.ANTLION_EGGS), CountPlacement.of(1), inSquare, bottomThroughUnderground, biome); // 蚁狮卵：每区块最多 1 个（原 12 个/区块堆在一起）
+            register(context, ANTLION_EGGS, configured.getOrThrow(ConfiguredFeatures.ANTLION_EGGS), CountPlacement.of(35), inSquare, bottomThroughUnderground, biome); // 蚁狮卵：每区块 35 个据点（原地物因只认砂岩而从不生成，落点已改为硬化沙等地下沙漠方块）
             register(context, UNDERGROUND_CHESTS, configured.getOrThrow(ConfiguredFeatures.UNDERGROUND_CHESTS), RarityFilter.onAverageOnceEvery(10), inSquare, surfaceBand(-110, -80), targetSturdyAllowedAir, biome); // 地下木箱：1/8 → 1/10，0.125 → 0.1 个/区块（削减至 0.8）
             register(context, FOREST_DROOPING_VINE, configured.getOrThrow(ConfiguredFeatures.FOREST_DROOPING_VINE), CountPlacement.of(60), inSquare, throughSurface, EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.matchesBlocks(Blocks.DIRT, Blocks.STONE), air, 12), ySpreadN1, biome);
             register(context, FOREST_CATTAILS, configured.getOrThrow(ConfiguredFeatures.FOREST_CATTAILS), inSquare, RarityFilter.onAverageOnceEvery(4), worldSurfaceWG, BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(new Vec3i(0, -1, 0), Blocks.WATER)), biome);
@@ -1169,7 +1175,7 @@ public class ModDataProvider {
                     RarityFilter.onAverageOnceEvery(8), CountOnEveryLayerPlacement.of(1), yRange(-64, 29),
                     BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Blocks.WATER)), biome
             );
-            register(context, ROLLING_CACTUS, configured.getOrThrow(ConfiguredFeatures.ROLLING_CACTUS), CountPlacement.of(1), inSquare, oceanFloorBand(-110, -30), targetSturdyAllowedAir, biome); // 滚草：每区块最多 1 个（原 22 个/区块堆在一起）
+            register(context, ROLLING_CACTUS, configured.getOrThrow(ConfiguredFeatures.ROLLING_CACTUS), CountPlacement.of(35), inSquare, oceanFloorBand(-110, -30), targetSturdyAllowedAir, biome); // 仙人球：每区块 35 个
             register(context, SILT_BLOCK, configured.getOrThrow(ConfiguredFeatures.SILT_BLOCK), count14, inSquare, bottomThroughTop, biome);
             register(context, SLUSH, configured.getOrThrow(ConfiguredFeatures.SLUSH), CountPlacement.of(10), inSquare, bottomThroughTop, biome);
             register(context, PALM_TREE, configured.getOrThrow(ModFeatures.Configured.PALM_TREE),
@@ -2418,7 +2424,7 @@ public class ModDataProvider {
             /// 生命树：侏儒只在这里生成；结构生成覆盖会替换该结构范围内的原版 monster 生成表
             context.register(ModStructures.Keys.LIVING_TREE, new LivingTreeStructure(new Structure.StructureSettings(biome.getOrThrow(PortTags.Biomes.IS_FOREST), Map.of(
                     MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.PIECE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GNOME.get(), 10, 1, 1)
+                            new MobSpawnSettings.SpawnerData(MonsterEntities.GNOME.get(), 1, 1, 1)
                     ))
             ), GenerationStep.Decoration.VEGETAL_DECORATION, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.MINE_TUNNELS, new MineTunnelsStructure(settings(biome.getOrThrow(ModTags.Biomes.HAS_STRUCTURE_MINE_TUNNELS), GenerationStep.Decoration.UNDERGROUND_STRUCTURES)));

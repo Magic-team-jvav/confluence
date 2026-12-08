@@ -1832,7 +1832,6 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         // 清单由 tools/audit_missing_item_textures.py 检索得到，补齐贴图后重新运行脚本即可刷新。
         wip.add(
                 Confluence.asResourceKey(Registries.ITEM, "aetherium_cauldron"),
-                Confluence.asResourceKey(Registries.ITEM, "antlion_eggs"),
                 Confluence.asResourceKey(Registries.ITEM, "archers_boots"),
                 Confluence.asResourceKey(Registries.ITEM, "archers_chestplate"),
                 Confluence.asResourceKey(Registries.ITEM, "archers_helmet"),

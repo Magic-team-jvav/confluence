@@ -9,6 +9,8 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.data.DatapackBuiltinEntriesProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.data.event.GatherDataEvent;
@@ -19,7 +21,9 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.gen.angler.AnglerQuestProvider;
 import org.confluence.mod.common.data.gen.recipe.*;
 import org.confluence.mod.common.data.gen.tag.*;
+import org.confluence.mod.common.init.ModTags;
 
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -27,6 +31,13 @@ import java.util.stream.Stream;
 
 @Mod.EventBusSubscriber(modid = Confluence.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ModDataGenerator {
+    public static final Ingredient INGOTS_EVIL = fromTags(ModTags.Items.INGOTS_CRIMTANE, ModTags.Items.INGOTS_DEMONITE);
+
+    @SafeVarargs
+    private static Ingredient fromTags(TagKey<Item>... tags) {
+        return Ingredient.fromValues(Arrays.stream(tags).map(Ingredient.TagValue::new));
+    }
+
     @SubscribeEvent
     public static void gatherData(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();

@@ -1,0 +1,9 @@
+{
+	"variants": {
+		"": [
+			{ "model": "confluence:block/antlion_eggs" },
+			{ "model": "confluence:block/antlion_eggs_1" },
+			{ "model": "confluence:block/antlion_eggs_2" }
+		]
+	}
+}

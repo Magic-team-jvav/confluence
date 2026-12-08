@@ -18,7 +18,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.init.item.*;
+import org.confluence.mod.common.loot.GamePhaseLootItemCondition;
 import org.confluence.mod.common.loot.PercentageLootEntry;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.terra_curio.common.init.TCItems;
@@ -183,6 +185,7 @@ public class AddChestLootConfluenceSubProvider implements LootTableSubProvider, 
         entries.add(new AddedChestLoot(
                 BuiltInLootTables.BURIED_TREASURE,
                 LootTable.lootTable()
+                        // 1.20.1 版专属：海底宝藏箱只给风系武器池（海床崩裂者只放在 1.21.1 版，见同名实现）
                         // 风系武器：与风锚同一个池子，一次只随机出一件，权重相同
                         .withPool(
                                 LootPool.lootPool()
@@ -190,7 +193,9 @@ public class AddChestLootConfluenceSubProvider implements LootTableSubProvider, 
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))
                                         .add(LootItem.lootTableItem(BowItems.WIND_STRING)
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))
+                                        // 风页是水晶球的产物，而水晶球由只在困难模式出场的巫师出售，掉落端同样锁到血肉墙之后
                                         .add(LootItem.lootTableItem(ManaWeaponItems.WIND_PAGE)
+                                                .when(GamePhaseLootItemCondition.builder().from(GamePhase.WALL_OF_FLESH))
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))
                                         .add(LootItem.lootTableItem(WhipItems.WIND_WHIP)
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))
@@ -200,9 +205,6 @@ public class AddChestLootConfluenceSubProvider implements LootTableSubProvider, 
                                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(20, 30)))
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))
                         )
-                        // 海床崩裂者：海底宝藏箱 100% 额外一个池子
-                        .withPool(LootPool.lootPool()
-                                .add(LootItem.lootTableItem(HammerItems.SEAFLOOR_CRACKER)))
         ));
         entries.add(new AddedChestLoot(
                 BuiltInLootTables.SPAWN_BONUS_CHEST,

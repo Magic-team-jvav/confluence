@@ -13,6 +13,7 @@ import org.confluence.lib.common.data.gen.AbstractRecipeProvider;
 import org.confluence.lib.common.recipe.AmountIngredient;
 import org.confluence.lib.common.recipe.SimpleFinishedRecipe;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.data.gen.ModDataGenerator;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.ModBlocks;
@@ -46,7 +47,7 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
         hardmodeAnvil(writer, SummonItems.MINI_EARTH_SHAKER.toStack(), PortShapedRecipePattern.of(Map.of(
                 'a', AmountIngredient.of(20, MaterialItems.SOUL_OF_MIGHT),
                 'b', AmountIngredient.of(3, ModTags.Items.INGOTS_HALLOWED),
-                'c', AmountIngredient.of(5, ModTags.Items.INGOTS_DEMONITE)
+                'c', AmountIngredient.of(5, ModDataGenerator.INGOTS_EVIL)
         ), List.of(
                 "bc",
                 "ba",
@@ -859,9 +860,47 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
         phasesaber(writer, SwordItems.PURPLE_PHASESABER.toStack(), SwordItems.PURPLE_PHASEBLADE);
         phasesaber(writer, SwordItems.PINK_PHASESABER.toStack(), SwordItems.PINK_PHASEBLADE);
 
-        hardmodeAnvil(writer, SwordItems.TRUE_NIGHTS_EDGE.toStack(), Ingredient.of(SwordItems.NIGHTS_EDGE), AmountIngredient.of(20, MaterialItems.SOUL_OF_MIGHT), AmountIngredient.of(20, MaterialItems.SOUL_OF_SIGHT), AmountIngredient.of(20, MaterialItems.SOUL_OF_FRIGHT));
-        hardmodeAnvil(writer, SwordItems.EXCALIBUR.toStack(), AmountIngredient.of(12, MaterialItems.HALLOWED_INGOT));
-        hardmodeAnvil(writer, SwordItems.TRUE_EXCALIBUR.toStack(), Ingredient.of(SwordItems.EXCALIBUR), AmountIngredient.of(24, MaterialItems.CHLOROPHYTE_INGOT));
+        // 光辉飞盘：12 神圣锭 + 16 光明之魂 + 16 力量之魂
+        hardmodeAnvil(writer, BoomerangItems.LIGHT_DISC.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(12, ModTags.Items.INGOTS_HALLOWED),
+                'b', AmountIngredient.of(4, MaterialItems.SOUL_OF_LIGHT),
+                'c', AmountIngredient.of(4, MaterialItems.SOUL_OF_MIGHT)
+        ), List.of(
+                "cbc",
+                "bab",
+                "cbc"
+        )));
+        // 真永夜刃：20 恐惧之魂 + 20 力量之魂 + 20 视域之魂 + 永夜刃
+        hardmodeAnvil(writer, SwordItems.TRUE_NIGHTS_EDGE.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(20, MaterialItems.SOUL_OF_FRIGHT),
+                'b', AmountIngredient.of(20, MaterialItems.SOUL_OF_MIGHT),
+                'c', AmountIngredient.of(20, MaterialItems.SOUL_OF_SIGHT),
+                'd', Ingredient.of(SwordItems.NIGHTS_EDGE)
+        ), List.of(
+                " b ",
+                "adc"
+        )));
+        // 断钢剑：12 神圣锭
+        hardmodeAnvil(writer, SwordItems.EXCALIBUR.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                " a ",
+                " a ",
+                "aaa",
+                " a "
+        )));
+        // 真断钢剑：断钢剑 + 24 叶绿锭
+        hardmodeAnvil(writer, SwordItems.TRUE_EXCALIBUR.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(4, ModTags.Items.INGOTS_CHLOROPHYTE),
+                'b', AmountIngredient.of(5, ModTags.Items.INGOTS_CHLOROPHYTE),
+                'c', Ingredient.of(SwordItems.EXCALIBUR)
+        ), List.of(
+                " a ",
+                " b ",
+                "bcb",
+                " b "
+        )));
+        // 泰拉刃：真断钢剑 + 真永夜刃 + 断裂英雄剑，无序合成
         hardmodeAnvil(writer, SwordItems.TERRA_BLADE.toStack(), Ingredient.of(SwordItems.TRUE_EXCALIBUR), Ingredient.of(SwordItems.TRUE_NIGHTS_EDGE), Ingredient.of(MaterialItems.BROKEN_HERO_SWORD));
         hardmodeAnvil(writer, SwordItems.ZENITH.toStack(),
                 Ingredient.of(SwordItems.TERRA_BLADE),

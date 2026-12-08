@@ -67,6 +67,7 @@ import org.confluence.mod.common.init.ModFluids;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.ModBlocks;
+import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.accessory.GuideVooDooDollItem;
 import org.confluence.mod.common.item.bow.ShortBowItem;
@@ -387,6 +388,8 @@ public final class ModClientSetups {
         /// 炼药瓶：玻璃瓶身有透明度，需要 cutout 才能正确镂空
         ItemBlockRenderTypes.setRenderLayer(FunctionalBlocks.BREWING_VIAL.get(), cutout);
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.CURSED_FLAME.get(), cutout);
+        /// 蜘蛛卵：卵簇与十字蛛网都是镂空贴图，需要 cutout 才能正确裁剪
+        ItemBlockRenderTypes.setRenderLayer(NatureBlocks.SPIDER_EGGS.get(), cutout);
     }
 
     static void registerItemProperties() {

@@ -70,8 +70,14 @@ public final class SpiderNestStructure extends Structure {
                 double patch = Math.sin(pos.getX() * 0.45 + phase) + Math.cos(pos.getY() * 0.6 + pos.getZ() * 0.4);
                 if (nearWall && patch > -0.3 && random.nextFloat() < 0.65F) blocks.put(pos, 2);
             }
-            /// 洞壁使用蜘蛛巢作为迷你群系的计数方块，普通蛛网只负责洞内装饰。
-            GridPiece.addPieces(blocks, new ArrayList<>(List.of(Blocks.AIR.defaultBlockState(), NatureBlocks.SPIDER_NEST_STONE.get().defaultBlockState(), Blocks.COBWEB.defaultBlockState())), builder);
+            /// 蜘蛛卵：贴着洞壁的地面上零星分布，破坏后会孵出蜘蛛。
+            for (BlockPos pos : interior) {
+                if (blocks.getInt(pos) != 0) continue;
+                if (blocks.getInt(pos.below()) != 1) continue;
+                if (random.nextFloat() < 0.02F) blocks.put(pos, 3);
+            }
+            /// 洞壁使用蜘蛛巢作为迷你群系的计数方块，普通蛛网只负责洞内装饰，蜘蛛卵是稀有的地面点缀。
+            GridPiece.addPieces(blocks, new ArrayList<>(List.of(Blocks.AIR.defaultBlockState(), NatureBlocks.SPIDER_NEST_STONE.get().defaultBlockState(), Blocks.COBWEB.defaultBlockState(), NatureBlocks.SPIDER_EGGS.get().defaultBlockState())), builder);
         }));
     }
 

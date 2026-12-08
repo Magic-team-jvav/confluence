@@ -465,6 +465,8 @@ public class NatureBlocks {
 
     /// 蚁狮卵：沙漠环境方块，被攻击/破坏/箭矢命中时孵出蚁狮幼虫。
     public static final PortDeferredBlock<AntlionEggBlock> ANTLION_EGGS = registerWithItem("antlion_eggs", "蚁狮卵", () -> new AntlionEggBlock(BlockBehaviour.Properties.of().strength(0).sound(SoundType.BONE_BLOCK).noLootTable()));
+    /// 蜘蛛卵：与蚁狮卵同为孵化方块，破坏时孵出蜘蛛，主要零散分布在蜘蛛巢结构中。
+    public static final PortDeferredBlock<SpiderEggBlock> SPIDER_EGGS = registerWithItem("spider_eggs", "蜘蛛卵", () -> new SpiderEggBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.05F).sound(SoundType.BONE_BLOCK).noLootTable()));
 
     // 丛林
     public static final PortDeferredBlock<JungleGrassBlock> JUNGLE_GRASS_BLOCK = registerWithItem("jungle_grass_block", "丛林草方块", () -> new JungleGrassBlock(ISpreadable.Type.JUNGLE, BlockBehaviour.Properties.copy(GRASS_BLOCK).mapColor(MapColor.COLOR_GREEN)));

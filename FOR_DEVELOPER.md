@@ -52,3 +52,70 @@
 非必要不用new ItemStack(item)，改用Item#getDefaultInstance()
 
 杜绝任何形式的build.gradle任务修改（模组依赖除外）
+
+使用it.unimi.dsi.fastutil的数据结构，对于ResourceKey、Item、Block、BlockState、EntityType等单例，用Reference，其它用Object，如`Reference2IntMap<ResourceKey<Item>>`
+
+对于简单的表达式，尽量只占一行，如需多行，请让括号单独一行：
+
+```
+AccessoryMovementModifiers.registerFlightDurationModifier(
+    (player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0
+);
+AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN) ? 1.5 : 1.0);
+```
+
+在类的开头与结尾，不要有空行；
+静态字段与实例字段之间要隔开；
+final字段在上；
+public在protected上，protected在package-private上，package-private在private上，也就是说按访问性排序；
+构造方法始终在字段定义下，方法定义上；
+字段初始化时final在上；
+字段设置值时要用this.field = value，获取值时直接用field；
+对于较短的条件加表达式可写一行，但较长的就必须用花括号且写多行，如果条件较长，则让if的括号也换行；
+内部类只能在类结尾：
+
+```java
+public class A {
+    public static final int a = 1;
+    public static int b = 2;
+    protected static final int c = 3;
+    static int d = 4;
+    private static int e = 5;
+
+    private final int f;
+    private int g;
+
+    public A(int f) {
+        this.f = f;
+        this.g = 7;
+    }
+
+    public void foo() {
+        this.g = 9;
+    }
+
+    void bar() {
+        if (f == 6) {
+            foo();
+        }
+    }
+
+    static boolean theCakeIsALie() {
+        if (d == 4) {
+            doSomthingLoooooooooooooooooooooooooooooooooooooooooooooooooooooooong();
+        }
+        if (SomethingHasVeryLongNameClass.andHasVeryLongMethodName(
+            withVeryLongParameters,
+            one,
+            two,
+            three,
+            four
+        ) || AndMoreConditions.likeThis
+            && andSomethingLikeThis
+        ) doSomethingShort();
+        return true;
+    }
+    
+    public record B(int value) {}
+}
+```

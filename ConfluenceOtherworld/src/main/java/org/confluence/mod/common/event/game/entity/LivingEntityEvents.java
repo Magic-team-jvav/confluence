@@ -212,7 +212,8 @@ public final class LivingEntityEvents {
         SoulcererUtils.collectSoul(victim, event.getSource());
         // 附魂印记：击杀带印记的敌人额外回 2 点灵魂（普通收魂照常结算，这是叠加的一份）。
         if (victim.hasEffect(ModEffects.SOUL_MARK.get())
-                && LibEntityUtils.getOwner(event.getSource()) instanceof ServerPlayer killer) {
+                && LibEntityUtils.getOwner(event.getSource()) instanceof ServerPlayer killer
+        ) {
             SoulcererUtils.adjustSoul(killer, SoulSkillParameters.SOUL_MARK_KILL_SOUL);
         }
         // 地牢幽魂：满足条件的地牢敌怪死亡后在原地生成。
@@ -276,7 +277,8 @@ public final class LivingEntityEvents {
                 && !event.isCanceled()
                 && event.getAmount() > 0.0F
                 && serverPlayer.hasEffect(ModEffects.HOLY_PROTECTION.get())
-                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+        ) {
             ModArmorBonus.consumeHolyProtection(serverPlayer);
             event.setCanceled(true);
             return;

@@ -222,7 +222,8 @@ public final class ModBlockStateProvider extends BlockStateProvider {
             case "mural_block" -> "decorative/art/";
             case "rainbow_gel_block" -> "decorative/gel/";
             case "star_cloud_block", "fallen_star_block" -> "cloud/";
-            case "lihzahrd_tiles", "polished_lihzahrd" -> "lihzahrd/";
+            case "lihzahrd_tiles", "polished_lihzahrd", "lihzahrd_stone", "lihzahrd_cobblestone" ->
+                    "lihzahrd/";
             default -> "";
         };
         return Confluence.asResource("block/" + folder + path);

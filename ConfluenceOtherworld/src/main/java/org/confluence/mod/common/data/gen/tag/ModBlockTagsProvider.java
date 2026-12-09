@@ -43,6 +43,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         IntrinsicTagAppender<Block> mineableWithPickaxe = tag(BlockTags.MINEABLE_WITH_PICKAXE);
         IntrinsicTagAppender<Block> mineableWithHammer = tag(ModTags.Blocks.MINEABLE_WITH_HAMMER);
         OreBlocks.acceptTag(mineableWithPickaxe);
+        mineableWithPickaxe.add(LIHZAHRD_STONE.get(), LIHZAHRD_COBBLESTONE.get());
         OreBlocks.acceptTag(tag(PortTags.Blocks.ORES));
         StatueBlocks.acceptTag(mineableWithPickaxe);
         StatueBlocks.acceptTag(mineableWithHammer);

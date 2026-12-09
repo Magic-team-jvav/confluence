@@ -56,6 +56,7 @@ import org.confluence.mod.common.data.map.DiggingPower;
 import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.data.saved.HardmodeConvertor;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.enchantment.EnchantmentBehaviors;
 import org.confluence.mod.common.entity.TreasureBagItemEntity;
 import org.confluence.mod.common.entity.fishing.FishingSession;
@@ -173,6 +174,10 @@ public final class PlayerEvents {
     }
 
     private static void interact$LeftClickBlock(PortPlayerInteractEvent.LeftClickBlock event) {
+        if (ElixirEffects.isPetrified(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
         if (event.getAction() == PortPlayerInteractEvent.LeftClickBlock.PortAction.START) {
@@ -181,6 +186,10 @@ public final class PlayerEvents {
     }
 
     private static void interact$RightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (ElixirEffects.isPetrified(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
         Player player = event.getEntity();
         Level level = event.getLevel();
         BlockPos blockPos = event.getPos();
@@ -253,6 +262,10 @@ public final class PlayerEvents {
     }
 
     private static void interact$EntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (ElixirEffects.isPetrified(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getEntity() instanceof ServerPlayer player &&
                 event.getTarget() instanceof LivingEntity living
         ) healChocking:{
@@ -376,7 +389,7 @@ public final class PlayerEvents {
         if (player.isSpectator()) return;
         ItemStack stack = event.getItemStack();
 
-        if (stack.is(ModTags.Items.MANA_WEAPON) && player.hasEffect(ModEffects.SILENCED)) {
+        if (ElixirEffects.isPetrified(player) || (stack.is(ModTags.Items.MANA_WEAPON) && player.hasEffect(ModEffects.SILENCED))) {
             event.setCanceled(true);
         } else if (!stack.isEmpty()) {
             if (player.hasEffect(ModEffects.STONED) || player.hasEffect(ModEffects.FROZEN) || player.hasEffect(ModEffects.CURSED)) {
@@ -408,6 +421,10 @@ public final class PlayerEvents {
     }
 
     private static void attackEntity(AttackEntityEvent event) {
+        if (ElixirEffects.isPetrified(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
         Player player = event.getEntity();
         if (player instanceof ServerPlayer serverPlayer) {
             AccessoryItems.applyLuckyCoin(serverPlayer, event.getTarget());

@@ -108,6 +108,7 @@ import org.confluence.mod.client.summoner.renderer.projectile.*;
 import org.confluence.mod.common.block.functional.SafeBlock;
 import org.confluence.mod.common.block.functional.crafting.CookingPotBlock;
 import org.confluence.mod.common.data.LucyTheAxeDialogCategory;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.animal.Fairy;
 import org.confluence.mod.common.entity.minecart.BaseMinecartEntity;
 import org.confluence.mod.common.entity.monster.*;
@@ -130,6 +131,7 @@ import org.confluence.mod.common.item.tooltipcomponent.RepeaterComponent;
 import org.confluence.mod.common.summoner.projectile.Zenith;
 import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.util.ClientUtils;
+import org.confluence.terra_curio.api.AccessoryMovementModifiers;
 import org.mesdag.particlestorm.api.geckolib.RegisterLocatorPreTransformerEvent;
 import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.event.client.*;
@@ -188,6 +190,10 @@ public final class ModClientEvents {
             ClientBestiary.getInstance().registerCustomFilter();
 
             ClientBiomeEffectSystem.registerEffects();
+            AccessoryMovementModifiers.registerFlightDurationModifier(
+                    (player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
+            AccessoryMovementModifiers.registerExtraJumpStrengthModifier(
+                    (player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) ? 1.5 : 1.0);
 
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.FINCH.get(), new FinchRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.HORNET.get(), new HornetRenderer());
@@ -365,6 +371,8 @@ public final class ModClientEvents {
 
         event.registerLayerDefinition(RainbowSheepModel.LAYER_LOCATION, RainbowSheepModel::createBodyLayer);
         event.registerLayerDefinition(RainbowSheepFurModel.LAYER_LOCATION, RainbowSheepFurModel::createFurLayer);
+        event.registerLayerDefinition(PetrifiedPlayerLayer.WIDE, () -> PetrifiedPlayerLayer.createLayer(false));
+        event.registerLayerDefinition(PetrifiedPlayerLayer.SLIM, () -> PetrifiedPlayerLayer.createLayer(true));
     }
 
     @SuppressWarnings("all")
@@ -1115,6 +1123,9 @@ public final class ModClientEvents {
             PlayerRenderer playerRenderer = event.getSkin(skin);
             if (playerRenderer != null) {
                 playerRenderer.addLayer(new BirdNestLayer(playerRenderer));
+                boolean slim = skin == PortEntityRenderersEvent.AddLayers.Model.SLIM;
+                playerRenderer.addLayer(new PetrifiedPlayerLayer(playerRenderer,
+                        event.getEntityModels().bakeLayer(slim ? PetrifiedPlayerLayer.SLIM : PetrifiedPlayerLayer.WIDE), slim));
             }
         }
     }

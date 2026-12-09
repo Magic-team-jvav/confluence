@@ -524,6 +524,9 @@ public class DecorativeBlocks {
         language.add(set.WALL.get(), "丛林蜥蜴砖墙");
     });
 
+    public static final PortDeferredBlock<Block> LIHZAHRD_STONE = registerWithItem("lihzahrd_stone", "丛林蜥蜴石", () -> new Block(BlockBehaviour.Properties.copy(STONE).mapColor(MapColor.COLOR_BROWN)));
+    public static final PortDeferredBlock<Block> LIHZAHRD_COBBLESTONE = registerWithItem("lihzahrd_cobblestone", "丛林蜥蜴圆石", () -> new Block(BlockBehaviour.Properties.copy(COBBLESTONE).mapColor(MapColor.COLOR_BROWN)));
+
     private static <B extends Block> PortDeferredBlock<B> registerChain(String newName, Function<BlockBehaviour.Properties, B> function) {
         PortDeferredBlock<B> block = BLOCKS.register(newName, () -> function.apply(BlockBehaviour.Properties.copy(Blocks.CHAIN)));
         ModItems.BLOCK_ITEMS.register(newName, () -> new BlockItem(block.get(), new Item.Properties()));

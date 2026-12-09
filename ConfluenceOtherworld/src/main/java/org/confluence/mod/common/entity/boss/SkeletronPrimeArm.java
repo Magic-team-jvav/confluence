@@ -387,6 +387,11 @@ public class SkeletronPrimeArm extends BaseLivingBossPart<SkeletronPrime> implem
     }
 
     @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        super.playSound(sound, MechanicalBoss.adjustHurtSoundVolume(sound, volume), pitch);
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return ModSoundEvents.MECHANICAL_BOSS_HURT.get();
     }

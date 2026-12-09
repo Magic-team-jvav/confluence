@@ -112,6 +112,10 @@ public class PotionItems {
         return () -> effect;
     }
 
+    public static final PortDeferredItem<AbstractPotionItem> SCALY_ELIXIR = registerItem("scaly_elixir", "鳞甲秘药", () -> new ScalyElixirItem(6000));
+    public static final PortDeferredItem<AbstractPotionItem> ROCK_ELIXIR = registerItem("rock_elixir", "岩石秘药", () -> new EffectPotionItem(ModEffects.TEMPLE_ROCK, 6000));
+    public static final PortDeferredItem<AbstractPotionItem> SOLAR_ELIXIR = registerItem("solar_elixir", "太阳秘药", () -> new EffectPotionItem(ModEffects.PHOTOSYNTHETIC_BLESSING, 6000));
+
     private static <T extends Item> PortDeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {
         PortDeferredItem<T> entry = ITEMS.register(registryId, factory::get);
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));

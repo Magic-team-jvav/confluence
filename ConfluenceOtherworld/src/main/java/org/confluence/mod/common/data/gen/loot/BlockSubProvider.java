@@ -782,6 +782,8 @@ public final class BlockSubProvider extends BlockLootSubProvider {
         }
 
         CrateBlocks.BLOCKS.getEntries().forEach(block -> dropSelf(block.get()));
+        add(LIHZAHRD_STONE.get(), block -> createSingleItemTableWithSilkTouch(block, LIHZAHRD_COBBLESTONE.get()));
+        dropSelf(LIHZAHRD_COBBLESTONE.get());
         // 所有雕像均有对应方块物品；由注册表批量生成可同时覆盖普通雕像与行为雕像。
         StatueBlocks.BLOCKS.getEntries().forEach(block -> dropSelf(block.get()));
         // 草药

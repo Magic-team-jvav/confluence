@@ -211,6 +211,13 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> VOID_STRIKE = registerEffectWithEnglishName("void_strike", "虚空强袭", "Void Strike", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x6A2FA0));
 
     // 药剂
+    public static final RegistryObject<MobEffect> SCALY_SKIN = registerEffectWithEnglishName("scaly_skin", "鳞甲皮肤", "Scaly Skin", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x53862C));
+    public static final RegistryObject<MobEffect> DOWNY_SKIN = registerEffectWithEnglishName("downy_skin", "羽绒皮肤", "Downy Skin", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xDDD6A9));
+    public static final RegistryObject<MobEffect> TEMPLE_ROCK = registerEffectWithEnglishName("temple_rock", "神庙之岩", "Temple Rock", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x84583C));
+    public static final RegistryObject<MobEffect> TEMPLE_PETRIFICATION = registerWithEnglishName("temple_petrification", "石化", "Petrified", id -> new PublicMobEffect(MobEffectCategory.NEUTRAL, 0x84583C).addAttributeModifier(Attributes.MOVEMENT_SPEED, id, -1, ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(ConfluenceMagicLib.AGGRO, id, -400, ADD_VALUE));
+    public static final RegistryObject<MobEffect> PHOTOSYNTHETIC_BLESSING = registerEffectWithEnglishName("photosynthetic_blessing", "光合祝福", "Photosynthetic Blessing", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xF4B333));
+
     public static final RegistryObject<FlaskEffect> WEAPON_IMBUE_FIRE = registerEffectWithEnglishName("weapon_imbue_fire", "武器灌注：火焰", "Weapon Imbue: Fire", FlaskOfFireEffect::new);
     public static final RegistryObject<FlaskEffect> WEAPON_IMBUE_GOLD = registerEffectWithEnglishName("weapon_imbue_gold", "武器灌注：金", "Weapon Imbue: Gold", FlaskOfGoldEffect::new);
 

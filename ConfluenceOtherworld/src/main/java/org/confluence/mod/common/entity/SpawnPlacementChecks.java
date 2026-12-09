@@ -258,8 +258,14 @@ public final class SpawnPlacementChecks {
     }
 
     /// 侏儒只在不露天的生命树结构内生成；天空之岛把基础概率降到 1/20。
+    /// 刷新条目写在 common_forest（森林通用群系），这里再按生命树结构过滤，因此森林里只有生命树内部会出侏儒。
     public static boolean checkGnomeSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return !level.canSeeSky(pos) && checkMonsterSpawnRules(type, level, reason, pos, random) && (!ModSecretSeeds.SKYBLOCK.match(level.getLevel()) || random.nextInt(20) == 0);
+        if (level.canSeeSky(pos) || !checkMonsterSpawnRules(type, level, reason, pos, random))
+            return false;
+        ServerLevel world = level.getLevel();
+        if (ModSecretSeeds.SKYBLOCK.match(world) && random.nextInt(20) != 0) return false;
+        var tree = world.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ModStructures.Keys.LIVING_TREE);
+        return tree != null && world.structureManager().getStructureWithPieceAt(pos, tree).isValid();
     }
 
     /// 普通敌怪的宽松高度入口，适用于由候选群系另行限定环境的类型。

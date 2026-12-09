@@ -1,18 +1,6 @@
 {
   "type": "confluence:living_tree",
   "biomes": "#c:is_forest",
-  "spawn_overrides": {
-    "monster": {
-      "bounding_box": "piece",
-      "spawns": [
-        {
-          "type": "confluence:gnome",
-          "weight": 1,
-          "minCount": 1,
-          "maxCount": 1
-        }
-      ]
-    }
-  },
-    "step": "vegetal_decoration"
+  "spawn_overrides": {},
+  "step": "vegetal_decoration"
 }

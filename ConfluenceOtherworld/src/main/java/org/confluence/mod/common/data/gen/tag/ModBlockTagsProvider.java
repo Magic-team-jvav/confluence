@@ -2120,6 +2120,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.CAMPFIRES).add(
                 LIFE_CAMPFIRE.get()
         );
+        mineableWithPickaxe.add(LIHZAHRD_STONE.get(), LIHZAHRD_COBBLESTONE.get());
         MrCrayfishFurnitureHelper.blockTags(this::tag);
 
         PylonBlocks.BLOCKS.getEntries().forEach(holder -> {

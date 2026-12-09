@@ -61,7 +61,7 @@ public class EffectPotionItem extends AbstractPotionItem {
             if (stack.isEmpty() || player.getCooldowns().isOnCooldown(stack.getItem())) continue;
             if (stack.getItem() instanceof EffectPotionItem potion) {
                 if (!potion.canUse(stack, player.level(), player)) continue;
-                MobEffectInstance effect = potion.data.create();
+                MobEffectInstance effect = potion.createEffect(player);
                 if (!effect.getEffect().value().isBeneficial() || effect.getEffect().value().isInstantenous() || player.hasEffect(effect.getEffect()) || !player.canBeAffected(effect))
                     continue;
                 drank = true;
@@ -136,7 +136,11 @@ public class EffectPotionItem extends AbstractPotionItem {
     @Override
     protected void apply(ItemStack itemStack, Level level, LivingEntity living) {
         if (level.isClientSide) return;
-        living.addEffect(data.create());
+        living.addEffect(createEffect(living));
+    }
+
+    protected MobEffectInstance createEffect(LivingEntity living) {
+        return data.create();
     }
 
     @Override

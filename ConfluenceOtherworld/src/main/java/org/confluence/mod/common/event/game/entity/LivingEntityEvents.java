@@ -47,6 +47,7 @@ import org.confluence.mod.common.data.map.GamePhase2AttributeModifiers;
 import org.confluence.mod.common.data.map.LivingInvulnerableEffects;
 import org.confluence.mod.common.data.saved.Bestiary;
 import org.confluence.mod.common.effect.beneficial.ArcheryEffect;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.effect.beneficial.ThornsEffect;
 import org.confluence.mod.common.effect.flask.FlaskEffect;
 import org.confluence.mod.common.effect.harmful.ManaSicknessEffect;
@@ -110,7 +111,8 @@ import static org.confluence.mod.util.PlayerUtils.receiveMana;
 public final class LivingEntityEvents {
     @SubscribeEvent
     public static void knockBack(LivingKnockBackEvent event) {
-        SoulcererUtils.soulDamageKnockback(event);
+        if (ElixirEffects.isPetrified(event.getEntity())) event.setCanceled(true);
+        else SoulcererUtils.soulDamageKnockback(event);
     }
 
     @SubscribeEvent
@@ -305,7 +307,7 @@ public final class LivingEntityEvents {
 
         amount = WhipMarkTracker.process(damageSource, victim, amount);
 
-        event.setNewDamage(amount);
+        event.setNewDamage(ElixirEffects.modifyDamage(damageSource, victim, amount));
     }
 
     @SubscribeEvent
@@ -578,6 +580,10 @@ public final class LivingEntityEvents {
 
     @SubscribeEvent
     public static void useItem$Start(LivingEntityUseItemEvent.Start event) {
+        if (ElixirEffects.isPetrified(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
         LivingEntity living = event.getEntity();
         if (!living.level().isClientSide && living.hasEffect(ModEffects.CHOKING)) {
             ItemStack itemStack = event.getItem();

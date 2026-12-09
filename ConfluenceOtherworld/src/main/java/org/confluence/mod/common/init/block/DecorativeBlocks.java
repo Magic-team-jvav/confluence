@@ -535,6 +535,9 @@ public class DecorativeBlocks {
     public static final DeferredBlock<Block> LIHZAHRD_COLUMN = registerWithItem("lihzahrd_column", "丛林蜥蜴柱", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F))));
     public static final DeferredBlock<Block> POLISHED_LIHZAHRD = registerWithItem("polished_lihzahrd", "磨制丛林蜥蜴石", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F))));
     public static final DeferredBlock<Block> LIHZAHRD_TILES = registerWithItem("lihzahrd_tiles", "丛林蜥蜴瓦", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).requiresCorrectToolForDrops().strength(100.0F, ModBlocks.getObsidianBasedExplosionResistance(1000.0F))));
+    public static final DeferredBlock<Block> LIHZAHRD_STONE = registerWithItem("lihzahrd_stone", "丛林蜥蜴石", () -> new Block(BlockBehaviour.Properties.ofFullCopy(STONE).mapColor(MapColor.COLOR_BROWN)));
+    public static final DeferredBlock<Block> LIHZAHRD_COBBLESTONE = registerWithItem("lihzahrd_cobblestone", "丛林蜥蜴圆石", () -> new Block(BlockBehaviour.Properties.ofFullCopy(COBBLESTONE).mapColor(MapColor.COLOR_BROWN)));
+
     private static DeferredBlock<Block> copyBlockRegister(String newName, Block originalBlock) {
         DeferredBlock<Block> block = BLOCKS.registerSimpleBlock(newName, BlockBehaviour.Properties.ofFullCopy(originalBlock));
         ModItems.BLOCK_ITEMS.registerSimpleBlockItem(newName, block);

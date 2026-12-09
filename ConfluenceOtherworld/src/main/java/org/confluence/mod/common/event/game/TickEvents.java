@@ -21,6 +21,7 @@ import org.confluence.mod.common.data.saved.HardmodeConvertor;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.data.spawner.BossDelaySpawner;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.enchantment.EnchantmentBehaviors;
 import org.confluence.mod.common.entity.FallingStarItemEntity;
 import org.confluence.mod.common.entity.mount.MountManager;
@@ -112,6 +113,7 @@ public final class TickEvents {
             SoulcererUtils.tickSoulSkillStates(player, gameTime);
             SoulcererUtils.tickSoulArtifactCooldowns(player);
             ArtifactEffects.tick(player);
+            ElixirEffects.tick(player);
             /// 附魔：药水护盾 / 灵魂促行 / 速度协同 / 莽撞 / 精力充沛 / 爆裂弓弦
             EnchantmentBehaviors.tick(player);
             ExtraInventory.of(player).sync(player);

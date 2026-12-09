@@ -2062,6 +2062,12 @@
         ],
         "subtitle": "confluence.subtitle.item_death_laser"
     },
+    "destroyer_probe_laser": {
+        "sounds": [
+            "confluence:mob/destroyer_probe_laser"
+        ],
+        "subtitle": "confluence.subtitle.destroyer_probe_laser"
+    },
     "destroyer_terrifying_laser": {
         "sounds": [
             "confluence:mob/destroyer_terrifying_laser"

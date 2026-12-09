@@ -230,6 +230,13 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> VOID_STRIKE = registerEffectWithEnglishName("void_strike", "虚空强袭", "Void Strike", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x6A2FA0));
     public static final DeferredHolder<MobEffect, MobEffect> EMP = registerEffectWithEnglishName("emp", "电磁脉冲", "Electromagnetic Pulse", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x70DFFF));
 
+    public static final DeferredHolder<MobEffect, MobEffect> SCALY_SKIN = registerEffectWithEnglishName("scaly_skin", "鳞甲皮肤", "Scaly Skin", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x53862C));
+    public static final DeferredHolder<MobEffect, MobEffect> DOWNY_SKIN = registerEffectWithEnglishName("downy_skin", "羽绒皮肤", "Downy Skin", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xDDD6A9));
+    public static final DeferredHolder<MobEffect, MobEffect> TEMPLE_ROCK = registerEffectWithEnglishName("temple_rock", "神庙之岩", "Temple Rock", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x84583C));
+    public static final DeferredHolder<MobEffect, MobEffect> TEMPLE_PETRIFICATION = registerEffectWithEnglishName("temple_petrification", "石化", "Petrified", id -> new PublicMobEffect(MobEffectCategory.NEUTRAL, 0x84583C).addAttributeModifier(Attributes.MOVEMENT_SPEED, id, -1, ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(ConfluenceMagicLib.AGGRO, id, -400, ADD_VALUE));
+    public static final DeferredHolder<MobEffect, MobEffect> PHOTOSYNTHETIC_BLESSING = registerEffectWithEnglishName("photosynthetic_blessing", "光合祝福", "Photosynthetic Blessing", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xF4B333));
+
     private static double exquisitelyStuffed(int v, double v0, double v1, double v2) {
         if (v == 1) return v1;
         if (v == 2) return v2;

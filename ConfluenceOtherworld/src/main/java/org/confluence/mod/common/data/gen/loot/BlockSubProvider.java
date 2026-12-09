@@ -781,6 +781,8 @@ public final class BlockSubProvider extends BlockLootSubProvider {
         }
 
         CrateBlocks.BLOCKS.getEntries().forEach(block -> dropSelf(block.get()));
+        add(LIHZAHRD_STONE.get(), block -> createSingleItemTableWithSilkTouch(block, LIHZAHRD_COBBLESTONE.get()));
+        dropSelf(LIHZAHRD_COBBLESTONE.get());
         // 草药
         addHerbDrop(NatureBlocks.WATERLEAF.get(), MaterialItems.WATERLEAF.get(), FoodItems.WATERLEAF_SEED.get());
         addHerbDrop(NatureBlocks.FIREBLOSSOM.get(), MaterialItems.FIREBLOSSOM.get(), FoodItems.FIREBLOSSOM_SEED.get());

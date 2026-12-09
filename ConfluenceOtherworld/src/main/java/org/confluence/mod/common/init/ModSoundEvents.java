@@ -326,6 +326,7 @@ public final class ModSoundEvents {
     public static final DeferredHolder<SoundEvent, SoundEvent> ITEM_DEATH_LASER = register("item_death_laser"); // 死亡激光：使用
     public static final DeferredHolder<SoundEvent, SoundEvent> MECHANICAL_BOSS_SMALL_LASER = register("mechanical_boss_small_laser"); // 机械 Boss：小激光
     public static final DeferredHolder<SoundEvent, SoundEvent> DESTROYER_TERRIFYING_LASER = register("destroyer_terrifying_laser"); // 毁灭者：蓄力激光
+    public static final DeferredHolder<SoundEvent, SoundEvent> DESTROYER_PROBE_LASER = register("destroyer_probe_laser"); // 毁灭者探测器：激光
     public static final DeferredHolder<SoundEvent, SoundEvent> ITEM_DEATH_SICKLE = register("item_death_sickle"); // 死神镰刀：使用
     public static final DeferredHolder<SoundEvent, SoundEvent> ITEM_DREADNAUTILUS = register("item_dreadnautilus"); // 恐惧鹦鹉螺：使用（3 个变体）
     public static final DeferredHolder<SoundEvent, SoundEvent> ITEM_DRILL = register("item_drill"); // 钻头：使用

@@ -581,6 +581,8 @@ public final class ModTabs {
                         special_building.accept(DecorativeBlocks.MALACHITE_PAPER_PANE.get());
                         special_building.accept(DecorativeBlocks.MALACHITE_PAPER_PANE_LAMP.get());
                         special_building.accept(DecorativeBlocks.FALLEN_STAR_BLOCK.get());
+                        special_building.accept(DecorativeBlocks.LIHZAHRD_STONE);
+                        special_building.accept(DecorativeBlocks.LIHZAHRD_COBBLESTONE);
 
                         CreativeModeTab.Output chains = GroupItem.belongsTo("chains", output);
                         chains.accept(DecorativeBlocks.RUBY_CHAIN.get());

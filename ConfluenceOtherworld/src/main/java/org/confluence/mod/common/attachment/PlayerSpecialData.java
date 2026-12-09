@@ -58,6 +58,7 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
     private transient boolean dirty;
     private Team team;
     private boolean pvp;
+    private transient int sunExposureTicks;
 
     @Override
     public void setToDefaultValue() {
@@ -288,6 +289,14 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
 //        this.fallenSoulCoreActive = nbt.getBoolean("FallenSoulCoreActive");
         this.team = Team.CODEC.parse(ops, nbt.get("Team")).result().orElse(Team.WHITE);
         this.pvp = nbt.getBoolean("PVP");
+    }
+
+    public int getSunExposureTicks() {
+        return sunExposureTicks;
+    }
+
+    public void setSunExposureTicks(int sunExposureTicks) {
+        this.sunExposureTicks = sunExposureTicks;
     }
 
     public static PlayerSpecialData of(Player player) {

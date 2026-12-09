@@ -296,11 +296,11 @@ public final class ModTags {
         public static final TagKey<Item> INGOTS_ORICHALCUM = common("ingots/orichalcum");
         public static final TagKey<Item> INGOTS_ADAMANTITE = common("ingots/adamantite");
         public static final TagKey<Item> INGOTS_TITANIUM = common("ingots/titanium");
-    /// 精金锭或钛金锭：禁戒套装等“二选一”配方用，命中任意一侧标签即可。
-    public static final TagKey<Item> INGOTS_ADAMANTITE_OR_TITANIUM = common("ingots/adamantite_or_titanium");
-
+        /// 精金锭或钛金锭：禁戒套装等“二选一”配方用，命中任意一侧标签即可。
+        public static final TagKey<Item> INGOTS_ADAMANTITE_OR_TITANIUM = common("ingots/adamantite_or_titanium");
         public static final TagKey<Item> INGOTS_HALLOWED = common("ingots/hallowed");
         public static final TagKey<Item> INGOTS_CHLOROPHYTE = common("ingots/chlorophyte");
+
         public static final TagKey<Item> NUGGETS_TIN = common("nuggets/tin");
         public static final TagKey<Item> NUGGETS_LEAD = common("nuggets/lead");
         public static final TagKey<Item> NUGGETS_SILVER = common("nuggets/silver");
@@ -347,7 +347,7 @@ public final class ModTags {
         public static final TagKey<Item> TOOLS_HAMMER = common("tools/hammer");
         public static final TagKey<Item> TOOLS_DRILL = common("tools/drill");
         public static final TagKey<Item> TOOLS_CHAINSAW = common("tools/tools_chainsaw");
-        public static final TagKey<Item> TOOLS_REPEATER = common( "tools/repeater");
+        public static final TagKey<Item> TOOLS_REPEATER = common("tools/repeater");
         public static final TagKey<Item> TOOLS_KNIFE = common("tools/knife");
         public static final TagKey<Item> TOOLS_SHEAR = common("tools/shear");
         public static final TagKey<Item> TOOLS_HOOK = common("tools/hook");

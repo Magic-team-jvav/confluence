@@ -19,7 +19,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
-import org.confluence.lib.network.SetEntityDataPacketS2C;
+import org.confluence.lib.network.s2c.SetEntityDataPacketS2C;
 import org.confluence.mod.common.effect.neutral.ShimmerEffect;
 import org.confluence.mod.common.entity.boss.DukeFishron;
 import org.confluence.mod.common.entity.fishing.FishingSession;

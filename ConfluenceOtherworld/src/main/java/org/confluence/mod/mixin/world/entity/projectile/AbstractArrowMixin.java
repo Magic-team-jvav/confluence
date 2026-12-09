@@ -11,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.confluence.lib.network.SetEntityDataPacketS2C;
+import org.confluence.lib.network.s2c.SetEntityDataPacketS2C;
 import org.confluence.mod.common.block.functional.DartTrapBlock;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.item.VanityArmorItems;

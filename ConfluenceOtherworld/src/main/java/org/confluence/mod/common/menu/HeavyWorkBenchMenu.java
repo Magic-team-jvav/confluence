@@ -1,6 +1,7 @@
 package org.confluence.mod.common.menu;
 
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import com.google.common.collect.ImmutableList;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,7 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public class HeavyWorkBenchMenu extends EitherAmountContainerMenu4x<EnvironmentRecipeInput, HeavyWorkBenchRecipe, HeavyWorkBenchMenu.ResultSlot, EnvironmentLevelAccess> {
-    private List<RecipeHolder<CraftingRecipe>> craftingRecipes = new ArrayList<>();
+    private List<RecipeHolder<CraftingRecipe>> craftingRecipes = List.of(); // 仅服务端
 
     public HeavyWorkBenchMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, EnvironmentLevelAccess.empty());
@@ -38,69 +39,68 @@ public class HeavyWorkBenchMenu extends EitherAmountContainerMenu4x<EnvironmentR
                 ResultSlot::new);
     }
 
+    @SuppressWarnings("unchecked")
+    @Override
+    public void setRecipes(List<? extends RecipeHolder<?>> recipes) {
+        ImmutableList.Builder<RecipeHolder<CraftingRecipe>> cr = ImmutableList.builder();
+        ImmutableList.Builder<RecipeHolder<HeavyWorkBenchRecipe>> hr = ImmutableList.builder();
+        for (RecipeHolder<?> recipe : recipes) {
+            if (recipe.value() instanceof CraftingRecipe) {
+                cr.add((RecipeHolder<CraftingRecipe>) recipe);
+            } else if (recipe.value() instanceof HeavyWorkBenchRecipe) {
+                hr.add((RecipeHolder<HeavyWorkBenchRecipe>) recipe);
+            }
+        }
+        this.craftingRecipes = cr.build();
+        this.recipes = hr.build();
+    }
+
     @Override
     public int getRecipesAmount() {
         return recipes.size() + craftingRecipes.size();
     }
 
     @Override
-    public ItemStack getUpResult() {
-        int index = getUpIndex();
-        if (index == -1) return result.getItem(0);
-        int recipesSize = recipes.size();
-        if (index < recipesSize) {
-            return recipes.get(index).value().getResult();
-        }
-        return craftingRecipes.get(index - recipesSize).value().getResultItem(player.registryAccess());
-    }
-
-    @Override
-    public ItemStack getDownResult() {
-        int index = getDownIndex();
-        if (index == -1) return result.getItem(0);
-        int recipesSize = recipes.size();
-        if (index < recipesSize) {
-            return recipes.get(index).value().getResult();
-        }
-        return craftingRecipes.get(index - recipesSize).value().getResultItem(player.registryAccess());
-    }
-
-    @Override
     public void slotsChanged(Container container) {
-        CraftingInput craftingInput = input.asCraftingInput(true);
-        // Filter before matching: special mod recipes may assume a fixed 3x3 grid.
-        this.craftingRecipes = craftingInput.isEmpty() ? List.of() : player.level().getRecipeManager()
-                .getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(holder -> holder.value().getClass() == ShapedRecipe.class || holder.value().getClass() == ShapelessRecipe.class)
-                .filter(holder -> holder.value().matches(craftingInput, player.level()))
-                .sorted(Comparator.comparing(holder -> holder.value().getResultItem(player.registryAccess()).getDescriptionId()))
-                .toList();
-        this.recipes = player.level().getRecipeManager().getRecipesFor(recipeType, input, player.level());
-        int totalSize = recipes.size() + craftingRecipes.size();
-        if (selectedRecipeIndex.get() >= totalSize) selectedRecipeIndex.set(totalSize - 1);
         access.execute((level, pos) -> {
             if (player instanceof ServerPlayer serverPlayer) {
-                ItemStack itemStack = ItemStack.EMPTY;
-                if (!recipes.isEmpty() || !craftingRecipes.isEmpty()) {
-                    if (selectedRecipeIndex.get() == -1) selectedRecipeIndex.set(0);
+                CraftingInput craftingInput = input.asCraftingInput(true);
+                // Filter before matching: special mod recipes may assume a fixed 3x3 grid.
+                this.craftingRecipes = craftingInput.isEmpty() ? List.of() : player.level().getRecipeManager()
+                        .getAllRecipesFor(RecipeType.CRAFTING).stream()
+                        .filter(holder -> holder.value().getClass() == ShapedRecipe.class || holder.value().getClass() == ShapelessRecipe.class)
+                        .filter(holder -> holder.value().matches(craftingInput, player.level()))
+                        .sorted(Comparator.comparing(holder -> holder.value().getResultItem(player.registryAccess()).getDescriptionId()))
+                        .toList();
+                this.recipes = player.level().getRecipeManager().getRecipesFor(recipeType, input, player.level());
+                if (selectedRecipeIndex.get() >= getRecipesAmount()) {
+                    selectedRecipeIndex.set(Math.max(getRecipesAmount() - 1, 0));
+                }
+                ItemStack stack = ItemStack.EMPTY;
+                if (getRecipesAmount() > 0) {
                     int index = selectedRecipeIndex.get();
                     if (index >= recipes.size()) {
                         CraftingRecipe recipe = craftingRecipes.get(index - recipes.size()).value();
-                        itemStack = recipe.getResultItem(player.registryAccess()).copy();
+                        stack = recipe.getResultItem(player.registryAccess()).copy();
                         resultSlot.setAltRecipe(recipe);
                     } else {
                         HeavyWorkBenchRecipe recipe = recipes.get(index).value();
-                        itemStack = recipe.getResult().copy();
+                        stack = recipe.getResult().copy();
                         resultSlot.setCurrentRecipe(recipe);
                     }
                 } else {
                     resultSlot.setCurrentRecipe(null);
                 }
-                result.setItem(0, itemStack);
-                setRemoteSlot(0, itemStack);
-                serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), 0, itemStack));
-            } else if (totalSize > 0) {
-                if (selectedRecipeIndex.get() == -1) selectedRecipeIndex.set(0);
+                result.setItem(0, stack);
+                setRemoteSlot(0, stack);
+                List<ResourceLocation> toSync = new ArrayList<>();
+                for (RecipeHolder<HeavyWorkBenchRecipe> recipe : recipes) {
+                    toSync.add(recipe.id());
+                }
+                for (RecipeHolder<CraftingRecipe> recipe : craftingRecipes) {
+                    toSync.add(recipe.id());
+                }
+                syncMultiRecipe(serverPlayer, stack, toSync);
             }
         });
     }

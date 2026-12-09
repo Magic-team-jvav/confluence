@@ -379,7 +379,8 @@ public final class LivingEntityEvents {
             EnchantmentBehaviors.criticalDamage(player, event);
             /// 白南瓜全套：近战暴击回复灵魂
             if (event.isCritical() && event.getDamageSource().getDirectEntity() == player
-                    && PlayerSpecialData.of(player).getArmorSetBonusKey() == ModArmorBonus.WHITE_PUMPKIN_SET) {
+                    && PlayerSpecialData.of(player).getArmorSetBonusKey() == ModArmorBonus.WHITE_PUMPKIN_SET
+            ) {
                 SoulStorage.of(player).receive(SoulSkillParameters.WHITE_PUMPKIN_CRIT_SOUL);
             }
         }
@@ -398,7 +399,8 @@ public final class LivingEntityEvents {
                 && event.getEntity() instanceof Player player
                 && ModArmorBonus.isArmorSet(player, ModArmorBonus.CLIMBING_SET)
                 && event.getEffectInstance().getEffect().value().getCategory() == MobEffectCategory.HARMFUL
-                && player.getRandom().nextFloat() < 0.2F) {
+                && player.getRandom().nextFloat() < 0.2F
+        ) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
         SweetSword.applyEffects(event);

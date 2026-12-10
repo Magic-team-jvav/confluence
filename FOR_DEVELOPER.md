@@ -122,3 +122,7 @@ public class A {
     public record B(int value) {}
 }
 ```
+
+类的静态初始化时不许调用模组注册项的get方法，如ModItems.XXX.get()，
+如确实需要写静态字段，请使用com.google.common.base.Suppliers.memoize
+或使用私有静态类延迟加载

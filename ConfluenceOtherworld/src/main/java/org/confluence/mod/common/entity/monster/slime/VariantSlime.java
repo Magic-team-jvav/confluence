@@ -8,19 +8,28 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.random.Weight;
+import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -29,7 +38,13 @@ import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.item.ConsumableItems;
 import org.confluence.mod.common.init.item.MaterialItems;
+import org.confluence.mod.util.ModUtils;
+import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
+import java.util.function.Supplier;
 
 /// 泰拉的变体史莱姆。
 ///
@@ -41,24 +56,71 @@ import org.jetbrains.annotations.NotNull;
 /// 两个字段都走原版 {@link SynchedEntityData}，服务端写入后客户端即可拿到，无需为每种变体
 /// 注册独立实体或纹理；存档同样只保存颜色与物品，枚举顺序变化不会影响旧存档。
 public class VariantSlime extends BaseSlime {
+    /// 心之史莱姆同一时间只允许存在一只，判定半径取 128 格。
+    public static final double HEART_SLIME_CHECK_RADIUS = 128.0;
     private static final String ITEM_KEY = "CarriedItem";
     private static final String TINT_KEY = "Tint";
-    private static final EntityDataAccessor<Integer> DATA_TINT =
-            SynchedEntityData.defineId(VariantSlime.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<ItemStack> DATA_ITEM =
-            SynchedEntityData.defineId(VariantSlime.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Integer> DATA_TINT = SynchedEntityData.defineId(VariantSlime.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(VariantSlime.class, EntityDataSerializers.ITEM_STACK);
     /// 以蓝史莱姆为基准；变体在此基础上乘算或加算。
     private static final float BASE_HEALTH = 13.0F;
     private static final float BASE_DAMAGE = 4.0F;
     private static final float BASE_ARMOR = 1.0F;
     private static final int BASE_SIZE = 2;
     private static final double BASE_GRAVITY = 0.08;
+    /// 按高度层划分的变体池。
+    private static final WeightedRandomList<VariantEntry> SURFACE_VARIANTS = WeightedRandomList.create(
+            variant(NatureBlocks.CLOUD_BLOCK, 0xE8F2FF, 1)
+    );
+    private static final WeightedRandomList<VariantEntry> UNDERGROUND_VARIANTS = WeightedRandomList.create(
+            variant(() -> Items.DIRT, 0x866043, 2),
+            variant(() -> Items.OAK_LOG, 0xA0764A, 2),
+            variant(() -> Items.STONE, 0x87878C, 1)
+    );
+    private static final WeightedRandomList<VariantEntry> CAVERN_VARIANTS = WeightedRandomList.create(
+            variant(() -> Items.STONE, 0x87878C, 3),
+            variant(() -> Items.COBWEB, 0xE1E1DC, 2),
+            variant(NatureBlocks.GRANITE, 0x696982, 1),
+            variant(NatureBlocks.MARBLE, 0xE1DCD2, 1),
+            variant(ConsumableItems.LIFE_CRYSTAL, 0xE14655, 1)
+    );
+    private static final WeightedRandomList<VariantEntry> HARDMODE_CAVERN_VARIANTS = WeightedRandomList.create(
+            variant(() -> Items.STONE, 0x87878C, 1),
+            variant(() -> Items.COBWEB, 0xE1E1DC, 1),
+            variant(NatureBlocks.GRANITE, 0x696982, 1),
+            variant(NatureBlocks.MARBLE, 0xE1DCD2, 1),
+            variant(ConsumableItems.LIFE_CRYSTAL, 0xE14655, 1),
+            variant(MaterialItems.RAW_COBALT, 0x2D5FD7, 2),
+            variant(MaterialItems.RAW_PALLADIUM, 0xDB7A2A, 2),
+            variant(MaterialItems.RAW_MYTHRIL, 0x3FA66B, 2),
+            variant(MaterialItems.RAW_ORICHALCUM, 0xE065B0, 2),
+            variant(MaterialItems.RAW_ADAMANTITE, 0xC23B2E, 2),
+            variant(MaterialItems.RAW_TITANIUM, 0xC9C9D6, 2)
+    );
+    private static final WeightedRandomList<VariantEntry> NO_VARIANTS = WeightedRandomList.create();
+
     /// 由 {@link #readAdditionalSaveData(CompoundTag)} 置位，避免读档时把已损失的生命回满。
     private boolean variantLoadedFromSave;
+    /// 是否已经由刷怪器或读档写入内容物；自然生成时在 `finalizeSpawn` 中补抽。
+    private boolean variantConfigured;
 
     public VariantSlime(EntityType<? extends BaseSlime> type, Level level) {
         super(type, level, true);
         applyProfile();
+    }
+
+    /// 通过 `Skyblock.Generator#getMobsAt` 自然生成时没有外部配置入口，在这里按高度补抽内容物。
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
+                                        @Nullable SpawnGroupData spawnData) {
+        if (!variantConfigured) {
+            ServerLevel serverLevel = level.getLevel();
+            VariantEntry entry = rollVariant(serverLevel, blockPosition(), getRandom());
+            if (entry != null) {
+                configure(new ItemStack(entry.item().get()), entry.tint());
+            }
+        }
+        return super.finalizeSpawn(level, difficulty, reason, spawnData);
     }
 
     @Override
@@ -85,6 +147,7 @@ public class VariantSlime extends BaseSlime {
     public void configure(ItemStack carried, int tint) {
         entityData.set(DATA_ITEM, carried.copy());
         entityData.set(DATA_TINT, tint & 0xFFFFFF);
+        this.variantConfigured = true;
     }
 
     @Override
@@ -273,6 +336,7 @@ public class VariantSlime extends BaseSlime {
         if (tag.contains(ITEM_KEY)) {
             entityData.set(DATA_ITEM, ItemStack.parseOptional(registryAccess(), tag.getCompound(ITEM_KEY)));
         }
+        this.variantConfigured = true;
     }
 
     @Override
@@ -281,4 +345,41 @@ public class VariantSlime extends BaseSlime {
         if (carried.isEmpty()) return super.getTypeName();
         return Component.translatable("entity.confluence.variant_slime.named", carried.getHoverName());
     }
+
+    private static VariantEntry variant(Supplier<? extends ItemLike> item, int tint, int weight) {
+        return new VariantEntry(item, tint, Weight.of(weight));
+    }
+
+    /// 按高度层抽取一个变体；返回 null 表示该层没有可用变体。
+    public static @Nullable VariantEntry rollVariant(ServerLevel level, BlockPos pos, RandomSource random) {
+        Optional<VariantEntry> optional = variantPool(pos.getY()).getRandom(random);
+        if (optional.isEmpty()) return null;
+        VariantEntry entry = optional.get();
+        if (entry.item().get() == ConsumableItems.LIFE_CRYSTAL.get() && hasHeartSlimeNearby(level, pos)) {
+            return null;
+        }
+        return entry;
+    }
+
+    private static WeightedRandomList<VariantEntry> variantPool(int y) {
+        if (OverworldUtils.aboveSurface(y)) return SURFACE_VARIANTS;
+        if (OverworldUtils.inUnderground(y)) return UNDERGROUND_VARIANTS;
+        if (y < OverworldUtils.getUndergroundY()) {
+            return ModUtils.isHardmode() ? HARDMODE_CAVERN_VARIANTS : CAVERN_VARIANTS;
+        }
+        return NO_VARIANTS;
+    }
+
+    private static boolean hasHeartSlimeNearby(ServerLevel level, BlockPos pos) {
+        return !level.getEntitiesOfClass(VariantSlime.class,
+                new AABB(pos).inflate(HEART_SLIME_CHECK_RADIUS),
+                slime -> slime.isAlive() && slime.isHeart()).isEmpty();
+    }
+
+    /// 变体条目：它“装着”的物品（同时决定名称与额外掉落）、渲染颜色以及抽取权重。
+    public record VariantEntry(
+            Supplier<? extends ItemLike> item,
+            int tint,
+            Weight getWeight
+    ) implements WeightedEntry {}
 }

@@ -39,10 +39,12 @@ public final class DeathEffectHandler {
     private static final int MAX_ACTIVE_PARTS = 512;
     private static final List<DeathEffect> pending = new ArrayList<>();
     private static final List<DeadBodyPartEntity> active = new ArrayList<>();
-    private static final Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> EFFECTS = new Reference2ObjectOpenHashMap<>();
-    private static final Reference2ObjectMap<EntityType<?>, ToIntFunction<?>> BLOOD_COLOR_FUNC = new Reference2ObjectOpenHashMap<>();
-    private static final Reference2IntMap<EntityType<?>> BLOOD_COLOR_RGB = Util.make(new Reference2IntOpenHashMap<>(), map -> {
-        RegisterCustomDeathEffectEvent event = new RegisterCustomDeathEffectEvent(map, EFFECTS, BLOOD_COLOR_FUNC);
+    /// 延迟到首次使用时初始化，避免在静态初始化阶段访问注册项。
+    private static final class BloodColors {
+        private static final Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> EFFECTS = new Reference2ObjectOpenHashMap<>();
+        private static final Reference2ObjectMap<EntityType<?>, ToIntFunction<?>> FUNC = new Reference2ObjectOpenHashMap<>();
+        private static final Reference2IntMap<EntityType<?>> RGB = Util.make(new Reference2IntOpenHashMap<>(), map -> {
+            RegisterCustomDeathEffectEvent event = new RegisterCustomDeathEffectEvent(map, EFFECTS, FUNC);
         event.addBloodColor(EntityType.SPIDER, 0x999999);
         event.addBloodColor(EntityType.ENDERMAN, 0x731ad0);
         event.addBloodColor(EntityType.ENDER_DRAGON, 0x731ad0);
@@ -109,7 +111,8 @@ public final class DeathEffectHandler {
         event.addBloodColor(MonsterEntities.CORRUPTOR.get(), 0x8fa660);
         event.addBloodColor(MonsterEntities.VARIANT_SLIME.get(), VariantSlime::getTintColor);
         ModLoader.postEvent(event);
-    });
+        });
+    }
     private static ClientLevel currentLevel;
     private static List<DeadBodyPartEntity> building;
     private static int reservedParts;
@@ -129,14 +132,14 @@ public final class DeathEffectHandler {
         ) return;
         spawnBlood(living);
         if (!ModClientConfigs.GORE_EFFECT.get().isInvalidFor(living, null)) {
-            EFFECTS.getOrDefault(living.getType(), DeathEffectHandler::gore).accept(living, level);
+            BloodColors.EFFECTS.getOrDefault(living.getType(), DeathEffectHandler::gore).accept(living, level);
         }
     }
 
     @SuppressWarnings("unchecked")
     public static int getBloodColor(LivingEntity living) {
-        return ((ToIntFunction<LivingEntity>) BLOOD_COLOR_FUNC.getOrDefault(living.getType(),
-                l -> BLOOD_COLOR_RGB.getOrDefault(living.getType(), 0xFF0000))).applyAsInt(living);
+        return ((ToIntFunction<LivingEntity>) BloodColors.FUNC.getOrDefault(living.getType(),
+                l -> BloodColors.RGB.getOrDefault(living.getType(), 0xFF0000))).applyAsInt(living);
     }
 
     /// 只播放爆血，转阶段等非死亡效果也可共用。

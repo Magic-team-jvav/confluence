@@ -18,9 +18,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.init.item.*;
-import org.confluence.mod.common.loot.GamePhaseLootItemCondition;
 import org.confluence.mod.common.loot.PercentageLootEntry;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.terra_curio.common.init.TCItems;
@@ -192,10 +190,6 @@ public class AddChestLootConfluenceSubProvider implements LootTableSubProvider, 
                                         .add(LootItem.lootTableItem(FlailItems.WIND_ANCHOR)
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))
                                         .add(LootItem.lootTableItem(BowItems.WIND_STRING)
-                                                .when(LootItemRandomChanceCondition.randomChance(1.0f)))
-                                        // 风页是水晶球的产物，而水晶球由只在困难模式出场的巫师出售，掉落端同样锁到血肉墙之后
-                                        .add(LootItem.lootTableItem(ManaWeaponItems.WIND_PAGE)
-                                                .when(GamePhaseLootItemCondition.builder().from(GamePhase.WALL_OF_FLESH))
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))
                                         .add(LootItem.lootTableItem(WhipItems.WIND_WHIP)
                                                 .when(LootItemRandomChanceCondition.randomChance(1.0f)))

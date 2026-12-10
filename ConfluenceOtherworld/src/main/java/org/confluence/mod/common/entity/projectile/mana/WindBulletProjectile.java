@@ -1,6 +1,7 @@
 package org.confluence.mod.common.entity.projectile.mana;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,10 +11,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.UUID;
 
 /// 风页（法书）释放的风弹。
@@ -29,6 +33,8 @@ public class WindBulletProjectile extends AbstractManaProjectile {
     /// 追踪范围。
     private static final double HOMING_RANGE = 24.0;
     private static final int MAX_AGE = 160;
+    /// 追踪只认敌怪阵营：NPC 与被动生物不参与自动索敌，正在敌视射手的猪灵/中立生物仍会被追踪。
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
 
     private @Nullable UUID targetUuid;
 
@@ -64,25 +70,18 @@ public class WindBulletProjectile extends AbstractManaProjectile {
 
     private @Nullable Entity resolveTarget() {
         if (targetUuid != null) {
-            if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            if (level() instanceof ServerLevel serverLevel) {
                 Entity entity = serverLevel.getEntity(targetUuid);
-                if (entity instanceof LivingEntity living && living.isAlive() && LibEntityUtils.canHit(getOwner(), living)) {
+                if (entity instanceof LivingEntity living && living.isAlive() && TARGETING.canKeep(getOwner(), living)) {
                     return LibEntityUtils.aimTarget(living, position());
                 }
             }
             this.targetUuid = null;
         }
-        Entity nearest = null;
-        double best = HOMING_RANGE * HOMING_RANGE;
-        for (Entity candidate : LibEntityUtils.queryHitCandidates(level(), this, new AABB(blockPosition()).inflate(HOMING_RANGE), e -> LibEntityUtils.effectTarget(e) != null)) {
-            if (candidate == getOwner() || !candidate.isAlive() || candidate.isSpectator()) continue;
-            if (!LibEntityUtils.canHit(getOwner(), candidate)) continue;
-            double distance = candidate.distanceToSqr(this);
-            if (distance < best) {
-                best = distance;
-                nearest = candidate;
-            }
-        }
+        Entity nearest = LibEntityUtils.nearest(
+                LibEntityUtils.queryHitCandidates(level(), this, new AABB(blockPosition()).inflate(HOMING_RANGE), entity -> true),
+                candidate -> TARGETING.canAcquire(getOwner(), candidate),
+                Comparator.comparingDouble(candidate -> candidate.distanceToSqr(this)));
         if (nearest != null) this.targetUuid = LibEntityUtils.encounterOwner(nearest).getUUID();
         return nearest;
     }

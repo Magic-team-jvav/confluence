@@ -56,6 +56,14 @@ public class TheHallowConversionTable extends ConversionTable {
         if (source.is(ModTags.Blocks.HALLOW_CONVERSION_CACTUS)) {
             return NatureBlocks.HALLOW_CACTUS.get();
         }
+        /// 荆棘在神圣之地无法存活，直接清除；普通垂藤与黄柳垂叶被神圣化为神圣垂藤。
+        if (source.is(NatureBlocks.CORRUPTION_THORN) || source.is(NatureBlocks.CRIMSON_THORN)) {
+            return Blocks.AIR;
+        }
+        if (source.is(NatureBlocks.FOREST_DROOPING_VINE) || source.is(NatureBlocks.CORRUPT_DROOPING_VINE)
+                || source.is(NatureBlocks.CRIMSON_DROOPING_VINE) || source.is(NatureBlocks.YELLOW_WILLOW_DROOPING_LEAVES)) {
+            return NatureBlocks.HALLOW_DROOPING_VINE.get();
+        }
 
         // 自然感染仅在困难模式转换岩石和矿石。
         if (!hardmode) {

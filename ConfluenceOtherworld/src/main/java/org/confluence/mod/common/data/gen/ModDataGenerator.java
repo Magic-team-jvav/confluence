@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 @Mod.EventBusSubscriber(modid = Confluence.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ModDataGenerator {
     public static final Ingredient INGOTS_EVIL = fromTags(ModTags.Items.INGOTS_CRIMTANE, ModTags.Items.INGOTS_DEMONITE);
+    public static final Ingredient INGOTS_ADAMANTITE_AND_TITANIUM = fromTags(ModTags.Items.INGOTS_ADAMANTITE, ModTags.Items.INGOTS_TITANIUM);
 
     @SafeVarargs
     private static Ingredient fromTags(TagKey<Item>... tags) {

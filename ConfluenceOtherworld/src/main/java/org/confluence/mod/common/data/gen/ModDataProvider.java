@@ -203,7 +203,8 @@ public class ModDataProvider {
             )));
             context.register(OverworldUtils.SKYBLOCK, new WorldPreset(Map.of(
                     LevelStem.OVERWORLD, new LevelStem(overworld, new Skyblock.Generator(
-                            context.lookup(Registries.BIOME).getOrThrow(Biomes.THE_VOID)
+                            context.lookup(Registries.BIOME).getOrThrow(Biomes.THE_VOID),
+                            context.lookup(Registries.BIOME).getOrThrow(Biomes.PLAINS)
                     )),
                     LevelStem.NETHER, nether,
                     LevelStem.END, end

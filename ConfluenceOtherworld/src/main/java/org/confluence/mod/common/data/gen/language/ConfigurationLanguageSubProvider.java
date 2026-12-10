@@ -276,6 +276,8 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.dragonChargePlayer.tooltip", "When enabled, the Ender Dragon will dive to attack players", "开启后，末影龙将会俯冲攻击玩家");
         language.add("confluence.configuration.dropsTombstone", "Drops Tombstone", "掉落墓石");
         language.add("confluence.configuration.dropsTombstone.tooltip", "When enabled，allows player to drops tombstone after death", "启用时，允许玩家死亡后掉落墓石");
+        language.add("confluence.configuration.virtualEntityFirstPersonFade", "First-Person Virtual Entity Fade", "第一人称虚拟实体淡出");
+        language.add("confluence.configuration.virtualEntityFirstPersonFade.tooltip", "Fade nearby virtual entities in first person.", "第一人称下淡出靠近视角的虚拟实体。");
         language.add("confluence.configuration.enableNonSpiderModel", "Spider Harmonization", "蜘蛛和谐");
         language.add("confluence.configuration.enableNonSpiderModel.tooltip", "Replace vanilla spiders and Confluence spiders, including sand poachers, with non-spider models. Requires a game restart.", "将原版蜘蛛与汇流蜘蛛（含沙贼）替换为蜘蛛娘模型；血爬虫使用专用外观。需要重启游戏。");
         language.add("confluence.configuration.enemyDropsMoney", "Enemy Drops Money", "敌怪掉落钱币");

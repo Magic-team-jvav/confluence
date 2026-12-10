@@ -97,6 +97,7 @@ public final class ModClientConfigs {
     public static IntValue EXTRA_INVENTORY_BUTTON_OFFSET_X;
     public static IntValue EXTRA_INVENTORY_BUTTON_OFFSET_Y;
 
+    public static BooleanValue VIRTUAL_ENTITY_FIRST_PERSON_FADE;
     public static BooleanValue ENABLE_NON_SPIDER_MODEL;
     public static BooleanValue MUTE_WARDEN_SOUND;
     public static BooleanValue BLOODY_EFFECT;
@@ -237,6 +238,7 @@ public final class ModClientConfigs {
         }
         {
             builder.push("Entity");
+            VIRTUAL_ENTITY_FIRST_PERSON_FADE = builder.comment("Fade nearby virtual entities in first person.").define("virtualEntityFirstPersonFade", true);
             ENABLE_NON_SPIDER_MODEL = builder.worldRestart().define("enableNonSpiderModel", false);
             MUTE_WARDEN_SOUND = builder.define("muteWardenSound", false);
             BLOODY_EFFECT = builder.define("bloodyEffect", true);

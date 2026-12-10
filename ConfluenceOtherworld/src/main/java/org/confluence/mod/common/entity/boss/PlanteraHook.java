@@ -115,6 +115,10 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
 
     @Override
     protected void tickPart(Plantera master) {
+        if (getHookIndex() >= Plantera.HOOK_COUNT) {
+            if (!level().isClientSide) discard();
+            return;
+        }
         master.bindHook(this);
         if (level().isClientSide) return;
 
@@ -209,7 +213,7 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
 
     @Override
     protected void readPartSaveData(CompoundTag tag) {
-        entityData.set(HOOK_INDEX, Mth.clamp(tag.getInt(HOOK_INDEX_TAG), 0, Plantera.HOOK_COUNT - 1));
+        entityData.set(HOOK_INDEX, Math.max(0, tag.getInt(HOOK_INDEX_TAG)));
         setAnchor(tag.contains(ANCHOR_TAG) ? BlockPos.of(tag.getLong(ANCHOR_TAG)) : null);
         setState(State.fromOrdinal(tag.getInt(STATE_TAG)));
     }

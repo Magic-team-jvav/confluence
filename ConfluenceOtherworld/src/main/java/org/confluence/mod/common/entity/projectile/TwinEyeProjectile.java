@@ -1,7 +1,6 @@
 package org.confluence.mod.common.entity.projectile;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,7 +22,6 @@ import org.confluence.mod.common.entity.boss.Retinazer;
 import org.confluence.mod.common.entity.boss.Spazmatism;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.entity.ModEntities;
-import org.joml.Vector3f;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 
@@ -41,10 +39,6 @@ public final class TwinEyeProjectile extends StraightMonsterProjectile {
     private static final int FLAME_BALL_LIFETIME = 100;
     /// 诅咒焰球的随机散布强度。
     private static final float FLAME_BALL_INACCURACY = 1.5F;
-    /// 单枚持续喷火弹体的寿命，单位 tick；与初速、阻力共同决定射程。
-    private static final int STREAM_LIFETIME = 45;
-    /// 持续喷火的随机散布强度。
-    private static final float STREAM_INACCURACY = 5.0F;
     /// 持续火焰每 tick 保留的速度比例，越大射程越远。
     private static final double STREAM_DRAG = 0.97;
     /// 传奇直喷魔焰的下落加速度，单位格/tick²。
@@ -95,7 +89,6 @@ public final class TwinEyeProjectile extends StraightMonsterProjectile {
     /// 分裂魔焰每 tick 向目标方向修正的比例，范围 0–1。
     private static final double RAIN_TRACKING = 0.24;
 
-    private static final DustParticleOptions CURSED_FLAME = new DustParticleOptions(new Vector3f(0.35F, 1.0F, 0.05F), 1.2F);
     private static final byte FLAME_BURST_EVENT = 64;
     private final Variant variant;
     private ParticleEmitter flameEmitter;
@@ -117,12 +110,11 @@ public final class TwinEyeProjectile extends StraightMonsterProjectile {
         entityData.define(RAIN, false);
     }
 
-    public void configureFlame(AbstractTwinEye owner, Vec3 targetPosition, float damage, float velocity, boolean stream, boolean lingering) {
+    public void configureFlame(AbstractTwinEye owner, Vec3 targetPosition, float damage, float velocity, boolean lingering) {
         Vec3 origin = owner.getMuzzlePosition(1.0F);
         configureAimed(owner, origin, targetPosition.subtract(origin),
-                damage, velocity, stream ? STREAM_INACCURACY : FLAME_BALL_INACCURACY, stream ? STREAM_LIFETIME : FLAME_BALL_LIFETIME);
+                damage, velocity, FLAME_BALL_INACCURACY, FLAME_BALL_LIFETIME);
         entityData.set(ARCING, false);
-        entityData.set(STREAM, stream);
         entityData.set(LINGERING, lingering);
     }
 
@@ -201,18 +193,13 @@ public final class TwinEyeProjectile extends StraightMonsterProjectile {
             super.tick();
         }
         if (!level().isClientSide || isRemoved() || variant == Variant.LASER) return;
+        if (entityData.get(STREAM) && !entityData.get(ARCING) && !isGiantFlame() && !entityData.get(RAIN))
+            return;
         if (flameEmitter == null || flameEmitter.isRemoved()) {
-            String effect = isGiantFlame() ? "spazmatism_combo_wait_fireball_1"
-                    : entityData.get(RAIN) ? "retinazer_combo_fire_fire_rain_1" : "cursed_flames";
+            String effect = isGiantFlame() ? "spazmatism_combo_fireball" : "spazmatism_fireball";
             flameEmitter = new ParticleEmitter(level(), position(), Confluence.asResource(effect));
             flameEmitter.attachEntity(this);
             MolangParticleEngine.INSTANCE.addEmitter(flameEmitter);
-        }
-        /// 新联动特效全部由粒子风暴定义维护，不再叠加逐刻生成的原版粒子。
-        if (isGiantFlame() || entityData.get(RAIN)) return;
-        int count = entityData.get(STREAM) || entityData.get(GROUNDED) ? 8 : 4;
-        for (int i = 0; i < count; i++) {
-            level().addParticle(CURSED_FLAME, getRandomX(0.5), getRandomY(), getRandomZ(0.5), 0, 0.02, 0);
         }
     }
 

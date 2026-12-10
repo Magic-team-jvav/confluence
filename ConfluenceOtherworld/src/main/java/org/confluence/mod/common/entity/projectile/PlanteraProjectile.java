@@ -33,6 +33,8 @@ public class PlanteraProjectile extends StraightMonsterProjectile {
     private static final double THORN_GRAVITY = 0.065;
     // 刺球每 tick 朝目标施加的水平加速度（格/tick²），竖直运动仍由重力决定。
     private static final double THORN_TRACKING = 0.025;
+    // 专家及以上刺球每刻向目标施加的水平加速度。
+    private static final double EXPERT_THORN_TRACKING = 0.04;
     // 专家及以上种子每 tick 混入目标方向的比例，转向后保持原速。
     private static final double SEED_TRACKING = 0.045;
     // 叶片去程每 tick 混入目标方向的比例，与侧向偏转共同形成弧线。
@@ -77,12 +79,13 @@ public class PlanteraProjectile extends StraightMonsterProjectile {
         Variant mode = variant();
         LivingEntity target = getOwner() instanceof Mob owner ? owner.getTarget() : null;
         Vec3 aim = target != null && target.isAlive() ? target.getBoundingBox().getCenter().subtract(position()) : Vec3.ZERO;
+        boolean expert = LibUtils.isAtLeastExpert(level());
         return switch (mode) {
             case SEED, POISON_SEED, SPLITTING_SEED ->
-                    LibUtils.isAtLeastExpert(level()) ? steer(velocity, aim, SEED_TRACKING) : velocity;
+                    expert ? steer(velocity, aim, SEED_TRACKING) : velocity;
             case SEED_FRAGMENT -> velocity;
             case THORN_BALL ->
-                    velocity.add(aim.multiply(1, 0, 1).normalize().scale(THORN_TRACKING)).add(0, -THORN_GRAVITY, 0);
+                    velocity.add(aim.multiply(1, 0, 1).normalize().scale(expert ? EXPERT_THORN_TRACKING : THORN_TRACKING)).add(0, -THORN_GRAVITY, 0);
             case SPORE ->
                     new Vec3(velocity.x * 0.98, Math.max(-SPORE_TERMINAL_SPEED, velocity.y - SPORE_GRAVITY), velocity.z * 0.98);
             case PLANTING_SEED -> velocity.add(0, -0.065, 0);

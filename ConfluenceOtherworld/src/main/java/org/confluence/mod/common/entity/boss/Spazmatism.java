@@ -9,21 +9,28 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.projectile.TwinEyeProjectile;
+import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
 import org.confluence.mod.util.AchievementUtils;
 import org.joml.Matrix4x3f;
+import org.joml.Quaternionf;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 
@@ -31,6 +38,7 @@ import java.util.UUID;
 
 // 魔焰眼：一阶段同高射击与旋转喷火长冲刺交替，二阶段持续喷焰与快速冲刺交替。
 public class Spazmatism extends AbstractTwinEye {
+    private static final EntityDataAccessor<Boolean> BREATHING_FIRE = SynchedEntityData.defineId(Spazmatism.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> COMBO_CHARGING = SynchedEntityData.defineId(Spazmatism.class, EntityDataSerializers.BOOLEAN);
 
     /// 靠近阶段至少持续的时间，单位 tick。
@@ -82,12 +90,17 @@ public class Spazmatism extends AbstractTwinEye {
     private static final double FLAME_MAX_LEAD = 2;
     /// 传奇难度喷火拦截预测的最大偏移，单位格。
     private static final double LEGENDARY_FLAME_MAX_LEAD = 3;
-    /// 二阶段一轮持续喷火的时间，单位 tick；不控制单枚火焰射程。
+    /// 二阶段一轮持续喷火的时间，单位为刻。
     private static final int STREAM_TICKS = 140;
-    /// 二阶段持续喷火的发射间隔，单位 tick。
+    /// 二阶段火束伤害判定的间隔，单位为刻。
     private static final int STREAM_INTERVAL_TICKS = 2;
-    /// 二阶段持续火焰初速，单位格/tick；与弹体寿命、阻力共同决定射程。
-    private static final float STREAM_SPEED = 1.2F;
+    /// 二阶段火束从嘴部量起的最大射程，单位为格。
+    private static final double STREAM_RANGE = 12.0;
+    // 火束在嘴部和最大射程处的半宽，单位为格。
+    private static final double STREAM_START_RADIUS = 0.35;
+    private static final double STREAM_END_RADIUS = 2.65;
+    // 火束命中后附加的诅咒狱火时长，单位为刻。
+    private static final int STREAM_CURSED_INFERNO_TICKS = 100;
     /// 连续喷火音效的最短播放间隔，单位 tick。
     private static final int STREAM_SOUND_INTERVAL_TICKS = 14;
 
@@ -147,6 +160,9 @@ public class Spazmatism extends AbstractTwinEye {
     private static final int TRANSFORM_TICKS = 49;
 
     private ParticleEmitter comboChargeEmitter;
+    private ParticleEmitter breathEmitter;
+    // 最近一次结算火束的实体刻数，用于同步喷火粒子的启停。
+    private int lastBreathShot = -STREAM_INTERVAL_TICKS - 1;
     private UUID comboFlame;
     private Vec3 comboAim = Vec3.ZERO;
     private int comboCooldown;
@@ -168,12 +184,18 @@ public class Spazmatism extends AbstractTwinEye {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(COMBO_CHARGING, false);
+        entityData.define(BREATHING_FIRE, false);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide) {
+            entityData.set(BREATHING_FIRE, isAlive() && isTransformed() && !isParalyzed()
+                    && state == State.FIRE && tickCount - lastBreathShot <= STREAM_INTERVAL_TICKS);
+            return;
+        }
+        updateBreathEmitter();
         if (!entityData.get(COMBO_CHARGING) || isRemoved() || isParalyzed()) {
             if (comboChargeEmitter != null) {
                 comboChargeEmitter.remove();
@@ -192,6 +214,27 @@ public class Spazmatism extends AbstractTwinEye {
             transform.translation((float) offset.x, (float) offset.y, (float) offset.z);
             comboChargeEmitter.setLocalSpace(transform);
         }
+    }
+
+    private void updateBreathEmitter() {
+        if (!entityData.get(BREATHING_FIRE) || !isAlive() || isRemoved() || isParalyzed()) {
+            if (breathEmitter != null) {
+                breathEmitter.remove();
+                breathEmitter = null;
+            }
+            return;
+        }
+        if (breathEmitter == null || breathEmitter.isRemoved()) {
+            breathEmitter = new ParticleEmitter(level(), position(), Confluence.asResource("hellfire_exhaust_flame"));
+            breathEmitter.attachEntity(this);
+            MolangParticleEngine.INSTANCE.addEmitter(breathEmitter);
+        }
+
+        // 发射器固定在嘴部，将粒子定义的正 Z 方向转到模型当前朝向。
+        Vec3 offset = getMuzzlePosition(1.0F).subtract(position());
+        Vec3 direction = breathDirection(offset);
+        breathEmitter.setLocalSpace(new Matrix4x3f().translation((float) offset.x, (float) offset.y, (float) offset.z)
+                .rotate(new Quaternionf().rotationTo(0, 0, 1, (float) direction.x, (float) direction.y, (float) direction.z)));
     }
 
     @Override
@@ -258,7 +301,8 @@ public class Spazmatism extends AbstractTwinEye {
             case FIRE -> {
                 approach(target);
                 if (--shotTimer <= 0 && hasFiringLine(getMuzzlePosition(1.0F), target)) {
-                    fireFlame(target);
+                    if (isTransformed()) breatheFire();
+                    else fireFlame(target);
                     shotTimer = isTransformed() ? STREAM_INTERVAL_TICKS : FLAME_BALL_INTERVAL_TICKS;
                 }
                 int fireDuration = isTransformed() ? STREAM_TICKS : FIRE_TICKS;
@@ -421,15 +465,42 @@ public class Spazmatism extends AbstractTwinEye {
         if (!(level() instanceof ServerLevel serverLevel)) return;
         TwinEyeProjectile flame = ModEntities.SPAZMATISM_FLAME.get().create(serverLevel);
         if (flame == null) return;
-        Vec3 aim = predictInterceptPosition(target, getMuzzlePosition(1.0F),
-                isTransformed() ? STREAM_SPEED : FLAME_BALL_SPEED, 0, legendaryCombat() ? LEGENDARY_FLAME_MAX_LEAD : FLAME_MAX_LEAD);
-        flame.configureFlame(this, aim, (float) getAttributeValue(Attributes.ATTACK_DAMAGE),
-                isTransformed() ? STREAM_SPEED : FLAME_BALL_SPEED, isTransformed(), legendaryCombat());
-        serverLevel.addFreshEntity(flame);
-        if (!isTransformed()) {
+        Vec3 aim = predictInterceptPosition(target, getMuzzlePosition(1.0F), FLAME_BALL_SPEED, 0, legendaryCombat() ? LEGENDARY_FLAME_MAX_LEAD : FLAME_MAX_LEAD);
+        flame.configureFlame(this, aim, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), FLAME_BALL_SPEED, legendaryCombat());
+        if (serverLevel.addFreshEntity(flame)) {
             playSound(ModSoundEvents.ITEM_FLAME_CAST.get(), 0.6F, 1.0F);
-        } else {
-            playStreamSound();
+        }
+    }
+
+    private Vec3 breathDirection(Vec3 muzzleOffset) {
+        return muzzleOffset.subtract(0, getBbHeight() * 0.5, 0).normalize();
+    }
+
+    private void breatheFire() {
+        lastBreathShot = tickCount;
+        playStreamSound();
+
+        Vec3 mouth = getMuzzlePosition(1.0F);
+        Vec3 direction = breathDirection(mouth.subtract(position()));
+        Vec3 limit = mouth.add(direction.scale(STREAM_RANGE));
+        Vec3 end = level().clip(new ClipContext(mouth, limit, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
+        float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+
+        // 每次结算使用一条从嘴部延伸的火束。查找范围只用于粗筛，命中仍需穿过火束。
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, new AABB(mouth, end).inflate(STREAM_END_RADIUS),
+                entity -> entity != this && LibEntityUtils.canMobHit(this, entity))) {
+            AABB bounds = victim.getBoundingBox();
+            Vec3 center = bounds.getCenter();
+            double distance = center.subtract(mouth).dot(direction);
+            // 按实际射程计算扩散，火束被方块截短时不会提前变宽。
+            double progress = Mth.clamp(distance / STREAM_RANGE, 0, mouth.distanceTo(end) / STREAM_RANGE);
+            AABB hitbox = bounds.inflate(Mth.lerp(progress, STREAM_START_RADIUS, STREAM_END_RADIUS));
+            if (!hitbox.contains(mouth) && hitbox.clip(mouth, end).isEmpty()) continue;
+            if (level().clip(new ClipContext(mouth, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS)
+                continue;
+            if (victim.hurt(damageSources().mobAttack(this), damage)) {
+                victim.addEffect(new MobEffectInstance(ModEffects.CURSED_INFERNO.get(), STREAM_CURSED_INFERNO_TICKS));
+            }
         }
     }
 

@@ -203,7 +203,7 @@ public final class BossEntities {
                             .attribute(Attributes.ATTACK_DAMAGE, when(mob -> ((Plantera) mob).getPhase() == 0, 52, 73))
                             .attribute(Attributes.ARMOR, when(mob -> ((Plantera) mob).getPhase() == 0, 33, 18))
                             .attribute(Attributes.ARMOR_TOUGHNESS, 8)
-                            .moveSpeed(0.2))
+                            .moveSpeed(when(mob -> ((Plantera) mob).getPhase() == 0, Plantera.ENRAGED_PHASE_ONE_MOVE_SPEED, Plantera.ENRAGED_PHASE_TWO_MOVE_SPEED)))
                     .build());
     public static final RegistryObject<EntityType<PlanteraHook>> PLANTERA_HOOK = withAttributes(registerEntity("plantera_hook", "世纪之花钩", EntityType.Builder.of(PlanteraHook::new, MobCategory.MONSTER).sized(1.25F * Plantera.MODEL_SCALE, 1.25F * Plantera.MODEL_SCALE).clientTrackingRange(10).updateInterval(1).noSave()),
             () -> CreatureAttributeBuilder.boss().maxHealth(2080).armor(11).armorToughness(4).armorPenetration(10).attackDamage(32).knockbackResistance(0.1).followRange(64).build());

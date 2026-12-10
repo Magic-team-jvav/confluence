@@ -77,11 +77,13 @@ public class Plantera extends BaseBoss implements GeoEntity {
     /// 藤钩与本体之间允许的最大牵引长度，单位格。
     private static final double HOOK_TETHER_LENGTH = 48.0;
     /// 一阶段移动速度上限，单位格/tick。
-    public static final double PHASE_ONE_MOVE_SPEED = 0.13;
+    public static final double PHASE_ONE_MOVE_SPEED = 0.195;
     /// 二阶段移动速度上限，单位格/tick。
-    public static final double PHASE_TWO_MOVE_SPEED = 0.26;
-    /// 激怒状态的移动速度上限，单位格/tick。
-    private static final double ENRAGED_MOVE_SPEED = 0.2;
+    public static final double PHASE_TWO_MOVE_SPEED = 0.39;
+    /// 一阶段狂暴时的追击速度上限，单位格/tick。
+    public static final double ENRAGED_PHASE_ONE_MOVE_SPEED = 0.624;
+    /// 二阶段狂暴时的追击速度上限，单位格/tick。
+    public static final double ENRAGED_PHASE_TWO_MOVE_SPEED = 0.819;
     /// 追踪目标时每 tick 的速度调整幅度。
     private static final double MOVE_ACCELERATION = 0.1;
     /// 被击毁的触手开始重建前的基础等待时间，单位 tick。
@@ -158,10 +160,14 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private static final double FIRING_ALIGNMENT = Math.cos(Math.toRadians(12));
     // 每段冲刺锁定方向前的最短准备时间（tick）。
     private static final int DASH_WINDUP_TICKS = 10;
+    // 转向还未对齐时，冲刺蓄力最多等待的总时长，单位为刻。
+    private static final int MAX_DASH_WINDUP_TICKS = 20;
     // 每段冲刺持续时间（tick）。
     private static final int DASH_TICKS = 12;
     // 冲刺基础速度（格/tick），狂暴时另乘冲刺倍率。
     private static final double DASH_SPEED = 1.25;
+    // 二阶段恢复结束后，目标达到这个距离（格）便优先冲刺。
+    private static final double PURSUIT_DASH_DISTANCE = 12.0;
     // 一次扇形撒播的落地种子数量。
     private static final int PLANTING_SEEDS = 5;
     // 浓花粉的伤害半径（格）。
@@ -294,15 +300,13 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
         if (!level().isClientSide) {
             if (tickCount == 1 || tickCount % 20 == 0) ensureHooks();
-            if (enragedTicks > 0) {
-                enragedTicks--;
-            }
-
             LivingEntity target = getTarget();
             if (target != null && (!OverworldUtils.isJungle(level().getBiome(target.blockPosition()))
                     || !OverworldUtils.belowSurface(target.getY())
                     || OverworldUtils.inUnderworld(target.level().dimension(), target.getY()))) {
                 enrage();
+            } else {
+                enragedTicks = 0;
             }
 
             // 第二阶段持续维护固定槽位的附着触手。
@@ -395,8 +399,8 @@ public class Plantera extends BaseBoss implements GeoEntity {
             case DASH_WINDUP -> windUpDash();
             case DASH -> dash();
             case SPLITTING_SEED -> {
-                if (alignedForAttack()) {
-                    fire(Variant.SPLITTING_SEED, getLookAngle().scale(SEED_SPEED * 0.8));
+                if (alignedForAttack() || actionTicks >= MAX_DASH_WINDUP_TICKS) {
+                    fire(Variant.SPLITTING_SEED, aim(combatTarget).scale(SEED_SPEED * 0.8));
                     begin(CombatState.RECOVER);
                 }
                 yield holdPosition();
@@ -449,6 +453,10 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
         hitWithBody();
         if (actionTicks < PHASE_TWO_RECOVERY) return false;
+        if (distanceToSqr(combatTarget) >= PURSUIT_DASH_DISTANCE * PURSUIT_DASH_DISTANCE) {
+            startDash(1);
+            return holdPosition();
+        }
         switch (getRandom().nextInt(5)) {
             case 0 -> startDash(1);
             case 1 -> begin(CombatState.PLANT_SEEDS);
@@ -473,6 +481,10 @@ public class Plantera extends BaseBoss implements GeoEntity {
         for (int step = 0; step < TERRARIA_TICKS_PER_GAME_TICK; step++) {
             basicClock += acceleration;
             if (basicClock <= BASIC_FIRE_THRESHOLD) continue;
+            if (!hasLineOfSight(combatTarget)) {
+                basicClock = 0;
+                continue;
+            }
             int cooldownCost = shootBasic(combatTarget);
             if (cooldownCost < 0) {
                 basicClock = BASIC_FIRE_THRESHOLD;
@@ -585,9 +597,12 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private boolean windUpDash() {
-        if (actionTicks >= DASH_WINDUP_TICKS && alignedForAttack()) {
+        // 远处目标持续移动时，转向对齐不能无限延长冲刺蓄力。
+        if (actionTicks >= DASH_WINDUP_TICKS && (alignedForAttack() || actionTicks >= MAX_DASH_WINDUP_TICKS)) {
             dashVelocity = aim(combatTarget).scale(DASH_SPEED * (isEnraged() ? 1.4 : 1));
             begin(CombatState.DASH);
+            setDeltaMovement(dashVelocity);
+            return true;
         }
         return holdPosition();
     }
@@ -871,7 +886,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         Vec3 acceleration = desired.subtract(getBoundingBox().getCenter()).normalize().scale(MOVE_ACCELERATION);
 
         double maximumSpeed = isEnraged()
-                ? ENRAGED_MOVE_SPEED
+                ? (getPhase() == 0 ? ENRAGED_PHASE_ONE_MOVE_SPEED : ENRAGED_PHASE_TWO_MOVE_SPEED)
                 : getPhase() == 0
                 ? PHASE_ONE_MOVE_SPEED
                 : PHASE_TWO_MOVE_SPEED;
@@ -889,13 +904,12 @@ public class Plantera extends BaseBoss implements GeoEntity {
         setDeltaMovement(velocity);
     }
 
-    /// 进入或刷新 200 tick 的狂暴窗口。只有首次进入时播放咆哮；
-    /// 持续缺少锚点或玩家仍在范围外只刷新计时，不会每 tick 重复播放声音。
+    /// 目标离开地下丛林时进入狂暴，首次进入时播放咆哮。
     private void enrage() {
         if (enragedTicks <= 0) {
             playSound(ModSoundEvents.ROAR.get());
         }
-        enragedTicks = 200;
+        enragedTicks = 1;
     }
 
     public boolean isEnraged() {
@@ -944,7 +958,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         return false;
     }
 
-    // 本体独立计时。传奇的六个花钩也各自计时，互不占用再生间隔。
+    // 本体独立计时。传奇的各个花钩也各自计时，互不占用再生间隔。
     private void tickTentacleRegrowth() {
         if (!(level() instanceof ServerLevel server)) return;
         for (int group = 0; group < (isLegendary() ? regenerationTicks.length : 1); group++) {
@@ -1147,7 +1161,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         }
         entityData.set(DATA_PHASE, Mth.clamp(tag.getInt(PHASE_TAG), 0, 1));
         destroyedTentacles = tag.getLong("DestroyedTentacles");
-        enragedTicks = Mth.clamp(tag.getInt(ENRAGED_TICKS_TAG), 0, 200);
+        enragedTicks = Mth.clamp(tag.getInt(ENRAGED_TICKS_TAG), 0, 1);
         java.util.Arrays.fill(hooks, null);
         java.util.Arrays.fill(tentacles, null);
     }

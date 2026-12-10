@@ -106,6 +106,7 @@ public final class ModClientConfigs {
     public static EnumValue<IndicatorMode> DAMAGE_INDICATOR;
     public static EnumValue<IndicatorMode> HEAL_INDICATOR;
     public static BooleanValue WEAPON_PLAYER_ANIMATION;
+    public static BooleanValue VIRTUAL_ENTITY_FIRST_PERSON_FADE;
 
     public static IntValue MIN_ECTO_MIST_EFFECT_RADIUS;
 
@@ -247,6 +248,7 @@ public final class ModClientConfigs {
             DAMAGE_INDICATOR = builder.defineEnum("damageIndicator", IndicatorMode.VIRTUAL);
             HEAL_INDICATOR = builder.defineEnum("healIndicator", IndicatorMode.VIRTUAL);
             WEAPON_PLAYER_ANIMATION = builder.gameRestart().define("weaponPlayerAnimation", true);
+            VIRTUAL_ENTITY_FIRST_PERSON_FADE = builder.comment("Fade nearby virtual entities in first person.").define("virtualEntityFirstPersonFade", true);
             builder.pop();
         }
         {

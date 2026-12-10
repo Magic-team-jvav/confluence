@@ -485,6 +485,8 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.townSuppressesEnemySpawning.tooltip", "Allow town population to suppress natural enemy spawning. Town critters remain enabled.", "允许城镇人口抑制敌怪自然生成；不影响城镇小动物生成。");
         language.add("confluence.configuration.villagerInvulnerableToPlayer", "Villagers Immune to Player Damage", "村民免疫玩家伤害");
         language.add("confluence.configuration.villagerInvulnerableToPlayer.tooltip", "When enabled, villagers are immune to damage caused by players, except creative players.", "开启后，村民免疫玩家造成的伤害，创造模式玩家除外。");
+        language.add("confluence.configuration.virtualEntityFirstPersonFade", "First-Person Virtual Entity Fade", "第一人称虚拟实体淡出");
+        language.add("confluence.configuration.virtualEntityFirstPersonFade.tooltip", "Fade nearby virtual entities in first person.", "第一人称下淡出靠近视角的虚拟实体。");
         language.add("confluence.configuration.waystonesPylonNonCost", "Enable pylons to not consume experience", "启用晶塔不花费经验功能");
         language.add("confluence.configuration.weaponInputButton.left", "Left Mouse Button", "鼠标左键");
         language.add("confluence.configuration.weaponInputButton.right", "Right Mouse Button", "鼠标右键");

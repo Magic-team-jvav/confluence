@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntity;
 import org.confluence.mod.common.summoner.attachmentEntity.PathNode;
 import org.joml.Quaternionf;
@@ -71,7 +72,7 @@ public abstract class AbstractAttachmentEntityRenderer<T extends AttachmentEntit
     protected float getAlphaModify() {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || !minecraft.options.getCameraType().isFirstPerson()) {
+        if (player == null || !minecraft.options.getCameraType().isFirstPerson() || !ModClientConfigs.VIRTUAL_ENTITY_FIRST_PERSON_FADE.get()) {
             return 1.0F;
         }
         Vec3 entityPos = context.visualNode.pos();

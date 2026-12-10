@@ -129,7 +129,10 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     private Player interactingPlayer;
     private int dialogExpiresAt;
     private final NPCCombatProfile combatProfile;
+    // 停止战斗或受击后，延迟五秒才开始自然回血。
+    private static final int HEALTH_REGEN_COMBAT_DELAY = 100;
     private double healthRegenerationProgress;
+    private int healthRegenerationDelay;
 
     public BaseNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
         super(type, level);
@@ -450,6 +453,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         chatForceCooldown = source.chatForceCooldown;
         chatDisplayTicks = source.currentChat == null ? 0 : source.chatDisplayTicks;
         healthRegenerationProgress = source.healthRegenerationProgress;
+        healthRegenerationDelay = source.healthRegenerationDelay;
         CompoundTag chatState = source.currentChat == null ? new CompoundTag() : source.entityData.get(DATA_CHAT).copy();
         /// 新实体的客户端也使用剩余展示时间，不能因重新跟踪而把旧气泡重新播放完整一轮。
         if (source.currentChat != null) chatState.putInt("DisplayTicks", chatDisplayTicks);
@@ -513,6 +517,16 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     /// 按注册默认值或数据包覆盖累计自然恢复，支持低于每秒 1 点的精确速率。
     private void tickHealthRegeneration() {
+        if (getTarget() != null && getTarget().isAlive()) {
+            healthRegenerationDelay = HEALTH_REGEN_COMBAT_DELAY;
+            healthRegenerationProgress = 0;
+            return;
+        }
+        if (healthRegenerationDelay > 0) {
+            healthRegenerationDelay--;
+            return;
+        }
+        if (!isAlive()) return;
         if (getHealth() >= getMaxHealth()) {
             healthRegenerationProgress = 0;
             return;
@@ -520,7 +534,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         healthRegenerationProgress += combatProfile.healthRegeneration(this) / 20.0;
         int amount = (int) healthRegenerationProgress;
         if (amount <= 0) return;
-        setHealth(Math.min(getMaxHealth(), getHealth() + amount));
+        heal(Math.min(getMaxHealth() - getHealth(), amount));
         healthRegenerationProgress -= amount;
     }
 
@@ -679,6 +693,8 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
+            healthRegenerationDelay = HEALTH_REGEN_COMBAT_DELAY;
+            healthRegenerationProgress = 0;
             leaveChair();
             Player player = interactingPlayer;
             interactingPlayer = null;

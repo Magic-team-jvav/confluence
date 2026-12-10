@@ -1013,10 +1013,15 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(CritterEntities.MYSTIC_FROG.get(), LootTable.lootTable());
         /// 腐化企鹅 / 猩红企鹅 缺少未加入物品：Pedguin 套装（兜帽/夹克/裤子，三选一 2%）；物品齐备后再建表
         /// 臭虫、萤火虫、松露虫、蚜虫、荧光虫、金鱼三者与侏儒在泰拉均无掉落，一律不建表
+        // 风页改为愤怒雨云怪掉落：与雨云魔杖各自独立成池，2% 命中，不影响雨云魔杖的概率（与 1.20.1 版一致）
         add(MonsterEntities.ANGRY_NIMBUS.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(100.0 / 15, LootItem.lootTableItem(ManaWeaponItems.NIMBUS_ROD).apply(LootingBonusCountFunction.lootingBonusCount(registries)))
+                        )))
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.independent(false,
+                                PercentageLootEntry.rule(2, LootItem.lootTableItem(ManaWeaponItems.WIND_PAGE))
                         )))
         );
         add(MonsterEntities.ANGRY_DANDELION.get(), LootTable.lootTable()

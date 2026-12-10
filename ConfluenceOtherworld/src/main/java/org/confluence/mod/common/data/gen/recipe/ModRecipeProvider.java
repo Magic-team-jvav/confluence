@@ -326,6 +326,16 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
         workshop(recipeOutput, AccessoryItems.BAND_OF_MEDIUMSHIP.toStack(), EnvironmentLevelAccess.matcher(null, null, true), Ingredient.of(AccessoryItems.BAND_OF_SOUL), Ingredient.of(AccessoryItems.BAND_OF_STARPOWER));
         workshop(recipeOutput, AccessoryItems.SOULCERER_EMBLEM.toStack(), EnvironmentLevelAccess.matcher(null, null, true), Ingredient.of(TCItems.WARRIOR_EMBLEM, TCItems.RANGER_EMBLEM, TCItems.SORCERER_EMBLEM, AccessoryItems.SUMMONER_EMBLEM));
         workshop(recipeOutput, TCItems.CELL_PHONE.toStack(), Ingredient.of(TCItems.PDA), Ingredient.of(ToolItems.ICE_MIRROR));
+        // 悠悠球：白绳 + 各色平衡锤 → 串接平衡锤
+        workshop(recipeOutput, "strung_counterweight_black", AccessoryItems.STRUNG_COUNTERWEIGHT.toStack(), Ingredient.of(AccessoryItems.WHITE_YOYO_STRING), Ingredient.of(AccessoryItems.BLACK_COUNTERWEIGHT));
+        workshop(recipeOutput, "strung_counterweight_purple", AccessoryItems.STRUNG_COUNTERWEIGHT.toStack(), Ingredient.of(AccessoryItems.WHITE_YOYO_STRING), Ingredient.of(AccessoryItems.PURPLE_COUNTERWEIGHT));
+        workshop(recipeOutput, "strung_counterweight_red", AccessoryItems.STRUNG_COUNTERWEIGHT.toStack(), Ingredient.of(AccessoryItems.WHITE_YOYO_STRING), Ingredient.of(AccessoryItems.RED_COUNTERWEIGHT));
+        workshop(recipeOutput, "strung_counterweight_green", AccessoryItems.STRUNG_COUNTERWEIGHT.toStack(), Ingredient.of(AccessoryItems.WHITE_YOYO_STRING), Ingredient.of(AccessoryItems.GREEN_COUNTERWEIGHT));
+        workshop(recipeOutput, "strung_counterweight_blue", AccessoryItems.STRUNG_COUNTERWEIGHT.toStack(), Ingredient.of(AccessoryItems.WHITE_YOYO_STRING), Ingredient.of(AccessoryItems.BLUE_COUNTERWEIGHT));
+        workshop(recipeOutput, "strung_counterweight_yellow", AccessoryItems.STRUNG_COUNTERWEIGHT.toStack(), Ingredient.of(AccessoryItems.WHITE_YOYO_STRING), Ingredient.of(AccessoryItems.YELLOW_COUNTERWEIGHT));
+        // 悠悠球袋 = 悠悠球手套 + 串接平衡锤；魔法悠悠球袋 = 魔法绳 + 悠悠球袋
+        workshop(recipeOutput, AccessoryItems.YOYO_BAG.toStack(), Ingredient.of(AccessoryItems.YOYO_GLOVE), Ingredient.of(AccessoryItems.STRUNG_COUNTERWEIGHT));
+        workshop(recipeOutput, AccessoryItems.MAGIC_YOYO_BAG.toStack(), Ingredient.of(AccessoryItems.MAGIC_STRING), Ingredient.of(AccessoryItems.YOYO_BAG));
 
         solidifier(recipeOutput, DecorativeBlocks.BLUE_GEL_BLOCK.toStack(),
                 ShapedRecipePattern.of(Map.of(
@@ -597,6 +607,12 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
     protected void workshop(RecipeOutput recipeOutput, ItemStack result, EnvironmentLevelAccess.Matcher environment, Ingredient... ingredients) {
         ResourceLocation id = Confluence.asResource("workshop/" + getItemName(result.getItem()));
         recipeOutput.accept(id, new WorkshopRecipe(result, NonNullList.of(Ingredient.EMPTY, ingredients), environment), null);
+    }
+
+    /// 同一产物有多个配方时（如各色平衡锤）用显式路径区分，避免配方 ID 冲突。
+    protected void workshop(RecipeOutput recipeOutput, String path, ItemStack result, Ingredient... ingredients) {
+        ResourceLocation id = Confluence.asResource("workshop/" + path);
+        recipeOutput.accept(id, new WorkshopRecipe(result, NonNullList.of(Ingredient.EMPTY, ingredients), EnvironmentLevelAccess.Matcher.EMPTY), null);
     }
 
     protected void hellforge(RecipeOutput recipeOutput, ItemStack result, float experience, int cookingTime, boolean requiresFuel, Ingredient... ingredients) {

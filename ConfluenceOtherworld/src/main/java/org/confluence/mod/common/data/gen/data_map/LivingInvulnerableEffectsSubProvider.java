@@ -157,11 +157,13 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(CritterEntities.LIGHTNING_BUG, LibEffects.CONFUSED)
                 //boss
                 .add(BossEntities.BRAIN_OF_CTHULHU, LibEffects.CONFUSED)
-                .add(BossEntities.EATER_OF_WORLDS, LibEffects.CONFUSED)
-                .add(BossEntities.EATER_OF_WORLDS_SEGMENT, LibEffects.CONFUSED)
+                .add(BossEntities.EATER_OF_WORLDS, LibEffects.CONFUSED, ModEffects.BLEEDING)
+                .add(BossEntities.EATER_OF_WORLDS_SEGMENT, LibEffects.CONFUSED, ModEffects.BLEEDING)
                 .add(BossEntities.EYE_OF_CTHULHU, LibEffects.CONFUSED)
                 .add(BossEntities.KING_SLIME, ModEffects.SHIMMER, LibEffects.CONFUSED, MobEffects.POISON)
                 .add(BossEntities.QUEEN_BEE, MobEffects.POISON, LibEffects.CONFUSED)
+                .add(BossEntities.SKELETRON, LibEffects.CONFUSED, MobEffects.POISON, ModEffects.BLOOD_BUTCHERED, ModEffects.TENTACLE_SPIKES)
+                .add(BossEntities.SKELETRON_HAND, LibEffects.CONFUSED, MobEffects.POISON)
                 .add(BossEntities.DEERCLOPS, MobEffects.POISON, ModEffects.SHIMMER, LibEffects.CONFUSED)
                 .add(BossEntities.HILL_OF_FLESH, LibEffects.CONFUSED, ModEffects.HELLFIRE)
                 .add(BossEntities.WALL_OF_FLESH, LibEffects.CONFUSED, ModEffects.HELLFIRE)
@@ -174,6 +176,12 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(BossEntities.PLANTERA, LibEffects.CONFUSED, MobEffects.POISON,ModEffects.BLEEDING,ModEffects.BLOOD_BUTCHERED,ModEffects.TENTACLE_SPIKES)
                 .add(BossEntities.PLANTERA_HOOK, LibEffects.CONFUSED, MobEffects.POISON,ModEffects.BLEEDING,ModEffects.BLOOD_BUTCHERED,ModEffects.TENTACLE_SPIKES)
                 .add(BossEntities.PLANTERA_TENTACLE, LibEffects.CONFUSED, MobEffects.POISON,ModEffects.BLEEDING,ModEffects.BLOOD_BUTCHERED,ModEffects.TENTACLE_SPIKES)
+                .add(BossEntities.QUEEN_SLIME, ModEffects.SHIMMER, LibEffects.CONFUSED, MobEffects.POISON)
+                .add(BossEntities.CRYSTAL_SLIME, ModEffects.SHIMMER, LibEffects.CONFUSED, MobEffects.POISON)
+                .add(BossEntities.BOUNCY_SLIME, ModEffects.SHIMMER, LibEffects.CONFUSED, MobEffects.POISON)
+                .add(BossEntities.HEAVENLY_SLIME, ModEffects.SHIMMER, LibEffects.CONFUSED, MobEffects.POISON)
+                .add(BossEntities.DUKE_FISHRON, LibEffects.CONFUSED)
+                .add(BossEntities.SHARKRON, LibEffects.CONFUSED)
                 //boss servant
                 .add(MonsterEntities.VISUAL_NEURON, LibEffects.CONFUSED)
                 .add(MonsterEntities.LEECH, LibEffects.CONFUSED)
@@ -195,6 +203,12 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(BossEntities.THE_DESTROYER_PROBE, ModEffects.DRYADS_BANE)
                 .add(BossEntities.LUNATIC_CULTIST, ModEffects.DRYADS_BANE)
                 .add(BossEntities.LUNATIC_CULTIST_CLONE, ModEffects.DRYADS_BANE)
+                .add(BossEntities.PHANTASM_DRAGON, new AnyHolderSet<>(provider.lookupOrThrow(Registries.MOB_EFFECT)), LivingInvulnerableEffects.Category.HARMFUL)
+                .add(BossEntities.ANCIENT_DOOM, LibEffects.CONFUSED, ModEffects.SHIMMER)
+                .add(BossEntities.ANCIENT_VISION, MobEffects.POISON, ModEffects.HELLFIRE, LibEffects.CONFUSED, ModEffects.CURSED_INFERNO, ModEffects.FROST_BURN, ModEffects.ICHOR, ModEffects.ACID_VENOM, ModEffects.SHADOWFLAME, ModEffects.SHIMMER)
+                // 本源末影龙无泰拉对应，沿用毁灭者等毕业 Boss 的抗性方案
+                .add(BossEntities.PRIME_ENDER_DRAGON, LibEffects.CONFUSED, MobEffects.POISON, ModEffects.BLEEDING, ModEffects.BLOOD_BUTCHERED, ModEffects.TENTACLE_SPIKES, ModEffects.DRYADS_BANE)
+                .add(BossEntities.PRIME_ENDER_DRAGON_PART, LibEffects.CONFUSED, MobEffects.POISON, ModEffects.BLEEDING, ModEffects.BLOOD_BUTCHERED, ModEffects.TENTACLE_SPIKES, ModEffects.DRYADS_BANE)
         ;
     }
 

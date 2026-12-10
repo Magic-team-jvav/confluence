@@ -765,8 +765,9 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.GOBLIN_THIEF.get(), c -> new VanillaHumanoidRenderer<>(c, new VanillaHumanoidGeoModel<>(c, MonsterEntities.GOBLIN_THIEF.getId().withPrefix("goblin/"))));
         event.registerEntityRenderer(MonsterEntities.GOBLIN_SCOUT.get(), c -> new VanillaHumanoidRenderer<>(c, new VanillaHumanoidGeoModel<>(c, MonsterEntities.GOBLIN_SCOUT.getId().withPrefix("goblin/"))));
         event.registerEntityRenderer(MonsterEntities.ANGER_GOBLIN.get(), c -> new VanillaHumanoidRenderer<>(c, new VanillaHumanoidGeoModel<>(c, Confluence.asResource("goblin/anger_goblin"))));
-        event.registerEntityRenderer(MonsterEntities.SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new GeoNormalModel<>(MonsterEntities.SPORE_ZOMBIE.getId(), false)));
-        event.registerEntityRenderer(MonsterEntities.HAT_SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new GeoNormalModel<>(MonsterEntities.HAT_SPORE_ZOMBIE.getId(), false)));
+        /// 孢子僵尸与帽子蘑菇僵尸沿用僵尸新娘/僵尸新郎的人形动画，随原版僵尸摆臂与迈步。
+        event.registerEntityRenderer(MonsterEntities.SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.zombie(c, MonsterEntities.SPORE_ZOMBIE.getId())));
+        event.registerEntityRenderer(MonsterEntities.HAT_SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.zombie(c, MonsterEntities.HAT_SPORE_ZOMBIE.getId())));
         event.registerEntityRenderer(MonsterEntities.ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new ZombieGeoModel(c)));
         // 原版僵尸/骷髅转换来的独立类型：沿用原版模型与装备渲染
         event.registerEntityRenderer(MonsterEntities.RAINCOAT_ZOMBIE.get(), ZombieRenderer::new);

@@ -773,7 +773,7 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
         // )));
         // 禁戒面具：精金/钛金锭 x2 × 5 + 禁戒碎片
         hardmodeAnvil(recipeOutput, ArmorItems.FORBIDDEN_MASK.toStack(), ShapedRecipePattern.of(Map.of(
-                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_ADAMANTITE_OR_TITANIUM),
+                'a', AmountIngredient.of(2, ModDataGenerator.INGOTS_ADAMANTITE_AND_TITANIUM),
                 'b', Ingredient.of(MaterialItems.FORBIDDEN_FRAGMENT)
         ), List.of(
                 "aaa",
@@ -781,7 +781,7 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
         )));
         // 禁戒长袍：精金/钛金锭 x2 × 6 + 禁戒碎片
         hardmodeAnvil(recipeOutput, ArmorItems.FORBIDDEN_ROBE.toStack(), ShapedRecipePattern.of(Map.of(
-                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_ADAMANTITE_OR_TITANIUM),
+                'a', AmountIngredient.of(2, ModDataGenerator.INGOTS_ADAMANTITE_AND_TITANIUM),
                 'b', Ingredient.of(MaterialItems.FORBIDDEN_FRAGMENT)
         ), List.of(
                 "a a",
@@ -790,7 +790,7 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
         )));
         // 禁戒裤：精金/钛金锭 x2 × 6 + 禁戒碎片
         hardmodeAnvil(recipeOutput, ArmorItems.FORBIDDEN_TROUSERS.toStack(), ShapedRecipePattern.of(Map.of(
-                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_ADAMANTITE_OR_TITANIUM),
+                'a', AmountIngredient.of(2, ModDataGenerator.INGOTS_ADAMANTITE_AND_TITANIUM),
                 'b', Ingredient.of(MaterialItems.FORBIDDEN_FRAGMENT)
         ), List.of(
                 "aba",
@@ -799,7 +799,7 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
         )));
         // 禁戒鞋：精金/钛金锭 x3 × 4 + 禁戒碎片
         hardmodeAnvil(recipeOutput, ArmorItems.FORBIDDEN_BOOTS.toStack(), ShapedRecipePattern.of(Map.of(
-                'a', AmountIngredient.of(3, ModTags.Items.INGOTS_ADAMANTITE_OR_TITANIUM),
+                'a', AmountIngredient.of(3, ModDataGenerator.INGOTS_ADAMANTITE_AND_TITANIUM),
                 'b', Ingredient.of(MaterialItems.FORBIDDEN_FRAGMENT)
         ), List.of(
                 "aba",

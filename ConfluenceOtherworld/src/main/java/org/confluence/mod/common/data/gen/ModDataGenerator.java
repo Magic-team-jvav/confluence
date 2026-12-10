@@ -29,6 +29,7 @@ public final class ModDataGenerator {
     public static final Ingredient INGOTS_IRON_AND_LEAD = fromTags(Tags.Items.INGOTS_IRON, LibTags.Items.INGOTS_LEAD);
     public static final Ingredient INGOTS_GOLD_AND_PLATINUM = fromTags(Tags.Items.INGOTS_GOLD, LibTags.Items.INGOTS_PLATINUM);
     public static final Ingredient INGOTS_EVIL = fromTags(ModTags.Items.INGOTS_CRIMTANE, ModTags.Items.INGOTS_DEMONITE);
+    public static final Ingredient INGOTS_ADAMANTITE_AND_TITANIUM = fromTags(ModTags.Items.INGOTS_ADAMANTITE, ModTags.Items.INGOTS_TITANIUM);
 
     @SafeVarargs
     private static Ingredient fromTags(TagKey<Item>... tags) {

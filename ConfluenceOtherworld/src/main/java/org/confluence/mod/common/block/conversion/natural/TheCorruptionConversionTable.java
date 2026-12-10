@@ -69,6 +69,11 @@ public class TheCorruptionConversionTable extends ConversionTable {
         if (source.is(ModTags.Blocks.CORRUPTION_CONVERSION_CACTUS)) {
             return NatureBlocks.CORRUPT_CACTUS.get();
         }
+        /// 普通垂藤、神圣垂藤、猩红垂藤与黄柳垂叶都会被腐化为腐化垂藤。
+        if (source.is(NatureBlocks.FOREST_DROOPING_VINE) || source.is(NatureBlocks.HALLOW_DROOPING_VINE)
+                || source.is(NatureBlocks.CRIMSON_DROOPING_VINE) || source.is(NatureBlocks.YELLOW_WILLOW_DROOPING_LEAVES)) {
+            return NatureBlocks.CORRUPT_DROOPING_VINE.get();
+        }
 
         // 自然感染仅在困难模式转换岩石和矿石。
         if (!hardmode) {

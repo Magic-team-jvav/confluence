@@ -16,17 +16,17 @@ final class ArcSurgeMesh {
     private record Shell(double radius, int green, int blue, int alpha, boolean core) {}
 
     private static final Shell[] SHELLS = {
-            new Shell(0.31, 5, 19, 23, false),
-            new Shell(0.22, 13, 31, 44, false),
-            new Shell(0.145, 39, 56, 70, false),
-            new Shell(0.075, 170, 183, 255, true)
+            new Shell(0.31, 0, 4, 34, false),
+            new Shell(0.22, 3, 10, 74, false),
+            new Shell(0.145, 12, 22, 140, false),
+            new Shell(0.085, 228, 235, 255, true)
     };
 
     private record Ring(Vec3 center, Vec3[] corners, double width, float opacity, float flash) {}
 
     private ArcSurgeMesh() {}
 
-    static void draw(List<ArcSurgePattern.Path> paths, Vec3 camera, Matrix4f pose, VertexConsumer out, float fade, long seed) {
+    static void draw(List<ArcSurgePattern.Path> paths, Vec3 camera, Matrix4f pose, VertexConsumer out, float fade, long seed, boolean corePass) {
         var random = new SplittableRandom(seed);
         for (var path : paths) {
             var points = path.points();
@@ -66,14 +66,16 @@ final class ArcSurgeMesh {
                 float opacity = fade * (float) (near * Math.sqrt(taper) * (0.65 + 0.35 * Math.sqrt(scale)));
                 Ring ring = new Ring(center, corners, width, opacity, flash * flash * (float) scale);
                 if (previous != null && center.distanceToSqr(previous.center) > 1.0E-10)
-                    drawSegment(previous, ring, out, pose);
+                    drawSegment(previous, ring, out, pose, corePass);
                 previous = ring;
             }
         }
     }
 
-    private static void drawSegment(Ring a, Ring b, VertexConsumer out, Matrix4f pose) {
+    private static void drawSegment(Ring a, Ring b, VertexConsumer out, Matrix4f pose, boolean corePass) {
+        if (Math.max(a.opacity, b.opacity) < 1.0F / 255.0F) return;
         for (Shell shell : SHELLS) {
+            if (corePass != shell.core) continue;
             for (int side = 0; side < SIDES; side++) {
                 int next = (side + 1) % SIDES;
                 vertex(out, pose, a, side, shell);
@@ -89,7 +91,7 @@ final class ArcSurgeMesh {
         Vec3 normal = corner.normalize();
         Vec3 point = ring.center.add(corner.scale(ring.width * shell.radius));
         float light = (float) (0.5 + 0.5 * normal.dot(LIGHT));
-        float white = 0.45F + 0.55F * ring.flash * light;
+        float white = 0.75F + 0.25F * ring.flash * light;
         int red = shell.core ? Mth.lerpInt(light, 243, 255) : 255;
         int green = shell.core ? Mth.lerpInt(white, shell.green, 250) : shell.green;
         int blue = shell.core ? Mth.lerpInt(white, shell.blue, 252) : shell.blue;

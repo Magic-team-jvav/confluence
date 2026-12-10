@@ -96,10 +96,15 @@ public final class ArcSurgeVfx {
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         boolean rendered = false;
-        for (Cast cast : AFTERIMAGES) rendered |= renderCast(cast, partialTick, event);
-        for (Cast cast : CASTS.values()) rendered |= renderCast(cast, partialTick, event);
+        for (Cast cast : AFTERIMAGES) rendered |= renderCast(cast, partialTick, event, true);
+        for (Cast cast : CASTS.values()) rendered |= renderCast(cast, partialTick, event, true);
         if (rendered) {
+            // 白芯绘制时写一次深度，淡出的白芯和加法混合的红光只写颜色。
+            buffers.endBatch(ModRenderTypes.ARC_SURGE_CORE);
             buffers.endBatch(ModRenderTypes.TRANSLUCENT_LASER);
+            for (Cast cast : AFTERIMAGES) renderCast(cast, partialTick, event, false);
+            for (Cast cast : CASTS.values()) renderCast(cast, partialTick, event, false);
+            buffers.endBatch(ModRenderTypes.ARC_SURGE_GLOW);
             if (DEBUG) renderedFrames++;
         }
     }
@@ -116,7 +121,7 @@ public final class ArcSurgeVfx {
         return ArcSurgePattern.emissionOrigin(caster, partialTick).subtract(cast.origin);
     }
 
-    private static boolean renderCast(Cast cast, float partialTick, RenderLevelStageEvent event) {
+    private static boolean renderCast(Cast cast, float partialTick, RenderLevelStageEvent event, boolean corePass) {
         double age = Math.max(0, localTick - cast.receivedTick + partialTick);
         Vec3 delta = displacement(cast, partialTick);
         if (age >= LIFETIME_TICKS) return false;
@@ -126,8 +131,9 @@ public final class ArcSurgeVfx {
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         float fade = 1.0F - (float) (age / LIFETIME_TICKS);
         ArcSurgeMesh.draw(paths, event.getCamera().getPosition(), event.getPoseStack().last().pose(),
-                buffers.getBuffer(ModRenderTypes.TRANSLUCENT_LASER), fade * fade, cast.seed);
-        if (DEBUG) {
+                buffers.getBuffer(corePass ? (fade >= 0.65F ? ModRenderTypes.ARC_SURGE_CORE : ModRenderTypes.TRANSLUCENT_LASER) : ModRenderTypes.ARC_SURGE_GLOW),
+                fade, cast.seed, corePass);
+        if (DEBUG && corePass) {
             if (age >= LIFETIME_TICKS / 2.0) lateVisibleFrames++;
             if (delta.lengthSqr() > 0.25) followedFrames++;
         }

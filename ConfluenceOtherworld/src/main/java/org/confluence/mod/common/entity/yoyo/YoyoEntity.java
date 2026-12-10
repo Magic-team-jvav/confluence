@@ -265,7 +265,7 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
         Vec3 from = owner.getEyePosition();
         Vec3 view = owner.getViewVector(1.0F).normalize();
         Vec3 limit = from.add(view.scale(range));
-        BlockHitResult blockHit = level().clip(new ClipContext(from, limit, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
+        BlockHitResult blockHit = level().clip(new ClipContext(from, limit, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 to = blockHit.getType() == HitResult.Type.MISS ? limit : blockHit.getLocation();
         AABB search = owner.getBoundingBox().inflate(range);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level(), owner, from, to, search,

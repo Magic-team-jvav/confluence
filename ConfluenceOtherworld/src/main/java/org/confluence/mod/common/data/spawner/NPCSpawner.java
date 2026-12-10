@@ -312,13 +312,18 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     public void onNPCAdded(BaseNPC living) {
+        onNPCAdded(living, false);
+    }
+
+    private void onNPCAdded(BaseNPC living, boolean homelessArrival) {
         living.setRegion(new Region(living.chunkPosition()));
         removalNotified.remove(living.getUUID());
         trackNPC(living);
         applyBenedictions(living);
         if (living.requiresRescue()) return;
         addSpawned(living.getType());
-        broadcastMessageToRegion(living.level(), living, Component.translatable("event.confluence.npc.arrived", living.getType().getDescription(), living.getName()).withColor(GlobalColors.NPC_ARRIVED.get()));
+        String key = homelessArrival ? "event.confluence.npc.homeless_arrived." + living.getRandom().nextInt(6) : "event.confluence.npc.arrived";
+        broadcastMessageToRegion(living.level(), living, Component.translatable(key, living.getType().getDescription(), living.getName()).withColor(GlobalColors.NPC_ARRIVED.get()));
     }
 
     public void applyBenedictions(BaseNPC living) {
@@ -351,13 +356,20 @@ public enum NPCSpawner implements IGlobalData {
         if ((living.isAlive() ? ModCommonConfigs.BROADCAST_NPC_MSG.get() : ModCommonConfigs.BROADCAST_NPC_DEATH_MSG.get())
                 && living.getType() != NpcEntities.OLD_MAN.get()) {
             MutableComponent message;
-            if (living.isTownPet()) {
+            if (living.isAlive()) {
+                if (living instanceof TravelingMerchantNPC) {
+                    message = Component.translatable("event.confluence.traveling_merchant.departed", living.getName());
+                } else if (living.hasCustomName()) {
+                    message = Component.translatable("event.confluence.npc.departed", living.getType().getDescription(), living.getName());
+                } else {
+                    message = Component.translatable("event.confluence.npc.departed.unnamed", living.getType().getDescription());
+                }
+                message.withColor(GlobalColors.NPC_ARRIVED.get());
+            } else if (living.isTownPet()) {
                 message = Component.translatable("event.confluence.npc.left", living.getName()).withColor(GlobalColors.NPC_SLAIN.get());
             } else if (living instanceof AnglerNPC angler) {
                 if (!angler.isWakeUp()) return; // 渔夫未唤醒时死亡不广播
                 message = Component.translatable("event.confluence.npc.left", living.getName()).withColor(GlobalColors.NPC_SLAIN.get());
-            } else if (living instanceof TravelingMerchantNPC && living.isAlive()) {
-                message = Component.translatable("event.confluence.traveling_merchant.departed", living.getName()).withColor(GlobalColors.NPC_ARRIVED.get());
             } else if (!living.hasCustomName()) {
                 message = Component.translatable("event.confluence.npc.slain.unnamed", living.getType().getDescription()).withColor(GlobalColors.NPC_SLAIN.get());
             } else {
@@ -990,7 +1002,7 @@ public enum NPCSpawner implements IGlobalData {
             npc.setHomelessDeparture(day + Math.floorMod(LibDateUtils._19$30 - LibDateUtils._04$30, 24000));
         }
         arrival.ifPresent(value -> value.assignTo(npc));
-        onNPCAdded(npc);
+        onNPCAdded(npc, temporary);
         return true;
     }
 

@@ -98,7 +98,7 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
         }
 
         boolean planted = isPlanted();
-        if (planted && tickCount >= PLANTED_LIFETIME_TICKS) {
+        if (planted ? tickCount >= PLANTED_LIFETIME_TICKS : getSlot() >= Plantera.TENTACLE_COUNT) {
             discard();
             return;
         }
@@ -186,7 +186,7 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
 
     @Override
     protected void readPartSaveData(CompoundTag tag) {
-        entityData.set(SLOT, Mth.clamp(tag.getInt(SLOT_TAG), 0, Plantera.TENTACLE_COUNT - 1));
+        entityData.set(SLOT, Math.max(0, tag.getInt(SLOT_TAG)));
     }
 
     @Override

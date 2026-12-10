@@ -1,0 +1,66 @@
+{
+    "format_version": "1.10.0",
+    "particle_effect": {
+        "description": {
+            "identifier": "confluence:spazmatism_fireball",
+            "basic_render_parameters": {
+                "material": "particles_add",
+                "texture": "confluence:fire/hellfire"
+            }
+        },
+        "components": {
+            "minecraft:emitter_local_space": {
+                "position": true,
+                "rotation": false
+            },
+            "minecraft:emitter_rate_steady": {
+                "spawn_rate": 55,
+                "max_particles": 32
+            },
+            "minecraft:emitter_lifetime_expression": {},
+            "minecraft:emitter_shape_sphere": {
+                "offset": [
+                    0,
+                    0.25,
+                    0
+                ],
+                "radius": 0.14,
+                "direction": "outwards"
+            },
+            "minecraft:particle_lifetime_expression": {
+                "max_lifetime": "math.random(0.12, 0.2)"
+            },
+            "minecraft:particle_initial_speed": "math.random(0.15, 0.45)",
+            "minecraft:particle_motion_dynamic": {},
+            "minecraft:particle_appearance_billboard": {
+                "size": [
+                    0.34,
+                    0.34
+                ],
+                "facing_camera_mode": "rotate_y",
+                "uv": {
+                    "texture_width": 16,
+                    "texture_height": 16,
+                    "uv": [
+                        0,
+                        0
+                    ],
+                    "uv_size": [
+                        16,
+                        16
+                    ]
+                }
+            },
+            "minecraft:particle_appearance_tinting": {
+                "color": {
+                    "interpolant": "v.particle_age / v.particle_lifetime",
+                    "gradient": {
+                        "0.0": "#FFB8FF44",
+                        "0.4": "#EA48FF16",
+                        "1.0": "#0000FF17"
+                    }
+                }
+            }
+        }
+    }
+}

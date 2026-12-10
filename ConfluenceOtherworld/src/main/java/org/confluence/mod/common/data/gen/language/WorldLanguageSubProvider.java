@@ -50,6 +50,14 @@ public final class WorldLanguageSubProvider {
         language.add("event.confluence.meteorite", "A meteorite has landed!", "有一颗陨石落地了！");
         language.add("event.confluence.meteorite.ready", "A meteorite is falling!", "陨石即将落下！");
         language.add("event.confluence.npc.arrived", "%2$s the %1$s has arrived!", "%1$s%2$s已到达！");
+        language.add("event.confluence.npc.homeless_arrived.0", "%2$s the %1$s has arrived, searching for a place to rest.", "%1$s%2$s已抵达，正在寻找一处歇脚的地方。");
+        language.add("event.confluence.npc.homeless_arrived.1", "%2$s the %1$s has arrived, looking for a home!", "%1$s%2$s已抵达，正在寻找住处！");
+        language.add("event.confluence.npc.homeless_arrived.2", "%2$s the %1$s has arrived, wishing for a house!", "%1$s%2$s已抵达，希望能有间房子住！");
+        language.add("event.confluence.npc.homeless_arrived.3", "%2$s the %1$s has arrived, desiring shelter!", "%1$s%2$s已抵达，渴望得到一处庇护所！");
+        language.add("event.confluence.npc.homeless_arrived.4", "%2$s the %1$s has arrived, hoping to settle down!", "%1$s%2$s已抵达，希望能在此安顿下来！");
+        language.add("event.confluence.npc.homeless_arrived.5", "%2$s the %1$s has arrived, looking to settle nearby.", "%1$s%2$s已抵达，正打算在附近安家。");
+        language.add("event.confluence.npc.departed", "%2$s the %1$s has departed!", "%1$s%2$s已离去！");
+        language.add("event.confluence.npc.departed.unnamed", "The %s has departed!", "%s已离去！");
         language.add("event.confluence.npc.left", "%s has left!", "%s已离开！");
         language.add("event.confluence.npc.slain", "%2$s the %1$s was slain...", "%1$s%2$s被杀死了……");
         language.add("event.confluence.npc.slain.unnamed", "%s was slain...", "%s被杀死了……");

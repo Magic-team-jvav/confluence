@@ -216,6 +216,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         else stopForInteraction();
         if (rescueDestination == null) tickFindHouse(level);
         if (level.getDayTime() >= homelessDeparture && !house.isValid()) {
+            NPCSpawner.INSTANCE.onNPCRemoved(this);
             discard();
             return;
         }

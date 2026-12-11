@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import org.confluence.lib.common.worldgen.structure.GridPiece;
 import org.confluence.lib.util.LibMathUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModStructures;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.util.OverworldUtils;
@@ -96,7 +97,7 @@ public final class SpiderNestStructure extends Structure {
 
     /// 蛛网只挂在离洞壁两格以内的位置，洞室中心保持通透。
     private static boolean nearWall(Object2IntMap<BlockPos> blocks, BlockPos pos) {
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             if (blocks.getInt(pos.relative(direction, 2)) == 1) return true;
         }
         return false;

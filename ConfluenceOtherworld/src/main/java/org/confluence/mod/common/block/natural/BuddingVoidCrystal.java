@@ -1,5 +1,6 @@
 package org.confluence.mod.common.block.natural;
 
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -9,12 +10,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BuddingAmethystBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.block.NatureBlocks;
 
 public class BuddingVoidCrystal extends BuddingAmethystBlock {
-
-    private static final Direction[] DIRECTIONS = Direction.values();
-
     public BuddingVoidCrystal(Properties properties) {
         super(properties);
     }
@@ -22,7 +21,7 @@ public class BuddingVoidCrystal extends BuddingAmethystBlock {
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(5) == 0) {
-            Direction direction = DIRECTIONS[random.nextInt(DIRECTIONS.length)];
+            Direction direction = Util.getRandom(LibUtils.DIRECTIONS, random);
             BlockPos blockpos = pos.relative(direction);
             BlockState blockstate = level.getBlockState(blockpos);
             Block block = null;

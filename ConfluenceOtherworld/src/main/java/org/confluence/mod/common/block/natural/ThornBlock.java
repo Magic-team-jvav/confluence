@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.PushReaction;
 import org.confluence.lib.common.LibDamageTypes;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,7 +47,7 @@ public class ThornBlock extends PipeBlock {
 
     public BlockState getStateForPlacement(BlockGetter level, BlockPos pos) {
         BlockState blockState = defaultBlockState();
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             BlockState nearState = level.getBlockState(pos.relative(direction));
             blockState = blockState.setValue(PROPERTY_BY_DIRECTION.get(direction), nearState.is(this) || nearState.is(ground.get()));
         }
@@ -88,7 +89,7 @@ public class ThornBlock extends PipeBlock {
     }
 
     private boolean checkBorder(Level level, BlockPos pos, Direction direction) {
-        for (Direction value : Direction.values()) {
+        for (Direction value : LibUtils.DIRECTIONS) {
             if (value == direction || value == direction.getOpposite()) continue;
             if (level.getBlockState(pos.relative(value)).is(this)) {
                 return true;

@@ -173,12 +173,12 @@ public class VoidCrystalItem extends Item {
         CompoundTag itemTag = LibUtils.getItemStackNbtIfPresent(stack);
         if (itemTag == null || !itemTag.contains("FirstPos", Tag.TAG_LONG) || !itemTag.contains("FirstFace", Tag.TAG_INT)) return null;
         int faceId = itemTag.getInt("FirstFace");
-        if (faceId < 0 || faceId >= Direction.values().length) return null;
+        if (faceId < 0 || faceId >= LibUtils.DIRECTIONS.length) return null;
         return new Mark(BlockPos.of(itemTag.getLong("FirstPos")), Direction.from3DDataValue(faceId));
     }
 
     /// 写入标记；异常文本由调用边界保持英文。
-    static void writeMark(ItemStack stack, Mark mark) {
+    static void writeMark(ItemStack stack, @Nullable Mark mark) {
         if (mark == null) {
             throw new IllegalArgumentException("Void crystal mark cannot be null");
         }

@@ -131,3 +131,5 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 如果要给某个方法返回一个可能为null的值，必须加上@org.jetbrains.annotations.Nullable
 
 非必要不许写全限定类名，要写类名
+
+不用Direction.values()而是用LibUtils.DIRECTIONS

@@ -61,7 +61,7 @@ public final class HouseOcclusion {
             if (inside.get(axis) != innerPlane) continue;
             BlockPos boundary = inside.relative(face);
             if (canFade.test(boundary)) wall.add(boundary);
-            for (Direction side : Direction.values()) {
+            for (Direction side : LibUtils.DIRECTIONS) {
                 if (side.getAxis() == axis) continue;
                 BlockPos neighbor = inside.relative(side);
                 BlockPos behindFurniture = neighbor.relative(face);
@@ -73,7 +73,7 @@ public final class HouseOcclusion {
         // 同一个面上保留家具与单格凸出的遮挡修补，屋顶和侧墙各自使用命中面。
         Set<BlockPos> gaps = new HashSet<>();
         for (BlockPos block : wall) {
-            for (Direction side : Direction.values()) {
+            for (Direction side : LibUtils.DIRECTIONS) {
                 if (side.getAxis() == axis || side.getAxisDirection() != Direction.AxisDirection.POSITIVE)
                     continue;
                 BlockPos gap = block.relative(side);

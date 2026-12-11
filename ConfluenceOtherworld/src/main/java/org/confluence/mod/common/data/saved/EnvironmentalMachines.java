@@ -311,7 +311,7 @@ public enum EnvironmentalMachines implements IGlobalData {
                 for (BlockPos neighbor : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1)))
                     if (!neighbor.equals(pos)) pending.add(neighbor.immutable());
             } else {
-                for (Direction direction : Direction.values()) pending.add(pos.relative(direction));
+                for (Direction direction : LibUtils.DIRECTIONS) pending.add(pos.relative(direction));
             }
         }
     }

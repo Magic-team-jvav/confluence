@@ -71,7 +71,7 @@ public class ForestConversionTable extends ConversionTable {
     public @Nullable BlockState get(BlockState source, boolean hardmode, LevelReader level, BlockPos pos) {
         BlockState target = super.get(source, hardmode);
         if (target != null && target.is(Blocks.DIRT)) {
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : LibUtils.DIRECTIONS) {
                 BlockPos neighbor = pos.relative(direction);
                 if (LibUtils.hasChunkAt(level, neighbor) && !level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
                     return Blocks.GRASS_BLOCK.defaultBlockState();

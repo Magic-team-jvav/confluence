@@ -155,7 +155,7 @@ public class HallowMachineConversionTable extends ConversionTable {
     @Override
     public @Nullable BlockState get(BlockState source, boolean hardmode, LevelReader level, BlockPos pos) {
         if (source.is(Blocks.MUD)) {
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : LibUtils.DIRECTIONS) {
                 BlockPos neighbor = pos.relative(direction);
                 if (LibUtils.hasChunkAt(level, neighbor) && level.getBlockState(neighbor).is(NatureBlocks.HALLOW_GRASS_BLOCK.get())) {
                     return Blocks.DIRT.defaultBlockState();

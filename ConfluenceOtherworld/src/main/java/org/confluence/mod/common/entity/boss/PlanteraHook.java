@@ -180,7 +180,7 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
     private void spawnThorns(Plantera master, @Nullable BlockPos anchor) {
         if (!master.isFtw() || anchor == null || !level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
             return;
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             BlockPos pos = anchor.relative(direction);
             if (!LibUtils.hasChunkAt(level(), pos) || !level().getBlockState(pos).isAir()) continue;
             level().setBlock(pos, NatureBlocks.PLANTERA_THORN.get().getStateForPlacement(level(), pos), 3);
@@ -192,7 +192,7 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
         Vec3 towardBody = master.getBoundingBox().getCenter().subtract(center);
         Direction face = null;
         double best = Double.NEGATIVE_INFINITY;
-        for (Direction side : Direction.values()) {
+        for (Direction side : LibUtils.DIRECTIONS) {
             if (level().getBlockState(anchor.relative(side)).blocksMotion()) continue;
             double score = towardBody.dot(Vec3.atLowerCornerOf(side.getNormal()));
             if (score > best) {

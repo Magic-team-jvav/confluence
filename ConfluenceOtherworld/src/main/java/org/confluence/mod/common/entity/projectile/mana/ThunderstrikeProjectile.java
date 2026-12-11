@@ -163,7 +163,7 @@ public final class ThunderstrikeProjectile extends AbstractManaProjectile {
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(fluidSeeds);
         while (!queue.isEmpty() && liquid.size() < 4096) {
             BlockPos pos = queue.removeFirst();
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : LibUtils.DIRECTIONS) {
                 BlockPos next = pos.relative(direction);
                 if (next.distToCenterSqr(end) > 64 || !LibUtils.hasChunkAt(level(), next) || liquid.contains(next)) continue;
                 if (!level().getFluidState(next).isEmpty()

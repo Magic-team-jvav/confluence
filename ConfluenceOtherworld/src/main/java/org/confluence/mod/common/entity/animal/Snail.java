@@ -13,9 +13,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
@@ -170,7 +172,7 @@ public class Snail extends SimpleCritter {
             } else {
                 setCrawlDirection(crawl.getOpposite());
             }
-        } else if (findSupport(face, next) == null) {
+        } else if (support != null && findSupport(face, next) == null) {
             Corner candidate = makeCorner(support, face, crawl);
             Vec3 toEdge = candidate.edge.subtract(getBoundingBox().getCenter());
             AABB edgeBox = getBoundingBox().move(toEdge);
@@ -215,7 +217,7 @@ public class Snail extends SimpleCritter {
         return liquidOverlap(box.expandTowards(step)) <= 1.0E-10;
     }
 
-    private Direction findDryEscapeWall(double speed) {
+    private @Nullable Direction findDryEscapeWall(double speed) {
         Vec3 up = vector(Direction.UP).scale(speed);
         AABB box = getBoundingBox();
         if (!level().noCollision(this, box.move(up)) || !canCrawlWithoutEnteringLiquid(box, up))
@@ -246,9 +248,9 @@ public class Snail extends SimpleCritter {
         updateRotation();
     }
 
-    private Direction recoverSupport() {
+    private @Nullable Direction recoverSupport() {
         if (findSupport(Direction.UP, getBoundingBox()) != null) return Direction.UP;
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             if (findSupport(direction, getBoundingBox()) != null) return direction;
         }
         return null;
@@ -272,7 +274,7 @@ public class Snail extends SimpleCritter {
         };
     }
 
-    private AABB findSupport(Direction face, AABB box) {
+    private @Nullable AABB findSupport(Direction face, AABB box) {
         AABB probe = contactProbe(face, box);
         AABB best = null;
         double furthest = -Double.MAX_VALUE;

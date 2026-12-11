@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import org.confluence.lib.common.block.StateProperties;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.item.PotionItems;
 import org.confluence.mod.common.init.item.ToolItems;
@@ -66,7 +67,7 @@ public class LunarCoralFanBlock extends CoralFanBlock {
         if (state.getValue(WATERLOGGED)) {
             return true;
         } else {
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : LibUtils.DIRECTIONS) {
                 if (level.getFluidState(pos.relative(direction)).is(FluidTags.WATER)) {
                     return true;
                 }
@@ -77,7 +78,7 @@ public class LunarCoralFanBlock extends CoralFanBlock {
     }
 
     protected boolean scanForDry(BlockGetter level, BlockPos pos) {
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             BlockState nextBlock = level.getBlockState(pos.relative(direction));
             if (nextBlock.is(ModTags.Blocks.LUNAR_CORAL_DRY)) return true;
         }

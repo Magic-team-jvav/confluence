@@ -51,6 +51,7 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
     protected boolean clientInit = false;
     protected PathNode currentPathNode = null;
     private List<RenderKeyframe> renderKeyframes = List.of();
+    CollisionPath blockedPath;
     private int lastRenderTick = -1;
     private boolean renderKeyframesActive;
 
@@ -171,6 +172,42 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
     public void tick() {
     }
 
+    protected record CollisionPath(PathNode start, List<RenderKeyframe> frames, PathNode end) {
+        /** 传送时以落点为锚等比缩放碰撞轨迹，保留时间、姿态及原始渲染路径。 */
+        public static CollisionPath bounded(PathNode start, List<RenderKeyframe> frames, PathNode end) {
+            if (!frames.isEmpty()) {
+                int first = frames.get(0).partialTick() == 0 ? 1 : 0;
+                int last = frames.get(frames.size() - 1).partialTick() == 1 ? frames.size() - 1 : frames.size();
+                if (first != 0 || last != frames.size()) {
+                    frames = frames.subList(first, last);
+                }
+            }
+            Vec3 anchor = end.pos();
+            double maxDistanceSqr = anchor.distanceToSqr(start.pos());
+            for (RenderKeyframe frame : frames) {
+                maxDistanceSqr = Math.max(maxDistanceSqr, anchor.distanceToSqr(frame.node().pos()));
+            }
+            double limit = 32;
+            if (maxDistanceSqr > limit * limit) {
+                double scale = limit / Math.sqrt(maxDistanceSqr);
+                start = start.modifyPos(anchor.lerp(start.pos(), scale));
+                if (!frames.isEmpty()) {
+                    List<RenderKeyframe> scaled = new ArrayList<>(frames.size());
+                    for (RenderKeyframe frame : frames) {
+                        PathNode node = frame.node();
+                        scaled.add(new RenderKeyframe(frame.partialTick(), node.modifyPos(anchor.lerp(node.pos(), scale))));
+                    }
+                    frames = scaled;
+                }
+            }
+            return new CollisionPath(start, frames, end);
+        }
+    }
+
+    protected CollisionPath collisionPath() {
+        return blockedPath != null ? blockedPath : CollisionPath.bounded(historyNodes.get(0), renderKeyframes, currentPathNode);
+    }
+
     public final void tickCurrentPathNode() {
         Level level = getLevel();
         if (!level.isClientSide()) {
@@ -181,6 +218,7 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
             if (this instanceof IEntityCollision<?> iEntityCollision) {
                 iEntityCollision.entityCollision();
             }
+            blockedPath = null;
             renderKeyframes = List.of();
             renderKeyframesActive = false;
         } else {
@@ -214,7 +252,10 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
 
     public void setPlannedPath(PlannedPath path) {
         currentPlannedPath = path;
-        renderKeyframes = List.of();
+        if (path == null) {
+            blockedPath = null;
+            renderKeyframes = List.of();
+        }
     }
 
     public PlannedPath getCurrentPath() {
@@ -237,6 +278,8 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
         setPlannedPath(plannedPath);
         List<PathNode> nodes = plannedPath.getNodes();
         if (!nodes.isEmpty()) {
+            blockedPath = null;
+            renderKeyframes = List.of();
             this.currentPathNode = nodes.get(0);
         }
     }
@@ -251,6 +294,7 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
 
     public void init(PathNode node) {
         this.clientInit = false;
+        blockedPath = null;
         this.currentPathNode = node;
         this.historyNodes.clear();
         this.historyNodes.add(node);

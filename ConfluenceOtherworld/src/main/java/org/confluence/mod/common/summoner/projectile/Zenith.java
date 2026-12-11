@@ -29,6 +29,7 @@ import org.mesdag.portlib.client.PortDeltaTicker;
 import org.mesdag.portlib.network.codec.PortByteBufCodecs;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -129,8 +130,10 @@ public class Zenith extends AttachmentEntity implements IEntityCollision<Zenith>
 
     @Override
     public PathNode getRenderNode(float partialTick) {
-        Ellipse renderEllipse = getRenderEllipse();
-        float progress = getProgress(partialTick);
+        return getRenderNode(getRenderEllipse(), getProgress(partialTick));
+    }
+
+    private PathNode getRenderNode(Ellipse renderEllipse, float progress) {
         Vec3 point = renderEllipse.getPoint(progress);
         Vec3 focusNearA = renderEllipse.getFocusNearA();
         Vec3 focusNearB = renderEllipse.getFocusNearB();
@@ -185,22 +188,15 @@ public class Zenith extends AttachmentEntity implements IEntityCollision<Zenith>
     }
 
     @Override
-    public void entityCollision() {
-        if (canCollideAttack()) {
-            tickCount--;
-            int samples = 16;
-            PathNode last = getRenderNode(0);
-            for (int i = 1; i <= samples; i++) {
-                float progress = (float) i / samples;
-                PathNode current = getRenderNode(progress);
-                setCurrentPathNode(last);
-                historyNodes.set(0, current);
-                IEntityCollision.super.entityCollision();
-                last = current;
-            }
-            setCurrentPathNode(last);
-            tickCount++;
+    protected CollisionPath collisionPath() {
+        Ellipse ellipse = getRenderEllipse();
+        PathNode start = getRenderNode(ellipse, getProgress(-1));
+        List<RenderKeyframe> frames = new ArrayList<>(15);
+        for (int index = 1; index < 16; index++) {
+            float time = index / 16.0f;
+            frames.add(new RenderKeyframe(time, getRenderNode(ellipse, getProgress(time - 1))));
         }
+        return CollisionPath.bounded(start, frames, currentPathNode);
     }
 
     public enum PowerSource {

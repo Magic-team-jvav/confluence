@@ -43,151 +43,133 @@ public interface IEntityCollision<T extends AttachmentEntity> {
     @SuppressWarnings("unchecked")
     default void entityCollision() {
         T entity = (T) this;
-        ArrayList<PathNode> historyNodes = entity.getHistoryNodes();
-        if (canCollideAttack() && !historyNodes.isEmpty()) {
-
-            /// 采样点：上一tick、当前位置
-            PathNode current = entity.currentPathNode;    // 当前位置
-            PathNode prevTick = historyNodes.get(0);      // 上一tick
-
-            AABB localBox = getHitbox();
-            Vec3 boxSize = new Vec3(localBox.getXsize(), localBox.getYsize(), localBox.getZsize());
-            Vec3 boxCenterOffset = localBox.getCenter();
-            boolean hasCenterOffset = boxCenterOffset.lengthSqr() > 1e-5;
-
-            Sweep sweep = buildSweep(prevTick, current, boxSize, boxCenterOffset, hasCenterOffset);
-            if (sweep == null) {
-                return;
-            }
-
-            List<Entity> potentialTargets = findPotentialTargets(entity, sweep);
-            if (potentialTargets.isEmpty()) {
-                return;
-            }
-
-            /// 精确碰撞检测并收集碰撞点
-            Map<Entity, Vec3> hitPoints = new HashMap<>();
-            for (Entity target : potentialTargets) {
-                Vec3 hitPoint = findHitPoint(sweep, target.getBoundingBox(), prevTick.pos());
-                if (hitPoint != null) {
-                    hitPoints.put(target, hitPoint);
+        if (canCollideAttack() && !entity.getHistoryNodes().isEmpty()) {
+            AttachmentEntity.CollisionPath path = entity.collisionPath();
+            Vec3 origin = path.start().pos();
+            Sweep sweep = buildSweep(path.start(), path.end(), path.frames(), getHitbox());
+            AABB bounds = sweep.bounds().move(origin);
+            List<Entity> targets = entity.getTargetCache().getHitTargets(bounds.inflate(1.0E-7),
+                    target -> isValidCollisionTarget(entity, target));
+            if (!targets.isEmpty()) {
+                Map<Entity, SampledHit> hitPoints = new HashMap<>();
+                for (Entity target : targets) {
+                    AABB targetBox = target.getBoundingBox().move(-origin.x, -origin.y, -origin.z);
+                    SampledHit hit = findHitPoint(sweep, targetBox, !path.frames().isEmpty());
+                    if (hit != null) {
+                        hitPoints.put(target, hit);
+                    }
                 }
-            }
-
-            if (!hitPoints.isEmpty()) {
-                /// 按碰撞点距离上一tick位置的远近排序
-                Set<UUID> identities = new HashSet<>();
-                List<HitContext> hitContexts = hitPoints.entrySet().stream()
-                        .sorted(Comparator.comparingDouble(e -> e.getValue().distanceToSqr(prevTick.pos())))
-                        .filter(e -> identities.add(LibEntityUtils.dedupeIdentity(e.getKey()).getUUID()))
-                        .map(e -> new HitContext(e.getKey(), e.getValue())).toList();
-                onCollisionAttack(hitContexts);
+                if (!hitPoints.isEmpty()) {
+                    Set<UUID> identities = new HashSet<>();
+                    List<HitContext> hits = hitPoints.entrySet().stream()
+                            .sorted(Comparator.comparingDouble(entry -> entry.getValue().order()))
+                            .filter(entry -> identities.add(LibEntityUtils.dedupeIdentity(entry.getKey()).getUUID()))
+                            .map(entry -> new HitContext(entry.getKey(), entry.getValue().point().add(origin))).toList();
+                    onCollisionAttack(hits);
+                }
             }
         }
     }
 
-    /// 构建扫掠 OBB 序列
-
-    /// 采样标准：连续两个 OBB 至少 50% 重合
-    private Sweep buildSweep(PathNode prev, PathNode current, Vec3 boxSize, Vec3 boxCenterOffset, boolean hasCenterOffset) {
-        List<SampledOBB> result = new ArrayList<>();
-
-        /// 使用上一tick和当前位置线性采样，并把旋转时最远点的弧长计入采样长度
-        double yawDelta = Math.toRadians(Math.abs(Mth.wrapDegrees(current.yaw() - prev.yaw())));
-        double pitchDelta = Math.toRadians(Math.abs(Mth.wrapDegrees(current.pitch() - prev.pitch())));
-        double rollDelta = Math.toRadians(Math.abs(Mth.wrapDegrees(current.roll() - prev.roll())));
-        double maxRadius = boxCenterOffset.length() + boxSize.length() * 0.5;
-        double estimatedLength = prev.pos().distanceTo(current.pos()) + maxRadius * (yawDelta + pitchDelta + rollDelta);
-        double minDim = Math.min(Math.min(boxSize.x, boxSize.y), boxSize.z);
-
-        /// 计算需要的采样数量（确保相邻 OBB 50% 重合）
-        /// 重合 50% 意味着步进距离不超过 minDim 的一半
-        double stepSize = Math.max(minDim * 0.5, 1.0E-3);
-        int steps = Math.max(2, (int) Math.ceil(estimatedLength / stepSize));
-
+    /** 各段相对缩放后的起点采样，共用一个总包围盒。 */
+    private Sweep buildSweep(PathNode prev, PathNode current, List<RenderKeyframe> frames, AABB localBox) {
+        Vec3 size = new Vec3(localBox.getXsize(), localBox.getYsize(), localBox.getZsize());
+        Vec3 offset = localBox.getCenter();
+        boolean hasOffset = offset.lengthSqr() > 1e-5;
+        double stepSize = Math.max(Math.min(Math.min(size.x, size.y), size.z) * 0.5, 1.0E-3);
+        Vector3f extents = size.toVector3f().mul(0.5f);
+        Quaternionf rotation = new Quaternionf();
+        Vector3f rotatedOffset = new Vector3f();
+        ArrayList<SampledOBB> samples = new ArrayList<>();
         double minX = Double.POSITIVE_INFINITY;
         double minY = Double.POSITIVE_INFINITY;
         double minZ = Double.POSITIVE_INFINITY;
         double maxX = Double.NEGATIVE_INFINITY;
         double maxY = Double.NEGATIVE_INFINITY;
         double maxZ = Double.NEGATIVE_INFINITY;
-        for (int i = 0; i <= steps; i++) {
-            float t = (float) i / steps;
-            SampledOBB sampled = createSampledOBB(prev, current, t, boxSize, boxCenterOffset, hasCenterOffset);
-            result.add(sampled);
-
-            AABB bounds = sampled.bounds();
-            minX = Math.min(minX, bounds.minX);
-            minY = Math.min(minY, bounds.minY);
-            minZ = Math.min(minZ, bounds.minZ);
-            maxX = Math.max(maxX, bounds.maxX);
-            maxY = Math.max(maxY, bounds.maxY);
-            maxZ = Math.max(maxZ, bounds.maxZ);
+        PathNode from = prev;
+        Vec3 start = Vec3.ZERO;
+        float startTime = 0;
+        Quaternionf startRotation = frames.isEmpty() ? null : prev.toQuaternion();
+        for (int segment = 0; segment <= frames.size(); segment++) {
+            RenderKeyframe frame = segment < frames.size() ? frames.get(segment) : null;
+            PathNode to = frame == null ? current : frame.node();
+            float endTime = frame == null ? 1 : frame.partialTick();
+            Vec3 end = to.pos().subtract(prev.pos());
+            float yawDelta = Mth.wrapDegrees(to.yaw() - from.yaw());
+            float pitchDelta = Mth.wrapDegrees(to.pitch() - from.pitch());
+            float rollDelta = Mth.wrapDegrees(to.roll() - from.roll());
+            boolean rotates = yawDelta != 0 || pitchDelta != 0 || rollDelta != 0;
+            double length = start.distanceTo(end);
+            if (rotates) {
+                double angle = Math.toRadians(Math.abs(yawDelta)) + Math.toRadians(Math.abs(pitchDelta)) + Math.toRadians(Math.abs(rollDelta));
+                length += (offset.length() + size.length() * 0.5) * angle;
+            }
+            int steps = Math.max(2, (int) Math.ceil(length / stepSize));
+            int sampleCount = !rotates && length == 0 ? 1 : steps + 1;
+            int first = samples.isEmpty() ? 0 : 1;
+            samples.ensureCapacity(samples.size() + sampleCount - first);
+            Quaternionf endRotation = startRotation != null && rotates ? to.toQuaternion() : startRotation;
+            for (int index = first; index < sampleCount; index++) {
+                float fraction = (float) index / steps;
+                boolean updateRotation = index == 0 || rotates;
+                if (updateRotation) {
+                    if (startRotation == null) {
+                        rotation.identity()
+                                .rotateY((float) Math.toRadians(-(from.yaw() + fraction * yawDelta)))
+                                .rotateX((float) Math.toRadians(from.pitch() + fraction * pitchDelta))
+                                .rotateZ((float) Math.toRadians(from.roll() + fraction * rollDelta));
+                    } else if (index == 0 || index == steps) {
+                        rotation.set(index == 0 ? startRotation : endRotation);
+                    } else {
+                        startRotation.slerp(endRotation, fraction, rotation);
+                    }
+                    if (hasOffset) {
+                        rotatedOffset.set((float) offset.x, (float) offset.y, (float) offset.z).rotate(rotation);
+                    }
+                }
+                Vector3f center = new Vector3f(
+                        (float) (Mth.lerp(fraction, start.x, end.x) + rotatedOffset.x),
+                        (float) (Mth.lerp(fraction, start.y, end.y) + rotatedOffset.y),
+                        (float) (Mth.lerp(fraction, start.z, end.z) + rotatedOffset.z));
+                OBB obb = updateRotation ? new OBB(center, extents, rotation) : new OBB(center, samples.get(samples.size() - 1).obb());
+                AABB bounds = obb.getBoundingBox();
+                samples.add(new SampledOBB(obb, bounds, Mth.lerp(fraction, startTime, endTime)));
+                minX = Math.min(minX, bounds.minX);
+                minY = Math.min(minY, bounds.minY);
+                minZ = Math.min(minZ, bounds.minZ);
+                maxX = Math.max(maxX, bounds.maxX);
+                maxY = Math.max(maxY, bounds.maxY);
+                maxZ = Math.max(maxZ, bounds.maxZ);
+            }
+            from = to;
+            start = end;
+            startTime = endTime;
+            startRotation = endRotation;
         }
-
-        return result.isEmpty() ? null : new Sweep(result, new AABB(minX, minY, minZ, maxX, maxY, maxZ));
+        return new Sweep(samples, new AABB(minX, minY, minZ, maxX, maxY, maxZ));
     }
 
-    private List<Entity> findPotentialTargets(T entity, Sweep sweep) {
-        return entity.getTargetCache().getHitTargets(sweep.bounds(), target -> isValidCollisionTarget(entity, target));
-    }
-
-    /// 创建采样的 OBB
-    private SampledOBB createSampledOBB(PathNode prev, PathNode current, float t, Vec3 boxSize, Vec3 boxCenterOffset, boolean hasCenterOffset) {
-        /// 两个节点之间线性插值位置
-        Vec3 pos = prev.pos().lerp(current.pos(), t);
-
-        /// 欧拉角插值
-        float yaw = Mth.rotLerp(t, prev.yaw(), current.yaw());
-        float pitch = Mth.rotLerp(t, prev.pitch(), current.pitch());
-        float roll = Mth.rotLerp(t, prev.roll(), current.roll());
-
-        /// 应用碰撞盒中心偏移（考虑旋转）
-        Vec3 hitCenter = pos;
-        if (hasCenterOffset) {
-            hitCenter = hitCenter.add(rotateOffset(boxCenterOffset, yaw, pitch, roll));
-        }
-
-        OBB obb = new OBB(hitCenter, boxSize, yaw, pitch, roll);
-        return new SampledOBB(obb, obb.getBoundingBox(), t);
-    }
-
-    /// 按渲染姿态旋转碰撞盒中心偏移。
-    private Vec3 rotateOffset(Vec3 offset, float yaw, float pitch, float roll) {
-        Quaternionf rotation = new Quaternionf()
-                .rotateY((float) Math.toRadians(-yaw))
-                .rotateX((float) Math.toRadians(pitch))
-                .rotateZ((float) Math.toRadians(roll));
-        Vector3f rotated = new Vector3f((float) offset.x, (float) offset.y, (float) offset.z).rotate(rotation);
-        return new Vec3(rotated.x, rotated.y, rotated.z);
-    }
-
-    /// 查找碰撞点
-
-    /// @return 返回最靠近上一tick位置的碰撞点，如果没有碰撞返回 null
-    private Vec3 findHitPoint(Sweep sweep, AABB targetBox, Vec3 prevPos) {
-        Vec3 closestHitPoint = null;
-        double closestDist = Double.MAX_VALUE;
-
+    /** 关键帧路径可能折返，取首次命中；无关键帧时沿用距起点最近的命中点。 */
+    private SampledHit findHitPoint(Sweep sweep, AABB targetBox, boolean keyframed) {
+        SampledHit closest = null;
+        double minDist = keyframed ? 0 : targetBox.distanceToSqr(Vec3.ZERO);
         for (SampledOBB sampled : sweep.samples()) {
-            if (overlaps(sampled.bounds(), targetBox) && sampled.obb().intersects(targetBox)) {
-                /// 计算 OBB 中心到目标碰撞箱的最近点
-                Vec3 hitPoint = getClosestPointOnAABB(sampled.obb(), targetBox);
-
-                double dist = hitPoint.distanceToSqr(prevPos);
-                if (dist < closestDist) {
-                    closestDist = dist;
-                    closestHitPoint = hitPoint;
+            if (overlaps(sampled.bounds(), targetBox)) {
+                OBB obb = sampled.obb();
+                double hitX = Mth.clamp(obb.center.x, targetBox.minX, targetBox.maxX);
+                double hitY = Mth.clamp(obb.center.y, targetBox.minY, targetBox.maxY);
+                double hitZ = Mth.clamp(obb.center.z, targetBox.minZ, targetBox.maxZ);
+                double order = keyframed ? sampled.t() : Mth.lengthSquared(hitX, hitY, hitZ);
+                if ((closest == null || order < closest.order()) && obb.intersects(targetBox)) {
+                    closest = new SampledHit(new Vec3(hitX, hitY, hitZ), order);
+                    if (keyframed || order == minDist) {
+                        break;
+                    }
                 }
             }
         }
-
-        return closestHitPoint;
-    }
-
-    /// 获取点到 AABB 的最近点
-    private Vec3 getClosestPointOnAABB(OBB obb, AABB box) {
-        return new Vec3(Mth.clamp(obb.center.x, box.minX, box.maxX), Mth.clamp(obb.center.y, box.minY, box.maxY), Mth.clamp(obb.center.z, box.minZ, box.maxZ));
+        return closest;
     }
 
     /// 使用包含边界的比较，避免快速粗筛漏掉相切碰撞。
@@ -201,6 +183,9 @@ public interface IEntityCollision<T extends AttachmentEntity> {
 
     /// 完整扫掠结果及其总包围盒
     record Sweep(List<SampledOBB> samples, AABB bounds) {
+    }
+
+    record SampledHit(Vec3 point, double order) {
     }
 
     /// 碰撞命中上下文

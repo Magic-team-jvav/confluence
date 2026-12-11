@@ -7,6 +7,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.block.conversion.ConversionTable;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.NatureBlocks;
@@ -72,7 +73,7 @@ public class ForestConversionTable extends ConversionTable {
         if (target != null && target.is(Blocks.DIRT)) {
             for (Direction direction : Direction.values()) {
                 BlockPos neighbor = pos.relative(direction);
-                if (level.hasChunkAt(neighbor) && !level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
+                if (LibUtils.hasChunkAt(level, neighbor) && !level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
                     return Blocks.GRASS_BLOCK.defaultBlockState();
                 }
             }

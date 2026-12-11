@@ -13,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.lib.common.menu.AmountResultSlot;
 import org.confluence.lib.common.recipe.MenuRecipeInput;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModMenuTypes;
 import org.confluence.mod.common.init.ModRecipes;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
@@ -127,7 +128,7 @@ public class DyeVatMenu extends AbstractContainerMenu {
     /// 接受这种空访问对象，否则伪造消息可以凭空打开染缸菜单。
     public boolean hasValidServerAccess(Player player) {
         return access.evaluate((level, blockPos) ->
-                        level.hasChunkAt(blockPos)
+                        LibUtils.hasChunkAt(level, blockPos)
                                 && level.getBlockState(blockPos)
                                 .is(FunctionalBlocks.DYE_VAT.get())
                                 && player.distanceToSqr(

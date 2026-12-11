@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModMenuTypes;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.item.PaintItems;
@@ -126,7 +127,7 @@ public class DyeMixMenu extends AbstractContainerMenu {
     /// 坐标、目标方块仍是染缸且玩家距离不超过八格时返回 {@code true}。
     public boolean hasValidServerAccess(Player player) {
         return access.evaluate((level, blockPos) ->
-                        level.hasChunkAt(blockPos)
+                        LibUtils.hasChunkAt(level, blockPos)
                                 && level.getBlockState(blockPos)
                                 .is(FunctionalBlocks.DYE_VAT.get())
                                 && player.distanceToSqr(

@@ -120,6 +120,14 @@ public class A {
 }
 ```
 
-��ľ�̬��ʼ��ʱ��������ģ��ע�����get��������ModItems.XXX.get()��
-��ȷʵ��Ҫд��̬�ֶΣ���ʹ��com.google.common.base.Suppliers.memoize
-��ʹ��˽�о�̬���ӳټ���
+类的静态初始化时不许调用模组注册项的get方法，如ModItems.XXX.get()，
+如确实需要写静态字段，请使用com.google.common.base.Suppliers.memoize
+或使用私有静态类延迟加载
+
+LibUtils.getChunkIfLoaded获取区块的速度很快
+不用serverLevel.hasChunk等查询是否有区块的方法，而是用LibUtils.getChunk等，因为更快
+不用clientLevel.hasChunk等查询是否有区块的方法，因为恒为true
+
+如果要给某个方法返回一个可能为null的值，必须加上@org.jetbrains.annotations.Nullable
+
+非必要不许写全限定类名，要写类名

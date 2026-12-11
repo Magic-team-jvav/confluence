@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.confluence.lib.common.entity.PartHitTarget;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.monster.WormSegment;
 import org.confluence.mod.common.init.ModSoundEvents;
 
@@ -82,7 +83,7 @@ public final class WormDigSoundHandler {
         var entityShape = Shapes.create(bounds);
         for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(bounds.minX), Mth.floor(bounds.minY), Mth.floor(bounds.minZ),
                 Mth.floor(bounds.maxX), Mth.floor(bounds.maxY), Mth.floor(bounds.maxZ))) {
-            if (!entity.level().getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4))
+            if (!LibUtils.hasChunkAt(entity.level(), pos))
                 continue;
             var shape = entity.level().getBlockState(pos).getCollisionShape(entity.level(), pos);
             if (!shape.isEmpty() && Shapes.joinIsNotEmpty(entityShape, shape.move(pos.getX(), pos.getY(), pos.getZ()), BooleanOp.AND))

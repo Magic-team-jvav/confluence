@@ -818,7 +818,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     boolean isValidHookAnchor(BlockPos anchor) {
-        return level().hasChunkAt(anchor) && level().getBlockState(anchor).blocksMotion();
+        return LibUtils.hasChunkAt(level(), anchor) && level().getBlockState(anchor).blocksMotion();
     }
 
     BlockPos findHookAnchor(int hookIndex) {

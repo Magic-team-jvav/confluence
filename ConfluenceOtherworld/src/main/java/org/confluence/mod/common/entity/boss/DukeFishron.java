@@ -32,6 +32,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
@@ -376,7 +377,7 @@ public class DukeFishron extends BaseBoss {
             double x = stormCenter.x + Math.cos(angle) * radius;
             double z = stormCenter.z + Math.sin(angle) * radius;
             BlockPos column = BlockPos.containing(x, stormCenter.y, z);
-            if (!level().hasChunkAt(column)) continue;
+            if (!LibUtils.hasChunkAt(level(), column)) continue;
             BlockPos surface = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below();
             if (!level().getFluidState(surface).is(FluidTags.WATER) || !isSurfaceOcean(level(), surface))
                 continue;
@@ -683,7 +684,7 @@ public class DukeFishron extends BaseBoss {
             AABB bounds = getBoundingBox().move(destination.subtract(position()));
             if (bounds.minY < server.getMinBuildHeight() || bounds.maxY >= server.getMaxBuildHeight()
                     || !server.getWorldBorder().isWithinBounds(bounds)
-                    || !server.hasChunksAt(BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
+                    || !LibUtils.hasChunksAt(server, BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
                     BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))
                     || !server.noCollision(this, bounds)) continue;
 

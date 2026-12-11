@@ -23,6 +23,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.confluence.lib.common.data.saved.IGlobalData;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.block.functional.terraform.EnvironmentalMachineBlock;
 import org.confluence.mod.common.block.functional.terraform.Solution;
@@ -242,7 +243,7 @@ public enum EnvironmentalMachines implements IGlobalData {
         for (Key key : candidates) {
             State state = machines.get(key);
             if (state == null || !state.enabled) continue;
-            if (level.hasChunkAt(key.pos) && !(level.getBlockState(key.pos).getBlock() instanceof EnvironmentalMachineBlock)) {
+            if (LibUtils.hasChunkAt(level, key.pos) && !(level.getBlockState(key.pos).getBlock() instanceof EnvironmentalMachineBlock)) {
                 // tick() 会清理失效机器；查询期间不修改正在遍历的机器集合。
                 continue;
             }
@@ -371,7 +372,7 @@ public enum EnvironmentalMachines implements IGlobalData {
             Key key = entry.getKey();
             if (!key.dimension.equals(level.dimension())) continue;
             State state = entry.getValue();
-            if (level.hasChunkAt(key.pos)) {
+            if (LibUtils.hasChunkAt(level, key.pos)) {
                 if (!(level.getBlockState(key.pos).getBlock() instanceof EnvironmentalMachineBlock block)) {
                     iterator.remove();
                     coverage.remove(level.dimension());
@@ -383,7 +384,7 @@ public enum EnvironmentalMachines implements IGlobalData {
                 }
             }
             if (power(level, key, state)) activeConvert(level, key, state);
-            if (level.hasChunkAt(key.pos) && level.getGameTime() >= state.nextStatusSync) {
+            if (LibUtils.hasChunkAt(level, key.pos) && level.getGameTime() >= state.nextStatusSync) {
                 state.nextStatusSync = level.getGameTime() + STATUS_SYNC_INTERVAL;
                 sync(level, key.pos);
             }
@@ -439,7 +440,7 @@ public enum EnvironmentalMachines implements IGlobalData {
     }
 
     public static void sync(ServerLevel level, BlockPos pos) {
-        if (!level.hasChunkAt(pos)) return;
+        if (!LibUtils.hasChunkAt(level, pos)) return;
         if (level.getBlockEntity(pos) instanceof EnvironmentalMachineBlock.BEntity entity) {
             entity.refresh();
             level.sendBlockUpdated(pos, entity.getBlockState(), entity.getBlockState(), 2);

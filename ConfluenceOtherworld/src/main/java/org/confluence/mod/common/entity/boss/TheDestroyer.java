@@ -707,7 +707,7 @@ public class TheDestroyer extends MechanicalBoss {
 
     private void updateMode(LivingEntity target) {
         BlockPos pos = target.blockPosition();
-        if (!level().hasChunkAt(pos)) return;
+        if (!LibUtils.hasChunkAt(level(), pos)) return;
         double surface = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
         double height = target.getY() - surface;
         Mode desired = height < -UNDERGROUND_DEPTH ? Mode.UNDERGROUND
@@ -840,7 +840,7 @@ public class TheDestroyer extends MechanicalBoss {
     /// 激光必须从地表上方的空气中发射，不加载未就绪的区块。
     private boolean isBeamAboveGround() {
         BlockPos pos = blockPosition();
-        return level().hasChunkAt(pos) && !isSolid(position())
+        return LibUtils.hasChunkAt(level(), pos) && !isSolid(position())
                 && getY() >= level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
     }
 
@@ -922,9 +922,10 @@ public class TheDestroyer extends MechanicalBoss {
             }
             if (hit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = hit.getBlockPos();
-                if (level().hasChunkAt(pos)) {
-                    BlockState state = level().getBlockState(pos);
-                    ((ServerLevel) level()).sendParticles(ParticleTypes.LARGE_SMOKE, end.x, end.y, end.z, 12, 1, 0.4, 1, 0.05);
+                ServerLevel level = (ServerLevel) level();
+                if (LibUtils.hasChunkAt(level, pos)) {
+                    BlockState state = level.getBlockState(pos);
+                    level.sendParticles(ParticleTypes.LARGE_SMOKE, end.x, end.y, end.z, 12, 1, 0.4, 1, 0.05);
                     emitDebris(pos, state);
                 }
             }
@@ -965,7 +966,7 @@ public class TheDestroyer extends MechanicalBoss {
 
     public boolean isSolid(Vec3 point) {
         BlockPos pos = BlockPos.containing(point);
-        if (pos.getY() < level().getMinBuildHeight() || !level().hasChunkAt(pos)) return true;
+        if (pos.getY() < level().getMinBuildHeight() || !LibUtils.hasChunkAt(level(), pos)) return true;
         return !level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty();
     }
 
@@ -977,7 +978,7 @@ public class TheDestroyer extends MechanicalBoss {
         boolean crossing = solid != wasSolid;
         if (crossing || solid && tickCount % DIG_INTERVAL == 0) {
             BlockPos materialPos = BlockPos.containing(solid ? position() : previous);
-            if (level().hasChunkAt(materialPos)) {
+            if (LibUtils.hasChunkAt(level(), materialPos)) {
                 BlockState state = level().getBlockState(materialPos);
                 level().playSound(null, blockPosition(), state.getSoundType().getBreakSound(), SoundSource.HOSTILE, 0.25F, 0.8F);
                 if (crossing && !solid && !state.isAir()) emitDebris(materialPos, state);
@@ -990,7 +991,7 @@ public class TheDestroyer extends MechanicalBoss {
                 && tickCount - lastDebrisTick >= DEBRIS_INTERVAL) {
             BlockPos surface = blockPosition();
             for (int depth = 0; depth <= Mth.ceil(BODY_HEIGHT / 2.0) + SURFACE_DEBRIS_DEPTH; depth++, surface = surface.above()) {
-                if (!level().hasChunkAt(surface) || !level().hasChunkAt(surface.above())) break;
+                if (!LibUtils.hasChunkAt(level(), surface)) break;
                 BlockState state = level().getBlockState(surface);
                 if (!state.getCollisionShape(level(), surface).isEmpty() && level().getBlockState(surface.above()).isAir()) {
                     emitDebris(surface, state);

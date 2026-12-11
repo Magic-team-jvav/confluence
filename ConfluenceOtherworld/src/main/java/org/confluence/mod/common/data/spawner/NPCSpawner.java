@@ -42,6 +42,7 @@ import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.common.worldgen.structure.SimpleTemplatePiece;
 import org.confluence.lib.util.LibCodecUtils;
 import org.confluence.lib.util.LibDateUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.ExtraInventory;
@@ -64,7 +65,6 @@ import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.item.common.CoinItem;
 import org.confluence.mod.common.worldgen.structure.DungeonStructure;
-import org.confluence.mod.mixed.IStructureStart;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.OverworldUtils;
 import org.confluence.mod.util.PlayerUtils;
@@ -131,6 +131,7 @@ public enum NPCSpawner implements IGlobalData {
                 && record.region.equals(previous.region) && record.location.dimension() == previous.location.dimension());
         getRegionAliveDetails(previous.region).put(previous.type, occupied);
     }
+
     /// 老人按地牢入口独立保存，不能以城镇 region 或全世界的 NPC 类型判重。
     private final Map<GlobalPos, DungeonResident> dungeonResidents = new Object2ObjectOpenHashMap<>();
     /// 生成过的NPC，可用于NPC复活而无需再次满足条件
@@ -808,7 +809,7 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     /// 只检查玩家附近已加载的地牢；初次发现昼夜均可，死亡或召唤后等下一个白天。
-    public void     tickDungeonResidents(ServerLevel level) {
+    public void tickDungeonResidents(ServerLevel level) {
         if (level.getGameTime() % 40 != 0 || !ModCommonConfigs.DO_NPC_SPAWNING.get()
                 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
                 || KillBoard.INSTANCE.isDefeated(BossEntities.SKELETRON.get())) return;
@@ -819,7 +820,7 @@ public enum NPCSpawner implements IGlobalData {
             for (int x = center.x - 1; x <= center.x + 1; x++) {
                 for (int z = center.z - 1; z <= center.z + 1; z++) {
                     ChunkPos chunk = new ChunkPos(x, z);
-                    if (!checked.add(chunk) || !level.hasChunk(x, z)) continue;
+                    if (!checked.add(chunk) || !LibUtils.hasChunk(level, x, z)) continue;
                     DungeonStructure.iterateDungeon(level, chunk, start -> {
                         for (StructurePiece piece : start.getPieces()) {
                             if (!(piece instanceof SimpleTemplatePiece gate) || !DungeonStructure.GATE.equals(gate.templateName))
@@ -887,7 +888,7 @@ public enum NPCSpawner implements IGlobalData {
     private boolean entranceEntitiesLoaded(ServerLevel level, BlockPos pos) {
         for (int x = (pos.getX() - 16) >> 4; x <= (pos.getX() + 16) >> 4; x++) {
             for (int z = (pos.getZ() - 16) >> 4; z <= (pos.getZ() + 16) >> 4; z++) {
-                if (!level.hasChunk(x, z) || !level.areEntitiesLoaded(ChunkPos.asLong(x, z)))
+                if (!LibUtils.hasChunk(level, x, z) || !level.areEntitiesLoaded(ChunkPos.asLong(x, z)))
                     return false;
             }
         }
@@ -938,12 +939,12 @@ public enum NPCSpawner implements IGlobalData {
         } else {
             ServerLevel level = player.serverLevel();
             return DungeonStructure.iterateDungeon(level, player.chunkPosition(), structureStart -> {
-                if (IStructureStart.of(structureStart).confluence$cachedBoundingBox().isInside(player.blockPosition())) {
+                if (structureStart.getBoundingBox().isInside(player.blockPosition())) {
                     for (StructurePiece piece : structureStart.getPieces()) {
                         if (piece instanceof SimpleTemplatePiece templatePiece && DungeonStructure.UG.equals(templatePiece.templateName)) {
                             // 机械师房间位于统一的地下地牢模板内。
                             BlockPos offset = templatePiece.templatePosition().offset(119, 6, 58);
-                            if (!level.hasChunkAt(offset)) return false;
+                            if (!LibUtils.hasChunkAt(level, offset)) return false;
                             Region npcRegion = new Region(offset);
                             if (!hasNPCAlive(npcRegion, NpcEntities.MECHANIC.get())
                                     && !isNpcNearby(level, offset, NpcEntities.MECHANIC.get(), NPC_PRESENCE_CHECK_RADIUS)) {
@@ -1021,7 +1022,7 @@ public enum NPCSpawner implements IGlobalData {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.abs(dx) != radius && Math.abs(dz) != radius) continue;
                     BlockPos column = origin.offset(dx, 0, dz);
-                    if (!region.isOnRegion(column) || !level.hasChunkAt(column)) continue;
+                    if (!region.isOnRegion(column) || !LibUtils.hasChunkAt(level, column)) continue;
                     BlockPos candidate = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
                     if (npc.canLiveAt(candidate) && isSafeSpawnLocation(level, candidate, npc))
                         return Optional.of(candidate);
@@ -1037,7 +1038,7 @@ public enum NPCSpawner implements IGlobalData {
         BlockPos max = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
         if (min.getY() < level.getMinBuildHeight() || max.getY() >= level.getMaxBuildHeight()
                 || !level.getWorldBorder().isWithinBounds(bounds)
-                || !level.hasChunksAt(min, max)) return false;
+                || !LibUtils.hasChunksAt(level, min, max)) return false;
         var floor = level.getBlockState(pos.below());
         if (!floor.isFaceSturdy(level, pos.below(), Direction.UP) || floor.is(BlockTags.LEAVES) || floor.is(BlockTags.LOGS))
             return false;

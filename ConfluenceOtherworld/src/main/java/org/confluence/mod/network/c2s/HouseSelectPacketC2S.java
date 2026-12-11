@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.HouseHandler;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
@@ -40,7 +41,7 @@ public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPortP
     @Override
     public void work(ServerPlayer player) {
         if (selected < 0 || selected >= AvailableHouseSelectPacketS2C.getTypes().length) return;
-        if (!player.serverLevel().hasChunkAt(pos)) return;
+        if (!LibUtils.hasChunkAt(player.serverLevel(), pos)) return;
         // 房屋工具只允许操作玩家附近的已加载区域，不能借坐标包跨区修改远处存档。
         double maxDistance = Math.max(64.0, player.blockInteractionRange());
         if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > maxDistance * maxDistance)

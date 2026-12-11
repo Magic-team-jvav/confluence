@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModSoundEvents;
 
 import javax.annotation.Nullable;
@@ -109,7 +110,7 @@ public final class ChaosElemental extends BaseWarriorMonster {
         BlockPos.MutableBlockPos cursor = origin.above(5).mutable();
         for (int offset = 0; offset <= 10; ++offset) {
             BlockPos feet = cursor.immutable();
-            if (level().hasChunkAt(feet) && level().getBlockState(feet.below()).isFaceSturdy(level(), feet.below(), Direction.UP) && !level().getFluidState(feet).is(FluidTags.LAVA)) {
+            if (LibUtils.hasChunkAt(level(), feet) && level().getBlockState(feet.below()).isFaceSturdy(level(), feet.below(), Direction.UP) && !level().getFluidState(feet).is(FluidTags.LAVA)) {
                 Vec3 destination = Vec3.atBottomCenterOf(feet);
                 AABB movedBox = getBoundingBox().move(destination.x - getX(), destination.y - getY(), destination.z - getZ());
                 if (level().noCollision(this, movedBox)) {

@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.data.map.CreatureDefinition.ProjectileOverrides;
 import org.confluence.mod.common.entity.boss.SkeletronPrime;
 import org.mesdag.portlib.event.entity.PortProjectileImpactEvent;
@@ -86,7 +87,7 @@ public final class PrimeCannonballProjectile extends Projectile implements IPort
         if (!level().isClientSide && getOwner() instanceof SkeletronPrime prime) {
             if (prime.canBombDestroyBlocks()) {
                 for (BlockPos pos : BlockPos.betweenClosed(blockPosition().offset(-2, -2, -2), blockPosition().offset(2, 2, 2))) {
-                    if (!level().hasChunkAt(pos) || pos.distSqr(blockPosition()) > 4.0) continue;
+                    if (!LibUtils.hasChunkAt(level(), pos) || pos.distSqr(blockPosition()) > 4.0) continue;
                     BlockState state = level().getBlockState(pos);
                     if (!state.isAir() && state.getDestroySpeed(level(), pos) >= 0.0F
                             && state.getBlock().getExplosionResistance() <= 6.0F

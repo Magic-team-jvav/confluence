@@ -39,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibDateUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.client.particle.DestroyerDebrisParticle;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
@@ -779,7 +780,7 @@ public class EaterOfWorlds extends BaseWormBoss {
     @Override
     public void tick() {
         BlockPos previousPos = blockPosition();
-        BlockState previousState = !level().isClientSide && level().hasChunkAt(previousPos) ? level().getBlockState(previousPos) : Blocks.AIR.defaultBlockState();
+        BlockState previousState = !level().isClientSide && LibUtils.hasChunkAt(level(), previousPos) ? level().getBlockState(previousPos) : Blocks.AIR.defaultBlockState();
         if (isAlive() && !level().isClientSide) {
             acquireTargetFromHeadRange();
             restoreEncounterTargetBeforeLifecycle();
@@ -802,7 +803,7 @@ public class EaterOfWorlds extends BaseWormBoss {
     private void tickEmergenceDebris(BlockPos previousPos, BlockState previousState) {
         if (!(level() instanceof ServerLevel server) || tickCount - lastDebrisTick < DEBRIS_INTERVAL
                 || previousState.getCollisionShape(level(), previousPos).isEmpty()
-                || !level().hasChunkAt(blockPosition()) || !level().getBlockState(blockPosition()).isAir())
+                || !LibUtils.hasChunkAt(level(), blockPosition()) || !level().getBlockState(blockPosition()).isAir())
             return;
         lastDebrisTick = tickCount;
         entityData.set(DEBRIS_STATE, previousState);

@@ -19,6 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.PartEntity;
 import org.confluence.lib.common.entity.PartHitTarget;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
@@ -322,7 +323,7 @@ public final class MartianWalker extends BaseMonster {
     private boolean flightPathClear(AABB hull, Vec3 velocity) {
         AABB swept = hull.expandTowards(velocity.scale(FLIGHT_LOOKAHEAD_TICKS)).inflate(0.15);
         return swept.minY >= level().getMinBuildHeight() && swept.maxY < level().getMaxBuildHeight()
-                && level().hasChunksAt(BlockPos.containing(swept.minX, swept.minY, swept.minZ),
+                && LibUtils.hasChunksAt(level(), BlockPos.containing(swept.minX, swept.minY, swept.minZ),
                         BlockPos.containing(swept.maxX, swept.maxY, swept.maxZ))
                 && !level().getBlockCollisions(this, swept).iterator().hasNext();
     }

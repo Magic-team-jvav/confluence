@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,7 +27,7 @@ final class NPCActivityPositions {
     }
 
     static boolean canStand(Level level, BlockPos pos) {
-        if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos.above())) return false;
+        if (!LibUtils.hasChunkAt(level, pos) || level.isOutsideBuildHeight(pos.above())) return false;
         BlockPos floor = pos.below();
         return level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)
                 && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()

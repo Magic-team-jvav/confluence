@@ -6,6 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.monster.BaseMonster;
@@ -95,7 +96,7 @@ public final class DirectFloatingPursuitAction extends BTNode {
         int distance = (int) Math.min(Math.ceil(maxHoverHeight), Math.max(0L, (long) origin.getY() - mob.level().getMinBuildHeight()));
         for (int step = 1; step <= distance; step++) {
             cursor.set(origin).move(Direction.DOWN, step);
-            if (!mob.level().hasChunkAt(cursor)) return false;
+            if (!LibUtils.hasChunkAt(mob.level(), cursor)) return false;
             BlockState state = mob.level().getBlockState(cursor);
             if (!state.getFluidState().isEmpty() || state.isFaceSturdy(mob.level(), cursor, Direction.UP))
                 return true;

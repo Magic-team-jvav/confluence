@@ -25,6 +25,7 @@ import org.confluence.mod.common.entity.TreasureBagItemEntity;
 import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.init.ModDataComponentTypes;
 import org.confluence.mod.common.init.ModSoundEvents;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiFunction;
 
@@ -77,14 +78,14 @@ public class TreasureBagItem extends CustomRarityItem {
     protected void collectItems(ServerLevel serverLevel, Player player, ItemStack itemStack, ObjectArrayList<ItemStack> items) {}
 
 
-    public static TreasureBagItemEntity createItemEntity(LivingEntity living, ServerPlayer owner) {
+    public static @Nullable TreasureBagItemEntity createItemEntity(LivingEntity living, ServerPlayer owner) {
         ItemStack itemStack = TreasureBagDrop.getTreasureBag(living);
         if (itemStack != null) {
             Vec3 position = living instanceof BaseBoss boss ? boss.getRewardPosition(owner) : living.position();
-            TreasureBagItemEntity bag = new TreasureBagItemEntity(living.level(), position, itemStack, owner);
+            ServerLevel level = owner.serverLevel();
+            TreasureBagItemEntity bag = new TreasureBagItemEntity(level, position, itemStack, owner);
             // 穿墙 Boss 的奖励点可能埋在实心方块中，按宝藏袋自身的碰撞箱检查。
-            Level level = living.level();
-            if (level.isOutsideBuildHeight(bag.blockPosition()) || !level.hasChunkAt(bag.blockPosition())
+            if (level.isOutsideBuildHeight(bag.blockPosition()) || !LibUtils.hasChunkAt(level, bag.blockPosition())
                     || level.getBlockCollisions(bag, bag.getBoundingBox()).iterator().hasNext()) {
                 bag.setPos(owner.position());
             }

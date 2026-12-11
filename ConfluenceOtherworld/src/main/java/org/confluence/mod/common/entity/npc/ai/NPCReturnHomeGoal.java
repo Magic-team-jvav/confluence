@@ -6,6 +6,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.house.House;
 import org.jetbrains.annotations.Nullable;
@@ -70,7 +71,7 @@ public final class NPCReturnHomeGoal extends Goal {
         var dimensions = npc.getDimensions(Pose.STANDING);
         Set<BlockPos> destinations = new HashSet<>();
         for (BlockPos pos : BlockPos.betweenClosed(house.min(), house.max())) {
-            if (!level.hasChunkAt(pos)) continue;
+            if (!LibUtils.hasChunkAt(level, pos)) continue;
             BlockPos below = pos.below();
             if (level.getBlockState(below).getCollisionShape(level, below).isEmpty()) continue;
 

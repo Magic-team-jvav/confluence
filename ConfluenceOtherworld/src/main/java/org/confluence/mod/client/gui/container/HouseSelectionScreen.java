@@ -28,6 +28,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.camera.SceneCamera;
 import org.confluence.mod.client.effect.ModRenderTypes;
@@ -481,7 +482,7 @@ public final class HouseSelectionScreen extends Screen {
 
     private @Nullable BlockPos findRoomFloor(BlockPos pos) {
         int low = Math.max(level.getMinBuildHeight() + 1, Mth.floor(frame.playerEye().y) - 16);
-        if (pos.getY() < low || !level.hasChunkAt(pos) || !level.getBlockState(pos).isAir()
+        if (pos.getY() < low || !LibUtils.hasChunkAt(level, pos) || !level.getBlockState(pos).isAir()
                 || level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= pos.getY()) {
             return null;
         }

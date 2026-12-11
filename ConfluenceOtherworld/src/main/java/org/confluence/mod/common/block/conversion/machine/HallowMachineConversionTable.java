@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraftforge.common.Tags;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.block.conversion.ConversionTable;
 import org.confluence.mod.common.block.natural.CattailBlock;
 import org.confluence.mod.common.init.ModTags;
@@ -156,7 +157,7 @@ public class HallowMachineConversionTable extends ConversionTable {
         if (source.is(Blocks.MUD)) {
             for (Direction direction : Direction.values()) {
                 BlockPos neighbor = pos.relative(direction);
-                if (level.hasChunkAt(neighbor) && level.getBlockState(neighbor).is(NatureBlocks.HALLOW_GRASS_BLOCK.get())) {
+                if (LibUtils.hasChunkAt(level, neighbor) && level.getBlockState(neighbor).is(NatureBlocks.HALLOW_GRASS_BLOCK.get())) {
                     return Blocks.DIRT.defaultBlockState();
                 }
             }

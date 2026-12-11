@@ -7,6 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 
@@ -73,7 +74,7 @@ public class TeleportNearTargetAction extends BTNode {
         BlockPos.MutableBlockPos cursor = origin.above(verticalRange).mutable();
         for (int offset = 0; offset <= verticalRange * 2; ++offset) {
             BlockPos feet = cursor.immutable();
-            if (mob.level().hasChunkAt(feet)
+            if (LibUtils.hasChunkAt(mob.level(), feet)
                     && mob.level().getBlockState(feet.below()).isFaceSturdy(mob.level(), feet.below(), Direction.UP)
                     && !mob.level().getFluidState(feet).is(FluidTags.LAVA)) {
                 Vec3 destination = Vec3.atBottomCenterOf(feet);

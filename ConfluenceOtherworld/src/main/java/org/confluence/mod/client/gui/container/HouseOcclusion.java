@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModTags;
 import org.mesdag.portlib.wrapper.common.PortTags;
 
@@ -135,7 +136,7 @@ public final class HouseOcclusion {
             BlockPos pos = entry.getKey();
             Fade fade = entry.getValue();
             float alpha = fade.alpha(time);
-            if (alpha < 1.0F / 255 || !level.hasChunkAt(pos) || level.getBlockState(pos) != fade.state() || fade.state().getRenderShape() != RenderShape.MODEL)
+            if (alpha < 1.0F / 255 || !LibUtils.hasChunkAt(level, pos) || level.getBlockState(pos) != fade.state() || fade.state().getRenderShape() != RenderShape.MODEL)
                 continue;
 
             poses.pushPose();

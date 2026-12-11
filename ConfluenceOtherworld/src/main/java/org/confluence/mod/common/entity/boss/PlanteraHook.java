@@ -20,6 +20,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.block.NatureBlocks;
@@ -176,12 +177,12 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
     }
 
     /// FTW 钩爪抓牢时，在相邻空位长出可被攻击清除的粉色荆棘。
-    private void spawnThorns(Plantera master, BlockPos anchor) {
+    private void spawnThorns(Plantera master, @Nullable BlockPos anchor) {
         if (!master.isFtw() || anchor == null || !level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
             return;
         for (Direction direction : Direction.values()) {
             BlockPos pos = anchor.relative(direction);
-            if (!level().hasChunkAt(pos) || !level().getBlockState(pos).isAir()) continue;
+            if (!LibUtils.hasChunkAt(level(), pos) || !level().getBlockState(pos).isAir()) continue;
             level().setBlock(pos, NatureBlocks.PLANTERA_THORN.get().getStateForPlacement(level(), pos), 3);
         }
     }

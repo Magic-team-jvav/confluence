@@ -44,7 +44,6 @@ import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.entity.BossEntities;
-import org.confluence.mod.mixed.IStructureStart;
 import org.confluence.mod.util.ModUtils;
 import org.joml.Vector3f;
 
@@ -556,7 +555,7 @@ public class DungeonStructure extends Structure {
                 !KillBoard.INSTANCE.isDefeated(BossEntities.SKELETRON.get())
         ) {
             iterateDungeon(level, player.chunkPosition(), structureStart -> {
-                BoundingBox boundingBox = IStructureStart.of(structureStart).confluence$cachedBoundingBox();
+                BoundingBox boundingBox = structureStart.getBoundingBox();
                 boolean shouldAlert = ModCommonConfigs.ALERT_PLAYER_IN_DUNGEON.get();
                 if (boundingBox.isInside(player.blockPosition()) && player.getY() <= boundingBox.minY() + getUpperBoundsFloor1()) {
                     level.playSound(null, player.blockPosition(), ModSoundEvents.ROAR.get(), SoundSource.HOSTILE);
@@ -577,7 +576,7 @@ public class DungeonStructure extends Structure {
     /// 不允许地牢生物生成在地牢主体之外的地方
     public static boolean skipSpawn(Mob mob, ServerLevel level) {
         if (mob.getType().is(ModTags.EntityTypes.SPAWN_AT_DUNGEON)) {
-            return iterateDungeon(level, mob.chunkPosition(), structureStart -> mob.getY() >= IStructureStart.of(structureStart).confluence$cachedBoundingBox().minY() + getUpperBoundsFloor1());
+            return iterateDungeon(level, mob.chunkPosition(), structureStart -> mob.getY() >= structureStart.getBoundingBox().minY() + getUpperBoundsFloor1());
         }
         return false;
     }

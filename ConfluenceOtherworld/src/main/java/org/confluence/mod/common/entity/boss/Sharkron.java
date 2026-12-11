@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.monster.Shark;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -153,7 +154,7 @@ public class Sharkron extends Shark implements BossOwnedEntity {
             Vec3 side = position().subtract(target.position()).multiply(1, 0, 1).normalize();
             Vec3 staging = target.position().add(side.scale(APPROACH_DISTANCE));
             BlockPos column = BlockPos.containing(staging);
-            if (!level().hasChunkAt(column)) return false;
+            if (!LibUtils.hasChunkAt(level(), column)) return false;
             BlockPos surface = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below();
             if (!level().getFluidState(surface).is(FluidTags.WATER)
                     || target.getY() > surface.getY() + 1 + LEAP_REACH_ABOVE_WATER) return false;

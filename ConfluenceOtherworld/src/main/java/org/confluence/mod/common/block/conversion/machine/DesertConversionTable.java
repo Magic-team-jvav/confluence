@@ -7,6 +7,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.block.conversion.ConversionTable;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.NatureBlocks;
@@ -75,7 +76,7 @@ public class DesertConversionTable extends ConversionTable {
         BlockState target = super.get(source, hardmode);
         BlockPos below = pos.below();
         if (target != null && target.is(Blocks.SAND) && !source.is(Blocks.SAND)
-                && level.hasChunkAt(below) && !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+                && LibUtils.hasChunkAt(level, below) && !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
             return NatureBlocks.HARDENED_SAND_BLOCK.get().defaultBlockState();
         }
         return target;

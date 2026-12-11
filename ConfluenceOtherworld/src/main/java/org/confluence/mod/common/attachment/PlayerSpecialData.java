@@ -8,7 +8,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -133,15 +132,13 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
 
     private void syncEnemyBannerEntries(ServerPlayer player) {
         List<String> entries = null;
-        ServerChunkCache chunkSource = null;
         Iterator<Map.Entry<String, Set<BlockPos>>> entryIterator = enemyBannerEntries.entrySet().iterator();
         while (entryIterator.hasNext()) {
             Map.Entry<String, Set<BlockPos>> entry = entryIterator.next();
             Iterator<BlockPos> iterator = entry.getValue().iterator();
             while (iterator.hasNext()) {
                 BlockPos pos = iterator.next();
-                if (chunkSource == null) chunkSource = player.serverLevel().getChunkSource();
-                ChunkAccess access = LibUtils.getChunkIfLoaded(chunkSource, pos);
+                ChunkAccess access = LibUtils.getChunkIfLoaded(player.serverLevel(), pos);
                 if (access == null) continue;
                 BlockEntity blockEntity = access.getBlockEntity(pos);
                 if (blockEntity != null && blockEntity.getType() == ModBlocks.ENEMY_BANNER_ENTITY.get()) {

@@ -609,7 +609,7 @@ public class BrainOfCthulhu extends BaseBoss {
             destination = new Vec3(destination.x, Mth.clamp(destination.y, serverLevel.getMinBuildHeight() + 1.0, serverLevel.getMaxBuildHeight() - getBbHeight() - 1.0), destination.z);
             BlockPos blockPosition = BlockPos.containing(destination);
             AABB destinationBounds = getBoundingBox().move(destination.x - getX(), destination.y - getY(), destination.z - getZ());
-            if (serverLevel.hasChunkAt(blockPosition) && serverLevel.noCollision(this, destinationBounds) && !serverLevel.containsAnyLiquid(destinationBounds)) {
+            if (LibUtils.hasChunkAt(serverLevel, blockPosition) && serverLevel.noCollision(this, destinationBounds) && !serverLevel.containsAnyLiquid(destinationBounds)) {
                 teleportTo(destination.x, destination.y, destination.z);
                 return;
             }

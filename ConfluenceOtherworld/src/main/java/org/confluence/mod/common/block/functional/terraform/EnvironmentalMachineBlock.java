@@ -42,6 +42,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.item.TooltipBlockItem;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.client.renderer.block.EnvironmentalMachineRenderer;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.data.saved.EnvironmentalMachines;
@@ -265,7 +266,7 @@ public class EnvironmentalMachineBlock extends Block implements EntityBlock {
                 FAILURE_EXPLOSION_POWER, false, Level.ExplosionInteraction.BLOCK);
         for (BlockPos target : BlockPos.betweenClosed(origin.offset(-FAILURE_RADIUS, -FAILURE_RADIUS, -FAILURE_RADIUS),
                 origin.offset(FAILURE_RADIUS, FAILURE_RADIUS, FAILURE_RADIUS))) {
-            if (origin.distSqr(target) > FAILURE_RADIUS * FAILURE_RADIUS || !level.hasChunkAt(target)
+            if (origin.distSqr(target) > FAILURE_RADIUS * FAILURE_RADIUS || !LibUtils.hasChunkAt(level, target)
                     || !level.getWorldBorder().isWithinBounds(target) || level.random.nextFloat() >= FAILURE_CONVERSION_CHANCE)
                 continue;
             BlockState source = level.getBlockState(target);

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
 import org.confluence.mod.common.entity.ai.bt.leaf.WormMovementAction;
 import org.confluence.mod.common.entity.boss.BaseBoss;
@@ -183,7 +184,7 @@ public class SimpleWormMonster extends BaseWormMonster implements BossOwnedEntit
     }
 
     private boolean isCorruptionColumn(BlockPos pos) {
-        if (!level().hasChunkAt(pos)) return false;
+        if (!LibUtils.hasChunkAt(level(), pos)) return false;
         if (OverworldUtils.isCorruption(level().getBiome(pos))) return true;
         int groundY = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - 1;
         return pos.getY() > groundY && pos.getY() <= groundY + 16 && OverworldUtils.isCorruption(level().getBiome(new BlockPos(pos.getX(), groundY, pos.getZ())));

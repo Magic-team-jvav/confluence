@@ -13,6 +13,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.entity.ModEntities;
@@ -149,7 +150,7 @@ public final class ThunderstrikeProjectile extends AbstractManaProjectile {
                 int steps = Math.max(1, (int) Math.ceil(a.distanceTo(b) * 4));
                 for (int j = 0; j <= steps; j++) {
                     BlockPos pos = BlockPos.containing(a.lerp(b, j / (double) steps));
-                    if (level().hasChunkAt(pos) && !level().getFluidState(pos).isEmpty()) fluidSeeds.add(pos);
+                    if (LibUtils.hasChunkAt(level(), pos) && !level().getFluidState(pos).isEmpty()) fluidSeeds.add(pos);
                 }
             }
         }
@@ -164,7 +165,7 @@ public final class ThunderstrikeProjectile extends AbstractManaProjectile {
             BlockPos pos = queue.removeFirst();
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
-                if (next.distToCenterSqr(end) > 64 || !level().hasChunkAt(next) || liquid.contains(next)) continue;
+                if (next.distToCenterSqr(end) > 64 || !LibUtils.hasChunkAt(level(), next) || liquid.contains(next)) continue;
                 if (!level().getFluidState(next).isEmpty()
                         && level().getFluidState(next).getType().isSame(level().getFluidState(pos).getType())) {
                     liquid.add(next); queue.addLast(next);

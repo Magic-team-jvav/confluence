@@ -16,6 +16,7 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
@@ -260,7 +261,7 @@ public class LunaticCultist extends BaseBoss {
             double angle = random.nextDouble() * Math.PI * 2.0;
             Vec3 origin = center.add(Math.cos(angle) * 7.0, random.nextDouble() * 4.0 - 2.0, Math.sin(angle) * 7.0);
             doom.setPos(origin);
-            if (!level().hasChunkAt(doom.blockPosition()) || !level().noCollision(doom, doom.getBoundingBox()))
+            if (!LibUtils.hasChunkAt(level(), doom.blockPosition()) || !level().noCollision(doom, doom.getBoundingBox()))
                 continue;
             doom.setMaster(this);
             if (serverLevel.addFreshEntity(doom)) spawned = true;

@@ -6,9 +6,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -43,7 +41,6 @@ public class TargetCache {
     private final Int2BooleanOpenHashMap targetCache = new Int2BooleanOpenHashMap();
     private final Long2FloatOpenHashMap distanceCache = new Long2FloatOpenHashMap();
     private final Int2FloatOpenHashMap assignedDamage = new Int2FloatOpenHashMap();
-    private final Long2ObjectOpenHashMap<List<Entity>> spatialGroups = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<LevelChunk> chunkCache = new Long2ObjectOpenHashMap<>();
     private final LineOfSight lineOfSight = new LineOfSight(this::getVisibilitySection);
     private final ServerPlayer owner;
@@ -67,7 +64,6 @@ public class TargetCache {
         distanceCache.clear();
         assignedDamage.clear();
         assignmentsReady = false;
-        spatialGroups.clear();
         chunkCache.clear();
         lineOfSight.reset(serverLevel);
     }
@@ -118,62 +114,17 @@ public class TargetCache {
             return List.of();
         }
         double radiusSq = radius * radius;
-        int minX = Mth.floor(pos.x - radius) >> 4;
-        int maxX = Mth.floor(pos.x + radius) >> 4;
-        int minY = Mth.floor(pos.y - radius) >> 4;
-        int maxY = Mth.floor(pos.y + radius) >> 4;
-        int minZ = Mth.floor(pos.z - radius) >> 4;
-        int maxZ = Mth.floor(pos.z + radius) >> 4;
-        AABB searchBox = null;
-        LongOpenHashSet missingCells = null;
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = minY; y <= maxY; y++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    long key = SectionPos.asLong(x, y, z);
-                    if (!spatialGroups.containsKey(key)) {
-                        AABB cell = new AABB(x << 4, y << 4, z << 4, (x + 1) << 4, (y + 1) << 4, (z + 1) << 4);
-                        if (missingCells == null) {
-                            missingCells = new LongOpenHashSet();
-                        }
-                        missingCells.add(key);
-                        spatialGroups.put(key, List.of());
-                        searchBox = searchBox == null ? cell : searchBox.minmax(cell);
-                    }
-                }
-            }
-        }
-
-        if (searchBox != null) {
-            for (Entity entity : LibEntityUtils.queryHitCandidates(serverLevel, owner, searchBox,
-                    candidate -> candidate instanceof LivingEntity || candidate instanceof PartHitTarget || candidate instanceof PartEntity<?>)) {
-                Vec3 center = entity.getBoundingBox().getCenter();
-                long key = SectionPos.asLong(Mth.floor(center.x) >> 4, Mth.floor(center.y) >> 4, Mth.floor(center.z) >> 4);
-                if (missingCells.contains(key)) {
-                    List<Entity> cell = spatialGroups.get(key);
-                    if (cell.isEmpty()) {
-                        cell = new ArrayList<>();
-                        spatialGroups.put(key, cell);
-                    }
-                    cell.add(entity);
-                }
-            }
-        }
-
+        AABB bounds = new AABB(pos, pos).inflate(radius);
         List<LivingEntity> result = new ArrayList<>();
         IntOpenHashSet seen = new IntOpenHashSet();
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = minY; y <= maxY; y++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    for (Entity entity : spatialGroups.get(SectionPos.asLong(x, y, z))) {
-                        if (!entity.isRemoved() && entity.getBoundingBox().getCenter().distanceToSqr(pos) <= radiusSq) {
-                            Entity target = LibEntityUtils.encounterOwner(entity);
-                            if (target instanceof LivingEntity living && living != owner && living.isAlive()
-                                    && (entity == target || LibEntityUtils.acceptsDirectHit(entity)) && seen.add(living.getId())
-                                    && (filter == null || filter.test(living))) {
-                                result.add(living);
-                            }
-                        }
-                    }
+        for (Entity entity : LibEntityUtils.queryHitCandidates(serverLevel, owner, bounds,
+                candidate -> candidate instanceof LivingEntity || candidate instanceof PartHitTarget || candidate instanceof PartEntity<?>)) {
+            if (!entity.isRemoved() && entity.getBoundingBox().getCenter().distanceToSqr(pos) <= radiusSq) {
+                Entity target = LibEntityUtils.encounterOwner(entity);
+                if (target instanceof LivingEntity living && living != owner && living.isAlive()
+                        && (entity == target || LibEntityUtils.acceptsDirectHit(entity)) && seen.add(living.getId())
+                        && (filter == null || filter.test(living))) {
+                    result.add(living);
                 }
             }
         }

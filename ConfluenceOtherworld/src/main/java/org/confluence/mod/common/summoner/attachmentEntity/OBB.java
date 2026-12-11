@@ -9,12 +9,26 @@ public class OBB {
     public final Vector3f center, extents, axisX, axisY, axisZ;
 
     public OBB(Vec3 centerPos, Vec3 size, float yaw, float pitch, float roll) {
-        this.center = new Vector3f((float) centerPos.x, (float) centerPos.y, (float) centerPos.z);
-        this.extents = new Vector3f((float) size.x / 2.0f, (float) size.y / 2.0f, (float) size.z / 2.0f);
-        Quaternionf q = new Quaternionf().rotateY((float) Math.toRadians(-yaw)).rotateX((float) Math.toRadians(pitch)).rotateZ((float) Math.toRadians(roll));
-        this.axisX = new Vector3f(1, 0, 0).rotate(q);
-        this.axisY = new Vector3f(0, 1, 0).rotate(q);
-        this.axisZ = new Vector3f(0, 0, 1).rotate(q);
+        this(centerPos.toVector3f(), size.toVector3f().mul(0.5f), new Quaternionf()
+                .rotateY((float) Math.toRadians(-yaw))
+                .rotateX((float) Math.toRadians(pitch))
+                .rotateZ((float) Math.toRadians(roll)));
+    }
+
+    OBB(Vector3f center, Vector3f extents, Quaternionf rotation) {
+        this.center = center;
+        this.extents = extents;
+        this.axisX = new Vector3f(1, 0, 0).rotate(rotation);
+        this.axisY = new Vector3f(0, 1, 0).rotate(rotation);
+        this.axisZ = new Vector3f(0, 0, 1).rotate(rotation);
+    }
+
+    OBB(Vector3f center, OBB original) {
+        this.center = center;
+        this.extents = original.extents;
+        this.axisX = original.axisX;
+        this.axisY = original.axisY;
+        this.axisZ = original.axisZ;
     }
 
     public AABB getBoundingBox() {
@@ -25,46 +39,49 @@ public class OBB {
     }
 
     public boolean intersects(AABB aabb) {
-        Vector3f aC = new Vector3f((float) aabb.getCenter().x, (float) aabb.getCenter().y, (float) aabb.getCenter().z);
-        Vector3f aE = new Vector3f((float) (aabb.getXsize() / 2), (float) (aabb.getYsize() / 2), (float) (aabb.getZsize() / 2));
-        Vector3f t = new Vector3f(center).sub(aC);
-        float[][] R = new float[3][3], absR = new float[3][3];
-        Vector3f[] v = {axisX, axisY, axisZ};
+        Vec3 boxCenter = aabb.getCenter();
+        float dx = center.x - (float) boxCenter.x;
+        float dy = center.y - (float) boxCenter.y;
+        float dz = center.z - (float) boxCenter.z;
+        float halfX = (float) (aabb.getXsize() * 0.5);
+        float halfY = (float) (aabb.getYsize() * 0.5);
+        float halfZ = (float) (aabb.getZsize() * 0.5);
+        float absXX = Math.abs(axisX.x) + 1e-5f;
+        float absXY = Math.abs(axisX.y) + 1e-5f;
+        float absXZ = Math.abs(axisX.z) + 1e-5f;
+        float absYX = Math.abs(axisY.x) + 1e-5f;
+        float absYY = Math.abs(axisY.y) + 1e-5f;
+        float absYZ = Math.abs(axisY.z) + 1e-5f;
+        float absZX = Math.abs(axisZ.x) + 1e-5f;
+        float absZY = Math.abs(axisZ.y) + 1e-5f;
+        float absZZ = Math.abs(axisZ.z) + 1e-5f;
 
-        for (int i = 0; i < 3; i++) {
-            R[0][i] = v[i].x;
-            R[1][i] = v[i].y;
-            R[2][i] = v[i].z;
-            absR[0][i] = Math.abs(R[0][i]) + 1e-5f;
-            absR[1][i] = Math.abs(R[1][i]) + 1e-5f;
-            absR[2][i] = Math.abs(R[2][i]) + 1e-5f;
+        if (Math.abs(dx) > halfX + extents.x * absXX + extents.y * absYX + extents.z * absZX
+                || Math.abs(dy) > halfY + extents.x * absXY + extents.y * absYY + extents.z * absZY
+                || Math.abs(dz) > halfZ + extents.x * absXZ + extents.y * absYZ + extents.z * absZZ) {
+            return false;
         }
-        float[] tA = {t.x, t.y, t.z}, eA = {aE.x, aE.y, aE.z}, eB = {extents.x, extents.y, extents.z};
+        if (Math.abs(dx * axisX.x + dy * axisX.y + dz * axisX.z) > halfX * absXX + halfY * absXY + halfZ * absXZ + extents.x
+                || Math.abs(dx * axisY.x + dy * axisY.y + dz * axisY.z) > halfX * absYX + halfY * absYY + halfZ * absYZ + extents.y
+                || Math.abs(dx * axisZ.x + dy * axisZ.y + dz * axisZ.z) > halfX * absZX + halfY * absZY + halfZ * absZZ + extents.z) {
+            return false;
+        }
 
-        for (int i = 0; i < 3; i++)
-            if (Math.abs(tA[i]) > eA[i] + eB[0] * absR[i][0] + eB[1] * absR[i][1] + eB[2] * absR[i][2]) return false;
-        for (int i = 0; i < 3; i++)
-            if (Math.abs(tA[0] * R[0][i] + tA[1] * R[1][i] + tA[2] * R[2][i]) > eA[0] * absR[0][i] + eA[1] * absR[1][i] + eA[2] * absR[2][i] + eB[i])
-                return false;
-
-        if (Math.abs(tA[2] * R[1][0] - tA[1] * R[2][0]) > eA[1] * absR[2][0] + eA[2] * absR[1][0] + eB[1] * absR[0][2] + eB[2] * absR[0][1])
+        if (Math.abs(dz * axisX.y - dy * axisX.z) > halfY * absXZ + halfZ * absXY + extents.y * absZX + extents.z * absYX
+                || Math.abs(dz * axisY.y - dy * axisY.z) > halfY * absYZ + halfZ * absYY + extents.x * absZX + extents.z * absXX
+                || Math.abs(dz * axisZ.y - dy * axisZ.z) > halfY * absZZ + halfZ * absZY + extents.x * absYX + extents.y * absXX) {
             return false;
-        if (Math.abs(tA[2] * R[1][1] - tA[1] * R[2][1]) > eA[1] * absR[2][1] + eA[2] * absR[1][1] + eB[0] * absR[0][2] + eB[2] * absR[0][0])
+        }
+        if (Math.abs(dx * axisX.z - dz * axisX.x) > halfX * absXZ + halfZ * absXX + extents.y * absZY + extents.z * absYY
+                || Math.abs(dx * axisY.z - dz * axisY.x) > halfX * absYZ + halfZ * absYX + extents.x * absZY + extents.z * absXY
+                || Math.abs(dx * axisZ.z - dz * axisZ.x) > halfX * absZZ + halfZ * absZX + extents.x * absYY + extents.y * absXY) {
             return false;
-        if (Math.abs(tA[2] * R[1][2] - tA[1] * R[2][2]) > eA[1] * absR[2][2] + eA[2] * absR[1][2] + eB[0] * absR[0][1] + eB[1] * absR[0][0])
+        }
+        if (Math.abs(dy * axisX.x - dx * axisX.y) > halfX * absXY + halfY * absXX + extents.y * absZZ + extents.z * absYZ
+                || Math.abs(dy * axisY.x - dx * axisY.y) > halfX * absYY + halfY * absYX + extents.x * absZZ + extents.z * absXZ
+                || Math.abs(dy * axisZ.x - dx * axisZ.y) > halfX * absZY + halfY * absZX + extents.x * absYZ + extents.y * absXZ) {
             return false;
-        if (Math.abs(tA[0] * R[2][0] - tA[2] * R[0][0]) > eA[0] * absR[2][0] + eA[2] * absR[0][0] + eB[1] * absR[1][2] + eB[2] * absR[1][1])
-            return false;
-        if (Math.abs(tA[0] * R[2][1] - tA[2] * R[0][1]) > eA[0] * absR[2][1] + eA[2] * absR[0][1] + eB[0] * absR[1][2] + eB[2] * absR[1][0])
-            return false;
-        if (Math.abs(tA[0] * R[2][2] - tA[2] * R[0][2]) > eA[0] * absR[2][2] + eA[2] * absR[0][2] + eB[0] * absR[1][1] + eB[1] * absR[1][0])
-            return false;
-        if (Math.abs(tA[1] * R[0][0] - tA[0] * R[1][0]) > eA[0] * absR[1][0] + eA[1] * absR[0][0] + eB[1] * absR[2][2] + eB[2] * absR[2][1])
-            return false;
-        if (Math.abs(tA[1] * R[0][1] - tA[0] * R[1][1]) > eA[0] * absR[1][1] + eA[1] * absR[0][1] + eB[0] * absR[2][2] + eB[2] * absR[2][0])
-            return false;
-        if (Math.abs(tA[1] * R[0][2] - tA[0] * R[1][2]) > eA[0] * absR[1][2] + eA[1] * absR[0][2] + eB[0] * absR[2][1] + eB[1] * absR[2][0])
-            return false;
+        }
         return true;
     }
 }

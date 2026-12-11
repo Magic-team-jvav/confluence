@@ -17,6 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.joml.Quaternionf;
@@ -119,7 +120,7 @@ public class Snatcher extends BaseMonster {
         if (level().isClientSide || !isAnchored()) {
             return;
         }
-        if (level().hasChunkAt(BlockPos.containing(anchor))) {
+        if (LibUtils.hasChunkAt(level(), BlockPos.containing(anchor))) {
             BlockHitResult support = level().clip(new ClipContext(anchor.add(restDirection.scale(0.125)), anchor.subtract(restDirection.scale(0.125)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (support.getType() != HitResult.Type.BLOCK) {
                 entityData.set(ANCHORED, false);

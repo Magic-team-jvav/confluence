@@ -2,7 +2,6 @@ package org.confluence.mod.common.block.functional.network;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import org.confluence.lib.util.LibUtils;
@@ -65,13 +64,12 @@ public class PathService {
                     entity.getSelf().isRemoved()
             ) continue;
 
-            ServerChunkCache chunkSource = level.getChunkSource();
             for (Int2ObjectMap.Entry<Set<BlockPos>> entry1 : entity.getConnectedPoses().int2ObjectEntrySet()) {
                 int color = entry1.getIntKey();
                 Iterator<BlockPos> iterator = entry1.getValue().iterator();
                 while (iterator.hasNext()) {
                     BlockPos pos = iterator.next();
-                    ChunkAccess chunk = LibUtils.getChunkIfLoaded(chunkSource, pos);
+                    ChunkAccess chunk = LibUtils.getChunkIfLoaded(level, pos);
                     if (chunk == null) continue;
                     Network curNetwork = null;
                     if (chunk.getBlockEntity(pos) instanceof INetworkEntity blockEntity) {

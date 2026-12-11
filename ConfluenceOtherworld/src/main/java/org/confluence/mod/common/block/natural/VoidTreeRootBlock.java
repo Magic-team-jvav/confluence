@@ -246,7 +246,7 @@ public class VoidTreeRootBlock extends Block implements EntityBlock {
                 ListTag list = tag.getList("Links", Tag.TAG_COMPOUND);
                 for (int i = 0; i < list.size(); i++) {
                     CompoundTag e = list.getCompound(i);
-                    linkedPositions.put(Direction.values()[e.getInt("d")], BlockPos.of(e.getLong("p")));
+                    linkedPositions.put(LibUtils.DIRECTIONS[e.getInt("d")], BlockPos.of(e.getLong("p")));
                 }
             }
             remotePowerSources.clear();

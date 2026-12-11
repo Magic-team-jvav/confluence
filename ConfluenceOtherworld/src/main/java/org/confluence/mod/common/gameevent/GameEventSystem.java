@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.phys.Vec3;
@@ -231,7 +232,8 @@ public enum GameEventSystem implements IGlobalData {
 
     public static void removeUnTracked(Set<Entity> spawned, ServerLevel level) {
         spawned.removeIf(entity -> {
-            if (LibUtils.getChunkIfLoaded(level, entity.chunkPosition()) == null) {
+            ChunkPos pos = entity.chunkPosition();
+            if (!LibUtils.hasChunk(level, pos.x, pos.z)) {
                 entity.discard();
                 return true;
             }
@@ -277,7 +279,7 @@ public enum GameEventSystem implements IGlobalData {
                 double z = LibMathUtils.randomFromTo(level.random, position.z, 24, 32);
                 int cx = SectionPos.blockToSectionCoord(x);
                 int cz = SectionPos.blockToSectionCoord(z);
-                if (LibUtils.getChunkIfLoaded(level, cx, cz) == null) {
+                if (!LibUtils.hasChunk(level, cx, cz)) {
                     continue;
                 }
                 BlockPos pos = NaturalSpawner.getTopNonCollidingPos(level, spawnerData.type, Mth.floor(x), Mth.floor(z));

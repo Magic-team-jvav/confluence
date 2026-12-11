@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import org.confluence.lib.common.block.StateProperties;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.block.common.SimpleShimmerImmersedBlock;
 import org.confluence.mod.common.init.ModFluids;
 
@@ -49,7 +50,7 @@ public class ShimmerCoralTubeBlock extends PipeBlock implements SimpleShimmerImm
         FluidState fluidState = level.getFluidState(pos);
         boolean isShimmer = fluidState.getType() == ModFluids.SHIMMER.fluid().get();
         BlockState state = this.defaultBlockState().setValue(SHIMMER_IMMERSED, isShimmer);
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             BlockPos neighborPos = pos.relative(direction);
             BlockState neighborState = level.getBlockState(neighborPos);
             state = state.setValue(PROPERTY_BY_DIRECTION.get(direction),

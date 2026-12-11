@@ -39,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.effect.harmful.HorrifiedEffect;
@@ -277,7 +278,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         int radius = frame ? 2 : 1;
         int top = frame ? 3 : 1;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -1, -radius), center.offset(radius, top, radius))) {
-            if (level().isOutsideBuildHeight(pos) || !level().hasChunkAt(pos)) return false;
+            if (level().isOutsideBuildHeight(pos) || !LibUtils.hasChunkAt(level(), pos)) return false;
             BlockState state = level().getBlockState(pos);
             if (state.is(Blocks.BEDROCK) || state.hasBlockEntity() || state.getDestroySpeed(level(), pos) < 0
                     || state.is(BlockTags.FEATURES_CANNOT_REPLACE)) return false;
@@ -842,7 +843,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
             return;
         for (int attempt = 0; attempt < FTW_IMP_SPAWN_ATTEMPTS; attempt++) {
             BlockPos pos = getTarget().blockPosition().offset(random.nextInt(FTW_IMP_HORIZONTAL_SPAWN_WIDTH) - FTW_IMP_HORIZONTAL_SPAWN_OFFSET, random.nextInt(FTW_IMP_VERTICAL_SPAWN_HEIGHT) - FTW_IMP_VERTICAL_SPAWN_OFFSET, random.nextInt(FTW_IMP_HORIZONTAL_SPAWN_WIDTH) - FTW_IMP_HORIZONTAL_SPAWN_OFFSET);
-            if (!level().hasChunkAt(pos) || !level().hasChunkAt(pos.below())
+            if (!LibUtils.hasChunkAt(level(), pos)
                     || !level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP))
                 continue;
             FireImp imp = MonsterEntities.FIRE_IMP.get().create(serverLevel);

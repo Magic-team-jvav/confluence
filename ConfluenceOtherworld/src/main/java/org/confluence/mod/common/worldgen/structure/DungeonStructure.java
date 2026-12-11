@@ -3,6 +3,7 @@ package org.confluence.mod.common.worldgen.structure;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -44,7 +45,6 @@ import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.entity.BossEntities;
-import org.confluence.mod.mixed.IStructureStart;
 import org.confluence.mod.util.ModUtils;
 import org.joml.Vector3f;
 
@@ -556,7 +556,7 @@ public class DungeonStructure extends Structure {
                 !KillBoard.INSTANCE.isDefeated(BossEntities.SKELETRON.get())
         ) {
             iterateDungeon(level, player.chunkPosition(), structureStart -> {
-                BoundingBox boundingBox = IStructureStart.of(structureStart).confluence$cachedBoundingBox();
+                BoundingBox boundingBox = structureStart.getBoundingBox();
                 boolean shouldAlert = ModCommonConfigs.ALERT_PLAYER_IN_DUNGEON.get();
                 if (boundingBox.isInside(player.blockPosition()) && player.getY() <= boundingBox.minY() + getUpperBoundsFloor1()) {
                     level.playSound(null, player.blockPosition(), ModSoundEvents.ROAR.get(), SoundSource.HOSTILE);
@@ -577,7 +577,7 @@ public class DungeonStructure extends Structure {
     /// 不允许地牢生物生成在地牢主体之外的地方
     public static boolean skipSpawn(Mob mob, ServerLevel level) {
         if (mob.getType().is(ModTags.EntityTypes.SPAWN_AT_DUNGEON)) {
-            return iterateDungeon(level, mob.chunkPosition(), structureStart -> mob.getY() >= IStructureStart.of(structureStart).confluence$cachedBoundingBox().minY() + getUpperBoundsFloor1());
+            return iterateDungeon(level, mob.chunkPosition(), structureStart -> mob.getY() >= structureStart.getBoundingBox().minY() + getUpperBoundsFloor1());
         }
         return false;
     }
@@ -586,7 +586,9 @@ public class DungeonStructure extends Structure {
         Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ModStructures.Keys.DUNGEON);
         if (structure == null) return false;
         LongSet structureRefs = level.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_REFERENCES).getReferencesForStructure(structure);
-        for (long packed : structureRefs) {
+        LongIterator iterator = structureRefs.longIterator();
+        while (iterator.hasNext()) {
+            long packed = iterator.nextLong();
             SectionPos sectionPos = SectionPos.of(ChunkPos.getX(packed), level.getMinSection(), ChunkPos.getZ(packed));
             StructureStart structureStart = level.structureManager().getStartForStructure(sectionPos, structure, level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_STARTS));
             if (structureStart == null || !structureStart.isValid()) continue;

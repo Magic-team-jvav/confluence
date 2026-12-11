@@ -1,11 +1,13 @@
 package org.confluence.mod.common.entity.ai.bt.leaf;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.WormSteering;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
@@ -119,7 +121,7 @@ public final class WormMovementAction extends BTNode {
     }
 
     private boolean loaded(Vec3 position) {
-        return worm.level().hasChunk(Mth.floor(position.x) >> 4, Mth.floor(position.z) >> 4);
+        return LibUtils.hasChunk(worm.level(), SectionPos.blockToSectionCoord(position.x), SectionPos.blockToSectionCoord(position.z));
     }
 
     private boolean insideRegion(Vec3 position) {
@@ -136,7 +138,7 @@ public final class WormMovementAction extends BTNode {
         var bounds = worm.getBoundingBox();
         for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(bounds.minX), Mth.floor(bounds.minY), Mth.floor(bounds.minZ),
                 Mth.floor(bounds.maxX), Mth.floor(bounds.maxY), Mth.floor(bounds.maxZ))) {
-            if (!worm.level().hasChunkAt(pos)) continue;
+            if (!LibUtils.hasChunkAt(worm.level(), pos)) continue;
             var state = worm.level().getBlockState(pos);
             if (!state.getFluidState().isEmpty() || !state.getCollisionShape(worm.level(), pos).isEmpty())
                 return true;

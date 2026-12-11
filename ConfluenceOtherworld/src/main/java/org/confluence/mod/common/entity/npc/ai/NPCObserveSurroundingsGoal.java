@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.data.saved.HouseHandler;
 import org.confluence.mod.common.entity.npc.AnglerNPC;
 import org.confluence.mod.common.entity.npc.BaseNPC;
@@ -147,7 +148,7 @@ public final class NPCObserveSurroundingsGoal extends Goal {
         Level level = npc.level();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos adjacent = pos.relative(side);
-            if (!level.hasChunkAt(adjacent)) continue;
+            if (!LibUtils.hasChunkAt(level, adjacent)) continue;
             if (level.getFluidState(adjacent.below()).is(FluidTags.WATER)
                     && (npc instanceof AnglerNPC || !home.isValid() || !home.contains(pos))) {
                 return Vec3.atCenterOf(adjacent.below());

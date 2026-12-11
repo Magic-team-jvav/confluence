@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.monster.*;
@@ -160,7 +161,7 @@ public class MartianReinforcement extends Entity {
         for (int height = 24; height >= 6; height--) {
             double y = Math.min(server.getMaxBuildHeight() - mob.getBbHeight() - 1, destination.y + height);
             mob.setPos(destination.x, y, destination.z);
-            if (server.hasChunkAt(mob.blockPosition()) && server.noCollision(mob)) {
+            if (LibUtils.hasChunkAt(server, mob.blockPosition()) && server.noCollision(mob)) {
                 clear = true;
                 break;
             }

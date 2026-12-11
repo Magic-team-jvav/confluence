@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
@@ -435,7 +436,7 @@ public class DeerClops extends BaseBoss {
     }
 
     private boolean isUsableShadowHandOrigin(DeerclopsShadowHandProjectile projectile, Vec3 origin) {
-        return level().hasChunkAt(BlockPos.containing(origin))
+        return LibUtils.hasChunkAt(level(), BlockPos.containing(origin))
                 && level().noCollision(projectile, projectile.getBoundingBox());
     }
 

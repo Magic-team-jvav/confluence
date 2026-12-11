@@ -8,6 +8,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import org.confluence.lib.util.LibUtils;
 
 import static net.minecraft.world.level.block.PipeBlock.*;
 
@@ -33,7 +34,7 @@ public class GlowingMushroomPileusBlock extends Block {
         BlockPos pos = context.getClickedPos();
         BlockState state = defaultBlockState();
 
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             BlockPos neighborPos = pos.relative(direction);
             BlockState neighborState = blockGetter.getBlockState(neighborPos);
             state = state.setValue(PROPERTY_BY_DIRECTION.get(direction), connectsTo(neighborState));

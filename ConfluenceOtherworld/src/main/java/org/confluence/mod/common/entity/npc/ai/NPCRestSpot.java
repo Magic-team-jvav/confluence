@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.Path;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.terra_furniture.common.block.func.be.BaseSittableBE;
@@ -21,7 +22,7 @@ record NPCRestSpot(BlockPos furniture, BlockPos standing, @Nullable Path path, K
         Level level = npc.level();
         List<BlockPos> candidates = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-            if (level.hasChunkAt(pos) && available(level, pos, kind) && allowed.test(pos)) {
+            if (LibUtils.hasChunkAt(level, pos) && available(level, pos, kind) && allowed.test(pos)) {
                 candidates.add(pos.immutable());
             }
         }
@@ -31,7 +32,7 @@ record NPCRestSpot(BlockPos furniture, BlockPos standing, @Nullable Path path, K
             Set<BlockPos> stands = new HashSet<>(4);
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 BlockPos next = pos.relative(direction);
-                if (level.hasChunkAt(next) && allowed.test(next)) stands.add(next);
+                if (LibUtils.hasChunkAt(level, next) && allowed.test(next)) stands.add(next);
             }
             if (stands.contains(origin)) return new NPCRestSpot(pos, origin, null, kind);
             if (stands.isEmpty()) continue;
@@ -48,7 +49,7 @@ record NPCRestSpot(BlockPos furniture, BlockPos standing, @Nullable Path path, K
 
     boolean enter(BaseNPC npc) {
         Level level = npc.level();
-        if (!npc.blockPosition().equals(standing) || !level.hasChunkAt(furniture) || !available(level, furniture, kind))
+        if (!npc.blockPosition().equals(standing) || !LibUtils.hasChunkAt(level, furniture) || !available(level, furniture, kind))
             return false;
         if (kind == Kind.BED) {
             npc.startSleeping(furniture);

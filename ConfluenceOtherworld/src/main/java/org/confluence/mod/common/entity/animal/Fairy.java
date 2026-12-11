@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.block.natural.LifeCrystalBlock;
 import org.confluence.mod.common.entity.IVariant;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
@@ -270,7 +271,7 @@ public class Fairy extends BaseFlyingCritter implements VariantHolder<Fairy.Vari
                     int chunkX = centerChunkX + offsetX;
                     int chunkZ = centerChunkZ + offsetZ;
                     BlockPos chunkProbe = new BlockPos(chunkX << 4, origin.getY(), chunkZ << 4);
-                    if (!fairy.level().hasChunkAt(chunkProbe)) {
+                    if (!LibUtils.hasChunkAt(fairy.level(), chunkProbe)) {
                         continue;
                     }
                     for (BlockEntity blockEntity : fairy.level()

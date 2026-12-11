@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.WormSteering;
 import org.confluence.mod.common.summoner.attachmentEntity.PathNode;
 import org.joml.Quaternionf;
@@ -154,7 +155,7 @@ public final class DestroyerBody {
             boolean open = head.getMode() == TheDestroyer.Mode.SKY || ground && outside;
             Vec3 forward = getPosition(index - 1).subtract(next);
             part.updatePose(next, forward, roll, open);
-            if (effects && ground && open && !exposed[index] && head.level().hasChunkAt(BlockPos.containing(next))
+            if (effects && ground && open && !exposed[index] && LibUtils.hasChunkAt(head.level(), BlockPos.containing(next))
                     && index % 2 != 0 && !part.isTail())
                 head.playVentOpeningSound(next);
             exposed[index] = outside;

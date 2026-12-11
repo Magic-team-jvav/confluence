@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 
 import java.util.HashMap;
@@ -51,7 +52,7 @@ public final class NPCDoorGoal extends DoorInteractGoal {
 
     private boolean closeWhenClear(BlockPos lower, OpenDoor opened) {
         var level = mob.level();
-        if (!level.hasChunkAt(lower)) return true;
+        if (!LibUtils.hasChunkAt(level, lower)) return true;
         BlockState state = level.getBlockState(lower);
         if (!state.is(opened.block()) || state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER
                 || !state.getValue(DoorBlock.OPEN) || state.getValue(DoorBlock.POWERED)) {

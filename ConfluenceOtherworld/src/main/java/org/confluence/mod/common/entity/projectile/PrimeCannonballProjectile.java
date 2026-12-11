@@ -15,6 +15,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.data.map.CreatureDefinition.ProjectileOverrides;
 import org.confluence.mod.common.entity.boss.SkeletronPrime;
 
@@ -83,7 +84,7 @@ public final class PrimeCannonballProjectile extends Projectile {
         if (!level().isClientSide && getOwner() instanceof SkeletronPrime prime) {
             if (prime.canBombDestroyBlocks()) {
                 for (BlockPos pos : BlockPos.betweenClosed(blockPosition().offset(-2, -2, -2), blockPosition().offset(2, 2, 2))) {
-                    if (!level().hasChunkAt(pos) || pos.distSqr(blockPosition()) > 4.0) continue;
+                    if (!LibUtils.hasChunkAt(level(), pos) || pos.distSqr(blockPosition()) > 4.0) continue;
                     BlockState state = level().getBlockState(pos);
                     if (!state.isAir() && state.getDestroySpeed(level(), pos) >= 0.0F
                             && state.getBlock().getExplosionResistance() <= 6.0F

@@ -6,7 +6,6 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -54,7 +53,6 @@ public enum MeteorShowerGameEvent implements GameEvent {
         if (spawned.size() >= ModCommonConfigs.METEOR_SHOWER_EVENT_MAX_ENCHANTED_NIGHTCRAWLERS_BASE.get() + players.size() * ModCommonConfigs.METEOR_SHOWER_EVENT_MAX_ENCHANTED_NIGHTCRAWLERS_PER_PLAYER.get()) {
             return 0;
         }
-        ServerChunkCache chunkCache = level.getChunkSource();
         int last = spawned.size();
         for (ServerPlayer player : players) {
             NaturalSpawnerUtils.ChunkSpawnData data = map.getOrDefault(player.chunkPosition().toLong(), NaturalSpawnerUtils.ChunkSpawnData.DEFAULT);
@@ -69,7 +67,7 @@ public enum MeteorShowerGameEvent implements GameEvent {
                 double z = Mth.nextDouble(level.random, position.z - 32, position.z + 32);
                 int cx = SectionPos.blockToSectionCoord(x);
                 int cz = SectionPos.blockToSectionCoord(z);
-                if (LibUtils.getChunkIfLoaded(chunkCache, cx, cz) == null) {
+                if (!LibUtils.hasChunk(level, cx, cz)) {
                     continue;
                 }
                 EntityType<Worm> type = CritterEntities.WORM.get();

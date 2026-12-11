@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
@@ -361,7 +362,7 @@ public final class MartianEngineer extends MartianHumanoidMonster {
         double distance = point.subtract(target.position()).horizontalDistance();
         if (distance < 10 || distance > 36 || site.getY() <= level.getMinBuildHeight()
                 || site.getY() + getBbHeight() >= level.getMaxBuildHeight()
-                || !level.hasChunksAt(site.offset(-1, -1, -1), site.offset(1, 2, 1))) {
+                || !LibUtils.hasChunksAt(level, site.offset(-1, -1, -1), site.offset(1, 2, 1))) {
             return false;
         }
         BlockPos floor = site.below();

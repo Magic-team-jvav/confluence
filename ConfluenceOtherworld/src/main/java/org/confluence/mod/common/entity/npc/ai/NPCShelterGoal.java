@@ -6,6 +6,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.house.House;
 import org.confluence.mod.common.gameevent.GoblinArmyGameEvent;
@@ -105,7 +106,7 @@ public final class NPCShelterGoal extends Goal {
     }
 
     private boolean covered(BlockPos stand) {
-        return npc.level().hasChunkAt(stand) && !npc.level().canSeeSky(stand.above());
+        return LibUtils.hasChunkAt(npc.level(), stand) && !npc.level().canSeeSky(stand.above());
     }
 
     private boolean stillNeeded() {

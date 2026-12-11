@@ -65,7 +65,7 @@ public enum BoulderRainGameEvent implements GameEvent {
                     double z = Mth.nextDouble(level.random, position.z - 32, position.z + 32);
                     int cx = SectionPos.blockToSectionCoord(x);
                     int cz = SectionPos.blockToSectionCoord(z);
-                    if (LibUtils.getChunkIfLoaded(level, cx, cz) == null) {
+                    if (!LibUtils.hasChunk(level, cx, cz)) {
                         continue;
                     }
                     level.addFreshEntity(new BoulderEntity(level, new Vec3(x, position.y + 64, z), blockState));

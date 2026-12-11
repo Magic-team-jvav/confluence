@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import org.confluence.lib.util.LibUtils;
 
 /// 各区块根据同一网格种子拼接苔藓斑块，写入限制在当前区块。
 public class MossPatchFeature extends Feature<MossPatchFeature.Config> {
     public static final int MAX_PER_CHUNK = 256;
-    private static final Direction[] DIRECTIONS = Direction.values();
     private static final long SALT = 0x9E37_79B9_7F4A_7C15L;
 
     public MossPatchFeature(Codec<Config> codec) {
@@ -84,7 +84,7 @@ public class MossPatchFeature extends Feature<MossPatchFeature.Config> {
             BlockState state = level.getBlockState(cursor);
             if (!isReplaceable(state)) continue;
             BlockState current = state;
-            for (Direction direction : DIRECTIONS) {
+            for (Direction direction : LibUtils.DIRECTIONS) {
                 neighbor.setWithOffset(cursor, direction);
                 if (!isSupport(level.getBlockState(neighbor))) continue;
                 BlockState placedState = moss.getStateForPlacement(current, level, cursor, direction);

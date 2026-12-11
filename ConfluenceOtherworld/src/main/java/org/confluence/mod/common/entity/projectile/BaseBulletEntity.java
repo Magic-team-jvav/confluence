@@ -26,6 +26,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.api.event.BulletEvent;
 import org.confluence.mod.common.entity.boss.BossProjectileReflection;
 import org.confluence.mod.common.init.entity.ModEntities;
@@ -330,7 +331,7 @@ public class BaseBulletEntity extends Projectile {
         if (tickCount >= MAX_LIFETIME) return true;
         if (level().isClientSide) return false;
         Entity owner = getOwner();
-        if (!level().hasChunkAt(blockPosition())) return true;
+        if (!LibUtils.hasChunkAt(level(), blockPosition())) return true;
         if (owner == null) return false;
         if (owner.isRemoved() || disToOwner() > MAX_OWNER_DISTANCE) return true;
         return position().add(getDeltaMovement()).distanceTo(owner.position()) > MAX_OWNER_DISTANCE;

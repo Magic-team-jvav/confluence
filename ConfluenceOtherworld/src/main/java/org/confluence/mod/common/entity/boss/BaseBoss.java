@@ -878,7 +878,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
             double z = target.getZ() + Math.sin(angle) * radius;
             BlockPos blockPos = BlockPos.containing(x, y, z);
             AABB destinationBounds = getBoundingBox().move(x - getX(), y - getY(), z - getZ());
-            if (serverLevel.hasChunkAt(blockPos) && serverLevel.noCollision(this, destinationBounds) && !serverLevel.containsAnyLiquid(destinationBounds)) {
+            if (LibUtils.hasChunkAt(serverLevel, blockPos) && serverLevel.noCollision(this, destinationBounds) && !serverLevel.containsAnyLiquid(destinationBounds)) {
                 return new Vec3(x, y, z);
             }
         }

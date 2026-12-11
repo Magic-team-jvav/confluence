@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModTags;
 
 import java.util.HashMap;
@@ -60,7 +61,7 @@ public final class HouseOcclusion {
             if (inside.get(axis) != innerPlane) continue;
             BlockPos boundary = inside.relative(face);
             if (canFade.test(boundary)) wall.add(boundary);
-            for (Direction side : Direction.values()) {
+            for (Direction side : LibUtils.DIRECTIONS) {
                 if (side.getAxis() == axis) continue;
                 BlockPos neighbor = inside.relative(side);
                 BlockPos behindFurniture = neighbor.relative(face);
@@ -72,7 +73,7 @@ public final class HouseOcclusion {
         // 同一个面上保留家具与单格凸出的遮挡修补，屋顶和侧墙各自使用命中面。
         Set<BlockPos> gaps = new HashSet<>();
         for (BlockPos block : wall) {
-            for (Direction side : Direction.values()) {
+            for (Direction side : LibUtils.DIRECTIONS) {
                 if (side.getAxis() == axis || side.getAxisDirection() != Direction.AxisDirection.POSITIVE)
                     continue;
                 BlockPos gap = block.relative(side);
@@ -135,8 +136,9 @@ public final class HouseOcclusion {
             BlockPos pos = entry.getKey();
             Fade fade = entry.getValue();
             float alpha = fade.alpha(time);
-            if (alpha < 1.0F / 255 || !level.hasChunkAt(pos) || level.getBlockState(pos) != fade.state() || fade.state().getRenderShape() != RenderShape.MODEL)
+            if (alpha < 1.0F / 255 || !LibUtils.hasChunkAt(level, pos) || level.getBlockState(pos) != fade.state() || fade.state().getRenderShape() != RenderShape.MODEL) {
                 continue;
+            }
 
             poses.pushPose();
             poses.translate(pos.getX() - cameraPosition.x, pos.getY() - cameraPosition.y, pos.getZ() - cameraPosition.z);

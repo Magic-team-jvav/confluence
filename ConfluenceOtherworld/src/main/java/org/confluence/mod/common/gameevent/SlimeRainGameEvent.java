@@ -127,7 +127,7 @@ public enum SlimeRainGameEvent implements GameEvent {
                     double z = LibMathUtils.randomFromTo(level.random, position.z, 24, 32);
                     int cx = SectionPos.blockToSectionCoord(x);
                     int cz = SectionPos.blockToSectionCoord(z);
-                    if (LibUtils.getChunkIfLoaded(level, cx, cz) == null) {
+                    if (!LibUtils.hasChunk(level, cx, cz)) {
                         continue;
                     }
                     Entity entity = spawnerData.type.spawn(level, BlockPos.containing(x, y, z), MobSpawnType.EVENT);

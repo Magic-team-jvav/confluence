@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.item.PotionItems;
 import org.confluence.mod.common.init.item.ToolItems;
 
@@ -96,7 +97,7 @@ public class LunarCoralBlock extends CoralBlock {
     @Override
     protected boolean scanForWater(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             FluidState fluidstate = level.getFluidState(pos.relative(direction));
             if (state.canBeHydrated(level, pos, fluidstate, pos.relative(direction))) {
                 return false;
@@ -106,7 +107,7 @@ public class LunarCoralBlock extends CoralBlock {
     }
 
     protected boolean scanForDry(BlockGetter level, BlockPos pos) {
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             BlockState nextBlock = level.getBlockState(pos.relative(direction));
             if (nextBlock.is(LUNAR_CORAL_DRY)) return true;
         }

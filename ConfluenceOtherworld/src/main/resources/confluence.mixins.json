@@ -91,7 +91,6 @@
         "world.level.levelgen.WorldOptionsMixin",
         "world.level.levelgen.feature.TreeFeatureMixin",
         "world.level.levelgen.placement.PlacedFeatureAccessor",
-        "world.level.levelgen.structure.StructureStartMixin",
         "world.level.levelgen.structure.templatesystem.StructureTemplateMixin",
         "world.level.levelgen.structure.templatesystem.StructureTemplateMixin$StructureBlockInfoMixin",
         "world.level.storage.loot.LootTableMixin"

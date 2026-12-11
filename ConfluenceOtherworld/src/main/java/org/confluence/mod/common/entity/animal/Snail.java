@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
@@ -249,7 +250,7 @@ public class Snail extends SimpleCritter {
 
     private Direction recoverSupport() {
         if (findSupport(Direction.UP, getBoundingBox()) != null) return Direction.UP;
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : LibUtils.DIRECTIONS) {
             if (findSupport(direction, getBoundingBox()) != null) return direction;
         }
         return null;

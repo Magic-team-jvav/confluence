@@ -1,8 +1,8 @@
 {
     "parent": "block/block",
     "textures": {
-        "particle": "confluence:entity/flail_chain",
-        "all": "confluence:entity/flail_chain"
+        "particle": "confluence:entity/flail/flail_chain",
+        "all": "confluence:entity/flail/flail_chain"
     },
     "elements": [
         {

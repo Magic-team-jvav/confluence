@@ -1,0 +1,6 @@
+{
+    "parent": "confluence:chain/three_size_chain",
+    "textures": {
+        "all": "confluence:block/chain/squirrel_hook_chain"
+    }
+}

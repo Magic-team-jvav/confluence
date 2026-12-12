@@ -3,20 +3,23 @@ package org.confluence.mod.client.renderer.entity.hook;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.client.model.entity.hook.BaseHookModel;
+import org.confluence.mod.client.renderer.entity.ChainRenderHelper;
 import org.confluence.mod.common.entity.hook.AbstractHookEntity;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractHookRenderer<T extends AbstractHookEntity> extends EntityRenderer<T> {
     protected final EntityModel<? extends AbstractHookEntity> model;
@@ -34,7 +37,15 @@ public abstract class AbstractHookRenderer<T extends AbstractHookEntity> extends
         this.dispatcher = pContext.getBlockRenderDispatcher();
     }
 
-    public abstract BlockState getChain(T entity);
+    /// 链条外观二选一：锁链方块（宝石钩、骨链、丝链、抓钩等）或 `models/chain` 下的链条模型，
+    /// 或者都返回 null 表示该钩爪不画链条。
+    public @Nullable BlockState getChain(T entity) {
+        return null;
+    }
+
+    public @Nullable ModelResourceLocation getChainModel(T entity) {
+        return null;
+    }
 
     public boolean shouldRender(T entity, Frustum pCamera, double pCamX, double pCamY, double pCamZ) {
         if (super.shouldRender(entity, pCamera, pCamX, pCamY, pCamZ)) {
@@ -52,32 +63,10 @@ public abstract class AbstractHookRenderer<T extends AbstractHookEntity> extends
 
     @Override
     public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
-        int skyLight = LightTexture.pack(10, LightTexture.sky(packedLight));
+        int skyLight = ChainRenderHelper.chainLight(packedLight);
         renderHook(entity, poseStack, multiBufferSource, skyLight);
-        Entity owner = entity.getOwner();
-        if (owner != null) {
-            poseStack.pushPose();
-            Vec3 vec3 = getPosition(owner, owner.getBbHeight() * 0.65, partialTick);
-            Vec3 vec31 = getPosition(entity, 0.25, partialTick);
-            Vec3 vec32 = vec3.subtract(vec31).normalize();
-            poseStack.mulPose(Axis.YP.rotation(Mth.HALF_PI - (float) Math.atan2(vec32.z, vec32.x)));
-            poseStack.mulPose(Axis.XP.rotation((float) Math.acos(vec32.y)));
-            poseStack.translate(-0.5, 0.0, -0.75);
-            float distance = entity.distanceTo(owner);
-            int floor = (int) distance;
-            BlockState chain = getChain(entity);
-            for (int i = 0; i < floor; i++) {
-                dispatcher.renderSingleBlock(chain, poseStack, multiBufferSource, skyLight, OverlayTexture.NO_OVERLAY);
-                poseStack.translate(0.0, 1.0, 0.0);
-            }
-            float delta = distance - floor;
-            if (entity.lastDelta - delta > 0.5F || entity.lastDelta == 0.0)
-                entity.lastDelta = delta;
-            delta = Mth.lerp(partialTick, entity.lastDelta, delta);
-            poseStack.scale(1.0F, delta, 1.0F);
-            entity.lastDelta = delta;
-            dispatcher.renderSingleBlock(chain, poseStack, multiBufferSource, skyLight, OverlayTexture.NO_OVERLAY);
-            poseStack.popPose();
+        if (entity.getOwner() instanceof Player owner) {
+            HookChainRenderer.render(entity, owner, partialTick, poseStack, multiBufferSource, skyLight, getChain(entity), getChainModel(entity));
         }
     }
 

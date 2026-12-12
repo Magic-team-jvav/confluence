@@ -1,0 +1,95 @@
+{
+    "parent": "block/block",
+    "render_type": "cutout",
+    "ambientocclusion": false,
+    "textures": {
+        "particle": "minecraft:block/chain",
+        "all": "minecraft:block/chain"
+    },
+    "elements": [
+        {
+            "from": [
+                5.5,
+                0,
+                8
+            ],
+            "to": [
+                10.5,
+                16,
+                8
+            ],
+            "rotation": {
+                "angle": 45,
+                "axis": "y",
+                "origin": [
+                    8,
+                    8,
+                    8
+                ]
+            },
+            "shade": false,
+            "faces": {
+                "north": {
+                    "uv": [
+                        0.0,
+                        0.0,
+                        2.22222,
+                        7.11111
+                    ],
+                    "texture": "#all"
+                },
+                "south": {
+                    "uv": [
+                        0.0,
+                        0.0,
+                        2.22222,
+                        7.11111
+                    ],
+                    "texture": "#all"
+                }
+            }
+        },
+        {
+            "from": [
+                8,
+                0,
+                5.5
+            ],
+            "to": [
+                8,
+                16,
+                10.5
+            ],
+            "rotation": {
+                "angle": 45,
+                "axis": "y",
+                "origin": [
+                    8,
+                    8,
+                    8
+                ]
+            },
+            "shade": false,
+            "faces": {
+                "east": {
+                    "uv": [
+                        2.66667,
+                        0.0,
+                        4.88889,
+                        7.11111
+                    ],
+                    "texture": "#all"
+                },
+                "west": {
+                    "uv": [
+                        2.66667,
+                        0.0,
+                        4.88889,
+                        7.11111
+                    ],
+                    "texture": "#all"
+                }
+            }
+        }
+    ]
+}

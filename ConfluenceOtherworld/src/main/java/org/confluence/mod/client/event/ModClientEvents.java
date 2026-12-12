@@ -60,6 +60,7 @@ import org.confluence.mod.client.handler.SwordProjectileVisualHandler;
 import org.confluence.mod.client.handler.WormholeHandlerClient;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
+import org.confluence.mod.client.model.ChainModelRegister;
 import org.confluence.mod.client.model.WhipModelRegister;
 import org.confluence.mod.client.model.block.*;
 import org.confluence.mod.client.model.entity.*;
@@ -68,9 +69,7 @@ import org.confluence.mod.client.model.entity.fishing.BaseFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.BloodyFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.GlowingFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.HotlineFishingHookModel;
-import org.confluence.mod.client.model.entity.hook.BaseHookModel;
-import org.confluence.mod.client.model.entity.hook.SkeletronHandModel;
-import org.confluence.mod.client.model.entity.hook.WebSlingerModel;
+import org.confluence.mod.client.model.entity.hook.*;
 import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
 import org.confluence.mod.client.particle.*;
@@ -235,6 +234,7 @@ public final class ModClientEvents {
     private static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(TongueRenderer.SEGMENT_MODEL);
         WhipModelRegister.register(event);
+        ChainModelRegister.register(event);
         event.register(EnchantedThrowingKnivesRenderer.MODEL);
         event.register(Zenith.PowerSource.LIGHTS_BANE.getTexture());
         event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
@@ -353,8 +353,6 @@ public final class ModClientEvents {
         event.registerLayerDefinition(SpearProjectileModels.GHASTLY, SpearProjectileModels::createGhastlyLayer);
 
         event.registerLayerDefinition(BaseHookModel.LAYER_LOCATION, BaseHookModel::createBodyLayer);
-        event.registerLayerDefinition(WebSlingerModel.LAYER_LOCATION, WebSlingerModel::createBodyLayer);
-        event.registerLayerDefinition(SkeletronHandModel.LAYER_LOCATION, SkeletronHandModel::createBodyLayer);
         event.registerLayerDefinition(CrownOfKingSlimeModel.LAYER_LOCATION, CrownOfKingSlimeModel::createBodyLayer);
 
         event.registerLayerDefinition(FlailModel.LAYER_LOCATION, FlailModel::createBodyLayer);
@@ -595,21 +593,21 @@ public final class ModClientEvents {
         event.registerEntityRenderer(CURIO_FISHING_HOOK.get(), GlowingFishingHookRenderer::new);
 
         event.registerEntityRenderer(BASE_HOOK.get(), BaseHookRenderer::new);
-        event.registerEntityRenderer(WEB_SLINGER.get(), WebSlingerRenderer::new);
-        event.registerEntityRenderer(SKELETRON_HAND.get(), SkeletronHandRenderer::new);
-        event.registerEntityRenderer(SLIME_HOOK.get(), SlimeHookRenderer::new);
-        event.registerEntityRenderer(FISH_HOOK.get(), FishHookRenderer::new);
-        event.registerEntityRenderer(IVY_WHIP.get(), IvyWhipRenderer::new);
-        event.registerEntityRenderer(BAT_HOOK.get(), BatHookRenderer::new);
-        event.registerEntityRenderer(CANDY_CANE_HOOK.get(), CandyCaneHookRenderer::new);
-        event.registerEntityRenderer(DUAL_HOOK.get(), DualHookRenderer::new);
-        event.registerEntityRenderer(HOOK_OF_DISSONANCE.get(), HookOfDissonanceRenderer::new);
-        event.registerEntityRenderer(THORN_HOOK.get(), ThornHookRenderer::new);
-        event.registerEntityRenderer(MIMIC_HOOK.get(), MimicHookRenderer::new);
-        event.registerEntityRenderer(ANTI_GRAVITY_HOOK.get(), AntiGravityHookRenderer::new);
-        event.registerEntityRenderer(SPOOKY_HOOK.get(), SpookyHookRenderer::new);
-        event.registerEntityRenderer(CHRISTMAS_HOOK.get(), ChristmasHookRenderer::new);
-        event.registerEntityRenderer(LUNAR_HOOK.get(), LunarHookRenderer::new);
+        event.registerEntityRenderer(WEB_SLINGER.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(SKELETRON_HAND.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(SLIME_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(FISH_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(IVY_WHIP.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(BAT_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(CANDY_CANE_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(DUAL_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(HOOK_OF_DISSONANCE.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(THORN_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(MIMIC_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(ANTI_GRAVITY_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(SPOOKY_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(CHRISTMAS_HOOK.get(), HookGeoRenderer::new);
+        event.registerEntityRenderer(LUNAR_HOOK.get(), HookGeoRenderer::new);
         event.registerEntityRenderer(FLAIL_ENTITY.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(GUARDIAN_FLAIL_ENTITY.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(ANCIENT_GUARDIAN_FLAIL_ENTITY.get(), BaseFlailRenderer::new);

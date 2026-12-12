@@ -164,6 +164,8 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
         basePhaseblade(writer, AmountIngredient.of(5, ModTags.Items.GEMS_JADE), AmountIngredient.of(5, MaterialItems.METEORITE_INGOT), SwordItems.GREEN_PHASEBLADE.toStack());
         basePhaseblade(writer, AmountIngredient.of(5, ModTags.Items.GEMS_SAPPHIRE), AmountIngredient.of(5, MaterialItems.METEORITE_INGOT), SwordItems.BLUE_PHASEBLADE.toStack());
         basePhaseblade(writer, AmountIngredient.of(5, ModTags.Items.GEMS_AMETHYST), AmountIngredient.of(5, MaterialItems.METEORITE_INGOT), SwordItems.PURPLE_PHASEBLADE.toStack());
+        /// 粉陨石光剑（1.4 新增）：1 粉珍珠 + 陨石锭，图案与通用光剑不同，单独写一条配方。
+        pinkPhaseblade(writer);
 
         // 星星炮
         shaped(writer, PortShapedRecipePattern.of(Map.of(
@@ -1655,6 +1657,21 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
                 '#', gem,
                 'a', handle
         ), baseStaffPattern), result);
+    }
+
+    /// 粉陨石光剑：粉珍珠 + 陨石锭标签，图案独立于通用光剑（`basePhasebladePattern`）。
+    ///
+    /// `a` 每个槽需要 4 个陨石锭（`AmountIngredient` 按槽计数），图案里共 4 个 `a`。
+    protected void pinkPhaseblade(Consumer<FinishedRecipe> writer) {
+        shaped(writer, PortShapedRecipePattern.of(Map.of(
+                '#', Ingredient.of(MaterialItems.PINK_PEARL.get()),
+                'a', AmountIngredient.of(4, ModTags.Items.INGOTS_METEORITE)
+        ), List.of(
+                "   #",
+                "  a ",
+                "aa  ",
+                "a   "
+        )), SwordItems.PINK_PHASEBLADE.toStack());
     }
 
     protected void basePhaseblade(Consumer<FinishedRecipe> writer, Ingredient gem, Ingredient handle, ItemStack result) {

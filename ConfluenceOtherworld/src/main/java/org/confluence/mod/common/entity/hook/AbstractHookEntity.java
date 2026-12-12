@@ -27,12 +27,20 @@ import net.minecraftforge.fluids.FluidType;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.item.hook.BaseHookItem;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.function.IntFunction;
 
-public abstract class AbstractHookEntity extends Projectile {
+public abstract class AbstractHookEntity extends Projectile implements GeoEntity {
     protected static final EntityDataAccessor<Integer> DATA_HOOK_STATE = SynchedEntityData.defineId(AbstractHookEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Float> DATA_POP_VELOCITY = SynchedEntityData.defineId(AbstractHookEntity.class, EntityDataSerializers.FLOAT);
+    /// 掷出瞬间玩家面朝的方向（度）。钩爪头部朝向只认这个值，之后不再变化。
+    protected static final EntityDataAccessor<Float> DATA_FACING_YAW = SynchedEntityData.defineId(AbstractHookEntity.class, EntityDataSerializers.FLOAT);
+    /// GeckoLib 动画缓存：钩爪头部已迁移为 geo 模型。
+    protected final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public final float hookRangeSqr;
     protected final BaseHookItem.HookType hookType;
     protected BlockPos hookPos;
@@ -55,6 +63,7 @@ public abstract class AbstractHookEntity extends Projectile {
         this.hookType = item.getHookType();
         setPopVelocity(item.getHookVelocity() * 0.2F);
         setOwner(player);
+        setFacingYaw(player.getYRot());
         setNoGravity(true);
         setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
     }
@@ -63,6 +72,7 @@ public abstract class AbstractHookEntity extends Projectile {
     protected void defineSynchedData() {
         this.entityData.define(DATA_HOOK_STATE, 0);
         this.entityData.define(DATA_POP_VELOCITY, 0.2F);
+        this.entityData.define(DATA_FACING_YAW, 0.0F);
     }
 
     public HookState getHookState() {
@@ -71,6 +81,15 @@ public abstract class AbstractHookEntity extends Projectile {
 
     public void setHookState(HookState state) {
         entityData.set(DATA_HOOK_STATE, state.id);
+    }
+
+    /// 掷出瞬间玩家面朝的方向（度），钩爪头部朝向固定用它。
+    public float getFacingYaw() {
+        return entityData.get(DATA_FACING_YAW);
+    }
+
+    public void setFacingYaw(float yaw) {
+        entityData.set(DATA_FACING_YAW, yaw);
     }
 
     public float getPopVelocity() {
@@ -83,6 +102,15 @@ public abstract class AbstractHookEntity extends Projectile {
 
     public double getPullVelocity() {
         return 0.15;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
     }
 
     @Override

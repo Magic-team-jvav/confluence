@@ -1,0 +1,36 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.christmas_hook",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [0, 0.25, 0]
+			},
+			"bones": [
+				{
+					"name": "hook",
+					"pivot": [-1, -0.5, -2],
+					"rotation": [-90, 0, 90],
+					"cubes": [
+						{"origin": [-3.5, 3.5, -5], "size": [4, 2, 4], "uv": [0, 0]},
+						{"origin": [-3.5, -2.75, -4.5], "size": [4, 4, 3], "uv": [0, 6]},
+						{"origin": [-3, -1.5, -4], "size": [3, 4, 2], "uv": [0, 13]},
+						{"origin": [-2.5, 2.5, -3.5], "size": [2, 2, 1], "uv": [20, 13]},
+						{"origin": [-6, -1.25, -3.975], "size": [3, 2, 2], "pivot": [-4.5, 0.75, -2.975], "rotation": [0, 0, -67.5], "uv": [10, 13]},
+						{"origin": [-5.5, 0.75, -3.475], "size": [2, 2, 1], "pivot": [-4.5, 0.75, -2.975], "rotation": [0, 0, -67.5], "uv": [14, 10]},
+						{"origin": [0, -1.25, -3.975], "size": [3, 2, 2], "pivot": [1.5, 0.75, -2.975], "rotation": [0, 0, 67.5], "uv": [14, 6]},
+						{"origin": [0.5, 0.75, -3.475], "size": [2, 2, 1], "pivot": [1.5, 0.75, -2.975], "rotation": [0, 0, 67.5], "uv": [18, 17]},
+						{"origin": [-1.5, -5, -3.975], "size": [2, 3, 2], "pivot": [0.5, -3.5, -2.975], "rotation": [0, 0, 60], "uv": [16, 0]},
+						{"origin": [0.5, -4.5, -3.475], "size": [2, 2, 1], "pivot": [0.5, -3.5, -2.975], "rotation": [0, 0, 60], "uv": [0, 19]},
+						{"origin": [-3.5, -5, -4], "size": [2, 3, 2], "pivot": [-3.5, -3.5, -3], "rotation": [0, 0, -62.5], "uv": [10, 17]},
+						{"origin": [-5.5, -4.5, -3.5], "size": [2, 2, 1], "pivot": [-3.5, -3.5, -3], "rotation": [0, 0, -62.5], "uv": [20, 10]}
+					]
+				}
+			]
+		}
+	]
+}

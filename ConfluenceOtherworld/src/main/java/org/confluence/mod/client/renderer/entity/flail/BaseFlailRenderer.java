@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.client.renderer.entity.ChainRenderHelper;
 import org.confluence.mod.common.entity.flail.BaseFlailEntity;
 import org.confluence.mod.common.entity.flail.GuardianFlailEntity;
 import org.confluence.mod.common.item.flail.BaseFlailItem.Parameters;
@@ -165,13 +166,12 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
         ResourceLocation chainTexture = parameters.chainTexture() == null
                 ? DEFAULT_CHAIN_TEXTURE
                 : parameters.chainTexture();
-        int chainLight = LightTexture.pack(10, LightTexture.sky(packedLight));
+        int chainLight = ChainRenderHelper.chainLight(packedLight);
 
         poseStack.pushPose();
         Vec3 renderOffset = handPos.subtract(renderPos);
         poseStack.translate(renderOffset.x, renderOffset.y, renderOffset.z);
-        poseStack.mulPose(Axis.YP.rotation(Mth.HALF_PI - (float) Math.atan2(direction.z, direction.x)));
-        poseStack.mulPose(Axis.XP.rotation((float) Math.acos(Mth.clamp(direction.y, -1.0, 1.0))));
+        ChainRenderHelper.alignToChain(poseStack, direction);
 
         renderChainSegments(poseStack, buffers, chainTexture, chainLight, distance, entity.isBurningFlail());
         poseStack.popPose();

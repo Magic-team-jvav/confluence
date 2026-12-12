@@ -21,12 +21,14 @@ import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModLoader;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibMathUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.lib.util.NaturalSpawnerUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.gameevent.CustomGameEventRegisterEvent;
+import org.confluence.mod.api.event.gameevent.GameEventStateChangedEvent;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.monster.Scutlix;
 import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
@@ -39,28 +41,18 @@ public enum GameEventSystem implements IGlobalData {
     INSTANCE;
     public static final ResourceKey<GameEvent> ALL_EVENT_KEY = GameEvent.createKey(Confluence.asResource("all_event"));
 
-    private final Map<ResourceKey<? extends GameEvent>, GameEvent> events = Util.make(new Reference2ObjectOpenHashMap<>(), map -> {
-        map.put(SlimeRainGameEvent.KEY, SlimeRainGameEvent.INSTANCE);
-        map.put(BloodMoonGameEvent.KEY, BloodMoonGameEvent.INSTANCE);
-        map.put(GoblinArmyGameEvent.KEY, GoblinArmyGameEvent.INSTANCE);
-        map.put(MeteorShowerGameEvent.KEY, MeteorShowerGameEvent.INSTANCE);
-        map.put(LanternNightGameEvent.KEY, LanternNightGameEvent.INSTANCE);
-        map.put(SpecificMoonGameEvent.KEY, SpecificMoonGameEvent.INSTANCE);
-        map.put(FrostMoonGameEvent.KEY, FrostMoonGameEvent.INSTANCE);
-        map.put(PumpkinMoonGameEvent.KEY, PumpkinMoonGameEvent.INSTANCE);
-        map.put(BoulderRainGameEvent.KEY, BoulderRainGameEvent.INSTANCE);
-        map.put(WindyDayGameEvent.KEY, WindyDayGameEvent.INSTANCE);
-        map.put(BlizzardGameEvent.KEY, BlizzardGameEvent.INSTANCE);
-        if (Confluence.UNRELEASED_EVENTS) {
-            map.put(PirateInvasionGameEvent.KEY, PirateInvasionGameEvent.INSTANCE);
-            map.put(SandstormGameEvent.KEY, SandstormGameEvent.INSTANCE);
-            map.put(PartyGameEvent.KEY, PartyGameEvent.INSTANCE);
-        }
-        ModLoader.postEvent(new CustomGameEventRegisterEvent(map));
-    });
+    /// 已注册的入侵事件，包含通过模组事件总线注册的入侵。
+    public static final Map<ResourceKey<? extends GameEvent>, GameEvent> INVASION_EVENTS = Collections.unmodifiableMap(Util.make(
+            new Reference2ObjectOpenHashMap<ResourceKey<? extends GameEvent>, GameEvent>(), map -> {
+                for (GameEvent event : INSTANCE.getAllEventInstances()) {
+                    if (event.isInvasion()) map.put(event.key(), event);
+                }
+            }
+    ));
+
+    private final Map<ResourceKey<? extends GameEvent>, GameEvent> events = registerEvents();
     private transient int startedEventAmount;
     private transient int startedNonEnvEventAmount;
-    /// 是否有会推实体的天气事件正在运行。**风系统平时不影响任何实体**，这个标志让逐实体结算退化成一次布尔判断。
     private transient boolean anyWindPushedEvent;
 
     public void syncAll(ServerPlayer player) {
@@ -91,38 +83,23 @@ public enum GameEventSystem implements IGlobalData {
     }
 
     public void tick() {
-        int started = 0;
-        int nonEnv = 0;
         for (GameEvent event : getAllEventInstances()) {
             event.tick();
-            if (event.started()) {
-                ++started;
-                if (event.isNonEnvEvent()) {
-                    ++nonEnv;
-                }
-                if (event.canEnd()) {
-                    event.onEnd();
-                    KillBoard.INSTANCE.defeat(event.key());
-                    GameEventSyncPacketS2C.sendToAll(false, event.key());
-                }
-            } else {
-                if (event.canStart()) {
-                    event.onStart();
-                    GameEventSyncPacketS2C.sendToAll(true, event.key());
-                }
+            boolean running = event.started();
+            if (running && event.canEnd()) {
+                event.onEnd();
+            } else if (!running && event.canStart()) {
+                event.onStart();
             }
-        }
-        this.startedEventAmount = started;
-        this.startedNonEnvEventAmount = nonEnv;
+            if (running == event.started()) continue;
 
-        boolean anyWindPush = false;
-        for (GameEvent event : events.values()) {
-            if (event instanceof WindPushedEvent && event.started()) {
-                anyWindPush = true;
-                break;
-            }
+            // 监听器在回调中查询数量时，应看到本次变更后的状态。
+            getStartedEventAmount(false, true);
+            if (running) KillBoard.INSTANCE.defeat(event.key());
+            GameEventSyncPacketS2C.sendToAll(!running, event.key());
+            NeoForge.EVENT_BUS.post(new GameEventStateChangedEvent(event, !running));
         }
-        this.anyWindPushedEvent = anyWindPush;
+        getStartedEventAmount(false, true);
     }
 
     /// 实体受风的唯一入口。
@@ -157,10 +134,12 @@ public enum GameEventSystem implements IGlobalData {
         return event != null && event.started();
     }
 
+    /// 返回只读的世界事件集合，事件本身仍由服务端更新。
     public Collection<GameEvent> getAllEventInstances() {
         return events.values();
     }
 
+    /// 返回只读注册表。新增事件请监听 [CustomGameEventRegisterEvent]。
     public Map<ResourceKey<? extends GameEvent>, GameEvent> getEvents() {
         return events;
     }
@@ -174,9 +153,11 @@ public enum GameEventSystem implements IGlobalData {
         if (reCal) {
             int started = 0;
             int nonEnvA = 0;
+            boolean wind = false;
             for (GameEvent event : getAllEventInstances()) {
                 if (event.started()) {
                     ++started;
+                    if (event instanceof WindPushedEvent) wind = true;
                     if (event.isNonEnvEvent()) {
                         ++nonEnvA;
                     }
@@ -184,6 +165,7 @@ public enum GameEventSystem implements IGlobalData {
             }
             this.startedEventAmount = started;
             this.startedNonEnvEventAmount = nonEnvA;
+            this.anyWindPushedEvent = wind;
         }
         return nonEnv ? startedNonEnvEventAmount : startedEventAmount;
     }
@@ -208,14 +190,6 @@ public enum GameEventSystem implements IGlobalData {
     public String serializeKey() {
         return "confluence:game_event_system";
     }
-
-    public static final Map<ResourceKey<? extends GameEvent>, GameEvent> INVASION_EVENTS = Util.make(new Reference2ObjectOpenHashMap<>(), map -> {
-        map.put(GoblinArmyGameEvent.KEY, GoblinArmyGameEvent.INSTANCE);
-        if (Confluence.UNRELEASED_EVENTS)
-            map.put(PirateInvasionGameEvent.KEY, PirateInvasionGameEvent.INSTANCE);
-        map.put(FrostMoonGameEvent.KEY, FrostMoonGameEvent.INSTANCE);
-        // todo 火星
-    });
 
     public static boolean isInvasionEvent(ResourceKey<? extends GameEvent> key) {
         return INVASION_EVENTS.containsKey(key);
@@ -299,5 +273,27 @@ public enum GameEventSystem implements IGlobalData {
             }
         }
         return spawned.size() - last;
+    }
+
+    private static Map<ResourceKey<? extends GameEvent>, GameEvent> registerEvents() {
+        Map<ResourceKey<? extends GameEvent>, GameEvent> map = new Reference2ObjectOpenHashMap<>();
+        map.put(SlimeRainGameEvent.KEY, SlimeRainGameEvent.INSTANCE);
+        map.put(BloodMoonGameEvent.KEY, BloodMoonGameEvent.INSTANCE);
+        map.put(GoblinArmyGameEvent.KEY, GoblinArmyGameEvent.INSTANCE);
+        map.put(MeteorShowerGameEvent.KEY, MeteorShowerGameEvent.INSTANCE);
+        map.put(LanternNightGameEvent.KEY, LanternNightGameEvent.INSTANCE);
+        map.put(SpecificMoonGameEvent.KEY, SpecificMoonGameEvent.INSTANCE);
+        map.put(FrostMoonGameEvent.KEY, FrostMoonGameEvent.INSTANCE);
+        map.put(PumpkinMoonGameEvent.KEY, PumpkinMoonGameEvent.INSTANCE);
+        map.put(BoulderRainGameEvent.KEY, BoulderRainGameEvent.INSTANCE);
+        map.put(WindyDayGameEvent.KEY, WindyDayGameEvent.INSTANCE);
+        map.put(BlizzardGameEvent.KEY, BlizzardGameEvent.INSTANCE);
+        if (Confluence.UNRELEASED_EVENTS) {
+            map.put(PirateInvasionGameEvent.KEY, PirateInvasionGameEvent.INSTANCE);
+            map.put(SandstormGameEvent.KEY, SandstormGameEvent.INSTANCE);
+            map.put(PartyGameEvent.KEY, PartyGameEvent.INSTANCE);
+        }
+        ModLoader.postEvent(new CustomGameEventRegisterEvent(map));
+        return Collections.unmodifiableMap(map);
     }
 }

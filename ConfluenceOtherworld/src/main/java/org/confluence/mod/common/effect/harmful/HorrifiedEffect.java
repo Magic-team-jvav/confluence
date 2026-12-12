@@ -25,6 +25,12 @@ public class HorrifiedEffect extends MobEffect {
         living.getPersistentData().putUUID(WALL_UUID_TAG, wall.getUUID());
     }
 
+    public static void clearBinding(LivingEntity living) {
+        living.getPersistentData().remove(WALL_UUID_TAG);
+        living.removeEffect(ModEffects.THE_TONGUE);
+        living.removeEffect(ModEffects.HORRIFIED);
+    }
+
     public static boolean isBoundTo(LivingEntity living, WallOfFlesh wall) {
         CompoundTag data = living.getPersistentData();
         return data.hasUUID(WALL_UUID_TAG) && wall.getUUID().equals(data.getUUID(WALL_UUID_TAG));
@@ -50,7 +56,7 @@ public class HorrifiedEffect extends MobEffect {
         }
         WallOfFlesh wall = resolve(living);
         if (wall == null || living instanceof Player player && (player.isCreative() || player.isSpectator())) {
-            living.removeEffect(ModEffects.HORRIFIED);
+            clearBinding(living);
             return true;
         }
 
@@ -58,8 +64,7 @@ public class HorrifiedEffect extends MobEffect {
             living.kill();
             return true;
         }
-        if ((wall.isBehindWall(living) || !living.getBoundingBox().intersects(wall.getPursuitBox().inflate(12.0)))
-                && !living.hasEffect(ModEffects.THE_TONGUE)) {
+        if (wall.shouldStartTongue(living) && !living.hasEffect(ModEffects.THE_TONGUE)) {
             living.addEffect(new MobEffectInstance(ModEffects.THE_TONGUE, 60), wall);
         }
         return true;

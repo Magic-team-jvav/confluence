@@ -194,6 +194,12 @@ public final class CasterCycleAction extends BTNode {
     }
 
     /// 保存不同法师共享状态机中的时序差异，单位均为游戏刻。
+    /// @param initialTeleportTicks 开战到首次传送的等待时间，单位刻。
+    /// @param cycleTicks 两次周期传送之间的完整时长，单位刻。
+    /// @param firstCastDelayTicks 周期开始到首次施法的等待时间，单位刻。
+    /// @param castIntervalTicks 相邻两次施法动作的间隔，单位刻。
+    /// @param releaseDelayTicks 从开始施法到释放首枚弹幕的时间，单位刻。
+    /// @param hurtPauseTicks 受击打断施法后重新启动周期的等待时间，单位刻。
     public record Timing(int initialTeleportTicks, int cycleTicks, int firstCastDelayTicks,
                          int castIntervalTicks, int releaseDelayTicks, int hurtPauseTicks) {
         public Timing {

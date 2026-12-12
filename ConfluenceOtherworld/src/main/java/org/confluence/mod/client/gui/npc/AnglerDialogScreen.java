@@ -15,7 +15,7 @@ import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.init.entity.NpcEntities;
 
 public class AnglerDialogScreen extends NPCDialogScreen {
-    public enum State {COMPLETED, NO_QUEST, SHOW_HINT, WAKE_UP}
+    public enum State {COMPLETED, NO_QUEST, SHOW_HINT, WAKE_UP, TURNED_IN}
 
     /// 透明字形为任务鱼物品图标预留行内宽度，使其参与台词换行。
     private static final ResourceLocation QUEST_ICON_FONT = Confluence.asResource("quest_fish_icon");
@@ -42,60 +42,38 @@ public class AnglerDialogScreen extends NPCDialogScreen {
 
     @Override
     protected void init() {
-        // 不调 super.init() —— 渔夫没有交易按钮
         if (minecraft == null || minecraft.level == null) return;
         Entity entity = minecraft.level.getEntity(entityId);
         if (entity instanceof BaseNPC npc) {
-            initDialog(npc);
-        }
-
-        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.quest"), b -> {
-            showQuestText();
-        }).build());
-
-        // 对话按钮
-        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), b -> {
-            if (entity instanceof BaseNPC npc) {
-                String key = ClientNPCDialogs.getRandomDialogKey(npc.getRandom(), npc.getType());
-                if (key != null) {
-                    dialogText = Component.translatable(key, levelName);
-                }
-            }
-        }).build());
-        if (entity instanceof BaseNPC npc) layoutDialog(npc);
-    }
-
-    private void initDialog(BaseNPC npc) {
-        switch (state) {
-            case COMPLETED -> {
-                String key = ClientNPCDialogs.getRandomDialogKey(npc.getRandom(), npc.getType());
-                dialogText = key != null ? Component.translatable(key, levelName) : Component.translatable("dialogs.confluence.angler.completed");
-            }
-            case NO_QUEST -> {
-                String key = ClientNPCDialogs.getRandomDialogKey(npc.getRandom(), npc.getType());
-                dialogText = key != null ? Component.translatable(key, levelName) : Component.translatable("dialogs.confluence.angler.no_quest");
-            }
-            case SHOW_HINT -> dialogText = questHint();
-            case WAKE_UP ->
-                    dialogText = Component.translatable(anglerDialogPrefix(npc) + ".wakeup." + npc.getRandom().nextInt(3));
+            showQuestText(npc, true);
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.quest"), b -> showQuestText(npc, false)).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), b -> selectDialog(npc)).build());
+            layoutDialog(npc);
         }
     }
 
-    private void showQuestText() {
-        switch (state) {
+    @Override
+    protected void selectDialog(BaseNPC npc) {
+        String key = ClientNPCDialogs.getRandomDialogKey(npc, false, false, 0);
+        if (key != null) dialogText = Component.translatable(key, levelName);
+    }
+
+    private void showQuestText(BaseNPC npc, boolean opening) {
+        String prefix = anglerDialogPrefix(npc);
+        boolean female = npc.getType() == NpcEntities.FEMALE_ANGLER.get();
+        dialogText = switch (state) {
             case COMPLETED ->
-                    dialogText = Component.translatable("dialogs.confluence.angler.completed");
-            case NO_QUEST ->
-                    dialogText = Component.translatable("dialogs.confluence.angler.no_quest");
-            case SHOW_HINT -> dialogText = questHint();
-            case WAKE_UP -> {
-                if (minecraft == null || minecraft.level == null) break;
-                Entity entity = minecraft.level.getEntity(entityId);
-                if (entity instanceof BaseNPC npc) {
-                    dialogText = Component.translatable(anglerDialogPrefix(npc) + ".wakeup." + npc.getRandom().nextInt(3));
-                }
-            }
-        }
+                    female ? variedText(npc, prefix, "task_finished", 6) : Component.translatable(prefix + ".completed");
+            case NO_QUEST -> Component.translatable(prefix + ".no_quest");
+            case SHOW_HINT -> questHint();
+            case WAKE_UP -> variedText(npc, prefix, "wakeup", 3);
+            case TURNED_IN -> opening ? variedText(npc, prefix, "task_succeed", female ? 5 : 3)
+                    : female ? variedText(npc, prefix, "task_finished", 6) : Component.translatable(prefix + ".completed");
+        };
+    }
+
+    private Component variedText(BaseNPC npc, String prefix, String group, int count) {
+        return Component.translatable(prefix + "." + group + "." + npc.getRandom().nextInt(count), levelName);
     }
 
     private Component questHint() {

@@ -39,6 +39,7 @@ import org.confluence.lib.common.block.StateProperties;
 import org.confluence.lib.common.recipe.ArrayRecipeInput;
 import org.confluence.lib.util.LibMathUtils;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.crafting.CookingTimeEvent;
 import org.confluence.mod.common.recipe.EnhancedForgeRecipe;
 import org.jetbrains.annotations.Nullable;
 
@@ -291,7 +292,9 @@ public abstract class EnhancedForgeBlock extends HorizontalDirectionalWithHorizo
         }
 
         protected <R extends Recipe<?>> boolean doUpdateProgress(RecipeHolder<R> recipeholder, Predicate<RecipeHolder<R>> predicate) {
-            if (++getBasePart().cookingProgress >= cookingTotalTime) {
+            var base = getBasePart();
+            int requiredTicks = CookingTimeEvent.resolve(base, recipeholder, cookingTotalTime);
+            if (++base.cookingProgress >= requiredTicks) {
                 getBasePart().cookingProgress = 0;
                 if (!isLit()) {
                     getBasePart().cookingTotalTime = getTotalCookTime();

@@ -41,14 +41,18 @@ public record PlayerDeathInfoPacketS2C(Component deathMessage, int respawnTime, 
 
     /// @see PlayerUtils#dropMoney(Player)
     public static boolean replaceCombatKillPacket(ServerPlayer player, Component message) {
+        int seconds = PlayerUtils.getRespawnWaitTime(player);
+        long drops = 0;
         if (ModCommonConfigs.SHOW_MONEY_DROPS.get()) {
             CompoundTag tag = LibEntityUtils.getOrCreatePersistedData(player);
-            long drops = tag.getLong("confluence:drops_money");
+            drops = tag.getLong("confluence:drops_money");
             tag.remove("confluence:drops_money");
-            Coins coins = PlayerUtils.decodeCoin(drops);
-            PacketDistributor.sendToPlayer(player, new PlayerDeathInfoPacketS2C(message, PlayerUtils.getRespawnWaitTime(player), (short) coins.platinum(), (byte) coins.gold(), (byte) coins.silver(), (byte) coins.copper()));
-            return false;
         }
-        return true;
+        if (seconds == 0 && drops == 0) return true;
+        Coins coins = PlayerUtils.decodeCoin(drops);
+        PacketDistributor.sendToPlayer(player, new PlayerDeathInfoPacketS2C(
+                message, seconds, (short) coins.platinum(), (byte) coins.gold(), (byte) coins.silver(), (byte) coins.copper()
+        ));
+        return false;
     }
 }

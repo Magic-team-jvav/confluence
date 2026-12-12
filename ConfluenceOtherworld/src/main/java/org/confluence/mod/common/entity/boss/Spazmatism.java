@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.TwinEyeProjectile;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -43,10 +44,6 @@ public class Spazmatism extends AbstractTwinEye {
 
     /// 靠近阶段至少持续的时间，单位 tick。
     private static final int APPROACH_TICKS = 16;
-    /// 一阶段靠近站位时的速度上限，单位格/tick。
-    private static final double PHASE_ONE_MOVE_SPEED = 0.8;
-    /// 二阶段靠近站位时的速度上限，单位格/tick。
-    private static final double PHASE_TWO_MOVE_SPEED = 0.69;
     /// 靠近站位时每 tick 保留的旧速度比例。
     private static final double APPROACH_DRAG = 0.82;
     /// 站位位置误差转换为移动速度的系数。
@@ -82,10 +79,6 @@ public class Spazmatism extends AbstractTwinEye {
 
     /// 一阶段持续发射诅咒焰球的时间，单位 tick。
     private static final int FIRE_TICKS = 100;
-    /// 一阶段诅咒焰球发射间隔，单位 tick。
-    private static final int FLAME_BALL_INTERVAL_TICKS = 18;
-    /// 一阶段诅咒焰球初速，单位格/tick。
-    private static final float FLAME_BALL_SPEED = 1.1F;
     /// 普通难度喷火拦截预测的最大偏移，单位格。
     private static final double FLAME_MAX_LEAD = 2;
     /// 传奇难度喷火拦截预测的最大偏移，单位格。
@@ -94,11 +87,6 @@ public class Spazmatism extends AbstractTwinEye {
     private static final int STREAM_TICKS = 140;
     /// 二阶段火束伤害判定的间隔，单位为刻。
     private static final int STREAM_INTERVAL_TICKS = 2;
-    /// 二阶段火束从嘴部量起的最大射程，单位为格。
-    private static final double STREAM_RANGE = 12.0;
-    // 火束在嘴部和最大射程处的半宽，单位为格。
-    private static final double STREAM_START_RADIUS = 0.35;
-    private static final double STREAM_END_RADIUS = 2.65;
     // 火束命中后附加的诅咒狱火时长，单位为刻。
     private static final int STREAM_CURSED_INFERNO_TICKS = 100;
     /// 连续喷火音效的最短播放间隔，单位 tick。
@@ -114,10 +102,6 @@ public class Spazmatism extends AbstractTwinEye {
     private static final int RECOVER_TICKS = 3;
     /// 冲刺恢复期间每 tick 保留的移动速度比例。
     private static final double RECOVERY_DRAG = 0.8;
-    /// 一阶段冲刺速度，单位格/tick。
-    private static final double PHASE_ONE_DASH_SPEED = 2.4;
-    /// 二阶段冲刺速度，单位格/tick。
-    private static final double PHASE_TWO_DASH_SPEED = 3.4;
     /// 一阶段每轮连续冲刺次数。
     private static final int DASH_COUNT = 4;
     /// 二阶段每轮连续冲刺的最少次数。
@@ -159,6 +143,7 @@ public class Spazmatism extends AbstractTwinEye {
     /// 魔焰眼变形动画时长，单位 tick。
     private static final int TRANSFORM_TICKS = 49;
 
+    private final Balance balance = bossBalance(Balance.class);
     private ParticleEmitter comboChargeEmitter;
     private ParticleEmitter breathEmitter;
     // 最近一次结算火束的实体刻数，用于同步喷火粒子的启停。
@@ -303,7 +288,7 @@ public class Spazmatism extends AbstractTwinEye {
                 if (--shotTimer <= 0 && hasFiringLine(getMuzzlePosition(1.0F), target)) {
                     if (isTransformed()) breatheFire();
                     else fireFlame(target);
-                    shotTimer = isTransformed() ? STREAM_INTERVAL_TICKS : FLAME_BALL_INTERVAL_TICKS;
+                    shotTimer = isTransformed() ? STREAM_INTERVAL_TICKS : balance.flameBallIntervalTicks();
                 }
                 int fireDuration = isTransformed() ? STREAM_TICKS : FIRE_TICKS;
                 AbstractTwinEye partner = getPartner();
@@ -396,7 +381,7 @@ public class Spazmatism extends AbstractTwinEye {
         beginDashChain(target);
     }
 
-    private double dashSpeed() {return isTransformed() ? PHASE_TWO_DASH_SPEED : PHASE_ONE_DASH_SPEED;}
+    private double dashSpeed() {return isTransformed() ? balance.phaseTwoDashSpeed() : balance.phaseOneDashSpeed();}
 
     private Vec3 predictDashDirection(LivingEntity target) {
         double delay = state == State.WINDUP ? Math.max(0, WINDUP_TICKS - stateTicks) : WINDUP_TICKS;
@@ -413,7 +398,7 @@ public class Spazmatism extends AbstractTwinEye {
         Vec3 destination = firingPosition;
         if (!isTransformed()) destination = new Vec3(destination.x, target.getY(), destination.z);
         Vec3 velocity = getDeltaMovement().scale(APPROACH_DRAG).add(destination.subtract(position()).scale(POSITION_ACCELERATION));
-        double speed = isTransformed() ? PHASE_TWO_MOVE_SPEED : PHASE_ONE_MOVE_SPEED;
+        double speed = isTransformed() ? balance.phaseTwoMoveSpeed() : balance.phaseOneMoveSpeed();
         setDeltaMovement(separateFromPartner(velocity, speed));
     }
 
@@ -465,8 +450,8 @@ public class Spazmatism extends AbstractTwinEye {
         if (!(level() instanceof ServerLevel serverLevel)) return;
         TwinEyeProjectile flame = ModEntities.SPAZMATISM_FLAME.get().create(serverLevel);
         if (flame == null) return;
-        Vec3 aim = predictInterceptPosition(target, getMuzzlePosition(1.0F), FLAME_BALL_SPEED, 0, legendaryCombat() ? LEGENDARY_FLAME_MAX_LEAD : FLAME_MAX_LEAD);
-        flame.configureFlame(this, aim, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), FLAME_BALL_SPEED, legendaryCombat());
+        Vec3 aim = predictInterceptPosition(target, getMuzzlePosition(1.0F), balance.flameBallSpeed(), 0, legendaryCombat() ? LEGENDARY_FLAME_MAX_LEAD : FLAME_MAX_LEAD);
+        flame.configureFlame(this, aim, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), balance.flameBallSpeed(), legendaryCombat());
         if (serverLevel.addFreshEntity(flame)) {
             playSound(ModSoundEvents.ITEM_FLAME_CAST.get(), 0.6F, 1.0F);
         }
@@ -482,19 +467,19 @@ public class Spazmatism extends AbstractTwinEye {
 
         Vec3 mouth = getMuzzlePosition(1.0F);
         Vec3 direction = breathDirection(mouth.subtract(position()));
-        Vec3 limit = mouth.add(direction.scale(STREAM_RANGE));
+        Vec3 limit = mouth.add(direction.scale(balance.streamRange()));
         Vec3 end = level().clip(new ClipContext(mouth, limit, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
         float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
 
         // 每次结算使用一条从嘴部延伸的火束。查找范围只用于粗筛，命中仍需穿过火束。
-        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, new AABB(mouth, end).inflate(STREAM_END_RADIUS),
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, new AABB(mouth, end).inflate(balance.streamEndRadius()),
                 entity -> entity != this && LibEntityUtils.canMobHit(this, entity))) {
             AABB bounds = victim.getBoundingBox();
             Vec3 center = bounds.getCenter();
             double distance = center.subtract(mouth).dot(direction);
             // 按实际射程计算扩散，火束被方块截短时不会提前变宽。
-            double progress = Mth.clamp(distance / STREAM_RANGE, 0, mouth.distanceTo(end) / STREAM_RANGE);
-            AABB hitbox = bounds.inflate(Mth.lerp(progress, STREAM_START_RADIUS, STREAM_END_RADIUS));
+            double progress = Mth.clamp(distance / balance.streamRange(), 0, mouth.distanceTo(end) / balance.streamRange());
+            AABB hitbox = bounds.inflate(Mth.lerp(progress, balance.streamStartRadius(), balance.streamEndRadius()));
             if (!hitbox.contains(mouth) && hitbox.clip(mouth, end).isEmpty()) continue;
             if (level().clip(new ClipContext(mouth, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS)
                 continue;
@@ -544,7 +529,7 @@ public class Spazmatism extends AbstractTwinEye {
         try {state = State.valueOf(tag.getString("Attack"));} catch (
                 IllegalArgumentException ignored) {return;}
         stateTicks = Mth.clamp(tag.getInt("AttackTicks"), 0, STREAM_TICKS + MAX_COORDINATION_WAIT_TICKS);
-        shotTimer = Mth.clamp(tag.getInt("ShotTimer"), 0, FLAME_BALL_INTERVAL_TICKS);
+        shotTimer = Mth.clamp(tag.getInt("ShotTimer"), 0, balance.flameBallIntervalTicks());
         dashes = Mth.clamp(tag.getInt("Dashes"), 0, PHASE_TWO_DASH_MAX_COUNT);
         dashDirection = loadVector(tag, "Dash").normalize();
         if (dashDirection.lengthSqr() < 1.0E-8) dashDirection = getLookAngle();
@@ -593,4 +578,20 @@ public class Spazmatism extends AbstractTwinEye {
         }
     }
 
+    /// @param phaseOneMoveSpeed      一阶段靠近站位时的速度上限，单位格/tick。
+    /// @param phaseTwoMoveSpeed      二阶段靠近站位时的速度上限，单位格/tick。
+    /// @param flameBallIntervalTicks 一阶段诅咒焰球发射间隔，单位 tick。
+    /// @param flameBallSpeed         一阶段诅咒焰球初速，单位格/tick。
+    /// @param streamRange            二阶段火束从嘴部量起的最大射程，单位为格。
+    /// @param streamStartRadius      火束在嘴部和最大射程处的半宽，单位为格。
+    /// @param streamEndRadius        持续喷火末端的判定半径，单位格。
+    /// @param phaseOneDashSpeed      一阶段冲刺速度，单位格/tick。
+    /// @param phaseTwoDashSpeed      二阶段冲刺速度，单位格/tick。
+    public record Balance(
+            double phaseOneMoveSpeed, double phaseTwoMoveSpeed, int flameBallIntervalTicks,
+            float flameBallSpeed,
+            double streamRange, double streamStartRadius, double streamEndRadius,
+            double phaseOneDashSpeed,
+            double phaseTwoDashSpeed
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

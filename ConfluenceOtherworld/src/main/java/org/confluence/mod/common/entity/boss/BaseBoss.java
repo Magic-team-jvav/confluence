@@ -30,12 +30,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.api.entity.Boss;
 import org.confluence.lib.common.entity.PartHitTarget;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.boss.BossEncounterEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.monster.BaseMonster;
@@ -77,6 +79,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     private static final byte DEATH_PARTICLE_EVENT = 61;
     private @Nullable UUID synchronizedCombatTarget;
     private @Nullable LivingEntity retaliationTarget;
+    private @Nullable BaseBoss retaliationOwner;
     /// 本次遭遇中曾成为目标或直接攻击过 Boss 的玩家；仅存 UUID，避免跨卸载强引用。
     private final Set<UUID> combatParticipantIds = new LinkedHashSet<>();
     /// 已在机械三王同时存活期间共同参与三场遭遇的玩家。
@@ -125,6 +128,10 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         addBossBarPlayer(player);
+    }
+
+    public final boolean isBossBarPlayer(ServerPlayer player) {
+        return bossEvent.isVisible() && bossEvent.getPlayers().contains(player);
     }
 
     @Override
@@ -370,6 +377,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         if (attacker instanceof Player player) registerCombatParticipant(player);
         if (!EnemyTargeting.allowsTarget(this, attacker)) return;
         retaliationTarget = attacker instanceof Player ? null : attacker;
+        retaliationOwner = attacker instanceof BossOwnedEntity dependent ? dependent.getBossOwner() : null;
         if (canAttack(attacker))
             setTarget(selectCombatTarget(attacker instanceof Player ? attacker : getTarget()));
     }
@@ -385,7 +393,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
                 && target.level() == level() && target.isAlive() && !target.isRemoved()
                 && (!(target instanceof Player player) || !player.isCreative() && !player.isSpectator())
                 && EnemyTargeting.allowsTarget(this, target)
-                && (target instanceof Player || target == retaliationTarget || target == getTarget() || target == getLastHurtByMob())
+                && (target instanceof Player || target == retaliationTarget || target == retaliationOwner || target == getTarget() || target == getLastHurtByMob())
                 && super.canAttack(target);
     }
 
@@ -537,12 +545,21 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         if (getTarget() != combatTarget) setTarget(combatTarget);
         synchronizeCombatTarget(combatTarget);
         if (combatTarget != null) {
+            // 双子等共享战斗目标的实体也记住仆从的本体，目标失效后可以独立续战。
+            BaseBoss owner = combatTarget instanceof BossOwnedEntity dependent ? dependent.getBossOwner() : null;
+            if (owner != null) {
+                retaliationOwner = owner;
+            } else if (combatTarget == retaliationOwner) {
+                retaliationTarget = combatTarget;
+                retaliationOwner = null;
+            }
             noTargetTicks = 0;
             encounterObserverNearby = false;
             stopDisengageRetreat();
             return;
         }
         retaliationTarget = null;
+        retaliationOwner = null;
 
         // 未被开发者工具选中的创造玩家只维持现场，旁观玩家不参与战斗。
         // 该检查必须放在脱战计时之前：创造模式玩家同样“在场”，Boss 却永远找不到
@@ -591,6 +608,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         noPhysicsBeforeRetreat = noPhysics;
         noPhysics = true;
         navigation.stop();
+        NeoForge.EVENT_BUS.post(new BossEncounterEvent.RetreatChanged(this, true));
     }
 
     protected void applyDisengageRetreat() {
@@ -612,9 +630,12 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         if (!disengageRetreating) return;
         disengageRetreating = false;
         noPhysics = noPhysicsBeforeRetreat;
+        if (!level().isClientSide)
+            NeoForge.EVENT_BUS.post(new BossEncounterEvent.RetreatChanged(this, false));
     }
 
-    final boolean isDisengageRetreating() {
+    /// 服务端正在执行无目标撤离时返回 `true`。
+    public final boolean isDisengageRetreating() {
         return disengageRetreating;
     }
 
@@ -669,7 +690,9 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     public final void registerCombatParticipant(Player player) {
         if (player.level() == level() && player.isAlive()
                 && !player.isSpectator()) {
-            combatParticipantIds.add(player.getUUID());
+            if (combatParticipantIds.add(player.getUUID()) && !level().isClientSide) {
+                NeoForge.EVENT_BUS.post(new BossEncounterEvent.ParticipantAdded(this, player));
+            }
             if (deathRetargetBlocked.remove(player.getUUID()) && isValidCurrentCombatPlayer(player)) {
                 setTarget(player);
                 noTargetTicks = 0;
@@ -690,7 +713,8 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         stopDisengageRetreat();
     }
 
-    final Set<UUID> combatParticipantIdsSnapshot() {
+    /// 返回当前参战名单的不可变快照，包括已离线的玩家。
+    public final Set<UUID> combatParticipantIdsSnapshot() {
         return Set.copyOf(combatParticipantIds);
     }
 
@@ -794,6 +818,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         if (player != null) return player;
         LivingEntity selected = validRetaliationTarget(retaliationTarget);
         if (selected == null) selected = validRetaliationTarget(previous);
+        if (selected == null) selected = validRetaliationTarget(retaliationOwner);
         if (selected == null) selected = validRetaliationTarget(getTarget());
         return selected;
     }
@@ -831,12 +856,8 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         return true;
     }
 
-    /// 返回已经通过本 Boss 特殊规则校验的权威玩家目标，供从属生物继承。
-    final @Nullable Player getAuthoritativeCombatTarget() {
-        return shouldMaintainCombatTarget() ? validCombatPlayer(getTarget()) : null;
-    }
-
-    final @Nullable LivingEntity getAuthoritativeLivingTarget() {
+    /// 供仆从和射弹继承本体已经校验过的战斗目标。
+    public final @Nullable LivingEntity getAuthoritativeLivingTarget() {
         if (!shouldMaintainCombatTarget()) return null;
         Player player = validCombatPlayer(getTarget());
         return player == null ? validRetaliationTarget(getTarget()) : player;
@@ -888,13 +909,15 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     private void synchronizeCombatTarget(@Nullable LivingEntity target) {
         UUID targetUUID = target == null ? null : target.getUUID();
         if (Objects.equals(synchronizedCombatTarget, targetUUID)) return;
-        synchronizedCombatTarget = targetUUID;
+        UUID previousId = synchronizedCombatTarget;
+        this.synchronizedCombatTarget = targetUUID;
         if (target == null || target instanceof Player) onCombatTargetChanged((Player) target);
         else {
             for (Entity part : subEntitiesSnapshot) {
                 if (part instanceof Mob mob && mob.isAlive()) mob.setTarget(target);
             }
         }
+        NeoForge.EVENT_BUS.post(new BossEncounterEvent.TargetChanged(this, previousId, target));
     }
 
     /// 遭遇的权威玩家目标发生变化时调用。所有已加载的生物型从属立即继承新目标；
@@ -910,6 +933,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     /// 脱战宽限结束后的默认行为。撤离不是死亡，不能发送击杀消息、掉落战利品或推进击败进度。
     protected void onDisengageComplete() {
         discard();
+        NeoForge.EVENT_BUS.post(new BossEncounterEvent.Retreated(this));
     }
 
     protected boolean shouldDiscardWhenNoTarget() {
@@ -1043,5 +1067,24 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         }
         super.die(source);
         retainDeathChunk();
+    }
+
+    /// 创造玩家可以作为视觉观察者；旁观玩家和视觉观察均不会写入战斗目标。
+    protected Player findVisualObserver() {
+        double range = getAttributeValue(Attributes.FOLLOW_RANGE);
+        double rangeSqr = range * range;
+        Player nearest = null;
+        double nearestDistanceSqr = rangeSqr;
+        for (Player player : level().players()) {
+            if (player.level() != level() || !player.isAlive() || player.isSpectator()) {
+                continue;
+            }
+            double distanceSqr = distanceToSqr(player);
+            if (distanceSqr < nearestDistanceSqr) {
+                nearest = player;
+                nearestDistanceSqr = distanceSqr;
+            }
+        }
+        return nearest;
     }
 }

@@ -12,6 +12,8 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
+import org.confluence.mod.api.event.item.ReforgeEvent;
 import org.confluence.mod.common.attachment.PlayerPiggyBankContainer;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.component.prefix.PrefixType;
@@ -42,20 +44,21 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
     public static final int DATA_PREFIX_TYPE = 0;
     public static final int DATA_PREFIX_ID = 1;
     public static final int DATA_REFORGE_COST = 2;
+    public static final int UNAVAILABLE_COST = 0x3F3F3F3F;
+
+    public final SimpleContainer container = new SimpleContainer(1);
     private final Player player;
     private final @Nullable BaseNPC npc;
-    private final int[] data = {PrefixType.UNKNOWN.ordinal(), -1, 0x3F3F3F3F, 0};
-
-    public record ReforgeResult(ItemStack item, boolean best) {}
+    private final int[] data = {PrefixType.UNKNOWN.ordinal(), -1, UNAVAILABLE_COST, 0};
 
     private final Deque<ReforgeResult> reforgeResults = new ArrayDeque<>();
     private int reforgeRevision;
     private int trackedPrefix = -1;
-    private Item trackedItem;
+    private @Nullable Item trackedItem;
 
     private long availableMoney;
     private long reforgeReadyAt;
-    public final SimpleContainer container = new SimpleContainer(1);
+    private boolean reforging;
 
     public NPCReforgeMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, null);
@@ -143,31 +146,31 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
         // 提前决定下一个词条
         if (!player.level().isClientSide) {
             ItemStack stack = getReforgeItem();
-            if (stack.isEmpty() || stack.getItem() != trackedItem) trackedPrefix = -1;
-            trackedItem = stack.getItem();
-            if (PrefixUtils.couldReforge(stack)) {
+            if (stack.isEmpty() || stack.getItem() != trackedItem) this.trackedPrefix = -1;
+            this.trackedItem = stack.getItem();
+            PrefixType type = PrefixUtils.getPrefixType(stack);
+            data[DATA_PREFIX_TYPE] = type.ordinal();
+            data[DATA_PREFIX_ID] = -1;
+            if (type != PrefixType.UNKNOWN) {
                 RandomSource random = RandomSource.create(stack.hashCode() | player.getRandom().nextInt());
-                PrefixType type = PrefixUtils.getPrefixType(stack);
-                data[DATA_PREFIX_TYPE] = type.ordinal();
-                data[DATA_PREFIX_ID] = ModPrefix.ID_MAP.inverse().getOrDefault(type.randomPrefix(random, stack), -1);
-                data[DATA_REFORGE_COST] = PrefixUtils.getReforgeCost(player, stack);
-            } else {
-                data[DATA_PREFIX_TYPE] = PrefixType.UNKNOWN.ordinal();
-                data[DATA_PREFIX_ID] = -1;
-                data[DATA_REFORGE_COST] = 0x3F3F3F3F;
+                ModPrefix prefix = type.randomPrefix(random, stack);
+                if (prefix != null)
+                    data[DATA_PREFIX_ID] = ModPrefix.ID_MAP.inverse().getOrDefault(prefix, -1);
             }
+            refreshCost();
         }
         super.slotsChanged(container);
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
+        if (reforging) return false;
         if (id > 0) {
             if (player.level().isClientSide || !stillValid(player) || player.containerMenu != this || !getCarried().isEmpty())
                 return false;
             int prefixId = id - 1;
             if (!getReforgePrefixIds().contains(prefixId)) return false;
-            trackedPrefix = prefixId;
+            this.trackedPrefix = prefixId;
             broadcastChanges();
             return true;
         }
@@ -175,38 +178,12 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
         if (id != 0 || !getCarried().isEmpty() || !stillValid(player) || player.containerMenu != this || getCooldownTicks() > 0
                 || !player.level().isClientSide && player.level().getGameTime() < reforgeReadyAt)
             return false;
-        if (!player.level().isClientSide) refreshCost();
-        int cost = data[DATA_REFORGE_COST];
-        if (cost >= 0x3F3F3F3F) return false;
-        PrefixType type = PrefixType.byId(data[DATA_PREFIX_TYPE]);
-        if (type == PrefixType.UNKNOWN) return false;
-        ItemStack stack = getReforgeItem();
-        if (PrefixUtils.couldReforge(stack)) {
-            ModPrefix prefix = ModPrefix.ID_MAP.get(data[DATA_PREFIX_ID]);
-            if (prefix == null) return false;
-            if (!(player instanceof ServerPlayer)) {
-                return getAvailableMoney() >= cost;
-            } else if (!PlayerUtils.tryCostMoney(player, cost, true)) {
-                return false;
-            }
-            PrefixUtils.setAndUpdate(stack, type, prefix);
-            reforgeRevision = (reforgeRevision + 1) & 0x7FFF;
-            if (trackedPrefix == data[DATA_PREFIX_ID]) {
-                reforgeRevision |= 0x8000;
-                reforgeReadyAt = player.level().getGameTime() + BEST_PREFIX_PAUSE_TICKS;
-                data[3] = BEST_PREFIX_PAUSE_TICKS;
-            }
-            setRemoteSlot(0, stack);
-            ((ServerPlayer) player).connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), 0, stack));
-            slotsChanged(container);
-            broadcastChanges();
+        this.reforging = true;
+        try {
+            return reforge(player);
+        } finally {
+            this.reforging = false;
         }
-        return true;
-    }
-
-    private void refreshCost() {
-        ItemStack stack = getReforgeItem();
-        data[DATA_REFORGE_COST] = PrefixUtils.couldReforge(stack) ? PrefixUtils.getReforgeCost(player, stack) : 0x3F3F3F3F;
     }
 
     @Override
@@ -233,7 +210,7 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
 
     public boolean isLastReforgeBest() {return (reforgeRevision & 0x8000) != 0;}
 
-    public ReforgeResult pollReforgeResult() {return reforgeResults.pollFirst();}
+    public @Nullable ReforgeResult pollReforgeResult() {return reforgeResults.pollFirst();}
 
     public int getReforgeRevision() {return reforgeRevision;}
 
@@ -305,4 +282,48 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
         clearContainer(player, container);
         if (npc != null) npc.endServiceSession(player, this);
     }
+
+    private boolean reforge(Player player) {
+        ItemStack stack = getReforgeItem();
+        PrefixType type = PrefixUtils.getPrefixType(stack);
+        ModPrefix prefix = ModPrefix.ID_MAP.get(data[DATA_PREFIX_ID]);
+        if (type == PrefixType.UNKNOWN || prefix == null) return false;
+        if (!(player instanceof ServerPlayer serverPlayer)) return getAvailableMoney() >= getCost();
+
+        ItemStack before = stack.copy();
+        int cost = PrefixUtils.getReforgeCost(player, stack);
+        if (cost >= UNAVAILABLE_COST) return false;
+        if (type != PrefixType.byId(data[DATA_PREFIX_TYPE]) || !type.getRollablePrefixes(stack).contains(prefix)) {
+            slotsChanged(container);
+            return false;
+        }
+        var request = new ReforgeEvent.Pre(serverPlayer, before, type, prefix, cost);
+        if (NeoForge.EVENT_BUS.post(request).isCanceled()) return false;
+        if (player.containerMenu != this || !stillValid(player) || !getCarried().isEmpty() || getReforgeItem() != stack)
+            return false;
+        if (!ItemStack.matches(stack, before) || ModPrefix.ID_MAP.get(data[DATA_PREFIX_ID]) != prefix)
+            return false;
+        if (!PlayerUtils.tryCostMoney(player, cost, true)) return false;
+        PrefixUtils.setAndUpdate(stack, type, prefix);
+        this.reforgeRevision = (reforgeRevision + 1) & 0x7FFF;
+        if (trackedPrefix == data[DATA_PREFIX_ID]) {
+            this.reforgeRevision |= 0x8000;
+            this.reforgeReadyAt = player.level().getGameTime() + BEST_PREFIX_PAUSE_TICKS;
+            data[3] = BEST_PREFIX_PAUSE_TICKS;
+        }
+        setRemoteSlot(0, stack);
+        serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), 0, stack));
+        slotsChanged(container);
+        broadcastChanges();
+        NeoForge.EVENT_BUS.post(new ReforgeEvent.Post(serverPlayer, stack.copy(), type, prefix, cost));
+        return true;
+    }
+
+    private void refreshCost() {
+        ItemStack stack = getReforgeItem();
+        data[DATA_REFORGE_COST] = data[DATA_PREFIX_ID] >= 0 && PrefixUtils.couldReforge(stack)
+                ? PrefixUtils.getReforgeCost(player, stack) : UNAVAILABLE_COST;
+    }
+
+    public record ReforgeResult(ItemStack item, boolean best) {}
 }

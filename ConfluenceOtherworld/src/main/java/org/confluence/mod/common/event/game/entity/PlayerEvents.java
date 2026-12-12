@@ -95,8 +95,6 @@ import org.confluence.mod.network.s2c.VisibilityPacketS2C;
 import org.confluence.mod.util.*;
 import org.confluence.terra_curio.util.TCUtils;
 
-import java.util.Objects;
-
 import static org.confluence.mod.api.event.MinecartAbilityEvent.RightClickRailBlock;
 
 @EventBusSubscriber(modid = Confluence.MODID)
@@ -205,10 +203,12 @@ public final class PlayerEvents {
             RightClickRailBlock e = NeoForge.EVENT_BUS.post(new RightClickRailBlock(player, minecartItemStack, blockState, railBlock, blockPos));
             if (e.isCanceled()) break rightClickRideMinecart;
             AbstractMinecart minecart = e.getMinecart();
-            if (minecart == null) break rightClickRideMinecart;
+            if (minecart == null || !level.addFreshEntity(minecart)) break rightClickRideMinecart;
+            if (!player.startRiding(minecart, true)) {
+                minecart.discard();
+                break rightClickRideMinecart;
+            }
             extraInventory.setEquipment(ExtraInventory.MINECART_INDEX, ItemStack.EMPTY, false);
-            level.addFreshEntity(minecart);
-            player.startRiding(minecart, true);
         }
 
         if (ModCommonConfigs.FLETCHING_MENU.get() && blockState.is(Blocks.FLETCHING_TABLE)) {
@@ -649,7 +649,8 @@ public final class PlayerEvents {
         } else if (minecartItem.getItem() == Items.MINECART) {
             event.setMinecart(new BaseMinecartEntity(level, x, y, z, MinecartItems.Types.VANILLA));
         } else if (minecartItem.getItem() instanceof BaseMinecartItem baseMinecartItem) {
-            event.setMinecart(Objects.requireNonNull(baseMinecartItem.createMinecart(level, x, y, z, AbstractMinecart.Type.RIDEABLE, minecartItem, event.getEntity())));
+            AbstractMinecart created = baseMinecartItem.createMinecart(level, x, y, z, AbstractMinecart.Type.RIDEABLE, minecartItem, event.getEntity());
+            if (created != null) event.setMinecart(created);
         }
     }
 

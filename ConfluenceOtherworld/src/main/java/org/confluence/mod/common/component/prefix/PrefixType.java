@@ -9,7 +9,9 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.item.PrefixPoolEvent;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.item.YoyoItems;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
@@ -59,6 +61,11 @@ public enum PrefixType implements StringRepresentable {
     /// 重铸抽取和定轨选项共用这个词条池。
     public List<ModPrefix> getRollablePrefixes(ItemStack stack) {
         if (this == UNKNOWN) return List.of();
+        var event = new PrefixPoolEvent(stack, this, new ArrayList<>(defaultPrefixes(stack)));
+        return List.copyOf(NeoForge.EVENT_BUS.post(event).getPrefixes());
+    }
+
+    private List<ModPrefix> defaultPrefixes(ItemStack stack) {
         if (this == MAGIC)
             return stack.is(ModTags.Items.PREFIX_NO_KNOCKBACK) ? withoutKnockback : available;
         if (this == RANGED || this == SUMMON) {

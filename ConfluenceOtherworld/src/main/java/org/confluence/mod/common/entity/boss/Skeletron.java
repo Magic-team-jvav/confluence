@@ -16,7 +16,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibDateUtils;
@@ -24,6 +23,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.SkeletronSkullProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -43,14 +43,17 @@ import java.util.List;
 /// 避免区块重载复活已摧毁的手，或复制仍然存活的手。
 
 public class Skeletron extends BaseBoss {
-    /// 非旋转阶段相对目标眼睛的悬浮偏移，单位均为方块。
+    /// 非旋转阶段相对目标眼睛的悬浮高度，单位格。
     private static final double FLOAT_HEIGHT_ABOVE_TARGET = 7.0D;
-    /// 头部悬停目标与玩家的水平距离，单位格。
+    /// 悬停站位相对目标的水平偏移，单位格。
     private static final double FLOAT_HORIZONTAL_DISTANCE = 6.0D;
+    /// 按站位误差修正悬停速度时加上的基础值，单位格/刻。
+    private static final double HOVER_BASE_SPEED = 0.16;
+    /// 切换到不规则悬停轨迹的概率。
+    private static final float ERRATIC_FLOAT_CHANCE = 0.3F;
+
     /// 两个低位分别代表左、右手；两位均置一表示双手都已被摧毁。
     private static final int ALL_HANDS_DESTROYED = 0b11;
-    /// 骷髅弹的基础发射间隔（tick）和单发基础伤害；难度修正另行计算。
-    private static final int BASE_SKULL_COOLDOWN = 20;
 
     /// 追击阶段每 tick 保留的旧速度比例。
     private static final double CHASE_MOMENTUM = 0.85D;
@@ -58,15 +61,9 @@ public class Skeletron extends BaseBoss {
     private static final double TARGET_VELOCITY_LEAD = 10.0;
     /// 悬停靠近目标时按位置差计算加速度的系数。
     private static final double HOVER_ACCELERATION = 0.01;
-    /// 悬停修正的基础移动速度，单位格/tick。
-    private static final double HOVER_BASE_SPEED = 0.16;
     /// 悬停修正的最低速度，单位格/tick。
     private static final double HOVER_MIN_SPEED = 0.22;
-    /// 悬停修正的最高速度，单位格/tick。
-    private static final double HOVER_MAX_SPEED = 0.48;
 
-    /// 骷髅王进入不规则悬浮移动的概率。
-    private static final float ERRATIC_FLOAT_CHANCE = 0.3F;
     private static final String DESTROYED_HANDS_TAG = "DestroyedHands";
     private static final String PHASE_TWO_TAG = "PhaseTwo";
     private static final String HAND_HEALTH_TAG = "HandHealth";
@@ -75,6 +72,7 @@ public class Skeletron extends BaseBoss {
     private static final String INITIAL_ROAR_PLAYED_TAG = "InitialRoarPlayed";
     private static final EntityDataAccessor<Boolean> DATA_SPINNING = SynchedEntityData.defineId(Skeletron.class, EntityDataSerializers.BOOLEAN);
 
+    private final Balance balance = bossBalance(Balance.class);
     private CombatState appliedCombatState;
 
     private SkeletronHand leftHand;
@@ -208,24 +206,6 @@ public class Skeletron extends BaseBoss {
         return Mth.lerp(partialTick, xRotO, getXRot());
     }
 
-    /// 创造玩家可以作为视觉观察者；旁观玩家和视觉观察均不会写入战斗目标。
-    private Player findVisualObserver() {
-        double range = getAttributeValue(Attributes.FOLLOW_RANGE);
-        double rangeSqr = range * range;
-        Player nearest = null;
-        double nearestDistanceSqr = rangeSqr;
-        for (Player player : level().players()) {
-            if (player.level() != level() || !player.isAlive() || player.isSpectator()) {
-                continue;
-            }
-            double distanceSqr = distanceToSqr(player);
-            if (distanceSqr < nearestDistanceSqr) {
-                nearest = player;
-                nearestDistanceSqr = distanceSqr;
-            }
-        }
-        return nearest;
-    }
 
     private void advanceCombatCycle() {
         int duration = stateParameters(CombatState.FLOATING).duration()
@@ -288,7 +268,7 @@ public class Skeletron extends BaseBoss {
             speed = 1.0;
             maximumSpeed = 1.0;
         } else if (isExpert()) {
-            speed = Mth.clamp(HOVER_ACCELERATION * direction.length() + HOVER_BASE_SPEED, HOVER_MIN_SPEED, HOVER_MAX_SPEED);
+            speed = Mth.clamp(HOVER_ACCELERATION * direction.length() + HOVER_BASE_SPEED, HOVER_MIN_SPEED, balance.hoverMaxSpeed());
             if (isFtw()) {
                 speed *= 1.3;
             }
@@ -343,8 +323,8 @@ public class Skeletron extends BaseBoss {
             return;
         }
         int interval = getRemainingHandCount() == 0
-                ? BASE_SKULL_COOLDOWN / 2
-                : BASE_SKULL_COOLDOWN;
+                ? balance.baseSkullCooldown() / 2
+                : balance.baseSkullCooldown();
         if (isFtw()) {
             interval = Math.max(1, (int) (interval * 0.8F));
         }
@@ -595,7 +575,6 @@ public class Skeletron extends BaseBoss {
         return ModSoundEvents.TR_ZOMBIE_DEATH.get();
     }
 
-
     @Override
     public void die(DamageSource source) {
         super.die(source);
@@ -608,4 +587,9 @@ public class Skeletron extends BaseBoss {
             }
         }
     }
+
+    /// @param baseSkullCooldown 骷髅弹的基础发射间隔（tick）和单发基础伤害；难度修正另行计算。
+    /// @param hoverMaxSpeed     悬停修正的最高速度，单位格/tick。
+    public record Balance(int baseSkullCooldown, double hoverMaxSpeed)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

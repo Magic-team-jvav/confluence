@@ -39,6 +39,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.crafting.CookingTimeEvent;
 import org.confluence.mod.common.init.ModRecipes;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.menu.CookingPotMenu;
@@ -194,7 +195,7 @@ public class BaseCauldronBlock extends HorizontalDirectionalBlock implements Ent
                 if (recipeFor.isPresent()) {
                     CookingPotRecipe recipe = recipeFor.get().value();
                     if (canResultInsert(blockEntity.items, blockEntity.getMaxStackSize(), recipe.getResult())) {
-                        blockEntity.cookingTotalTime = recipe.getCookingTime();
+                        blockEntity.cookingTotalTime = CookingTimeEvent.resolve(blockEntity, recipeFor.get(), recipe.getCookingTime());
                         if (++blockEntity.cookingProgress >= blockEntity.cookingTotalTime) {
                             blockEntity.items.get(CookingPotMenu.CONTAINER_SLOT).shrink(1);
                             ItemStack neoResult = recipe.assembleAndExtract(input, level.registryAccess());

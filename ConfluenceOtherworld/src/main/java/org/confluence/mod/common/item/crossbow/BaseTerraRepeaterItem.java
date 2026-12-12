@@ -34,12 +34,15 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.item.TooltipItem;
 import org.confluence.lib.util.DelayTaskHolder;
 import org.confluence.lib.util.LibEnchantmentUtils;
+import org.confluence.mod.api.event.ranged.ArrowVolleyEvent;
+import org.confluence.mod.api.event.ranged.RepeaterFeedEvent;
 import org.confluence.mod.api.item.ILeftClickStateItem;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.attachment.LeftClickCooldowns;
@@ -272,12 +275,24 @@ public class BaseTerraRepeaterItem extends CrossbowItem implements ILeftClickSta
         entity.playSound(ModSoundEvents.REPEATER_ITEM_AERIAL_SHOOTING.get());
     }
 
+    private static RepeaterFeedEvent.@Nullable Source getAmmoSource(Player player, ItemStack weapon) {
+        return NeoForge.EVENT_BUS.post(new RepeaterFeedEvent(player, weapon)).getSource();
+    }
+
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean shootingPerform(Level level, LivingEntity shooter, InteractionHand hand, ItemStack weapon, float velocity, float inaccuracy, @Nullable LivingEntity target, boolean isConsume) {
         if (!(level instanceof ServerLevel serverlevel)) {
             return false;
         }
-        List<ItemStack> itemStacks = extractFromContents(weapon, 1, !isConsume);
+        List<ItemStack> itemStacks;
+        var source = shooter instanceof Player player ? getAmmoSource(player, weapon) : null;
+        if (source != null) {
+            ItemStack arrow = source.extract(!isConsume);
+            if (arrow.isEmpty()) return false;
+            itemStacks = List.of(arrow);
+        } else {
+            itemStacks = extractFromContents(weapon, 1, !isConsume);
+        }
         if (itemStacks.isEmpty()) {
             return false;
         }
@@ -321,6 +336,8 @@ public class BaseTerraRepeaterItem extends CrossbowItem implements ILeftClickSta
 
     @Override
     protected void shoot(ServerLevel level, LivingEntity shooter, InteractionHand hand, ItemStack weapon, List<ItemStack> projectileItems, float velocity, float inaccuracy, boolean isCrit, @Nullable LivingEntity target) {
+        ItemStack weaponSample = weapon.copy();
+        ItemStack firedAmmo = ItemStack.EMPTY;
         float processProjectileSpread = 0.0F;
         int projectileItemsCount = projectileItems.size();
 
@@ -361,13 +378,18 @@ public class BaseTerraRepeaterItem extends CrossbowItem implements ILeftClickSta
                         abstractArrow.confluence$setDisappearingOnGround(true);
                     }
                 }
-                level.addFreshEntity(projectile);
+                if (level.addFreshEntity(projectile) && firedAmmo.isEmpty()) {
+                    firedAmmo = itemstack.copyWithCount(1);
+                }
             }
 
             weapon.hurtAndBreak(this.getDurabilityUse(itemstack), shooter, LivingEntity.getSlotForHand(hand));
             if (weapon.isEmpty()) {
                 break;
             }
+        }
+        if (!firedAmmo.isEmpty()) {
+            NeoForge.EVENT_BUS.post(new ArrowVolleyEvent(shooter, weaponSample, firedAmmo));
         }
     }
 
@@ -433,7 +455,7 @@ public class BaseTerraRepeaterItem extends CrossbowItem implements ILeftClickSta
             return;
         }
 
-        if (getContents(itemStack).isEmpty()) {
+        if (getAmmoSource(player, itemStack) == null && getContents(itemStack).isEmpty()) {
             if (playEmptySound) {
                 playAerialShootingSound(player);
             }
@@ -471,6 +493,8 @@ public class BaseTerraRepeaterItem extends CrossbowItem implements ILeftClickSta
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
+        if (getAmmoSource(player, itemstack) != null)
+            return InteractionResultHolder.consume(itemstack);
         RepeaterContents contents = getContents(itemstack);
         if (contents.isEmpty() && !player.getProjectile(itemstack).isEmpty()) {
             startSoundPlayed = false;
@@ -505,6 +529,7 @@ public class BaseTerraRepeaterItem extends CrossbowItem implements ILeftClickSta
     }
 
     protected boolean tryLoadProjectiles(LivingEntity shooter, ItemStack weapon) {
+        if (shooter instanceof Player player && getAmmoSource(player, weapon) != null) return false;
         if (shooter.level().isClientSide) {
             return true;
         }

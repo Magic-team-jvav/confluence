@@ -39,6 +39,7 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.fishing.FishingSession;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.util.OverworldUtils;
@@ -54,55 +55,72 @@ import java.util.UUID;
 import java.util.function.IntFunction;
 
 public class DukeFishron extends BaseBoss {
+    /// 常规冲刺持续时间，单位刻。
+    private static final int DASH_TIME = 13;
+    /// 暗幕冲刺持续时间，单位刻。
+    private static final int DARK_DASH_TIME = 9;
+    /// 喷吐动作持续时间，单位刻。
+    private static final int SHOOT_TIME = 25;
+    /// 喷出泡泡前的翻转时间，单位刻。
+    private static final int FLIP_TIME = 14;
+    /// 生成大龙卷前的环绕时间，单位刻。
+    private static final int ORBIT_TIME = 24;
+    /// 大龙卷的水平半径，单位格。
+    static final double STORM_RADIUS = 10;
+    /// 扇面左右各展开 60 度，落地洪流则向四周发射。
+    private static final float FLOOD_HALF_ANGLE = (float) Math.PI / 3;
+    /// 下砸洪流向四周释放的射弹数。
+    private static final int SLAM_COUNT = 28;
+    /// 喷吐动作开始后到第一颗泡泡的时间，单位刻。
+    private static final int BUBBLE_FIRST_SHOT = 3;
+    /// 泡泡飞行的水平散布角，单位弧度。
+    private static final float BUBBLE_YAW_SPREAD = 0.95F;
+    /// 泡泡发射方向的竖直散布幅度。
+    private static final double BUBBLE_VERTICAL_SPREAD = 0.55;
+    /// 洪流飞行速度，单位格/刻。
+    private static final double FLOOD_SPEED = 2.0;
+    /// 泡泡飞行速度，单位格/刻。
+    private static final double BUBBLE_SPEED = 1.55;
+    /// 利刃台风飞行速度，单位格/刻。
+    private static final double TYPHOON_SPEED = 1.8;
+    /// 暗幕瞬移的目标周围最小半径，单位格。
+    private static final double TELEPORT_MIN_RADIUS = 10;
+    /// 暗幕瞬移的目标周围最大半径，单位格。
+    private static final double TELEPORT_MAX_RADIUS = 13;
+    /// 暗幕瞬移在目标背后搜索的半角，单位弧度。
+    private static final float TELEPORT_REAR_HALF_ANGLE = 30 * Mth.DEG_TO_RAD;
+    /// 暗幕瞬移离公爵当前位置的最小距离，单位格。
+    private static final double TELEPORT_MIN_DISPLACEMENT = 4;
+    /// 暗幕瞬移位置相对目标的最小抬高量，单位格。
+    private static final double TELEPORT_MIN_HEIGHT = 0.5;
+    /// 暗幕瞬移位置相对目标的最大抬高量，单位格。
+    private static final double TELEPORT_MAX_HEIGHT = 2.0;
+    /// 冲刺瞄准时提前预测目标移动的时间，单位刻。
+    private static final int DASH_LEAD_TICKS = 3;
+    /// 脱离地表海洋时缩短冲刺前摇，并提高冲刺速度。
+    private static final double ENRAGED_DASH_MULTIPLIER = 1.4;
+    /// 狂暴状态的冲刺蓄力时间，单位刻。
+    private static final int ENRAGED_WINDUP = 7;
+    /// 冲刺前一刻的朝向与预判方向相差不超过 10 度才可起步。
+    private static final double DASH_ALIGNMENT = Math.cos(Math.toRadians(10));
+    /// 每刻朝向目标转动的最大角度，单位度。
+    private static final float TURN = 30;
+
     // 断线后在水面蓄势，再从水下冲到水面上方。时间单位为刻，距离单位为格。
     private static final int SUMMON_SWIRL_TICKS = 32, SUMMON_BREACH_TICKS = 12;
     private static final double SUMMON_RISE_HEIGHT = 5.0;
     // 在浮漂上方寻找水面时最多检查的水深，避免水下洞穴沿水柱被当作海面。
     private static final int SUMMON_SURFACE_SCAN = 16;
-    // 生命值比例，用于切换第二、第三阶段。
-    private static final float STORM_PHASE_HEALTH = 0.50F, DARK_PHASE_HEALTH = 0.15F;
-    // 普通冲刺和暗幕冲刺的速度（格/刻）及连续段数。
-    private static final double DASH_SPEED = 2.15, DARK_DASH_SPEED = 3.35;
-    private static final int FIRST_DASHES = 3, SECOND_DASHES = 5;
-    // 各段冲刺的蓄势和持续时间（刻）。
-    private static final int WINDUP = 12, DARK_WINDUP = 5, DASH_TIME = 13, DARK_DASH_TIME = 9;
-    // 招式之间的间隔、喷吐片段的时间和翻转一圈所需的时间（刻）。
-    private static final int RECOVERY = 22, SHOOT_TIME = 25, FLIP_TIME = 14;
-    // 大龙卷的描边时间、存续时间及半径（格）。
-    private static final int ORBIT_TIME = 24, STORM_TIME = 200;
-    static final double STORM_RADIUS = 10;
+    /// 大龙卷的基准高度，单位格。
     static final double STORM_HEIGHT = 20;
     // 岸边的采样点可能落在陆地，每次召唤只尝试有限个水面位置。
     private static final int STORM_WATER_ATTEMPTS = 12;
-    private static final double STORM_PULL = 0.12;
-    // 鲨鱼龙生成间隔（刻）和单个公爵的在场上限。
-    private static final int SHARK_INTERVAL = 22, MAX_SHARKS = 12;
-    // 扇面左右各展开 60 度，落地洪流则向四周发射。
-    private static final float FLOOD_HALF_ANGLE = (float) Math.PI / 3;
-    private static final int FLOOD_COUNT = 11, SLAM_COUNT = 28;
     private static final ResourceLocation SUMMON_WHIRLPOOL = Confluence.asResource("duke_fishron_summon_swirl_vortex_1");
     private static final ResourceLocation SLAM_WATER_COLUMN = Confluence.asResource("duke_fishron_slam_water_column_1");
-    // 翻转结束后等嘴部张开，每两刻喷出一发，直到喷吐动作结束。
-    private static final int BUBBLE_FIRST_SHOT = 3, BUBBLE_INTERVAL = 2;
-    private static final float BUBBLE_YAW_SPREAD = 0.95F;
-    private static final double BUBBLE_VERTICAL_SPREAD = 0.55;
     // 张嘴动画中，出弹点相对身体中心的前向和垂直偏移，单位为模型像素。
     private static final double MOUTH_FORWARD = 51.0, MOUTH_VERTICAL = -9.0;
-    private static final double FLOOD_SPEED = 2.0, BUBBLE_SPEED = 1.55, TYPHOON_SPEED = 1.8;
-    // 暗幕瞬移在玩家视线后方取落点，同时避开离公爵太近的位置。
-    private static final double TELEPORT_CHANCE = 0.5;
-    private static final double TELEPORT_MIN_RADIUS = 10, TELEPORT_MAX_RADIUS = 13;
-    private static final float TELEPORT_REAR_HALF_ANGLE = 30 * Mth.DEG_TO_RAD;
-    private static final double TELEPORT_MIN_DISPLACEMENT = 4;
-    private static final double TELEPORT_MIN_HEIGHT = 0.5, TELEPORT_MAX_HEIGHT = 2.0;
+    /// 暗幕瞬移寻找落点的最大尝试次数。
     private static final int TELEPORT_ATTEMPTS = 12;
-    private static final int DASH_LEAD_TICKS = 3;
-    // 脱离地表海洋时缩短冲刺前摇，并提高冲刺速度。
-    private static final double ENRAGED_DASH_MULTIPLIER = 1.4;
-    private static final int ENRAGED_WINDUP = 7;
-    // 冲刺前一刻的朝向与预判方向相差不超过 10 度才可起步。
-    private static final double DASH_ALIGNMENT = Math.cos(Math.toRadians(10));
-    private static final float TURN = 30;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(DukeFishron.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> ACTION_START = SynchedEntityData.defineId(DukeFishron.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DARK_SKY = SynchedEntityData.defineId(DukeFishron.class, EntityDataSerializers.BOOLEAN);
@@ -158,6 +176,7 @@ public class DukeFishron extends BaseBoss {
     private static final Action[] FIRST_SEQUENCE = {Action.TORNADO, Action.ALIGN, Action.FLOOD, Action.FLIP, Action.TYPHOONS};
     private static final Action[] SECOND_SEQUENCE = {Action.ORBIT, Action.ALIGN, Action.RISE, Action.FLIP, Action.TYPHOONS};
 
+    private final Balance balance = bossBalance(Balance.class);
     private final List<Sharkron> sharks = new ArrayList<>();
     private Action action = Action.RECOVER;
     private int phase = 1, ticks, nextAttack, dashes;
@@ -209,7 +228,7 @@ public class DukeFishron extends BaseBoss {
     protected void updateHealthPhase() {
         if (isSummoning()) return;
         float health = getHealth() / getMaxHealth();
-        int nextPhase = health <= DARK_PHASE_HEALTH ? 3 : health <= STORM_PHASE_HEALTH ? 2 : 1;
+        int nextPhase = health <= balance.darkPhaseHealth() ? 3 : health <= balance.stormPhaseHealth() ? 2 : 1;
         if (nextPhase > phase) {
             phase = nextPhase;
             nextAttack = 0;
@@ -224,51 +243,52 @@ public class DukeFishron extends BaseBoss {
             return;
         }
         LivingEntity target = getTarget();
-        if (!(target instanceof Player player) || !canAttack(player)) {
+        if (target == null || !canAttack(target)) {
             setDeltaMovement(Vec3.ZERO);
             if (action != Action.RECOVER) finishAttack();
             return;
         }
 
-        boolean outsideOcean = !isSurfaceOcean(player);
+        boolean outsideOcean = !isSurfaceOcean(target);
         if (outsideOcean != enraged) {
             enraged = outsideOcean;
             setSpecialState(Temperament.ENRAGED, enraged);
         }
 
         ticks++;
-        Vec3 aim = player.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
         if (action != Action.DASH && action != Action.ALIGN && action != Action.BLINK_WINDUP && action != Action.ORBIT && action != Action.SLAM)
             faceCombatDirection(aim, TURN, TURN);
         switch (action) {
             case RECOVER -> {
                 setDeltaMovement(getDeltaMovement().scale(0.65));
-                if (ticks < (phase == 3 ? DARK_WINDUP : RECOVERY)) return;
+                if (ticks < (phase == 3 ? balance.darkWindup() : balance.recovery())) return;
                 if (phase == 3) {
                     dashes = 1;
-                    boolean blinked = random.nextDouble() < TELEPORT_CHANCE && tryBlinkForDash(player);
+                    boolean blinked = random.nextDouble() < balance.teleportChance() && tryBlinkForDash(target);
                     begin(blinked ? Action.BLINK_WINDUP : Action.ALIGN);
                     return;
                 }
                 Action[] sequence = phase == 1 ? FIRST_SEQUENCE : SECOND_SEQUENCE;
                 Action next = sequence[nextAttack++ % sequence.length];
-                if (next == Action.ALIGN) dashes = phase == 1 ? FIRST_DASHES : SECOND_DASHES;
+                if (next == Action.ALIGN)
+                    dashes = phase == 1 ? balance.firstDashes() : balance.secondDashes();
                 if (next == Action.ORBIT) {
-                    stormCenter = player.position();
+                    stormCenter = target.position();
                     orbitStart = Math.atan2(getZ() - stormCenter.z, getX() - stormCenter.x);
                 }
                 begin(next);
             }
             case ALIGN, BLINK_WINDUP -> {
                 setDeltaMovement(phase == 3 ? Vec3.ZERO : getDeltaMovement().scale(0.55));
-                Vec3 direction = dashIntercept(player).subtract(getBoundingBox().getCenter()).normalize();
+                Vec3 direction = dashIntercept(target).subtract(getBoundingBox().getCenter()).normalize();
                 Vec3 facing = Vec3.directionFromRotation(getXRot(), yBodyRot);
                 if (direction.lengthSqr() == 0) direction = facing;
                 boolean aligned = facing.dot(direction) >= DASH_ALIGNMENT;
                 faceCombatDirection(direction, TURN, TURN);
-                if (!aligned || ticks < (phase == 3 ? DARK_WINDUP : enraged ? ENRAGED_WINDUP : WINDUP))
+                if (!aligned || ticks < (phase == 3 ? balance.darkWindup() : enraged ? ENRAGED_WINDUP : balance.windup()))
                     return;
-                double speed = phase == 3 ? DARK_DASH_SPEED : DASH_SPEED;
+                double speed = phase == 3 ? balance.darkDashSpeed() : balance.dashSpeed();
                 dash = direction.scale(enraged ? speed * ENRAGED_DASH_MULTIPLIER : speed);
                 faceCombatDirection(dash, 180, 180);
                 begin(Action.DASH);
@@ -288,12 +308,12 @@ public class DukeFishron extends BaseBoss {
             case TORNADO -> {
                 hover(aim);
                 if (ticks == 12) {
-                    Vec3 center = player.position().add(aim.multiply(1, 0, 1).normalize().scale(5));
+                    Vec3 center = target.position().add(aim.multiply(1, 0, 1).normalize().scale(5));
                     FishronProjectile.launch(this, FishronProjectile.Kind.TORNADO, center, Vec3.ZERO, false);
                 }
                 if (ticks >= SHOOT_TIME) finishAttack();
             }
-            case ORBIT, STORM -> tickStorm(player);
+            case ORBIT, STORM -> tickStorm(target);
             case FLOOD -> {
                 hover(aim);
                 if (ticks == 12 || ticks == 16 || ticks == 20) flood(aim.normalize(), false);
@@ -305,8 +325,8 @@ public class DukeFishron extends BaseBoss {
             }
             case BUBBLES -> {
                 hover(aim);
-                if (ticks >= BUBBLE_FIRST_SHOT && (ticks - BUBBLE_FIRST_SHOT) % BUBBLE_INTERVAL == 0) {
-                    spitBubble(player.getBoundingBox().getCenter());
+                if (ticks >= BUBBLE_FIRST_SHOT && (ticks - BUBBLE_FIRST_SHOT) % balance.bubbleInterval() == 0) {
+                    spitBubble(target.getBoundingBox().getCenter());
                 }
                 if (ticks >= SHOOT_TIME) finishAttack();
             }
@@ -316,7 +336,7 @@ public class DukeFishron extends BaseBoss {
                 if (ticks >= SHOOT_TIME) finishAttack();
             }
             case RISE -> {
-                Vec3 above = player.position().add(0, 12, 0).subtract(position());
+                Vec3 above = target.position().add(0, 12, 0).subtract(position());
                 setDeltaMovement(above.scale(0.22).normalize().scale(Math.min(1.65, above.length() * 0.22)));
                 if (above.lengthSqr() < 4 || ticks >= 36) begin(Action.SLAM);
             }
@@ -324,7 +344,7 @@ public class DukeFishron extends BaseBoss {
                 Vec3 down = new Vec3(0, -2.8, 0);
                 faceCombatDirection(down, TURN, TURN);
                 setDeltaMovement(down);
-                if (onGround() || verticalCollision && ticks > 1 || ticks >= 30 || getY() <= player.getY()) {
+                if (onGround() || verticalCollision && ticks > 1 || ticks >= 30 || getY() <= target.getY()) {
                     setDeltaMovement(Vec3.ZERO);
                     emitSlamWaterColumn();
                     flood(new Vec3(1, 0, 0), true);
@@ -334,7 +354,7 @@ public class DukeFishron extends BaseBoss {
         }
     }
 
-    private void tickStorm(Player player) {
+    private void tickStorm(LivingEntity target) {
         if (action == Action.ORBIT) {
             double angle = orbitStart + Math.PI * 2 * ticks / ORBIT_TIME;
             Vec3 point = stormCenter.add(Math.cos(angle) * STORM_RADIUS, 4, Math.sin(angle) * STORM_RADIUS);
@@ -347,7 +367,7 @@ public class DukeFishron extends BaseBoss {
             }
             return;
         }
-        if (!insideStorm(player.position()) || ticks >= STORM_TIME) {
+        if (!insideStorm(target.position()) || ticks >= balance.stormTime()) {
             finishAttack();
             return;
         }
@@ -355,18 +375,18 @@ public class DukeFishron extends BaseBoss {
             stormBottom = FishronProjectile.launch(this, FishronProjectile.Kind.STORM, stormCenter, Vec3.ZERO, false).getY();
             restoreStorm = false;
         }
-        Vec3 toPlayer = player.position().subtract(position());
-        hover(toPlayer);
-        for (Player caught : level().getEntitiesOfClass(Player.class, getBoundingBox().move(stormCenter.subtract(position())).inflate(STORM_RADIUS, Math.max(STORM_HEIGHT / 2, stormCenter.y - stormBottom), STORM_RADIUS),
+        Vec3 toTarget = target.position().subtract(position());
+        hover(toTarget);
+        for (LivingEntity caught : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().move(stormCenter.subtract(position())).inflate(STORM_RADIUS, Math.max(STORM_HEIGHT / 2, stormCenter.y - stormBottom), STORM_RADIUS),
                 p -> canAttack(p) && insideStorm(p.position()))) {
-            Vec3 pull = stormCenter.subtract(caught.position()).multiply(1, 0, 1).normalize().scale(STORM_PULL);
+            Vec3 pull = stormCenter.subtract(caught.position()).multiply(1, 0, 1).normalize().scale(balance.stormPull());
             caught.push(pull.x, 0, pull.z);
             caught.hurtMarked = true;
         }
-        if (ticks % SHARK_INTERVAL == 0) spawnStormShark();
+        if (ticks % balance.sharkInterval() == 0) spawnStormShark();
         if (ticks == 1 || ticks == 100)
-            typhoons(player.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter()).normalize());
-        if (ticks == 47 || ticks == 147) flood(toPlayer.normalize(), false);
+            typhoons(target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter()).normalize());
+        if (ticks == 47 || ticks == 147) flood(toTarget.normalize(), false);
     }
 
     private void spawnStormShark() {
@@ -407,7 +427,7 @@ public class DukeFishron extends BaseBoss {
         return tangent.add(towardPlayer.scale(0.45)).normalize();
     }
 
-    private static boolean isSurfaceOcean(Player player) {
+    private static boolean isSurfaceOcean(LivingEntity player) {
         return isSurfaceOcean(player.level(), player.blockPosition());
     }
 
@@ -599,17 +619,19 @@ public class DukeFishron extends BaseBoss {
     boolean trackShark(Sharkron shark) {
         sharks.removeIf(Entity::isRemoved);
         if (sharks.contains(shark)) return true;
-        if (sharks.size() >= MAX_SHARKS) return false;
-        return sharks.add(shark);
+        if (sharks.size() >= balance.maxSharks()) return false;
+        sharks.add(shark);
+        addSubEntity(shark);
+        return true;
     }
 
     void spawnShark(Vec3 from) {
         sharks.removeIf(Entity::isRemoved);
         LivingEntity target = getTarget();
-        if (sharks.size() >= MAX_SHARKS || target == null) return;
-        Vec3 velocity = target.getBoundingBox().getCenter().subtract(from).normalize().scale(1.15);
+        if (sharks.size() >= balance.maxSharks() || target == null) return;
+        Vec3 direction = target.getBoundingBox().getCenter().subtract(from).normalize();
         Sharkron shark = new Sharkron(BossEntities.SHARKRON.get(), level());
-        shark.launch(this, from, velocity);
+        shark.launch(this, from, direction);
         if (level().addFreshEntity(shark)) trackShark(shark);
     }
 
@@ -620,7 +642,7 @@ public class DukeFishron extends BaseBoss {
     }
 
     private void flood(Vec3 forward, boolean radial) {
-        int count = radial ? SLAM_COUNT : FLOOD_COUNT;
+        int count = radial ? SLAM_COUNT : balance.floodCount();
         for (int i = 0; i < count; i++) {
             float angle = radial ? (float) (Math.PI * 2 * i / count) : FLOOD_HALF_ANGLE * (2.0F * i / (count - 1) - 1);
             shot(FishronProjectile.Kind.FLOOD, forward.yRot(angle).scale(FLOOD_SPEED), radial, radial ? position().add(0, 0.8, 0) : muzzle(forward));
@@ -661,11 +683,11 @@ public class DukeFishron extends BaseBoss {
         setDeltaMovement(aim.normalize().scale(Math.max(-0.55, Math.min(0.55, (aim.length() - 14) * 0.10))));
     }
 
-    private Vec3 dashIntercept(Player player) {
+    private Vec3 dashIntercept(LivingEntity player) {
         return player.getBoundingBox().getCenter().add(player.getDeltaMovement().scale(DASH_LEAD_TICKS));
     }
 
-    private boolean tryBlinkForDash(Player player) {
+    private boolean tryBlinkForDash(LivingEntity player) {
         if (!(level() instanceof ServerLevel server)) return false;
         Vec3 intercept = dashIntercept(player);
         Vec3 behindPlayer = Vec3.directionFromRotation(0.0F, player.getYRot()).scale(-1);
@@ -757,4 +779,29 @@ public class DukeFishron extends BaseBoss {
 
     @Override
     protected SoundEvent getDeathSound() {return ModSoundEvents.DUKE_FISHRON_DEATH.get();}
+
+    /// @param stormPhaseHealth 进入风暴阶段时的剩余生命比例。
+    /// @param darkPhaseHealth  进入暗幕阶段时的剩余生命比例。
+    /// @param dashSpeed        常规冲刺速度，单位格/刻。
+    /// @param darkDashSpeed    暗幕冲刺速度，单位格/刻。
+    /// @param firstDashes      第一阶段每轮的连续冲刺次数。
+    /// @param secondDashes     第二阶段每轮的连续冲刺次数。
+    /// @param windup           常规冲刺的蓄力时间，单位刻。
+    /// @param darkWindup       暗幕冲刺的蓄力及两次动作间的停顿时间，单位刻。
+    /// @param recovery         常规招式结束后的恢复时间，单位刻。
+    /// @param stormTime        大龙卷的最大持续时间，单位刻。
+    /// @param stormPull        大龙卷每刻施加的水平吸力，单位格/刻。
+    /// @param sharkInterval    大龙卷生成鲨鱼龙的间隔，单位刻。
+    /// @param maxSharks        单个公爵允许同时存在的鲨鱼龙数量。
+    /// @param floodCount       每次扇形洪流释放的射弹数。
+    /// @param bubbleInterval   相邻两颗泡泡的发射间隔，单位刻。
+    /// @param teleportChance   暗幕瞬移在玩家视线后方取落点，同时避开离公爵太近的位置。
+    public record Balance(
+            float stormPhaseHealth, float darkPhaseHealth, double dashSpeed, double darkDashSpeed,
+            int firstDashes,
+            int secondDashes, int windup, int darkWindup, int recovery, int stormTime,
+            double stormPull,
+            int sharkInterval, int maxSharks, int floodCount, int bubbleInterval,
+            double teleportChance
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -21,6 +21,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.AncientLightProjectile;
 import org.confluence.mod.common.entity.projectile.CultistProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -31,20 +32,14 @@ import org.confluence.mod.util.AchievementUtils;
 
 /// 拜月教邪教徒——传送+弹幕+召唤幻影龙。
 public class LunaticCultist extends BaseBoss {
+    /// 仪式的基础分身数量。
     static final int CLONE_COUNT = 2;
+    /// 仪式可同时存在的分身上限。
     static final int MAX_CLONE_COUNT = 6;
+    private final Balance balance = bossBalance(Balance.class);
     private int ritualCloneCount;
-    /// 两次瞬移之间的基础间隔，单位 tick。
-    private static final int TELEPORT_TICKS = 60;
-    /// 常规法术攻击的基础冷却，单位 tick。
-    private static final int SPELL_COOLDOWN = 50;
-    /// 召唤远古光明弹的基础冷却，单位 tick。
-    private static final int ANCIENT_LIGHT_COOLDOWN = 180;
 
-    /// 远古光束技能冷却的额外随机等待范围，单位 tick。
-    private static final int ANCIENT_LIGHT_COOLDOWN_VARIATION = 60;
-    /// 法术连发序列相邻弹幕的间隔，单位 tick。
-    private static final int SPELL_SEQUENCE_STEP_TICKS = 5;
+    /// 每次法术生成的远古光明数量。
     static final int ANCIENT_LIGHT_COUNT = 5;
     private static final String TELEPORT_TIMER_TAG = "TeleportTimer";
     private static final String SPELL_TIMER_TAG = "SpellTimer";
@@ -54,9 +49,9 @@ public class LunaticCultist extends BaseBoss {
 
     private CombatState combatState = CombatState.CASTING;
     private int stateTicks;
-    private int teleportTimer = TELEPORT_TICKS;
-    private int spellTimer = SPELL_COOLDOWN / 2;
-    private int ancientLightTimer = ANCIENT_LIGHT_COOLDOWN / 2;
+    private int teleportTimer = balance.teleportTicks();
+    private int spellTimer = balance.spellCooldown() / 2;
+    private int ancientLightTimer = balance.ancientLightCooldown() / 2;
     private int attackCycle = 0;
     private int spellPattern;
 
@@ -102,7 +97,7 @@ public class LunaticCultist extends BaseBoss {
             if (combatState != CombatState.CASTING) {
                 setDeltaMovement(Vec3.ZERO);
                 if (combatState == CombatState.RITUAL && level() instanceof ServerLevel server) {
-                    if (stateTicks % SPELL_SEQUENCE_STEP_TICKS == 0)
+                    if (stateTicks % balance.spellSequenceStepTicks() == 0)
                         server.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 1, getZ(), 12, 3, 0.2, 3, 0.1);
                 }
                 if (++stateTicks >= stateParameters(combatState).duration()) {
@@ -141,7 +136,7 @@ public class LunaticCultist extends BaseBoss {
                 }
 
                 if (getHealth() < getMaxHealth() * 0.5F && --ancientLightTimer <= 0) {
-                    ancientLightTimer = ANCIENT_LIGHT_COOLDOWN + random.nextInt(ANCIENT_LIGHT_COOLDOWN_VARIATION);
+                    ancientLightTimer = balance.ancientLightCooldown() + random.nextInt(balance.ancientLightCooldownVariation());
                     spawnAncientLights();
                 }
             }
@@ -330,9 +325,9 @@ public class LunaticCultist extends BaseBoss {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        teleportTimer = tag.contains(TELEPORT_TIMER_TAG) ? Math.max(0, tag.getInt(TELEPORT_TIMER_TAG)) : TELEPORT_TICKS;
-        spellTimer = tag.contains(SPELL_TIMER_TAG) ? Math.max(0, tag.getInt(SPELL_TIMER_TAG)) : SPELL_COOLDOWN / 2;
-        ancientLightTimer = tag.contains(ANCIENT_LIGHT_TIMER_TAG) ? Math.max(0, tag.getInt(ANCIENT_LIGHT_TIMER_TAG)) : ANCIENT_LIGHT_COOLDOWN / 2;
+        teleportTimer = tag.contains(TELEPORT_TIMER_TAG) ? Math.max(0, tag.getInt(TELEPORT_TIMER_TAG)) : balance.teleportTicks();
+        spellTimer = tag.contains(SPELL_TIMER_TAG) ? Math.max(0, tag.getInt(SPELL_TIMER_TAG)) : balance.spellCooldown() / 2;
+        ancientLightTimer = tag.contains(ANCIENT_LIGHT_TIMER_TAG) ? Math.max(0, tag.getInt(ANCIENT_LIGHT_TIMER_TAG)) : balance.ancientLightCooldown() / 2;
         attackCycle = Math.max(0, tag.getInt(ATTACK_CYCLE_TAG));
         spellPattern = Math.floorMod(tag.getInt(SPELL_PATTERN_TAG), 3);
         ritualCloneCount = Mth.clamp(tag.getInt("RitualCloneCount"), 0, MAX_CLONE_COUNT);
@@ -385,4 +380,14 @@ public class LunaticCultist extends BaseBoss {
         }
     }
 
+    /// @param teleportTicks                 两次瞬移之间的基础间隔，单位 tick。
+    /// @param spellCooldown                 常规法术攻击的基础冷却，单位 tick。
+    /// @param ancientLightCooldown          召唤远古光明弹的基础冷却，单位 tick。
+    /// @param ancientLightCooldownVariation 远古光束技能冷却的额外随机等待范围，单位 tick。
+    /// @param spellSequenceStepTicks        法术连发序列相邻弹幕的间隔，单位 tick。
+    public record Balance(
+            int teleportTicks, int spellCooldown, int ancientLightCooldown,
+            int ancientLightCooldownVariation,
+            int spellSequenceStepTicks
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

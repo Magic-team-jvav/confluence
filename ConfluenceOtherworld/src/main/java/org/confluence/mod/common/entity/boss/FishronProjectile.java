@@ -15,7 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
@@ -53,19 +52,30 @@ public class FishronProjectile extends Projectile implements GeoEntity {
         }
     }
 
-    // 普通龙卷风的伤害范围为圆柱，按固定间隔钻出鲨鱼龙。
-    // 风体腰部半径和高度，单位为格；粒子在前 6 秒从中心展开。
-    private static final double TORNADO_RADIUS = 1.15, TORNADO_HEIGHT = 12;
-    // 小风眼的吸力弱于风暴，接近中心时平滑减速。
-    private static final double TORNADO_PULL = 0.06, TORNADO_PULL_RADIUS = 5;
+    /// 小龙卷的最大水平半径，单位格。
+    private static final double TORNADO_RADIUS = 1.15;
+    /// 小龙卷的基准高度，单位格。
+    private static final double TORNADO_HEIGHT = 12;
+    /// 小龙卷的最大吸力系数。
+    private static final double TORNADO_PULL = 0.06;
+    /// 小龙卷的基准吸引半径，单位格。
+    private static final double TORNADO_PULL_RADIUS = 5;
+    /// 小龙卷从生成到最大尺寸的时间，单位刻。
     private static final int TORNADO_GROWTH_TICKS = 120;
-    private static final int TORNADO_SHARK_INTERVAL = 24, TORNADO_DAMAGE_INTERVAL = 10;
+    /// 小龙卷生成鲨鱼龙的间隔，单位刻。
+    private static final int TORNADO_SHARK_INTERVAL = 24;
+    /// 小龙卷对范围内目标结算伤害的间隔，单位刻。
+    private static final int TORNADO_DAMAGE_INTERVAL = 10;
     // 泡泡爆开时的伤害半径。
     private static final double BUBBLE_BLAST_RADIUS = 2.2;
-    // 利刃台风在风眼内滞留的最长刻数，离开时不再补充计时。
-    private static final int STORM_TYPHOON_TICKS = 115, SLAM_FLOOD_TICKS = 85;
-    // 每刻转向目标的比例，保留弹道速度。
-    private static final double WEAK_HOMING = 0.035, STORM_HOMING = 0.13;
+    /// 利刃台风进入风暴时重新获得的存续时间，单位刻。
+    private static final int STORM_TYPHOON_TICKS = 115;
+    /// 下砸洪流射弹的存续时间，单位刻。
+    private static final int SLAM_FLOOD_TICKS = 85;
+    /// 风暴外台风每刻向目标方向转向的插值系数。
+    private static final double WEAK_HOMING = 0.035;
+    /// 风暴内射弹每刻向追踪方向转向的插值系数。
+    private static final double STORM_HOMING = 0.13;
     // 鲨鱼龙初次飞出后受重力影响，接触地面或水面后按此速度再次跃起。
     private static final ResourceLocation SMALL_TORNADO_PARTICLE = Confluence.asResource("duke_fishron_tornado_vortex_1");
     private static final ResourceLocation TORNADO_PARTICLE = Confluence.asResource("duke_fishron_storm_vortex_1");
@@ -135,8 +145,12 @@ public class FishronProjectile extends Projectile implements GeoEntity {
             tickClientParticles();
             return;
         }
-        if (!(getOwner() instanceof DukeFishron duke) || !duke.isAlive() || duke.isRemoved() || !duke.allowsProjectiles()
-                || !(duke.getTarget() instanceof Player target) || !duke.canAttack(target)) {
+        if (!(getOwner() instanceof DukeFishron duke) || !duke.isAlive() || duke.isRemoved() || !duke.allowsProjectiles()) {
+            discard();
+            return;
+        }
+        LivingEntity target = duke.getAuthoritativeLivingTarget();
+        if (target == null || !duke.canAttack(target)) {
             discard();
             return;
         }
@@ -176,19 +190,19 @@ public class FishronProjectile extends Projectile implements GeoEntity {
         BlockHitResult block = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
         var hit = ProjectileUtil.getEntityHitResult(level(), this, start, end, getBoundingBox().expandTowards(motion).inflate(0.3),
-                entity -> entity instanceof Player player && duke.canAttack(player));
+                entity -> entity instanceof LivingEntity living && duke.canAttack(living));
         if (hit != null) {
             if (kind == Kind.BUBBLE || kind == Kind.FLOOD || (kind == Kind.TYPHOON && !insideStorm) || kind == Kind.SMALL_TYPHOON) {
                 setPos(hit.getLocation());
                 if (kind == Kind.BUBBLE) explodeBubble(server, duke);
                 else {
-                    damage(duke, (Player) hit.getEntity(), kind);
+                    damage(duke, (LivingEntity) hit.getEntity(), kind);
                     if (kind == Kind.TYPHOON && stormLifetime) expire(server, duke, kind);
                     else discard();
                 }
                 return;
             }
-            damage(duke, (Player) hit.getEntity(), kind);
+            damage(duke, (LivingEntity) hit.getEntity(), kind);
         }
 
         setPos(end);
@@ -279,7 +293,7 @@ public class FishronProjectile extends Projectile implements GeoEntity {
 
     private void tickTornado(DukeFishron duke) {
         double radius = TORNADO_PULL_RADIUS * tornadoWidth() * Math.min(1.0, (double) tickCount / TORNADO_GROWTH_TICKS);
-        for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(radius, 0, radius), duke::canAttack)) {
+        for (LivingEntity player : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius, 0, radius), duke::canAttack)) {
             Vec3 inward = position().subtract(player.position()).multiply(1, 0, 1);
             double distance = inward.length();
             if (distance >= radius || distance < 0.01) continue;
@@ -290,7 +304,7 @@ public class FishronProjectile extends Projectile implements GeoEntity {
         if (tickCount % TORNADO_SHARK_INTERVAL == 0)
             duke.spawnShark(position().add(0, 2 + random.nextDouble() * (entityData.get(WIND_HEIGHT) - 2), 0));
         if (tickCount % TORNADO_DAMAGE_INTERVAL == 0) {
-            for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox(), duke::canAttack))
+            for (LivingEntity player : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox(), duke::canAttack))
                 damage(duke, player, Kind.TORNADO);
         }
     }
@@ -309,7 +323,6 @@ public class FishronProjectile extends Projectile implements GeoEntity {
         }
     }
 
-
     private void expire(ServerLevel server, DukeFishron duke, Kind kind) {
         if (kind == Kind.BUBBLE) {
             explodeBubble(server, duke);
@@ -325,16 +338,16 @@ public class FishronProjectile extends Projectile implements GeoEntity {
 
     private void explodeBubble(ServerLevel server, DukeFishron duke) {
         server.sendParticles(ParticleTypes.POOF, getX(), getY(), getZ(), 14, 0.4, 0.4, 0.4, 0.08);
-        for (Player player : playersNear(duke, BUBBLE_BLAST_RADIUS))
+        for (LivingEntity player : targetsNear(duke, BUBBLE_BLAST_RADIUS))
             damage(duke, player, Kind.BUBBLE);
         discard();
     }
 
-    private List<Player> playersNear(DukeFishron duke, double radius) {
-        return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(radius), player -> duke.canAttack(player) && distanceToSqr(player) <= radius * radius);
+    private List<LivingEntity> targetsNear(DukeFishron duke, double radius) {
+        return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius), player -> duke.canAttack(player) && distanceToSqr(player) <= radius * radius);
     }
 
-    private void damage(DukeFishron duke, Player player, Kind kind) {
+    private void damage(DukeFishron duke, LivingEntity player, Kind kind) {
         player.hurt(damageSources().mobProjectile(this, duke), (float) CreatureDifficultyScaling.projectileDamage(duke, duke.isEnraged() ? kind.damage * 2 : kind.damage, false));
     }
 

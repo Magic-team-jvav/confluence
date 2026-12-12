@@ -30,6 +30,7 @@ import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.SimpleWormMonster;
 import org.confluence.mod.common.entity.monster.slime.FleshSlime;
 import org.confluence.mod.common.entity.projectile.HillLavaPillarProjectile;
@@ -119,13 +120,14 @@ public class HillOfFlesh extends BaseBoss {
         protected void addAdditionalSaveData(CompoundTag tag) {}
     }
 
+    /// 内圈边界距本体碰撞箱侧面的间距，单位格。
+    private static final float INNER_MELEE_GAP = 1.2F;
+    /// 第二阶段内圈边界距本体碰撞箱侧面的间距，单位格。
+    private static final float PHASE_TWO_MELEE_GAP = 1.75F;
+
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     /// 两圈判定半径单位为方块；三档数值分别是附着区、内圈和外圈的基础伤害。
     private static final float INITIAL_CLEARING_RADIUS = 14.0F;
-    /// 内圈距本体碰撞箱侧面的间距；两阶段均给空手三格触及距离留出余量。
-    private static final float INNER_MELEE_GAP = 1.2F;
-    /// 第二阶段近战判定与目标碰撞箱之间允许的额外间距，单位格。
-    private static final float PHASE_TWO_MELEE_GAP = 1.75F;
     static final float OUTER_RADIUS = 75.0F;
 
     public enum DamageZone {
@@ -145,18 +147,10 @@ public class HillOfFlesh extends BaseBoss {
     private static final int DESTRUCTION_START_TICK = 75;
     /// 内部活动区域扩张持续时间，单位 tick。
     private static final int INNER_EXPANSION_TICKS = 600;
-    /// 周期性接触伤害的判定间隔，单位 tick。
-    private static final int DAMAGE_INTERVAL = 32;
     /// 重新跟踪目标与战场位置的间隔，单位 tick。
     private static final int TRACK_INTERVAL = 64;
     /// 肉墙布置的主体部位数量。
     private static final int PART_COUNT = 10;
-    /// 生成血肉史莱姆的间隔，单位 tick。
-    private static final int FLESH_SLIME_INTERVAL = 300;
-    /// 生成水蛭的基础间隔，单位 tick；实际间隔仍受难度修正。
-    private static final int LEECH_INTERVAL = 300;
-    /// 触发熔岩柱攻击的间隔，单位 tick。
-    private static final int LAVA_PILLAR_INTERVAL = 100;
 
     /// 触发贴身伤害时，距内圈边界保留的缓冲宽度，单位格。
     private static final float INNER_DAMAGE_MARGIN = 5.0F;
@@ -168,8 +162,6 @@ public class HillOfFlesh extends BaseBoss {
     private static final float PHASE_TWO_SUMMON_INTERVAL_MULTIPLIER = 0.3F;
     /// 熔岩柱选择目标时允许的最大高度差，单位格。
     private static final double LAVA_PILLAR_TARGET_HEIGHT = 3.0;
-    /// 一轮熔岩柱在基础数量外的随机数量范围。
-    private static final int LAVA_PILLAR_EXTRA_COUNT = 4;
 
     private static final String ENCOUNTER_TICKS_TAG = "EncounterTicks";
     private static final String PHASE_TWO_TAG = "PhaseTwo";
@@ -190,6 +182,7 @@ public class HillOfFlesh extends BaseBoss {
             {-6.5, 4, 8.5}, {7, 3, -7}
     };
 
+    private final Balance balance = bossBalance(Balance.class);
     private final Part[] parts = new Part[PART_COUNT];
     private final Set<LivingEntity> encounterEntities = new HashSet<>();
     private List<LivingEntity> nearbyLivingEntities = List.of();
@@ -198,9 +191,9 @@ public class HillOfFlesh extends BaseBoss {
     private boolean phase2;
     private int clearingRadius = -1;
     private int damageTimer;
-    private int fleshSlimeTimer = FLESH_SLIME_INTERVAL;
-    private int leechTimer = LEECH_INTERVAL;
-    private int lavaPillarTimer = LAVA_PILLAR_INTERVAL;
+    private int fleshSlimeTimer = balance.fleshSlimeInterval();
+    private int leechTimer = balance.leechInterval();
+    private int lavaPillarTimer = balance.lavaPillarInterval();
     private IncrementalCylinderDestruction destructionTask;
 
     public HillOfFlesh(EntityType<? extends Monster> type, Level level) {
@@ -459,7 +452,7 @@ public class HillOfFlesh extends BaseBoss {
 
     private void updateArenaDamage() {
         damageTimer++;
-        if (damageTimer < DAMAGE_INTERVAL) {
+        if (damageTimer < balance.damageInterval()) {
             return;
         }
         damageTimer = 0;
@@ -533,7 +526,7 @@ public class HillOfFlesh extends BaseBoss {
 
         fleshSlimeTimer--;
         if (fleshSlimeTimer <= 0) {
-            fleshSlimeTimer = getSummonInterval(FLESH_SLIME_INTERVAL);
+            fleshSlimeTimer = getSummonInterval(balance.fleshSlimeInterval());
             spawnFleshSlimes(target);
         }
         if (!phase2) {
@@ -542,12 +535,12 @@ public class HillOfFlesh extends BaseBoss {
 
         leechTimer--;
         if (leechTimer <= 0) {
-            leechTimer = getSummonInterval(LEECH_INTERVAL);
+            leechTimer = getSummonInterval(balance.leechInterval());
             spawnLeeches(target);
         }
         lavaPillarTimer--;
         if (lavaPillarTimer <= 0) {
-            lavaPillarTimer = LAVA_PILLAR_INTERVAL;
+            lavaPillarTimer = balance.lavaPillarInterval();
             spawnLavaPillars();
         }
     }
@@ -628,7 +621,7 @@ public class HillOfFlesh extends BaseBoss {
             candidates.set(index, candidates.get(swapIndex));
             candidates.set(swapIndex, value);
         }
-        int count = Math.min(candidates.size(), Math.min(getSummonLimit(), 1 + random.nextInt(LAVA_PILLAR_EXTRA_COUNT)));
+        int count = Math.min(candidates.size(), Math.min(getSummonLimit(), 1 + random.nextInt(balance.lavaPillarExtraCount())));
         int spawned = 0;
         for (int index = 0; index < count; index++) {
             LivingEntity target = candidates.get(index);
@@ -711,9 +704,9 @@ public class HillOfFlesh extends BaseBoss {
         /// 旧存档未记录真实清场进度，从中心补做，避免沿用曾跳过中心的边界半径。
         clearingRadius = tag.contains(CLEARING_RADIUS_TAG) ? tag.getInt(CLEARING_RADIUS_TAG) : -1;
         entityData.set(DATA_OUTER_RADIUS, clearingRadius < INITIAL_CLEARING_RADIUS ? INITIAL_CLEARING_RADIUS : (float) clearingRadius);
-        fleshSlimeTimer = restoreTimer(tag, FLESH_SLIME_TIMER_TAG, FLESH_SLIME_INTERVAL);
-        leechTimer = restoreTimer(tag, LEECH_TIMER_TAG, LEECH_INTERVAL);
-        lavaPillarTimer = restoreTimer(tag, LAVA_PILLAR_TIMER_TAG, LAVA_PILLAR_INTERVAL);
+        fleshSlimeTimer = restoreTimer(tag, FLESH_SLIME_TIMER_TAG, balance.fleshSlimeInterval());
+        leechTimer = restoreTimer(tag, LEECH_TIMER_TAG, balance.leechInterval());
+        lavaPillarTimer = restoreTimer(tag, LAVA_PILLAR_TIMER_TAG, balance.lavaPillarInterval());
         entityData.set(DATA_INITIALIZING, encounterTicks < INITIALIZATION_TICKS);
         destructionTask = null;
         nearbyLivingEntities = List.of();
@@ -759,4 +752,13 @@ public class HillOfFlesh extends BaseBoss {
         }
     }
 
+    /// @param damageInterval       周期性接触伤害的判定间隔，单位 tick。
+    /// @param fleshSlimeInterval   生成血肉史莱姆的间隔，单位 tick。
+    /// @param leechInterval        生成水蛭的基础间隔，单位 tick；实际间隔仍受难度修正。
+    /// @param lavaPillarInterval   触发熔岩柱攻击的间隔，单位 tick。
+    /// @param lavaPillarExtraCount 一轮熔岩柱在基础数量外的随机数量范围。
+    public record Balance(
+            int damageInterval, int fleshSlimeInterval, int leechInterval, int lavaPillarInterval,
+            int lavaPillarExtraCount
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

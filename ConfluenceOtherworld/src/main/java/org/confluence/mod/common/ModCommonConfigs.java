@@ -112,8 +112,6 @@ public final class ModCommonConfigs {
     public static BooleanValue PLAYER_DROPS_MONEY;
     public static BooleanValue SHOW_MONEY_DROPS;
     public static BooleanValue DROPS_TOMBSTONE;
-    public static IntValue DEFAULT_RESPAWN_TIME_MIN;
-    public static IntValue DEFAULT_RESPAWN_TIME_MAX;
     public static IntValue BOSS_RESPAWN_TIME_MIN;
     public static IntValue BOSS_RESPAWN_TIME_MAX;
     public static BooleanValue BOSS_CLEAR_WHEN_NO_TARGET;
@@ -410,8 +408,6 @@ public final class ModCommonConfigs {
             PLAYER_DROPS_MONEY = builder.define("playerDropsMoney", true);
             SHOW_MONEY_DROPS = builder.define("showMoneyDrops", true);
             DROPS_TOMBSTONE = builder.define("dropsTombstone", true);
-            DEFAULT_RESPAWN_TIME_MIN = builder.defineInRange("defaultRespawnTimeMin", 3, 0, Integer.MAX_VALUE);
-            DEFAULT_RESPAWN_TIME_MAX = builder.defineInRange("defaultRespawnTimeMax", 8, 0, Integer.MAX_VALUE);
             BOSS_RESPAWN_TIME_MIN = builder.defineInRange("bossRespawnTimeMin", 9, 0, Integer.MAX_VALUE);
             BOSS_RESPAWN_TIME_MAX = builder.defineInRange("bossRespawnTimeMax", 18, 0, Integer.MAX_VALUE);
             builder.pop();

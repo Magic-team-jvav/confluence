@@ -27,6 +27,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.DeerclopsIcePillarProjectile;
 import org.confluence.mod.common.entity.projectile.DeerclopsShadowHandProjectile;
 import org.confluence.mod.common.entity.projectile.DeerclopsThrownIceProjectile;
@@ -38,7 +39,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.function.IntFunction;
-
 
 /// 独眼巨鹿 Boss。
 ///
@@ -67,8 +67,6 @@ public class DeerClops extends BaseBoss {
     private static final int ATTACK_TOTAL_TICKS = 15;
     /// 一次冰击结束到允许再次开始攻击的基础间隔，单位 tick。
     private static final int ATTACK_COOLDOWN_TICKS = 30;
-    /// 目标在抛冰距离外时，一次攻击生成的抛冰实体数量。
-    private static final int THROWN_ICE_COUNT = 20;
     /// 冰刺波逐 tick 扩张的轮数；最后一轮向前延伸约 27 格。
     private static final int ICE_WAVE_STEPS = 16;
     /// 追击时水平位移持续不足阈值多少 tick 后尝试越障跳跃。
@@ -94,28 +92,16 @@ public class DeerClops extends BaseBoss {
     /// 越障跳跃补足的水平前进速度，单位格/tick。
     private static final double TRAVERSAL_FORWARD_SPEED = 0.28;
 
-    /// 咆哮结束到下次咆哮的间隔，单位 tick。
-    private static final int ROAR_INTERVAL_TICKS = 240;
-    /// 咆哮可施加缓慢的玩家搜索半径，单位格。
-    private static final double ROAR_SLOW_RANGE = 50.0;
-    /// 咆哮施加的缓慢持续时间，单位 tick。
-    private static final int ROAR_SLOW_TICKS = 240;
     /// 持续咆哮开始后施加缓慢的时刻，单位 tick。
     private static final int ROAR_SLOW_APPLY_TICK = 10;
     /// 持续咆哮动作的时长，单位 tick。
     private static final int ROAR_DURATION_TICKS = 20;
-    /// 专家模式被动暗影手的基础间隔，单位 tick；额外间隔随当前生命比例增加。
-    private static final float PASSIVE_HAND_BASE_INTERVAL = 13.333F;
     /// 专家模式被动暗影手搜索玩家的距离，单位格。
     private static final double PASSIVE_HAND_TARGET_RANGE = 75.0;
     /// 被动暗影手按玩家当前速度预测位置的时间，单位 tick。
     private static final double PASSIVE_HAND_LEAD_TICKS = 10.0;
-    /// 一次主动暗影手攻击生成的实体数量。
-    private static final int SHADOW_HAND_COUNT = 5;
     /// 主动暗影手第一轮出生点与目标的水平距离，单位格。
     private static final double SHADOW_HAND_FORMATION_RADIUS = 4.5;
-    /// 穿墙追击的移动速度，单位格/tick。
-    private static final double PHASE_CHASE_SPEED = 0.3;
     /// 追击与穿墙时每 tick 允许的最大水平转角，单位度。
     private static final float COMBAT_TURN_DEGREES = 30.0F;
     /// 视线受阻判据之外，目标高于巨鹿多少格也允许穿墙追击。
@@ -128,6 +114,7 @@ public class DeerClops extends BaseBoss {
     /// 被动暗影手随机使用的外观或攻击变体数量。
     private static final int PASSIVE_HAND_VARIANTS = 3;
 
+    private final Balance balance = bossBalance(Balance.class);
     private int stateTicks;
     private int attackCooldown;
     private boolean introComplete;
@@ -145,14 +132,11 @@ public class DeerClops extends BaseBoss {
     private boolean hasLastChasePosition;
     private int passiveHandTicks;
     private int passiveHandWave;
-    private int roarCooldown = ROAR_INTERVAL_TICKS;
+    private int roarCooldown = balance.roarIntervalTicks();
 
     public DeerClops(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.xpReward = 1500;
-        // 1.21 删掉了 `Entity#setMaxUpStep`：台阶高度改由 `Attributes.STEP_HEIGHT` 属性表达
-        // （`Entity#maxUpStep()` 只剩 getter；本仓库的 `CreatureAttributeBuilder.stepHeight`
-        // 也是 `add(Attributes.STEP_HEIGHT, value)`）。等价改写，语义不变。
         var stepHeight = getAttribute(Attributes.STEP_HEIGHT);
         if (stepHeight != null) stepHeight.setBaseValue(1.0F);
     }
@@ -208,7 +192,7 @@ public class DeerClops extends BaseBoss {
             passiveHandTicks = 0;
             return;
         }
-        int interval = Math.round(PASSIVE_HAND_BASE_INTERVAL + PASSIVE_HAND_BASE_INTERVAL * getHealth() / getMaxHealth());
+        int interval = Math.round(balance.passiveHandBaseInterval() + balance.passiveHandBaseInterval() * getHealth() / getMaxHealth());
         if (++passiveHandTicks < interval) return;
         passiveHandTicks = 0;
         passiveHandWave = (passiveHandWave + 1) % 3;
@@ -249,9 +233,9 @@ public class DeerClops extends BaseBoss {
     }
 
     private void applyRoarSlow() {
-        for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(ROAR_SLOW_RANGE), this::canAttack)) {
-            if (!player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ROAR_SLOW_TICKS));
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(balance.roarSlowRange()), this::canAttack)) {
+            if (!victim.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, balance.roarSlowTicks()));
             }
         }
     }
@@ -264,7 +248,7 @@ public class DeerClops extends BaseBoss {
             return;
         }
         if (--roarCooldown <= 0 && getCombatState() == CombatState.CHASE) {
-            roarCooldown = ROAR_INTERVAL_TICKS;
+            roarCooldown = balance.roarIntervalTicks();
             setCombatState(CombatState.ROARING);
             playSound(ModSoundEvents.ROAR.get());
             return;
@@ -285,7 +269,7 @@ public class DeerClops extends BaseBoss {
                 setNoGravity(true);
                 setCombatState(CombatState.CHASE);
                 Vec3 direction = target.position().subtract(position()).normalize();
-                setDeltaMovement(direction.scale(PHASE_CHASE_SPEED));
+                setDeltaMovement(direction.scale(balance.phaseChaseSpeed()));
                 faceCombatDirection(direction.multiply(1.0, 0.0, 1.0), COMBAT_TURN_DEGREES, 0.0F);
                 return;
             }
@@ -349,7 +333,6 @@ public class DeerClops extends BaseBoss {
         yHeadRotO = attackFacingYaw;
     }
 
-
     private AttackResult performIceAttack(LivingEntity target) {
         Vec3 horizontalOffset = target.position().subtract(position()).multiply(1.0, 0.0, 1.0);
         if (horizontalOffset.length() >= THROWN_ICE_RANGE) {
@@ -364,7 +347,7 @@ public class DeerClops extends BaseBoss {
 
     private int spawnThrownIce() {
         int spawned = 0;
-        for (int index = 0; index < THROWN_ICE_COUNT; index++) {
+        for (int index = 0; index < balance.thrownIceCount(); index++) {
             DeerclopsThrownIceProjectile projectile = ModEntities.THROWN_ICE_PROJECTILE.get().create(level());
             if (projectile == null) {
                 continue;
@@ -382,7 +365,7 @@ public class DeerClops extends BaseBoss {
         Vec3 center = target.position();
         double formationRotation = random.nextDouble() * Math.PI * 2.0;
         int spawned = 0;
-        for (int index = 0; index < SHADOW_HAND_COUNT; index++) {
+        for (int index = 0; index < balance.shadowHandCount(); index++) {
             DeerclopsShadowHandProjectile projectile = ModEntities.SHADOW_HAND.get().create(level());
             if (projectile == null) {
                 continue;
@@ -477,8 +460,8 @@ public class DeerClops extends BaseBoss {
             AABB body = getBoundingBox();
             AABB feet = new AABB(body.minX - FEET_HIT_PADDING, body.minY - 0.1, body.minZ - FEET_HIT_PADDING,
                     body.maxX + FEET_HIT_PADDING, body.minY + FEET_HIT_HEIGHT, body.maxZ + FEET_HIT_PADDING);
-            for (Player player : level().getEntitiesOfClass(Player.class, feet, this::canAttack))
-                player.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+            for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, feet, this::canAttack))
+                victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
         }
         int rowWidth = iceWaveStep * 2 + 1;
         for (int column = 0; column < rowWidth; column++) {
@@ -738,4 +721,15 @@ public class DeerClops extends BaseBoss {
         }
     }
 
+    /// @param thrownIceCount          目标在抛冰距离外时，一次攻击生成的抛冰实体数量。
+    /// @param roarIntervalTicks       咆哮结束到下次咆哮的间隔，单位 tick。
+    /// @param roarSlowRange           咆哮可施加缓慢的玩家搜索半径，单位格。
+    /// @param roarSlowTicks           咆哮施加的缓慢持续时间，单位 tick。
+    /// @param passiveHandBaseInterval 专家模式被动暗影手的基础间隔，单位 tick；额外间隔随当前生命比例增加。
+    /// @param shadowHandCount         一次主动暗影手攻击生成的实体数量。
+    /// @param phaseChaseSpeed         穿墙追击的移动速度，单位格/tick。
+    public record Balance(
+            int thrownIceCount, int roarIntervalTicks, double roarSlowRange, int roarSlowTicks,
+            float passiveHandBaseInterval, int shadowHandCount, double phaseChaseSpeed
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -22,8 +22,10 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.SweptContactAttack;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.block.NatureBlocks;
+import org.confluence.mod.common.init.entity.ModEntities;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -57,10 +59,8 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
     private static final EntityDataAccessor<Optional<BlockPos>> ANCHOR = SynchedEntityData.defineId(PlanteraHook.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(PlanteraHook.class, EntityDataSerializers.INT);
 
-    // 接触伤害按花钩独立计时，伸缩中的路径也参与命中检测。
-    private static final int CONTACT_COOLDOWN = 20;
-    // 二阶段花钩命中后，减速和流血各持续的 tick 数。
-    private static final int CONTACT_DEBUFF_TICKS = 80;
+    private final Balance balance = ModEntities.bossBalance(getType(), Balance.class);
+
     private int contactCooldown;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -238,11 +238,11 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
                 SweptContactAttack.DEFAULT_MAX_SWEEP_DISTANCE, candidate -> candidate == master.getTarget())) {
             if (!(entity instanceof LivingEntity victim) || !victim.hurt(damageSources().mobAttack(master),
                     (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) continue;
-            contactCooldown = CONTACT_COOLDOWN;
+            contactCooldown = balance.contactCooldown();
             master.reportAttackHit(victim);
             if (master.getPhase() != 0 && master.isExpert()) {
-                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CONTACT_DEBUFF_TICKS));
-                victim.addEffect(new MobEffectInstance(ModEffects.BLEEDING, CONTACT_DEBUFF_TICKS));
+                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, balance.contactDebuffTicks()));
+                victim.addEffect(new MobEffectInstance(ModEffects.BLEEDING, balance.contactDebuffTicks()));
             }
             return;
         }
@@ -277,4 +277,9 @@ public class PlanteraHook extends BaseLivingBossPart<Plantera> implements GeoEnt
             return BY_ID.apply(ordinal);
         }
     }
+
+    /// @param contactCooldown    接触伤害按花钩独立计时，伸缩中的路径也参与命中检测。
+    /// @param contactDebuffTicks 二阶段花钩命中后，减速和流血各持续的 tick 数。
+    public record Balance(int contactCooldown,
+                          int contactDebuffTicks) implements CreatureAttributeBuilder.BossBalance {}
 }

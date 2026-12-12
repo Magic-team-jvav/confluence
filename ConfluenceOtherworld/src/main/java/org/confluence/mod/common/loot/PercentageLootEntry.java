@@ -9,6 +9,8 @@ import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.entries.*;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.neoforge.common.NeoForge;
+import org.confluence.mod.api.event.loot.PercentageLootRollEvent;
 import org.confluence.mod.common.init.ModLootTables;
 
 import java.util.ArrayList;
@@ -85,6 +87,11 @@ public final class PercentageLootEntry extends LootPoolSingletonContainer {
             luckMultipliers[i] = baseWeight > 0 ? luckyWeight / baseWeight : 0;
         }
         probabilities = LootRuleRolls.applyLuck(probabilities, luckMultipliers, exclusive);
+        List<PercentageLootRollEvent.Candidate> candidates = new ArrayList<>(rules.size());
+        for (int i = 0; i < rules.size(); i++) {
+            candidates.add(new PercentageLootRollEvent.Candidate(rules.get(i).entry(), probabilities[i]));
+        }
+        probabilities = NeoForge.EVENT_BUS.post(new PercentageLootRollEvent(context, candidates, exclusive, guarantee)).getProbabilities();
         boolean[] selected = LootRuleRolls.roll(probabilities, exclusive, guarantee, () -> context.getRandom().nextDouble());
         for (int i = 0; i < selected.length; i++) {
             if (!selected[i]) continue;

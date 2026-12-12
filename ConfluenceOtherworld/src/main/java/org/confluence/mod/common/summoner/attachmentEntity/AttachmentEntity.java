@@ -8,8 +8,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.api.event.summon.SummonAttackEvent;
 import org.confluence.mod.common.attachment.TargetCache;
 import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.component.prefix.ModPrefix;
@@ -123,9 +125,11 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
                 damageAmount *= 1.5F;
             }
             damageAmount = (float) (damageAmount * owner.getAttributeValue(LibAttributes.getSummonDamage()));
+            var event = new SummonAttackEvent(owner, target, logicalTarget, damageSource, damageAmount);
+            if (NeoForge.EVENT_BUS.post(event).isCanceled()) return false;
             immunityDuration = invincibleTime;
             try {
-                return Immunity.hurt(this, target, logicalTarget, damageSource, damageAmount);
+                return Immunity.hurt(this, target, logicalTarget, damageSource, event.getDamage());
             } finally {
                 immunityDuration = 0;
             }

@@ -26,7 +26,6 @@ import software.bernie.geckolib.animation.RawAnimation;
 import java.util.Optional;
 import java.util.UUID;
 
-
 /// 蜂王召唤的近战幼蜂。
 ///
 /// 幼蜂只响应受击或蜂王下发的目标，使用飞行导航
@@ -36,6 +35,7 @@ public final class LittleHornet extends Hornet implements BossOwnedEntity {
     private static final RawAnimation WING = RawAnimation.begin().thenLoop("wing");
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(LittleHornet.class, EntityDataSerializers.OPTIONAL_UUID);
 
+    private final Balance balance = bossBalance(Balance.class);
     private final BossOwnerTracker<QueenBee> ownerTracker = new BossOwnerTracker<>(QueenBee.class);
 
     public LittleHornet(EntityType<? extends LittleHornet> type, Level level) {
@@ -159,9 +159,6 @@ public final class LittleHornet extends Hornet implements BossOwnedEntity {
     /// 近战追击允许在短暂失去视线后继续跟随目标。
     /// 节点只保留追路和攻击冷却，不加入冲锋蓄力或锁定方向。
     private final class LittleHornetMeleeNode extends BTNode {
-        // 导航速度倍率与近战命中冷却（tick）；编队等待时使用 75% 速度。
-        private static final double MOVE_SPEED = 2.0;
-        private static final int ATTACK_INTERVAL = 20;
         private int repathDelay;
         private int attackCooldown;
 
@@ -184,16 +181,16 @@ public final class LittleHornet extends Hornet implements BossOwnedEntity {
                 return BTStatus.FAILURE;
             }
 
-            boolean attackWindow = BossMinionCoordinator.isAttackWindow(LittleHornet.this, 64, 28);
+            boolean attackWindow = BossMinionCoordinator.isAttackWindow(LittleHornet.this, balance.attackCycle(), balance.attackWindow());
             if (--repathDelay <= 0) {
                 QueenBee master = getMaster();
                 if (master != null && !attackWindow) {
                     var staging = BossMinionCoordinator.orbitPoint(
                             LittleHornet.this, target, 5.0D, 1.5D, 0.03D, 8);
-                    getNavigation().moveTo(staging.x, staging.y, staging.z, MOVE_SPEED * 0.75D);
+                    getNavigation().moveTo(staging.x, staging.y, staging.z, balance.pursuitSpeed() * 0.75D);
                 } else {
                     var intercept = BossMinionCoordinator.predict(target, 4.0D, 3.0D);
-                    getNavigation().moveTo(intercept.x, intercept.y, intercept.z, MOVE_SPEED);
+                    getNavigation().moveTo(intercept.x, intercept.y, intercept.z, balance.pursuitSpeed());
                 }
                 repathDelay = 4 + getRandom().nextInt(7);
             }
@@ -204,7 +201,7 @@ public final class LittleHornet extends Hornet implements BossOwnedEntity {
             double reach = getBbWidth() * 2.0F;
             double attackReachSqr = reach * reach + target.getBbWidth();
             if (attackWindow && distanceToSqr(target) <= attackReachSqr && attackCooldown <= 0 && getSensing().hasLineOfSight(target)) {
-                attackCooldown = ATTACK_INTERVAL;
+                attackCooldown = balance.attackInterval();
                 swing(InteractionHand.MAIN_HAND);
                 doHurtTarget(target);
             }
@@ -216,4 +213,12 @@ public final class LittleHornet extends Hornet implements BossOwnedEntity {
             getNavigation().stop();
         }
     }
+
+    /// @param pursuitSpeed   攻击期间的导航速度倍率。
+    /// @param attackInterval 连续近战命中的最短间隔，单位刻。
+    /// @param attackCycle    编队进攻的总周期，单位刻。
+    /// @param attackWindow   每轮编队进攻允许近战命中的持续时间，单位刻。
+    public record Balance(double pursuitSpeed, int attackInterval, int attackCycle,
+                          int attackWindow)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

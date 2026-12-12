@@ -13,6 +13,8 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.neoforged.neoforge.common.NeoForge;
+import org.confluence.mod.api.event.loot.ItemLootEvent;
 import org.confluence.mod.common.init.ModDataComponentTypes;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +32,11 @@ public record LootComponent(
                     .withLuck(player.getLuck())
                     .create(LootContextParamSets.GIFT);
             LootTable loottable = player.server.reloadableRegistries().getLootTable(lootComponent.value());
-            for (ItemStack loot : loottable.getRandomItems(lootparams)) {
+            var rewards = loottable.getRandomItems(lootparams);
+            NeoForge.EVENT_BUS.post(new ItemLootEvent(player, itemStack.copyWithCount(1), lootComponent.value(), rewards));
+            for (ItemStack reward : rewards) {
+                if (reward.isEmpty()) continue;
+                ItemStack loot = reward.copy();
                 if (!player.addItem(loot)) player.drop(loot, false, false);
             }
             return true;

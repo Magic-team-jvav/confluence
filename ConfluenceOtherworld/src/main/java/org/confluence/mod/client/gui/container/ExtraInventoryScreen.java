@@ -33,8 +33,8 @@ import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.data.Team;
 import org.confluence.mod.common.menu.ExtraInventoryMenu;
 import org.confluence.mod.mixed.IInventoryScreen;
-import org.confluence.mod.network.TeamPacket;
 import org.confluence.mod.network.c2s.OpenMenuPacketC2S;
+import org.confluence.mod.network.c2s.TeamSettingsPacketC2S;
 import org.confluence.mod.util.ClientUtils;
 import org.confluence.terra_curio.TerraCurio;
 import org.confluence.terra_curio.api.primitive.TooltipComponentsValue;
@@ -78,7 +78,6 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
     private final Player player;
     private boolean dyeButtonPressed;
     private ImageButton bestiaryButton;
-    private boolean teamPvPT;
     public static int teamCooldown; // 本地全局冷却
 
     public ExtraInventoryScreen(ExtraInventoryMenu menu, Inventory playerInventory, Component title) {
@@ -103,7 +102,6 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
             }
         }));
         if (ClientUtils.shouldDisplayTeam()) {
-            this.teamPvPT = PlayerSpecialData.of(player).isPvP();
             for (int i = 0; i < TEAM_SPRITES.length; i++) {
                 int x = (i % 2) * 10;
                 int y = (i / 2) * 10;
@@ -142,12 +140,13 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
 
     private void renderTeam(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         Team playerTeam = PlayerSpecialData.of(player).getTeam();
-        GuiSprite sprite = TEAM_SPRITES[playerTeam.ordinal()][teamPvPT ? TEAM_PVPT_INDEX : TEAM_PVPF_INDEX];
+        boolean pvp = PlayerSpecialData.of(player).isPvP();
+        GuiSprite sprite = TEAM_SPRITES[playerTeam.ordinal()][pvp ? TEAM_PVPT_INDEX : TEAM_PVPF_INDEX];
         if (teamCooldown <= 0) {
             sprite.renderHoveredAndSelf(guiGraphics, mouseX, mouseY);
             if (sprite.isHovered(mouseX, mouseY)) {
                 guiGraphics.renderTooltip(font, Component.translatable(
-                        teamPvPT ? "message.confluence.disable_pvp.button" : "message.confluence.enable_pvp.button"
+                        pvp ? "message.confluence.disable_pvp.button" : "message.confluence.enable_pvp.button"
                 ), mouseX, mouseY);
             }
         } else {
@@ -315,10 +314,10 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
         }
 
         if (teamCooldown <= 0 && ClientUtils.shouldDisplayTeam()) {
-            if ((teamPvPT ? TEAM_SPRITES[0][TEAM_PVPT_INDEX] : TEAM_SPRITES[0][TEAM_PVPF_INDEX]).isHovered(mouseX, mouseY)) {
-                this.teamPvPT = !teamPvPT;
-                PlayerSpecialData.of(player).setPvP(teamPvPT);
-                TeamPacket.sendToServer(player);
+            boolean pvp = PlayerSpecialData.of(player).isPvP();
+            if ((pvp ? TEAM_SPRITES[0][TEAM_PVPT_INDEX] : TEAM_SPRITES[0][TEAM_PVPF_INDEX]).isHovered(mouseX, mouseY)) {
+                PlayerSpecialData.of(player).setPvP(!pvp);
+                TeamSettingsPacketC2S.sendToServer(player);
                 teamCooldown = 100;
                 return true;
             }
@@ -328,7 +327,7 @@ public class ExtraInventoryScreen extends AbstractContainerScreen<ExtraInventory
                     Team team = Team.TEAMS[i];
                     if (data.getTeam() != team) {
                         data.setTeam(team);
-                        TeamPacket.sendToServer(player);
+                        TeamSettingsPacketC2S.sendToServer(player);
                         teamCooldown = 100;
                         return true;
                     }

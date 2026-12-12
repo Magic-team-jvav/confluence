@@ -6,7 +6,6 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.integration.jei.RecipeTransferPacketC2S;
 import org.confluence.mod.network.AskForSoftcorePacket;
-import org.confluence.mod.network.TeamPacket;
 import org.confluence.mod.network.c2s.*;
 import org.confluence.mod.network.s2c.*;
 
@@ -62,6 +61,7 @@ public final class NetworkEvents {
                 .playToClient(ArcSurgePacketS2C.TYPE, ArcSurgePacketS2C.STREAM_CODEC, ArcSurgePacketS2C::handle)
                 .playToClient(ThunderstrikePacketS2C.TYPE, ThunderstrikePacketS2C.STREAM_CODEC, ThunderstrikePacketS2C::handle)
                 .playToClient(ShotFeedbackPacketS2C.TYPE, ShotFeedbackPacketS2C.STREAM_CODEC, ShotFeedbackPacketS2C::handle)
+                .playToClient(TeamPacketS2C.TYPE, TeamPacketS2C.STREAM_CODEC, TeamPacketS2C::handle)
 
                 .playToServer(ThunderstrikeRangePacketC2S.TYPE, ThunderstrikeRangePacketC2S.STREAM_CODEC, ThunderstrikeRangePacketC2S::handle)
                 .playToServer(ApplySelectionPacketC2S.TYPE, ApplySelectionPacketC2S.STREAM_CODEC, ApplySelectionPacketC2S::handle)
@@ -94,8 +94,8 @@ public final class NetworkEvents {
                 .playToServer(SummonSkeletronPacketC2S.TYPE, SummonSkeletronPacketC2S.STREAM_CODEC, SummonSkeletronPacketC2S::handle)
                 .playToServer(ShootPacketC2S.TYPE, ShootPacketC2S.STREAM_CODEC, ShootPacketC2S::handle)
                 .playToServer(InspectPacketC2S.TYPE, InspectPacketC2S.STREAM_CODEC, InspectPacketC2S::handle)
+                .playToServer(TeamSettingsPacketC2S.TYPE, TeamSettingsPacketC2S.STREAM_CODEC, TeamSettingsPacketC2S::handle)
 
-                .playBidirectional(TeamPacket.TYPE, TeamPacket.STREAM_CODEC, TeamPacket::handle)
                 .playBidirectional(AskForSoftcorePacket.TYPE, AskForSoftcorePacket.STREAM_CODEC, AskForSoftcorePacket::handle)
         ;
     }

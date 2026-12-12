@@ -12,7 +12,7 @@ import org.confluence.lib.network.IPacketS2C;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.gui.npc.AnglerDialogScreen;
 
-///
+/// 同步渔夫任务阶段。成功交付和当天已完成使用不同的对话。
 public record OpenAnglerDialogPacketS2C(
         int entityId,
         byte state,
@@ -25,7 +25,7 @@ public record OpenAnglerDialogPacketS2C(
     public static final byte NO_QUEST = 1;
     public static final byte SHOW_HINT = 2;
     public static final byte WAKE_UP = 3;
-    // CAN_SUBMIT is handled server-side by AnglerNPC, never reaches dialog
+    public static final byte TURNED_IN = 4;
 
     public static final Type<OpenAnglerDialogPacketS2C> TYPE = Confluence.createType("open_angler_dialog");
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenAnglerDialogPacketS2C> STREAM_CODEC =
@@ -49,6 +49,7 @@ public record OpenAnglerDialogPacketS2C(
             case COMPLETED -> AnglerDialogScreen.State.COMPLETED;
             case NO_QUEST -> AnglerDialogScreen.State.NO_QUEST;
             case WAKE_UP -> AnglerDialogScreen.State.WAKE_UP;
+            case TURNED_IN -> AnglerDialogScreen.State.TURNED_IN;
             default -> AnglerDialogScreen.State.SHOW_HINT;
         };
         AnglerDialogScreen.open(entityId, s, questFish, levelName, questCount, catchConditions);

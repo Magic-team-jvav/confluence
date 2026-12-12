@@ -27,15 +27,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.event.EventHooks;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.item.TooltipBlockItem;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.renderer.item.SimpleGeoItemRenderer;
-import org.confluence.mod.common.entity.boss.BaseBoss;
-import org.confluence.mod.common.entity.boss.BossMultiplayerEnhancement;
+import org.confluence.mod.common.entity.boss.BossSummons;
 import org.confluence.mod.common.entity.boss.TwinEyeEncounter;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -222,24 +220,11 @@ public class BossConjuringBlock extends Block implements EntityBlock {
             };
         }
 
-        /// 与双子魔眼召唤一致：先完成生成事件与人数缩放，再把召唤者登记为本次遭遇参与者。
         private static boolean summonSingle(ServerLevel level, EntityType<? extends Mob> type, Vec3 pos, @Nullable Player summoner) {
             Mob boss = type.create(level);
             if (boss == null) return false;
             boss.setPos(pos.x, pos.y, pos.z);
-            EventHooks.finalizeMobSpawn(boss, level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.SPAWN_EGG, null);
-            if (boss.isSpawnCancelled()) {
-                boss.discard();
-                return false;
-            }
-            BossMultiplayerEnhancement.apply(boss, true);
-            boss.setHealth(boss.getMaxHealth());
-            if (summoner != null && boss instanceof BaseBoss baseBoss) baseBoss.initializeSummonedCombat(summoner);
-            if (!level.addFreshEntity(boss)) {
-                boss.discard();
-                return false;
-            }
-            return true;
+            return BossSummons.summon(level, boss, MobSpawnType.SPAWN_EGG, summoner);
         }
     }
 

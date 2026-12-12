@@ -6,6 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.confluence.mod.Confluence;
@@ -119,6 +120,31 @@ public class ModRenderTypes extends RenderStateShard {
                     .setCullState(NO_CULL)
                     .setLightmapState(LIGHTMAP)
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
+                    .createCompositeState(false));
+
+    private static ShaderInstance primeVortexShader;
+
+    public static void setPrimeVortexShader(ShaderInstance shader) {
+        primeVortexShader = shader;
+    }
+
+    public static void bindVortexScene(int color, int depth) {
+        primeVortexShader.setSampler("SceneColor", color);
+        primeVortexShader.setSampler("SceneDepth", depth);
+    }
+
+    // 视界写入深度，让之后绘制的发光层及半透明物体也能正确被挡住。
+    public static final RenderType PRIME_VORTEX_CORE = RenderType.create("confluence_prime_vortex_core",
+            DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1024, false, false,
+            RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> primeVortexShader))
+                    .setDepthTestState(LEQUAL_DEPTH_TEST).setCullState(NO_CULL)
+                    .setWriteMaskState(COLOR_DEPTH_WRITE).createCompositeState(false));
+
+    public static final RenderType PRIME_VORTEX = RenderType.create("confluence_prime_vortex",
+            DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1024, false, true,
+            RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> primeVortexShader))
+                    .setDepthTestState(LEQUAL_DEPTH_TEST).setCullState(NO_CULL)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false));
 
     private static final Function<ResourceLocation, RenderType> ENTITY_GLOW = Util.memoize(texture -> createEntityGlow(texture, NO_LAYERING));

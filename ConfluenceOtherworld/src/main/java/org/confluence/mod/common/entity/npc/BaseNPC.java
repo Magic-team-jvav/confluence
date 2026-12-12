@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -42,9 +43,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.npc.NPCHabitatEvent;
+import org.confluence.mod.api.event.npc.NPCHouseChangedEvent;
 import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.data.saved.Bestiary;
 import org.confluence.mod.common.data.saved.HouseHandler;
@@ -280,7 +284,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     }
 
     private void refreshMood() {
-        mood.evaluate(MoodEnvironment.around(this, (ServerLevel) level()));
+        mood.evaluate(this, MoodEnvironment.around(this, (ServerLevel) level()));
         CompoundTag state = mood.toTag();
         if (!state.equals(entityData.get(DATA_MOOD))) entityData.set(DATA_MOOD, state);
     }
@@ -348,7 +352,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     /// 住所按房屋中心的实际群系和世界层级判断，屋顶遮光不影响地表判定。
     public boolean canLiveAt(BlockPos pos) {
-        return getType() != NpcEntities.TRUFFLE.get() || level().dimension() == OverworldUtils.dimension() && OverworldUtils.inSurface(pos.getY()) && OverworldUtils.isMushroom(level().getBiome(pos));
+        boolean allowed = getType() != NpcEntities.TRUFFLE.get() || level().dimension() == OverworldUtils.dimension()
+                && OverworldUtils.inSurface(pos.getY()) && OverworldUtils.isMushroom(level().getBiome(pos));
+        return NeoForge.EVENT_BUS.post(new NPCHabitatEvent(this, pos.immutable(), allowed)).isAllowed();
     }
 
     public void setHouse(House house) {
@@ -357,6 +363,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (!house.isValid() && this.house.isValid() && !canLiveAt(this.house.center())) {
             this.spawnAtPos = blockPosition();
         }
+        House previous = this.house;
         this.house = house;
         if (house.isValid()) homelessDeparture = Long.MAX_VALUE;
         if (house.isValid()) {
@@ -370,6 +377,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         } else {
             getBrain().eraseMemory(MemoryModuleType.HOME);
             clearRestriction();
+        }
+        if (!level().isClientSide && !house.equals(previous)) {
+            NeoForge.EVENT_BUS.post(new NPCHouseChangedEvent(this, previous, house));
         }
     }
 
@@ -596,6 +606,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             initName();
             if (hand == InteractionHand.OFF_HAND || !canStartInteraction(serverPlayer))
                 return InteractionResult.SUCCESS;
+            boolean awaitingRescue = requiresRescue();
             recordInteraction(serverPlayer);
             if (isTownPet() && player.getItemInHand(hand).isEmpty()) {
                 AchievementUtils.awardAchievement(serverPlayer, "feeling_petty");
@@ -605,7 +616,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             }
 
             var shop = NPCTradeList.getAvailableOffers(serverPlayer, this);
-            PacketDistributor.sendToPlayer(serverPlayer, new OpenNPCDialogPacketS2C(getId(), !shop.offers().isEmpty()));
+            int deaths = this instanceof NurseNPC ? serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)) : 0;
+            PacketDistributor.sendToPlayer(serverPlayer, new OpenNPCDialogPacketS2C(
+                    getId(), !shop.offers().isEmpty(), awaitingRescue && !requiresRescue(), !getHouse().isValid(), deaths));
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }

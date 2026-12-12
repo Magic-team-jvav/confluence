@@ -13,10 +13,12 @@ import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.neoforged.neoforge.common.NeoForge;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.confluence.lib.util.LibEnchantmentUtils;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.supplier.FloatSupplier;
+import org.confluence.mod.api.event.mana.ManaMendingEvent;
 import org.confluence.mod.common.attachment.ManaStorage;
 import org.confluence.mod.common.init.ModEnchantments;
 import org.jetbrains.annotations.Nullable;
@@ -106,9 +108,10 @@ public final class EnchantmentUtils {
                 ModEnchantments.EffectComponentTypes.MANA_MENDING.get(), player.serverLevel(), level, stack, threshold
         ));
         int delta = (int) (consumedManaAmount - Math.max(0, threshold.floatValue()));
-        if (delta > 1) {
-            stack.setDamageValue(stack.getDamageValue() - delta);
-        }
+        int repair = delta > 1 ? Math.min(delta, stack.getDamageValue()) : 0;
+        var event = NeoForge.EVENT_BUS.post(new ManaMendingEvent(player, stack, consumedManaAmount, repair));
+        if (event.getRepair() > 0)
+            stack.setDamageValue(Math.max(0, stack.getDamageValue() - event.getRepair()));
     }
 
     public static void dropsStar(ServerPlayer player, LivingEntity victim, DamageSource damageSource) {

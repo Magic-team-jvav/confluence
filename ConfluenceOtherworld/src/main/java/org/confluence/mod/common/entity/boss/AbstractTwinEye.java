@@ -213,6 +213,10 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
         if (encounter.targetSelectionTick != level().getGameTime()) {
             AbstractTwinEye selector = isRetinazer() ? this : partner;
             LivingEntity selected = selector.selectIndependentTarget(selector.getTarget());
+            if (selected == null) {
+                AbstractTwinEye other = selector == this ? partner : this;
+                selected = other.selectIndependentTarget(other.getTarget());
+            }
             encounter.sharedTarget = selected == null ? null : selected.getUUID();
             encounter.targetSelectionTick = level().getGameTime();
         }
@@ -502,7 +506,6 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
     protected final boolean legendaryCombat() {
         return LibUtils.switchByDifficulty(level(), false, false, false, true);
     }
-
 
     protected abstract boolean isRetinazer();
 

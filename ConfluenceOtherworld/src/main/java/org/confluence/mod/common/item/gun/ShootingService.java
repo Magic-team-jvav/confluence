@@ -26,6 +26,7 @@ public final class ShootingService {
         if (!fireEvent.isFire() || fireEvent.getAmmo() == null) return false;
         ItemStack selectedAmmo = fireEvent.getAmmo();
 
+        ItemStack ammoSample = selectedAmmo.copyWithCount(1);
         int projectileCount = GunFiringService.fire(player, gun, gunStack, selectedAmmo);
         if (projectileCount <= 0) return false;
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -34,6 +35,7 @@ public final class ShootingService {
         consumeAmmo(player, gun, gunStack, selectedAmmo);
         int cooldown = Math.max(0, useEvent.getCooldowns());
         if (cooldown > 0) player.getCooldowns().addCooldown(gun, cooldown);
+        NeoForge.EVENT_BUS.post(new GunEvent.ShotFired(player, gun, gunStack, ammoSample, projectileCount));
         return true;
     }
 

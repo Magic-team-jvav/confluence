@@ -5,8 +5,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -22,25 +20,15 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/// 蜜蜂坐骑。
-///
-/// 飞行速度、升力、重力、能量和水体限制全部在实体内直接维护，
-/// 不再通过通用 locomotion 配置解释。
 public final class RideableBeeMountEntity extends AbstractMountEntity implements GeoEntity {
-    public static final float RENDER_SCALE = 1.15F;
+    /// flightTicks 是满体力能飞的刻数，restTicks 是落地后完全恢复需要的刻数。
+    /// 蜜蜂移动时骑手坐低，停下后坐高。lowerTicks 和 raiseTicks 控制这两个动作要多久。
+    public record Balance(Motion motion, double flightSpeed, double verticalSpeed, double lift,
+                          int flightTicks, int restTicks,
+                          double movingRiderOffset, double stoppedRiderOffset, int lowerTicks,
+                          int raiseTicks) {}
 
-    private static final double MAX_HORIZONTAL_SPEED = 0.225;
-    private static final double HORIZONTAL_ACCELERATION = 0.09;
-    private static final double MAX_VERTICAL_SPEED = MAX_HORIZONTAL_SPEED * 41.0 / 31.0;
-    private static final double POWERED_LIFT = 0.035;
-    private static final double GRAVITY = 0.03;
-    private static final int MAX_FLIGHT_ENERGY = 214;
-    private static final int REST_TICKS = 60;
-    private static final double MOVING_RIDER_OFFSET = 0.1;
-    private static final double STOPPED_RIDER_OFFSET = 0.4;
-    private static final int LOWER_RIDER_DURATION = 12;
-    private static final int RAISE_RIDER_DURATION = 7;
-
+    private final Balance balance;
     private static final EntityDataAccessor<Integer> FLIGHT_ENERGY = SynchedEntityData.defineId(RideableBeeMountEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ASCENDING = SynchedEntityData.defineId(RideableBeeMountEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> FATIGUE = SynchedEntityData.defineId(RideableBeeMountEntity.class, EntityDataSerializers.FLOAT);
@@ -55,16 +43,17 @@ public final class RideableBeeMountEntity extends AbstractMountEntity implements
     private int stoppedTicks;
     private boolean moving;
 
-    public RideableBeeMountEntity(EntityType<? extends RideableBeeMountEntity> type, Level level) {
-        super(type, level);
+    public RideableBeeMountEntity(EntityType<? extends RideableBeeMountEntity> type, Level level, Balance balance) {
+        super(type, level, balance.motion());
+        this.balance = balance;
     }
 
     @Override
     protected void defineMountSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(FLIGHT_ENERGY, MAX_FLIGHT_ENERGY);
+        builder.define(FLIGHT_ENERGY, 0);
         builder.define(ASCENDING, false);
         builder.define(FATIGUE, 0.0F);
-        builder.define(MAX_ENERGY, MAX_FLIGHT_ENERGY);
+        builder.define(MAX_ENERGY, 0);
     }
 
     @Override
@@ -78,7 +67,7 @@ public final class RideableBeeMountEntity extends AbstractMountEntity implements
 
     @Override
     protected void onInitialized(Player player) {
-        int duration = (int) Math.ceil(MAX_FLIGHT_ENERGY * jumpMultiplier(player));
+        int duration = (int) Math.ceil(balance.flightTicks() * jumpMultiplier(player));
         for (int index = 0; index < 5; index++) {
             var jump = accessoryJump(player, index);
             duration += jump.getB() + (int) Math.ceil(jump.getA() / 0.08F);
@@ -98,49 +87,49 @@ public final class RideableBeeMountEntity extends AbstractMountEntity implements
             return;
         }
 
-        double strafe = Mth.clamp(player.xxa, -1.0F, 1.0F);
-        double forward = Mth.clamp(player.zza, -0.1F, 1.0F);
         boolean grounded = onGround() || fluidGround;
         float fatigue = entityData.get(FATIGUE);
         int energy = flightEnergy();
         int maximum = maximumFlightEnergy();
+        int reserve = Math.min(maximum, balance.flightTicks() / 2);
         if (grounded) {
-            energy = maximum;
-            int remainingRest = Math.round(fatigue * REST_TICKS);
-            fatigue = remainingRest > 0 ? (remainingRest - 1) / (float) REST_TICKS : 0;
+            int remainingRest = Math.round(fatigue * balance.restTicks());
+            fatigue = remainingRest > 0 ? (remainingRest - 1) / (float) balance.restTicks() : 0;
+            // 一落地就能再飞一段，剩下的体力要在地面休息才能恢复。
+            energy = maximum - Math.round(fatigue * reserve);
         } else {
             if (energy > 0) energy--;
-            if (energy < maximum / 2) {
-                float exhausted = 1.0F - energy / (maximum / 2.0F);
+            if (energy < reserve) {
+                float exhausted = 1.0F - energy / (float) reserve;
                 if (exhausted > fatigue) fatigue = exhausted;
             }
         }
         entityData.set(FLIGHT_ENERGY, energy);
         entityData.set(FATIGUE, fatigue);
-        double speed = grounded ? MAX_HORIZONTAL_SPEED * 10.0 / 31.0 : MAX_HORIZONTAL_SPEED * (1.0 - fatigue * 0.5);
-        Vec3 velocity = accelerateHorizontal(player, strafe, forward, speed, HORIZONTAL_ACCELERATION);
+        double speed = grounded ? motion.speed() : balance.flightSpeed() * (1.0 - fatigue * 0.5);
+        Vec3 velocity = accelerateHorizontal(player, speed);
 
         double vertical = velocity.y;
         if (isDescendInputDown() && !grounded) {
-            vertical = Math.max(-MAX_VERTICAL_SPEED * 2, vertical - GRAVITY * 2);
+            vertical = Math.max(-balance.verticalSpeed() * 2, vertical - motion.gravity() * 2);
         } else if (energy == 0) {
-            /// 耗尽后只能滑降；按住跳跃不能再施加向上升力。
-            vertical = Math.max(-MAX_VERTICAL_SPEED, Math.min(0, vertical) - GRAVITY);
+            // 体力耗尽后，即使按住跳跃也只能滑降。
+            vertical = Math.max(-balance.verticalSpeed(), Math.min(0, vertical) - motion.gravity());
         } else if (isJumpInputDown()) {
-            vertical = Math.min(MAX_VERTICAL_SPEED * (1 - fatigue) - fatigue * 0.06, vertical + POWERED_LIFT);
+            vertical = Math.min(balance.verticalSpeed() * (1 - fatigue) - fatigue * 0.06, vertical + balance.lift());
         } else {
-            vertical = grounded ? -GRAVITY : -fatigue * MAX_VERTICAL_SPEED;
+            vertical = grounded ? -motion.gravity() : -fatigue * balance.verticalSpeed();
         }
 
         moveWithVelocity(new Vec3(velocity.x, vertical, velocity.z), player, false);
         if (!level().isClientSide) entityData.set(ASCENDING, !onGround() && energy > 0);
-        updateMovementState();
         if (!level().isClientSide && isAscending() && (tickCount & 1) == 0) {
             playSound(SoundEvents.BEEHIVE_WORK, 0.5F, 2.0F);
         }
     }
 
-    private void updateMovementState() {
+    @Override
+    protected void updateRiderPose(Player player) {
         moving = getDeltaMovement().horizontalDistanceSqr() > 0.001;
         if (moving && !isJumpInputDown()) {
             movingTicks++;
@@ -164,15 +153,10 @@ public final class RideableBeeMountEntity extends AbstractMountEntity implements
     }
 
     @Override
-    public float modifyRiderDamage(DamageSource source, float amount) {
-        return source.is(DamageTypes.FALL) ? 0 : amount;
-    }
-
-    @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
         double offset = moving && !isJumpInputDown()
-                ? Mth.lerp(Math.min(movingTicks / (double) LOWER_RIDER_DURATION, 1.0), STOPPED_RIDER_OFFSET, MOVING_RIDER_OFFSET)
-                : Mth.lerp(Math.min(stoppedTicks / (double) RAISE_RIDER_DURATION, 1.0), MOVING_RIDER_OFFSET, STOPPED_RIDER_OFFSET);
+                ? Mth.lerp(Math.min(movingTicks / (double) balance.lowerTicks(), 1.0), balance.stoppedRiderOffset(), balance.movingRiderOffset())
+                : Mth.lerp(Math.min(stoppedTicks / (double) balance.raiseTicks(), 1.0), balance.movingRiderOffset(), balance.stoppedRiderOffset());
         return super.getPassengerAttachmentPoint(entity, dimensions, partialTick).add(0.0, offset, 0.0);
     }
 

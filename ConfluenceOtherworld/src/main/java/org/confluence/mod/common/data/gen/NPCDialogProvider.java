@@ -18,7 +18,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /// 统一管理城镇 NPC 的运行时对话表与双语文本。
 public final class NPCDialogProvider implements DataProvider {
@@ -27,7 +26,7 @@ public final class NPCDialogProvider implements DataProvider {
         consumer.accept(NpcEntities.GUIDE, npc()
                 .dialog("My job is to offer suggestions for your upcoming tasks. I recommend that you come and talk to me whenever you encounter any difficulties.", "我的工作是为你接下来的任务提供建议。建议你遇到任何困难时都来和我谈谈。")
                 .dialog("They said there would be someone to tell you how to survive in this place... Oh, wait a moment. That person is me.", "他们说，有个人会告诉你如何在这地方上生存……哦等下。那个人就是我。")
-                .dialog("You should stay at home at night. It's very dangerous to wander outside in the dark.", "晚上你应该呆在家里。黑夜在外面转悠非常危险。")
+                .when("night", "You should stay at home at night. It's very dangerous to wander outside in the dark.", "晚上你应该呆在家里。黑夜在外面转悠非常危险。")
                 .dialog("In the Confluence world, you will obtain multiple times the treasure, but this also means taking on multiple times the risk.", "在融合的世界中，你会收获多倍的宝藏，但这也以为着承担多倍的风险。")
                 .dialog("As far as I know, there are more humans in this world than in our original world.", "据我所知这个世界上的人类比我们原来的世界更多。")
                 .dialog("Sorry, sometimes I have to open the door.", "抱歉，有时候我不得不开门。")
@@ -37,23 +36,54 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("There is a lake with magical powers underground, and it's very rare.", "地底下有一种具有神奇魔力的湖，它非常稀有。")
                 .dialog("At night, stars are falling and spreading all over the world. They have extremely wide uses. If you see them, you must get them, because the stars will disappear after sunrise.", "夜晚，星星在坠落，洒满全世界。它们的用途极为广泛。如果你看到了，一定要拿到手，因为星星在日出后就会消失。")
                 .text("jei_check", "In Minecraft, I can't help you look up recipes, but I know a mod called JEI that can help you.", "在Minecraft里，我帮不到你查询配方，但是我知道一个叫JEI的模组可以帮到你。")
+                .when("blood_moon", "Keep your doors shut tonight. Some of the dead know how to open them.", "今晚把门关好，有些亡灵会开门。")
+                .when("rain", "Watch the sky when it rains. The fish here don't all stay in the water.", "下雨时多看看天上，这里的鱼可不全待在水里。")
+                .when("wind", "Keep an eye on anything the wind might carry your way.", "风大的时候注意那些被吹到你面前的东西。")
+                .when("storm", "Find somewhere to wait out the thunder. You can explore when it passes.", "找个地方避避雷雨，等停了再去探险。")
+                .when("eclipse", "The sun has gone dark. Expect trouble until evening.", "太阳暗下去了，天黑前都要留神。")
+                .when("slime_rain", "Slimes falling from the sky are a good reason to get under a roof.", "天上开始掉史莱姆了，先找个屋顶躲一下。")
+                .when("lanterns", "Look up. The whole town is celebrating what you've done.", "抬头看，整座镇子都在为你的战绩庆祝。")
+                .when("before:confluence:eye_of_cthulhu", "Save the lenses you find at night. An evil altar can put them to use.", "夜里捡到的晶状体先留着，邪恶祭坛用得上。")
+                .when("after:confluence:skeletron", "Now that the curse is broken, look for anyone still trapped in the dungeon.", "诅咒解除了，去地牢里看看还有没有被困的人。")
+                .when("hardmode", "The Wall of Flesh is gone. Take care when you revisit familiar caves.", "肉山已经倒下了，再进熟悉的洞穴也要小心。")
                 .build());
         consumer.accept(NpcEntities.MERCHANT, npc()
-                .dialog("Swords beat paper! Buy one right away.", "剑克纸！赶紧买一把。")
-                .dialog("Do you want apples? Do you want carrots? Do you want pineapples? All we have are torches.", "你想要苹果？你想要胡萝卜？你想要菠萝？我们只有火把。")
-                .dialog("Take a look at my dirt blocks; they're really earthy.", "看看我的土块；它们特别土。")
+                .when("morning", "Swords beat paper! Buy one right away.", "剑克纸！赶紧买一把。")
+                .when("morning", "Do you want apples? Do you want carrots? Do you want pineapples? All we have are torches.", "你想要苹果？你想要胡萝卜？你想要菠萝？我们只有火把。")
+                .when("afternoon", "Take a look at my dirt blocks; they're really earthy.", "看看我的土块；它们特别土。")
                 .dialog("You have no idea how much dirt blocks can sell for in other places.", "你是不知道土块能在国外卖多少钱。")
                 .dialog("One day they will tell your legend... It's sure to be a good story.", "总有一天他们会讲述你的传奇……肯定会是好故事。")
                 .dialog("Kosh, kapleck Mog. Oh, sorry, that's Klingon, which means 'Buy or die.'", "Kosh, kapleck Mog。哦，对不起，这是克林贡语，意思是“要么买，要么死。”")
+                .when("morning", "Early customers get the first pick. What are you looking for?", "早来的客人可以先挑。你想买什么？")
+                .when("afternoon", "If you're out in this heat anyway, you might as well buy something.", "来都来了，顶着这么大的太阳，顺便买点什么吧。")
+                .when("evening", "Take a torch or two before the paths get dark.", "趁路还没变黑，买一两根火把吧。")
+                .when("night", "It's late. I still have supplies if you need them.", "都这么晚了。需要补给的话，我还有货。")
+                .when("blood_moon", "Business is terrible when the customers keep clawing at the door.", "客人都在挠门了，这生意可怎么做。")
+                .when("before:confluence:eye_of_cthulhu", "I have the strangest feeling that something is watching the shop.", "总觉得有个什么东西盯着我的铺子。")
+                .when("near:confluence:nurse", "The Nurse tells me I ought to take breaks. Who's going to watch the shop?", "护士让我歇一歇。那谁替我看店？")
+                .when("graveyard", "It's hard to sell anything to customers who won't get out of the ground.", "客人都不肯从土里出来，买卖可不好做。")
+                .when("wind", "I'll throw in a bag. You'll need it in this wind.", "送你个袋子。这么大的风，用得上。")
+                .when("happy", "Business has been kind to me here. Stay and look around.", "我在这儿生意做得不错。留下来慢慢挑吧。")
+                .when("unhappy", "I'm having trouble settling in here. At least I've still got my stock.", "这地方我还没住惯。好在我的货都还在。")
                 .build());
         consumer.accept(NpcEntities.NURSE, npc()
-                .dialog("I need to have a serious talk with the Guide. How many times a week do you get severely burned by lava exactly?", "我要和向导认真谈一谈。你一周到底有多少次被熔岩烫成重伤？")
-                .dialog("See that old man wandering around the dungeon? He looks like he's in trouble.", "看到那个在地牢周围转来转去的老人没？他看上去遇到麻烦了。")
-                .dialog("Hey, has the Arms Dealer ever mentioned going to see a doctor or something? Just asking.", "嗨，军火商有没有提过要去看医生啥的？就随便问问。")
+                .when("near:confluence:guide", "I need to have a serious talk with the Guide. How many times a week do you get severely burned by lava exactly?", "我要和向导认真谈一谈。你一周到底有多少次被熔岩烫成重伤？")
+                .when("before:confluence:skeletron", "See that old man wandering around the dungeon? He looks like he's in trouble.", "看到那个在地牢周围转来转去的老人没？他看上去遇到麻烦了。")
+                .when("near:confluence:arms_dealer", "Hey, has the Arms Dealer ever mentioned going to see a doctor or something? Just asking.", "嗨，军火商有没有提过要去看医生啥的？就随便问问。")
                 .dialog("Got into trouble with the thugs again?", "又惹上混混了？")
                 .dialog("Don't be such a child! I've seen worse.", "别像个孩子似的！我见过更糟的。")
                 .dialog("Did it hurt when you did that? Don't do that.", "你这么做的时候疼吗？别那么做。")
                 .text("player_killed_by", "Have you been killed %2$s times by %1$s? I'm curious who took your flag", "你已经被%1$s杀死%2$s次了？我很好奇是谁拿走了你的旗子。")
+                .when("low_health", "Sit down now. I'll ask what happened once the bleeding stops.", "现在就坐下。等止住血我再问你怎么弄的。")
+                .when("injured", "Hold still. That needs a fresh bandage.", "别乱动，得给你换条绷带。")
+                .when("healthy", "You're in one piece today. Let's keep it that way.", "今天还好端端的。保持住。")
+                .when("blood_moon low_health", "Stay inside after I patch you up. You're in no shape to go back out there.", "包扎完就在屋里待着，你这状态不能再出门。")
+                .when("blood_moon healthy", "If you hear knocking tonight, make sure it's someone with a pulse.", "今晚要是听到敲门声，先确认外头那个还有脉搏。")
+                .when("deaths_low", "You're starting to look like a regular. Please stop earning that distinction.", "你都快成常客了。拜托，别再往这个方向努力。")
+                .when("deaths_medium", "I started keeping extra bandages with your name on them.", "我开始给你专门留一份绷带了。")
+                .when("deaths_high", "This is starting to feel like a full-time ward with just one patient.", "我怎么觉得自己在经营一间只有一位病人的住院部。")
+                .when("near:confluence:demolitionist", "The Demolitionist goes through bandages faster than I can roll them.", "爆破专家用绷带的速度比我卷得还快。")
+                .when("near:confluence:guide", "Tell the Guide that lava is a hazard, not a shortcut.", "帮我告诉向导，熔岩是危险地带，不是什么近路。")
                 .build());
         consumer.accept(NpcEntities.DEMOLITIONIST, npc()
                 .dialog("Explosives are really popular nowadays. Buy some right away!", "炸药如今十分火爆。马上买一些！")
@@ -62,14 +92,25 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("Take a look at my goods; they're all at amazing prices.", "看看我的商品；都是惊爆价")
                 .dialog("Dynamite, this is my special panacea prepared just for you. It can cure all kinds of problems.", "雷管，这是我特别为你准备的灵丹妙药，包治百病。")
                 .dialog("Want to get through those evil stones, huh? Why not just blow them up with explosives!", "想穿过那些邪恶石头，嗯？为什么不用炸药炸掉它！")
+                .when("day", "Daylight is for measuring. Save the fuse for when you're ready.", "白天正好量好位置。准备好了再点引线。")
+                .when("night", "Keep the lit end away from your face. At night it ought to be easy to tell which end that is.", "点着的一头离脸远点。大晚上的，应该分得清是哪一头吧。")
+                .when("blood_moon", "Tonight I'm keeping the bombs handy and the front door shut.", "今晚我把炸弹放在手边，前门可得关紧。")
+                .when("near:confluence:nurse", "The Nurse says I should sell bandages with every fuse.", "护士说我每卖一根引线就该搭售一卷绷带。")
+                .when("near:confluence:arms_dealer", "If that Arms Dealer wants a contest, tell him my targets don't stay standing.", "军火商要是想比一场，告诉他，我的靶子从来立不到最后。")
+                .when("before:confluence:eater_of_worlds before:confluence:brain_of_cthulhu", "If the stone in those evil caves won't budge, try a stronger charge.", "邪恶洞穴里的石头要是挖不动，就换装药量更大的。")
+                .when("storm", "Lightning is free. Getting it to hit the right rock is the hard part.", "闪电是免费的。难的是让它劈对那块石头。")
                 .build());
         consumer.accept(NpcEntities.DYE_TRADER, npc()
                 .dialog("I bring you the richest colors in exchange for your wealth.", "我带给你最丰富的色彩，以换取你的财富。")
                 .dialog("Honey, your clothes are so monotonous. You really have to learn how to dye your dull clothes!", "亲爱的，你的穿着太单调了。你一定得好好学学，怎么给单调的衣服染色！")
                 .dialog("The only wood I'm willing to dye is mahogany. Dyeing any other wood is a waste.", "我唯一愿意染的木材是红木。给任何其他木材染色都是浪费。")
-                .dialog("Oh, no, no, that won't do. Even if you have money, you have to trade me with rare plant samples!", "噢，不行，不行，这样是不行的。有钱也没用，你必须拿稀有的植物样本来和我交换！")
-                .dialog("These dye bottles? Sorry, my dear friend, these are not for sale. I only accept the rarest plants in exchange for them!", "这些染料瓶？抱歉，亲爱的朋友，这些是非卖品。我只接受用最珍稀的植物来交换它们！")
-                .dialog("You think you can fool my eyes? I don't think so! I only accept the rarest flowers in exchange for these special bottles.", "你以为可以骗过我的眼睛？我可不这么想！我只接受用最稀有的花来交换这些特别的瓶子。")
+                .dialog("Rare plants can yield striking colors. Ordinary flowers are a good place to start, though.", "稀有植物能染出很惊艳的颜色。不过，初学者用普通花朵就很好。")
+                .dialog("I keep my sample bottles in the shade. Sunlight changes a color faster than you might think.", "我把样品瓶放在阴凉处。阳光褪色可比你想的快。")
+                .dialog("Test a drop on a scrap of cloth first. Once the color sets, it's yours for good.", "先在碎布上试一滴吧。等颜色吃进布里，就很难再改了。")
+                .when("near:confluence:painter", "The Painter can give a wall color. I can do something about that coat.", "油漆工能给墙上色，你这件外套交给我就行。")
+                .when("party", "Don't waste a good party on dull colors. Wear something that catches the light.", "难得开派对，别穿得灰扑扑的。来点能反光的颜色。")
+                .when("rain", "A good dye should survive a little rain. Let's hope yours does.", "好染料经得起小雨。希望你身上的也是。")
+                .when("storm", "Even I don't know how to dye lightning. I'd like a sample, though.", "闪电怎么染色我还真不知道。不过，有样品的话我愿意试试。")
                 .build());
         consumer.accept(NpcEntities.ANGLER, npc()
                 .dialog("I'm bummed out! There's probably been fish that have gone extinct before I even was born, and that's not fair!", "太可气了！有些鱼可能在我出生之前就灭绝了，真不公平！")
@@ -83,6 +124,9 @@ public final class NPCDialogProvider implements DataProvider {
                 .text("wakeup.2", "You saved me! You're awful nice, I could use you... er, I mean, totally hire you to do some awesome stuff for me!", "你救了我！你太好了，我可以使唤你……呃，我是说，雇你帮我做些了不起的事！")
                 .text("completed", "You've already finished today's fishing quest. Come back tomorrow!", "你已经完成今天的钓鱼任务了，明天再来！")
                 .text("no_quest", "There is no fishing quest available right now.", "现在没有可接取的钓鱼任务。")
+                .text("task_succeed.0", "That's the fish! Here, take this before I change my mind.", "就是这条鱼！趁我还没改主意，把报酬拿去。")
+                .text("task_succeed.1", "You actually caught it! I guess I picked the right helper.", "你居然真钓到了！看来我挑帮手的眼光不错。")
+                .text("task_succeed.2", "Perfect! Go on, you've earned a break until tomorrow.", "太好了！去歇着吧，明天再来。")
                 .text("quest_fish", "Today's quest fish is %s.", "今天的任务鱼是%s。")
                 .text("item.confluence.amanita_fungifin", "I found this spectacular place draped in giant glowing mushrooms! Everything was blue! I was picking some of the mushrooms I found next to a glistening blue lake, when one of the mushrooms snapped at me and swam away! I want to give it a taste of its own medicine, and give it a good chompin'! What I mean is, you gotta get it for me!(Caught in Glowing Mushroom Biomes)", "我在巨大的发光蘑菇中发现了这个惊人的地方！一切都是蓝的！我正在采摘蓝光湖畔的一些蘑菇，其中一只蘑菇突然咬了我一口，然后游走了！我想以其人之道还治其人之身，并狂咬它一顿！我的意思是，你去把它弄回来给我！（抓捕位置：发光蘑菇地）")
                 .text("item.confluence.angelfish", "Did you know there's magical islands that float up high in the sky? Bet you didn't! They say angels live in the sky, and I believe those angels have fins and gills and swim around! I believe you must catch one for me!(Caught in Sky Lakes)", "你知道吗，天空中漂浮着许多神奇的岛屿？你肯定不知道！他们说，天使住在天上，我相信这些天使都有鳍和鳃，在那游来游去！我相信你肯定能抓一个给我！（抓捕位置：天湖）")
@@ -125,6 +169,9 @@ public final class NPCDialogProvider implements DataProvider {
                 .text("item.confluence.unicorn_fish", "Unicorns and rainbows are absolutely great! They're everywhere, even in the water. No, really, I actually saw a unicorn fish in the Hallowed lake! Your job is to reel it up and let me have it as a pet!(Caught in Hallow)", "独角兽和彩虹都是好东西！它们无处不在，甚至在水中。真的，我居然在圣湖中看到一条独角兽鱼！你的任务就是把它钓起来，我会拿它当宠物！（抓捕位置：神圣之地）")
                 .text("item.confluence.wyverntail", "I know something youuuuu don't! Fine, I'll tell you, there's a terrifying creature that flies among the stars! I'm not making this up! It's called a Wyvern! But, but, you knew that already, right? Well what you don't know is that they are born and raised as tadpoles! So, they're actually like.. well, a frog! Hop to it and get me one!(Caught in Sky Lakes)", "我知道一些你……你不知道的事！好吧，我告诉你，有一只可怕的怪物在星空中飞来飞去！这不是我自己编出来的！它叫飞龙！可是，可是，你已经知道了，是不是？你不知道的是，它们就像蝌蚪那样出生和成长！所以，它们实际上像……像青蛙！开始行动，给我抓一只！（抓捕位置：天湖）")
                 .text("item.confluence.zombie_fish", "You won't believe it! I caught a fish in the forest at night that was already dead! Then it tried to eat me! I threw it away and ran! Now I want to stick it in someone's dresser to see what happens, so go fish it back up for me will ya?!(Caught in Surface)", "你相信吗？！我晚上在森林里抓到一条已经死了的鱼！然后，它想吃我！我把它扔掉，然后扭头就跑！现在，我要把它钉在别人的梳妆台上，看看会发生什么，所以你去把那条鱼给我抓回来，好吗？！（抓捕位置：地表）")
+                .when("blood_moon", "I'd fish tonight, but I think something in the water wants to catch me first.", "今晚我倒想钓鱼，可水里的东西好像更想先钓到我。")
+                .when("near:confluence:dryad", "The Dryad says to respect the pond. Sure, as soon as it gives me the fish I want.", "树妖让我尊重池塘。行啊，等它先给我想要的鱼。")
+                .when("rain", "I get wet every time I go fishing anyway. A little rain won't stop me.", "反正每次钓鱼都会湿透，下点雨算什么。")
                 .build());
         consumer.accept(NpcEntities.FEMALE_ANGLER, npc()
                 .dialog("What a pity! Some fish may have disappeared even before I was born. I hope we can protect the remaining ones well~", "真可惜呀！有些鱼或许在我出生前就消失了，希望能好好保护剩下的它们～")
@@ -140,6 +187,7 @@ public final class NPCDialogProvider implements DataProvider {
                 .text("wakeup.0", "Thank you so much! I really don't know how to repay you—you're an amazing friend!", "太感谢你了！真的不知道该怎么报答你，你真的是个超级好的朋友！")
                 .text("wakeup.1", "Oh! It's you~ I just slipped a moment ago, I wasn't drowning! Thank you for caring so much!", "呀？是你呀～刚刚只是脚滑了一下，不是溺水啦，谢谢你这么关心我！")
                 .text("wakeup.2", "Thank you for saving me! You're such a kind person~ If you don't mind, I'd like to ask you to help me with a small errand—but it's totally fine if you don't want to!", "谢谢你救了我！你真的太好了～如果你不介意的话，我想请你帮我做点小事，当然不愿意也没关系的！")
+                .text("no_quest", "I don't need any fish right now, but I'm glad you stopped by!", "我现在还不缺鱼，不过你能来看我，我很开心！")
                 .text("task_ready.0", "Hello there~ I have a tiny favor to ask. Could you help me if you're free? It's absolutely fine if you're not!", "你好呀～我有个小小的请求，如果你方便的话能不能帮我一下？不方便也完全没关系的！")
                 .text("task_ready.1", "I'm looking for a special kind of fish. It would mean the world to me if you'd help find it! No rush at all—let's take our time to go over the details~", "我想找一条特别的鱼，如果你愿意帮忙找找的话就太好啦！不急的，慢慢说细节～")
                 .text("task_ready.2", "%1$s would like to formally invite you to become %2$s's fishing helper! Would you accept?", "%1$s想正式邀请你成为%2$s的钓鱼小帮手，你愿意吗？")
@@ -147,7 +195,7 @@ public final class NPCDialogProvider implements DataProvider {
                 .text("task_succeed.0", "Wow! Thank you for catching the fish I wanted—thank you so much! You must be tired, take it easy~", "哇！谢谢你帮我抓到想要的鱼，真的太感谢了！辛苦你啦～")
                 .text("task_succeed.1", "You did an absolutely wonderful job! You've worked hard—go rest for a bit~", "你真的做得超棒的！辛苦你了，快歇一歇吧～")
                 .text("task_succeed.2", "I'm so happy! You finished safely, that's such a relief! I was worried about you the whole time!", "太开心啦！你安全完成了，真的太好了！我还一直担心你呢！")
-                .text("task_succeed.3", "Oh my goodness! You not only completed the task but also came back safe and sound—you're incredible! Please hand me the fish, and go get some rest~", "天呐！？你不仅完成了任务，还平平安安的，真的太棒了！快把鱼给我，快去休息一下吧～")
+                .text("task_succeed.3", "You brought back the fish and made it home safe. That's the best part. Go get some rest!", "鱼带回来了，你也平平安安的，这才是最好的。快去歇歇吧！")
                 .text("task_succeed.4", "We got it! Everything went perfectly~ Thank you for your help, I really appreciate it!", "抓到啦！一切都超顺利的～谢谢你的帮忙，真的太感谢了！")
                 .text("task_finished.0", "I have enough fish now! Thank you so much for all your help—you've done so much for me~", "我的鱼已经足够啦！真的太谢谢你的帮忙，你真的帮了我太多了～")
                 .text("task_finished.1", "Thank you so much for today! I had such a lovely time with you! Go take care of your own things now~", "今天真的谢谢你啦，和你相处超开心的！你快去忙自己的事吧～")
@@ -155,6 +203,8 @@ public final class NPCDialogProvider implements DataProvider {
                 .text("task_finished.3", "I have enough fish for today—you've worked hard! Take care, and goodbye for now~", "今天的鱼已经够啦，辛苦你啦，慢走哦～")
                 .text("task_finished.4", "I still have the fish you gave me last time safely stored away. I don't need more for now, but thank you so much all the same!", "上次你给我的鱼我还好好收着呢，暂时不需要啦，不过还是超感谢你的！")
                 .text("task_finished.5", "Thank you so much! Having a helper like you is such a blessing to %s~", "真的太谢谢你啦！能有你这样的帮手，是%s的幸运呀～")
+                .when("blood_moon", "The water looks strange tonight. Promise you'll come straight back if it starts stirring, okay?", "今晚的水看着有点不对。要是水里有动静，答应我马上回来，好吗？")
+                .when("rain", "The fish don't mind a shower, but I brought you a dry towel anyway.", "鱼才不介意下雨呢，不过我还是给你备了条干毛巾。")
                 .build());
         consumer.accept(NpcEntities.ZOOLOGIST, npc()
                 .dialog("I collected critters like you once, then I took a cursed fox bite to the knee!", "我以前也像你一样养小动物，后来被一只受诅咒的狐狸咬到了膝盖！")
@@ -166,6 +216,11 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("This one time, at critter camp, I woke up one morning and everything was torn apart! Like, wow, how did I sleep through THAT?!", "这次是在小动物营地，有天早上我醒来，发现一切全变样了！发生这么大的事情，我竟然还睡得着？！")
                 .dialog("Wow, like, I've never seen a full moon. For some reason, it's like I pass out every time one's around!", "哇，我好像从来没见过满月。不知道为什么，一要出现满月我就会昏倒！")
                 .dialog("I have noooo idea how I got here, but it's mega rad.", "我不知道我是怎么来到这里的，但这感觉太棒了。")
+                .dialog("I keep notes on every little creature I meet. Some of them are much friendlier than they look.", "我会把碰见的小动物都记下来。有些看着吓人，其实可亲近啦。")
+                .when("rain", "Rain brings some creatures out of hiding. Keep your eyes on the ground!", "一下雨就有小动物跑出来了。留意脚下！")
+                .when("graveyard", "Even a gloomy place like this has wildlife. Just don't pet anything that used to be buried.", "这么阴森的地方也有小动物。只是从坟里爬出来的可别摸。")
+                .priority("beast", "Grr... stay back. The fox is in charge tonight.", "呜……退后，今晚是狐狸说了算。")
+                .priority("beast", "I smell the woods. So much closer than before.", "闻到了……树林。比以前近好多。")
                 .build());
         consumer.accept(NpcEntities.DRYAD, npc()
                 .dialog("Stay safe! Both worlds need you!", "注意安全！两边的世界都需要你！")
@@ -174,27 +229,50 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("What does it mean by saying I'm all talk and no action?", "说我雷声大雨点小是啥意思？")
                 .dialog("You must stop the spread of evil.", "你必须停止邪恶的蔓延。")
                 .dialog("This world is much vaster... And the power of nature is stronger too.", "这个世界更为广阔……自然的力量也更强大了")
+                .when("blood_moon", "The land is restless. Stay close to shelter until morning.", "大地躁动不安。天亮前别离庇护所太远。")
+                .when("before:confluence:eater_of_worlds before:confluence:brain_of_cthulhu", "The evil has taken root underground. Follow it down to find what feeds it.", "邪恶已经在地底扎根。沿着它往下找，看看是什么在滋养它。")
+                .when("after:confluence:eater_of_worlds", "The Corruption still needs tending, even after the great worm has fallen.", "巨虫倒下了，腐化之地仍需要照料。")
+                .when("after:confluence:brain_of_cthulhu", "The Crimson lost its brain, but its roots did not die with it.", "猩红失去了它的大脑，可根须还活着。")
+                .when("crimson before:confluence:brain_of_cthulhu", "The Crimson has a heartbeat. Listen for it when you descend.", "猩红之地有心跳。往下走时仔细听。")
+                .when("corruption before:confluence:eater_of_worlds", "Mind your footing where the Corruption cuts through the land.", "走到腐化裂谷的时候，小心别脚滑掉下去。")
+                .when("near:confluence:merchant", "The Merchant asks what a forest is worth. I wish he'd ask what it needs.", "商人问我一片森林值多少钱。我更希望他问森林需要什么。")
+                .when("rain", "Let the rain do its work. The soil has been waiting for it.", "让雨慢慢下吧，土地等它很久了。")
                 .build());
         consumer.accept(NpcEntities.PAINTER, npc()
                 .dialog("I know the difference between turquoise and teal. But I'm not going to tell you.", "我知道青绿色和蓝绿色之间的差别。但我不会告诉你。")
                 .dialog("The titanium white is all used up. Don't ask.", "钛白色用完了，别问了。")
                 .dialog("Try mixing pink and purple. It'll definitely work, I swear!", "尝试调合粉色和紫色，肯定管用，我发誓！")
                 .dialog("No, no, no... There are many kinds of gray! Don't make me start...", "不、不、不……灰色也分很多种！别让我开始……")
-                .dialog("I hope it stops raining. The paint still hasn't dried. It would be a disaster if it rains!", "我希望别下雨了，漆还没干。下雨就惨了！")
+                .when("rain", "I hope it stops raining. The paint still hasn't dried. It would be a disaster if it rains!", "我希望别下雨了，漆还没干。下雨就惨了！")
                 .dialog("I tried organizing a paintball war, but everyone just wanted food and decorations.", "我试过举办一次彩弹大战，但是每个人都只想要食物和装饰品。")
+                .when("hardmode", "I've never seen colors like the ones that turned up after the old world changed.", "世界变了以后冒出来的那些颜色，我以前可从没见过。")
+                .when("near:confluence:party_girl", "She asked for a banner in every color. I drew the line at transparent.", "派对女孩要每种颜色的横幅各一条。我说透明色真不行。")
+                .when("rain", "If you see paint running down the wall, call it an experimental finish.", "要是看到颜料顺着墙往下流，就当那是我试验的新工艺。")
+                .when("party", "Save me a bare wall at the party. I can do more with that than with balloons.", "派对上给我留一面空墙，我能把它弄得比气球还好看。")
                 .build());
         consumer.accept(NpcEntities.ARMS_DEALER, npc()
                 .dialog("Dude, get your hands off my gun!", "哥们，把手从我的枪上拿开！")
                 .dialog("Hey, bro, this isn't a movie. You need to prepare ammunition separately.", "嘿，兄弟，这可不是演电影。需要另行准备弹药。")
                 .dialog("I see you're eyeing the Minishark... You can't even imagine how it's made.", "我看你在盯着迷你鲨……你绝对想不到它是怎么做成的。")
-                .dialog("I want to buy something from the Nurse. What did you say? She doesn't sell anything?", "我想买护士卖的东西。你说啥？她什么也不卖？")
+                .when("near:confluence:nurse", "I want to buy something from the Nurse. What did you say? She doesn't sell anything?", "我想买护士卖的东西。你说啥？她什么也不卖？")
                 .dialog("Flying Fish? I call it target practice!", "飞鱼？我把它叫作打靶！")
-                .dialog("Don't waste your time with the Demolitionist. I've got everything you need right here.", "别和爆破专家浪费时间了。我这边有你要的一切。")
+                .when("near:confluence:demolitionist", "Don't waste your time with the Demolitionist. I've got everything you need right here.", "别和爆破专家浪费时间了。我这边有你要的一切。")
+                .when("blood_moon", "If the dead want target practice, let them come out into the open.", "亡灵想当靶子？有本事走到开阔地来。")
+                .when("near:confluence:dryad", "The Dryad said to stop using the trees for target practice. Fair enough.", "树妖叫我别再拿树练枪了。行吧。")
+                .when("after:confluence:skeletron pre_hardmode near:confluence:guide", "The Guide says the dungeon's open. Take extra ammo if you're headed down there.", "向导说地牢开放了。想下去的话，多带点弹药。")
+                .when("wind", "Strong wind today. Take a little more care lining up your shot.", "今天风大，瞄准时多留点心。")
                 .build());
         consumer.accept(NpcEntities.STYLIST, npc()
                 .dialog("Your hair is fine, but I can make it fabulous.", "你的发型还算过得去，不过我能让它变得惊艳。")
                 .dialog("A fresh style can make even an adventurer look civilized.", "换个新造型，就连冒险者也能显得体面些。")
                 .dialog("Sit still. Great hair takes precision.", "坐稳了。好发型需要精准的手艺。")
+                .when("morning", "Morning! Time to do something about that bedhead.", "早上好！来把你那头睡乱的头发收拾一下。")
+                .when("evening", "Come in before dark. I work best when I can see what I'm cutting.", "天黑前进来吧。看得清楚，我才剪得好。")
+                .when("full_moon", "Moonlight brings out a completely different shade in your hair.", "月光一照，你的头发看着完全是另一种颜色。")
+                .when("new_moon", "No moon tonight. Good thing I keep my scissors right where I can find them.", "今晚没月亮。还好我的剪刀总放在伸手就能摸到的地方。")
+                .when("blood_moon", "No blood-red highlights tonight. I've seen enough of that color already.", "今晚不做血红挑染，这颜色我已经看够了。")
+                .when("near:confluence:cyborg", "I offered the Cyborg a wig once. He asked if it came with a warranty.", "我有次送机器侠一顶假发，他问我保修多久。")
+                .priority("rescued", "Hold still while I cut the last strand. There, we're both free now!", "别动，我把最后一根蛛丝剪掉。好啦，我们都自由了！")
                 .build());
         consumer.accept(NpcEntities.GOBLIN_TINKERER, npc()
                 .dialog("Goblins get angry so easily. In fact, they can start a war over some rags!", "哥布林太容易生气了。事实上，他们能为了一些破布发动战争！")
@@ -203,12 +281,20 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("I've just finished my latest creation! This version won't explode violently even if you blow or suck on it really hard.", "我刚刚完成了最新的作品！这个版本就算你对着它猛力吹吸也不会猛烈爆炸。")
                 .dialog("Goblin thieves aren't very good at stealing. They can't even steal from an unlocked chest!", "哥布林盗贼不太擅长偷东西。没上锁的箱子都不会偷！")
                 .dialog("Yo, I heard you like rockets and running shoes, so I added some rockets to your running shoes.", "唷，我听说你喜欢火箭和跑鞋，所以我在你的跑鞋上加了一些火箭。")
+                .when("day", "Good light today. I can finally tell which spring goes in which socket.", "今天光线好，终于能看清弹簧该塞哪个槽了。")
+                .when("night", "You can hear a loose cog much better once the town goes quiet.", "全镇安静下来以后，松了的齿轮响得特别明显。")
+                .when("near:confluence:mechanic", "The Mechanic asked why my tools spark. I asked why hers don't.", "机械师问我的工具为什么冒火花，我问她的怎么不冒。")
+                .when("storm", "Unplug that prototype. It does not need help from the sky.", "把那台原型机拔掉，它不需要老天爷帮它通电。")
+                .priority("rescued", "Thanks for cutting me loose. I'll show you what I can make once I've got my tools back.", "谢谢你解开绳子，等拿回工具我就给你看看我的手艺。")
                 .build());
         consumer.accept(NpcEntities.WITCH_DOCTOR, npc()
                 .dialog("Which doctor am I? The Witch Doctor am I.", "我是啥医？我是巫医。")
                 .dialog("Choose wisely, my commodities are volatile and my dark arts, mysterious.", "认真选，我的商品不稳定，我的黑魔法很神秘。")
                 .dialog("The heart of magic is nature. The nature of hearts is magic.", "魔法的心脏是本质。心脏的本质是魔法。")
                 .dialog("I sense a kindred spirit in the Etherian Dark Mages. A pity they are our enemies, I would have liked to learn from them.", "我感觉与埃特尼亚黑暗魔法师志趣相投。可惜他们是我们的敌人，我本来希望向他们学习来着。")
+                .when("near:confluence:nurse", "The Nurse tends to wounds. I tend to what lingers after they close.", "护士处理伤口，我处理伤口愈合之后还留下的东西。")
+                .when("rain", "Wait for the rain to ebb. The herbs are still listening.", "等雨势小些吧，药草还在听雨。")
+                .when("eclipse", "An eclipsed sun changes the nature of what answers when I call.", "太阳被遮住了，回应召唤的可能会是别的东西。")
                 .build());
         consumer.accept(NpcEntities.CLOTHIER, npc()
                 .dialog("Thanks again for freeing me from my curse. Felt like something jumped up and bit me.", "再次感谢你帮我解了诅咒。感觉像是什么东西跳起来咬了我一口。")
@@ -218,14 +304,23 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("I know everything they is to know about the clothierin' business.", "他们想了解服装行业，而我无所不知。")
                 .dialog("Being cursed was lonely, so I once made a friend out of leather. I named him Wilson.", "被诅咒后很孤独，于是我用皮革制作了一个朋友。我叫他威尔森。")
                 .dialog("I keep having vague memories of tying up a woman and throwing her in a dungeon.", "我依稀记得把一个女人捆了起来，然后扔到了地牢里。")
+                .when("near:confluence:mechanic", "The Mechanic keeps a spare pair of shears in her toolbox. A sensible habit.", "机械师的工具箱里总有一把备用剪刀，好习惯。")
+                .when("near:confluence:nurse", "I stitched up the Nurse's coat. She offered to show me a better kind of stitch.", "我给护士补了外套。她说能教我另一种更结实的缝法。")
+                .when("blood_moon", "That shade of red brings back memories I'd rather leave in the dungeon.", "这抹红色勾起了些回忆，还是让它们留在地牢里吧。")
+                .when("wind", "This wind will tell you soon enough whether your hat fits.", "帽子合不合头，这风很快就能告诉你。")
                 .build());
         consumer.accept(NpcEntities.MECHANIC, npc()
                 .dialog("Did you make sure your device was plugged in?", "你确定你的设备插好电源了？")
                 .dialog("Oh, you know what this house needs? More blinking lights.", "哦，你知道这个房屋需要什么？需要更多的闪光信号灯。")
                 .dialog("DON'T MOVE. I DROPPED MY CONTACT.", "别动。我的隐形眼镜掉了。")
-                .dialog("Thank you! Sooner or later, I'll end up like the other skeletons in the dungeon.", "谢谢！迟早有一天，我的结局也会和地牢里的其他骷髅一样。")
+                .priority("rescued", "Thank you! Sooner or later, I'll end up like the other skeletons in the dungeon.", "谢谢！迟早有一天，我的结局也会和地牢里的其他骷髅一样。")
                 .dialog("I don't quite remember what happened in there. Three, maybe four important things...", "我记不太清楚里面发生过什么了，三个还是四个很重要的东西...")
                 .dialog("Oh yes, the Signal Adapter! It can connect the redstone here to the wires perfectly.", "噢是的，信号适配器！它可以很好地把这里的红石和电线连接起来。")
+                .when("near:confluence:goblin_tinkerer", "The Tinkerer told me it worked on his bench. Somehow that's always the last place it works.", "工匠说在他工作台上还能运转。怪的是一离开那张桌子就不行。")
+                .when("near:confluence:arms_dealer", "I asked the Arms Dealer for a trigger switch. He brought me a whole crate of triggers.", "我找军火商要个触发开关，他搬来一箱扳机。")
+                .when("blood_moon", "Tonight's the perfect time to test whether the alarm works. From indoors.", "今晚很适合试试警报好不好用。站屋里试。")
+                .when("storm", "Turn it off before you touch the wires. Yes, even that one.", "先断电再碰线。对，那根也一样。")
+                .priority("rescued", "Thanks for getting me out of those ropes. I'd much rather work with wires.", "谢谢你帮我解开绳子。我还是更喜欢和电线打交道。")
                 .build());
         consumer.accept(NpcEntities.PARTY_GIRL, npc()
                 .dialog("We have to talk. It's... it's about parties.", "我们得谈谈。这……聚会的事。")
@@ -235,6 +330,10 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("I went to Sweden once, they party hard, why aren't you like that?", "我去过一次瑞典，他们经常开派对，你怎么和他们不一样？")
                 .dialog("My name's Party Girl but people call me party pooper. Yeah I don't know, it sounds cool though.", "我叫派对女孩，但人们叫我派对扫把星。我也搞不懂为啥这样叫我，但听起来酷酷的。")
                 .dialog("Do you party? Sometimes? Hm, okay then we can talk...", "你开派对吗？有时开？好吧，那我们谈谈……")
+                .when("party", "The party's already started! Come on, I saved you a balloon.", "派对已经开始啦！快来，我给你留了个气球。")
+                .when("party", "There's still time for one more dance before the last balloon pops.", "最后一个气球炸掉之前，还来得及再跳一支舞。")
+                .when("near:confluence:painter", "The Painter said my banners clash. I told him that means the party's working.", "油漆工嫌我的横幅撞色，我说这就说明派对办对了。")
+                .when("rain", "Outdoor party moved indoors. Find the door with all the ribbons!", "露天派对搬进屋了，找到丝带最多的那扇门就对了！")
                 .build());
         consumer.accept(NpcEntities.WIZARD, npc()
                 .dialog("Want me to pull a coin from behind your ear? No? Ok.", "想让我从你耳朵后面掏出一个钱币吗？不想？好吧。")
@@ -245,11 +344,22 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("Someone once told me friendship is magic. That's ridiculous. You can't turn people into frogs with friendship.", "有人曾告诉我友谊是魔法。太荒谬了。你无法用友谊把人变成青蛙。")
                 .dialog("I can see your future now... You will buy a lot of items from me!", "我现在能看到你的未来……你会从我这里买很多物品！")
                 .dialog("I once tried to bring an Angel Statue to life. It didn't do anything.", "我曾经试过复活一座天使雕像。它啥都不干。")
+                .when("day", "Hold the crystal up to the sun. Any cloudiness you see is probably your future.", "把水晶举到阳光底下。要是有点浑浊，八成是你的未来。")
+                .when("night", "Now that the stars are out, I can test a spell that needs witnesses.", "星星出来了，我可以试试那个需要见证者的法术。")
+                .when("near:confluence:guide", "The Guide says my instructions are too vague. I told him the details would arrive eventually.", "向导说我的说明太含糊。我说细节迟早会自己找上门。")
+                .when("near:confluence:dryad", "The Dryad can live for centuries without a wand. Ruins the whole sales pitch.", "树妖不用魔杖也能活几百年，害我这套推销词全白准备了。")
+                .when("storm", "I didn't summon that thunder. I'd be billing someone if I had.", "这雷可不是我召来的。要真是我召的，早找人收费了。")
+                .priority("rescued", "At last, my hands are free. Remind me to learn a spell for knots.", "手总算自由了。提醒我下次学个专门解绳结的咒语。")
                 .build());
         consumer.accept(NpcEntities.TAX_COLLECTOR, npc()
                 .dialog("Taxes are due. I assure you, every coin is accounted for.", "该交税了。我向你保证，每一枚钱币都记得清清楚楚。")
                 .dialog("Running a town is expensive. Fortunately, everyone else pays for it.", "维持城镇可不便宜。幸运的是，账单由其他人来付。")
                 .dialog("Another day, another ledger full of overdue payments.", "又是新的一天，账本里还是写满了欠款。")
+                .when("near:confluence:merchant", "The Merchant wants me to count inventory as a charitable donation. I declined.", "商人想把库存算成慈善捐款，我驳回了。")
+                .when("near:confluence:arms_dealer", "The Arms Dealer files his ammunition under office supplies. Very amusing.", "军火商把弹药记成办公耗材，挺幽默的。")
+                .when("near:confluence:demolitionist", "How can I assess a property when the owner keeps blowing holes in it?", "房主老往自己地上炸坑，这房产让我怎么估值？")
+                .when("near:confluence:dryad", "The Dryad asked whether the forest owes me anything. I told her I'd need a survey.", "树妖问森林欠不欠税，我说得先测绘。")
+                .when("graveyard", "Death comes for everyone. The paperwork comes for their heirs.", "死人谁都逃不过，手续就交给他们的继承人。")
                 .build());
         consumer.accept(NpcEntities.TRUFFLE, npc()
                 .dialog("As if living underground wasn't bad enough, jerks like you come in while I'm sleeping and steal my children.", "生活在地下已经够惨的了，像你这样的败类还要趁我睡觉来偷我的孩子。")
@@ -259,30 +369,93 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("I don't know the 'Truffle Shuffle,' so stop asking!", "我不知道什么是“肚皮波浪”，所以别问了！")
                 .dialog("There's been such a huge rumor that's being spread about me, 'If you can't beat him, eat him!'", "有个关于我的谣言正在盛传：“如果打不过他，那就吃掉他！")
                 .dialog("I feel there are more of my kind here...", "我感觉这里有更多同类...")
+                .when("near:confluence:dryad", "The Dryad says these spores are perfectly natural. So that's settled, then.", "树妖说这些孢子完全正常。那就这么定了。")
+                .when("near:confluence:skeleton_merchant", "The Skeleton Merchant can stay. He doesn't eat mushrooms. He doesn't eat anything.", "骷髅商人可以留下。他不吃蘑菇，反正什么都不吃。")
+                .when("rain", "A good soaking does wonders for a mushroom. My floorboards disagree.", "蘑菇淋透点才好，我家的地板可不同意。")
+                .when("party", "Please label the mushroom dishes. Some of us would rather not find out by taste.", "蘑菇菜还是标一下吧，我们当中有些人不想尝了才知道。")
                 .build());
         consumer.accept(NpcEntities.STEAMPUNKER, npc()
                 .dialog("Show me some gears!", "给我看看齿轮！")
                 .dialog("Be it what it would, a jetpack would suit you nicely!", "不管怎么说，喷气背包一定很适合你！")
+                .dialog("The boiler is finally keeping pressure. Now if only the kettle would do the same.", "锅炉总算稳住压力了。要是茶壶也能这么争气就好了。")
+                .dialog("I can mend a gear with a file and an afternoon. A bent spring is another matter.", "一把锉刀、一个下午，我就能修好齿轮。弹簧弯了可另说。")
+                .when("blood_moon", "Tonight I'd rather rely on bolts and brass than anything with a pulse.", "今晚比起活物，我还是更信得过螺栓和黄铜。")
+                .when("near:confluence:cyborg", "I asked the Cyborg to test my newest valve. He wanted a maintenance manual first.", "我让机器侠试试新阀门，他先问我要维护手册。")
+                .when("wind", "In this wind, a jetpack test ought to start tethered to something heavy.", "这么大的风，试飞喷气背包前得先拴个重物。")
                 .build());
         consumer.accept(NpcEntities.CYBORG, npc()
                 .dialog("This sentence is false, or is it?", "这句话是假的，还是说它不是？")
                 .dialog("Weapons systems online. Keep clear of the blast radius.", "武器系统已上线。请远离爆炸范围。")
+                .dialog("Optics calibrated. Your expression still does not match the mission briefing.", "光学模组校准完毕。你的表情还是和任务简报对不上。")
+                .dialog("Maintenance complete. The spare bolts are probably optional.", "维护完毕。剩下那几颗螺栓大概可装可不装。")
+                .when("near:confluence:steampunker", "The Steampunker suggests that everything needs a pressure gauge. Even me.", "蒸汽朋克人觉得所有东西都该装个压力表，包括我。")
+                .when("near:confluence:mechanic", "The Mechanic says my wiring is accessible. I choose to take that as a compliment.", "机械师说我的接线位置很好下手。我姑且当她在夸我。")
+                .when("storm", "Thunder interference detected. I can still hear you if you speak up.", "检测到雷声干扰。你大点声，我还能听清。")
                 .build());
-        consumer.accept(NpcEntities.NERDY_SLIME, npc().dialog("Blub.", "咕噜。").build());
-        consumer.accept(NpcEntities.COOL_SLIME, npc().dialog("Blub.", "咕噜。").build());
-        consumer.accept(NpcEntities.ELDER_SLIME, npc().dialog("Blub.", "咕噜。").build());
-        consumer.accept(NpcEntities.CLUMSY_SLIME, npc().dialog("Blub.", "咕噜。").build());
-        consumer.accept(NpcEntities.DIVA_SLIME, npc().dialog("Blub.", "咕噜。").build());
-        consumer.accept(NpcEntities.SURLY_SLIME, npc().dialog("Blub.", "咕噜。").build());
-        consumer.accept(NpcEntities.MYSTIC_SLIME, npc().dialog("Blub.", "咕噜。").build());
-        consumer.accept(NpcEntities.SQUIRE_SLIME, npc().dialog("Blub.", "咕噜。").build());
+        consumer.accept(NpcEntities.NERDY_SLIME, npc()
+                .dialog("Bloop? Wait... bloop!", "啵？等等……啵！")
+                .dialog("Burble... aha!", "咕噜……懂啦！")
+                .dialog("Glug times two. Hmm.", "咕噜乘二。嗯。")
+                .when("homeless", "My notes need a shelf. Blub.", "我的笔记得找个架子放。咕。")
+                .build());
+        consumer.accept(NpcEntities.COOL_SLIME, npc()
+                .dialog("Sup, glub?", "哟，咕噜？")
+                .dialog("Smooth as a puddle.", "像水洼一样滑溜。")
+                .dialog("Chill. Bloop.", "淡定。啵。")
+                .when("homeless", "Got a place to chill?", "有地儿歇会儿吗？")
+                .build());
+        consumer.accept(NpcEntities.ELDER_SLIME, npc()
+                .dialog("Hrmph. Glub!", "哼唧。咕！")
+                .dialog("Back in my puddle...", "想当年我那水洼……")
+                .dialog("Grumple. Hrrmph.", "咕哝。哼哼。")
+                .when("homeless", "An old blob needs a quiet corner.", "老史莱姆得有个清静角落。")
+                .build());
+        consumer.accept(NpcEntities.CLUMSY_SLIME, npc()
+                .dialog("Plop! Oops.", "啪叽！哎呀。")
+                .dialog("...", "……")
+                .dialog("Splat. That worked, right?", "啪。算成了吧？")
+                .when("homeless", "I lost my corner again.", "我的小角落又找不到了。")
+                .build());
+        consumer.accept(NpcEntities.DIVA_SLIME, npc()
+                .dialog("Trill-a-glub!", "颤音咕噜～！")
+                .dialog("Pop, plip, encore!", "啵，啪，再来一段！")
+                .dialog("Blub, in B flat.", "降 B 调，咕～")
+                .when("homeless", "A dressing room, please!", "请给我一间化妆室！")
+                .build());
+        consumer.accept(NpcEntities.SURLY_SLIME, npc()
+                .dialog("Grrblub.", "咕……嗷。")
+                .dialog("Hss. Plop.", "嘶。啪。")
+                .dialog("Don't poke the puddle.", "别戳这滩。")
+                .when("homeless", "I need a spot where nobody bothers me.", "给我个没人打扰的地方。")
+                .build());
+        consumer.accept(NpcEntities.MYSTIC_SLIME, npc()
+                .dialog("Glub and gloom!", "咕噜聚，幽影来！")
+                .dialog("Plip. The omen is clear.", "啵。征兆很清楚。")
+                .dialog("Sploosh of prophecy!", "预言噗通一声！")
+                .when("homeless", "The omen calls for a roof.", "征兆说我得找个屋顶。")
+                .build());
+        consumer.accept(NpcEntities.SQUIRE_SLIME, npc()
+                .dialog("Blub! To the ramparts!", "咕！上城墙！")
+                .dialog("A valiant splat!", "英勇地啪叽一声！")
+                .dialog("My puddle is my honor.", "水洼就是我的荣誉。")
+                .when("homeless", "Requesting quarters, captain!", "长官，请准我找个住处！")
+                .build());
         consumer.accept(NpcEntities.GOLFER, npc()
                 .dialog("In this game, only losers go for that high score.", "在这项运动里，只有输家才追求高分。")
-                .dialog("Thanks for finding me. That was quite a sand trap.", "谢谢你找到我，这个沙坑可真够深的。")
+                .priority("rescued", "Thanks for finding me. That was quite a sand trap.", "谢谢你找到我，这个沙坑可真够深的。")
+                .dialog("A clean swing starts with your feet. The club comes second.", "挥杆想打稳，先站稳。球杆是后一步。")
+                .dialog("The shortest route to the hole usually has the longest grass.", "到球洞最近的那条路，草往往长得最高。")
+                .when("near:confluence:angler", "The Angler calls my water hazard prime fishing territory. We disagree.", "渔夫说我的水障碍区是钓鱼宝地。我俩看法不一样。")
+                .when("wind", "Hold on to your scorecard. This wind doesn't care how well you played.", "记分卡拿稳，这风可不在乎你打得好不好。")
                 .build());
         consumer.accept(NpcEntities.SKELETON_MERCHANT, npc()
                 .dialog("No flesh, no fuss. Take a look at my wares.", "没皮没肉，倒也省心。看看我的货吧。")
                 .dialog("The moon changes, and so does my stock.", "月相变了，我的货物也会变。")
+                .dialog("The caves have plenty of shortcuts. Try the ones with fewer webs.", "洞穴里近路不少，挑蛛网少一点的走。")
+                .dialog("I set aside all the treasure the spiders wouldn't trade for.", "蜘蛛不肯拿来交易的宝贝，我全留着了。")
+                .dialog("Folks keep throwing bones at me. As if I needed spares.", "老有人拿骨头扔我，好像我还缺备用件似的。")
+                .when("graveyard", "Finally, a place where nobody asks why I look so pale.", "终于到了个没人问我为什么脸色这么白的地方。")
+                .when("near:confluence:merchant", "The Merchant says I undercut him. Down here I certainly sell under him.", "商人说我把价格压到他底下了。我在地底卖，确实在他下头。")
                 .build());
         consumer.accept(NpcEntities.TRAVELING_MERCHANT, npc()
                 .dialog("Hmm, you look like you could use an Angel Statue! They slice, and dice, and make everything nice!", "嗯，看上去你会使用天使雕像！他们切片，又切丁，让一切都如此美好！")
@@ -294,13 +467,24 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("Come and have a look! One pound fish! Very, very good! One pound fish!", "看一看，瞧一瞧！一斤重的鱼！新鲜味美！一斤重的鱼！")
                 .dialog("If you're looking for junk, you've come to the wrong place.", "如果你是在找垃圾，那就来错地方了。")
                 .dialog("A thrift shop?  No, I am only selling the highest quality items on the market.", "旧货店？不，我只卖市场上的尖货。")
+                .when("near:confluence:merchant", "The local Merchant calls these prices exotic. So are the wares.", "本地商人说我的价格够稀奇，我的货也一样。")
+                .when("near:confluence:guide", "Ask the Guide how I got here sometime. He'll need a bigger map.", "有空问问向导我从哪条路来的。他得换张大点的地图。")
+                .when("near:confluence:clothier", "The Clothier keeps an eye out for my fabrics. Do you want a look before he does?", "服装商一直盯着我这批料子。想赶在他前头瞧瞧吗？")
+                .when("rain", "The rain followed me halfway here. Fortunately the merchandise stayed dry.", "雨跟了我半路。好在货一直是干的。")
+                .when("storm", "If there's a bargain you're after, make it before the next bolt of lightning.", "真看上了就趁下一道闪电劈下来之前谈妥。")
+                .when("wind", "I travel light, but I'd rather my stock didn't take that literally.", "我出门行李带得轻，可没想让货物真飞起来。")
+                .when("party", "Shopping is a perfectly good way to celebrate, if you ask me.", "要我说，买东西也算一种很不错的庆祝方式。")
+                .when("graveyard", "I sell to customers with a pulse. It helps when we haggle.", "我还是卖给有脉搏的客人吧，讲价的时候方便些。")
                 .build());
         consumer.accept(NpcEntities.OLD_MAN, npc()
-                .dialog("I cannot let you enter until you free me of my curse.", "如果你不解除我的诅咒，我是不会让你进的。")
-                .dialog("Stranger, do you possess the strength to defeat my master?", "陌生人，你是否拥有能打败我主人的力量？")
-                .dialog("Defeat my master, and I will grant you passage into the Dungeon.", "打败我的主人，我就让你进入地牢。")
-                .dialog("Come back at night if you wish to enter.", "你要想进去的话就晚上再来。")
+                .priority("curse_day", "I cannot let you enter until you free me of my curse.", "如果你不解除我的诅咒，我是不会让你进的。")
+                .priority("curse_weak", "Stranger, do you possess the strength to defeat my master?", "陌生人，你是否拥有能打败我主人的力量？")
+                .priority("curse_ready", "Defeat my master, and I will grant you passage into the Dungeon.", "打败我的主人，我就让你进入地牢。")
+                .priority("curse_day", "Come back at night if you wish to enter.", "你要想进去的话就晚上再来。")
                 .text("curse", "Curse", "诅咒")
+                .priority("curse_day", "My master will not answer while the sun is up.", "太阳还在天上，我的主人不会应战。")
+                .priority("curse_weak", "You look ill-prepared. I can summon him, but I cannot protect you.", "你看着还没准备好。我能召唤他，却护不了你。")
+                .priority("curse_ready", "You look ready. Say the word and I'll call him forth.", "你看着准备好了。你开口，我就把他叫出来。")
                 .build());
     }
 
@@ -327,7 +511,16 @@ public final class NPCDialogProvider implements DataProvider {
         Set<ResourceLocation> defined = new HashSet<>();
         gather((entity, npc) -> {
             validateDefinition(entity, npc, defined);
-            builder.put(entity.get(), new NPCDialog(IntStream.range(0, npc.dialogs().size()).mapToObj(index -> prefix(entity) + index).toList()));
+            List<String> defaults = new ArrayList<>();
+            List<NPCDialog.ConditionalLine> conditional = new ArrayList<>();
+            for (int i = 0; i < npc.dialogs().size(); i++) {
+                DialogLine line = npc.dialogs().get(i);
+                String key = prefix(entity) + i;
+                if (line.conditions().isEmpty()) defaults.add(key);
+                else
+                    conditional.add(new NPCDialog.ConditionalLine(key, line.conditions(), line.priority()));
+            }
+            builder.put(entity.get(), new NPCDialog(defaults, conditional));
         });
         Set<ResourceLocation> registered = NpcEntities.ENTITIES.getEntries().stream().map(npc -> Objects.requireNonNull(npc.getId())).collect(Collectors.toSet());
         if (!registered.equals(defined))
@@ -362,7 +555,8 @@ public final class NPCDialogProvider implements DataProvider {
 
     private record NPCDefinition(List<DialogLine> dialogs, List<NamedText> texts) {}
 
-    private record DialogLine(String english, String chinese) {}
+    private record DialogLine(String english, String chinese, List<String> conditions,
+                              boolean priority) {}
 
     private record NamedText(String suffix, String english, String chinese) {}
 
@@ -371,7 +565,17 @@ public final class NPCDialogProvider implements DataProvider {
         private final List<NamedText> texts = new ArrayList<>();
 
         private NPCDefinitionBuilder dialog(String english, String chinese) {
-            dialogs.add(new DialogLine(english, chinese));
+            dialogs.add(new DialogLine(english, chinese, List.of(), false));
+            return this;
+        }
+
+        private NPCDefinitionBuilder when(String conditions, String english, String chinese) {
+            dialogs.add(new DialogLine(english, chinese, List.of(conditions.split(" ")), false));
+            return this;
+        }
+
+        private NPCDefinitionBuilder priority(String conditions, String english, String chinese) {
+            dialogs.add(new DialogLine(english, chinese, List.of(conditions.split(" ")), true));
             return this;
         }
 

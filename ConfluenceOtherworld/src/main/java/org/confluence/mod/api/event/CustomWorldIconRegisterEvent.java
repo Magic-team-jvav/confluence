@@ -9,6 +9,9 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 import org.jetbrains.annotations.ApiStatus;
 
+/**
+ * 在模组事件总线上为特殊世界标记注册世界图标。
+ */
 public class CustomWorldIconRegisterEvent extends Event implements IModBusEvent {
     private final LongSet exists;
     private final Long2ObjectMap<ResourceLocation> toAdd = new Long2ObjectOpenHashMap<>();
@@ -17,6 +20,7 @@ public class CustomWorldIconRegisterEvent extends Event implements IModBusEvent 
         this.exists = new LongOpenHashSet(exists.keySet());
     }
 
+    /** 为世界标记指定图标。已有的内置图标优先，同一新标记使用最后一次注册的图标。 */
     public void register(long flag, ResourceLocation worldIcon) {
         if (!exists.contains(flag)) {
             toAdd.put(flag, worldIcon);

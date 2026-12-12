@@ -10,6 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.GamePhase;
+import org.confluence.mod.common.entity.ai.bt.leaf.CasterCycleAction;
 import org.confluence.mod.common.entity.monster.*;
 import org.confluence.mod.common.entity.monster.humanoid.FrozenZombie;
 import org.confluence.mod.common.entity.monster.humanoid.RaincoatZombie;
@@ -382,7 +383,7 @@ public final class MonsterEntities {
     /// ------------------------------------------------------------------
     /// ------------------------------------------------------------------
 
-    /// 木乃伊（1.20 `:308`，按脚下沙块分型；`JumpProfile` 传 `null`，`mummy=true`）。
+    /// 木乃伊的变种由脚下的沙块决定。
     public static final DeferredHolder<EntityType<?>, EntityType<JumpingWarriorMonster>> MUMMY = withAttributes(registerJumpingLand("mummy", "木乃伊", 0.75F, 1.95F, null, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, BaseWarriorMonster.LandSoundProfile.ROUTINE, 1.0, true),
             () -> CreatureAttributeBuilder.creature().maxHealth(68).armor(8).armorToughness(3).attackDamage(26).followRange(48).attackKnockback(1).knockbackResistance(0.46).stepHeight(3.2).jumpStrength(0.5)
                     .state(JumpingWarriorMonster.CombatState.WOUNDED, state -> state.multiply(Attributes.MOVEMENT_SPEED, 2))
@@ -654,6 +655,7 @@ public final class MonsterEntities {
                     .projectile(ModEntities.FIRE_IMP_PROJECTILE, projectile -> projectile.damage(byWorldPhase(16, 28, 42)))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(14).armor(8).armorToughness(3))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(41).attackDamage(14).armor(8).armorToughness(3))
+                    .bossBalance(new FireImp.Balance(new CasterCycleAction.Timing(1, 200, 20, 50, 8, 83), 3))
                     .build());
 
     public static final DeferredHolder<EntityType<?>, EntityType<Gastropod>> GASTROPOD = withAttributes(registerEntity("gastropod", "腹足怪", EntityType.Builder.of(Gastropod::new, MobCategory.MONSTER).sized(0.7F, 0.75F).clientTrackingRange(10)),
@@ -726,7 +728,9 @@ public final class MonsterEntities {
                             .multiply(Attributes.MAX_HEALTH, 3.2)
                             .multiply(LibAttributes.getAttackDamage(), 2.6)
                             .multiply(Attributes.ARMOR, 3))
-                    .armorToughness(0).build());
+                    .armorToughness(0)
+                    .bossBalance(new LittleHornet.Balance(2.0, 20, 64, 28))
+                    .build());
 
     /// 沙虫的段体与本体（`registerWorm` 系列见下面的辅助方法）。
     public static final DeferredHolder<EntityType<?>, EntityType<BaseWormPart>> TOMB_CRAWLER_SEGMENT = registerWormSegment("tomb_crawler_segment", "墓穴爬虫体节");
@@ -1262,16 +1266,21 @@ public final class MonsterEntities {
             () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(14).armorToughness(6).attackDamage(37).movementSpeed(0.35).followRange(32).knockbackResistance(0.82).gravity(0).build());
 
     public static final DeferredHolder<EntityType<?>, EntityType<VisualNeuron>> VISUAL_NEURON = withAttributes(registerEntity("visual_neuron", "视神经元", EntityType.Builder.of(VisualNeuron::new, MobCategory.MONSTER).sized(1.2F, 1.2F).clientTrackingRange(10)),
-            () -> CreatureAttributeBuilder.creature().maxHealth(45).armor(5).armorToughness(2).attackDamage(10).followRange(0).attackKnockback(0).knockbackResistance(0.1).build());
+            () -> CreatureAttributeBuilder.creature().maxHealth(45).armor(5).armorToughness(2).attackDamage(10).followRange(0).attackKnockback(0).knockbackResistance(0.1)
+                    .bossBalance(new VisualNeuron.Balance(1.05, 0.5))
+                    .build());
 
     public static final DeferredHolder<EntityType<?>, EntityType<TheHungry>> THE_HUNGRY = withAttributes(registerEntity("the_hungry", "饿鬼", EntityType.Builder.of(TheHungry::new, MobCategory.MONSTER).sized(1F, 1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(88).armor(8).armorToughness(3).attackDamage(16).followRange(32).attackKnockback(0.75).knockbackResistance(1)
                     .state(TheHungry.FeedingState.WOUNDED_OWNER, state -> state.attackDamage(24).armor(9).attribute(Attributes.ARMOR_TOUGHNESS, 4))
                     .state(TheHungry.FeedingState.CRITICAL_OWNER, state -> state.attackDamage(32).armor(14).attribute(Attributes.ARMOR_TOUGHNESS, 6))
+                    .bossBalance(new TheHungry.Balance(0.35, 60, 1.0F))
                     .build());
 
     public static final DeferredHolder<EntityType<?>, EntityType<HillHungry>> HILL_HUNGRY = withAttributes(registerEntity("hill_hungry", "饿鬼", EntityType.Builder.of(HillHungry::new, MobCategory.MONSTER).sized(1.0F, 1.0F).clientTrackingRange(10)),
-            () -> CreatureAttributeBuilder.creature().maxHealth(87).armor(8).attackDamage(15).followRange(32).attackKnockback(0.75).knockbackResistance(1).armorToughness(3).build());
+            () -> CreatureAttributeBuilder.creature().maxHealth(87).armor(8).attackDamage(15).followRange(32).attackKnockback(0.75).knockbackResistance(1).armorToughness(3)
+                    .bossBalance(new TheHungry.Balance(0.35, 60, 1.0F))
+                    .build());
 
     private static DeferredHolder<EntityType<?>, EntityType<BaseSlime>> registerSlime(String name, boolean passiveByDay, int size, boolean honeyConvertible) {
         return registerEntity(name, EntityType.Builder.<BaseSlime>of((entityType, level) -> new BaseSlime(entityType, level, passiveByDay, size, honeyConvertible), MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10));

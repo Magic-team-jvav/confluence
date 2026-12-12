@@ -47,6 +47,7 @@ import org.confluence.mod.common.entity.TreasureBagItemEntity;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.FireImp;
 import org.confluence.mod.common.entity.monster.SimpleWormMonster;
 import org.confluence.mod.common.entity.monster.TheHungry;
@@ -69,10 +70,6 @@ import java.util.*;
 /// 各自维护射击或吐出水蛭的节奏。墙面布局由一个持久化种子生成，因此仍保留
 /// 墙面外观使用持久随机布局，保证区块重载后不会换成另一套眼、嘴和饿鬼位置。
 public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
-    /// FTW 模式每 tick 尝试召唤火焰小鬼的概率分母。
-    private static final int FTW_IMP_SPAWN_CHANCE = 60;
-    /// 同一肉墙附近最多同时存在的火焰小鬼数量。
-    private static final int FTW_IMP_LIMIT = 4;
     /// 统计已存在火焰小鬼的搜索半径，单位格。
     private static final double FTW_IMP_SEARCH_RANGE = 64.0;
     /// 每次召唤小鬼寻找可站立落点的最大尝试次数。
@@ -92,6 +89,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     private static final double FINISH_LINE_DISTANCE = 2000.0;
     /// 地形处理网格的水平采样数量。
     private static final int GRID_SIZE_X = 40;
+    private final Balance balance = bossBalance(Balance.class);
     private final Map<UUID, Long> contactHits = new HashMap<>();
     /// 地形处理网格的竖直采样数量。
     private static final int GRID_SIZE_Y = 30;
@@ -110,13 +108,6 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     /// 区块票据在未刷新时保留的时间，单位 tick。
     private static final int CHUNK_RETENTION_TICKS = 30 * 20;
 
-    /// 饿鬼重新生成的基础间隔，单位 tick。
-    private static final int HUNGRY_RESPAWN_INTERVAL = 1200;
-    /// 同一玩家同时分配到的嘴部攻击实体上限。
-    private static final int MAX_ASSIGNED_MOUTHS = 2;
-    /// 同一玩家同时分配到的眼部攻击实体上限。
-    private static final int MAX_ASSIGNED_EYES = 4;
-
     /// 火焰小鬼随机落点的水平坐标取值宽度，单位格。
     private static final int FTW_IMP_HORIZONTAL_SPAWN_WIDTH = 25;
     /// 火焰小鬼随机落点的水平坐标中心偏移，单位格。
@@ -130,12 +121,10 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     private static final double PURSUIT_MOMENTUM = 0.91D;
     /// 肉墙属性移动速度转为前进加速度的系数。
     private static final double PURSUIT_ACCELERATION_FACTOR = 0.125D;
-    /// 空闲饿鬼锚点每次检查时重新生成饿鬼的概率。
-    private static final float HUNGRY_RESPAWN_CHANCE = 0.4F;
 
     private Vec3 initialPosition = Vec3.ZERO;
     private long layoutSeed;
-    private int hungryTimer = HUNGRY_RESPAWN_INTERVAL;
+    private int hungryTimer = balance.hungryRespawnInterval();
     private boolean hungryInitialized;
     private boolean layoutGenerated;
     private boolean needsInitialPlacement;
@@ -144,6 +133,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     private final List<Vec3> mouthAnchors = new ArrayList<>();
     private final List<Vec3> hungryAnchors = new ArrayList<>();
     private WallOfFleshPart[] wallParts = new WallOfFleshPart[0];
+    private static final EntityDataAccessor<Integer> FORWARD = SynchedEntityData.defineId(WallOfFlesh.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> PART_TARGETS = SynchedEntityData.defineId(WallOfFlesh.class, EntityDataSerializers.COMPOUND_TAG);
     private final List<WallOfFleshEye> eyes = new ArrayList<>();
     private final List<WallOfFleshMouth> mouths = new ArrayList<>();
@@ -159,7 +149,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         struckPart = part;
         struckPartPosition = part.getBoundingBox().getCenter();
         try {
-            return hurt(source, amount);
+            return super.hurtFromPart((Entity) part, source, amount);
         } finally {
             struckPart = previous;
             struckPartPosition = previousPosition;
@@ -293,7 +283,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     }
 
     private void buildRewardSite(BlockPos center, boolean frame) {
-        /// 与 1.21 一致：整座奖励保护框等概率使用魔矿砖或猩红矿砖。
+        // 整个保护框使用同一种砖。
         BlockState frameState = (random.nextBoolean() ? DecorativeBlocks.DEMONITE_ORE_BRICKS
                 : DecorativeBlocks.CRIMTANE_ORE_BRICKS).FULL.get().defaultBlockState();
         int radius = frame ? 2 : 1;
@@ -354,6 +344,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         super.defineSynchedData(builder);
         builder.define(DATA_PHASE_TWO, false);
         builder.define(PART_TARGETS, new CompoundTag());
+        builder.define(FORWARD, -1);
     }
 
     @Override
@@ -383,10 +374,17 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         return new Vec3(direction.getStepX(), 0.0, direction.getStepZ());
     }
 
+    @Override
+    public Direction getDirection() {
+        int direction = entityData.get(FORWARD);
+        return direction < 0 ? super.getDirection() : Direction.from2DDataValue(direction);
+    }
+
     public void setForward(Direction direction) {
         if (direction.getAxis().isVertical()) {
             throw new IllegalArgumentException("Wall of Flesh requires a horizontal direction: " + direction);
         }
+        entityData.set(FORWARD, direction.get2DDataValue());
         float rotation = direction.toYRot();
         LibEntityUtils.setEntityYaw(this, rotation);
     }
@@ -480,6 +478,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
             return;
         }
 
+        if (entityData.get(FORWARD) < 0) setForward(super.getDirection());
         ServerLevel serverLevel = (ServerLevel) level();
         WallChunkRetention.expire(serverLevel, serverLevel.getGameTime());
         if (tickCount % CHUNK_REFRESH_INTERVAL == 0) {
@@ -518,7 +517,8 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         if (current instanceof Player player ? isValidCurrentCombatPlayer(player) : isValidFrontTarget(current)) {
             return;
         }
-        setTarget(findCombatPlayer());
+        LivingEntity selected = selectCombatTarget(current);
+        setTarget(isValidFrontTarget(selected) ? selected : findCombatPlayer());
     }
 
     @Override
@@ -554,6 +554,17 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     /// 墙后的参战者仍属于当前战斗，必须由狂卷之舌拉回墙前，而不是被当作无目标脱战。
     public boolean isBehindWall(LivingEntity living) {
         return living.position().subtract(position()).dot(getForwardVector()) < 0.0;
+    }
+
+    /// 拖拽只由玩家越过墙面或远离推进方向触发，离开侧翼不等于跑到墙后。
+    public boolean shouldStartTongue(LivingEntity living) {
+        double advance = living.position().subtract(position()).dot(getForwardVector());
+        return advance < 0 || advance > PURSUIT_DEPTH + 12;
+    }
+
+    public boolean hasReachedTongueSafeZone(LivingEntity living) {
+        double advance = living.position().subtract(position()).dot(getForwardVector());
+        return advance >= 9 && living.getBoundingBox().intersects(getPursuitBox());
     }
 
     boolean isValidFrontTarget(@Nullable LivingEntity target) {
@@ -613,7 +624,8 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     private void updateHorrifiedPlayers() {
         AABB pursuitBox = getPursuitBox();
         for (Player player : level().players()) {
-            if ((player.isCreative() && !isDeveloperTarget(player)) || player.isSpectator()) {
+            if (player.isCreative() || player.isSpectator()) {
+                if (HorrifiedEffect.isBoundTo(player, this)) HorrifiedEffect.clearBinding(player);
                 continue;
             }
             // 首次进入战斗带立即绑定，避免玩家在效果刷新前穿到背面后被当作无目标。
@@ -690,10 +702,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
             wallParts[index].setId(id + index + 1);
     }
 
-    /// 初次追踪携带实际布局，晚加入玩家不依赖先前广播，也不独立生成眼嘴。
-    ///
-    /// NeoForge 的 `IEntityWithComplexSpawn` 约定用 `RegistryFriendlyByteBuf`，
-    /// 但本方法只写基础类型，写法与 1.20 完全一致。
+    /// 首次追踪时同步眼睛和嘴的位置，保证中途加入的玩家看到相同的布局。
     @Override
     public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
         buffer.writeLong(layoutSeed);
@@ -764,8 +773,8 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         List<Player> players = level().players().stream()
                 .filter(player -> super.isValidCurrentCombatPlayer(player) && isValidFrontTarget(player))
                 .map(player -> (Player) player).toList();
-        assignNearestParts(players, livingParts(eyes), MAX_ASSIGNED_EYES, eyeAssignments);
-        assignNearestParts(players, livingParts(mouths), MAX_ASSIGNED_MOUTHS, mouthAssignments);
+        assignNearestParts(players, livingParts(eyes), balance.maxAssignedEyes(), eyeAssignments);
+        assignNearestParts(players, livingParts(mouths), balance.maxAssignedMouths(), mouthAssignments);
         CompoundTag targets = new CompoundTag();
         for (WallOfFleshPart part : wallParts) {
             LivingEntity target = getAssignedTarget(part);
@@ -834,12 +843,11 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         }
     }
 
-
     /// FTW 以独立随机节拍补充火焰小鬼；落点只从已加载且可站立的位置中选择。
     private void tickFireImps() {
-        if (!isFtw() || getTarget() == null || random.nextInt(FTW_IMP_SPAWN_CHANCE) != 0 || !(level() instanceof ServerLevel serverLevel))
+        if (!isFtw() || getTarget() == null || random.nextInt(balance.ftwImpSpawnChance()) != 0 || !(level() instanceof ServerLevel serverLevel))
             return;
-        if (level().getEntitiesOfClass(FireImp.class, getBoundingBox().inflate(FTW_IMP_SEARCH_RANGE), LivingEntity::isAlive).size() >= FTW_IMP_LIMIT)
+        if (level().getEntitiesOfClass(FireImp.class, getBoundingBox().inflate(FTW_IMP_SEARCH_RANGE), LivingEntity::isAlive).size() >= balance.ftwImpLimit())
             return;
         for (int attempt = 0; attempt < FTW_IMP_SPAWN_ATTEMPTS; attempt++) {
             BlockPos pos = getTarget().blockPosition().offset(random.nextInt(FTW_IMP_HORIZONTAL_SPAWN_WIDTH) - FTW_IMP_HORIZONTAL_SPAWN_OFFSET, random.nextInt(FTW_IMP_VERTICAL_SPAWN_HEIGHT) - FTW_IMP_VERTICAL_SPAWN_OFFSET, random.nextInt(FTW_IMP_HORIZONTAL_SPAWN_WIDTH) - FTW_IMP_HORIZONTAL_SPAWN_OFFSET);
@@ -868,9 +876,9 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
             return;
         }
         if (!isExpert()) return;
-        hungryTimer = HUNGRY_RESPAWN_INTERVAL;
+        hungryTimer = balance.hungryRespawnInterval();
         for (Vec3 anchor : hungryAnchors) {
-            if (!hasLivingHungryAt(anchor) && random.nextFloat() < HUNGRY_RESPAWN_CHANCE) {
+            if (!hasLivingHungryAt(anchor) && random.nextFloat() < balance.hungryRespawnChance()) {
                 spawnHungry(anchor, true);
             }
         }
@@ -987,6 +995,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("ConfluenceForward", getDirection().get2DDataValue());
         tag.putBoolean(PHASE_TWO_TAG, isPhaseTwo());
         tag.putDouble(INITIAL_X_TAG, initialPosition.x);
         tag.putDouble(INITIAL_Y_TAG, initialPosition.y);
@@ -999,6 +1008,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setForward(tag.contains("ConfluenceForward") ? Direction.from2DDataValue(tag.getInt("ConfluenceForward")) : super.getDirection());
         entityData.set(DATA_PHASE_TWO, tag.getBoolean(PHASE_TWO_TAG));
         updateHealthPhase();
         initialPosition = new Vec3(tag.getDouble(INITIAL_X_TAG), tag.getDouble(INITIAL_Y_TAG), tag.getDouble(INITIAL_Z_TAG));
@@ -1106,4 +1116,16 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
             final Map<ChunkPos, Long> expirations = new HashMap<>();
         }
     }
+
+    /// @param ftwImpSpawnChance     FTW 模式每 tick 尝试召唤火焰小鬼的概率分母。
+    /// @param ftwImpLimit           同一肉墙附近最多同时存在的火焰小鬼数量。
+    /// @param hungryRespawnInterval 饿鬼重新生成的基础间隔，单位 tick。
+    /// @param maxAssignedMouths     同一玩家同时分配到的嘴部攻击实体上限。
+    /// @param maxAssignedEyes       同一玩家同时分配到的眼部攻击实体上限。
+    /// @param hungryRespawnChance   空闲饿鬼锚点每次检查时重新生成饿鬼的概率。
+    public record Balance(
+            int ftwImpSpawnChance, int ftwImpLimit, int hungryRespawnInterval,
+            int maxAssignedMouths,
+            int maxAssignedEyes, float hungryRespawnChance
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

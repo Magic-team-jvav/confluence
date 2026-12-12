@@ -11,10 +11,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.confluence.lib.network.IPacketC2S;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.player.GrapplingHookThrowEvent;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.entity.hook.AbstractHookEntity;
 import org.confluence.mod.common.init.ModEffects;
@@ -53,6 +55,8 @@ public record HookThrowingPacketC2S(boolean throwing, int id) implements IPacket
             ItemStack itemStack = extraInventory.getHook(false);
             if (!(itemStack.getItem() instanceof BaseHookItem item)) return;
             if (item.canHook(level, extraInventory, itemStack)) {
+                var event = new GrapplingHookThrowEvent(player, itemStack, item.getHookVelocity());
+                if (NeoForge.EVENT_BUS.post(event).isCanceled()) return;
                 ListTag listTag = LibUtils.getItemStackNbt(itemStack).getList("hooks", Tag.TAG_COMPOUND);
                 BaseHookItem.HookType hookType = item.getHookType();
                 if (hookType == BaseHookItem.HookType.SINGLE) {
@@ -74,8 +78,8 @@ public record HookThrowingPacketC2S(boolean throwing, int id) implements IPacket
                 }
 
                 AbstractHookEntity hook = item.getHook(itemStack, item, player, level);
-                hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, item.getHookVelocity(), 0.5F);
-                level.addFreshEntity(hook);
+                hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, event.getVelocity(), 0.5F);
+                if (!level.addFreshEntity(hook)) return;
                 LibUtils.updateItemStackNbt(itemStack, nbt -> {
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("id", hook.getId());

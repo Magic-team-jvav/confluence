@@ -52,6 +52,7 @@ public class TheHungry extends BaseFlyingMonster implements BossOwnedEntity {
 
     private FeedingState appliedFeedingState;
 
+    private final Balance balance = bossBalance(Balance.class);
     private final BossOwnerTracker<BaseBoss> ownerTracker = new BossOwnerTracker<>(BaseBoss.class);
     private Vec3 leashPos = Vec3.ZERO;
     private Vec3 anchor = Vec3.ZERO;
@@ -148,6 +149,10 @@ public class TheHungry extends BaseFlyingMonster implements BossOwnedEntity {
         return suppressLoot;
     }
 
+    double maximumPursuitSpeed() {
+        return balance.maximumPursuitSpeed();
+    }
+
     double minimumDistance() {
         return minimumDistance;
     }
@@ -233,7 +238,9 @@ public class TheHungry extends BaseFlyingMonster implements BossOwnedEntity {
             if (tickCount > 0 && tickCount % 60 == 0) discard();
             return;
         }
-        if (tickCount > 0 && tickCount % 60 == 0) hurt(damageSources().starve(), 1.0F);
+        if (tickCount > 0 && tickCount % balance.starvationInterval() == 0) {
+            hurt(damageSources().starve(), balance.starvationDamage());
+        }
         clearIllegalFreeTarget();
     }
 
@@ -359,4 +366,11 @@ public class TheHungry extends BaseFlyingMonster implements BossOwnedEntity {
     }
 
     public enum FeedingState {ATTACHED, WOUNDED_OWNER, CRITICAL_OWNER}
+
+    /// @param maximumPursuitSpeed 追击时的最大移动速度，单位格/刻。
+    /// @param starvationInterval  自由饿鬼失去本体后承受饥饿伤害的间隔，单位刻。
+    /// @param starvationDamage    失去本体后每次受到的饥饿伤害。
+    public record Balance(double maximumPursuitSpeed, int starvationInterval,
+                          float starvationDamage)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

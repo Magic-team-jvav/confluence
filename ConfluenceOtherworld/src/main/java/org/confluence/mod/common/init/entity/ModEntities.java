@@ -21,10 +21,7 @@ import org.confluence.mod.common.entity.flail.*;
 import org.confluence.mod.common.entity.hook.*;
 import org.confluence.mod.common.entity.minecart.*;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
-import org.confluence.mod.common.entity.mount.RideableBeeMountEntity;
-import org.confluence.mod.common.entity.mount.RideableLavaSharkMountEntity;
-import org.confluence.mod.common.entity.mount.RideableSlimeMountEntity;
-import org.confluence.mod.common.entity.mount.RideableUnicornMountEntity;
+import org.confluence.mod.common.entity.mount.*;
 import org.confluence.mod.common.entity.projectile.*;
 import org.confluence.mod.common.entity.projectile.arrow.*;
 import org.confluence.mod.common.entity.projectile.bomb.*;
@@ -53,7 +50,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
-
 
 public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Confluence.MODID);
@@ -325,6 +321,22 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<HostileParticleProjectile>> WALL_OF_FLESH_LASER = register("wall_of_flesh_laser", "血肉墙激光", id -> EntityType.Builder.<HostileParticleProjectile>of((type, level) -> new HostileParticleProjectile(type, level, HostileParticleProjectile.Variant.WALL_OF_FLESH_LASER), MobCategory.MISC).sized(0.35F, 0.35F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
 
+    /// 普通黑洞与二技能黑洞。炮击标记沿用普通黑洞的尺寸和初速度。
+    public static final PrimeSkillProjectile.Vortex ARM_VORTEX = new PrimeSkillProjectile.Vortex(
+            3.3F, 0.8, 100, 16, 0.112, 0.8F
+    );
+    public static final PrimeSkillProjectile.VortexAttack ARM_VORTEX_ATTACK =
+            new PrimeSkillProjectile.VortexAttack(0.48, 10, 2.4);
+    public static final PrimeSkillProjectile.Vortex PRIME_SINGULARITY = new PrimeSkillProjectile.Vortex(
+            6.6F, 0.65, 200, 32, 0.14, 1.0F
+    );
+    public static final PrimeSkillProjectile.SingularityPull SINGULARITY_PULL =
+            new PrimeSkillProjectile.SingularityPull(90, 1.35, 0.48, 0.34, 0.72);
+    /// 黑洞寿命结束后，坍缩至爆炸所需的刻数。
+    public static final int VORTEX_IMPLOSION_TICKS = 50;
+    public static final DeferredHolder<EntityType<?>, EntityType<PrimeSkillProjectile>> PRIME_SKILL_PROJECTILE = register(
+            "prime_skill_projectile", "机械骷髅王技能弹幕", id -> EntityType.Builder.of(PrimeSkillProjectile::new, MobCategory.MISC)
+                    .sized(0.65F, 0.65F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<PrimeLaserProjectile>> PRIME_LASER = register("prime_laser", "机械激光", id -> EntityType.Builder.of(PrimeLaserProjectile::new, MobCategory.MISC).sized(0.35F, 0.35F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<PlanteraProjectile>> PLANTERA_SEED = register("plantera_seed", "世纪之花种子", id -> EntityType.Builder.<PlanteraProjectile>of((type, level) -> new PlanteraProjectile(type, level, PlanteraProjectile.Variant.SEED), MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
@@ -406,10 +418,24 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BaseBulletEntity>> BASE_BULLET_ENTITY = register("base_bullet", "子弹", id -> EntityType.Builder.<BaseBulletEntity>of(BaseBulletEntity::new, MobCategory.MISC).sized(0.1F, 0.1F).clientTrackingRange(16).updateInterval(1).setShouldReceiveVelocityUpdates(false).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<CustomBulletEntity>> GRAVITY_BULLET_ENTITY = register("gravity_bullet", "重力子弹", id -> EntityType.Builder.<CustomBulletEntity>of(CustomBulletEntity::new, MobCategory.MISC).sized(0.1F, 0.1F).clientTrackingRange(16).updateInterval(1).setShouldReceiveVelocityUpdates(false).build(id.toString()));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<RideableUnicornMountEntity>> RIDEABLE_UNICORN = register("rideable_unicorn", "独角兽坐骑", id -> EntityType.Builder.of(RideableUnicornMountEntity::new, MobCategory.MISC).sized(1.2F, 1.6F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<RideableLavaSharkMountEntity>> RIDEABLE_LAVA_SHARK = register("rideable_lava_shark", "岩浆鲨坐骑", id -> EntityType.Builder.of(RideableLavaSharkMountEntity::new, MobCategory.MISC).sized(1.5F, 0.8F).fireImmune().clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<RideableSlimeMountEntity>> RIDEABLE_SLIME = register("rideable_slime", "史莱姆坐骑", id -> EntityType.Builder.of(RideableSlimeMountEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<RideableBeeMountEntity>> RIDEABLE_BEE = register("rideable_bee", "蜜蜂坐骑", id -> EntityType.Builder.of(RideableBeeMountEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<RideableUnicornMountEntity>> RIDEABLE_UNICORN = register("rideable_unicorn", "独角兽坐骑", id -> EntityType.Builder.<RideableUnicornMountEntity>of(
+            AbstractMountEntity.factory(RideableUnicornMountEntity::new, new RideableUnicornMountEntity.Balance(
+                    new AbstractMountEntity.Motion(1.1, 0.0155, 0.08, 0.2F), 0.9, 1.25, 0.92, 60F,
+                    0.4F, 18F, 45F, 0.3F, 0.3F
+            )), MobCategory.MISC).sized(1.2F, 1.6F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<RideableLavaSharkMountEntity>> RIDEABLE_LAVA_SHARK = register("rideable_lava_shark", "岩浆鲨坐骑", id -> EntityType.Builder.<RideableLavaSharkMountEntity>of(
+            AbstractMountEntity.factory(RideableLavaSharkMountEntity::new, new RideableLavaSharkMountEntity.Balance(
+                    new AbstractMountEntity.Motion(0.2, 0.05, 0.08, 0F), 1.3, 0.2, 0.5, -0.2
+            )), MobCategory.MISC).sized(1.5F, 0.8F).fireImmune().clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<RideableSlimeMountEntity>> RIDEABLE_SLIME = register("rideable_slime", "史莱姆坐骑", id -> EntityType.Builder.<RideableSlimeMountEntity>of(
+            AbstractMountEntity.factory(RideableSlimeMountEntity::new, new RideableSlimeMountEntity.Balance(
+                    new AbstractMountEntity.Motion(0.367, 0.12, 0.12, 0.5F), 2.18, 40F, 10F, 0.5, 0.5
+            )), MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<RideableBeeMountEntity>> RIDEABLE_BEE = register("rideable_bee", "蜜蜂坐骑", id -> EntityType.Builder.<RideableBeeMountEntity>of(
+            AbstractMountEntity.factory(RideableBeeMountEntity::new, new RideableBeeMountEntity.Balance(
+                    new AbstractMountEntity.Motion(0.183, 0.09, 0.03, 0F), 0.55, 0.727, 0.035, 214, 54,
+                    0.1, 0.4, 12, 7
+            )), MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
 
     public static <T extends LivingEntity> DeferredHolder<EntityType<?>, EntityType<T>> withAttributes(DeferredHolder<EntityType<?>, EntityType<T>> type, Supplier<CreatureAttributeBuilder.Definition> attributes) {
         ATTRIBUTES.put(type, attributes);
@@ -418,6 +444,14 @@ public final class ModEntities {
 
     public static @Nullable CreatureAttributeBuilder.Definition creatureAttributes(EntityType<?> type) {
         return CREATURE_DEFINITIONS.get(type);
+    }
+
+    public static <T extends CreatureAttributeBuilder.BossBalance> T bossBalance(EntityType<?> entityType, Class<T> type) {
+        var definition = creatureAttributes(entityType);
+        if (definition == null || !type.isInstance(definition.bossBalance())) {
+            throw new IllegalStateException("Missing " + type.getSimpleName() + " for " + entityType);
+        }
+        return type.cast(definition.bossBalance());
     }
 
     /// 提供只读登记模板，供阶段属性数据生成器统一输出。

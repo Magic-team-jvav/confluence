@@ -33,6 +33,7 @@ import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibStreamCodecUtils;
+import org.confluence.mod.api.event.bestiary.BestiaryProgressEvent;
 import org.confluence.mod.api.event.bestiary.RegisterBestiaryKeyEvent;
 import org.confluence.mod.api.event.bestiary.ToBeBestiaryEntryEvent;
 import org.confluence.mod.common.data.map.PresetBestiaryEntry;
@@ -117,12 +118,17 @@ public enum Bestiary implements IGlobalData {
         if (!canBeSeenAsBestiaryEntry(living)) return;
 
         Bestiary.Entry entry = getOrCreateEntry(living);
+        float previousProgress = entry.unlockedProgress;
         entry.unlock();
         if (killed) {
             entry.killedByCount++;
         }
         if (!entry.isCompleted()) {
             entry.updateUnlockedProgress(living);
+        }
+
+        if (killed || entry.unlockedProgress != previousProgress) {
+            NeoForge.EVENT_BUS.post(new BestiaryProgressEvent(living, entry.key, entry.killedByCount, previousProgress, entry.unlockedProgress));
         }
 
         if (entry.killedByCount > 1) {

@@ -47,6 +47,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -57,6 +58,7 @@ import org.confluence.lib.util.LibMathUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.SecretFlagMatcher;
+import org.confluence.mod.api.event.loot.EnemyCoinDropEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.PlayerPiggyBankContainer;
 import org.confluence.mod.common.block.common.AetheriumCauldronBlock;
@@ -69,6 +71,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.MoneyDropSource;
 import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.entity.boss.BossOwnedEntity;
+import org.confluence.mod.common.entity.boss.BossSummons;
 import org.confluence.mod.common.entity.boss.WallOfFlesh;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.gameevent.GameEventSystem;
@@ -127,15 +130,20 @@ public final class ModUtils {
         return itemStack.is(PotionItems.BOTTLED_WATER) || itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
     }
 
-    public static void summonBoss(ServerLevel level, BlockPos pos, BaseBoss boss, boolean onSurface) {
+    /// 在触发点附近选择落点。地表高差超过 50 格时沿用触发点高度。
+    public static Vec3 getBossSpawnPosition(ServerLevel level, BlockPos pos, boolean onSurface) {
         double x = LibMathUtils.randomFromTo(level.random, pos.getX() + 0.5, 30.0, 50.0);
         double z = LibMathUtils.randomFromTo(level.random, pos.getZ() + 0.5, 30.0, 50.0);
         double y = (onSurface ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)) : pos.getY()) + 0.5;
         if (Math.abs(pos.getY() - y) > 50) {
             y = pos.getY();
         }
-        boss.setPos(x, y, z);
-        level.addFreshEntityWithPassengers(boss);
+        return new Vec3(x, y, z);
+    }
+
+    public static void summonBoss(ServerLevel level, BlockPos pos, BaseBoss boss, boolean onSurface) {
+        boss.setPos(getBossSpawnPosition(level, pos, onSurface));
+        BossSummons.summon(level, boss, MobSpawnType.EVENT, null);
     }
 
     public static void summonBoss(ServerLevel level, BlockPos pos, BaseBoss boss) {
@@ -176,6 +184,8 @@ public final class ModUtils {
         if (KillBoard.INSTANCE.isDefeated(BossEntities.PLANTERA.get())) {
             amount *= 1.5;
         }
+        if (amount <= 0) return;
+        amount = NeoForge.EVENT_BUS.post(new EnemyCoinDropEvent(living, damageSource, (int) amount)).getAmount();
         if (amount > 0 && damageSource instanceof AttachmentEntityDamageSource source && source.getOwner() != null && TCUtils.hasType(source.getOwner(), AccessoryItems.AUTO$GET$COIN)) {
             Coins coins = PlayerUtils.decodeCoin((long) amount);
             if (coins.platinum() > 0 || coins.gold() > 0) {

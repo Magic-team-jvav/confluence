@@ -17,10 +17,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.color.GlobalColors;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.world.MeteoriteLandingEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.init.ModSecretSeeds;
@@ -152,6 +154,8 @@ public enum MeteoriteTracker implements IGlobalData {
     }
 
     private void place(ServerLevel level, int chunkX, int chunkZ, BlockPos origin) {
+        if (NeoForge.EVENT_BUS.post(new MeteoriteLandingEvent.Pre(level, origin)).isCanceled())
+            return;
         LongList forced = new LongArrayList();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -165,14 +169,17 @@ public enum MeteoriteTracker implements IGlobalData {
         }
         boolean placed = false;
         try {
-            level.registryAccess().holderOrThrow(METEORITE).value().place(level, level.getChunkSource().getGenerator(), level.random, origin);
-            placed = true;
-        } catch (Exception ignored) {}
-        for (long key : forced) {
-            level.setChunkForced(ChunkPos.getX(key), ChunkPos.getZ(key), false);
+            placed = level.registryAccess().holderOrThrow(METEORITE).value().place(level, level.getChunkSource().getGenerator(), level.random, origin);
+        } catch (Exception exception) {
+            Confluence.LOGGER.error("Failed to generate meteorite at {}", origin, exception);
+        } finally {
+            for (long key : forced) {
+                level.setChunkForced(ChunkPos.getX(key), ChunkPos.getZ(key), false);
+            }
         }
 
         if (placed) {
+            NeoForge.EVENT_BUS.post(new MeteoriteLandingEvent.Post(level, origin));
             Component message = Component.translatable("event.confluence.meteorite").withColor(GlobalColors.MESSAGE.get());
             level.getServer().getPlayerList().broadcastSystemMessage(message, false);
             Confluence.LOGGER.debug("A meteorite has been landed, which at [{}]", origin.toShortString());

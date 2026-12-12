@@ -47,14 +47,14 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
     // 攻击与归位加速度、速度上限的单位均为方块/tick；归位用十 tick 渐进恢复。
     private static final double ATTACK_ACCELERATION = 0.16;
     private static final double RETURN_ACCELERATION = 0.5 / 10.0;
-    private static final double MAX_ATTACK_SPEED = 1.05;
-    private static final double MAX_RETURN_SPEED = 0.5;
     // 回到距编队点 2 方块内视为就位；偏航超过 45° 时先转向再发起下一轮攻击。
     private static final double READY_DISTANCE_SQR = 4.0;
     private static final double TURN_BACK_ANGLE = Math.PI / 4.0;
 
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(VisualNeuron.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> COMBAT_STATE = SynchedEntityData.defineId(VisualNeuron.class, EntityDataSerializers.INT);
+
+    private final Balance balance = bossBalance(Balance.class);
 
     private final BossOwnerTracker<BrainOfCthulhu> ownerTracker = new BossOwnerTracker<>(BrainOfCthulhu.class);
     private @Nullable Vec3 homePosition;
@@ -229,8 +229,8 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
 
         Vec3 desiredDirection = toTarget.normalize();
         Vec3 velocity = getDeltaMovement().scale(0.97D).add(desiredDirection.scale(ATTACK_ACCELERATION));
-        if (velocity.lengthSqr() > MAX_ATTACK_SPEED * MAX_ATTACK_SPEED) {
-            velocity = velocity.normalize().scale(MAX_ATTACK_SPEED);
+        if (velocity.lengthSqr() > balance.maxAttackSpeed() * balance.maxAttackSpeed()) {
+            velocity = velocity.normalize().scale(balance.maxAttackSpeed());
         }
         setDeltaMovement(velocity);
         faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
@@ -254,8 +254,8 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
         }
         if (toHome.lengthSqr() > 1.0E-6) {
             Vec3 velocity = getDeltaMovement().scale(0.9D).add(toHome.normalize().scale(RETURN_ACCELERATION));
-            if (velocity.lengthSqr() > MAX_RETURN_SPEED * MAX_RETURN_SPEED) {
-                velocity = velocity.normalize().scale(MAX_RETURN_SPEED);
+            if (velocity.lengthSqr() > balance.maxReturnSpeed() * balance.maxReturnSpeed()) {
+                velocity = velocity.normalize().scale(balance.maxReturnSpeed());
             }
             setDeltaMovement(velocity);
         }
@@ -407,4 +407,9 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
             return id == ATTACKING.id ? ATTACKING : RETURNING;
         }
     }
+
+    /// @param maxAttackSpeed 冲撞阶段的最大飞行速度，单位格/刻。
+    /// @param maxReturnSpeed 冲撞结束后的最大返回速度，单位格/刻。
+    public record Balance(double maxAttackSpeed, double maxReturnSpeed)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

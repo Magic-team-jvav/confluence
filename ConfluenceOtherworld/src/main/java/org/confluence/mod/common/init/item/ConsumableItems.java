@@ -10,7 +10,6 @@ import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
 import org.confluence.mod.common.component.LootComponent;
-import org.confluence.mod.common.entity.boss.*;
 import org.confluence.mod.common.entity.projectile.SparkleSlimeBalloonProjectile;
 import org.confluence.mod.common.entity.projectile.ThrownWaterProjectile;
 import org.confluence.mod.common.entity.projectile.bomb.*;
@@ -101,12 +100,12 @@ public class ConsumableItems {
     public static final DeferredItem<ModBoneMealItem> ROTTEN_BONE_DUST = registerItem("rotten_bone_dust", "朽骨齑尘", () -> new ModBoneMealItem(ModRarity.BLUE, "rotten_bone_dust"));
     public static final DeferredItem<ModBoneMealItem> BLOODSTAINED_POWDER = registerItem("bloodstained_powder", "血凝痂粉", () -> new ModBoneMealItem(ModRarity.BLUE, "bloodstained_powder"));
 
-    public static final DeferredItem<BossSummoningItem> SUSPICIOUS_LOOKING_EYE = registerItem("suspicious_looking_eye", "可疑眼球", () -> new BossSummoningItem(player -> LibDateUtils.isNight(player.level()), level -> new EyeOfCthulhu(BossEntities.EYE_OF_CTHULHU.get(), level)));
-    public static final DeferredItem<BossSummoningItem> SLIME_CROWN = registerItem("slime_crown", "史莱姆王冠", () -> new BossSummoningItem(player -> true, level -> new KingSlime(BossEntities.KING_SLIME.get(), level)));
-    public static final DeferredItem<BossSummoningItem> WORM_FOOD = registerItem("worm_food", "蠕虫诱饵", () -> new BossSummoningItem(player -> OverworldUtils.isCorruption(player.level().getBiome(player.blockPosition())), level -> new EaterOfWorlds(BossEntities.EATER_OF_WORLDS.get(), level)));
-    public static final DeferredItem<BossSummoningItem> BLOODY_SPINE = registerItem("bloody_spine", "血腥脊椎", () -> new BossSummoningItem(player -> OverworldUtils.isCrimson(player.level().getBiome(player.blockPosition())), level -> new BrainOfCthulhu(BossEntities.BRAIN_OF_CTHULHU.get(), level)));
-    public static final DeferredItem<BossSummoningItem> ABEEMINATION = registerItem("abeemination", "憎恶之蜂", () -> new BossSummoningItem(player -> OverworldUtils.isJungle(player.level().getBiome(player.blockPosition())), level -> new QueenBee(BossEntities.QUEEN_BEE.get(), level)));
-    public static final DeferredItem<BossSummoningItem> DEER_THING = registerItem("deer_thing", "鹿华", () -> new BossSummoningItem(player -> OverworldUtils.isSnowy(player.level().getBiome(player.blockPosition())), level -> new DeerClops(BossEntities.DEERCLOPS.get(), level)));
+    public static final DeferredItem<BossSummoningItem> SUSPICIOUS_LOOKING_EYE = registerItem("suspicious_looking_eye", "可疑眼球", () -> new BossSummoningItem(player -> LibDateUtils.isNight(player.level()), level -> BossEntities.EYE_OF_CTHULHU.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> SLIME_CROWN = registerItem("slime_crown", "史莱姆王冠", () -> new BossSummoningItem(player -> true, level -> BossEntities.KING_SLIME.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> WORM_FOOD = registerItem("worm_food", "蠕虫诱饵", () -> new BossSummoningItem(player -> OverworldUtils.isCorruption(player.level().getBiome(player.blockPosition())), level -> BossEntities.EATER_OF_WORLDS.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> BLOODY_SPINE = registerItem("bloody_spine", "血腥脊椎", () -> new BossSummoningItem(player -> OverworldUtils.isCrimson(player.level().getBiome(player.blockPosition())), level -> BossEntities.BRAIN_OF_CTHULHU.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> ABEEMINATION = registerItem("abeemination", "憎恶之蜂", () -> new BossSummoningItem(player -> OverworldUtils.isJungle(player.level().getBiome(player.blockPosition())), level -> BossEntities.QUEEN_BEE.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> DEER_THING = registerItem("deer_thing", "鹿华", () -> new BossSummoningItem(player -> OverworldUtils.isSnowy(player.level().getBiome(player.blockPosition())), level -> BossEntities.DEERCLOPS.get().create(level)));
     public static final DeferredItem<GelatinCrystalItem> GELATIN_CRYSTAL = registerItem("gelatin_crystal", "明胶水晶", GelatinCrystalItem::new);
 
     public static final DeferredItem<CustomRarityItem> GOLDEN_LOCK_BOX = registerItem("golden_lock_box", "金锁盒", () -> new CustomRarityItem(new Item.Properties().component(ModDataComponentTypes.LOOT.get(), new LootComponent(ModLootTables.GOLDEN_LOCK_BOX)), ModRarity.GREEN));

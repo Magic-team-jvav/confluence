@@ -14,6 +14,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.terra_curio.api.primitive.PrimitiveValue;
 import org.confluence.terra_curio.api.primitive.UnitValue;
 import org.confluence.terra_curio.api.primitive.ValueType;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
@@ -28,6 +29,9 @@ public final class ArmorSetBonusKey {
     private final Item legs;
     private final Item feet;
     private final int hash;
+    transient Map<ValueType<?, ? extends PrimitiveValue<?>>, PrimitiveValue<?>> types = Map.of();
+    transient @Nullable ResourceLocation id;
+    private transient @Nullable String descriptionKey;
 
     ArmorSetBonusKey(Item head, Item chest, Item legs, Item feet, int hash) {
         this.head = head;
@@ -51,19 +55,14 @@ public final class ArmorSetBonusKey {
         ));
     }
 
+    /// 未注册的装备组合返回 [#NONE_ID]。
     public static ResourceLocation getId(ArmorSetBonusKey key) {
         return Objects.requireNonNull(MAP.inverse().getOrDefault(key, NONE_ID));
     }
 
+    /// 未注册的标识返回 [#NONE]。
     public static ArmorSetBonusKey byId(ResourceLocation id) {
         return Objects.requireNonNull(MAP.getOrDefault(id, NONE));
-    }
-
-    static int mixHash(ItemLike head, ItemLike chest, ItemLike legs, ItemLike feet, boolean check) {
-        if (check && head == Items.AIR && chest == Items.AIR && legs == Items.AIR && feet == Items.AIR) {
-            throw new IllegalArgumentException("head, chest, legs and feet must at least one non-air");
-        }
-        return Objects.hash(head.asItem(), chest.asItem(), legs.asItem(), feet.asItem());
     }
 
     @Override
@@ -103,8 +102,6 @@ public final class ArmorSetBonusKey {
     }
 
     // region registration
-    transient Map<ValueType<?, ? extends PrimitiveValue<?>>, PrimitiveValue<?>> types;
-    transient ResourceLocation id;
 
     public <T, V extends PrimitiveValue<T>> void of(ValueType<T, V> type, T value) {
         types.put(type, type.newInstance(value));
@@ -128,7 +125,6 @@ public final class ArmorSetBonusKey {
     // endregion
 
     // region tooltip
-    private transient String descriptionKey;
 
     public String getDescriptionKey() {
         if (descriptionKey == null) {
@@ -142,4 +138,11 @@ public final class ArmorSetBonusKey {
         return descriptionKey;
     }
     // endregion
+
+    static int mixHash(ItemLike head, ItemLike chest, ItemLike legs, ItemLike feet, boolean check) {
+        if (check && head == Items.AIR && chest == Items.AIR && legs == Items.AIR && feet == Items.AIR) {
+            throw new IllegalArgumentException("head, chest, legs and feet must at least one non-air");
+        }
+        return Objects.hash(head.asItem(), chest.asItem(), legs.asItem(), feet.asItem());
+    }
 }

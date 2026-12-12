@@ -8,22 +8,26 @@ import org.confluence.lib.network.IPacketS2C;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.gui.npc.NPCDialogScreen;
 
-///
-public record OpenNPCDialogPacketS2C(int entityId, boolean canTrade) implements IPacketS2C {
+/// 发送开场白需要的服务端状态。首次获救的判定取自本次交互前后。
+public record OpenNPCDialogPacketS2C(int entityId, boolean canTrade, boolean rescued,
+                                     boolean homeless, int deaths) implements IPacketS2C {
     public static final Type<OpenNPCDialogPacketS2C> TYPE = Confluence.createType("open_npc_dialog");
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenNPCDialogPacketS2C> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, OpenNPCDialogPacketS2C::entityId,
             ByteBufCodecs.BOOL, OpenNPCDialogPacketS2C::canTrade,
+            ByteBufCodecs.BOOL, OpenNPCDialogPacketS2C::rescued,
+            ByteBufCodecs.BOOL, OpenNPCDialogPacketS2C::homeless,
+            ByteBufCodecs.VAR_INT, OpenNPCDialogPacketS2C::deaths,
             OpenNPCDialogPacketS2C::new
     );
 
     public OpenNPCDialogPacketS2C(int entityId) {
-        this(entityId, false);
+        this(entityId, false, false, false, 0);
     }
 
     @Override
     public void work(Player player) {
-        NPCDialogScreen.open(entityId, canTrade);
+        NPCDialogScreen.open(entityId, canTrade, rescued, homeless, deaths);
     }
 
     @Override

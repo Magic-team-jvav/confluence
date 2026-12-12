@@ -7,9 +7,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.network.IPacketC2S;
 import org.confluence.lib.util.LibStreamCodecUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.player.WormholeTeleportEvent;
 import org.confluence.mod.client.handler.WormholeHandler;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
@@ -47,6 +49,8 @@ public record WormholeToPlayerPacketC2S(UUID targetPlayerId, ByMod byMod) implem
             return;
         }
 
+        if (NeoForge.EVENT_BUS.post(new WormholeTeleportEvent(sourcePlayer, target)).isCanceled())
+            return;
         if (sourcePlayer.hasInfiniteMaterials()) {
             teleport(sourcePlayer, target);
             return;

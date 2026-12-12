@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
+import org.confluence.mod.api.event.growth.StoneSaplingGrowthEvent;
 
 
 public class StoneSaplingBlock extends SaplingBlock {
@@ -19,14 +21,17 @@ public class StoneSaplingBlock extends SaplingBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!level.isAreaLoaded(pos, 1)) return;
-        if (level.getMaxLocalRawBrightness(pos.above()) <= 10 && random.nextInt(10) == 0 && pos.getY() <= 40) {
+        boolean allowed = level.getMaxLocalRawBrightness(pos.above()) <= 10 && random.nextInt(10) == 0 && pos.getY() <= 40;
+        if (NeoForge.EVENT_BUS.post(new StoneSaplingGrowthEvent(level, pos, state,
+                StoneSaplingGrowthEvent.Cause.RANDOM_TICK, allowed)).isAllowed()) {
             this.advanceTree(level, pos, state, random);
         }
     }
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return false;
+        return NeoForge.EVENT_BUS.post(new StoneSaplingGrowthEvent(level, pos, state,
+                StoneSaplingGrowthEvent.Cause.BONEMEAL, false)).isAllowed();
     }
 
     @Override

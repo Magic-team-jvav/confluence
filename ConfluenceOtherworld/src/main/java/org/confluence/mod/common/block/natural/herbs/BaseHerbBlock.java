@@ -24,7 +24,9 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.growth.HerbBloomEvent;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.jetbrains.annotations.Nullable;
 
@@ -137,7 +139,9 @@ public abstract class BaseHerbBlock extends CropBlock implements EntityBlock {
             if (level1.getGameTime() % 20 == 2) { // 每秒判断能不能开花
                 int age = getAge(state1);
                 if (age < MAX_AGE - 1) return;
-                if (canBloom((ServerLevel) level1, state1, pos)) {
+                ServerLevel server = (ServerLevel) level1;
+                boolean allowed = canBloom(server, state1, pos);
+                if (NeoForge.EVENT_BUS.post(new HerbBloomEvent(server, pos, state1, allowed)).canBloom()) {
                     if (age != MAX_AGE) {
                         level1.setBlockAndUpdate(pos, state1.setValue(AGE, MAX_AGE));
                     }

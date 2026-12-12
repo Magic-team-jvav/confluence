@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.init.entity.BossEntities;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -171,7 +172,9 @@ public class RoyalGel extends Projectile implements GeoEntity {
                         relay(queen, minion, target);
                     }
                     case LivingEntity living -> {
-                        living.hurt(damageSources().mobProjectile(this, source), (float) CreatureDifficultyScaling.projectileDamage(source, source instanceof QueenSlime ? 32 : 18, false) * (doubleDamage ? 2 : 1));
+                        var parameters = CreatureDefinition.ProjectileOverrides.get(source, getType());
+                        float damage = parameters.damageOr((float) CreatureDifficultyScaling.projectileDamage(source, source instanceof QueenSlime ? 32 : 18, false));
+                        living.hurt(damageSources().mobProjectile(this, source), damage * (doubleDamage ? 2 : 1));
                         hitTargets.add(living.getUUID());
                         if (source.getType() != BossEntities.BOUNCY_SLIME.get() || --impactsLeft <= 0)
                             discard();

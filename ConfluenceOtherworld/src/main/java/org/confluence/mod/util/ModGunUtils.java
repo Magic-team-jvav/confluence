@@ -17,7 +17,7 @@ import java.util.List;
 
 
 public final class ModGunUtils {
-    /// 获取玩家背包中第一个兼容该枪的子弹
+    /// @return 经 [GunEvent.ResolveAmmo] 处理后的弹药，未选中时返回 [ItemStack#EMPTY]
     public static ItemStack getAmmo(Player player, ItemStack gun) {
         if (!(gun.getItem() instanceof BaseGun baseGun)) {
             return ItemStack.EMPTY;
@@ -37,7 +37,7 @@ public final class ModGunUtils {
                 break;
             }
         }
-        return ammo;
+        return NeoForge.EVENT_BUS.post(new GunEvent.ResolveAmmo(player, baseGun, gun, ammo)).getAmmo();
     }
 
     /// 判断某个子弹是否与枪兼容

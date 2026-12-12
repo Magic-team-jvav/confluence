@@ -11,15 +11,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.ModClientConfigs;
-import org.confluence.mod.client.gameevent.ClientGameEventSystem;
 import org.confluence.mod.client.handler.ClientNPCDialogs;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.NurseNPC;
 import org.confluence.mod.common.entity.npc.OldManNPC;
-import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.network.c2s.NPCDialogSessionPacketC2S;
 import org.confluence.mod.network.c2s.OpenNPCServicePacketC2S;
@@ -84,8 +81,6 @@ public class NPCDialogScreen extends Screen {
     private static final int HIGH_MOOD_COLOR = 0xA6E4B0;
     /// NPC 心情的基准值。
     private static final int NEUTRAL_MOOD = 100;
-    /// Minecraft 满月对应的月相编号。
-    private static final int FULL_MOON_PHASE = 0;
     /// 向服务端续期对话会话的间隔，单位为刻。
     private static final int SESSION_REFRESH_TICKS = 20;
     /// 可维持对话的最大距离平方，对应八格。
@@ -94,6 +89,9 @@ public class NPCDialogScreen extends Screen {
     protected final int entityId;
     protected final boolean canTrade;
     protected Component dialogText = Component.empty();
+    private boolean rescued;
+    private boolean homeless;
+    private int deaths;
     private int sessionTicks;
     private int panelOffsetX;
     private int panelOffsetY;
@@ -157,7 +155,8 @@ public class NPCDialogScreen extends Screen {
     }
 
     protected void selectDialog(BaseNPC npc) {
-        String key = ClientNPCDialogs.getRandomDialogKey(npc.getRandom(), npc.getType());
+        String key = ClientNPCDialogs.getRandomDialogKey(npc, rescued, homeless, deaths);
+        rescued = false;
         if (key != null) dialogText = Component.translatable(key);
     }
 
@@ -170,8 +169,7 @@ public class NPCDialogScreen extends Screen {
 
     protected final void layoutDialog(BaseNPC npc) {
         String portraitName = BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
-        if (npc.getType() == NpcEntities.ZOOLOGIST.get() && LibDateUtils.isNight(npc.level())
-                && (npc.level().getMoonPhase() == FULL_MOON_PHASE || ClientGameEventSystem.isEventStarted(BloodMoonGameEvent.KEY))) {
+        if (npc.getType() == NpcEntities.ZOOLOGIST.get() && ClientNPCDialogs.isZoologistTransformed(npc)) {
             portraitName = "zoologist_beast";
         }
         ResourceLocation candidate = Confluence.asResource("textures/gui/npc_portrait/" + portraitName + ".png");
@@ -346,12 +344,21 @@ public class NPCDialogScreen extends Screen {
     }
 
     public static void open(int entityId, boolean canTrade) {
+        open(entityId, canTrade, false, false, 0);
+    }
+
+    public static void open(int entityId, boolean canTrade, boolean rescued, boolean homeless, int deaths) {
         Minecraft minecraft = Minecraft.getInstance();
+        NPCDialogScreen screen;
         if (canTrade && minecraft.level != null && minecraft.level.getEntity(entityId) instanceof BaseNPC npc
                 && npc.getType() == NpcEntities.GOBLIN_TINKERER.get()) {
-            minecraft.setScreen(new GoblinTinkererDialogScreen(entityId));
+            screen = new GoblinTinkererDialogScreen(entityId);
         } else {
-            minecraft.setScreen(new NPCDialogScreen(entityId, canTrade));
+            screen = new NPCDialogScreen(entityId, canTrade);
         }
+        screen.rescued = rescued;
+        screen.homeless = homeless;
+        screen.deaths = deaths;
+        minecraft.setScreen(screen);
     }
 }

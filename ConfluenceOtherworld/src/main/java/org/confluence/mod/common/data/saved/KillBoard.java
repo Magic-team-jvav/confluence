@@ -14,8 +14,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.EntityType;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibStreamCodecUtils;
+import org.confluence.mod.api.event.world.FirstDefeatEvent;
 import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.gameevent.GameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
@@ -150,6 +152,7 @@ public enum KillBoard implements IGlobalData {
         LanternNightGameEvent.INSTANCE.schedule();
         updateProgressFromKills();
         KillBoardSyncPacketS2C.sendToAll();
+        NeoForge.EVENT_BUS.post(new FirstDefeatEvent.Boss(type));
     }
 
     /// 首杀和读档时都按已有击杀推进进度，兼容已击败肉墙但尚未进入困难模式的世界。
@@ -170,6 +173,7 @@ public enum KillBoard implements IGlobalData {
                 LanternNightGameEvent.INSTANCE.schedule();
             }
             KillBoardSyncPacketS2C.sendToAll();
+            NeoForge.EVENT_BUS.post(new FirstDefeatEvent.WorldEvent(key));
         }
     }
 

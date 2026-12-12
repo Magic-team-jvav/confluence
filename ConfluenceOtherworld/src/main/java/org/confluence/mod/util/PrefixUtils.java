@@ -8,8 +8,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
+import org.confluence.mod.api.event.item.PrefixTypeEvent;
+import org.confluence.mod.api.event.item.ReforgeCostEvent;
 import org.confluence.mod.common.component.ValueComponent;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.component.prefix.PrefixComponent;
@@ -62,28 +65,7 @@ public final class PrefixUtils {
     public static PrefixType getPrefixType(ItemStack itemStack) {
         if (itemStack.isEmpty() || itemStack.is(ModTags.Items.UNABLE_TO_APPLY_PREFIX))
             return PrefixType.UNKNOWN;
-        if (itemStack.is(ModTags.Items.PREFIX_SOUL_ONLY) && itemStack.getItem() instanceof SoulWeaponItem) {
-            return PrefixType.SOUL;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_UNIVERSAL_ONLY)) {
-            return PrefixType.UNIVERSAL;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_MELEE_ONLY)) {
-            return PrefixType.MELEE;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_RANGED_ONLY)) { // todo 三叉戟会从背包里飞出去，而吃不到加成
-            return PrefixType.RANGED;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_MAGIC_ONLY)) {
-            return PrefixType.MAGIC;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_SUMMON_ONLY)) {
-            return PrefixType.SUMMON;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_ACCESSORY_ONLY)) {
-            return PrefixType.ACCESSORY;
-        }
-        return PrefixType.UNKNOWN;
+        return NeoForge.EVENT_BUS.post(new PrefixTypeEvent(itemStack, defaultPrefixType(itemStack))).getType();
     }
 
     public static int calculateUseTime(Player player, int baseTicks) {
@@ -173,7 +155,31 @@ public final class PrefixUtils {
         if (TCUtils.getValue(player, AccessoryItems.SPECIAL$PRICE) > 0) {
             price = (int) ((double) price * 0.8);
         }
-        // todo 心情
-        return price / 3;
+        return NeoForge.EVENT_BUS.post(new ReforgeCostEvent(player, itemStack, price / 3)).getCost();
+    }
+
+    private static PrefixType defaultPrefixType(ItemStack itemStack) {
+        if (itemStack.is(ModTags.Items.PREFIX_SOUL_ONLY) && itemStack.getItem() instanceof SoulWeaponItem) {
+            return PrefixType.SOUL;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_UNIVERSAL_ONLY)) {
+            return PrefixType.UNIVERSAL;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_MELEE_ONLY)) {
+            return PrefixType.MELEE;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_RANGED_ONLY)) { // todo 三叉戟会从背包里飞出去，而吃不到加成
+            return PrefixType.RANGED;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_MAGIC_ONLY)) {
+            return PrefixType.MAGIC;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_SUMMON_ONLY)) {
+            return PrefixType.SUMMON;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_ACCESSORY_ONLY)) {
+            return PrefixType.ACCESSORY;
+        }
+        return PrefixType.UNKNOWN;
     }
 }

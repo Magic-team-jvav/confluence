@@ -11,6 +11,9 @@ import net.neoforged.fml.event.IModBusEvent;
 import java.util.function.BiConsumer;
 import java.util.function.ToIntFunction;
 
+/**
+ * 在客户端注册生物死亡特效和血液颜色。颜色使用 RGB 格式。
+ */
 public class RegisterCustomDeathEffectEvent extends Event implements IModBusEvent {
     private final Reference2IntMap<EntityType<?>> bloodColor;
     private final Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> effects;
@@ -22,16 +25,17 @@ public class RegisterCustomDeathEffectEvent extends Event implements IModBusEven
         this.bloodColorFunc = bloodColorFunc;
     }
 
-    /// RGB
+    /** 指定该类实体死亡时的血液颜色，按 RGB 编码。 */
     public void addBloodColor(EntityType<?> type, int color) {
         bloodColor.put(type, color);
     }
 
-    /// RGB
+    /** 指定该类实体死亡时的血液颜色，按 RGB 编码。 */
     public <T extends LivingEntity> void addBloodColor(EntityType<T> type, ToIntFunction<T> color) {
         bloodColorFunc.put(type, color);
     }
 
+    /** 指定实体死亡时在客户端执行的特效回调。 */
     public void addCustomEffect(EntityType<?> type, BiConsumer<LivingEntity, ClientLevel> onDeath) {
         effects.put(type, onDeath);
     }

@@ -5,7 +5,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.npc.NurseTreatmentEvent;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
 import org.confluence.mod.common.entity.npc.ai.NPCHealGoal;
@@ -51,7 +53,10 @@ public class NurseNPC extends BaseNPC {
         } else if (killBoard.isDefeated(BossEntities.EYE_OF_CTHULHU.get())) {
             cost *= 3L;
         }
-        if (!PlayerUtils.debit(player, cost, true)) {
+        var treatment = NeoForge.EVENT_BUS.post(new NurseTreatmentEvent(player, this, cost));
+        if (treatment.isCanceled()) return;
+        cost = treatment.getCost();
+        if (cost > 0 && !PlayerUtils.debit(player, cost, true)) {
             player.displayClientMessage(Component.translatable("message.confluence.nurse.insufficient_funds"), true);
             return;
         }

@@ -8,11 +8,13 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.monster.BaseMonster;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.entity.projectile.SlimeSpikeEntity;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -38,61 +40,36 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
     private static final double TURN_DISTANCE_SQR = 0.25;
     // 飞翔史莱姆每刻以剩余距离的这个比例计算追击速度，接近目标时自然减速。
     private static final double FLIGHT_APPROACH = 0.18;
-    // 飞翔追击和避让合成后的目标速度上限，单位为格/刻。
-    private static final double FLIGHT_SPEED = 1.15;
     // 飞翔史莱姆开始避让同伴的距离，以自身碰撞箱宽度为单位。
     private static final double FLIGHT_SPACING = 1.6;
     // 同伴越近，避让速度越大；此值为单个同伴的最大贡献，单位为格/刻。
     private static final double FLIGHT_SEPARATION = 0.8;
     // 飞翔史莱姆每刻向目标速度靠拢的比例，越大转向越快。
     private static final double FLIGHT_STEERING = 0.3;
-    // 地面仆从允许开火的最大水平距离，单位为格。
-    private static final double SHOT_RANGE = 64;
-    // 地面仆从允许开火的最大垂直高度差，单位为格。
-    private static final double SHOT_HEIGHT = 64;
     // 起跳前将碰撞箱向外扩展的距离（格），范围内的地面同伴会影响起跳方向。
     private static final double GROUND_SPACING = 2;
     // 计算地面避让权重时使用的最小距离（格），限制重叠同伴对方向的影响。
     private static final double MIN_SEPARATION_DISTANCE = 0.5;
-    // 地面仆从起跳时沿追击与避让方向的水平初速，单位为格/刻。
-    private static final double HOP_SPEED = 0.9;
-    // 地面仆从起跳时的竖直初速，单位为格/刻。
-    private static final double HOP_LIFT = 0.58;
     // 同一轮相邻两枚水晶尖刺的预计落点间距，单位为格。
     private static final double SPIKE_SPREAD = 1.25;
     // 暂时找不到已绑定的女皇时，允许等待其区块重新加载的刻数。
     private static final int OWNER_TIMEOUT = 100;
     // 面向目标时每刻允许转过的最大水平角度，单位为度。
     private static final int TURN_SPEED = 14;
-    // 两次起跳之间至少累计的着地刻数。
-    private static final int HOP_INTERVAL = 10;
     // 按实体编号额外等待 0 到此值减一刻，使同批仆从错开起跳。
     private static final int HOP_STAGGER = 9;
     // 计算水晶尖刺抛物线时采用的最短飞行时间，单位为刻。
     private static final int SPIKE_MIN_FLIGHT = 48;
     // 按目标高度差估算飞行时间后额外预留的刻数，用于形成下落段。
     private static final int SPIKE_EXTRA_FLIGHT = 6;
-    // 传给难度换算的水晶尖刺基础伤害。
-    private static final int SPIKE_DAMAGE = 18;
-    // 一轮齐射的尖刺数，落点以预判位置为中心横向排开。
-    private static final int SPIKE_COUNT = 3;
-    // 专家及以上难度下，两轮水晶尖刺之间的最短间隔，单位为刻。
-    private static final int SPIKE_EXPERT_COOLDOWN = 18;
-    // 普通难度下，两轮水晶尖刺之间的最短间隔，单位为刻。
-    private static final int SPIKE_COOLDOWN = 34;
-    // 专家及以上难度下，两发弹力凝胶之间的最短间隔，单位为刻。
-    private static final int GEL_EXPERT_COOLDOWN = 20;
-    // 普通难度下，两发弹力凝胶之间的最短间隔，单位为刻。
-    private static final int GEL_COOLDOWN = 28;
     // 弹力凝胶向未来搜索拦截点的最大刻数。
     private static final int GEL_PREDICTION_TICKS = 100;
     // 仆从身体动画切换时的过渡时长，单位为刻。
     private static final int ANIMATION_BLEND = 2;
-    // 弹力凝胶预判拦截时允许的最大发射速度，单位为格/刻。
-    private static final double GEL_SPEED = 1.25;
     // 高度变化只做短时外推，避免把一次起跳预测成持续爬升。
     private static final int VERTICAL_LEAD_TICKS = 8;
 
+    private final Balance balance = bossBalance(Balance.class);
     private final BossOwnerTracker<QueenSlime> ownerTracker = new BossOwnerTracker<>(QueenSlime.class);
 
     // 高于普通跳跃可触及的范围时，地面仆从在腾空期间也能对空开火。
@@ -113,11 +90,6 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
     private int strikeTicks;
     private boolean touchingLastTick;
 
-    // 女皇没有合格玩家目标时，仆从独立搜索玩家的半径（格）。
-    public static final double FOLLOW_RANGE = 160;
-    // 每次接球提供四发，每两发之间间隔八刻。
-    private static final int STORED_SHOTS = 4;
-    private static final int STORED_INTERVAL = 8;
     private int shotsLeft;
     private int releaseDelay;
     private RoyalGel.RelayChain storedChain;
@@ -128,7 +100,7 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
 
     void storeGel(RoyalGel.RelayChain chain) {
         storedChain = chain;
-        shotsLeft = STORED_SHOTS;
+        shotsLeft = ((FlyingBalance) balance).storedShots();
     }
 
     private int trackedTarget;
@@ -192,12 +164,11 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
         Vec3 aim = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
         Vec3 horizontal = new Vec3(aim.x, 0, aim.z).normalize();
 
-
-        if (getType() == BossEntities.HEAVENLY_SLIME.get()) {
+        if (balance instanceof FlyingBalance flying) {
             setNoGravity(true);
             if (shotsLeft > 0 && --releaseDelay <= 0) {
                 RoyalGel.releaseStored(queen, this, target, targetMotion, storedChain);
-                releaseDelay = STORED_INTERVAL;
+                releaseDelay = flying.releaseInterval();
                 if (--shotsLeft == 0) storedChain = null;
             }
             Vec3 center = getBoundingBox().getCenter();
@@ -226,8 +197,8 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
             }
             if (strikeTicks > 0) strikeTicks--;
             Vec3 desired = direction.scale(FLIGHT_APPROACH);
-            if (desired.lengthSqr() > FLIGHT_SPEED * FLIGHT_SPEED)
-                desired = desired.normalize().scale(FLIGHT_SPEED);
+            if (desired.lengthSqr() > flying.flightSpeed() * flying.flightSpeed())
+                desired = desired.normalize().scale(flying.flightSpeed());
             double spacing = getBbWidth() * FLIGHT_SPACING;
             for (QueenSlimeMinion neighbor : level().getEntitiesOfClass(QueenSlimeMinion.class,
                     getBoundingBox().inflate(spacing), other -> other != this && other.getType() == getType() && other.isAlive())) {
@@ -243,8 +214,8 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
                 }
                 desired = desired.add(away.scale(FLIGHT_SEPARATION * (1 - distance / spacing)));
             }
-            if (desired.lengthSqr() > FLIGHT_SPEED * FLIGHT_SPEED)
-                desired = desired.normalize().scale(FLIGHT_SPEED);
+            if (desired.lengthSqr() > flying.flightSpeed() * flying.flightSpeed())
+                desired = desired.normalize().scale(flying.flightSpeed());
             Vec3 motion = getDeltaMovement().lerp(desired, FLIGHT_STEERING);
             if (motion.horizontalDistanceSqr() > 0.0001) faceCombatDirection(motion, TURN_SPEED, 0);
             setDeltaMovement(motion);
@@ -253,14 +224,15 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
 
         if (aim.horizontalDistanceSqr() > TURN_DISTANCE_SQR)
             faceCombatDirection(horizontal, TURN_SPEED, 0);
+        GroundBalance ground = (GroundBalance) balance;
         setNoGravity(false);
         if (shotCooldown > 0) shotCooldown--;
-        boolean canShoot = !isInWater() && aim.horizontalDistance() < SHOT_RANGE
-                && Math.abs(aim.y) < SHOT_HEIGHT && hasLineOfSight(target);
+        boolean canShoot = !isInWater() && aim.horizontalDistance() < ground.shotRange()
+                && Math.abs(aim.y) < ground.shotHeight() && hasLineOfSight(target);
         if (canShoot && (onGround() || aim.y > ANTI_AIR_HEIGHT) && shotCooldown == 0)
-            fireAt(queen, aim);
+            fireAt(queen, aim, ground);
         if (!onGround()) return;
-        if (++groundTicks >= HOP_INTERVAL + Math.floorMod(getId(), HOP_STAGGER)) {
+        if (++groundTicks >= ground.hopInterval() + Math.floorMod(getId(), HOP_STAGGER)) {
             Vec3 heading = horizontal;
             for (QueenSlimeMinion other : level().getEntitiesOfClass(QueenSlimeMinion.class,
                     getBoundingBox().inflate(GROUND_SPACING), other -> other != this && other.onGround())) {
@@ -271,7 +243,7 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
                 }
                 heading = heading.add(away.normalize().scale(1.0 / Math.max(MIN_SEPARATION_DISTANCE, away.length())));
             }
-            setDeltaMovement(heading.normalize().scale(HOP_SPEED).add(0, HOP_LIFT, 0));
+            setDeltaMovement(heading.normalize().scale(ground.hopSpeed()).add(0, ground.hopLift(), 0));
             groundTicks = 0;
         }
     }
@@ -306,7 +278,7 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
         return best;
     }
 
-    private void fireAt(QueenSlime queen, Vec3 aim) {
+    private void fireAt(QueenSlime queen, Vec3 aim, GroundBalance ground) {
         boolean crystal = getType() == BossEntities.CRYSTAL_SLIME.get();
         if (crystal) {
             Vec3 origin = new Vec3(getX(), getY() + getEyeHeight() * 0.5, getZ());
@@ -319,14 +291,16 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
             Vec3 velocity = offset.scale(1.0 / flightTicks).add(0, SlimeSpikeEntity.CRYSTAL_GRAVITY * (flightTicks - 1) / 2, 0);
             Vec3 lateral = new Vec3(-offset.z, 0, offset.x).normalize();
             if (lateral.lengthSqr() == 0) lateral = new Vec3(1, 0, 0);
-            float damage = (float) CreatureDifficultyScaling.projectileDamage(this, SPIKE_DAMAGE, false);
-            for (int i = 0; i < SPIKE_COUNT; i++) {
-                Vec3 shot = velocity.add(lateral.scale((i - (SPIKE_COUNT - 1) * 0.5) * SPIKE_SPREAD / flightTicks));
-                level().addFreshEntity(SlimeSpikeEntity.create(level(), this, BossEntities.CRYSTAL_SPIKE.get(),
-                        shot.x, shot.y, shot.z, (float) shot.length(), 0, damage, SlimeSpikeEntity.Variant.NORMAL, true));
+            var projectile = BossEntities.CRYSTAL_SPIKE.get();
+            float fallbackDamage = (float) CreatureDifficultyScaling.projectileDamage(this, 18, false);
+            int count = stateParameters(Attack.CRYSTAL_VOLLEY).attackCountOr(3);
+            for (int i = 0; i < count; i++) {
+                Vec3 shot = velocity.add(lateral.scale((i - (count - 1) * 0.5) * SPIKE_SPREAD / flightTicks));
+                level().addFreshEntity(SlimeSpikeEntity.create(level(), this, projectile,
+                        shot.x, shot.y, shot.z, (float) shot.length(), 0, fallbackDamage, SlimeSpikeEntity.Variant.NORMAL, true));
             }
-            shotCooldown = queen.isExpert() ? SPIKE_EXPERT_COOLDOWN : SPIKE_COOLDOWN;
         } else {
+            double gelSpeed = CreatureDefinition.ProjectileOverrides.get(this, BossEntities.BOUNCY_GEL.get()).speedOr(1.25F);
             Vec3 launchVelocity = Vec3.ZERO;
             double nearestMiss = Double.POSITIVE_INFINITY;
             for (int ticks = 1; ticks <= GEL_PREDICTION_TICKS; ticks++) {
@@ -334,7 +308,7 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
                 double drop = RoyalGel.BOUNCY_GRAVITY * fallingTicks * (fallingTicks + 1) / 2;
                 Vec3 intercept = aim.add(targetMotion.multiply(ticks, Math.min(ticks, VERTICAL_LEAD_TICKS), ticks)).add(0, drop, 0);
                 double distance = intercept.length();
-                double miss = distance - GEL_SPEED * ticks;
+                double miss = distance - gelSpeed * ticks;
                 if (miss <= 0) {
                     launchVelocity = intercept.scale(1.0 / ticks);
                     break;
@@ -342,12 +316,12 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
                 // 目标超出可拦截范围时，以满速瞄准预计偏差最小的位置。
                 if (miss < nearestMiss) {
                     nearestMiss = miss;
-                    launchVelocity = intercept.scale(GEL_SPEED / distance);
+                    launchVelocity = intercept.scale(gelSpeed / distance);
                 }
             }
             RoyalGel.launch(this, launchVelocity);
-            shotCooldown = queen.isExpert() ? GEL_EXPERT_COOLDOWN : GEL_COOLDOWN;
         }
+        shotCooldown = queen.isExpert() ? ground.expertCooldown() : ground.cooldown();
     }
 
     @Override
@@ -392,4 +366,27 @@ public class QueenSlimeMinion extends BaseMonster implements BossOwnedEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "body", ANIMATION_BLEND, state -> state.setAndContinue(getType() == BossEntities.HEAVENLY_SLIME.get() ? FLY : onGround() ? IDLE : JUMP)));
     }
+
+    public enum Attack {CRYSTAL_VOLLEY}
+
+    public sealed interface Balance extends CreatureAttributeBuilder.BossBalance permits GroundBalance, FlyingBalance {}
+
+    /// @param shotRange      水平射击范围，单位格。
+    /// @param shotHeight     垂直射击范围，单位格。
+    /// @param hopSpeed       地面跳跃的水平初速度，单位格/刻。
+    /// @param hopLift        地面跳跃的竖直初速度，单位格/刻。
+    /// @param hopInterval    地面跳跃的基础间隔，单位刻。
+    /// @param cooldown       经典难度下两次攻击的间隔，单位刻。
+    /// @param expertCooldown 专家及以上难度下两次攻击的间隔，单位刻。
+    public record GroundBalance(
+            double shotRange, double shotHeight, double hopSpeed, double hopLift, int hopInterval,
+            int cooldown,
+            int expertCooldown
+    ) implements Balance {}
+
+    /// @param flightSpeed     飞行追击的最大移动速度，单位格/刻。
+    /// @param storedShots     接住皇家凝胶后蓄存并释放的弹幕数量。
+    /// @param releaseInterval 连续释放蓄存弹幕的间隔，单位刻。
+    public record FlyingBalance(double flightSpeed, int storedShots,
+                                int releaseInterval) implements Balance {}
 }

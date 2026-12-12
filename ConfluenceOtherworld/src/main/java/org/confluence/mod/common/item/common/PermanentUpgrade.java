@@ -5,8 +5,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.player.PermanentUpgradeAppliedEvent;
 import org.confluence.mod.common.attachment.EverBeneficial;
 import org.confluence.mod.common.attachment.ManaStorage;
 import org.confluence.mod.common.init.item.MinecartItems;
@@ -165,6 +167,7 @@ public enum PermanentUpgrade {
     public final boolean tryUse(ServerPlayer player) {
         if (!use(player, EverBeneficial.of(player))) return false;
         clampHealth(player);
+        NeoForge.EVENT_BUS.post(new PermanentUpgradeAppliedEvent(player, this));
         return true;
     }
 

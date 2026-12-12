@@ -4,8 +4,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.util.LibStreamCodecUtils;
+import org.confluence.mod.api.event.summon.MinionSlotLimitEvent;
 
 public enum MinionSlotType {
     Minion,
@@ -20,6 +22,7 @@ public enum MinionSlotType {
             case Sentry -> player.getAttribute(ConfluenceMagicLib.SENTRY_CAPACITY);
             case None -> null;
         };
-        return instance == null ? 0 : (int) instance.getValue();
+        if (instance == null) return 0;
+        return NeoForge.EVENT_BUS.post(new MinionSlotLimitEvent(player, this, (int) instance.getValue())).getLimit();
     }
 }

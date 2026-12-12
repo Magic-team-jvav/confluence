@@ -17,15 +17,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
+import org.confluence.mod.common.init.entity.ModEntities;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /// 骷髅王之手。绕头部轨道运行，周期性挥击玩家。
-public class SkeletronHand extends BaseLivingBossPart<Skeletron> implements GeoEntity {
-    /// 两次拍击之间的基础间隔，单位为 tick；专家模式缩短准备时间。
-    private static final int CLASSIC_SLAP_INTERVAL = 45;
+public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEntity {
 
     /// 手臂回到目标姿态时按位置差计算速度的系数。
     private static final double RETURN_ACCELERATION = 0.18D;
@@ -33,14 +33,6 @@ public class SkeletronHand extends BaseLivingBossPart<Skeletron> implements GeoE
     private static final double RETURN_MOMENTUM = 0.62D;
     /// 手臂回位时目标速度的混合权重。
     private static final double RETURN_TARGET_WEIGHT = 0.38D;
-    /// 专家难度两次拍击之间的间隔，单位 tick。
-    private static final int EXPERT_SLAP_INTERVAL = 30;
-    /// 给双手加入最多 5 tick 的确定性错峰，避免同一 tick 完全重叠出手。
-    private static final int RANDOM_INTERVAL = 6;
-    /// 拍击阶段的每 tick 速度（方块/tick）。
-    private static final double CLASSIC_SLAP_SPEED = 1.0;
-    /// 专家难度拍击移动速度，单位格/tick。
-    private static final double EXPERT_SLAP_SPEED = 1.2;
     /// PREPARE 是手掌退到目标外侧的距离，PASS 是挥击越过目标后的距离，单位为方块。
     private static final double PREPARE_DISTANCE = 6.0;
     /// 拍击后手臂越过目标的预期距离，单位格。
@@ -52,6 +44,8 @@ public class SkeletronHand extends BaseLivingBossPart<Skeletron> implements GeoE
     private static final double ARM_HITBOX_RADIUS = 0.85D;
     private static final String HAND_INDEX_TAG = "HandIndex";
     private static final EntityDataAccessor<Integer> HAND_INDEX = SynchedEntityData.defineId(SkeletronHand.class, EntityDataSerializers.INT);
+
+    private final Balance balance = ModEntities.bossBalance(getType(), Balance.class);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int slapInterval;
@@ -86,14 +80,15 @@ public class SkeletronHand extends BaseLivingBossPart<Skeletron> implements GeoE
         bindTo(master);
         this.entityData.set(HAND_INDEX, index);
         this.slapInterval = (master.isExpert()
-                ? EXPERT_SLAP_INTERVAL : CLASSIC_SLAP_INTERVAL)
-                + master.getRandom().nextInt(RANDOM_INTERVAL);
+                ? balance.expertSlapInterval() : balance.classicSlapInterval())
+                + master.getRandom().nextInt(balance.randomInterval());
         this.slapSpeed = master.isExpert()
-                ? EXPERT_SLAP_SPEED : CLASSIC_SLAP_SPEED;
+                ? balance.expertSlapSpeed() : balance.classicSlapSpeed();
         this.slapTick = slapInterval;
         Vec3 standbyPosition = getStandbyPosition(master);
         setPos(standbyPosition.x, standbyPosition.y, standbyPosition.z);
         faceRoot(master);
+        updateArmBoundingBox(master);
     }
 
     public int getHandIndex() {
@@ -129,7 +124,8 @@ public class SkeletronHand extends BaseLivingBossPart<Skeletron> implements GeoE
     }
 
     private void updateArmBoundingBox(Skeletron master) {
-        setBoundingBox(getArmPose(1.0F).bounds(ARM_HITBOX_RADIUS * master.getScale()));
+        SkeletronArmPose pose = getArmPose(1.0F);
+        updateRodBoxes(pose.shoulder(), pose.elbow(), pose.elbow(), pose.palm(), ARM_HITBOX_RADIUS * master.getScale());
     }
 
     public SkeletronArmPose getArmPose(float partialTick) {
@@ -392,4 +388,15 @@ public class SkeletronHand extends BaseLivingBossPart<Skeletron> implements GeoE
                 Mth.lerp((float) progress, getXRot(), clientLerpPitch));
         clientLerpSteps--;
     }
+
+    /// @param classicSlapInterval 两次拍击之间的基础间隔，单位为 tick；专家模式缩短准备时间。
+    /// @param expertSlapInterval  专家难度两次拍击之间的间隔，单位 tick。
+    /// @param randomInterval      给双手加入最多 5 tick 的确定性错峰，避免同一 tick 完全重叠出手。
+    /// @param classicSlapSpeed    拍击阶段的每 tick 速度（方块/tick）。
+    /// @param expertSlapSpeed     专家难度拍击移动速度，单位格/tick。
+    public record Balance(
+            int classicSlapInterval, int expertSlapInterval, int randomInterval,
+            double classicSlapSpeed,
+            double expertSlapSpeed
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

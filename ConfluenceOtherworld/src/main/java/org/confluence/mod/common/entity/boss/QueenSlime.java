@@ -15,7 +15,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +24,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
@@ -54,14 +54,6 @@ public class QueenSlime extends BaseBoss {
     // 重砸震屏的持续时间，单位为游戏刻（20 刻为 1 秒）。
     private static final int SLAM_SHAKE_TICKS = 20;
 
-    // 转入飞行阶段的剩余生命比例。
-    private static final float PHASE_HEALTH = 0.5F;
-    // 飞行阶段触发下一次召唤所需的最大生命损失比例。
-    private static final float AIR_SUMMON_LOSS = 0.015F;
-    // 地面阶段触发下一次召唤所需的最大生命损失比例。
-    private static final float GROUND_SUMMON_LOSS = 0.02F;
-    // 每次受伤触发召唤时的数量上限，最少一只。
-    private static final int MAX_SUMMON_COUNT = 2;
     // 首次进入战斗时额外等待的刻数。
     private static final int START_DELAY = 33;
     // 每刻向目标转身的最大角度。
@@ -82,8 +74,6 @@ public class QueenSlime extends BaseBoss {
     private static final int HOP_START_DELAY = 5;
     // 跳完一轮后原地休息的刻数。
     private static final int GROUND_ATTACK_DELAY = 40;
-    // 飞到目标上方时允许下砸的最大水平距离（格）。
-    private static final double DIVE_RANGE = 16.0;
     // 跳跃中朝目标修正的水平速度（格/刻）。
     private static final double HOP_AIR_SPEED = 0.56;
     // 每刻消除水平速度偏差的比例。
@@ -118,24 +108,18 @@ public class QueenSlime extends BaseBoss {
     private static final double DROP_WINDUP_DRAG = 0.6;
     // 重砸持续未触地时恢复追击的超时刻数。
     private static final int DROP_TIMEOUT = 120;
-    // 重砸的最大下落速度（格/刻）。
-    private static final double DROP_SPEED = 2.625;
     // 重砸每刻增加的下落速度（格/刻²）。
     private static final double DROP_ACCELERATION = 0.35;
     // 凝胶齐射从蓄力到发射的刻数。
     private static final int VOLLEY_WINDUP = 20;
     // 成功换位后恢复行动的刻数。
     private static final int TELEPORT_RECOVERY = 10;
-    // 落地冲击传入难度换算的基础伤害。
-    private static final int IMPACT_DAMAGE = 42;
     // 视线畅通时悬停在目标上方的高度（格）。
     private static final double HOVER_HEIGHT = 15.625;
     // 遮挡时向上检查空间的最大格数。
     private static final int HOVER_SCAN_HEIGHT = 16;
     // 将目标位置差换算为期望飞行速度的比例。
     private static final double FLIGHT_APPROACH = 0.16;
-    // 飞行追击速度上限（格/刻）。
-    private static final double FLIGHT_SPEED = 2.25;
     // 每刻朝期望飞行速度靠拢的比例。
     private static final double FLIGHT_STEERING = 0.22;
     // 地面停顿和重砸下降时每刻保留的水平速度比例。
@@ -175,12 +159,11 @@ public class QueenSlime extends BaseBoss {
     private static final EntityDataAccessor<Byte> DATA_ACTION = SynchedEntityData.defineId(QueenSlime.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_DIVING = SynchedEntityData.defineId(QueenSlime.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DESCENDING_FLIGHT = SynchedEntityData.defineId(QueenSlime.class, EntityDataSerializers.BOOLEAN);
+    private final Balance balance = bossBalance(Balance.class);
     private Action action = Action.IDLE;
     private boolean groundHopsDue = true;
     // 不可达持续一秒才换位，过滤短暂遮挡；计数期间继续执行当前动作。
     private static final int TELEPORT_BLOCKED_TICKS = 20;
-    // 成功传送后的冷却，防止连续换位。
-    private static final int TELEPORT_COOLDOWN_TICKS = 100;
     private int teleportCooldown;
     private int ticks = -START_DELAY;
     private static final double JUMP_TAKEOFF_FRAME = 0.33333, JUMP_APEX_FRAME = 0.75;
@@ -214,10 +197,10 @@ public class QueenSlime extends BaseBoss {
 
     private void releaseSlimes() {
         if (lastSummonHealth < 0) lastSummonHealth = getMaxHealth();
-        float threshold = getMaxHealth() * (flying ? AIR_SUMMON_LOSS : GROUND_SUMMON_LOSS);
+        float threshold = getMaxHealth() * (flying ? balance.airSummonLoss() : balance.groundSummonLoss());
         if (lastSummonHealth - getHealth() < threshold) return;
         lastSummonHealth = getHealth();
-        int count = 1 + random.nextInt(MAX_SUMMON_COUNT);
+        int count = 1 + random.nextInt(balance.maxSummonCount());
         for (int i = 0; i < count; i++) {
             var type = switch (random.nextInt(3)) {
                 case 0 -> BossEntities.CRYSTAL_SLIME.get();
@@ -297,7 +280,7 @@ public class QueenSlime extends BaseBoss {
     }
 
     public boolean isFlyingPhase() {
-        return getHealth() <= getMaxHealth() * PHASE_HEALTH;
+        return getHealth() <= getMaxHealth() * balance.phaseHealth();
     }
 
     @Override
@@ -367,7 +350,7 @@ public class QueenSlime extends BaseBoss {
             for (int i = 0; i < TELEPORT_ATTEMPTS; i++) {
                 if (randomTeleport(target.getX() + random.nextInt(2 * TELEPORT_RADIUS + 1) - TELEPORT_RADIUS, target.getY() + TELEPORT_SEARCH_HEIGHT,
                         target.getZ() + random.nextInt(2 * TELEPORT_RADIUS + 1) - TELEPORT_RADIUS, true)) {
-                    teleportCooldown = TELEPORT_COOLDOWN_TICKS;
+                    teleportCooldown = balance.teleportCooldownTicks();
                     groundHopsDue = true;
                     begin(Action.RECOVER);
                     return;
@@ -389,7 +372,7 @@ public class QueenSlime extends BaseBoss {
                 }
                 if (ticks >= (flying ? AIR_ATTACK_DELAY : groundHopsDue ? HOP_START_DELAY : GROUND_ATTACK_DELAY)) {
                     if (flying) {
-                        boolean aboveTarget = offset.y < 0 && offset.horizontalDistanceSqr() < DIVE_RANGE * DIVE_RANGE;
+                        boolean aboveTarget = offset.y < 0 && offset.horizontalDistanceSqr() < balance.diveRange() * balance.diveRange();
                         begin(random.nextBoolean() && aboveTarget ? Action.DROP : Action.VOLLEY);
                     } else if (groundHopsDue) {
                         hops = 0;
@@ -464,7 +447,7 @@ public class QueenSlime extends BaseBoss {
                         begin(Action.IDLE);
                     } else {
                         Vec3 motion = getDeltaMovement();
-                        setDeltaMovement(motion.x * HORIZONTAL_DRAG, Math.max(-DROP_SPEED, motion.y - DROP_ACCELERATION), motion.z * HORIZONTAL_DRAG);
+                        setDeltaMovement(motion.x * HORIZONTAL_DRAG, Math.max(-balance.dropSpeed(), motion.y - DROP_ACCELERATION), motion.z * HORIZONTAL_DRAG);
                     }
                 }
             }
@@ -496,9 +479,9 @@ public class QueenSlime extends BaseBoss {
         if (impactCenter == null || !(level() instanceof ServerLevel server)) return;
         double radius = IMPACT_START_RADIUS + IMPACT_GROWTH * ++impactTicks / IMPACT_TICKS;
         AABB area = new AABB(impactCenter, impactCenter).inflate(radius);
-        for (Player player : server.getEntitiesOfClass(Player.class, area, this::canAttack)) {
-            if (player.getBoundingBox().distanceToSqr(impactCenter) <= radius * radius && impactHits.add(player.getUUID()))
-                player.hurt(damageSources().mobAttack(this), (float) CreatureDifficultyScaling.projectileDamage(this, IMPACT_DAMAGE, false));
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, area, this::canAttack)) {
+            if (victim.getBoundingBox().distanceToSqr(impactCenter) <= radius * radius && impactHits.add(victim.getUUID()))
+                victim.hurt(damageSources().mobAttack(this), (float) CreatureDifficultyScaling.projectileDamage(this, balance.impactDamage(), false));
         }
         for (int i = 0; i < IMPACT_RING_POINTS; i++) {
             double angle = i * Math.PI * 2 / IMPACT_RING_POINTS;
@@ -537,8 +520,8 @@ public class QueenSlime extends BaseBoss {
         Vec3 offset = destination.subtract(getBoundingBox().getCenter());
         Vec3 motion = getDeltaMovement();
         Vec3 desired = offset.scale(FLIGHT_APPROACH);
-        if (desired.lengthSqr() > FLIGHT_SPEED * FLIGHT_SPEED)
-            desired = desired.normalize().scale(FLIGHT_SPEED);
+        if (desired.lengthSqr() > balance.flightSpeed() * balance.flightSpeed())
+            desired = desired.normalize().scale(balance.flightSpeed());
         Vec3 flight = motion.lerp(desired, FLIGHT_STEERING);
         // 飞行追击中斜向下降才用俯冲姿态；重砸另走收翼、坠落、落地动画。
         entityData.set(DATA_DESCENDING_FLIGHT, flight.y < -0.15 && flight.horizontalDistanceSqr() > 0.09);
@@ -603,4 +586,19 @@ public class QueenSlime extends BaseBoss {
             return state.setAndContinue(animation);
         }));
     }
+
+    /// @param phaseHealth           转入飞行阶段的剩余生命比例。
+    /// @param airSummonLoss         飞行阶段触发下一次召唤所需的最大生命损失比例。
+    /// @param groundSummonLoss      地面阶段触发下一次召唤所需的最大生命损失比例。
+    /// @param maxSummonCount        每次受伤触发召唤时的数量上限，最少一只。
+    /// @param diveRange             飞到目标上方时允许下砸的最大水平距离（格）。
+    /// @param flightSpeed           飞行追击速度上限（格/刻）。
+    /// @param dropSpeed             重砸的最大下落速度（格/刻）。
+    /// @param impactDamage          落地冲击传入难度换算的基础伤害。
+    /// @param teleportCooldownTicks 成功传送后的冷却，防止连续换位。
+    public record Balance(
+            float phaseHealth, float airSummonLoss, float groundSummonLoss, int maxSummonCount,
+            double diveRange,
+            double flightSpeed, double dropSpeed, int impactDamage, int teleportCooldownTicks
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -40,6 +40,8 @@ import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.boss.BaseBoss;
+import org.confluence.mod.common.entity.boss.BossOwnedEntity;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyRules;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.init.ModDataMaps;
@@ -95,6 +97,11 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
         var definition = ModEntities.creatureAttributes(getType());
         var defaults = definition == null ? null : definition.states().get(state);
         return creatureDefinition().state(state).withDefaults(defaults == null ? CreatureDefinition.StateOverrides.EMPTY : defaults.parameters().apply(this));
+    }
+
+    /// 读取实体注册处一次构建的招式参数，所有同类实例共用这一份定义。
+    protected final <T extends CreatureAttributeBuilder.BossBalance> T bossBalance(Class<T> type) {
+        return ModEntities.bossBalance(getType(), type);
     }
 
     protected final double stateAttributeValue(Enum<?> state, Holder<Attribute> attribute, double base) {
@@ -257,6 +264,14 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
     /// 在自己的实体基类仲裁目标，不修改原版 Mob；Boss 保留专用遭遇规则。
     @Override
     public void setTarget(LivingEntity target) {
+        // 仆从的 AI 和受击反击都沿用本体目标，本体停战时也不会自行寻找玩家。
+        if (!level().isClientSide && this instanceof BossOwnedEntity dependent) {
+            BaseBoss owner = dependent.getBossOwner();
+            if (owner != null) {
+                super.setTarget(owner.getAuthoritativeLivingTarget());
+                return;
+            }
+        }
         super.setTarget(usesSharedTargeting() && EnemyTargeting.applies(this) ? EnemyTargeting.select(this, target) : target);
     }
 

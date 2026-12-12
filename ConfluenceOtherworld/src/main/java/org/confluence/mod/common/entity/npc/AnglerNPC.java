@@ -225,7 +225,7 @@ public class AnglerNPC extends BaseNPC implements IEntityWithComplexSpawn {
         else AchievementUtils.awardAchievement(player, "servant_in_training");
 
         AnglerQuestRewards.grant(player, questFish, count, getMood().getBuyPriceMultiplier());
-        PacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.COMPLETED, Items.AIR, levelName(player), count));
+        PacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.TURNED_IN, Items.AIR, levelName(player), count));
     }
 
     /// 初次追踪时连同实体一起发送睡姿，后续唤醒仍由实体数据同步。

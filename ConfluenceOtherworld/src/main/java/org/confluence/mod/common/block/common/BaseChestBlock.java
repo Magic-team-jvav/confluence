@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -31,7 +32,9 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.common.block.StateProperties;
+import org.confluence.mod.api.event.loot.ChestLootGeneratedEvent;
 import org.confluence.mod.common.init.block.ChestBlocks;
 import org.jetbrains.annotations.Nullable;
 
@@ -153,6 +156,15 @@ public class BaseChestBlock extends ChestBlock {
 
         public BEntity(BlockEntityType<?> pType, BlockPos pPos, BlockState pBlockState) {
             super(pType, pPos, pBlockState);
+        }
+
+        @Override
+        public void unpackLootTable(@Nullable Player player) {
+            var key = getLootTable();
+            super.unpackLootTable(player);
+            if (key != null && getLootTable() == null && level instanceof ServerLevel) {
+                NeoForge.EVENT_BUS.post(new ChestLootGeneratedEvent(this, key, player));
+            }
         }
 
         @Override

@@ -37,18 +37,22 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.boss.BossEncounterEvent;
 import org.confluence.mod.client.particle.DestroyerDebrisParticle;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
+import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
 import org.confluence.mod.common.entity.ai.WormSteering;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.WormSegment;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.entity.projectile.HostileParticleProjectile;
@@ -67,17 +71,15 @@ import java.util.function.IntFunction;
 ///
 /// 体节被摧毁后，剩余链条会重新选举头尾并继续战斗；Boss 栏则由主头部统一汇总。
 public class EaterOfWorlds extends BaseWormBoss {
-    // 一条完整世界吞噬者的初始体节数，以及难度/多人倍率前的头部与单体节生命。
-    /// 邪恶唾液弹体初速，单位格/tick。
-    private static final float VILE_SPIT_SPEED = 0.3F;
+    /// 直冲阶段沿锁定方向设置的前方目标距离，单位格。
+    private static final double DASH_AIM_DISTANCE = 32.0;
+
     /// 失去目标后每 tick 保留的移动速度比例。
     private static final double IDLE_MOMENTUM = 0.8;
     /// 对齐目标阶段每 tick 允许的最大转向角度，单位度。
     private static final float ALIGN_TURN_DEGREES = 6.5F;
     /// 直冲阶段每 tick 允许的最大转向角度，单位度。
     private static final float DASH_TURN_DEGREES = 5.5F;
-    /// 直冲阶段沿锁定方向设置的前方目标距离，单位格。
-    private static final double DASH_AIM_DISTANCE = 32.0;
     /// 游走曲线终点相对目标的水平半径，单位格。
     private static final double WANDER_RADIUS = 10.0;
     /// 游走曲线控制点沿当前朝向的延伸距离，单位格。
@@ -95,20 +97,10 @@ public class EaterOfWorlds extends BaseWormBoss {
     private static final String WANDER_CURVE_START_TAG = "WanderCurveStart";
     private static final String WANDER_CURVE_CONTROL_TAG = "WanderCurveControl";
     private static final String NEXT_WANDER_BELOW_TAG = "NextWanderBelow";
-    // 三段移动状态的持续时间，单位为 tick。1.21 的游走曲线以 80 tick 为基准，但其目标
-    // 缺失时才真正运行；这里在战斗中也持续绘制曲线，因此压缩到 60 tick，避免有效追击
-    /// 时间被低速游走吞掉。分裂出来的新头先 ALIGN，再进入 DASH。
+    /// 每次游走持续的刻数，结束后重新追击目标。
     private static final int WANDER_TICKS = 60;
-    /// 冲刺前朝目标调整方向的最长时间，单位 tick。
-    private static final int ALIGN_TICKS = 100;
-    /// 一次冲刺状态持续时间，单位 tick。
-    private static final int DASH_TICKS = 120;
-    /// 常态追击的速度上限（方块/tick）及跨开阔场地重新索敌的半径（方块）。
-    private static final double PURSUIT_SPEED = 0.62;
     /// 头部最小转弯半径，以实际体节间距为单位。
     private static final double TURN_RADIUS_SEGMENTS = 4.0;
-    /// 重新搜索玩家目标的最大距离，单位格。
-    private static final double TARGET_SEARCH_RANGE = 300.0D;
 
     private static final EntityDataAccessor<Optional<UUID>> ENCOUNTER_UUID = SynchedEntityData.defineId(EaterOfWorlds.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> PRIMARY_HEAD = SynchedEntityData.defineId(EaterOfWorlds.class, EntityDataSerializers.BOOLEAN);
@@ -121,6 +113,7 @@ public class EaterOfWorlds extends BaseWormBoss {
     // 仅保存当前服务端世界内同一场世界吞噬者的多个分裂头；弱键避免卸载世界被静态表持有。
     private static final Map<ServerLevel, Map<UUID, EncounterState>> ENCOUNTERS = new WeakHashMap<>();
 
+    private final Balance balance = bossBalance(Balance.class);
     private final List<Float> segmentHealths = new ArrayList<>();
     private int activeSegmentCount = INITIAL_SEGMENT_COUNT;
     private boolean restructuring;
@@ -226,7 +219,6 @@ public class EaterOfWorlds extends BaseWormBoss {
     @Override
     public boolean sharesHurtAnimation() {return false;}
 
-
     @Override
     protected float getInitialSegmentHealth(int index) {
         return index >= 1 && index <= segmentHealths.size()
@@ -251,8 +243,7 @@ public class EaterOfWorlds extends BaseWormBoss {
             direction = new Vec3(0.0, 0.0, 1.0);
         }
         float curve = (0.2F - index * 0.08F / INITIAL_SEGMENT_COUNT) * index;
-        // 1.21 的延迟生成会让第 i 节额外下降 i*0.3 格；这里把相同落差并入每一步，
-        // 再归一化到权威中心距。出生链因此是三维螺旋，而不是一张水平圆盘接上垂直头部轨迹。
+        // 每节稍向下偏，再按固定间距排列成螺旋。
         Vec3 step = direction.normalize().scale(-1.0D).yRot(curve).add(0.0D, -0.3D, 0.0D);
         return previousPosition.add(step.normalize().scale(getEffectiveSegmentSpacing()));
     }
@@ -444,7 +435,7 @@ public class EaterOfWorlds extends BaseWormBoss {
         if (divergeFromSource && splitTarget != null) {
             Vec3 towardTarget = head.getEncounterApproachPoint(splitTarget).subtract(position);
             if (towardTarget.lengthSqr() > 1.0E-7D) {
-                initialVelocity = towardTarget.normalize().scale(PURSUIT_SPEED);
+                initialVelocity = towardTarget.normalize().scale(balance.pursuitSpeed());
                 head.faceCombatDirection(initialVelocity, 180.0F, 180.0F);
             }
         }
@@ -471,6 +462,7 @@ public class EaterOfWorlds extends BaseWormBoss {
         if (primary) {
             for (ServerPlayer viewer : bossEvent.getPlayers()) head.addBossBarPlayer(viewer);
         }
+        NeoForge.EVENT_BUS.post(new BossEncounterEvent.Inherited(head, this));
         return head;
     }
 
@@ -776,7 +768,6 @@ public class EaterOfWorlds extends BaseWormBoss {
         return nearest;
     }
 
-
     @Override
     public void tick() {
         BlockPos previousPos = blockPosition();
@@ -861,7 +852,7 @@ public class EaterOfWorlds extends BaseWormBoss {
     }
 
     private boolean isDirectlyTargetable(Player player) {
-        return isEligibleCombatPlayer(player) && distanceToSqr(player) < TARGET_SEARCH_RANGE * TARGET_SEARCH_RANGE;
+        return isEligibleCombatPlayer(player) && distanceToSqr(player) < balance.targetSearchRange() * balance.targetSearchRange();
     }
 
     @Override
@@ -873,24 +864,12 @@ public class EaterOfWorlds extends BaseWormBoss {
     /// 避免各头因实体执行顺序不同而各自累计脱战计时。
     private void restoreEncounterTargetBeforeLifecycle() {
         if (!(level() instanceof ServerLevel serverLevel) || getEncounterUUID() == null) return;
-        if (getAuthoritativeLivingTarget() != null && !(getAuthoritativeLivingTarget() instanceof Player))
-            return;
         EncounterState state = encounterState(serverLevel, getEncounterUUID());
-        Player sharedTarget = state.targetId == null ? null : serverLevel.getPlayerByUUID(state.targetId);
-        if (sharedTarget != null && !isValidCurrentCombatPlayer(sharedTarget)) {
-            sharedTarget = null;
-        }
-        if (sharedTarget == null && getTarget() instanceof Player current
-                && isValidCurrentCombatPlayer(current)) {
-            sharedTarget = current;
-        }
-        if (sharedTarget == null) {
-            sharedTarget = findCombatPlayer();
-        }
+        LivingEntity sharedTarget = resolveEncounterTarget(serverLevel, state);
+        if (sharedTarget == null) sharedTarget = selectCombatTarget(getTarget());
         if (sharedTarget != null) {
             state.targetId = sharedTarget.getUUID();
-            registerCombatParticipant(sharedTarget);
-            if (getTarget() != sharedTarget) setTarget(sharedTarget);
+            inheritEncounterTarget(sharedTarget);
         }
     }
 
@@ -899,13 +878,11 @@ public class EaterOfWorlds extends BaseWormBoss {
             return;
         List<EaterOfWorlds> heads = encounterHeads();
         EncounterState state = encounterState(serverLevel, getEncounterUUID());
-        Player sharedTarget = state.targetId == null ? null : serverLevel.getPlayerByUUID(state.targetId);
-        if (sharedTarget != null && !isValidCurrentCombatPlayer(sharedTarget)) sharedTarget = null;
-        if (sharedTarget == null) sharedTarget = getAuthoritativeCombatTarget();
-        if (sharedTarget == null) sharedTarget = findCombatPlayer();
+        LivingEntity sharedTarget = getAuthoritativeLivingTarget();
+        if (sharedTarget == null) sharedTarget = resolveEncounterTarget(serverLevel, state);
         if (sharedTarget == null) {
             for (EaterOfWorlds head : heads) {
-                sharedTarget = head.getAuthoritativeCombatTarget();
+                sharedTarget = head.getAuthoritativeLivingTarget();
                 if (sharedTarget != null) break;
             }
         }
@@ -913,12 +890,26 @@ public class EaterOfWorlds extends BaseWormBoss {
         if (sharedTarget == null) return;
 
         for (EaterOfWorlds head : heads) {
-            if (head.getAuthoritativeLivingTarget() != null && !(head.getAuthoritativeLivingTarget() instanceof Player))
-                continue;
-            if (!head.isValidCurrentCombatPlayer(sharedTarget)) continue;
-            head.registerCombatParticipant(sharedTarget);
-            if (head.getTarget() != sharedTarget) head.setTarget(sharedTarget);
+            head.inheritEncounterTarget(sharedTarget);
         }
+    }
+
+    private @Nullable LivingEntity resolveEncounterTarget(ServerLevel level, EncounterState state) {
+        if (state.targetId == null || !(level.getEntity(state.targetId) instanceof LivingEntity target))
+            return null;
+        return canInheritEncounterTarget(target) ? target : null;
+    }
+
+    private boolean canInheritEncounterTarget(LivingEntity target) {
+        if (target instanceof Player player) return isValidCurrentCombatPlayer(player);
+        double range = getCombatPlayerRange();
+        return EnemyTargeting.allowsTarget(this, target) && combatAnchorDistanceSqr(target) < range * range;
+    }
+
+    private void inheritEncounterTarget(LivingEntity target) {
+        if (!canInheritEncounterTarget(target)) return;
+        if (target instanceof Player player) registerCombatParticipant(player);
+        if (getTarget() != target) setTarget(target);
     }
 
     @Override
@@ -948,7 +939,7 @@ public class EaterOfWorlds extends BaseWormBoss {
         projectile.configure(this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
         projectile.setPos(origin);
         Vec3 aim = target.getEyePosition().subtract(origin);
-        projectile.shoot(aim.x, aim.y, aim.z, VILE_SPIT_SPEED, 3.0F);
+        projectile.shoot(aim.x, aim.y, aim.z, balance.vileSpitSpeed(), 3.0F);
         if (!level().addFreshEntity(projectile)) projectile.discard();
     }
 
@@ -981,16 +972,16 @@ public class EaterOfWorlds extends BaseWormBoss {
                 Vec3 attackPoint = getEncounterApproachPoint(target);
                 Vec3 toTarget = attackPoint.subtract(position());
                 double angle = angleBetween(getLookAngle(), toTarget);
-                steerAndAdvance(attackPoint, isFtw() ? PURSUIT_SPEED * (1.5 / 1.1) : PURSUIT_SPEED, ALIGN_TURN_DEGREES);
-                if (movementTicks >= ALIGN_TICKS || angle < Math.PI / 8.0 && toTarget.lengthSqr() < 20.0) {
+                steerAndAdvance(attackPoint, isFtw() ? balance.pursuitSpeed() * (1.5 / 1.1) : balance.pursuitSpeed(), ALIGN_TURN_DEGREES);
+                if (movementTicks >= balance.alignTicks() || angle < Math.PI / 8.0 && toTarget.lengthSqr() < 20.0) {
                     beginPhase(MovementPhase.DASH);
                 }
             }
             case DASH -> {
                 if (dashDirection.lengthSqr() < 1.0E-7) dashDirection = getLookAngle();
                 steerAndAdvance(position().add(dashDirection.scale(DASH_AIM_DISTANCE)),
-                        isFtw() ? PURSUIT_SPEED * (1.5 / 1.1) : PURSUIT_SPEED, DASH_TURN_DEGREES);
-                if (movementTicks >= DASH_TICKS) {
+                        isFtw() ? balance.pursuitSpeed() * (1.5 / 1.1) : balance.pursuitSpeed(), DASH_TURN_DEGREES);
+                if (movementTicks >= balance.dashTicks()) {
                     beginPhase(MovementPhase.WANDER);
                     chooseWanderTarget(target);
                 }
@@ -1087,7 +1078,7 @@ public class EaterOfWorlds extends BaseWormBoss {
 
     private void moveDirectlyAlongCurve(Vec3 nextPosition) {
         Vec3 desired = nextPosition.subtract(position());
-        double speed = isFtw() ? PURSUIT_SPEED * (1.5 / 1.1) : PURSUIT_SPEED;
+        double speed = isFtw() ? balance.pursuitSpeed() * (1.5 / 1.1) : balance.pursuitSpeed();
         if (desired.lengthSqr() > speed * speed) desired = desired.normalize().scale(speed);
         Vec3 movement = WormSteering.limit(getLookAngle(), desired, getEffectiveSegmentSpacing() * TURN_RADIUS_SEGMENTS, Math.toRadians(ALIGN_TURN_DEGREES));
         if (movement.lengthSqr() > 1.0E-7) {
@@ -1148,11 +1139,11 @@ public class EaterOfWorlds extends BaseWormBoss {
         return new Vec3(values.getDouble(0), values.getDouble(1), values.getDouble(2));
     }
 
-    private static int phaseDuration(MovementPhase phase) {
+    private int phaseDuration(MovementPhase phase) {
         return switch (phase) {
             case WANDER -> WANDER_TICKS;
-            case ALIGN -> ALIGN_TICKS;
-            case DASH -> DASH_TICKS;
+            case ALIGN -> balance.alignTicks();
+            case DASH -> balance.dashTicks();
         };
     }
 
@@ -1190,4 +1181,14 @@ public class EaterOfWorlds extends BaseWormBoss {
     public boolean canAttack(LivingEntity target) {
         return !(target instanceof EaterOfWorlds) && super.canAttack(target);
     }
+
+    /// @param vileSpitSpeed     一条完整世界吞噬者的初始体节数，以及难度/多人倍率前的头部与单体节生命。 邪恶唾液弹体初速，单位格/tick。
+    /// @param alignTicks        冲刺前朝目标调整方向的最长时间，单位 tick。
+    /// @param dashTicks         一次冲刺状态持续时间，单位 tick。
+    /// @param pursuitSpeed      常态追击的速度上限（方块/tick）及跨开阔场地重新索敌的半径（方块）。
+    /// @param targetSearchRange 重新搜索玩家目标的最大距离，单位格。
+    public record Balance(
+            float vileSpitSpeed, int alignTicks, int dashTicks, double pursuitSpeed,
+            double targetSearchRange
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

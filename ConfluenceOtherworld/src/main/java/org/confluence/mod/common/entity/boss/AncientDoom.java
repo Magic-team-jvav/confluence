@@ -5,13 +5,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.CultistProjectile;
 import org.confluence.mod.common.init.entity.ModEntities;
 
 /// 可以提前摧毁的蓄力球；存活七秒后向四个水平方向释放预言之末。
 public final class AncientDoom extends BaseLivingBossPart<LunaticCultist> {
-    /// 生成后释放四向弹幕的等待时间，单位 tick。
-    private static final int ACTIVATION_DELAY_TICKS = 140;
+
+    private final Balance balance = ModEntities.bossBalance(getType(), Balance.class);
 
     public AncientDoom(EntityType<? extends Monster> type, Level level) {super(type, level);}
 
@@ -32,7 +33,7 @@ public final class AncientDoom extends BaseLivingBossPart<LunaticCultist> {
             }
             return;
         }
-        if (tickCount < ACTIVATION_DELAY_TICKS) return;
+        if (tickCount < balance.activationDelayTicks()) return;
         for (int i = 0; i < 4; i++) {
             CultistProjectile bolt = ModEntities.PROPHECYS_END.get().create(level());
             if (bolt == null) continue;
@@ -42,4 +43,8 @@ public final class AncientDoom extends BaseLivingBossPart<LunaticCultist> {
         }
         discard();
     }
+
+    /// @param activationDelayTicks 生成后释放四向弹幕的等待时间，单位 tick。
+    public record Balance(
+            int activationDelayTicks) implements CreatureAttributeBuilder.BossBalance {}
 }

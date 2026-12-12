@@ -1,6 +1,5 @@
 package org.confluence.mod.client.renderer.entity;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import it.unimi.dsi.fastutil.floats.FloatConsumer;
@@ -37,7 +36,6 @@ import software.bernie.geckolib.cache.object.*;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.util.RenderUtil;
 
-import java.io.IOException;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -189,8 +187,8 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
     }
 
     // 实体渲染器随客户端资源重载重新创建，纹理掩码和面缓存随实例失效。
-    private final Map<ResourceLocation, GlowMask> masks = new HashMap<>();
-    private GlowMask activeMask;
+    private final Map<ResourceLocation, BoneMesh.GlowMask> masks = new HashMap<>();
+    private BoneMesh.GlowMask activeMask;
     private boolean staticConnectorGlow;
     private BodyKey activeGlowKey;
     private BodyMesh cachedGlow;
@@ -381,89 +379,8 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
 
     private final Map<GeoBone, BoneMesh> solidBones = new IdentityHashMap<>();
 
-    private GlowMask glowMask(ResourceLocation texture) {
-        return masks.computeIfAbsent(texture, GlowMask::load);
-    }
-
-    private record GlowMask(int width, int height, BitSet pixels, Map<GeoBone, BoneMesh> bones) {
-        static GlowMask load(ResourceLocation texture) {
-            try (var input = Minecraft.getInstance().getResourceManager().open(texture);
-                 NativeImage image = NativeImage.read(input)) {
-                int width = image.getWidth(), height = image.getHeight();
-                BitSet pixels = new BitSet();
-                for (int y = 0; y < height; y++) {
-                    for (int x = 0; x < width; x++) {
-                        if ((image.getPixelRGBA(x, y) >>> 24) != 0) pixels.set(y * width + x);
-                    }
-                }
-                return new GlowMask(width, height, pixels, new IdentityHashMap<>());
-            } catch (IOException exception) {
-                return new GlowMask(0, 0, new BitSet(), new IdentityHashMap<>());
-            }
-        }
-
-        boolean visible(GeoQuad quad) {
-            if (width == 0) return true;
-            float u0 = 1, v0 = 1, u1 = 0, v1 = 0;
-            for (GeoVertex vertex : quad.vertices()) {
-                u0 = Math.min(u0, vertex.texU());
-                v0 = Math.min(v0, vertex.texV());
-                u1 = Math.max(u1, vertex.texU());
-                v1 = Math.max(v1, vertex.texV());
-            }
-            int left = (int) Math.floor(u0 * width) - 1, right = (int) Math.ceil(u1 * width);
-            int top = (int) Math.floor(v0 * height) - 1, bottom = (int) Math.ceil(v1 * height);
-            // 边缘可能环绕采样，保守保留。
-            boolean visible = left < 0 || top < 0 || right >= width || bottom >= height;
-            for (int y = top; !visible && y <= bottom; y++) {
-                int first = pixels.nextSetBit(y * width + left);
-                visible = first >= 0 && first <= y * width + right;
-            }
-            return visible;
-        }
-    }
-
-    // 只烘焙相对于骨骼的固定变换，保留骨骼动画、显隐和定位器更新。
-    private record BoneMesh(GeoCube[] cubes, Vector3f[] localPositions,
-                            Vector3f[] transformedPositions) {
-        void transform(Matrix4f pose) {
-            for (int i = 0; i < localPositions.length; i++) {
-                pose.transformPosition(localPositions[i], transformedPositions[i]);
-            }
-        }
-    }
-
-    private static BoneMesh bakeBone(GeoBone bone, GlowMask mask) {
-        var cubes = new ArrayList<GeoCube>();
-        // UV 和法线仍按面保存；共享同一角点的面复用变换后的坐标。
-        Map<Vector3f, Vector3f> corners = new java.util.LinkedHashMap<>();
-        PoseStack poses = new PoseStack();
-        for (GeoCube cube : bone.getCubes()) {
-            if (cube.quads() == null) continue;
-            poses.pushPose();
-            RenderUtil.translateToPivotPoint(poses, cube);
-            RenderUtil.rotateMatrixAroundCube(poses, cube);
-            RenderUtil.translateAwayFromPivotPoint(poses, cube);
-            var faces = new ArrayList<GeoQuad>();
-            for (GeoQuad face : cube.quads()) {
-                if (face == null || (mask != null && !mask.visible(face))) continue;
-                GeoVertex[] vertices = new GeoVertex[face.vertices().length];
-                for (int i = 0; i < vertices.length; i++) {
-                    GeoVertex source = face.vertices()[i];
-                    Vector3f position = poses.last().pose().transformPosition(source.position(), new Vector3f());
-                    Vector3f transformed = corners.computeIfAbsent(position, ignored -> new Vector3f());
-                    vertices[i] = new GeoVertex(transformed, source.texU(), source.texV());
-                }
-                Vector3f normal = poses.last().normal().transform(face.normal(), new Vector3f());
-                faces.add(new GeoQuad(vertices, normal, face.direction()));
-            }
-            poses.popPose();
-            if (!faces.isEmpty())
-                cubes.add(new GeoCube(faces.toArray(GeoQuad[]::new), Vec3.ZERO, Vec3.ZERO,
-                        cube.size(), cube.inflate(), cube.mirror()));
-        }
-        return new BoneMesh(cubes.toArray(GeoCube[]::new), corners.keySet().toArray(Vector3f[]::new),
-                corners.values().toArray(Vector3f[]::new));
+    private BoneMesh.GlowMask glowMask(ResourceLocation texture) {
+        return masks.computeIfAbsent(texture, BoneMesh.GlowMask::load);
     }
 
     @Override
@@ -481,7 +398,7 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
         Map<GeoBone, BoneMesh> cache = activeMask == null ? solidBones : activeMask.bones();
         BoneMesh mesh = cache.get(bone);
         if (mesh == null) {
-            mesh = bakeBone(bone, activeMask);
+            mesh = BoneMesh.bake(bone, activeMask);
             cache.put(bone, mesh);
         }
         if (drawBody) {
@@ -513,21 +430,7 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
             }
             return;
         }
-        var pose = poses.last();
-        Vector3f normal = new Vector3f();
-        mesh.transform(pose.pose());
-        for (GeoCube cube : mesh.cubes()) {
-            for (GeoQuad face : cube.quads()) {
-                pose.normal().transform(face.normal(), normal);
-                RenderUtil.fixInvertedFlatCube(cube, normal);
-                for (GeoVertex vertex : face.vertices()) {
-                    Vector3f position = vertex.position();
-                    buffer.addVertex(position.x, position.y, position.z, colour, vertex.texU(), vertex.texV(),
-                            overlay, light, normal.x, normal.y, normal.z);
-                }
-            }
-        }
-
+        mesh.draw(poses, buffer, light, overlay, colour);
     }
 
     /// 阶段转换时记录每节外壳的姿态，由专用效果绘制装甲片。

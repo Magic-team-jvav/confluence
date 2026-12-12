@@ -34,6 +34,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import org.confluence.lib.color.GlobalColors;
 import org.confluence.lib.common.LibAttributes;
@@ -43,6 +44,8 @@ import org.confluence.lib.util.LibCodecUtils;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.npc.NPCRescuedEvent;
+import org.confluence.mod.api.event.npc.TownResidentEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.data.saved.Bestiary;
@@ -180,6 +183,7 @@ public enum NPCSpawner implements IGlobalData {
                 }
             }
         }
+        NeoForge.EVENT_BUS.post(new NPCRescuedEvent(player, npc, destination.immutable()));
         broadcastMessageToRegion(npc.level(), npc, Component.translatable("event.confluence.npc.arrived",
                 npc.getType().getDescription(), npc.getName()).withColor(GlobalColors.NPC_ARRIVED.get()));
     }
@@ -322,6 +326,7 @@ public enum NPCSpawner implements IGlobalData {
         applyBenedictions(living);
         if (living.requiresRescue()) return;
         addSpawned(living.getType());
+        NeoForge.EVENT_BUS.post(new TownResidentEvent.Arrived(living, homelessArrival));
         String key = homelessArrival ? "event.confluence.npc.homeless_arrived." + living.getRandom().nextInt(6) : "event.confluence.npc.arrived";
         broadcastMessageToRegion(living.level(), living, Component.translatable(key, living.getType().getDescription(), living.getName()).withColor(GlobalColors.NPC_ARRIVED.get()));
     }
@@ -351,6 +356,8 @@ public enum NPCSpawner implements IGlobalData {
                     .put(living.getType(), true);
         }
         forgetNPC(living);
+        if (!living.requiresRescue())
+            NeoForge.EVENT_BUS.post(new TownResidentEvent.Departed(living));
         if (living.shouldInteract() || living.getType() == NpcEntities.SKELETON_MERCHANT.get())
             return;
         if ((living.isAlive() ? ModCommonConfigs.BROADCAST_NPC_MSG.get() : ModCommonConfigs.BROADCAST_NPC_DEATH_MSG.get())

@@ -27,7 +27,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.api.event.crafting.ExtractinatorResultEvent;
 import org.confluence.mod.common.init.ModDataMaps;
 
 import java.util.ArrayList;
@@ -44,10 +46,12 @@ public record ExtractinatorData(List<Pool> pools) {
         serverLevel.sendParticles(options, pos.getX() + 0.5F, pos.getY() + 0.75F, pos.getZ() + 0.5F, 100, 0F, 0.0625F, 0F, 0.25F);
 
         RandomSource random = player.getRandom();
-        for (Pool pool : data.pools) {
-            for (ItemStack item : pool.getRandomItems(random)) {
-                LibEntityUtils.createItemEntity(item, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, level, 40);
-            }
+        List<ItemStack> results = new ArrayList<>();
+        for (Pool pool : data.pools) results.addAll(pool.getRandomItems(random));
+        NeoForge.EVENT_BUS.post(new ExtractinatorResultEvent(player, pos, itemStack.copyWithCount(1), results));
+        for (ItemStack item : results) {
+            if (!item.isEmpty())
+                LibEntityUtils.createItemEntity(item.copy(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, level, 40);
         }
 
         itemStack.shrink(1);

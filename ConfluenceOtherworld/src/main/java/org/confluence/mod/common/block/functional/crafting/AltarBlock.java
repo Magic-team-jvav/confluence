@@ -45,14 +45,17 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.color.GlobalColors;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.recipe.ItemStackHandlerRecipeInput;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.world.OreRevealEvent;
 import org.confluence.mod.client.model.block.AltarBlockModel;
 import org.confluence.mod.common.ModCommonConfigs;
+import org.confluence.mod.common.block.natural.StepRevealingBlock;
 import org.confluence.mod.common.data.saved.ConfluenceData;
 import org.confluence.mod.common.init.ModRecipes;
 import org.confluence.mod.common.init.ModTags;
@@ -144,6 +147,8 @@ public class AltarBlock extends BaseEntityBlock {
                 serverLevel.getServer().getPlayerList().broadcastSystemMessage(Component.translatable(
                         "event.confluence.reveal_step" + data.getRevealStep()
                 ).withColor(GlobalColors.MESSAGE.get()), false);
+                int step = data.getRevealStep();
+                NeoForge.EVENT_BUS.post(new OreRevealEvent(serverPlayer, pos, step, List.of(StepRevealingBlock.PAIRS.get()[step])));
             }
             if (tool.is(HammerItems.PWNHAMMER)) {
                 AchievementUtils.awardAchievement(serverPlayer, "begone_evil");

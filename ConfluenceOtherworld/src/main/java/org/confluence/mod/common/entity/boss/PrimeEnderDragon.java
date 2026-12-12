@@ -28,6 +28,7 @@ import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -64,19 +65,10 @@ public final class PrimeEnderDragon extends BaseBoss {
     private static final String TARGET_Z_TAG = "FlightTargetZ";
     private static final String HAS_TARGET_TAG = "HasFlightTarget";
 
-    /// 飞行时允许的最高速度，单位格/tick。
-    private static final double MAXIMUM_FLIGHT_SPEED = 0.9;
-
-    /// 游走与喷火阶段的最短持续时间，单位 tick。
-    private static final int WANDER_MIN_TICKS = 100;
-    /// 游走与喷火阶段额外随机持续时间的范围，单位 tick。
-    private static final int WANDER_RANDOM_TICKS = 101;
     /// 飞行追逐时每 tick 保留的旧速度比例。
     private static final double FLIGHT_MOMENTUM = 0.94;
     /// 每 tick 调整飞行速度的加速度。
     private static final double FLIGHT_ACCELERATION = 0.08;
-    /// 激光攻击可命中的最大距离，单位格。
-    private static final double LASER_MAXIMUM_RANGE = 20.0;
     /// 龙首激光伤害判定的半径，单位格。
     public static final float LASER_RADIUS = 1.5F;
     /// 开场后进入常规行动前的等待时间，单位 tick。
@@ -93,22 +85,17 @@ public final class PrimeEnderDragon extends BaseBoss {
     private static final int LAND_TICKS = 50;
     /// 跳过着陆后重新进入攻击循环的等待时间，单位 tick。
     private static final int SKIPPED_LANDING_WAIT_TICKS = 20;
-    /// 重复施加接触伤害的间隔，单位 tick。
-    private static final int CONTACT_INTERVAL = 20;
     /// 接近目标时容许的朝向夹角，单位弧度。
     private static final double APPROACH_ANGLE = Math.PI / 4.0;
     /// 激光攻击判定使用的扇形夹角，单位弧度。
     private static final double LASER_ANGLE = Math.PI / 6.0;
 
-    /// 进入攻击锥后激活激光的随机判定分母。
-    private static final int LASER_ACTIVATION_ROLL = 6;
-    /// 激光随机判定中可激活的结果数量。
-    private static final int LASER_ACTIVATION_SUCCESSES = 5;
     /// 冲刺后选择降落追击的随机判定分母。
     private static final int LANDING_ROLL = 11;
     /// 冲刺后随机判定中转入降落追击的结果数量。
     private static final int LANDING_SUCCESSES = 10;
 
+    private final Balance balance = bossBalance(Balance.class);
     private final EnumMap<PartSlot, PrimeEnderDragonPart> parts = new EnumMap<>(PartSlot.class);
     private CombatState combatState = CombatState.OPENING_WAIT;
     private int combatStateTicks;
@@ -153,7 +140,6 @@ public final class PrimeEnderDragon extends BaseBoss {
             }
         };
     }
-
 
     @Override
     public void setNoAi(boolean noAi) {
@@ -215,7 +201,7 @@ public final class PrimeEnderDragon extends BaseBoss {
             case APPROACH -> {
                 if (combatStateTicks % TARGET_REFRESH_TICKS == 0) {
                     flightTarget = target.position();
-                    if (isWithinAttackCone(target, LASER_ANGLE, 20.0) && random.nextInt(LASER_ACTIVATION_ROLL) < LASER_ACTIVATION_SUCCESSES) {
+                    if (isWithinAttackCone(target, LASER_ANGLE, 20.0) && random.nextInt(balance.laserActivationRoll()) < balance.laserActivationSuccesses()) {
                         setLaserActive(true);
                     }
                 }
@@ -295,7 +281,7 @@ public final class PrimeEnderDragon extends BaseBoss {
     private void startWanderFire() {
         setLanding(false);
         chooseWanderTarget();
-        wanderFireDuration = WANDER_MIN_TICKS + random.nextInt(WANDER_RANDOM_TICKS);
+        wanderFireDuration = balance.wanderMinTicks() + random.nextInt(balance.wanderRandomTicks());
         enterState(CombatState.WANDER_FIRE);
     }
 
@@ -308,7 +294,7 @@ public final class PrimeEnderDragon extends BaseBoss {
         if (flightTarget == null || isNearFlightTarget(10.0) || idleWanderTicks >= idleWanderDuration) {
             chooseWanderTarget();
             idleWanderTicks = 0;
-            idleWanderDuration = WANDER_MIN_TICKS + random.nextInt(WANDER_RANDOM_TICKS);
+            idleWanderDuration = balance.wanderMinTicks() + random.nextInt(balance.wanderRandomTicks());
         }
     }
 
@@ -339,8 +325,8 @@ public final class PrimeEnderDragon extends BaseBoss {
         Vec3 offset = flightTarget.subtract(getBoundingBox().getCenter());
         if (offset.lengthSqr() > 1.0E-6) {
             Vec3 velocity = getDeltaMovement().scale(FLIGHT_MOMENTUM).add(offset.normalize().scale(FLIGHT_ACCELERATION));
-            if (velocity.lengthSqr() > MAXIMUM_FLIGHT_SPEED * MAXIMUM_FLIGHT_SPEED) {
-                velocity = velocity.normalize().scale(MAXIMUM_FLIGHT_SPEED);
+            if (velocity.lengthSqr() > balance.maximumFlightSpeed() * balance.maximumFlightSpeed()) {
+                velocity = velocity.normalize().scale(balance.maximumFlightSpeed());
             }
             setDeltaMovement(velocity);
             hasImpulse = true;
@@ -379,13 +365,13 @@ public final class PrimeEnderDragon extends BaseBoss {
         if (hasCombatTarget && attackRange > 3.0) {
             performLaserAttack(attackRange);
         }
-        laserChargeTicks = Mth.clamp(laserChargeTicks + (isLaserActive() ? 1 : -1), 0, (int) LASER_MAXIMUM_RANGE);
+        laserChargeTicks = Mth.clamp(laserChargeTicks + (isLaserActive() ? 1 : -1), 0, (int) balance.laserMaximumRange());
         entityData.set(DATA_LASER_RANGE, laserChargeTicks);
     }
 
-    static float easeLaserRange(int chargeTicks) {
-        float clamped = Mth.clamp(chargeTicks, 0, (int) LASER_MAXIMUM_RANGE);
-        return clamped * clamped / (float) LASER_MAXIMUM_RANGE;
+    private float easeLaserRange(int chargeTicks) {
+        float clamped = Mth.clamp(chargeTicks, 0, (int) balance.laserMaximumRange());
+        return clamped * clamped / (float) balance.laserMaximumRange();
     }
 
     public enum AttackType {
@@ -396,7 +382,7 @@ public final class PrimeEnderDragon extends BaseBoss {
     int performLaserAttack(double range) {
         Vec3 start = getLaserOrigin(1.0F);
         Vec3 direction = getViewVector(1.0F).normalize();
-        Vec3 end = start.add(direction.scale(Math.min(range, LASER_MAXIMUM_RANGE)));
+        Vec3 end = start.add(direction.scale(Math.min(range, balance.laserMaximumRange())));
         AABB area = new AABB(start, end).inflate(LASER_RADIUS);
         int hits = 0;
         for (LivingEntity entity : level().getEntitiesOfClass(LivingEntity.class, area, entity -> entity != this && canAttack(entity))) {
@@ -463,7 +449,7 @@ public final class PrimeEnderDragon extends BaseBoss {
                 attacked |= doHurtTarget(entity);
             }
         }
-        if (attacked) partContactCooldown = CONTACT_INTERVAL;
+        if (attacked) partContactCooldown = balance.contactInterval();
     }
 
     @Override
@@ -533,7 +519,6 @@ public final class PrimeEnderDragon extends BaseBoss {
                 ? getEyePosition()
                 : head.getBoundingBox().getCenter();
     }
-
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
@@ -625,7 +610,6 @@ public final class PrimeEnderDragon extends BaseBoss {
         /// 右翼碰撞部件。
         RIGHT_WING(7.0F, 2.0F);
 
-
         private final float width;
         private final float height;
 
@@ -661,4 +645,16 @@ public final class PrimeEnderDragon extends BaseBoss {
         }
     }
 
+    /// @param maximumFlightSpeed       飞行时允许的最高速度，单位格/tick。
+    /// @param wanderMinTicks           游走与喷火阶段的最短持续时间，单位 tick。
+    /// @param wanderRandomTicks        游走与喷火阶段额外随机持续时间的范围，单位 tick。
+    /// @param laserMaximumRange        激光攻击可命中的最大距离，单位格。
+    /// @param contactInterval          重复施加接触伤害的间隔，单位 tick。
+    /// @param laserActivationRoll      进入攻击锥后激活激光的随机判定分母。
+    /// @param laserActivationSuccesses 激光随机判定中可激活的结果数量。
+    public record Balance(
+            double maximumFlightSpeed, int wanderMinTicks, int wanderRandomTicks,
+            double laserMaximumRange,
+            int contactInterval, int laserActivationRoll, int laserActivationSuccesses
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -92,17 +92,8 @@ public final class BossOwnerTracker<T extends BaseBoss> {
 
     private static void synchronizeTarget(Mob dependent, BaseBoss owner) {
         LivingEntity authoritativeTarget = owner.getAuthoritativeLivingTarget();
-        if (authoritativeTarget != null) {
-            if (dependent.getTarget() != authoritativeTarget) {
-                dependent.setTarget(authoritativeTarget);
-            }
-            return;
-        }
-
-        if (!owner.shouldMaintainCombatTarget()
-                || !(dependent.getTarget() instanceof Player player)
-                || !owner.isValidCurrentCombatPlayer(player)) {
-            dependent.setTarget(null);
+        if (dependent.getTarget() != authoritativeTarget) {
+            dependent.setTarget(authoritativeTarget);
         }
     }
 

@@ -1,0 +1,26 @@
+{
+    "vertex": "confluence:void_sea_refraction",
+    "fragment": "confluence:prime_vortex_bloom",
+    "attributes": [
+        "Position"
+    ],
+    "samplers": [
+        {
+            "name": "Source"
+        },
+        {
+            "name": "WideBloom"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Direction",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0.0,
+                0.0
+            ]
+        }
+    ]
+}

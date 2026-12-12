@@ -233,6 +233,11 @@ public enum GoblinArmyGameEvent implements GameEvent {
     }
 
     @Override
+    public boolean isInvasion() {
+        return true;
+    }
+
+    @Override
     public ResourceKey<GoblinArmyGameEvent> key() {
         return KEY;
     }

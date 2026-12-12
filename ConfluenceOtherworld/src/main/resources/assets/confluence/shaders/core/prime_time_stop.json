@@ -1,0 +1,53 @@
+{
+    "vertex": "confluence:void_sea_refraction",
+    "fragment": "confluence:prime_time_stop",
+    "attributes": [
+        "Position"
+    ],
+    "samplers": [
+        {
+            "name": "Source"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Wave",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.5,
+                0.5,
+                0.0
+            ]
+        },
+        {
+            "name": "Lens",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0,
+                0,
+                0
+            ]
+        },
+        {
+            "name": "Bend",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0,
+                0
+            ]
+        },
+        {
+            "name": "Interior",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        }
+    ]
+}

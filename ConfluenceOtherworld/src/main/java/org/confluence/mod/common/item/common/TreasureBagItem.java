@@ -18,9 +18,11 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.item.CustomRarityItem;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.loot.ItemLootEvent;
 import org.confluence.mod.common.component.LootComponent;
 import org.confluence.mod.common.data.map.TreasureBagDrop;
 import org.confluence.mod.common.entity.TreasureBagItemEntity;
@@ -73,7 +75,10 @@ public class TreasureBagItem extends CustomRarityItem {
             for (int i = 0; i < count; i++) {
                 ObjectArrayList<ItemStack> items = loottable.getRandomItems(lootparams);
                 collectItems(serverLevel, player, itemStack, items);
-                for (ItemStack loot : items) {
+                NeoForge.EVENT_BUS.post(new ItemLootEvent(player, itemStack.copyWithCount(1), table, items));
+                for (ItemStack reward : items) {
+                    if (reward.isEmpty()) continue;
+                    ItemStack loot = reward.copy();
                     if (!player.addItem(loot)) player.drop(loot, false, true);
                 }
             }

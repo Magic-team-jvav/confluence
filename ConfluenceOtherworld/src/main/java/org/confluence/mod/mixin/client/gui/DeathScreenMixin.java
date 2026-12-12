@@ -21,10 +21,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(DeathScreen.class)
 public abstract class DeathScreenMixin extends Screen implements IDeathScreen {
-    protected DeathScreenMixin(Component pTitle) {
-        super(pTitle);
-    }
-
     @Shadow
     private int delayTicker;
     @Shadow
@@ -40,8 +36,10 @@ public abstract class DeathScreenMixin extends Screen implements IDeathScreen {
     private Button confluence$respawnButton;
     @Unique
     private int confluence$respawnWaitTime;
-    @Unique
-    private Component confluence$respawnTimeComponent = Component.empty();
+
+    protected DeathScreenMixin(Component pTitle) {
+        super(pTitle);
+    }
 
     @Override
     public void confluence$setDelayTicker(int ticker) {
@@ -51,6 +49,7 @@ public abstract class DeathScreenMixin extends Screen implements IDeathScreen {
     @Override
     public void confluence$setRespawnWaitTime(int time) {
         this.confluence$respawnWaitTime = time;
+        if (confluence$respawnButton != null) confluence$respawnButton.active = time <= delayTicker;
     }
 
     @Override
@@ -58,37 +57,28 @@ public abstract class DeathScreenMixin extends Screen implements IDeathScreen {
         this.deathScore = prefix.append(", ").append(deathScore);
     }
 
+    @Inject(method = "render", at = @At("HEAD"))
+    public void render(CallbackInfo ci, @Local(argsOnly = true) GuiGraphics guiGraphics) {
+        int remaining = confluence$respawnWaitTime - delayTicker;
+        if (remaining > 0) {
+            Component countdown = Component.translatable("info.confluence.respawn_time", Math.ceilDiv(remaining, 20)).withStyle(ChatFormatting.GRAY);
+            guiGraphics.drawCenteredString(font, countdown, width / 2, 120, 16777215);
+        }
+    }
+
     @ModifyExpressionValue(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/DeathScreen;addRenderableWidget(Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;", ordinal = 0))
-    private GuiEventListener setInactive(GuiEventListener original) {
+    private GuiEventListener captureRespawnButton(GuiEventListener original) {
         if (!hardcore && original instanceof Button button) {
             this.confluence$respawnButton = button;
-            button.active = false;
         }
         return original;
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
-    public void render(CallbackInfo ci, @Local(argsOnly = true) GuiGraphics guiGraphics) {
-        if (confluence$respawnWaitTime >= delayTicker) {
-            guiGraphics.drawCenteredString(font, confluence$respawnTimeComponent, width / 2, 120, 16777215);
-        }
-    }
-
-    @Inject(method = "tick", at = @At("HEAD"))
-    private void tick(CallbackInfo ci) {
-        if (delayTicker >= confluence$respawnWaitTime) {
-            if (confluence$respawnButton != null) {
-                confluence$respawnButton.active = true;
-            }
-        }
-        this.confluence$respawnTimeComponent = Component.translatable("info.confluence.respawn_time", (confluence$respawnWaitTime - delayTicker) / 20).withStyle(ChatFormatting.GRAY);
-    }
-
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/DeathScreen;setButtonsActive(Z)V", shift = At.Shift.AFTER))
-    private void setInactive(CallbackInfo ci) {
-        if (confluence$respawnButton != null) {
-            confluence$respawnButton.active = false;
-        }
+    // 原版会在初始化和第 20 刻重置按钮，按服务端下发的等待时间恢复复活按钮状态。
+    @Inject(method = {"init", "tick"}, at = @At("TAIL"))
+    private void updateRespawnButton(CallbackInfo ci) {
+        if (confluence$respawnButton != null)
+            confluence$respawnButton.active = delayTicker >= confluence$respawnWaitTime;
     }
 
     @Inject(method = "handleExitToTitleScreen", at = @At("HEAD"), cancellable = true)

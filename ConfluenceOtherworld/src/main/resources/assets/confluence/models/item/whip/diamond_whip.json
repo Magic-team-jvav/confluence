@@ -2,7 +2,7 @@
     "parent": "block/chain",
     "render_type": "cutout",
     "textures": {
-        "particle": "confluence:item/whip_model_tex/chain/diamond_chain",
-        "all": "confluence:item/whip_model_tex/chain/diamond_chain"
+        "particle": "confluence:block/chain/diamond_chain",
+        "all": "confluence:block/chain/diamond_chain"
     }
 }

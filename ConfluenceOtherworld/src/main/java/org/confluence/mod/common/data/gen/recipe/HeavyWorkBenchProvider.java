@@ -165,6 +165,8 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
         basePhaseblade(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_JADE), AmountIngredient.of(5, MaterialItems.METEORITE_INGOT), SwordItems.GREEN_PHASEBLADE.toStack());
         basePhaseblade(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_SAPPHIRE), AmountIngredient.of(5, MaterialItems.METEORITE_INGOT), SwordItems.BLUE_PHASEBLADE.toStack());
         basePhaseblade(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_AMETHYST), AmountIngredient.of(5, MaterialItems.METEORITE_INGOT), SwordItems.PURPLE_PHASEBLADE.toStack());
+        /// 粉陨石光剑（1.4 新增）：1 粉珍珠 + 陨石锭，图案与通用光剑不同，单独写一条配方。
+        pinkPhaseblade(recipeOutput);
 
         // 星星炮
         shaped(recipeOutput, ShapedRecipePattern.of(Map.of(
@@ -1676,6 +1678,22 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
                 '#', gem,
                 'a', handle
         ), baseStaffPattern), EnvironmentLevelAccess.Matcher.EMPTY), null);
+    }
+
+    /// 粉陨石光剑：粉珍珠 + 陨石锭标签，图案独立于通用光剑（`basePhasebladePattern`）。
+    ///
+    /// `a` 每个槽需要 4 个陨石锭（`AmountIngredient` 是按槽计数的），图案里共 4 个 `a`。
+    protected void pinkPhaseblade(RecipeOutput recipeOutput) {
+        ResourceLocation id = Confluence.asResource("heavy_work_bench/" + getItemName(SwordItems.PINK_PHASEBLADE.get()));
+        recipeOutput.accept(id, new HeavyWorkBenchRecipe(SwordItems.PINK_PHASEBLADE.toStack(), ShapedRecipePattern.of(Map.of(
+                '#', Ingredient.of(MaterialItems.PINK_PEARL.get()),
+                'a', AmountIngredient.of(4, ModTags.Items.INGOTS_METEORITE)
+        ), List.of(
+                "   #",
+                "  a ",
+                "aa  ",
+                "a   "
+        )), EnvironmentLevelAccess.Matcher.EMPTY), null);
     }
 
     protected void basePhaseblade(RecipeOutput recipeOutput, Ingredient gem, Ingredient handle, ItemStack result) {

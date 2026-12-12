@@ -1,0 +1,28 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.candycane_hook_head",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [0, 0.25, 0]
+			},
+			"bones": [
+				{
+					"name": "hook",
+					"pivot": [-0.5, 0, -6],
+					"rotation": [-90, 0, 0],
+					"cubes": [
+						{"origin": [-1.5, 2, -8], "size": [3, 11, 3], "uv": [0, 14]},
+						{"origin": [-1.5, 0, -12], "size": [3, 2, 11], "uv": [0, 0]},
+						{"origin": [-1.5, 2, -12], "size": [3, 3, 2], "uv": [13, 14]},
+						{"origin": [-1.5, 2, -3], "size": [3, 3, 2], "uv": [13, 20]}
+					]
+				}
+			]
+		}
+	]
+}

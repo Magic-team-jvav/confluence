@@ -18,14 +18,20 @@ import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.attachment.EverBeneficial;
 import org.confluence.mod.util.AchievementUtils;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.function.Supplier;
 
-public class BaseMinecartEntity extends Minecart {
+public class BaseMinecartEntity extends Minecart implements GeoEntity {
     public static final double MECHANICAL_CART_MAX_SPEED = 1.23;
     public static final double MECHANICAL_CART_ACCELERATION = 2.5;
     public static final double MECHANICAL_CART_DRAG_AIR = 0.99;
+
+    protected final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected ResourceLocation dropItem = ResourceLocation.withDefaultNamespace("air"); // both
     protected float maxSpeed = 0.0F; // both
@@ -154,6 +160,14 @@ public class BaseMinecartEntity extends Minecart {
         super.addAdditionalSaveData(compound);
         compound.putString("DropItem", dropItem.toString());
     }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
 
     public record Abilities<E extends BaseMinecartEntity>(Supplier<EntityType<E>> entityType, ResourceLocation dropItem, float maxSpeed, double acceleration, double dragAir) {}
 }

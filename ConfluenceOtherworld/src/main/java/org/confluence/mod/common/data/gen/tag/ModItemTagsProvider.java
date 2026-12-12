@@ -1537,7 +1537,16 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ConsumableItems.STICKY_GLOWSTICK.get()
         );
         Consumer<DeferredHolder<Item, ? extends Item>> wipAction = item -> wip.add(item.get());
-        MinecartItems.ITEMS.getEntries().forEach(wipAction);
+        /// 已经有 Blockbench 模型（`geo/entity/minecart`）的矿车不再标记 WIP，剩下这些等模型补齐。
+        wip.add(
+                MinecartItems.MECHANICAL_CART.get(),
+                MinecartItems.MEOWMERE_MINECART.get(),
+                MinecartItems.SHROOM_MINECART.get(),
+                MinecartItems.BEETLE_MINECART.get(),
+                MinecartItems.THE_DUTCHMAN.get(),
+                MinecartItems.STEAMPUNK_MINECART.get(),
+                MinecartItems.COFFIN_MINECART.get()
+        );
         LightPetItems.ITEMS.getEntries().forEach(wipAction);
         tag(ModTags.Items.AUTOMATIC_GUN).add(
                 ManaWeaponItems.BEE_GUN.get(),

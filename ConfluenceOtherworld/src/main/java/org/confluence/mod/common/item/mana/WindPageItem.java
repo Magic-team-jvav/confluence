@@ -11,12 +11,12 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.common.entity.projectile.mana.WindBulletProjectile;
 
-/// 风页（法书）：32 伤害、5 魔耗，一次释放 3 个风弹。
+/// 风页（法书）：32 伤害、16 魔耗，一次释放 3 个风弹。
 ///
 /// 风弹先向上飞一段距离，随后自动追踪最近的敌人。
 public class WindPageItem extends ManaStaffItem<WindBulletProjectile> {
     public static final float BASE_DAMAGE = 32.0F;
-    public static final int MANA_COST = 5;
+    public static final int MANA_COST = 16;
     /// 一次释放的风弹数量。
     public static final int SHOTS = 3;
     /// 相邻风弹的横向间距。

@@ -3,7 +3,6 @@ package org.confluence.mod.common.data.gen.recipe;
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -1067,6 +1066,16 @@ public class CraftingRecipeProvider extends AbstractRecipeProvider {
         // 星惧：怒星核 + 钻石/红玉鞭，无序
         shapeless(writer, WhipItems.STAR_FEAR.toStack(),
                 Ingredient.of(MaterialItems.STARFURY_CORE), Ingredient.of(WhipItems.DIAMOND_WHIP, WhipItems.RUBY_WHIP));
+        // 蕴魔书页：星体研究汇编在工作台无序拆出一张
+        shapeless(writer, "", "_from_stellar_studies_compilation", MaterialItems.LOST_ENCHANTED_PAGE.toStack(), Ingredient.of(ManaWeaponItems.STELLAR_STUDIES_COMPILATION));
+        // 宝石矿车：对应宝石块 + 矿车，无序
+        shapeless(writer, MinecartItems.RUBY_MINECART.toStack(), Ingredient.of(DecorativeBlocks.RUBY_BLOCK), Ingredient.of(Items.MINECART));
+        shapeless(writer, MinecartItems.AMBER_MINECART.toStack(), Ingredient.of(DecorativeBlocks.AMBER_BLOCK), Ingredient.of(Items.MINECART));
+        shapeless(writer, MinecartItems.TOPAZ_MINECART.toStack(), Ingredient.of(DecorativeBlocks.TOPAZ_BLOCK), Ingredient.of(Items.MINECART));
+        shapeless(writer, MinecartItems.JADE_MINECART.toStack(), Ingredient.of(DecorativeBlocks.JADE_BLOCK), Ingredient.of(Items.MINECART));
+        shapeless(writer, MinecartItems.SAPPHIRE_MINECART.toStack(), Ingredient.of(DecorativeBlocks.SAPPHIRE_BLOCK), Ingredient.of(Items.MINECART));
+        shapeless(writer, MinecartItems.AMETHYST_MINECART.toStack(), Ingredient.of(DecorativeBlocks.AMETHYST_BLOCK), Ingredient.of(Items.MINECART));
+        shapeless(writer, MinecartItems.DIAMOND_MINECART.toStack(), Ingredient.of(Blocks.DIAMOND_BLOCK), Ingredient.of(Items.MINECART));
 
         // 灵魂头套 / 灵魂长袍：皮革帽子、长袍 + 魂瓶
         shaped(writer, PortShapedRecipePattern.of(Map.of(

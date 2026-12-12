@@ -1,0 +1,76 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.bee_minecart",
+				"texture_width": 96,
+				"texture_height": 96,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "bottom",
+					"pivot": [0, 20, 0],
+					"rotation": [90, 0, 0],
+					"mirror": true,
+					"cubes": [
+						{"origin": [-8, 10, -20], "size": [16, 20, 2], "uv": [0, 31], "mirror": false},
+						{"origin": [-8, 10, -20], "size": [16, 20, 10], "inflate": 0.5, "uv": [0, 0], "mirror": false}
+					]
+				},
+				{
+					"name": "front",
+					"pivot": [-9, 25, 0],
+					"rotation": [0, -90, 0],
+					"mirror": true,
+					"cubes": [
+						{"origin": [-17, 2, -3], "size": [16, 8, 2], "uv": [37, 47], "mirror": false},
+						{"origin": [-25, 7, -15], "size": [8, 8, 0], "uv": [53, 22], "mirror": false},
+						{"origin": [-15, 8, -24], "size": [13, 0, 7], "uv": [37, 39], "mirror": false},
+						{"origin": [-1, 2, -9], "size": [6, 6, 0], "uv": [17, 65], "mirror": false}
+					]
+				},
+				{
+					"name": "back",
+					"pivot": [9, 25, 0],
+					"rotation": [0, 90, 0],
+					"mirror": true,
+					"cubes": [
+						{"origin": [1, 2, -3], "size": [16, 8, 2], "uv": [53, 0], "mirror": false},
+						{"origin": [2, 8, -24], "size": [13, 0, 7], "uv": [37, 31], "mirror": false},
+						{"origin": [17, 7, -15], "size": [8, 8, 0], "uv": [0, 65], "mirror": false}
+					]
+				},
+				{
+					"name": "right",
+					"pivot": [0, 25, -7],
+					"rotation": [0, -180, 0],
+					"mirror": true,
+					"cubes": [
+						{"origin": [-8, 2, -6], "size": [16, 8, 2], "uv": [53, 11], "mirror": false}
+					]
+				},
+				{
+					"name": "left",
+					"pivot": [0, 25, 7],
+					"mirror": true,
+					"cubes": [
+						{"origin": [-8, 2, 8], "size": [16, 8, 2], "uv": [0, 54], "mirror": false}
+					]
+				},
+				{
+					"name": "left2",
+					"pivot": [0, 25, -7],
+					"rotation": [0, 180, 0],
+					"mirror": true,
+					"cubes": [
+						{"origin": [-8, 2, -6], "size": [16, 8, 2], "uv": [37, 58], "mirror": false}
+					]
+				}
+			]
+		}
+	]
+}

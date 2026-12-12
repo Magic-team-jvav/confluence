@@ -78,8 +78,8 @@ import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.block.*;
-import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.BatRenderer;
+import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.bestiary.BestiaryEntryDisplayRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.SlimeZombieRenderer;
 import org.confluence.mod.client.renderer.entity.bullet.BulletRenderer;
@@ -633,15 +633,17 @@ public final class ModClientEvents {
         event.registerEntityRenderer(CASCADE_FIRE.get(), NoopRenderer::new);
         event.registerEntityRenderer(TERRARIAN_PROJECTILE.get(), TerrarianProjectileRenderer::new);
 
-        EntityRendererProvider<BaseMinecartEntity> provider = context -> new MinecartRenderer<>(context, ModelLayers.MINECART);
-        event.registerEntityRenderer(VANILLA_MINECART.get(), provider);
-        event.registerEntityRenderer(WOODEN_MINECART.get(), provider); // todo 模型
-        event.registerEntityRenderer(GENERIC_MINECART.get(), provider);
-        event.registerEntityRenderer(MECHANICAL_CART.get(), provider);
-        event.registerEntityRenderer(MINECARP.get(), provider);
-        event.registerEntityRenderer(DEMONIC_HELLCART.get(), provider);
-        event.registerEntityRenderer(MEOWMERE_MINECART.get(), provider);
-        event.registerEntityRenderer(DIGGING_MOLECART.get(), provider);
+        EntityRendererProvider<BaseMinecartEntity> vanillaMinecart = context -> new MinecartRenderer<>(context, ModelLayers.MINECART);
+        /// 有 Blockbench 导出的模型（`geo/entity/minecart`）的矿车走 GeckoLib，其余沿用原版渲染器。
+        EntityRendererProvider<BaseMinecartEntity> minecart = MinecartGeoRenderer::create;
+        event.registerEntityRenderer(VANILLA_MINECART.get(), minecart);
+        event.registerEntityRenderer(WOODEN_MINECART.get(), minecart);
+        event.registerEntityRenderer(GENERIC_MINECART.get(), minecart);
+        event.registerEntityRenderer(MECHANICAL_CART.get(), vanillaMinecart); // todo 模型
+        event.registerEntityRenderer(MINECARP.get(), minecart);
+        event.registerEntityRenderer(DEMONIC_HELLCART.get(), minecart);
+        event.registerEntityRenderer(MEOWMERE_MINECART.get(), vanillaMinecart); // todo 模型
+        event.registerEntityRenderer(DIGGING_MOLECART.get(), minecart);
 
         event.registerEntityRenderer(BESTIARY_ENTRY_DISPLAY.get(), BestiaryEntryDisplayRenderer::new);
 

@@ -1,6 +1,7 @@
 package org.confluence.mod.common.entity.minecart;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GenericMinecartEntity extends BaseMinecartEntity implements VariantHolder<GenericMinecartEntity.Variant> {
+    private static final String VARIANT_KEY = "Variant";
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(GenericMinecartEntity.class, EntityDataSerializers.INT);
 
     public GenericMinecartEntity(EntityType<? extends BaseMinecartEntity> entityType, Level level) {
@@ -39,6 +41,18 @@ public class GenericMinecartEntity extends BaseMinecartEntity implements Variant
     @Override
     public Variant getVariant() {
         return Variant.byId(entityData.get(DATA_VARIANT_ID));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        if (compound.contains(VARIANT_KEY)) setVariant(Variant.byId(compound.getInt(VARIANT_KEY)));
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt(VARIANT_KEY, getVariant().id);
     }
 
     public record Variant(String name, int id) implements StringRepresentable {

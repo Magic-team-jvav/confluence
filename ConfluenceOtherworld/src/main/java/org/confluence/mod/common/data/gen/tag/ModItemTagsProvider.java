@@ -1562,7 +1562,16 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ConsumableItems.STICKY_GLOWSTICK.get()
         );
         Consumer<PortRegistryEntry<Item, ? extends Item>> wipAction = item -> wip.add(item.get());
-        MinecartItems.ITEMS.getEntries().forEach(wipAction);
+        /// 已经有 Blockbench 模型（`geo/entity/minecart`）的矿车不再标记 WIP，剩下这些等模型补齐。
+        wip.add(
+                MinecartItems.MECHANICAL_CART.get(),
+                MinecartItems.MEOWMERE_MINECART.get(),
+                MinecartItems.SHROOM_MINECART.get(),
+                MinecartItems.BEETLE_MINECART.get(),
+                MinecartItems.THE_DUTCHMAN.get(),
+                MinecartItems.STEAMPUNK_MINECART.get(),
+                MinecartItems.COFFIN_MINECART.get()
+        );
         /// 没有自有序列帧贴图的宝藏袋（临时借用别的袋子的贴图）先标记为 WIP。
         wip.add(
                 TreasureBagItems.QUEEN_SLIME_TREASURE_BAG.get(),

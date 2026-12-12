@@ -53,6 +53,8 @@ public class BaseMinecartItem extends MinecartItem {
             }
             AbstractMinecart minecart = item.createMinecart(level, x, y + offset, z, AbstractMinecart.Type.RIDEABLE, stack, null);
             if (minecart == null) return fallback.dispense(source, stack);
+            /// 发射器没有放置者，改用发射口的水平朝向。
+            item.applyPlacementYaw(minecart, direction.getAxis().isHorizontal() ? direction.toYRot() : 0.0F);
             if (stack.hasCustomHoverName()) minecart.setCustomName(stack.getHoverName());
             level.addFreshEntity(minecart);
             stack.shrink(1);
@@ -78,9 +80,21 @@ public class BaseMinecartItem extends MinecartItem {
     /// 创建该物品对应的自定义矿车实体。
     public @Nullable AbstractMinecart createMinecart(ServerLevel level, double x, double y, double z, AbstractMinecart.Type type, ItemStack stack, @Nullable Player player) {
         if (type == AbstractMinecart.Type.RIDEABLE && stack.is(this)) {
-            return factory.createMinecart(level, x, y, z, abilities);
+            AbstractMinecart minecart = factory.createMinecart(level, x, y, z, abilities);
+            if (minecart != null) applyPlacementYaw(minecart, player == null ? 0.0F : player.getYRot());
+            return minecart;
         }
         return null;
+    }
+
+    /// 让矿车放下时就朝着放置者面朝的方向。
+    ///
+    /// 矿车实体的 `yRot` 与实体朝向差 90°：原版 `AbstractMinecart#tick` 里写的是
+    /// `atan2(-dz, -dx)`，而玩家朝向是“南 0°、西 90°”，所以这里要减 90° 换到同一个约定上。
+    public static void applyPlacementYaw(AbstractMinecart minecart, float facingYRot) {
+        minecart.setYRot(facingYRot - 90.0F);
+        /// 同步上一帧朝向，否则首帧会从 0 插值过来，出现一次可见的旋转。
+        minecart.yRotO = minecart.getYRot();
     }
 
     @Override

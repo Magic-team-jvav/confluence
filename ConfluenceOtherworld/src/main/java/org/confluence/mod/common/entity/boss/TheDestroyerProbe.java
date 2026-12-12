@@ -14,17 +14,19 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.monster.BaseMonster;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.DestroyerLaserProjectile;
 import org.jetbrains.annotations.Nullable;
 
 /// 毁灭者释放的独立飞行敌怪。
 public final class TheDestroyerProbe extends BaseMonster implements BossOwnedEntity {
-    // 泰拉以 60 帧和 16 像素一格计算；这里换算为 20 tick 和方块单位。
-    private static final double FLIGHT_SPEED = 1.125, ACCELERATION = 0.028125;
-    private static final double SEPARATION_DISTANCE = 6.0, SEPARATION_SPEED = 0.4;
-    private static final int SHOT_INTERVAL = 40;
-    private static final double ATTACK_RANGE = 64.0;
-    private static final float LASER_SPEED = 2.2F;
+    /// 探测器每刻的飞行加速度，单位格/刻²。
+    private static final double ACCELERATION = 0.028125;
+    /// 探测器开始彼此避让的距离，单位格。
+    private static final double SEPARATION_DISTANCE = 6.0;
+    /// 探测器彼此避让的速度，单位格/刻。
+    private static final double SEPARATION_SPEED = 0.4;
+    private final Balance balance = bossBalance(Balance.class);
     private final BossOwnerTracker<TheDestroyer> ownerTracker = new BossOwnerTracker<>(TheDestroyer.class);
     private Vec3 flight = Vec3.ZERO;
     private int shotTimer;
@@ -94,9 +96,8 @@ public final class TheDestroyerProbe extends BaseMonster implements BossOwnedEnt
     @Override
     public void tick() {
         if (!level().isClientSide) {
-            TheDestroyer owner = ownerTracker.tickDependent(this, true, 100);
+            ownerTracker.tickDependent(this, true, 100);
             if (isRemoved()) return;
-            if (owner != null && getTarget() != owner.getTarget()) setTarget(owner.getTarget());
         }
         super.tick();
     }
@@ -123,7 +124,7 @@ public final class TheDestroyerProbe extends BaseMonster implements BossOwnedEnt
         }
         Vec3 destination = maneuverPosition.subtract(center);
         Vec3 desired = destination.lengthSqr() < 0.25 ? Vec3.ZERO
-                : destination.normalize().scale(FLIGHT_SPEED * Math.min(1.0, destination.length() / 5.0));
+                : destination.normalize().scale(balance.flightSpeed() * Math.min(1.0, destination.length() / 5.0));
         if (targetDistance < 5.0 && targetDistance > 1.0E-6) {
             desired = desired.add(awayFromTarget.scale((5.0 - targetDistance) * 0.18 / targetDistance));
         }
@@ -144,8 +145,8 @@ public final class TheDestroyerProbe extends BaseMonster implements BossOwnedEnt
         }
         if (separation.lengthSqr() > 1.0) separation = separation.normalize();
         desired = desired.add(separation.scale(SEPARATION_SPEED));
-        if (desired.lengthSqr() > FLIGHT_SPEED * FLIGHT_SPEED)
-            desired = desired.normalize().scale(FLIGHT_SPEED);
+        if (desired.lengthSqr() > balance.flightSpeed() * balance.flightSpeed())
+            desired = desired.normalize().scale(balance.flightSpeed());
         flight = new Vec3(approach(flight.x, desired.x), approach(flight.y, desired.y), approach(flight.z, desired.z));
         setDeltaMovement(flight);
 
@@ -156,10 +157,10 @@ public final class TheDestroyerProbe extends BaseMonster implements BossOwnedEnt
         setXRot(getXRot() + Mth.clamp(Mth.wrapDegrees(pitch - getXRot()), -12.0F, 12.0F));
         yHeadRot = getYRot();
         yBodyRot = getYRot();
-        if (++shotTimer < SHOT_INTERVAL) return;
+        if (++shotTimer < balance.shotInterval()) return;
         shotTimer = 0;
-        if (distanceToSqr(target) <= ATTACK_RANGE * ATTACK_RANGE && getSensing().hasLineOfSight(target)) {
-            DestroyerLaserProjectile.fire(this, center.add(0, 0.1, 0), aim, LASER_SPEED);
+        if (distanceToSqr(target) <= balance.attackRange() * balance.attackRange() && getSensing().hasLineOfSight(target)) {
+            DestroyerLaserProjectile.fire(this, center.add(0, 0.1, 0), aim, balance.laserSpeed());
         }
     }
 
@@ -231,4 +232,12 @@ public final class TheDestroyerProbe extends BaseMonster implements BossOwnedEnt
         ownerTracker.unbind(this);
         super.remove(reason);
     }
+
+    /// @param flightSpeed  探测器最大飞行速度，单位格/刻。
+    /// @param shotInterval 探测器两次激光发射之间的间隔，单位刻。
+    /// @param attackRange  激光允许开火的距离，单位格。
+    /// @param laserSpeed   激光射弹飞行速度，单位格/刻。
+    public record Balance(double flightSpeed, int shotInterval, double attackRange,
+                          float laserSpeed)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

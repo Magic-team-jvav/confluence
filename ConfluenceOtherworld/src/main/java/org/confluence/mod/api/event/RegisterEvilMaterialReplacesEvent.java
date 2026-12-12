@@ -14,13 +14,18 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * 在模组事件总线上注册腐化材料与猩红材料之间的对应关系。
+ */
 public class RegisterEvilMaterialReplacesEvent extends Event implements IModBusEvent {
     private static final BiMap<Item, Item> corrupt2crimson = HashBiMap.create();
 
+    /** 按腐化材料查找猩红材料，无对应项时返回 {@code null}。 */
     public static @Nullable Item fromCorrupt(Item corruptItem) {
         return corrupt2crimson.inverse().get(corruptItem);
     }
 
+    /** 按猩红材料查找腐化材料，无对应项时返回 {@code null}。 */
     public static @Nullable Item fromCrimson(Item crimsonItem) {
         return corrupt2crimson.get(crimsonItem);
     }
@@ -31,7 +36,7 @@ public class RegisterEvilMaterialReplacesEvent extends Event implements IModBusE
         return null;
     }
 
-    /// 无法解决两种邪恶材料同时各自存在于合成表中的情况，但这种情况几乎没有，且可以通过预写微光分解合成表来替换
+    /** 配方同时包含两种邪恶材料时，应在微光分解配方中直接指定产物。 */
     public static List<ItemStack> replaceTargets(List<ItemStack> original, boolean corrupt, boolean crimson) {
         Set<Item> all = original.stream().map(ItemStack::getItem).collect(Collectors.toSet());
         List<ItemStack> targets = new ArrayList<>(original.size());
@@ -46,6 +51,7 @@ public class RegisterEvilMaterialReplacesEvent extends Event implements IModBusE
         return targets;
     }
 
+    /** 登记一对可互相替换的腐化材料和猩红材料。 */
     public void register(ItemLike corruptItem, ItemLike crimsonItem) {
         corrupt2crimson.put(corruptItem.asItem(), crimsonItem.asItem());
     }

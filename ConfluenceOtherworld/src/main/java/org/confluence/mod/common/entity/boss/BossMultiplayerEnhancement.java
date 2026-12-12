@@ -5,8 +5,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.boss.BossHealthScalingEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
 import java.util.UUID;
@@ -36,6 +38,7 @@ public final class BossMultiplayerEnhancement {
             if (!maxHealth.hasModifier(PLAYER_COUNT_ID)) {
                 int count = Math.max(1, Math.min(boss.level().players().size(), MAX_PLAYER_COUNT));
                 double multiplier = boss instanceof BaseBoss base ? base.getBossHealthPlayerMultiplier(count) : count;
+                multiplier = PortEventHandler.postEventWithReturn(new BossHealthScalingEvent(boss, count, multiplier)).getMultiplier();
                 maxHealth.addPermanentModifier(new AttributeModifier(PLAYER_COUNT_ID, "Boss encounter player count", multiplier - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
             }
             replace(maxHealth, HEALTH_CONFIG_ID, ModCommonConfigs.BOSS_ATTRIBUTES_MULTIPLIER_HEALTH.get());

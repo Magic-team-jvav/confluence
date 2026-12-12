@@ -116,8 +116,8 @@ public final class EntityEvents {
             ExtraInventory extraInventory = ExtraInventory.of(player);
             if (extraInventory.getMinecart(false).isEmpty()) {
                 extraInventory.setEquipment(ExtraInventory.MINECART_INDEX, itemStack, false);
-            } else {
-                player.addItem(itemStack);
+            } else if (!player.addItem(itemStack)) {
+                player.drop(itemStack, false);
             }
             player.vehicle = null;
             minecart.removePassenger(player);

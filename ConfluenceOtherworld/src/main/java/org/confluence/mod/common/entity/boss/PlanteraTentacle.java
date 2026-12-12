@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.entity.ai.SweptContactAttack;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
+import org.confluence.mod.common.init.entity.ModEntities;
 import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -26,31 +28,25 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /// 二阶段触手围绕本体或花钩活动，槽位由世纪之花统一分配。
 public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements GeoEntity {
-    // 播种触手固定在落点，最多存活 15 秒，不占用本体或花钩的再生槽。
-    private static final int PLANTED_LIFETIME_TICKS = 300;
     private static final int PLANTED_SLOT = -1;
     private static final String SLOT_TAG = "Slot";
     /// 触手默认环绕锚点的距离，单位格。
     private static final double DISTANCE_FROM_ANCHOR = 6.0;
 
-    /// FTW 模式触手径向移动和目标吸引的倍率。
-    private static final double FTW_TENTACLE_SPEED_MULTIPLIER = 9.0;
     /// 触手每 tick 向目标环绕半径收缩或扩张的最大距离，单位格；随 Boss 缩放。
     private static final double RADIAL_STEP = 0.15;
-    /// 玩家可吸引触手偏离环绕轨道的距离，单位格。
-    private static final double TARGET_ATTRACTION_RADIUS = 24.0;
     /// 触手朝目标偏移时使用的吸引强度。
     private static final double TARGET_ATTRACTION = 0.25;
     /// 触手彼此靠近时的分离强度。
     private static final double TENTACLE_REPULSION = 2.5;
-    /// 同一触手连续造成接触伤害的最短间隔，单位 tick。
-    private static final int CONTACT_COOLDOWN = 20;
 
     private static final EntityDataAccessor<Integer> SLOT = SynchedEntityData.defineId(PlanteraTentacle.class, EntityDataSerializers.INT);
 
     private static final EntityDataAccessor<Vector3f> PLANTED_ANCHOR = SynchedEntityData.defineId(PlanteraTentacle.class, EntityDataSerializers.VECTOR3);
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private final Balance balance = ModEntities.bossBalance(getType(), Balance.class);
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int contactCooldown;
 
@@ -98,7 +94,7 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
         }
 
         boolean planted = isPlanted();
-        if (planted ? tickCount >= PLANTED_LIFETIME_TICKS : getSlot() >= Plantera.TENTACLE_COUNT) {
+        if (planted ? tickCount >= balance.plantedLifetimeTicks() : getSlot() >= Plantera.TENTACLE_COUNT) {
             discard();
             return;
         }
@@ -109,7 +105,7 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
         if (distance < 1.0E-6) {
             offset = (planted ? new Vec3(0, 1, 0) : master.getTentacleBaseDirection(getSlot())).scale(desiredDistance);
         } else {
-            double radialStep = RADIAL_STEP * master.getScale() * (master.isFtw() ? FTW_TENTACLE_SPEED_MULTIPLIER : 1.0);
+            double radialStep = RADIAL_STEP * master.getScale() * (master.isFtw() ? balance.ftwTentacleSpeedMultiplier() : 1.0);
             double radialChange = Mth.clamp(desiredDistance - distance, -radialStep, radialStep);
             offset = offset.scale(Math.min(distance + radialChange, desiredDistance) / distance);
         }
@@ -118,8 +114,8 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
         boolean hasCombatTarget = target != null && master.canAttack(target);
         if (hasCombatTarget) {
             Vec3 targetOffset = target.getEyePosition().subtract(anchor);
-            double attraction = Math.max(TARGET_ATTRACTION_RADIUS - targetOffset.length(), 0.0) * TARGET_ATTRACTION
-                    * (master.isFtw() ? FTW_TENTACLE_SPEED_MULTIPLIER : 1.0);
+            double attraction = Math.max(balance.targetAttractionRadius() - targetOffset.length(), 0.0) * TARGET_ATTRACTION
+                    * (master.isFtw() ? balance.ftwTentacleSpeedMultiplier() : 1.0);
             offset = rotateToward(offset, targetOffset, attraction);
         }
 
@@ -151,7 +147,7 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
                 candidate -> candidate instanceof LivingEntity living && living != master && master.canAttack(living))) {
             if (entity.hurt(damageSources().mobAttack(master), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
                 master.reportAttackHit((LivingEntity) entity);
-                contactCooldown = CONTACT_COOLDOWN;
+                contactCooldown = balance.contactCooldown();
                 break;
             }
         }
@@ -212,4 +208,14 @@ public class PlanteraTentacle extends BaseLivingBossPart<Plantera> implements Ge
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
+
+    /// @param plantedLifetimeTicks       由种子生成的触手存续时间，单位刻。
+    /// @param ftwTentacleSpeedMultiplier FTW 模式触手径向移动和目标吸引的倍率。
+    /// @param targetAttractionRadius     玩家可吸引触手偏离环绕轨道的距离，单位格。
+    /// @param contactCooldown            同一触手连续造成接触伤害的最短间隔，单位 tick。
+    public record Balance(
+            int plantedLifetimeTicks, double ftwTentacleSpeedMultiplier,
+            double targetAttractionRadius,
+            int contactCooldown
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

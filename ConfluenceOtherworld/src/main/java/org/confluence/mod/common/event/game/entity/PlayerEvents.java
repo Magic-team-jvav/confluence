@@ -94,8 +94,6 @@ import org.mesdag.portlib.wrapper.common.extensions.IPortParticleUtilsExtension;
 import org.mesdag.portlib.wrapper.common.util.PortTriState;
 import org.mesdag.portlib.wrapper.world.PortItemInteractionResult;
 
-import java.util.Objects;
-
 import static org.confluence.mod.api.event.MinecartAbilityEvent.RightClickRailBlock;
 
 public final class PlayerEvents {
@@ -233,10 +231,12 @@ public final class PlayerEvents {
             RightClickRailBlock e = PortEventHandler.postEventWithReturn(new RightClickRailBlock(player, minecartItemStack, blockState, railBlock, blockPos));
             if (e.isCanceled()) break rightClickRideMinecart;
             AbstractMinecart minecart = e.getMinecart();
-            if (minecart == null) break rightClickRideMinecart;
+            if (minecart == null || !level.addFreshEntity(minecart)) break rightClickRideMinecart;
+            if (!player.startRiding(minecart, true)) {
+                minecart.discard();
+                break rightClickRideMinecart;
+            }
             extraInventory.setEquipment(ExtraInventory.MINECART_INDEX, ItemStack.EMPTY, false);
-            level.addFreshEntity(minecart);
-            player.startRiding(minecart, true);
         }
 
         if (ModCommonConfigs.FLETCHING_MENU.get() && blockState.is(Blocks.FLETCHING_TABLE)) {
@@ -440,7 +440,7 @@ public final class PlayerEvents {
         Player old = event.getOriginal();
         Player neo = event.getEntity();
 
-        /// 保留flask effect，由于1.20.1没有清除旧玩家的效果，所以和1.21.1的代码不一样
+        // 复活后保留灌注效果。
         for (MobEffectInstance instance : old.getActiveEffects()) {
             if (instance.getCures().contains(ModEffects.FLASK)) {
                 neo.forceAddEffect(instance, null);
@@ -661,7 +661,8 @@ public final class PlayerEvents {
         } else if (minecartItem.getItem() == Items.MINECART) {
             event.setMinecart(new BaseMinecartEntity(level, x, y, z, MinecartItems.Types.VANILLA));
         } else if (minecartItem.getItem() instanceof BaseMinecartItem baseMinecartItem) {
-            event.setMinecart(Objects.requireNonNull(baseMinecartItem.createMinecart(level, x, y, z, AbstractMinecart.Type.RIDEABLE, minecartItem, event.getEntity())));
+            AbstractMinecart created = baseMinecartItem.createMinecart(level, x, y, z, AbstractMinecart.Type.RIDEABLE, minecartItem, event.getEntity());
+            if (created != null) event.setMinecart(created);
         }
     }
 

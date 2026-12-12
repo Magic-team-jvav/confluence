@@ -15,6 +15,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.Shark;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -24,36 +25,39 @@ import java.util.EnumSet;
 import java.util.UUID;
 
 public class Sharkron extends Shark implements BossOwnedEntity {
-    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("swimming");
-    // 按实体实际活动的刻数计算寿命，区块重新加载后接着计时。
-    private static final int LIFETIME_TICKS = 240;
-    private static final int INITIAL_FLIGHT = 11;
-    // 在目标侧下方寻找可游达的起跳点，留出向前扑击的距离。
-    private static final int APPROACH_DISTANCE = 5, APPROACH_DEPTH = 3, PATH_RETRY_TICKS = 10;
+    /// 寻找起跳点时距目标的水平偏移，单位格。
+    private static final int APPROACH_DISTANCE = 5;
+    /// 从水面向下寻找可达起跳点的最大深度，单位格。
+    private static final int APPROACH_DEPTH = 3;
+    /// 允许鲨鱼龙起跳的最小朝向余弦。
     private static final double LEAP_ALIGNMENT = Math.cos(Math.toRadians(10));
-    // 超过可跃击的水面高度时继续水下巡游，避免为碰不到的目标停在起跳点。
-    private static final double LEAP_REACH_ABOVE_WATER = 5.0;
-    private static final int LEAP_COOLDOWN = 32;
-    private static final double LEAP_SPEED = 0.95, LEAP_LIFT = 0.95;
+
+    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("swimming");
+    /// 生成后保持无重力飞行的时间上限，单位刻。
+    private static final int INITIAL_FLIGHT = 11;
+    /// 查找起跳点失败后重试的间隔，单位刻。
+    private static final int PATH_RETRY_TICKS = 10;
+    private final Balance balance = bossBalance(Balance.class);
+
     private DukeFishron owner;
     private UUID ownerId;
     private boolean launched;
     private int nextLeap;
     private boolean enteredWater;
-    private int remainingLife = LIFETIME_TICKS;
+    private int remainingLife = balance.lifetimeTicks();
 
     public Sharkron(EntityType<? extends Sharkron> type, Level level) {
         super(type, level);
     }
 
-    void launch(DukeFishron owner, Vec3 position, Vec3 velocity) {
+    void launch(DukeFishron owner, Vec3 position, Vec3 direction) {
         this.owner = owner;
         ownerId = owner.getUUID();
         launched = true;
         setPos(position);
         setNoGravity(true);
-        setDeltaMovement(velocity);
-        LibEntityUtils.turnEntityTowards(this, velocity, 180, 180);
+        setDeltaMovement(direction.scale(balance.launchSpeed()));
+        LibEntityUtils.turnEntityTowards(this, direction, 180, 180);
     }
 
     @Override
@@ -69,7 +73,8 @@ public class Sharkron extends Shark implements BossOwnedEntity {
 
     @Override
     protected boolean isValidAquaticTarget(LivingEntity target) {
-        return target.isInWaterOrBubble() || !isInWaterOrBubble();
+        return owner != null && target == owner.getAuthoritativeLivingTarget()
+                || target.isInWaterOrBubble() || !isInWaterOrBubble();
     }
 
     @Override
@@ -85,17 +90,25 @@ public class Sharkron extends Shark implements BossOwnedEntity {
                 return;
             }
             if (owner != null && !owner.isAlive()) {
-                if (!owner.isRemoved() || owner.getRemovalReason().shouldDestroy()) ownerId = null;
+                if (!owner.isRemoved() || owner.getRemovalReason().shouldDestroy()) {
+                    discard();
+                    return;
+                }
                 owner = null;
             }
             if (owner == null && ownerId != null && tickCount % 20 == 0 && server.getEntity(ownerId) instanceof DukeFishron duke && duke.isAlive()) {
                 if (duke.trackShark(this)) owner = duke;
-                else ownerId = null;
+                else {
+                    discard();
+                    return;
+                }
             }
             enteredWater |= isInWater();
             setNoGravity(launched && !enteredWater && tickCount < INITIAL_FLIGHT);
-            if (getTarget() == null && owner != null && owner.getTarget() != null && canAttack(owner.getTarget()))
-                setTarget(owner.getTarget());
+            if (ownerId != null) {
+                LivingEntity target = owner == null ? null : owner.getAuthoritativeLivingTarget();
+                if (getTarget() != target) setTarget(target);
+            }
             if (!isInWater() && getDeltaMovement().lengthSqr() > 0.001)
                 LibEntityUtils.turnEntityTowards(this, getDeltaMovement(), 15, 10);
         }
@@ -112,7 +125,7 @@ public class Sharkron extends Shark implements BossOwnedEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        remainingLife = tag.contains("RemainingLife") ? tag.getInt("RemainingLife") : LIFETIME_TICKS;
+        remainingLife = tag.contains("RemainingLife") ? tag.getInt("RemainingLife") : balance.lifetimeTicks();
         ownerId = tag.hasUUID("FishronOwner") ? tag.getUUID("FishronOwner") : null;
         setNoGravity(false);
     }
@@ -141,8 +154,7 @@ public class Sharkron extends Shark implements BossOwnedEntity {
         public boolean canUse() {
             if (hasSwimmingTarget() || tickCount < nextLeap || tickCount < retryAt) return false;
             LivingEntity target = getTarget();
-            if (target == null && owner != null) target = owner.getTarget();
-            if (target == null)
+            if (target == null && ownerId == null)
                 target = level().getNearestPlayer(getX(), getY(), getZ(), getAttributeValue(Attributes.FOLLOW_RANGE), true);
             if (target == null || !target.isAlive() || target.isInWaterOrBubble()
                     || target instanceof Player player && (player.isSpectator() || player.isCreative()
@@ -157,7 +169,8 @@ public class Sharkron extends Shark implements BossOwnedEntity {
             if (!LibUtils.hasChunkAt(level(), column)) return false;
             BlockPos surface = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below();
             if (!level().getFluidState(surface).is(FluidTags.WATER)
-                    || target.getY() > surface.getY() + 1 + LEAP_REACH_ABOVE_WATER) return false;
+                    || target.getY() > surface.getY() + 1 + balance.leapReachAboveWater())
+                return false;
             launchPoint = surface;
             for (int depth = 1; depth < APPROACH_DEPTH && level().getFluidState(launchPoint.below()).is(FluidTags.WATER); depth++)
                 launchPoint = launchPoint.below();
@@ -173,7 +186,7 @@ public class Sharkron extends Shark implements BossOwnedEntity {
         @Override
         public boolean canContinueToUse() {
             LivingEntity target = prey;
-            return target != null && target.isAlive() && !hasSwimmingTarget() && !target.isInWaterOrBubble() && tickCount >= nextLeap && (onGround() && !isInWater() || launchPoint != null
+            return target != null && (ownerId == null || target == getTarget()) && target.isAlive() && !hasSwimmingTarget() && !target.isInWaterOrBubble() && tickCount >= nextLeap && (onGround() && !isInWater() || launchPoint != null
                     && isInWater() && (!getNavigation().isDone() || launchPoint.distToCenterSqr(position()) <= 2.25)
                     && launchPoint.distToCenterSqr(target.getX(), launchPoint.getY(), target.getZ()) < 144);
         }
@@ -196,9 +209,9 @@ public class Sharkron extends Shark implements BossOwnedEntity {
                 faceCombatDirection(horizontal, 20, 0);
                 if (!aligned) return;
             }
-            setDeltaMovement(horizontal.scale(LEAP_SPEED).add(0, LEAP_LIFT, 0));
+            setDeltaMovement(horizontal.scale(balance.leapSpeed()).add(0, balance.leapLift(), 0));
             hasImpulse = true;
-            nextLeap = tickCount + LEAP_COOLDOWN;
+            nextLeap = tickCount + balance.leapCooldown();
         }
 
         @Override
@@ -214,4 +227,16 @@ public class Sharkron extends Shark implements BossOwnedEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "swim", 0, state -> state.setAndContinue(SWIM)));
     }
+
+    /// @param lifetimeTicks       鲨鱼龙的最大存续时间，单位刻。
+    /// @param leapReachAboveWater 超过可跃击的水面高度时继续水下巡游，避免为碰不到的目标停在起跳点。
+    /// @param leapCooldown        两次扑击之间的冷却时间，单位刻。
+    /// @param leapSpeed           扑击的水平初速度，单位格/刻。
+    /// @param leapLift            扑击的竖直初速度，单位格/刻。
+    /// @param launchSpeed         从龙卷发射时的初速度，单位格/刻。
+    public record Balance(
+            int lifetimeTicks, double leapReachAboveWater, int leapCooldown, double leapSpeed,
+            double leapLift,
+            double launchSpeed
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

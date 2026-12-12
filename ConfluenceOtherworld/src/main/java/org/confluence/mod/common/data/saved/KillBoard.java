@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibStreamCodecUtils;
+import org.confluence.mod.api.event.world.FirstDefeatEvent;
 import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.gameevent.GameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
@@ -21,6 +22,7 @@ import org.confluence.mod.common.gameevent.LanternNightGameEvent;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.network.s2c.KillBoardSyncPacketS2C;
 import org.confluence.mod.util.ModUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 import org.mesdag.portlib.network.codec.PortByteBufCodecs;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
@@ -151,6 +153,7 @@ public enum KillBoard implements IGlobalData {
         LanternNightGameEvent.INSTANCE.schedule();
         updateProgressFromKills();
         KillBoardSyncPacketS2C.sendToAll();
+        PortEventHandler.postEvent(new FirstDefeatEvent.Boss(type));
     }
 
     /// 首杀和读档时都按已有击杀推进进度，兼容已击败肉墙但尚未进入困难模式的世界。
@@ -171,6 +174,7 @@ public enum KillBoard implements IGlobalData {
                 LanternNightGameEvent.INSTANCE.schedule();
             }
             KillBoardSyncPacketS2C.sendToAll();
+            PortEventHandler.postEvent(new FirstDefeatEvent.WorldEvent(key));
         }
     }
 

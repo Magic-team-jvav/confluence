@@ -26,6 +26,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.DemonEye;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -62,8 +63,6 @@ public class EyeOfCthulhu extends BaseBoss {
     private static final RawAnimation PHASE_TWO_IDLE = RawAnimation.begin().thenLoop("type_2");
     private static final RawAnimation PHASE_TWO_DASH = RawAnimation.begin().thenLoop("type_2_run");
 
-    // 一阶段悬停注视的时长，单位为游戏刻。
-    private static final int PHASE_ONE_STARE_TICKS = 100;
     // 经典难度二阶段，目标超过此距离时延长停顿，单位为格。
     private static final float PHASE_TWO_STARE_FAR_DISTANCE = 8.0F;
     // 经典难度二阶段，目标在阈值外时的停顿时长，单位为游戏刻。
@@ -78,19 +77,8 @@ public class EyeOfCthulhu extends BaseBoss {
     private static final int PHASE_TWO_STARE_FTW_LOW_HEALTH_TICKS = 40;
     /// switching 动画资源长度为 1.5 秒，即 30 tick；状态时长必须覆盖完整单次播放。
     private static final int TRANSFORM_TICKS = 30;
-    /// 一阶段冲刺前的蓄力时间，单位 tick。
-    private static final int PHASE_ONE_WINDUP_TICKS = 20;
-    /// 一阶段单次冲刺持续时间，单位 tick。
-    private static final int PHASE_ONE_DASH_TICKS = 10;
-    private static final int PHASE_TWO_WINDUP_TICKS = 14;
-    /// 二阶段单次冲刺持续时间，单位 tick。
-    private static final int PHASE_TWO_DASH_TICKS = 20;
-    /// 一阶段每轮连续冲刺次数。
-    private static final int PHASE_ONE_DASH_COUNT = 3;
     /// 脱离战斗后等待移除实体的时间，单位 tick。
     private static final int LEAVE_DISCARD_TICKS = 100;
-    /// 一阶段召唤仆从的基础间隔，单位 tick。
-    private static final int PHASE_ONE_SERVANT_COOLDOWN = 20;
     /// 变形期间召唤仆从的间隔，单位 tick。
     private static final int TRANSFORM_SERVANT_COOLDOWN = 7;
 
@@ -100,12 +88,6 @@ public class EyeOfCthulhu extends BaseBoss {
     private static final double PHASE_ONE_HOVER_SPEED = 0.50;
     /// 二阶段悬停调整位置的速度上限，单位格/tick。
     private static final double PHASE_TWO_HOVER_SPEED = 0.75;
-    /// 一阶段冲刺速度，单位格/tick。
-    private static final double PHASE_ONE_DASH_SPEED = 1.00;
-    /// 二阶段冲刺速度，单位格/tick。
-    private static final double PHASE_TWO_DASH_SPEED = 1.50;
-    /// 强化冲刺时使用的速度，单位格/tick。
-    private static final double ENHANCED_DASH_SPEED = 2.25;
 
     /// 准备下一轮攻击时每 tick 保留的水平速度比例。
     private static final double HOVER_MOMENTUM = 0.85;
@@ -121,10 +103,11 @@ public class EyeOfCthulhu extends BaseBoss {
     /// 超过最短冲刺时间后每 tick 提前结束强化冲刺的概率。
     private static final float ERRATIC_DASH_END_CHANCE = 0.2F;
 
+    private final Balance balance = bossBalance(Balance.class);
     private int stateTicks;
     private CombatState appliedAttributeState;
-    private int remainingDashCount = PHASE_ONE_DASH_COUNT;
-    private int servantTimer = PHASE_ONE_SERVANT_COOLDOWN;
+    private int remainingDashCount = balance.phaseOneDashCount();
+    private int servantTimer = balance.phaseOneServantCooldown();
     private int leavingTicks;
     private Vec3 lockedDashDirection = Vec3.ZERO;
     /// 冲刺残影在客户端保留的时间，单位 tick。
@@ -228,7 +211,7 @@ public class EyeOfCthulhu extends BaseBoss {
     private void beginStaring() {
         stateTicks = 0;
         remainingDashCount = getCombatStage() == 1
-                ? PHASE_ONE_DASH_COUNT
+                ? balance.phaseOneDashCount()
                 : calculatePhaseTwoDashCount();
         setCombatState(CombatState.STARING);
     }
@@ -244,20 +227,19 @@ public class EyeOfCthulhu extends BaseBoss {
 
         stateTicks++;
         if (phaseTwo && isFtw()) {
-            // 二阶段大停顿期间，仆从冷却以双倍速度推进。
-            tickServantSummoning(PHASE_ONE_SERVANT_COOLDOWN);
-            tickServantSummoning(PHASE_ONE_SERVANT_COOLDOWN);
+            tickServantSummoning(balance.phaseOneServantCooldown());
+            tickServantSummoning(balance.phaseOneServantCooldown());
         }
         hoverAboveTarget(target);
         if (phaseTwo && level().getBlockCollisions(this, getBoundingBox().expandTowards(getDeltaMovement())).iterator().hasNext()) {
             setDeltaMovement(Vec3.ZERO);
         }
         if (getCombatStage() == 1) {
-            tickServantSummoning(PHASE_ONE_SERVANT_COOLDOWN);
+            tickServantSummoning(balance.phaseOneServantCooldown());
         }
 
         int duration = getCombatStage() == 1
-                ? PHASE_ONE_STARE_TICKS : getPhaseTwoStareTicks(target);
+                ? balance.phaseOneStareTicks() : getPhaseTwoStareTicks(target);
         if (stateTicks >= duration) {
             beginDashWindup();
         }
@@ -297,7 +279,7 @@ public class EyeOfCthulhu extends BaseBoss {
         }
 
         int duration = getCombatStage() == 1
-                ? PHASE_ONE_WINDUP_TICKS : PHASE_TWO_WINDUP_TICKS;
+                ? balance.phaseOneWindupTicks() : balance.phaseTwoWindupTicks();
         if (stateTicks < duration) {
             return;
         }
@@ -311,10 +293,10 @@ public class EyeOfCthulhu extends BaseBoss {
     private void tickDashing(LivingEntity target) {
         stateTicks++;
         double speed = getCombatStage() == 1
-                ? PHASE_ONE_DASH_SPEED
+                ? balance.phaseOneDashSpeed()
                 : isEnhancedDash()
-                ? ENHANCED_DASH_SPEED
-                : PHASE_TWO_DASH_SPEED;
+                ? balance.enhancedDashSpeed()
+                : balance.phaseTwoDashSpeed();
         /// 蓄力结束时已经锁定穿过玩家的方向。冲刺期间保持该方向直到时长结束，
         /// 命中玩家只结算接触伤害，不能立即掉头或把这一轮冲刺提前截断。
         setDeltaMovement(lockedDashDirection.scale(speed));
@@ -322,7 +304,7 @@ public class EyeOfCthulhu extends BaseBoss {
         /// 该方法会从眼睛位置相减，额外减去眼高并让模型无故向下俯冲。
         faceCombatDirection(lockedDashDirection, 360.0F, 360.0F);
         int duration = getCombatStage() == 1
-                ? PHASE_ONE_DASH_TICKS : PHASE_TWO_DASH_TICKS;
+                ? balance.phaseOneDashTicks() : balance.phaseTwoDashTicks();
         boolean erraticEarlyEnd = getCombatStage() == 2
                 && isEnhancedDash()
                 && stateTicks > ERRATIC_DASH_MIN_TICKS
@@ -459,10 +441,10 @@ public class EyeOfCthulhu extends BaseBoss {
 
     private int calculatePhaseTwoDashCount() {
         if (!isExpert()) {
-            return PHASE_ONE_DASH_COUNT;
+            return balance.phaseOneDashCount();
         }
         float healthRatio = Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 0.5F);
-        return Math.max(PHASE_ONE_DASH_COUNT, Mth.floor((-2.0F + 10.0F - healthRatio * 10.0F) * 1.5F));
+        return Math.max(balance.phaseOneDashCount(), Mth.floor((-2.0F + 10.0F - healthRatio * 10.0F) * 1.5F));
     }
 
     private boolean isEnhancedDash() {
@@ -667,4 +649,21 @@ public class EyeOfCthulhu extends BaseBoss {
         }
     }
 
+    /// @param phaseOneStareTicks      一阶段悬停注视的时长，单位为游戏刻。
+    /// @param phaseOneWindupTicks     一阶段冲刺前的蓄力时间，单位 tick。
+    /// @param phaseOneDashTicks       一阶段单次冲刺持续时间，单位 tick。
+    /// @param phaseTwoWindupTicks     第二阶段每次冲刺的蓄力时间，单位刻。
+    /// @param phaseTwoDashTicks       二阶段单次冲刺持续时间，单位 tick。
+    /// @param phaseOneDashCount       一阶段每轮连续冲刺次数。
+    /// @param phaseOneServantCooldown 一阶段召唤仆从的基础间隔，单位 tick。
+    /// @param phaseOneDashSpeed       一阶段冲刺速度，单位格/tick。
+    /// @param phaseTwoDashSpeed       二阶段冲刺速度，单位格/tick。
+    /// @param enhancedDashSpeed       强化冲刺时使用的速度，单位格/tick。
+    public record Balance(
+            int phaseOneStareTicks, int phaseOneWindupTicks, int phaseOneDashTicks,
+            int phaseTwoWindupTicks,
+            int phaseTwoDashTicks, int phaseOneDashCount, int phaseOneServantCooldown,
+            double phaseOneDashSpeed,
+            double phaseTwoDashSpeed, double enhancedDashSpeed
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

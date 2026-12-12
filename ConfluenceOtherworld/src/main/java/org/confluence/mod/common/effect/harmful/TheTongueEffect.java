@@ -5,6 +5,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.boss.WallOfFlesh;
 import org.confluence.mod.common.entity.boss.WallOfFleshMouth;
@@ -27,6 +28,10 @@ public class TheTongueEffect extends PortMobEffect {
     @Override
     public void applyEffectTick(LivingEntity living, int amplifier) {
         if (living.level().isClientSide) {
+            return;
+        }
+        if (living instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            HorrifiedEffect.clearBinding(living);
             return;
         }
         WallOfFlesh wall = HorrifiedEffect.resolve(living);
@@ -53,7 +58,7 @@ public class TheTongueEffect extends PortMobEffect {
         }
         Vec3 toTarget = targetPosition.subtract(living.position());
         double distance = toTarget.length();
-        if (distance <= RELEASE_DISTANCE) {
+        if (distance <= RELEASE_DISTANCE || wall.hasReachedTongueSafeZone(living)) {
             living.removeEffect(ModEffects.THE_TONGUE.get());
             return;
         }

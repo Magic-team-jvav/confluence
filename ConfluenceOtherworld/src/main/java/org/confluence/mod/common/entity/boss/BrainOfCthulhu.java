@@ -37,6 +37,7 @@ import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.VisualNeuron;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.init.ModEffects;
@@ -60,6 +61,9 @@ import java.util.function.IntFunction;
 /// 神经元是可独立存档的实体，因此阶段推进不能只依赖附近实体数量。权威 UUID 集合会持久化；
 /// 子实体在 Boss 区块卸载期间死亡时通过世界账本回报，Boss 重新加载后再统一结算。
 public class BrainOfCthulhu extends BaseBoss {
+    /// 二阶段后撤时与玩家保持的目标距离，单位格。
+    private static final double PHASE_TWO_RETREAT_DISTANCE = 10.0;
+
     public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("brain_of_cthulhu_phase2");
     public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("brain_of_cthulhu_transition");
     private static final RawAnimation CLOSED = RawAnimation.begin().thenLoop("close");
@@ -70,9 +74,7 @@ public class BrainOfCthulhu extends BaseBoss {
     private static final EntityDataAccessor<Integer> DATA_PHASE_TWO_STATE = SynchedEntityData.defineId(BrainOfCthulhu.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_PHASE_TWO_STATE_TICKS = SynchedEntityData.defineId(BrainOfCthulhu.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_TARGET_ID = SynchedEntityData.defineId(BrainOfCthulhu.class, EntityDataSerializers.INT);
-    /// 第一阶段初始召唤的飞眼怪数量。
-    private static final int NEURON_COUNT = 20;
-    private static final int NEURON_VOLLEY_COOLDOWN = 60;
+    private final Balance balance = bossBalance(Balance.class);
     private int neuronVolleyCooldown;
     private int neuronReinforcements;
     private final Map<UUID, NeuronHealth> neuronHealth = new HashMap<>();
@@ -84,13 +86,7 @@ public class BrainOfCthulhu extends BaseBoss {
     private static final EntityDataAccessor<Boolean> DATA_OPAQUE_ILLUSIONS = SynchedEntityData.defineId(BrainOfCthulhu.class, EntityDataSerializers.BOOLEAN);
     /// 开场动画开始后首次召唤飞眼怪的时间点，单位 tick。
     private static final int SUMMON_START_TICK = 21;
-    /// 开场连续召唤飞眼怪的间隔，单位 tick。
-    private static final int SUMMON_INTERVAL_TICKS = 2;
 
-    /// 二阶段后撤时与玩家保持的目标距离，单位格。
-    private static final double PHASE_TWO_RETREAT_DISTANCE = 10.0;
-    /// 二阶段后撤时的移动速度，单位格/tick。
-    private static final double PHASE_TWO_RETREAT_SPEED = 0.3;
     /// 二阶段曲线冲刺终点相对玩家的水平距离，单位格。
     private static final double PHASE_TWO_CURVE_DISTANCE = 10.0;
     /// 同步或追踪战斗玩家时的最大搜索距离，单位格。
@@ -112,10 +108,6 @@ public class BrainOfCthulhu extends BaseBoss {
     private static final int PHASE2_TRANSFORM_TICKS = 15;
     /// 第二阶段追踪目标、准备突进的持续时间，单位 tick。
     private static final int PHASE2_STALK_TICKS = 40;
-    /// 第二阶段单次冲刺的最长持续时间，单位 tick。
-    private static final int PHASE2_DASH_TICKS = 30;
-    /// 第二阶段冲刺开始前的蓄力时间，单位 tick。
-    private static final int PHASE2_DASH_WINDUP_TICKS = 10;
     /// 第二阶段隐身离场动画的持续时间，单位 tick。
     private static final int PHASE2_FADE_OUT_TICKS = 30;
     /// 第二阶段重新显形动画的持续时间，单位 tick。
@@ -180,7 +172,6 @@ public class BrainOfCthulhu extends BaseBoss {
             }
         };
     }
-
 
     @Override
     public void tick() {
@@ -289,7 +280,7 @@ public class BrainOfCthulhu extends BaseBoss {
     private void tickNeuronSummoning() {
         if (summoningComplete()) return;
         summonTicks++;
-        if (summonTicks < SUMMON_START_TICK || (summonTicks - SUMMON_START_TICK) % SUMMON_INTERVAL_TICKS != 0) {
+        if (summonTicks < SUMMON_START_TICK || (summonTicks - SUMMON_START_TICK) % balance.summonIntervalTicks() != 0) {
             return;
         }
         if (spawnNeuron()) spawnedNeuronCount++;
@@ -369,7 +360,7 @@ public class BrainOfCthulhu extends BaseBoss {
             if (remaining <= 0) break;
             if (neuron.attack(target)) remaining--;
         }
-        neuronVolleyCooldown = isMaster() ? 45 : isExpert() ? 50 : NEURON_VOLLEY_COOLDOWN;
+        neuronVolleyCooldown = isMaster() ? 45 : isExpert() ? 50 : balance.neuronVolleyCooldown();
     }
 
     /// 第二阶段依次执行短暂变形、曲线绕行、冲刺、淡出、重新定位和淡入。
@@ -402,18 +393,18 @@ public class BrainOfCthulhu extends BaseBoss {
                 }
             }
             case DASHING -> {
-                if (phaseTwoStateTicks < PHASE2_DASH_WINDUP_TICKS) {
+                if (phaseTwoStateTicks < balance.phase2DashWindupTicks()) {
                     Vec3 away = position().subtract(target.position());
                     setDeltaMovement(away.lengthSqr() > 1.0E-6
-                            ? away.normalize().scale(PHASE_TWO_RETREAT_SPEED)
+                            ? away.normalize().scale(balance.phaseTwoRetreatSpeed())
                             : Vec3.ZERO);
                 } else {
                     if (phaseTwoCurveStart == null) initializeDashCurve(target);
-                    double dashTicks = phaseTwoStateTicks - PHASE2_DASH_WINDUP_TICKS + 1.0;
-                    moveAlongPhaseTwoCurve(dashTicks / (PHASE2_DASH_TICKS - PHASE2_DASH_WINDUP_TICKS));
+                    double dashTicks = phaseTwoStateTicks - balance.phase2DashWindupTicks() + 1.0;
+                    moveAlongPhaseTwoCurve(dashTicks / (balance.phase2DashTicks() - balance.phase2DashWindupTicks()));
                 }
                 lookAtTarget(target);
-                if (++phaseTwoStateTicks >= PHASE2_DASH_TICKS) {
+                if (++phaseTwoStateTicks >= balance.phase2DashTicks()) {
                     if (phaseTwoDashRemaining > 0) {
                         phaseTwoDashRemaining--;
                         enterPhaseTwoState(PhaseTwoState.STALKING);
@@ -426,7 +417,7 @@ public class BrainOfCthulhu extends BaseBoss {
             case FADING_OUT -> {
                 Vec3 away = position().subtract(target.position());
                 setDeltaMovement(away.lengthSqr() > 1.0E-6
-                        ? away.normalize().scale(PHASE_TWO_RETREAT_SPEED)
+                        ? away.normalize().scale(balance.phaseTwoRetreatSpeed())
                         : Vec3.ZERO);
                 if (++phaseTwoStateTicks >= PHASE2_FADE_OUT_TICKS) {
                     enterPhaseTwoState(PhaseTwoState.FADING_IN);
@@ -738,7 +729,6 @@ public class BrainOfCthulhu extends BaseBoss {
         living.addEffect(new MobEffectInstance(debuff, (int) ((attacker.getRandom1211().nextFloat() * min + min) * 20)));
     }
 
-
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
@@ -770,7 +760,6 @@ public class BrainOfCthulhu extends BaseBoss {
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
         return false;
     }
-
 
     public boolean isPhase2() {
         return level().isClientSide ? entityData.get(DATA_PHASE_TWO) : phase2;
@@ -816,7 +805,7 @@ public class BrainOfCthulhu extends BaseBoss {
     }
 
     private int neuronCount() {
-        return isFtw() ? NEURON_COUNT * 2 : NEURON_COUNT;
+        return isFtw() ? balance.neuronCount() * 2 : balance.neuronCount();
     }
 
     public boolean hasOpaqueIllusions() {
@@ -915,7 +904,7 @@ public class BrainOfCthulhu extends BaseBoss {
             phaseTwoCurveControl = loadVector(tag, "CurveControl");
             phaseTwoCurveEnd = loadVector(tag, "CurveEnd");
         } else if (phaseTwoState == PhaseTwoState.STALKING
-                || phaseTwoState == PhaseTwoState.DASHING && phaseTwoStateTicks > PHASE2_DASH_WINDUP_TICKS) {
+                || phaseTwoState == PhaseTwoState.DASHING && phaseTwoStateTicks > balance.phase2DashWindupTicks()) {
             phaseTwoStateTicks = 0;
         }
         phaseOneState = PhaseOneState.fromOrdinal(tag.getInt(PHASE_ONE_STATE_TAG));
@@ -927,7 +916,7 @@ public class BrainOfCthulhu extends BaseBoss {
         entityData.set(DATA_PHASE_ONE_STATE, phaseOneState.ordinal());
         entityData.set(DATA_PHASE_ONE_STATE_TICKS, phaseOneStateTicks);
         summonTicks = Math.max(0, tag.getInt(SUMMON_TICKS_TAG));
-        neuronVolleyCooldown = Mth.clamp(tag.getInt("NeuronVolleyCooldown"), 0, NEURON_VOLLEY_COOLDOWN);
+        neuronVolleyCooldown = Mth.clamp(tag.getInt("NeuronVolleyCooldown"), 0, balance.neuronVolleyCooldown());
         neuronReinforcements = Mth.clamp(tag.getInt("NeuronReinforcements"), 0, neuronCount() / 4);
         spawnedNeuronCount = Mth.clamp(tag.getInt(SPAWNED_NEURON_COUNT_TAG), 0, neuronCount());
         estimatedNeuronMaximum = tag.getFloat("EstimatedNeuronMaximum");
@@ -1015,4 +1004,16 @@ public class BrainOfCthulhu extends BaseBoss {
             return BY_ID.apply(ordinal);
         }
     }
+
+    /// @param neuronCount           第一阶段初始召唤的飞眼怪数量。
+    /// @param neuronVolleyCooldown  神经元齐射冷却时间，单位刻。
+    /// @param summonIntervalTicks   开场连续召唤飞眼怪的间隔，单位 tick。
+    /// @param phaseTwoRetreatSpeed  二阶段后撤时的移动速度，单位格/tick。
+    /// @param phase2DashTicks       第二阶段单次冲刺的最长持续时间，单位 tick。
+    /// @param phase2DashWindupTicks 第二阶段冲刺开始前的蓄力时间，单位 tick。
+    public record Balance(
+            int neuronCount, int neuronVolleyCooldown, int summonIntervalTicks,
+            double phaseTwoRetreatSpeed,
+            int phase2DashTicks, int phase2DashWindupTicks
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -8,10 +8,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.lib.util.LibStreamCodecUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.player.WormholeTeleportEvent;
 import org.confluence.mod.client.handler.WormholeHandler;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.init.item.PotionItems;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.IPortPacket;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
 
@@ -47,6 +49,8 @@ public record WormholeToPlayerPacketC2S(
 
         ItemStack potion = getWormholePotion(player);
         if (potion.isEmpty()) return;
+        if (PortEventHandler.postEventWithReturn(new WormholeTeleportEvent(player, target)).isCanceled())
+            return;
         if (player.hasInfiniteMaterials()) {
             teleport(player, target);
             return;

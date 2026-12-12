@@ -4,10 +4,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import org.confluence.mod.api.event.mount.MountSummonEvent;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.item.mount.MountItem;
 import org.confluence.mod.util.AchievementUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 
 /// 本体坐骑的创建与清理入口。
 ///
@@ -52,7 +54,8 @@ public final class MountManager {
         }
         if (!mount.canSummon(player)) return;
         mount.initialize(player, slotBound);
-        if (!player.serverLevel().addFreshEntity(mount)) {
+        if (PortEventHandler.postEventWithReturn(new MountSummonEvent.Pre(player, mount)).isCanceled()
+                || !player.serverLevel().addFreshEntity(mount)) {
             mount.discard();
             return;
         }
@@ -62,6 +65,7 @@ public final class MountManager {
         }
         player.level().playSound(null, player.blockPosition(), ModSoundEvents.USE_MOUNTS.get(), SoundSource.PLAYERS, 0.4F, 1.0F);
         AchievementUtils.awardAchievement(player, "the_cavalry");
+        PortEventHandler.postEvent(new MountSummonEvent.Post(player, mount));
     }
 
     /// 每个服务端 tick 校验当前临时坐骑。

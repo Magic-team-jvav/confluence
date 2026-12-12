@@ -27,10 +27,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.ToolActions;
 import org.confluence.lib.ConfluenceMagicLib;
-import org.confluence.lib.api.entity.Boss;
 import org.confluence.lib.api.event.CustomPickupRangeEvent;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.common.worldgen.biome.DynamicBiomeUtils;
@@ -42,12 +40,16 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.lib.util.supplier.FloatSupplier;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.PlayerAboutToEmptyTargetSweepEvent;
+import org.confluence.mod.api.event.fishing.FishingPowerEvent;
+import org.confluence.mod.api.event.player.DeathCoinDropEvent;
+import org.confluence.mod.api.event.player.RespawnDelayEvent;
 import org.confluence.mod.api.item.ISpecialSweepWeapon;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.*;
 import org.confluence.mod.common.data.MoonPhase;
 import org.confluence.mod.common.data.map.DiggingPower;
 import org.confluence.mod.common.data.saved.ConfluenceData;
+import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.entity.fishing.FishingSession;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
@@ -64,7 +66,6 @@ import org.confluence.mod.mixed.IFishingHook;
 import org.confluence.mod.mixed.IMinecraftServer;
 import org.confluence.mod.mixed.IServerPlayer;
 import org.confluence.mod.network.AskForSoftcorePacket;
-import org.confluence.mod.network.TeamPacket;
 import org.confluence.mod.network.s2c.*;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_curio.util.TCUtils;
@@ -174,7 +175,7 @@ public final class PlayerUtils {
         if (itemStack.is(ManaWeaponItems.SPACE_GUN) && ModArmorBonus.hasType(player, ModArmorBonus.SPACE$GUN$FREE)) {
             sup = () -> 0;
         }
-        if (manaStorage.extractMana(EnchantmentUtils.processEfficientMagic(sup, player), player)) {
+        if (manaStorage.extractMana(EnchantmentUtils.processEfficientMagic(sup, player), player, itemStack)) {
             syncMana2Client(player, manaStorage);
             return true;
         }
@@ -204,7 +205,7 @@ public final class PlayerUtils {
         VisibilityPacketS2C.sendTheConstantPostEffect(player);
         SecretFlagSyncPacketS2C.sendToClient(player, IMinecraftServer.of(player.server).confluence$getSecretFlag());
 ///        CompatibilitySyncPacketS2c.sendToClient(player);
-        TeamPacket.sendToClient(player, player);
+        TeamPacketS2C.sendToClient(player, player);
         DragonChargePlayerConfigPacketS2C.sendToPlayer(player);
         AchievementsDataSyncPacketS2C.sendToPlayer(player);
     }
@@ -213,7 +214,7 @@ public final class PlayerUtils {
     public static void flushLocalData(ServerPlayer sendTo, ServerPlayer target) {
         ExtraInventorySyncPacketS2C.sendToClient(sendTo, target);
         FlushArmorSetBonusPacketS2C.sendToClient(sendTo, target);
-        TeamPacket.sendToClient(sendTo, target);
+        TeamPacketS2C.sendToClient(sendTo, target);
     }
 
     /// 同步数据到player客户端
@@ -269,7 +270,8 @@ public final class PlayerUtils {
                 base = (float) evaluated.getValue();
             }
         }
-        IBait bait = IBait.of(session == null ? IBait.getFirstBait(player.getInventory()) : session.bait());
+        ItemStack baitStack = session == null ? IBait.getFirstBait(player.getInventory()) : session.bait();
+        IBait bait = IBait.of(baitStack);
         if (bait != null) base += bait.getBaitBonus() * 100;
         if (EverBeneficial.of(player).isGummyWormUsed()) {
             base += 3.0F;
@@ -306,7 +308,7 @@ public final class PlayerUtils {
         if (BloodMoonGameEvent.INSTANCE.started()) {
             base *= 1.1F;
         }
-        return base;
+        return PortEventHandler.postEventWithReturn(new FishingPowerEvent(player, rod, baitStack, base)).getPower();
     }
 
     public static Tuple<ItemStack, Integer> getMaxDiggingPowerItem(Player player) {
@@ -510,30 +512,34 @@ public final class PlayerUtils {
         } else {
             drops = money;
         }
-        tryCostMoney(player, drops, false);
-        ModUtils.dropMoney(drops, player.getX(), player.getY(), player.getZ(), player.level());
+        drops = PortEventHandler.postEventWithReturn(new DeathCoinDropEvent(player, money, drops)).getAmount();
+        if (drops > 0 && tryCostMoney(money, player, drops, false)) {
+            ModUtils.dropMoney(drops, player.getX(), player.getY(), player.getZ(), player.level());
+        } else {
+            drops = 0;
+        }
 
         if (ModCommonConfigs.SHOW_MONEY_DROPS.get()) {
             LibEntityUtils.getOrCreatePersistedData(player).putLong("confluence:drops_money", drops);
         }
     }
 
-    /// 获取玩家复活时间
-    ///
-    /// @param player 玩家
-    /// @return 复活时间
+    /// 返回死亡界面的复活等待秒数。只统计向该玩家显示血条的存活 Boss。
     public static int getRespawnWaitTime(ServerPlayer player) {
-        AABB aabb = new AABB(player.blockPosition()).inflate(Short.MAX_VALUE);
-        int min, max;
-        if (player.level().getEntitiesOfClass(LivingEntity.class, aabb, living -> living instanceof Boss).isEmpty()) {
-            min = ModCommonConfigs.DEFAULT_RESPAWN_TIME_MIN.get();
-            max = ModCommonConfigs.DEFAULT_RESPAWN_TIME_MAX.get();
-        } else {
-            min = ModCommonConfigs.BOSS_RESPAWN_TIME_MIN.get();
-            max = ModCommonConfigs.BOSS_RESPAWN_TIME_MAX.get();
+        boolean bossPresent = false;
+        for (Entity entity : player.serverLevel().getAllEntities()) {
+            if (entity instanceof BaseBoss boss && boss.isAlive() && boss.isBossBarPlayer(player)) {
+                bossPresent = true;
+                break;
+            }
         }
-        if (min == max) return min;
-        return player.getRandom1211().nextInt(Math.min(min, max), Math.max(min, max));
+        int seconds = 0;
+        if (bossPresent) {
+            int min = ModCommonConfigs.BOSS_RESPAWN_TIME_MIN.get();
+            int max = ModCommonConfigs.BOSS_RESPAWN_TIME_MAX.get();
+            seconds = min == max ? min : player.getRandom().nextInt(Math.min(min, max), Math.max(min, max));
+        }
+        return PortEventHandler.postEventWithReturn(new RespawnDelayEvent(player, bossPresent, seconds)).getSeconds();
     }
 
     /// @return true表示魔力值不够

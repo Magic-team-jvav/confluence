@@ -27,14 +27,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
-/// 临时玩家坐骑的最小公共基类。
-///
-/// 公共层只处理所有坐骑都必需的所有者、单控制乘客、输入状态、朝向、
-/// 伤害转交和离场清理。速度、跳跃、飞行、能量、攻击和动画全部由具体实体实现。
+/// 每只坐骑只能由召唤它的玩家骑乘。
 public abstract class AbstractMountEntity extends Entity implements OwnableEntity {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(AbstractMountEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> JUMP_INPUT = SynchedEntityData.defineId(AbstractMountEntity.class, EntityDataSerializers.BOOLEAN);
 
+    protected final Motion motion;
     private boolean localJumpInput;
     private boolean descendInput;
 
@@ -46,9 +44,15 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
     private float accessoryLift;
     private boolean accessoryJumpHeld;
 
-    protected AbstractMountEntity(EntityType<?> type, Level level) {
+    protected AbstractMountEntity(EntityType<?> type, Level level, Motion motion) {
         super(type, level);
         setMaxUpStep(1.0F);
+        this.motion = motion;
+    }
+
+    /// 在注册坐骑时填好参数，客户端和服务端创建坐骑时都会用到。
+    public static <T extends AbstractMountEntity, B> EntityType.EntityFactory<T> factory(Factory<T, B> factory, B balance) {
+        return (type, level) -> factory.create(type, level, balance);
     }
 
     /// 创建实体后由坐骑物品或槽位管理器调用一次。
@@ -145,15 +149,24 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
             discard();
             return;
         }
-        setRot(player.getYRot(), player.getXRot() * 0.5F);
-        tickRidden(player);
+        // 其他玩家收不到骑手的按键。让他们也计算移动，会把坐骑的速度误清零。
+        if (!level().isClientSide || player.isLocalPlayer()) {
+            setRot(player.getYRot(), player.getXRot() * 0.5F);
+            tickRidden(player);
+        }
+        updateRiderPose(player);
     }
 
-    /// 每 tick 的具体移动与能力逻辑。客户端可做同公式预测。
+    /// 更新骑手座高和模型姿势。旁观者也会调用这个方法，所以别在这里移动坐骑。
+    protected void updateRiderPose(Player player) {}
+
+    /// 只有服务端和骑手自己的客户端会计算坐骑怎么移动。
     protected abstract void tickRidden(Player player);
 
     public float modifyRiderDamage(DamageSource source, float amount) {
-        return riderProtectionTicks > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? 0 : amount;
+        if (riderProtectionTicks > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+            return 0;
+        return source.is(DamageTypes.FALL) ? amount * motion.fallMultiplier() : amount;
     }
 
     protected final void protectRider() {riderProtectionTicks = 2;}
@@ -236,7 +249,7 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
     }
 
     protected final boolean isJumpInputDown() {
-        return level().isClientSide
+        return level().isClientSide && getControllingPassenger() instanceof Player player && player.isLocalPlayer()
                 ? localJumpInput
                 : entityData.get(JUMP_INPUT);
     }
@@ -251,12 +264,12 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
     protected final boolean isDescendInputDown() {return descendInput;}
 
     /// 把玩家局部横向输入转换为世界方向，并以固定加速度逼近目标速度。
-    protected final Vec3 accelerateHorizontal(Player player, double localStrafe, double localForward, double maximumSpeed, double acceleration) {
+    protected final Vec3 accelerateHorizontal(Player player, double maximumSpeed) {
+        double localStrafe = Mth.clamp(player.xxa, -1.0F, 1.0F);
+        double localForward = Mth.clamp(player.zza, -1.0F, 1.0F);
+        double acceleration = motion.acceleration();
         Vec3 current = getDeltaMovement();
-        // 坐骑方向键表达的是当前移动意图，不是带惯性的油门。松开方向键时
-        // 必须在同一 tick 清除水平速度，否则高速度坐骑会继续滑行数 tick，
-        // 客户端看起来就像按键被粘住。这里只保留垂直分量，跳跃、飞行与
-        // 自然下落仍由具体坐骑按自己的规则继续计算。
+        // 松开方向键就停下，但不打断跳跃或下落。
         if (Math.abs(localStrafe) < 1.0E-6 && Math.abs(localForward) < 1.0E-6) {
             return new Vec3(0.0, current.y, 0.0);
         }
@@ -287,8 +300,7 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
         move(MoverType.SELF, velocity);
     }
 
-    /// 能站在液面上的坐骑按本次移动路径截住下落，避免高速下降越过液面检测范围。
-    /// 只接住从上方穿过液面的移动；不会把已经位于水下的坐骑传送到水面。
+    /// 下落太快时，坐骑可能一刻就穿过水面。沿途检查水面，只拦住从上方落下的坐骑。
     protected final void moveWithVelocity(Vec3 velocity, Player player, boolean floats) {
         if (velocity.y >= 0) {
             moveWithVelocity(velocity);
@@ -388,5 +400,16 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
+    }
+
+    /// @param speed          水平速度上限，单位为格/刻。
+    /// @param acceleration   每刻增加的水平速度。
+    /// @param gravity        每刻增加的下落速度。
+    /// @param fallMultiplier 骑手承受的摔落伤害倍率。
+    public record Motion(double speed, double acceleration, double gravity, float fallMultiplier) {}
+
+    @FunctionalInterface
+    public interface Factory<T extends AbstractMountEntity, B> {
+        T create(EntityType<T> type, Level level, B balance);
     }
 }

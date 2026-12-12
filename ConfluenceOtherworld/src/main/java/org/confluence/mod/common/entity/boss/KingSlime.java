@@ -23,6 +23,7 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.model.CrownOfKingSlimeModelEntity;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.gameevent.SlimeRainGameEvent;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
@@ -40,13 +41,14 @@ import java.util.function.IntFunction;
 /// 缩放，不能只改变其中一侧。缩放阶段拒绝伤害和接触攻击；常态受伤时按生命阈值生成蓝史莱姆，
 /// 并按难度额外生成尖刺史莱姆。
 public class KingSlime extends BaseBoss {
+    /// 选择传送落点时距离目标的水平偏移，单位格。
+    private static final double TELEPORT_OFFSET = 5.0;
+
     private static final String RUNTIME_TAG = "ConfluenceKingSlimeRuntime";
     /// 自定义运行时 NBT 的结构版本；只在字段布局发生不兼容变化时递增。
     private static final int RUNTIME_VERSION = 2;
     /// 缩小和恢复各持续 20 tick；85 tick 是常态跳跃阶段的循环边界。
     private static final int TRANSFORM_TICKS = 20;
-    /// 普通跳跃攻击循环的结束时间点，单位 tick。
-    private static final int NORMAL_CYCLE_END = 85;
     /// 生命比例映射到逻辑尺寸 [6, 16]，最大身体碰撞高度限制为 6 方块。
     private static final int MIN_SIZE = 6;
     /// 按血量变化最多增加的体型档位数。
@@ -58,17 +60,10 @@ public class KingSlime extends BaseBoss {
     /// 每个体型档位对应的渲染缩放系数。
     private static final float RENDER_SCALE_PER_SIZE = BASE_DIMENSION_PER_SIZE * 2.0F;
 
-    /// 选择传送落点时距离目标的水平偏移，单位格。
-    private static final double TELEPORT_OFFSET = 5.0;
-    /// 普通体型一次召唤额外随从数量的随机范围。
-    private static final int NORMAL_MINION_VARIATION = 3;
-
-    /// 专家模式召唤特殊随从的概率分母。
-    private static final int EXPERT_MINION_VARIANT_CHANCE = 4;
-
     private static final EntityDataAccessor<Byte> DATA_PHASE = SynchedEntityData.defineId(KingSlime.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_PHASE_TICKS = SynchedEntityData.defineId(KingSlime.class, EntityDataSerializers.INT);
 
+    private final Balance balance = bossBalance(Balance.class);
     private CombatPhase phase = CombatPhase.NORMAL;
     private int normalTicks;
     private int roundsRemaining = 1;
@@ -161,7 +156,7 @@ public class KingSlime extends BaseBoss {
 
     /// 结算当前常态周期。陆地跳跃和液体漂浮只改变移动方式，使用同一套轮次与传送节拍。
     private void finishNormalCycle() {
-        if (normalTicks < NORMAL_CYCLE_END) {
+        if (normalTicks < balance.normalCycleEnd()) {
             return;
         }
         if (--roundsRemaining > 0) {
@@ -408,9 +403,9 @@ public class KingSlime extends BaseBoss {
         if (!(level() instanceof ServerLevel serverLevel)) {
             return;
         }
-        int count = ModCommonConfigs.KING_SLIME_LARGE_MINIONS.get() ? 1 : 1 + random.nextInt(NORMAL_MINION_VARIATION);
+        int count = ModCommonConfigs.KING_SLIME_LARGE_MINIONS.get() ? 1 : 1 + random.nextInt(balance.normalMinionVariation());
         for (int index = 0; index < count; index++) {
-            spawnSlime(serverLevel, isExpert() && random.nextInt(EXPERT_MINION_VARIANT_CHANCE) == 0
+            spawnSlime(serverLevel, isExpert() && random.nextInt(balance.expertMinionVariantChance()) == 0
                     ? MonsterEntities.SPIKED_SLIME.get() : MonsterEntities.BLUE_SLIME.get());
         }
     }
@@ -519,10 +514,9 @@ public class KingSlime extends BaseBoss {
         int restoredNormalTicks = runtime.getInt("NormalTicks");
         int restoredRounds = runtime.getInt("RoundsRemaining");
         if (restoredPhase == CombatPhase.NORMAL) {
-            return phaseTicks == 0 && restoredNormalTicks >= 0 && restoredNormalTicks < NORMAL_CYCLE_END && restoredRounds >= 1;
+            return phaseTicks == 0 && restoredNormalTicks >= 0 && restoredNormalTicks < balance.normalCycleEnd() && restoredRounds >= 1;
         }
-        // 缩小和放大阶段沿用上一轮结束时的计数，直到回到常态才重置。
-        return phaseTicks >= 0 && phaseTicks < TRANSFORM_TICKS && restoredNormalTicks == NORMAL_CYCLE_END && restoredRounds == 0;
+        return phaseTicks >= 0 && phaseTicks < TRANSFORM_TICKS && restoredNormalTicks == balance.normalCycleEnd() && restoredRounds == 0;
     }
 
     private void resetRuntime() {
@@ -581,4 +575,10 @@ public class KingSlime extends BaseBoss {
         }
     }
 
+    /// @param normalCycleEnd            普通跳跃攻击循环的结束时间点，单位 tick。
+    /// @param normalMinionVariation     普通体型一次召唤额外随从数量的随机范围。
+    /// @param expertMinionVariantChance 专家模式召唤特殊随从的概率分母。
+    public record Balance(int normalCycleEnd, int normalMinionVariation,
+                          int expertMinionVariantChance)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

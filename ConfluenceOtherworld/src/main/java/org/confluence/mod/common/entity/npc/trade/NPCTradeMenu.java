@@ -17,6 +17,10 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.confluence.mod.api.event.npc.NPCTradeEvent;
+import org.confluence.mod.api.event.npc.NPCTradeEvent.Action;
+import org.confluence.mod.api.event.npc.NPCTradeEvent.Transaction;
+import org.confluence.mod.api.event.npc.NPCTradePriceEvent;
 import org.confluence.mod.common.component.ValueComponent;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.init.ModMenuTypes;
@@ -25,9 +29,11 @@ import org.confluence.mod.common.init.item.ModItems;
 import org.confluence.mod.common.menu.NPCServiceMenu;
 import org.confluence.mod.util.Coins;
 import org.confluence.mod.util.PlayerUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /// NPC 商店菜单。
 ///
@@ -66,6 +72,7 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
     private final SimpleContainerData pageData = new SimpleContainerData(4);
     private final List<Buyback> buybacks = new ArrayList<>();
     private final List<Buyback> refundablePurchases = new ArrayList<>();
+    private boolean settling;
 
     public static NPCTradeMenu fromNetwork(int containerId, Inventory inventory, FriendlyByteBuf data) {
         int entityId = data.readInt();
@@ -114,6 +121,7 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
 
     @Override
     public void clicked(int slotIndex, int button, ClickType clickType, Player player) {
+        if (settling) return;
         if (slotIndex < 0 || slotIndex >= TRADE_SIZE) {
             super.clicked(slotIndex, button, clickType, player);
             return;
@@ -131,13 +139,14 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
             return;
         }
         NPCTradeOffer offer = offers.get(offerIndex);
-        if (clickType == ClickType.QUICK_MOVE) buyBatch(serverPlayer, offer);
-        else if (clickType == ClickType.PICKUP) buyToCursor(serverPlayer, offer);
+        if (clickType == ClickType.QUICK_MOVE || clickType == ClickType.PICKUP) {
+            buy(serverPlayer, offer, clickType == ClickType.QUICK_MOVE);
+        }
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (index < PLAYER_SLOT_START || index >= slots.size()) return ItemStack.EMPTY;
+        if (settling || index < PLAYER_SLOT_START || index >= slots.size()) return ItemStack.EMPTY;
         if (!(player instanceof ServerPlayer serverPlayer) || !canUseThisMenu(serverPlayer))
             return ItemStack.EMPTY;
 
@@ -146,11 +155,16 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
         ItemStack soldStack = source.getItem().copy();
         if (soldStack.is(ModTags.Items.COINS)) return ItemStack.EMPTY;
         long price = getSellPrice(soldStack);
-        if (price > 0 && PlayerUtils.creditFromInventory(serverPlayer, source.getContainerSlot(), soldStack, price, true)) {
+        if (price <= 0) return ItemStack.EMPTY;
+        Transaction sale = new Transaction(Action.SELL, soldStack, 1, price, List.of());
+        boolean sold = settle(serverPlayer, sale, () -> {
+            if (!ItemStack.matches(source.getItem(), soldStack)) return false;
+            if (!PlayerUtils.creditFromInventory(serverPlayer, source.getContainerSlot(), soldStack, price, true))
+                return false;
             rememberSale(soldStack, price);
-            return soldStack;
-        }
-        return ItemStack.EMPTY;
+            return true;
+        });
+        return sold ? soldStack : ItemStack.EMPTY;
     }
 
     @Override
@@ -176,10 +190,6 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
                 && (!(player instanceof ServerPlayer) || shopRevision == NPCTradeList.getRevision());
     }
 
-    private boolean canUseThisMenu(ServerPlayer player) {
-        return player.containerMenu == this && stillValid(player);
-    }
-
     public BaseNPC getNPC() {
         return npc;
     }
@@ -200,28 +210,6 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
                     : absolute < pageData.get(DATA_OFFER_COUNT) + pageData.get(DATA_BUYBACK_COUNT) ? SlotState.BUYBACK : SlotState.EMPTY);
         }
         return slotStates;
-    }
-
-    private void populatePage(int page) {
-        int firstOffer = page * OFFER_SLOTS;
-        for (int slot = 0; slot < TRADE_SIZE; slot++) {
-            int absoluteSlot = firstOffer + slot;
-            SlotState state = absoluteSlot < offers.size() ? SlotState.NPC_ITEM
-                    : absoluteSlot < offers.size() + buybacks.size() ? SlotState.BUYBACK : SlotState.EMPTY;
-            slotStates.set(slot, state);
-            if (state == SlotState.NPC_ITEM) {
-                NPCTradeOffer offer = offers.get(absoluteSlot);
-                ItemStack stack = offer.stack();
-                tradeContainer.setItem(slot, withTradeDetails(stack, offer.costs(), getBuyPrice(stack)));
-            } else if (state == SlotState.BUYBACK) {
-                Buyback sale = buybacks.get(absoluteSlot - offers.size());
-                tradeContainer.setItem(slot, withTradeDetails(sale.stack(), List.of(), sale.price()));
-            } else {
-                tradeContainer.setItem(slot, ItemStack.EMPTY);
-            }
-        }
-        pageData.set(DATA_PAGE, page);
-        broadcastChanges();
     }
 
     public boolean isOfferSlot(int slot) {
@@ -268,6 +256,33 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
         return price;
     }
 
+    private boolean canUseThisMenu(ServerPlayer player) {
+        return player.containerMenu == this && stillValid(player);
+    }
+
+    private void populatePage(int page) {
+        int firstOffer = page * OFFER_SLOTS;
+        for (int slot = 0; slot < TRADE_SIZE; slot++) {
+            int absoluteSlot = firstOffer + slot;
+            SlotState state = absoluteSlot < offers.size() ? SlotState.NPC_ITEM
+                    : absoluteSlot < offers.size() + buybacks.size() ? SlotState.BUYBACK : SlotState.EMPTY;
+            slotStates.set(slot, state);
+            if (state == SlotState.NPC_ITEM) {
+                NPCTradeOffer offer = offers.get(absoluteSlot);
+                ItemStack stack = offer.stack();
+                List<ItemStack> costs = offer.costs();
+                tradeContainer.setItem(slot, withTradeDetails(stack, costs, costs.isEmpty() ? getBuyPrice(stack) : 0));
+            } else if (state == SlotState.BUYBACK) {
+                Buyback sale = buybacks.get(absoluteSlot - offers.size());
+                tradeContainer.setItem(slot, withTradeDetails(sale.stack(), List.of(), sale.price()));
+            } else {
+                tradeContainer.setItem(slot, ItemStack.EMPTY);
+            }
+        }
+        pageData.set(DATA_PAGE, page);
+        broadcastChanges();
+    }
+
     private void updateMoneyDisplay() {
         Coins coins = PlayerUtils.decodeCoin(PlayerUtils.getMoney(player, true));
         setMoneyDisplay(0, ModItems.PLATINUM_COIN.toStack(coins.platinum()));
@@ -282,11 +297,16 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
             moneyContainer.setItem(slot, stack);
     }
 
+    private long quote(ItemStack stack, boolean buying, long price) {
+        if (price <= 0 || !(player instanceof ServerPlayer serverPlayer)) return price;
+        return PortEventHandler.postEventWithReturn(new NPCTradePriceEvent(serverPlayer, npc, stack.copy(), buying, price)).getPrice();
+    }
+
     private long getBuyPrice(ItemStack stack) {
         try {
             long value = ValueComponent.getValueLong(stack, 0);
             if (value <= 0) return 0;
-            return (long) (Math.multiplyExact(value, 5L) * (double) npc.getMood().getBuyPriceMultiplier());
+            return quote(stack, true, (long) (Math.multiplyExact(value, 5L) * (double) npc.getMood().getBuyPriceMultiplier()));
         } catch (ArithmeticException ignored) {
             return 0;
         }
@@ -305,7 +325,8 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
             }
             ItemStack ordinary = stack.copyWithCount(remaining);
             long value = ValueComponent.getValueLong(ordinary, 0);
-            return Math.addExact(refund, value <= 0 ? 0 : (long) (value * (double) npc.getMood().getSellPriceMultiplier()));
+            long price = value <= 0 ? 0 : (long) (value * (double) npc.getMood().getSellPriceMultiplier());
+            return Math.addExact(refund, quote(ordinary, false, price));
         } catch (ArithmeticException ignored) {
             return 0;
         }
@@ -314,12 +335,16 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
     private void sellCarried(ServerPlayer player) {
         ItemStack cursor = getCarried();
         if (cursor.isEmpty() || cursor.is(ModTags.Items.COINS)) return;
-        long price = getSellPrice(cursor);
-        if (price > 0 && PlayerUtils.credit(player, price)) {
-            ItemStack sold = cursor.copy();
+        ItemStack sold = cursor.copy();
+        long price = getSellPrice(sold);
+        if (price <= 0) return;
+        settle(player, new Transaction(Action.SELL, sold, 1, price, List.of()), () -> {
+            if (!ItemStack.matches(getCarried(), sold) || !PlayerUtils.credit(player, price))
+                return false;
             setCarried(ItemStack.EMPTY);
             rememberSale(sold, price);
-        }
+            return true;
+        });
     }
 
     private void rememberSale(ItemStack stack, long price) {
@@ -349,65 +374,71 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
         populatePage(Math.min(getCurrentPage(), getPageCount() - 1));
     }
 
+    private boolean settle(ServerPlayer player, Transaction transaction, BooleanSupplier commit) {
+        this.settling = true;
+        try {
+            if (PortEventHandler.postEventWithReturn(new NPCTradeEvent.Pre(player, npc, transaction)).isCanceled())
+                return false;
+            if (!canUseThisMenu(player) || !commit.getAsBoolean()) return false;
+            PortEventHandler.postEvent(new NPCTradeEvent.Post(player, npc, transaction));
+            return true;
+        } finally {
+            this.settling = false;
+        }
+    }
+
     private void buyBack(ServerPlayer player, int index, boolean toInventory) {
         Buyback sale = buybacks.get(index);
         ItemStack result = sale.stack().copy();
-        ItemStack receipt = result.copy();
-        if (toInventory) {
-            if (!PlayerUtils.purchase(player, sale.price(), true, result)) return;
-        } else {
-            ItemStack cursor = getCarried();
-            if (!cursor.isEmpty() && (!ItemStack.isSameItemSameTags(cursor, result)
-                    || cursor.getCount() + result.getCount() > cursor.getMaxStackSize())) return;
-            if (!PlayerUtils.debit(player, sale.price(), true)) return;
-            if (cursor.isEmpty()) setCarried(result);
-            else cursor.grow(result.getCount());
-        }
-        buybacks.remove(index);
-        refundablePurchases.add(new Buyback(receipt, sale.price()));
-        refreshStock();
+        if (!toInventory && !canReceiveOnCursor(result)) return;
+        settle(player, new Transaction(Action.BUYBACK, result, 1, sale.price(), List.of()), () -> {
+            if (!deliver(player, result, sale.price(), List.of(), 1, toInventory)) return false;
+            buybacks.remove(index);
+            refreshStock();
+            return true;
+        });
     }
 
-    private record Buyback(ItemStack stack, long price) {}
-
-    private void buyToCursor(ServerPlayer player, NPCTradeOffer offer) {
+    private void buy(ServerPlayer player, NPCTradeOffer offer, boolean toInventory) {
         ItemStack result = offer.stack();
-        ItemStack cursor = getCarried();
-        if (!cursor.isEmpty() && (!ItemStack.isSameItemSameTags(cursor, result) || cursor.getCount() + result.getCount() > cursor.getMaxStackSize()))
-            return;
+        if (!toInventory && !canReceiveOnCursor(result)) return;
         List<ItemStack> costs = offer.costs();
         long price = costs.isEmpty() ? getBuyPrice(result) : 0;
-        boolean completed = costs.isEmpty() ? price > 0 && PlayerUtils.debit(player, price, true) : consumeCosts(player, costs, 1, ItemStack.EMPTY);
-        if (!completed) return;
-        if (costs.isEmpty()) refundablePurchases.add(new Buyback(result.copy(), price));
-        if (cursor.isEmpty()) setCarried(result);
-        else cursor.grow(result.getCount());
+        if (costs.isEmpty() && price <= 0) return;
+        int batches = 1;
+        if (toInventory) {
+            int capacity = Math.min(10, inventoryCapacity(player, result) / result.getCount());
+            if (capacity <= 0) return;
+            long affordable = costs.isEmpty() ? PlayerUtils.getMoney(player, true) / price : availableCostTrades(player, costs);
+            batches = (int) Math.min(capacity, affordable);
+            if (batches <= 0) return;
+        }
+        int count = Math.multiplyExact(result.getCount(), batches);
+        ItemStack total = result.copyWithCount(count);
+        Transaction purchase = new Transaction(costs.isEmpty() ? Action.BUY : Action.BARTER, total, batches, Math.multiplyExact(price, batches), costs);
+        settle(player, purchase, () -> deliver(player, total, purchase.price(), costs, purchase.batches(), toInventory));
     }
 
-    private void buyBatch(ServerPlayer player, NPCTradeOffer offer) {
-        ItemStack result = offer.stack();
-        int capacity = inventoryCapacity(player, result);
-        if (capacity < result.getCount()) return;
-        int trades = Math.min(10, capacity / result.getCount());
-        List<ItemStack> costs = offer.costs();
+    private boolean canReceiveOnCursor(ItemStack result) {
+        ItemStack cursor = getCarried();
+        return cursor.isEmpty() || ItemStack.isSameItemSameTags(cursor, result)
+                && result.getCount() <= cursor.getMaxStackSize() - cursor.getCount();
+    }
+
+    private boolean deliver(ServerPlayer player, ItemStack result, long price, List<ItemStack> costs, int batches, boolean toInventory) {
+        if (!toInventory && !canReceiveOnCursor(result)) return false;
         if (costs.isEmpty()) {
-            long price = getBuyPrice(result);
-            if (price <= 0) return;
-            trades = (int) Math.min(trades, PlayerUtils.getMoney(player, true) / price);
-            if (trades <= 0) return;
-            ItemStack totalResult = result.copy();
-            totalResult.setCount(Math.multiplyExact(result.getCount(), trades));
-            long totalPrice = Math.multiplyExact(price, trades);
-            ItemStack receipt = totalResult.copy();
-            if (PlayerUtils.purchase(player, totalPrice, true, totalResult))
-                refundablePurchases.add(new Buyback(receipt, totalPrice));
-            return;
+            boolean paid = toInventory ? PlayerUtils.purchase(player, price, true, result) : PlayerUtils.debit(player, price, true);
+            if (!paid) return false;
+            refundablePurchases.add(new Buyback(result.copy(), price));
+        } else if (!consumeCosts(player, costs, batches, toInventory ? result : ItemStack.EMPTY)) {
+            return false;
         }
-        trades = Math.min(trades, availableCostTrades(player, costs));
-        if (trades <= 0) return;
-        ItemStack totalResult = result.copy();
-        totalResult.setCount(Math.multiplyExact(result.getCount(), trades));
-        consumeCosts(player, costs, trades, totalResult);
+        if (!toInventory) {
+            if (getCarried().isEmpty()) setCarried(result);
+            else getCarried().grow(result.getCount());
+        }
+        return true;
     }
 
     private static int inventoryCapacity(ServerPlayer player, ItemStack result) {
@@ -507,6 +538,8 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
     public enum SlotState {
         EMPTY, NPC_ITEM, BUYBACK
     }
+
+    private record Buyback(ItemStack stack, long price) {}
 
     private static final class TradeSlot extends Slot {
         private TradeSlot(Container container, int slot, int x, int y) {

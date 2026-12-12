@@ -19,6 +19,7 @@ import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.CircleAroundTargetAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
 import org.confluence.mod.common.entity.monster.BaseFlyingMonster;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,19 +31,15 @@ import java.util.UUID;
 /// 幻影参与目标判断与受击反馈，但其生命周期和战斗归属始终由主体 Boss 管理。
 public final class LunaticCultistClone extends BaseFlyingMonster implements BossOwnedEntity {
     private static final String AGE_TAG = "IllusionAge";
-    /// 分身存在的最长时间，单位 tick。
-    private static final int LIFETIME = 240;
 
-    /// 仪式期间幻影每轮等待的时间，单位 tick。
-    private static final int RITUAL_WAIT_TICKS = 20;
     /// 幻影环绕目标的移动速度，单位格/tick。
     private static final double ORBIT_SPEED = 0.45;
     /// 幻影环绕目标的水平半径，单位格。
     private static final double ORBIT_RADIUS = 8.0;
-    /// 完成一次环绕动作后的等待时间，单位 tick。
-    private static final int ORBIT_RECOVERY_TICKS = 24;
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(LunaticCultistClone.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> CLONE_INDEX = SynchedEntityData.defineId(LunaticCultistClone.class, EntityDataSerializers.INT);
+
+    private final Balance balance = bossBalance(Balance.class);
 
     private final BossOwnerTracker<LunaticCultist> ownerTracker = new BossOwnerTracker<>(LunaticCultist.class);
     private int illusionAge;
@@ -90,8 +87,8 @@ public final class LunaticCultistClone extends BaseFlyingMonster implements Boss
             @Override
             protected BTNode createTree() {
                 return new ConditionalSwitchNode(() -> getMaster() != null && getMaster().isPerformingRitual(),
-                        new WaitAction(RITUAL_WAIT_TICKS),
-                        SequenceNode.of(new HasTargetCondition(LunaticCultistClone.this), new CircleAroundTargetAction(LunaticCultistClone.this, ORBIT_SPEED, ORBIT_RADIUS), new WaitAction(ORBIT_RECOVERY_TICKS)));
+                        new WaitAction(balance.ritualWaitTicks()),
+                        SequenceNode.of(new HasTargetCondition(LunaticCultistClone.this), new CircleAroundTargetAction(LunaticCultistClone.this, ORBIT_SPEED, ORBIT_RADIUS), new WaitAction(balance.orbitRecoveryTicks())));
             }
         };
     }
@@ -112,7 +109,7 @@ public final class LunaticCultistClone extends BaseFlyingMonster implements Boss
         }
         if (getMaster() != null && getMaster().isPerformingRitual())
             setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
-        if (++illusionAge >= LIFETIME) discard();
+        if (++illusionAge >= balance.lifetime()) discard();
     }
 
     @Override
@@ -151,7 +148,7 @@ public final class LunaticCultistClone extends BaseFlyingMonster implements Boss
         ownerTracker.load(tag);
         entityData.set(OWNER_UUID, Optional.ofNullable(ownerTracker.getOwnerUUID()));
         entityData.set(CLONE_INDEX, Mth.clamp(tag.getInt("CloneIndex"), 0, LunaticCultist.MAX_CLONE_COUNT - 1));
-        illusionAge = Mth.clamp(tag.getInt(AGE_TAG), 0, LIFETIME - 1);
+        illusionAge = Mth.clamp(tag.getInt(AGE_TAG), 0, balance.lifetime() - 1);
     }
 
     @Override
@@ -175,4 +172,9 @@ public final class LunaticCultistClone extends BaseFlyingMonster implements Boss
         return ModSoundEvents.LUNATIC_CULTIST_DEATH.get();
     }
 
+    /// @param lifetime           分身存在的最长时间，单位 tick。
+    /// @param ritualWaitTicks    仪式期间幻影每轮等待的时间，单位 tick。
+    /// @param orbitRecoveryTicks 完成一次环绕动作后的等待时间，单位 tick。
+    public record Balance(int lifetime, int ritualWaitTicks, int orbitRecoveryTicks)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

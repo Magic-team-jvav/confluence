@@ -29,7 +29,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.api.event.crafting.ExtractinatorResultEvent;
 import org.confluence.mod.common.init.ModDataMaps;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,10 +47,12 @@ public record ExtractinatorData(List<Pool> pools) {
         serverLevel.sendParticles(options, pos.getX() + 0.5F, pos.getY() + 0.75F, pos.getZ() + 0.5F, 100, 0F, 0.0625F, 0F, 0.25F);
 
         RandomSource random = player.getRandom1211();
-        for (Pool pool : data.pools) {
-            for (ItemStack item : pool.getRandomItems(random)) {
-                LibEntityUtils.createItemEntity(item, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, level, 40);
-            }
+        List<ItemStack> results = new ArrayList<>();
+        for (Pool pool : data.pools) results.addAll(pool.getRandomItems(random));
+        PortEventHandler.postEvent(new ExtractinatorResultEvent(player, pos, itemStack.copyWithCount(1), results));
+        for (ItemStack item : results) {
+            if (!item.isEmpty())
+                LibEntityUtils.createItemEntity(item.copy(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, level, 40);
         }
 
         itemStack.shrink(1);

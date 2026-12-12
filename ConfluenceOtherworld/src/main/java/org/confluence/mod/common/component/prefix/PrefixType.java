@@ -8,12 +8,14 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.item.PrefixPoolEvent;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.item.YoyoItems;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
 import org.confluence.mod.common.item.gun.BaseGun;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.codec.PortByteBufCodecs;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
 
@@ -59,6 +61,11 @@ public enum PrefixType implements StringRepresentable {
     /// 重铸抽取和定轨选项共用这个词条池。
     public List<ModPrefix> getRollablePrefixes(ItemStack stack) {
         if (this == UNKNOWN) return List.of();
+        var event = new PrefixPoolEvent(stack, this, new ArrayList<>(defaultPrefixes(stack)));
+        return List.copyOf(PortEventHandler.postEventWithReturn(event).getPrefixes());
+    }
+
+    private List<ModPrefix> defaultPrefixes(ItemStack stack) {
         // 法器的击退由射弹结算；重铸仅检查该武器是否允许带击退的修饰语。
         if (this == MAGIC)
             return stack.is(ModTags.Items.PREFIX_NO_KNOCKBACK) ? withoutKnockback : available;

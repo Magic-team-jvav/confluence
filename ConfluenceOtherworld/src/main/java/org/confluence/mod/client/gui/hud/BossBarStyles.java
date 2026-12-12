@@ -11,9 +11,11 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.client.RegisterBossBarStyleEvent;
 import org.confluence.mod.common.entity.boss.*;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -78,6 +80,16 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
                         new BarSection(56, 45, true, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(43, 32, 66, 25, 11))),
                         new BarSection(155, 45, false, 0x91B6EC, 0xC9E8FF, Optional.of(new PartRegion(147, 32, 66, 25, 11))))
                 .register(output);
+        new Builder(BossEntities.SKELETRON_PRIME.getId()).tall().nameTopInset(8).numberY(56)
+                .sections(new BarSection(37, 182, false, 0xFF8868, 0xFFD29F, Optional.empty(), -41),
+                        new BarSection(39, 26, true, 0xB4B7F3, 0xEAE8FF, Optional.of(new PartRegion(22, 40, 44, 17, 13))),
+                        new BarSection(89, 26, true, 0xB4B7F3, 0xEAE8FF, Optional.of(new PartRegion(70, 40, 46, 17, 13))),
+                        new BarSection(141, 26, false, 0xB4B7F3, 0xEAE8FF, Optional.of(new PartRegion(140, 40, 46, 17, 13))),
+                        new BarSection(191, 26, false, 0xB4B7F3, 0xEAE8FF, Optional.of(new PartRegion(190, 40, 47, 17, 13))))
+                .phase(SkeletronPrime.PHASE_TWO_BAR, Builder::useBaseFill)
+                .transition(SkeletronPrime.TRANSITION_BAR, transition -> transition
+                        .animation(SkeletronPrime.TRANSITION_BAR_FRAMES, SkeletronPrime.TRANSITION_BAR_FRAME_MILLIS).useBaseFill())
+                .register(output);
         new Builder(BossEntities.THE_DESTROYER.getId()).tall().textures("destroyer", "destroyer").section(37, 182, false)
                 .nameTopInset(12).numberGradient(0x76B8ED, 0xB4F3FF)
                 .phase(TheDestroyer.PHASE_TWO_BAR, phase -> phase.numberGradient(0xFF8868, 0xFFCF8C))
@@ -110,8 +122,8 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> resources, ResourceManager manager, ProfilerFiller profiler) {
         Map<ResourceLocation, BarStyle> loaded = new HashMap<>();
         builtInStyles(loaded::put);
-        resources.forEach((id, json) -> BarStyle.CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(message ->
-                        Confluence.LOGGER.error("Failed to load boss bar style {}: {}", id, message))
+        PortEventHandler.postEvent(new RegisterBossBarStyleEvent(loaded));
+        resources.forEach((id, json) -> BarStyle.CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(message -> Confluence.LOGGER.error("Failed to load boss bar style {}: {}", id, message))
                 .ifPresent(style -> loaded.put(id, style)));
         styles = Map.copyOf(loaded);
     }

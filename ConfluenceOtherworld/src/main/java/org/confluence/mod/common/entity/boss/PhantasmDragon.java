@@ -21,6 +21,7 @@ import org.confluence.mod.common.entity.ai.bt.leaf.DashAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.FlyWanderAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
 import org.confluence.mod.common.entity.monster.BaseFlyingMonster;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -28,18 +29,10 @@ import java.util.UUID;
 
 /// 幻影龙——拜月教邪教徒召唤的飞龙仆从。
 public class PhantasmDragon extends BaseFlyingMonster implements BossOwnedEntity {
-    /// 幻影龙冲刺移动速度，单位格/tick。
-    private static final double DASH_SPEED = 1.0;
-    /// 幻影龙每次冲刺持续时间，单位 tick。
-    private static final int DASH_TICKS = 25;
-    /// 幻影龙两次游走之间的等待时间，单位 tick。
-    private static final int WANDER_WAIT_TICKS = 15;
-    /// 幻影龙游走速度，单位格/tick。
-    private static final double WANDER_SPEED = 0.4;
-    /// 幻影龙每轮游走的持续时间，单位 tick。
-    private static final int WANDER_TICKS = 12;
 
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(PhantasmDragon.class, EntityDataSerializers.OPTIONAL_UUID);
+    private final Balance balance = bossBalance(Balance.class);
+
     private final BossOwnerTracker<LunaticCultist> ownerTracker = new BossOwnerTracker<>(LunaticCultist.class);
 
     public PhantasmDragon(EntityType<? extends BaseFlyingMonster> type, Level level) {
@@ -72,7 +65,6 @@ public class PhantasmDragon extends BaseFlyingMonster implements BossOwnedEntity
         return entityData.get(OWNER_UUID).orElse(null);
     }
 
-
     @Override
     protected double contactAttackInflation() {
         return 0.3D;
@@ -85,9 +77,9 @@ public class PhantasmDragon extends BaseFlyingMonster implements BossOwnedEntity
             protected BTNode createTree() {
                 return SelectorNode.of(
                         SequenceNode.of(new HasTargetCondition(PhantasmDragon.this),
-                                new DashAction(PhantasmDragon.this, DASH_SPEED, DASH_TICKS)),
-                        SequenceNode.of(new WaitAction(WANDER_WAIT_TICKS),
-                                new FlyWanderAction(PhantasmDragon.this, WANDER_SPEED, WANDER_TICKS))
+                                new DashAction(PhantasmDragon.this, balance.dashSpeed(), balance.dashTicks())),
+                        SequenceNode.of(new WaitAction(balance.wanderWaitTicks()),
+                                new FlyWanderAction(PhantasmDragon.this, balance.wanderSpeed(), balance.wanderTicks()))
                 );
             }
         };
@@ -159,4 +151,13 @@ public class PhantasmDragon extends BaseFlyingMonster implements BossOwnedEntity
         ownerTracker.unbind(this);
         super.remove(reason);
     }
+
+    /// @param dashSpeed       幻影龙冲刺移动速度，单位格/tick。
+    /// @param dashTicks       幻影龙每次冲刺持续时间，单位 tick。
+    /// @param wanderWaitTicks 幻影龙两次游走之间的等待时间，单位 tick。
+    /// @param wanderSpeed     幻影龙游走速度，单位格/tick。
+    /// @param wanderTicks     幻影龙每轮游走的持续时间，单位 tick。
+    public record Balance(double dashSpeed, int dashTicks, int wanderWaitTicks, double wanderSpeed,
+                          int wanderTicks)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -10,6 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
+import org.confluence.mod.api.event.item.PrefixTypeEvent;
+import org.confluence.mod.api.event.item.ReforgeCostEvent;
 import org.confluence.mod.common.component.ValueComponent;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.component.prefix.PrefixComponent;
@@ -21,6 +23,7 @@ import org.confluence.mod.common.item.soulcerer.SoulWeaponItem;
 import org.confluence.terra_curio.api.primitive.AttributeModifiersValue;
 import org.confluence.terra_curio.util.TCUtils;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 
 public final class PrefixUtils {
     public static boolean canInit(ItemStack stack) {
@@ -60,28 +63,7 @@ public final class PrefixUtils {
     public static PrefixType getPrefixType(ItemStack itemStack) {
         if (itemStack.isEmpty() || itemStack.is(ModTags.Items.UNABLE_TO_APPLY_PREFIX))
             return PrefixType.UNKNOWN;
-        if (itemStack.is(ModTags.Items.PREFIX_SOUL_ONLY) && itemStack.getItem() instanceof SoulWeaponItem) {
-            return PrefixType.SOUL;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_UNIVERSAL_ONLY)) {
-            return PrefixType.UNIVERSAL;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_MELEE_ONLY)) {
-            return PrefixType.MELEE;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_RANGED_ONLY)) { // todo 三叉戟会从背包里飞出去，而吃不到加成
-            return PrefixType.RANGED;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_MAGIC_ONLY)) {
-            return PrefixType.MAGIC;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_SUMMON_ONLY)) {
-            return PrefixType.SUMMON;
-        }
-        if (itemStack.is(ModTags.Items.PREFIX_ACCESSORY_ONLY)) {
-            return PrefixType.ACCESSORY;
-        }
-        return PrefixType.UNKNOWN;
+        return PortEventHandler.postEventWithReturn(new PrefixTypeEvent(itemStack, defaultPrefixType(itemStack))).getType();
     }
 
     public static int calculateUseTime(Player player, int baseTicks) {
@@ -170,7 +152,31 @@ public final class PrefixUtils {
         if (TCUtils.getValue(player, AccessoryItems.SPECIAL$PRICE) > 0) {
             price = (int) ((double) price * 0.8);
         }
-        // todo 心情
-        return price / 3;
+        return PortEventHandler.postEventWithReturn(new ReforgeCostEvent(player, stack, price / 3)).getCost();
+    }
+
+    private static PrefixType defaultPrefixType(ItemStack itemStack) {
+        if (itemStack.is(ModTags.Items.PREFIX_SOUL_ONLY) && itemStack.getItem() instanceof SoulWeaponItem) {
+            return PrefixType.SOUL;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_UNIVERSAL_ONLY)) {
+            return PrefixType.UNIVERSAL;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_MELEE_ONLY)) {
+            return PrefixType.MELEE;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_RANGED_ONLY)) { // todo 三叉戟会从背包里飞出去，而吃不到加成
+            return PrefixType.RANGED;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_MAGIC_ONLY)) {
+            return PrefixType.MAGIC;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_SUMMON_ONLY)) {
+            return PrefixType.SUMMON;
+        }
+        if (itemStack.is(ModTags.Items.PREFIX_ACCESSORY_ONLY)) {
+            return PrefixType.ACCESSORY;
+        }
+        return PrefixType.UNKNOWN;
     }
 }

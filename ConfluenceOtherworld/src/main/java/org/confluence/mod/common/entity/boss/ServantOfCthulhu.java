@@ -18,6 +18,7 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
 import org.confluence.mod.common.entity.monster.BaseFlyingMonster;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -31,14 +32,6 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
 
     /// 仆从失去目标后每 tick 保留的速度比例。
     private static final double IDLE_MOMENTUM = 0.9D;
-    /// 仆从与主人协同俯冲的周期，单位 tick。
-    private static final int DIVE_WINDOW_PERIOD = 52;
-    /// 协同俯冲周期内允许发动攻击的时间，单位 tick。
-    private static final int DIVE_WINDOW_TICKS = 25;
-    /// 仆从追击目标的基础速度，单位格/tick。
-    private static final double CHASE_BASE_SPEED = 0.28D;
-    /// 仆从追击目标的速度上限，单位格/tick。
-    private static final double CHASE_MAX_SPEED = 0.78D;
     /// 每格目标距离额外增加的仆从追击速度。
     private static final double CHASE_DISTANCE_ACCELERATION = 0.018D;
     /// 追击时每 tick 保留的旧速度比例。
@@ -46,6 +39,8 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
     /// 朝目标方向追加速度的权重。
     private static final double CHASE_STEERING_WEIGHT = 0.28D;
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(ServantOfCthulhu.class, EntityDataSerializers.OPTIONAL_UUID);
+    private final Balance balance = bossBalance(Balance.class);
+
     private final BossOwnerTracker<EyeOfCthulhu> ownerTracker = new BossOwnerTracker<>(EyeOfCthulhu.class);
 
     public ServantOfCthulhu(EntityType<? extends BaseFlyingMonster> type, Level level) {
@@ -128,14 +123,14 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
         }
 
         boolean coordinatedDive = masterForCoordination() == null || distanceToSqr(target) > 100.0D
-                || BossMinionCoordinator.isAttackWindow(this, DIVE_WINDOW_PERIOD, DIVE_WINDOW_TICKS);
+                || BossMinionCoordinator.isAttackWindow(this, balance.diveWindowPeriod(), balance.diveWindowTicks());
         Vec3 destination = coordinatedDive
                 ? BossMinionCoordinator.predict(target, 5.0D, 4.0D)
                 : BossMinionCoordinator.orbitPoint(this, target, 6.0D, 1.8D, 0.035D, 8);
         Vec3 desired = destination.subtract(getEyePosition());
         Vec3 direction = turnDirectionToward(getDeltaMovement(), desired, 10.0F);
         double distance = Math.sqrt(desired.lengthSqr());
-        double speed = Mth.clamp(CHASE_BASE_SPEED + distance * CHASE_DISTANCE_ACCELERATION, CHASE_BASE_SPEED, CHASE_MAX_SPEED);
+        double speed = Mth.clamp(balance.chaseBaseSpeed() + distance * CHASE_DISTANCE_ACCELERATION, balance.chaseBaseSpeed(), balance.chaseMaxSpeed());
         Vec3 velocity = getDeltaMovement().scale(CHASE_MOMENTUM).add(direction.scale(speed * CHASE_STEERING_WEIGHT));
         if (velocity.lengthSqr() > speed * speed) velocity = velocity.normalize().scale(speed);
         setDeltaMovement(velocity);
@@ -150,7 +145,6 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
     private boolean isLegalIndependentTarget(@Nullable LivingEntity target) {
         return EnemyTargeting.valid(this, target);
     }
-
 
     @Override
     protected double contactAttackInflation() {
@@ -189,4 +183,12 @@ public class ServantOfCthulhu extends BaseFlyingMonster implements BossOwnedEnti
         ownerTracker.unbind(this);
         super.remove(reason);
     }
+
+    /// @param diveWindowPeriod 仆从与主人协同俯冲的周期，单位 tick。
+    /// @param diveWindowTicks  协同俯冲周期内允许发动攻击的时间，单位 tick。
+    /// @param chaseBaseSpeed   仆从追击目标的基础速度，单位格/tick。
+    /// @param chaseMaxSpeed    仆从追击目标的速度上限，单位格/tick。
+    public record Balance(int diveWindowPeriod, int diveWindowTicks, double chaseBaseSpeed,
+                          double chaseMaxSpeed)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

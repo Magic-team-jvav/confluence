@@ -39,10 +39,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.ModStartupConfigs;
 import org.confluence.mod.api.event.bestiary.RegisterCustomBestiaryEntryRendererEvent;
 import org.confluence.mod.client.ModClientConfigs;
-import org.confluence.mod.client.effect.BrainDissolveTexture;
-import org.confluence.mod.client.effect.ColoredGlintContext;
-import org.confluence.mod.client.effect.DivaSlimeVertexConsumer;
-import org.confluence.mod.client.effect.ModDynamicLights;
+import org.confluence.mod.client.effect.*;
 import org.confluence.mod.client.effect.biome.ClientBiomeEffectSystem;
 import org.confluence.mod.client.effect.connected.CustomBlockModels;
 import org.confluence.mod.client.effect.connected.ModConnectives;
@@ -78,8 +75,8 @@ import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.block.*;
-import org.confluence.mod.client.renderer.entity.BatRenderer;
 import org.confluence.mod.client.renderer.entity.*;
+import org.confluence.mod.client.renderer.entity.BatRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.BestiaryEntryDisplayRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.SlimeZombieRenderer;
 import org.confluence.mod.client.renderer.entity.bullet.BulletRenderer;
@@ -112,8 +109,6 @@ import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.animal.Fairy;
 import org.confluence.mod.common.entity.minecart.BaseMinecartEntity;
 import org.confluence.mod.common.entity.monster.*;
-import org.confluence.mod.common.entity.mount.RideableBeeMountEntity;
-import org.confluence.mod.common.entity.mount.RideableSlimeMountEntity;
 import org.confluence.mod.common.entity.projectile.MonsterLaser;
 import org.confluence.mod.common.entity.projectile.sword.BeeKeeperProjectile;
 import org.confluence.mod.common.init.*;
@@ -376,15 +371,14 @@ public final class ModClientEvents {
     @SuppressWarnings("all")
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EMPTY_ENTITY.get(), EmptyEntityRenderer::new); // 牢枕专用
-        // 纯 ParticleStorm 粒子表现的逻辑实体：本体不渲染，但必须登记渲染器（分发器不判空）
         event.registerEntityRenderer(SEABED_WATER_COLUMN.get(), InvisibleEntityRenderer::new); // 海床崩裂者水柱
         event.registerEntityRenderer(OPAL_STAFF_PROJECTILE.get(), InvisibleEntityRenderer::new); // 欧泊法杖洪流弹幕
         event.registerEntityRenderer(ICHOR_STREAM.get(), InvisibleEntityRenderer::new); // 舌锋剑灵液流
         event.registerEntityRenderer(MURAMASA_SLASH.get(), InvisibleEntityRenderer::new); // 村正刀光
         event.registerEntityRenderer(CHESTER.get(), context -> new GeoNormalRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/summon/chester.geo.json"), Confluence.asResource("textures/entity/summon/chester.png"), Confluence.asResource("animations/entity/summon/chester.animation.json"))));
         event.registerEntityRenderer(FLYING_PIGGY_BANK.get(), context -> new GeoNormalRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/summon/piggy_bank.geo.json"), Confluence.asResource("textures/entity/summon/piggy_bank.png"), Confluence.asResource("animations/entity/summon/piggy_bank.animation.json"))));
-        event.registerEntityRenderer(RIDEABLE_SLIME.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_slime.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_slime.png"), Confluence.asResource("animations/entity/rideable/rideable_slime.animation.json"))).withScale(RideableSlimeMountEntity.RENDER_SCALE).setShadowRadius(0.35F));
-        event.registerEntityRenderer(RIDEABLE_BEE.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_bee.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_bee.png"), Confluence.asResource("animations/entity/rideable/rideable_bee.animation.json"))).withScale(RideableBeeMountEntity.RENDER_SCALE).setShadowRadius(0.35F));
+        event.registerEntityRenderer(RIDEABLE_SLIME.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_slime.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_slime.png"), Confluence.asResource("animations/entity/rideable/rideable_slime.animation.json"))).withScale(2.4F).setShadowRadius(0.35F));
+        event.registerEntityRenderer(RIDEABLE_BEE.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_bee.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_bee.png"), Confluence.asResource("animations/entity/rideable/rideable_bee.animation.json"))).withScale(1.15F).setShadowRadius(0.35F));
         event.registerEntityRenderer(RIDEABLE_UNICORN.get(), context -> new MountGeoRenderer<>(context, new UnicornMountModel()));
         event.registerEntityRenderer(RIDEABLE_LAVA_SHARK.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/lava_shark.geo.json"), Confluence.asResource("textures/entity/rideable/lava_shark.png"), Confluence.asResource("animations/entity/rideable/lava_shark.animation.json"))));
         event.registerEntityRenderer(BOMB_ENTITY.get(), BaseBombEntityRenderer::new);
@@ -523,6 +517,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(WALL_OF_FLESH_LASER.get(), c -> new LaserProjectileRenderer<>(c, 0xDD52FF, 0xA238DD, 0x6E09A6));
         event.registerEntityRenderer(HILL_FIRE_BOUND.get(), NoopRenderer::new);
         event.registerEntityRenderer(DESTROYER_LASER.get(), DestroyerLaserRenderer::new);
+        event.registerEntityRenderer(PRIME_SKILL_PROJECTILE.get(), PrimeSkillProjectileRenderer::new);
         event.registerEntityRenderer(PRIME_LASER.get(), c -> new LaserProjectileRenderer<>(c, 0xFF0000, 0x8E0000, 0x4D0000));
         event.registerEntityRenderer(PLANTERA_SEED.get(), NoopRenderer::new);
         event.registerEntityRenderer(PLANTERA_THORN_BALL.get(), NoopRenderer::new);
@@ -634,7 +629,6 @@ public final class ModClientEvents {
         event.registerEntityRenderer(TERRARIAN_PROJECTILE.get(), TerrarianProjectileRenderer::new);
 
         EntityRendererProvider<BaseMinecartEntity> vanillaMinecart = context -> new MinecartRenderer<>(context, ModelLayers.MINECART);
-        /// 有 Blockbench 导出的模型（`geo/entity/minecart`）的矿车走 GeckoLib，其余沿用原版渲染器。
         EntityRendererProvider<BaseMinecartEntity> minecart = MinecartGeoRenderer::create;
         event.registerEntityRenderer(VANILLA_MINECART.get(), minecart);
         event.registerEntityRenderer(WOODEN_MINECART.get(), minecart);
@@ -1340,6 +1334,11 @@ public final class ModClientEvents {
     private static void registerShaders(RegisterShadersEvent event) {
         try {
             ResourceProvider provider = event.getResourceProvider();
+            event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex"), DefaultVertexFormat.POSITION_TEX_COLOR), ModRenderTypes::setPrimeVortexShader);
+            event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_bloom"), DefaultVertexFormat.POSITION),
+                    PrimeVortexRenderer::setBloomShader);
+            event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_time_stop"), DefaultVertexFormat.POSITION),
+                    PrimeVortexRenderer::setTimeStopShader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_sea"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), shader -> VoidSeaRenderer.voidSeaShader = shader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_sea_submerged_surface"), DefaultVertexFormat.POSITION), shader -> VoidSeaRenderer.voidSeaSubmergedSurfaceShader = shader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_sea_refraction"), DefaultVertexFormat.POSITION), shader -> VoidSeaFilterRenderer.voidSeaRefractionShader = shader);
@@ -1355,13 +1354,6 @@ public final class ModClientEvents {
         VoidSeaRenderSettings.registerCommand(event.getDispatcher());
     }
 
-    /**
-     * ParticleStorm 的 {@link RegisterLocatorPreTransformerEvent} 只有包内可见的构造函数，
-     * 而 Forge 的事件总线在创建监听者列表时必须通过公开无参构造函数实例化事件类，
-     * 因此任何 mod 都无法用 {@code addListener} 订阅它（抛 NoSuchMethodException 导致注册失败）。
-     * 这里改为直接构造事件实例并调用其注册方法：注册写入的是事件类的静态映射，
-     * 与原回调中执行的效果完全一致，也不依赖 ParticleStorm 何时发布该事件。
-     */
     private static void registerDestroyerLocatorTransformer() {
         try {
             Constructor<RegisterLocatorPreTransformerEvent> constructor = RegisterLocatorPreTransformerEvent.class.getDeclaredConstructor();

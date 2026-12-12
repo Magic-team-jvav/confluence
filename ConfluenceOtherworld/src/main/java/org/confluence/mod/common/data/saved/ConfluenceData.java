@@ -1,12 +1,15 @@
 package org.confluence.mod.common.data.saved;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.world.EvilOrbBrokenEvent;
 import org.confluence.mod.common.block.natural.StepRevealingBlock;
 import org.confluence.mod.util.OverworldUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 
 public final class ConfluenceData extends SavedData {
     private int revealStep = -1;
@@ -52,6 +55,11 @@ public final class ConfluenceData extends SavedData {
         this.evilBrokenCount++;
         setDirty();
         return evilBrokenCount % 3 == 0;
+    }
+
+    public boolean updateEvilBrokenCount(ServerLevel level, BlockPos pos, BlockState state) {
+        boolean summon = updateEvilBrokenCount();
+        return PortEventHandler.postEventWithReturn(new EvilOrbBrokenEvent(level, pos, state, evilBrokenCount, summon)).shouldSummonBoss();
     }
 
     public int getEvilBrokenCount() {

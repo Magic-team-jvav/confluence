@@ -6,6 +6,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.fishing.AnglerQuestRewardEvent;
 import org.confluence.mod.common.attachment.PlayerPiggyBankContainer;
 import org.confluence.mod.common.attachment.PlayerVoidVaultContainer;
 import org.confluence.mod.common.data.GamePhase;
@@ -14,6 +15,7 @@ import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.accessory.FishingBobber;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_curio.util.CuriosUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -33,10 +35,14 @@ class AnglerQuestRewards {
         float rarity = rarityMultiplier(count) * ((priceAdjustment + 1.0F) / 2.0F);
         RandomSource random = player.getRandom();
 
-        give(player, mainReward(player, questFish, count, hardmode, rarity, random));
+        List<ItemStack> rewards = new ArrayList<>(3);
+        rewards.add(mainReward(player, questFish, count, hardmode, rarity, random));
         // TODO 补齐泰拉的 19 种装饰后接入独立奖励池，触发概率为 1 - rarity * (1 - min(1, count / 100.0))。
-        give(player, moneyReward(count, hardmode, expert, random));
-        give(player, baitReward(count, rarity, random));
+        rewards.add(moneyReward(count, hardmode, expert, random));
+        rewards.add(baitReward(count, rarity, random));
+        rewards.removeIf(ItemStack::isEmpty);
+        PortEventHandler.postEvent(new AnglerQuestRewardEvent(player, questFish, count, rewards));
+        for (ItemStack reward : rewards) give(player, reward.copy());
     }
 
     private static ItemStack mainReward(ServerPlayer player, Item questFish, int count, boolean hardmode, float rarity, RandomSource random) {

@@ -11,8 +11,6 @@ import org.confluence.mod.common.entity.boss.WallOfFlesh;
 
 /// 驱动饿鬼围绕 Boss 锚点摆动、追击并在椭圆边界外回收。
 final class HungryMovementAction extends BTNode {
-    // 饿鬼系绳追击合成后的最大移动速度，单位为方块/tick。
-    private static final double MAX_SPEED = 0.35;
     private final TheHungry hungry;
     private Vec3 direction = Vec3.ZERO;
     private int switchTicks = 5;
@@ -64,8 +62,9 @@ final class HungryMovementAction extends BTNode {
         }
 
         Vec3 velocity = pursuit.add(forward).add(returnVelocity);
-        if (velocity.lengthSqr() > MAX_SPEED * MAX_SPEED)
-            velocity = velocity.normalize().scale(MAX_SPEED);
+        double maximumSpeed = hungry.maximumPursuitSpeed();
+        if (velocity.lengthSqr() > maximumSpeed * maximumSpeed)
+            velocity = velocity.normalize().scale(maximumSpeed);
         hungry.setDeltaMovement(velocity);
         hungry.hasImpulse = true;
         updateRotation(velocity);

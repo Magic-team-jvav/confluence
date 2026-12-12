@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.api.event.summon.MinionRosterChangedEvent;
 import org.confluence.mod.common.init.ModAttachmentEntityTypes;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.summoner.LyraStreamCodecs;
@@ -17,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.attachment.IPortAttachmentHolder;
 import org.mesdag.portlib.attachment.PortAttachmentSyncHandler;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.PortConnectionType;
 import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 
@@ -34,6 +36,8 @@ public class AttachmentEntityData {
     private final Map<AttachmentEntityType<?>, List<AttachmentEntity>> pendingAdd = new HashMap<>();
     private final Map<AttachmentEntityType<?>, List<AttachmentEntity>> groups = new HashMap<>();
     private final Map<UUID, AttachmentEntity> entitiesById = new HashMap<>();
+    private final List<Minion> addedMinions = new ArrayList<>();
+    private final List<Minion> removedMinions = new ArrayList<>();
     private final List<AttachmentEntity> renderCache = new ArrayList<>();
     private final Map<MinionSlotType, Integer> slotLimits = new EnumMap<>(MinionSlotType.class);
     private final Object pendingPayloadLock = new Object();
@@ -91,7 +95,10 @@ public class AttachmentEntityData {
                                 attachmentEntity.setOwner(player);
                                 entities.add(attachmentEntity);
                                 entitiesById.put(attachmentEntity.getUuid(), attachmentEntity);
-                                slotCostChanged |= attachmentEntity instanceof Minion;
+                                if (attachmentEntity instanceof Minion minion) {
+                                    addedMinions.add(minion);
+                                    slotCostChanged = true;
+                                }
                             }
                         }
                     }
@@ -129,6 +136,9 @@ public class AttachmentEntityData {
                             }
                             if (entity.isRemove()) {
                                 entitiesById.remove(entity.getUuid(), entity);
+                                if (entity instanceof Minion minion && !addedMinions.remove(minion)) {
+                                    removedMinions.add(minion);
+                                }
                                 entity.onRemove();
                                 changed = true;
                                 return true;
@@ -144,6 +154,12 @@ public class AttachmentEntityData {
                     }
                     return list.isEmpty();
                 });
+                if (!addedMinions.isEmpty() || !removedMinions.isEmpty()) {
+                    var event = new MinionRosterChangedEvent(player, addedMinions, removedMinions);
+                    addedMinions.clear();
+                    removedMinions.clear();
+                    PortEventHandler.postEvent(event);
+                }
                 if (!groups.isEmpty() || changed) {
                     changed = false;
                     player.syncData(ModAttachmentTypes.SUMMONER_ATTACHMENT_ENTITY_DATA.get());

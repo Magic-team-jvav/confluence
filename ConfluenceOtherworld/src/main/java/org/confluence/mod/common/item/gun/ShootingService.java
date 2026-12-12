@@ -26,6 +26,7 @@ public final class ShootingService {
         if (!fireEvent.isFire() || fireEvent.getAmmo() == null) return false;
         ItemStack selectedAmmo = fireEvent.getAmmo();
 
+        ItemStack ammoSample = selectedAmmo.copyWithCount(1);
         int projectileCount = GunFiringService.fire(player, gun, gunStack, selectedAmmo);
         if (projectileCount <= 0) return false;
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), GunSounds.getSound(gunStack), SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -33,6 +34,7 @@ public final class ShootingService {
         consumeAmmo(player, gun, gunStack, selectedAmmo);
         int cooldown = Math.max(0, useEvent.getCooldowns());
         if (cooldown > 0) player.getCooldowns().addCooldown(gun, cooldown);
+        PortEventHandler.postEvent(new GunEvent.ShotFired(player, gun, gunStack, ammoSample, projectileCount));
         return true;
     }
 

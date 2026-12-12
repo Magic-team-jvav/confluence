@@ -18,6 +18,8 @@ import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultySca
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.terra_curio.api.primitive.AttributeModifiersValue;
+import org.jetbrains.annotations.Nullable;
+
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
 import java.util.LinkedHashMap;
@@ -36,6 +38,7 @@ public final class CreatureAttributeBuilder {
     private final Map<GamePhase, PhaseBuilder> phases = new LinkedHashMap<>();
     private boolean enemy, boss;
     private Double armorPenetration;
+    private @Nullable BossBalance bossBalance;
 
     /// 以已有属性模板创建构建器，保存所用攻击属性；后续登记不会修改传入的模板。
     private CreatureAttributeBuilder(AttributeSupplier attributes, Attribute attackDamageAttribute) {
@@ -76,6 +79,13 @@ public final class CreatureAttributeBuilder {
         return this;
     }
 
+    /// 登记 Boss 专属招式的基础数值，由对应实体按记录类型读取。
+    public CreatureAttributeBuilder bossBalance(BossBalance balance) {
+        if (bossBalance != null) throw new IllegalStateException("Boss balance already registered");
+        this.bossBalance = balance;
+        return this;
+    }
+
     /// 生成不可变的属性、状态、射弹及阶段定义；敌怪基础属性在此规范取整并推导穿透，难度倍率留到实体应用时处理。
     public Definition build() {
         if (enemy) {
@@ -91,7 +101,7 @@ public final class CreatureAttributeBuilder {
         AttributeSupplier supplier = attributes.build();
         Map<GamePhase, AttributeModifiersValue> phaseModifiers = new LinkedHashMap<>();
         phases.forEach((phase, builder) -> phaseModifiers.put(phase, builder.build(supplier)));
-        return new Definition(supplier, Map.copyOf(states), Map.copyOf(projectiles), enemy, boss, Map.copyOf(phaseModifiers));
+        return new Definition(supplier, Map.copyOf(states), Map.copyOf(projectiles), enemy, boss, Map.copyOf(phaseModifiers), bossBalance);
     }
 
     /// 阶段成长也在实体注册处声明；各阶段均相对初始模板，不逐阶段累乘。
@@ -406,10 +416,18 @@ public final class CreatureAttributeBuilder {
         return this;
     }
 
+    public interface BossBalance {}
+
     public record Definition(AttributeSupplier attributes, Map<Enum<?>, State> states,
                              Map<EntityType<?>, Projectile> projectiles, boolean enemy,
-                             boolean boss,
-                             Map<GamePhase, AttributeModifiersValue> phases) {}
+                             boolean boss, Map<GamePhase, AttributeModifiersValue> phases,
+                             @Nullable BossBalance bossBalance) {
+        public Definition(AttributeSupplier attributes, Map<Enum<?>, State> states,
+                          Map<EntityType<?>, Projectile> projectiles, boolean enemy,
+                          boolean boss, Map<GamePhase, AttributeModifiersValue> phases) {
+            this(attributes, states, projectiles, enemy, boss, phases, null);
+        }
+    }
 
     public record Projectile(ToDoubleFunction<Mob> damage, double speed, double knockback,
                              double inaccuracy, int lifetime, boolean fromAttackAttribute) {

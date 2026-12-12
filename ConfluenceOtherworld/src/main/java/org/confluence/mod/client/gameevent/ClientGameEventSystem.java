@@ -53,35 +53,13 @@ public final class ClientGameEventSystem {
     }
 
     public static void handlePacket(Player player, List<ResourceKey<? extends GameEvent>> keys, boolean start) {
-        Map<ResourceKey<? extends GameEvent>, AfterRenderSky> map = new Reference2ObjectOpenHashMap<>(afterRenderSky);
         for (ResourceKey<? extends GameEvent> key : keys) {
-            if (GameEventSystem.ALL_EVENT_KEY.equals(key)) {
+            if (key == GameEventSystem.ALL_EVENT_KEY) {
                 handleAllEvent(player, start);
-                if (start) {
-                    map.putAll(RENDERERS);
-                    RUNNING_EVENTS.addAll(CALLBACKS.keySet());
-                } else {
-                    map.clear();
-                    RUNNING_EVENTS.clear();
-                }
-                continue;
-            }
-            GameEventSyncCallback callback = CALLBACKS.get(key);
-            if (callback != null) {
-                callback.call(player, start);
-            }
-            if (start) {
-                AfterRenderSky renderSky = RENDERERS.get(key);
-                if (renderSky != null) {
-                    map.put(key, renderSky);
-                }
-                RUNNING_EVENTS.add(key);
             } else {
-                map.remove(key);
-                RUNNING_EVENTS.remove(key);
+                synchronize(player, key, start);
             }
         }
-        afterRenderSky = map;
     }
 
     public static void reset() {
@@ -107,9 +85,12 @@ public final class ClientGameEventSystem {
     }
 
     public static void handleAllEvent(Player player, boolean start) {
-        for (GameEventSyncCallback callback : CALLBACKS.values()) {
-            callback.call(player, start);
+        if (!start) {
+            for (var key : List.copyOf(RUNNING_EVENTS)) synchronize(player, key, false);
+            return;
         }
+        for (var key : GameEventSystem.INSTANCE.getEvents().keySet())
+            synchronize(player, key, true);
     }
 
     public static void handleBloodMoon(Player player, boolean start) {
@@ -133,7 +114,26 @@ public final class ClientGameEventSystem {
         }
     }
 
+    /// 返回当前客户端已收到的运行中事件标识快照。
+    public static Set<ResourceKey<? extends GameEvent>> getRunningEvents() {
+        return Set.copyOf(RUNNING_EVENTS);
+    }
+
     static float random() {
         return (float) Math.random();
+    }
+
+    private static void synchronize(Player player, ResourceKey<? extends GameEvent> key, boolean start) {
+        if (start) RUNNING_EVENTS.add(key);
+        else RUNNING_EVENTS.remove(key);
+        AfterRenderSky renderer = RENDERERS.get(key);
+        if (renderer != null) {
+            Map<ResourceKey<? extends GameEvent>, AfterRenderSky> map = new Reference2ObjectOpenHashMap<>(afterRenderSky);
+            if (start) map.put(key, renderer);
+            else map.remove(key);
+            afterRenderSky = map;
+        }
+        GameEventSyncCallback callback = CALLBACKS.get(key);
+        if (callback != null) callback.call(player, start);
     }
 }

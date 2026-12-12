@@ -12,10 +12,13 @@ import net.minecraftforge.fml.event.IModBusEvent;
 import java.util.Map;
 import java.util.function.Function;
 
-/// 仅需要注册特殊键，如带有变种的生物
+/**
+ * 为需要区分变种的实体注册图鉴键。相同实体类型只接受第一次注册。
+ */
 public class RegisterBestiaryKeyEvent extends Event implements IModBusEvent {
     private static final Map<EntityType<?>, Factory<?>> factories = new Reference2ObjectOpenHashMap<>();
 
+    /** 为实体类型指定图鉴键生成方式。同一类型保留首次注册的实现。 */
     public <T extends LivingEntity> void register(EntityType<T> type, Factory<T> factory) {
         if (!factories.containsKey(type)) {
             factories.put(type, factory);
@@ -35,10 +38,12 @@ public class RegisterBestiaryKeyEvent extends Event implements IModBusEvent {
         return factory.get(type, living);
     }
 
+    /** 将变种名称追加到实体翻译键后，用点号分隔。 */
     public static <V, T extends LivingEntity & VariantHolder<V>> Factory<T> vanillaVariant(Function<V, String> toString) {
         return (type, living) -> type.getDescriptionId() + '.' + toString.apply(living.getVariant());
     }
 
+    /** 为指定实体生成图鉴键，返回值应在相同变种的不同实例间保持一致。 */
     @FunctionalInterface
     public interface Factory<T extends Entity> {
         String get(EntityType<T> type, T living);

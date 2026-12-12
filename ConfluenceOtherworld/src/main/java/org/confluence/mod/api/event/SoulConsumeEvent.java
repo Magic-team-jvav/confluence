@@ -4,6 +4,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
 
+/**
+ * 服务端检查技能消耗前触发，创造模式也会触发。取消会中止本次消耗请求。
+ */
 @Cancelable
 public class SoulConsumeEvent extends PlayerEvent {
     private final float originalAmount;
@@ -25,6 +28,7 @@ public class SoulConsumeEvent extends PlayerEvent {
         return amount;
     }
 
+    /** 设置本次施法需要的灵魂点数，缺少的部分再按透支规则结算。 */
     public void setAmount(float amount) {
         this.amount = amount;
     }
@@ -33,8 +37,8 @@ public class SoulConsumeEvent extends PlayerEvent {
         return healthPerSoul;
     }
 
+    /** @param healthPerSoul 每缺少一点灵魂需要代偿的生命值 */
     public void setHealthPerSoul(float healthPerSoul) {
         this.healthPerSoul = healthPerSoul;
     }
 }
-

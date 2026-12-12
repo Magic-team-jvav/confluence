@@ -6,6 +6,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,9 +33,11 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import org.confluence.lib.common.block.StateProperties;
+import org.confluence.mod.api.event.loot.ChestLootGeneratedEvent;
 import org.confluence.mod.common.init.block.ChestBlocks;
 import org.confluence.mod.util.AchievementUtils;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.function.Predicate;
 
@@ -118,6 +121,15 @@ public class BiomeChestBlock extends ChestBlock {
     public static class BEntity extends ChestBlockEntity {
         public BEntity(BlockPos pos, BlockState blockState) {
             super(ChestBlocks.BIOME_CHEST_ENTITY.get(), pos, blockState);
+        }
+
+        @Override
+        public void unpackLootTable(@Nullable Player player) {
+            var key = lootTable;
+            super.unpackLootTable(player);
+            if (key != null && lootTable == null && level instanceof ServerLevel) {
+                PortEventHandler.postEvent(new ChestLootGeneratedEvent(this, key, player));
+            }
         }
 
         @Override

@@ -10,6 +10,7 @@ import net.minecraftforge.registries.RegistryObject;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.GamePhase;
+import org.confluence.mod.common.entity.ai.bt.leaf.CasterCycleAction;
 import org.confluence.mod.common.entity.monster.*;
 import org.confluence.mod.common.entity.monster.humanoid.FrozenZombie;
 import org.confluence.mod.common.entity.monster.humanoid.RaincoatZombie;
@@ -491,7 +492,9 @@ public class MonsterEntities {
                             .multiply(Attributes.MAX_HEALTH, 3.2)
                             .multiply(LibAttributes.getAttackDamage().value(), 2.6)
                             .multiply(Attributes.ARMOR, 3))
-                    .armorToughness(0).build());
+                    .armorToughness(0)
+                    .bossBalance(new LittleHornet.Balance(2.0, 20, 64, 28))
+                    .build());
 
     // 丛林：蝙蝠与飞狐
     public static final RegistryObject<EntityType<CaveBat>> JUNGLE_BAT = withAttributes(registerEntity("jungle_bat", "丛林蝙蝠", EntityType.Builder.<CaveBat>of(CaveBat::new, MobCategory.MONSTER).sized(1.6F, 1.6F).clientTrackingRange(10)),
@@ -1024,6 +1027,7 @@ public class MonsterEntities {
                     .projectile(ModEntities.FIRE_IMP_PROJECTILE, projectile -> projectile.damage(byWorldPhase(16, 28, 42)))
                     .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(41).attackDamage(14).armor(8).armorToughness(3))
                     .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(41).attackDamage(14).armor(8).armorToughness(3))
+                    .bossBalance(new FireImp.Balance(new CasterCycleAction.Timing(1, 200, 20, 50, 8, 83), 3))
                     .build());
 
     // 地狱：骨蛇与宝箱怪
@@ -1289,13 +1293,16 @@ public class MonsterEntities {
 
     // Boss 附属生物：克苏鲁之脑
     public static final RegistryObject<EntityType<VisualNeuron>> VISUAL_NEURON = withAttributes(registerEntity("visual_neuron", "视神经元", EntityType.Builder.of(VisualNeuron::new, MobCategory.MONSTER).sized(1.2F, 1.2F).clientTrackingRange(10)),
-            () -> CreatureAttributeBuilder.creature().maxHealth(45).armor(5).armorToughness(2).attackDamage(10).followRange(0).attackKnockback(0).knockbackResistance(0.1).build());
+            () -> CreatureAttributeBuilder.creature().maxHealth(45).armor(5).armorToughness(2).attackDamage(10).followRange(0).attackKnockback(0).knockbackResistance(0.1)
+                    .bossBalance(new VisualNeuron.Balance(1.05, 0.5))
+                    .build());
 
     // Boss 附属生物：血肉墙与血肉山
     public static final RegistryObject<EntityType<TheHungry>> THE_HUNGRY = withAttributes(registerEntity("the_hungry", "饿鬼", EntityType.Builder.of(TheHungry::new, MobCategory.MONSTER).sized(1F, 1F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(88).armor(8).armorToughness(3).attackDamage(16).followRange(32).attackKnockback(0.75).knockbackResistance(1)
                     .state(TheHungry.FeedingState.WOUNDED_OWNER, state -> state.attackDamage(24).armor(9).attribute(Attributes.ARMOR_TOUGHNESS, 4))
                     .state(TheHungry.FeedingState.CRITICAL_OWNER, state -> state.attackDamage(32).armor(14).attribute(Attributes.ARMOR_TOUGHNESS, 6))
+                    .bossBalance(new TheHungry.Balance(0.35, 60, 1.0F))
                     .build());
     public static final RegistryObject<EntityType<BaseWormPart>> LEECH_SEGMENT = registerWormSegment("leech_segment", "血蛭体节");
     public static final RegistryObject<EntityType<SimpleWormMonster>> LEECH = withAttributes(registerWorm("leech", "血蛭", 2F, 2F, SimpleWormMonster.Role.UNDERWORLD, SimpleWormMonster.Anatomy.LEECH, () -> MonsterEntities.LEECH_SEGMENT.get()),
@@ -1304,7 +1311,9 @@ public class MonsterEntities {
                     .state(BaseWormMonster.BodySection.TAIL, state -> state.attribute(Attributes.ATTACK_DAMAGE, 10).attribute(Attributes.ARMOR, 5).attribute(Attributes.ARMOR_TOUGHNESS, 2))
                     .build());
     public static final RegistryObject<EntityType<HillHungry>> HILL_HUNGRY = withAttributes(registerEntity("hill_hungry", "饿鬼", EntityType.Builder.of(HillHungry::new, MobCategory.MONSTER).sized(1.0F, 1.0F).clientTrackingRange(10)),
-            () -> CreatureAttributeBuilder.creature().maxHealth(87).armor(8).attackDamage(15).followRange(32).attackKnockback(0.75).knockbackResistance(1).armorToughness(3).build());
+            () -> CreatureAttributeBuilder.creature().maxHealth(87).armor(8).attackDamage(15).followRange(32).attackKnockback(0.75).knockbackResistance(1).armorToughness(3)
+                    .bossBalance(new TheHungry.Balance(0.35, 60, 1.0F))
+                    .build());
     public static final RegistryObject<EntityType<FleshSlime>> FLESH_SLIME = withAttributes(registerEntity("flesh_slime", "血肉史莱姆", EntityType.Builder.of(FleshSlime::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10).fireImmune()),
             () -> CreatureAttributeBuilder.slime().maxHealth(50).armor(3).attackDamage(14).armorToughness(1).build());
 

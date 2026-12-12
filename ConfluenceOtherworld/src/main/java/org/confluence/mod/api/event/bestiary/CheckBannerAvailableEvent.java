@@ -4,6 +4,9 @@ import net.minecraftforge.eventbus.api.Event;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.common.init.ModTags;
 
+/**
+ * 客户端图鉴检查当前条目能否使用旗帜时触发。界面刷新可能重复查询。
+ */
 public class CheckBannerAvailableEvent extends Event {
     private final ClientBestiary.Entry entry;
     private final boolean originalAvailalbe;
@@ -28,6 +31,7 @@ public class CheckBannerAvailableEvent extends Event {
         return available;
     }
 
+    /** 指定当前图鉴条目是否有可用的旗帜。 */
     public void setAvailable(boolean available) {
         this.available = available;
     }

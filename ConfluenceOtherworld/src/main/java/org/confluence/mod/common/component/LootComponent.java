@@ -9,7 +9,9 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import org.confluence.mod.api.event.loot.ItemLootEvent;
 import org.confluence.mod.common.init.ModDataComponentTypes;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
 
 public record LootComponent(ResourceLocation value) {
@@ -25,7 +27,11 @@ public record LootComponent(ResourceLocation value) {
                     .withLuck(player.getLuck())
                     .create(LootContextParamSets.GIFT);
             LootTable loottable = player.server.getLootData().getLootTable(lootComponent.value());
-            for (ItemStack loot : loottable.getRandomItems(lootparams)) {
+            var rewards = loottable.getRandomItems(lootparams);
+            PortEventHandler.postEvent(new ItemLootEvent(player, stack.copyWithCount(1), lootComponent.value(), rewards));
+            for (ItemStack reward : rewards) {
+                if (reward.isEmpty()) continue;
+                ItemStack loot = reward.copy();
                 if (!player.addItem(loot)) player.drop(loot, false, false);
             }
             return true;

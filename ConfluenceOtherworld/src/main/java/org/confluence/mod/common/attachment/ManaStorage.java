@@ -7,9 +7,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.util.supplier.FloatSupplier;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.mana.ManaChangeEvent;
+import org.confluence.mod.api.event.mana.ManaStarCountChangedEvent;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.util.EnchantmentUtils;
@@ -17,6 +20,7 @@ import org.confluence.mod.util.PlayerUtils;
 import org.confluence.terra_curio.util.TCUtils;
 import org.jetbrains.annotations.ApiStatus;
 import org.mesdag.portlib.attachment.IPortAttachmentHolder;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.IPortNBTSerializable;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
@@ -58,13 +62,26 @@ public class ManaStorage implements IPortNBTSerializable<CompoundTag> {
 
     public boolean receiveMana(FloatSupplier sup) {
         if (!canReceive()) return false;
-        this.currentMana = Mth.clamp(sup.getAsFloat() + currentMana, 0.0F, getMaxMana());
+        var event = PortEventHandler.postEventWithReturn(new ManaChangeEvent(owner, ManaChangeEvent.Action.RESTORE, sup.getAsFloat()));
+        if (event.isCanceled()) return false;
+        this.currentMana = Mth.clamp(event.getAmount() + currentMana, 0.0F, getMaxMana());
         return true;
     }
 
     public boolean extractMana(FloatSupplier sup, ServerPlayer serverPlayer) {
+        return extractMana(sup, serverPlayer, ItemStack.EMPTY);
+    }
+
+    /// @param sup          计入饰品减免前的魔力消耗。
+    /// @param serverPlayer 提供饰品减免和自动补蓝的玩家。
+    /// @param sourceStack  触发消耗的物品，没有来源时传入 [ItemStack#EMPTY]。
+    /// @return 本次消耗是否成功。
+    public boolean extractMana(FloatSupplier sup, ServerPlayer serverPlayer, ItemStack sourceStack) {
         if (!canExtract()) return false;
         float extract = sup.getAsFloat() * (1.0F - TCUtils.getValue(serverPlayer, AccessoryItems.MANA$USE$REDUCE));
+        var event = PortEventHandler.postEventWithReturn(new ManaChangeEvent(owner, ManaChangeEvent.Action.CONSUME, extract, sourceStack));
+        if (event.isCanceled()) return false;
+        extract = event.getAmount();
         if (PlayerUtils.applyAutoGetMana(serverPlayer, currentMana, extract)) return false;
         this.currentMana = Mth.clamp(currentMana - extract, 0.0F, getMaxMana());
         if (extract > 0.0F) setRegenerateDelay();
@@ -74,7 +91,9 @@ public class ManaStorage implements IPortNBTSerializable<CompoundTag> {
 
     public boolean forceExtractMana(FloatSupplier sup) {
         if (!canExtract()) return false;
-        float extract = sup.getAsFloat();
+        var event = PortEventHandler.postEventWithReturn(new ManaChangeEvent(owner, ManaChangeEvent.Action.DIRECT_CONSUME, sup.getAsFloat()));
+        if (event.isCanceled()) return false;
+        float extract = event.getAmount();
         if (currentMana < extract) return false;
         this.currentMana = Mth.clamp(currentMana - extract, 0.0F, getMaxMana());
         if (extract > 0.0F) setRegenerateDelay();
@@ -124,15 +143,11 @@ public class ManaStorage implements IPortNBTSerializable<CompoundTag> {
         return !isSoulMode() && currentMana < getMaxMana();
     }
 
-    /// 只读取已存在的灵魂附件，避免构造和读档阶段相互创建。
-    private boolean isSoulMode() {
-        return owner.hasData(ModAttachmentTypes.SOUL_STORAGE) && SoulStorage.of(owner).isSoulMode();
-    }
-
     public boolean addStar() {
         if (!isStarMaximum()) {
             this.stars++;
             restoreCrystalModifier();
+            notifyStarChange(stars - 1);
             return true;
         }
         return false;
@@ -145,14 +160,17 @@ public class ManaStorage implements IPortNBTSerializable<CompoundTag> {
         this.stars--;
         restoreCrystalModifier();
         setCurrentMana(currentMana - 20.0F);
+        notifyStarChange(stars + 1);
         return true;
     }
 
     @ApiStatus.Internal
     public void clearStars() {
+        int previous = stars;
         this.stars = 1;
         restoreCrystalModifier();
         clampCurrentMana();
+        notifyStarChange(previous);
     }
 
     public boolean isStarMaximum() {
@@ -187,5 +205,17 @@ public class ManaStorage implements IPortNBTSerializable<CompoundTag> {
 
     public static ManaStorage of(LivingEntity living) {
         return living.getData(ModAttachmentTypes.MANA_STORAGE);
+    }
+
+    /// 只读取已存在的灵魂附件，避免构造和读档阶段相互创建。
+    /// 读档时灵魂附件可能还没创建。
+    private boolean isSoulMode() {
+        return owner.hasData(ModAttachmentTypes.SOUL_STORAGE) && SoulStorage.of(owner).isSoulMode();
+    }
+
+    private void notifyStarChange(int previous) {
+        if (previous != stars && !owner.level().isClientSide) {
+            PortEventHandler.postEvent(new ManaStarCountChangedEvent(owner, previous, stars));
+        }
     }
 }

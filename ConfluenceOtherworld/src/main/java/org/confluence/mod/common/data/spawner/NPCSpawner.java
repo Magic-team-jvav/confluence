@@ -44,6 +44,8 @@ import org.confluence.lib.util.LibCodecUtils;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.npc.NPCRescuedEvent;
+import org.confluence.mod.api.event.npc.TownResidentEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.data.saved.Bestiary;
@@ -68,6 +70,7 @@ import org.confluence.mod.common.worldgen.structure.DungeonStructure;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.OverworldUtils;
 import org.confluence.mod.util.PlayerUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
 import java.util.*;
@@ -182,6 +185,7 @@ public enum NPCSpawner implements IGlobalData {
                 }
             }
         }
+        PortEventHandler.postEvent(new NPCRescuedEvent(player, npc, destination.immutable()));
         broadcastMessageToRegion(npc.level(), npc, Component.translatable("event.confluence.npc.arrived",
                 npc.getType().getDescription(), npc.getName()).withColor(GlobalColors.NPC_ARRIVED.get()));
     }
@@ -324,6 +328,7 @@ public enum NPCSpawner implements IGlobalData {
         applyBenedictions(living);
         if (living.requiresRescue()) return;
         addSpawned(living.getType());
+        PortEventHandler.postEvent(new TownResidentEvent.Arrived(living, homelessArrival));
         String key = homelessArrival ? "event.confluence.npc.homeless_arrived." + living.getRandom().nextInt(6) : "event.confluence.npc.arrived";
         broadcastMessageToRegion(living.level(), living, Component.translatable(key, living.getType().getDescription(), living.getName()).withColor(GlobalColors.NPC_ARRIVED.get()));
     }
@@ -353,6 +358,8 @@ public enum NPCSpawner implements IGlobalData {
                     .put(living.getType(), true);
         }
         forgetNPC(living);
+        if (!living.requiresRescue())
+            PortEventHandler.postEvent(new TownResidentEvent.Departed(living));
         if (living.shouldInteract() || living.getType() == NpcEntities.SKELETON_MERCHANT.get())
             return;
         if ((living.isAlive() ? ModCommonConfigs.BROADCAST_NPC_MSG.get() : ModCommonConfigs.BROADCAST_NPC_DEATH_MSG.get())

@@ -8,10 +8,14 @@ import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+/**
+ * 玩家使用矿车装备槽上车或回收矿车时触发。
+ */
 public abstract class MinecartAbilityEvent extends PlayerEvent {
     protected @Nullable AbstractMinecart minecart;
 
@@ -24,6 +28,7 @@ public abstract class MinecartAbilityEvent extends PlayerEvent {
         return minecart;
     }
 
+    /** 右击轨道时触发。取消或未提供矿车实体时保留装备槽中的矿车。 */
     @Cancelable
     public static class RightClickRailBlock extends MinecartAbilityEvent {
         private final ItemStack minecartItem;
@@ -55,11 +60,15 @@ public abstract class MinecartAbilityEvent extends PlayerEvent {
             return blockPos;
         }
 
-        public void setMinecart(AbstractMinecart minecart) {
+        /**
+         * 提供待加入世界的矿车。成功上车后才会清空装备槽。
+         */
+        public void setMinecart(@NotNull AbstractMinecart minecart) {
             this.minecart = minecart;
         }
     }
 
+    /** 下车时触发。取消会跳过矿车物品回收。 */
     @Cancelable
     public static class DismountOnMinecart extends MinecartAbilityEvent {
         private @Nullable ItemStack minecartItem;
@@ -68,7 +77,10 @@ public abstract class MinecartAbilityEvent extends PlayerEvent {
             super(player, minecart);
         }
 
-        public void setMinecartItem(ItemStack minecartItem) {
+        /**
+         * 指定下车时回收的物品。装备槽已占用时放入背包。
+         */
+        public void setMinecartItem(@NotNull ItemStack minecartItem) {
             this.minecartItem = minecartItem;
         }
 
@@ -77,7 +89,7 @@ public abstract class MinecartAbilityEvent extends PlayerEvent {
         }
 
         @Override
-        public AbstractMinecart getMinecart() {
+        public @NotNull AbstractMinecart getMinecart() {
             return Objects.requireNonNull(minecart);
         }
     }

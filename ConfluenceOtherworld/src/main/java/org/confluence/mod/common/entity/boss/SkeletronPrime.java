@@ -4,85 +4,198 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibDateUtils;
+import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
+import org.confluence.mod.common.entity.projectile.PrimeSkillProjectile;
+import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
+import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.Health;
 import org.confluence.mod.util.AchievementUtils;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 
-/// 机械骷髅王本体及四条可破坏机械臂的权威控制器。
-///
-/// 夜间战斗由悬浮追踪和旋转冲锋两个阶段组成。摧毁机械臂只会移除对应武器威胁，
-/// 不会凭空改变头部护甲或产生额外阶段。白天会跳过普通周期，直接进入狂暴追击。
-///
-/// 机械臂实体是可重建的临时部件。本体只保存各槽位的摧毁状态和剩余生命，
-/// 因而区块重载不会复制仍存活的部件，也不会复活已经摧毁的部件。
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/// 夜间交替悬浮和旋转，连续命中及阶段切换由本体在服务端统一结算。
 public class SkeletronPrime extends MechanicalBoss {
+    /// 停止追击时每刻保留的速度比例。
+    private static final double IDLE_DRAG = 0.85;
+    /// 悬浮目标与玩家脚底的高度差，单位为格。
+    private static final double HOVER_HEIGHT = 10;
+    /// 将剩余追踪距离换算成悬浮期望速度的比例。
+    private static final double HOVER_RESPONSE = 0.09;
+    /// 每刻从当前速度向悬浮期望速度插值的比例。
+    private static final double HOVER_STEERING = 0.16;
+    /// 超出此距离先追上目标，已经开始的挥击仍然正常收招。
+    private static final double PURSUIT_DISTANCE = 48;
+    /// 专家及以上旋转追击开始随距离加速的距离，单位为格。
+    private static final double EXPERT_SPIN_ACCELERATION_DISTANCE = 15;
+    /// 专家及以上旋转远距离追击时的最大速度倍率。
+    private static final double EXPERT_MAX_SPIN_MULTIPLIER = 76.0 / 31.0;
+    /// 组合技激光在抛出玩家前提前发射的刻数。
+    private static final int GRAB_LASER_LEAD = 10;
+    /// 组合技链锯两次切割之间的间隔，单位为刻。
+    private static final int GRAB_SAW_INTERVAL = 10;
+    /// 抓取结束向外抛出的速度，单位为格/刻。
+    private static final double THROW_SPEED = 1.35;
+    /// 抛出时追加的向上速度，单位为格/刻。
+    private static final double THROW_LIFT = 0.35;
+
+    public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("skeletron_prime_phase2");
+    public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("skeletron_prime_transition");
+    // 血条转阶段图集的帧数。
+    public static final int TRANSITION_BAR_FRAMES = 21;
+    // 血条转阶段每帧的播放时长，单位为毫秒。
+    public static final int TRANSITION_BAR_FRAME_MILLIS = 65;
+    // 完整播放血条转阶段所需的服务端刻数。
+    private static final int BAR_TRANSITION_TICKS = (TRANSITION_BAR_FRAMES * TRANSITION_BAR_FRAME_MILLIS + 49) / 50;
     /// 四个低位分别对应四条机械臂；掩码全置一表示所有机械臂均已摧毁。
     private static final int ARM_COUNT = 4;
     /// 全部机械臂损毁时的位掩码。
     private static final int ALL_ARMS_DESTROYED = (1 << ARM_COUNT) - 1;
-    /// 一个 260 tick 循环中前 200 tick 悬停，随后旋转，到 250 tick 结束主动旋转。
-    private static final int NORMAL_HOVER_TICKS = 200;
-    /// 一轮战斗中旋转追击阶段的结束时间点，单位 tick。
-    private static final int NORMAL_SPIN_END_TICKS = 250;
-    /// 完整战斗循环的总时长，单位 tick。
-    private static final int COMBAT_CYCLE_TICKS = 260;
+    /// 实体注册采用的默认悬浮时长，单位为刻。
+    public static final int HOVER_TICKS = 200;
+    /// 实体注册采用的默认旋转时长，单位为刻。
+    public static final int SPIN_TICKS = 133;
+    /// 旋转追击的默认速度，单位为格/刻。
+    public static final double SPIN_SPEED = 0.8;
+    /// 白昼狂暴追击的默认速度，单位为格/刻。
+    public static final double ENRAGED_SPEED = 2.0;
+    /// 旋转接触命中的默认间隔，单位为刻。
+    public static final int CONTACT_INTERVAL = 20;
+    private static final EntityDataAccessor<Boolean> SINGULARITY_SEQUENCE = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.BOOLEAN);
 
-    /// 旋转阶段每 tick 保留的移动速度比例。
-    private static final double SPIN_MOMENTUM = 0.95;
-    /// 旋转追击初始化速度，单位格/tick。
-    private static final double SPIN_APPROACH_SPEED = 0.3;
-    /// 旋转追击每 tick 额外增加的朝向目标速度，单位格/tick。
-    private static final double SPIN_ACCELERATION = 0.12;
-    /// 旋转追击速度上限，单位格/tick。
-    private static final double SPIN_MAX_SPEED = 2.5;
-    /// 旋转追击非零速度下限，单位格/tick。
-    private static final double SPIN_MIN_SPEED = 0.3;
+    public boolean singularitySequence() {return entityData.get(SINGULARITY_SEQUENCE);}
 
-    /// 失去目标后每 tick 保留的旧移动速度比例。
-    private static final double IDLE_MOMENTUM = 0.85D;
-    /// 旋转追击过程中保留旧速度的放大倍率。
-    private static final double SPIN_MOMENTUM_MULTIPLIER = 1.1;
+    void setSingularitySequence(boolean active) {entityData.set(SINGULARITY_SEQUENCE, active);}
+
+    private static final EntityDataAccessor<Float> HEAD_YAW_OFFSET = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.FLOAT);
+    private float previousHeadYawOffset;
+    private float renderedHeadYawOffset;
+
+    public float headYawOffset(float partialTick) {
+        return level().isClientSide ? Mth.lerp(partialTick, previousHeadYawOffset, renderedHeadYawOffset)
+                : entityData.get(HEAD_YAW_OFFSET);
+    }
+
+    private static final EntityDataAccessor<Float> HEAD_PITCH = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.FLOAT);
+    private float previousHeadPitch;
+    private float renderedHeadPitch;
+
+    public float headPitch(float partialTick) {
+        return level().isClientSide ? Mth.lerp(partialTick, previousHeadPitch, renderedHeadPitch) : entityData.get(HEAD_PITCH);
+    }
+
+    private static final EntityDataAccessor<Boolean> SECOND_PHASE = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.BOOLEAN);
     private static final String DESTROYED_ARMS_TAG = "DestroyedArms";
     private static final String ARM_HEALTH_TAG = "ArmHealth";
     private static final String COMBAT_CYCLE_TAG = "CombatCycle";
 
+    private static final EntityDataAccessor<Integer> MARKED_PLAYER = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SPINNING = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.BOOLEAN);
 
+    private final Balance balance = bossBalance(Balance.class);
+    private final SkeletronPrimeArm[] arms = new SkeletronPrimeArm[ARM_COUNT];
+    private final float[] armHealth = {-1.0F, -1.0F, -1.0F, -1.0F};
+    private final float[] armMaxHealth = new float[ARM_COUNT];
     private CombatState appliedState;
     private boolean dayEnraged;
-
-    private final SkeletronPrimeArm[] arms = new SkeletronPrimeArm[ARM_COUNT];
-    private final float[] armHealth =
-            {-1.0F, -1.0F, -1.0F, -1.0F};
     private int destroyedArms;
     private int combatCycle;
-    private int contactCooldown = 20;
+    private int barTransitionTicks;
+    private int contactCooldown;
+    private boolean distributingDamage;
+    private int previousArm = -1;
+    private int previousHitTick;
+    private LivingEntity previousVictim;
+    private ServerPlayer grabbed;
+    private MobEffectInstance grabEffect;
+    private Vec3 grabPosition;
+    private int grabUntil;
+    private int grabFollowup = -1;
+    private ServerPlayer marked;
+    private PrimeSkillProjectile activeVortex;
+    private int nextArmAttackTick;
+
+    /// 本体为普通手臂分配起手时机，已开始的攻击由手臂完成。
+    boolean canStartSingularity(LivingEntity target) {
+        return distanceToSqr(target) <= balance.castRange() * balance.castRange();
+    }
+
+    boolean claimArmAttack() {
+        LivingEntity target = getTarget();
+        if (target == null || distanceToSqr(target) > PURSUIT_DISTANCE * PURSUIT_DISTANCE)
+            return false;
+        if (isSpinning() || skills.isCasting() || tickCount < nextArmAttackTick) return false;
+        nextArmAttackTick = tickCount + 6;
+        return true;
+    }
+
+    boolean hasActiveVortex() {
+        return activeVortex != null && !activeVortex.isRemoved();
+    }
+
+    public boolean canLaunchVortex() {
+        if (!hasActiveVortex()) return true;
+        // 劈裂后的黑洞消失前，不允许普通发射和标记替换它。
+        return switch (activeVortex.kind()) {
+            case COLLAPSING_SINGULARITY, SPLIT_SINGULARITY -> false;
+            default -> true;
+        };
+    }
+
+    public void replaceVortex(PrimeSkillProjectile vortex) {
+        if (activeVortex != null && activeVortex != vortex) activeVortex.discard();
+        activeVortex = vortex;
+    }
+
+    void beginVortexSkill() {
+        replaceVortex(null);
+        clearMark();
+        setSingularitySequence(true);
+    }
+
+    Vec3 skillFormationOffset(int role) {
+        return skills.formationOffset(role);
+    }
+
+    private final SkeletronPrimeSkills skills = new SkeletronPrimeSkills(this);
+
+    Vec3 skillArmTarget(int role) {return skills.armTarget(role);}
+
+    boolean isCastingArmSkill() {return skills.isCasting();}
+
+    private int markUntil;
 
     /// 有效受击时通知客户端生成机械火花的实体事件编号。
     private static final byte HURT_SPARK_EVENT = 72;
@@ -100,12 +213,12 @@ public class SkeletronPrime extends MechanicalBoss {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        entityData.define(SINGULARITY_SEQUENCE, false);
+        entityData.define(HEAD_PITCH, 0.0F);
+        entityData.define(HEAD_YAW_OFFSET, 0.0F);
         entityData.define(DATA_SPINNING, false);
-    }
-
-    @Override
-    protected BossEvent.BossBarColor getBossBarColor() {
-        return BossEvent.BossBarColor.RED;
+        entityData.define(SECOND_PHASE, false);
+        entityData.define(MARKED_PLAYER, -1);
     }
 
     /// 行为树只维持调度生命周期，实际阶段状态由服务端 tick 的单一计时源控制。
@@ -122,104 +235,291 @@ public class SkeletronPrime extends MechanicalBoss {
     @Override
     public void tick() {
         super.tick();
-        if (isParalyzed()) return;
-        if (!isAlive()) {
-            return;
-        }
         if (level().isClientSide) {
-            applyAirResistance();
+            previousHeadYawOffset = renderedHeadYawOffset;
+            renderedHeadYawOffset = Mth.approach(renderedHeadYawOffset, entityData.get(HEAD_YAW_OFFSET), TRACKING_TURN);
+            previousHeadPitch = renderedHeadPitch;
+            renderedHeadPitch = Mth.approach(renderedHeadPitch, entityData.get(HEAD_PITCH), TRACKING_TURN);
             return;
         }
-
+        if (!isAlive()) return;
+        if (barTransitionTicks > 0) barTransitionTicks--;
+        if (isParalyzed()) {
+            setSpinning(false);
+            clearCombatActions();
+            return;
+        }
         ensureArms();
+        int lostArmThreshold = selectByDifficulty(ARM_COUNT + 1, balance.expertArmLoss(), balance.masterArmLoss(), balance.masterArmLoss());
+        if (!isSecondPhase() && (getEncounterProgress() < balance.phaseTwoHealth() || Integer.bitCount(destroyedArms) >= lostArmThreshold)) {
+            entityData.set(SECOND_PHASE, true);
+            barTransitionTicks = BAR_TRANSITION_TICKS;
+        }
         LivingEntity target = getTarget();
+        // 等待坍缩结束再追击。多人战斗中，仍在黑洞附近的玩家可以继续承受牵引。
+        if (skills.waitingForVortex() && hasActiveVortex()) {
+            setSpinning(false);
+            activeVortex.checkEscape(this, balance.escapeRange());
+            lookAtVortex(activeVortex.position());
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         if (target == null || !target.isAlive()) {
+            clearCombatActions();
+            LivingEntity observer = findVisualObserver();
+            if (observer != null) faceTarget(observer);
+            else recenterHeadYaw();
             setSpinning(false);
             updateStateAttributes(CombatState.HOVERING);
-            setDeltaMovement(getDeltaMovement().scale(IDLE_MOMENTUM));
+            setDeltaMovement(getDeltaMovement().scale(IDLE_DRAG));
+            previousVictim = null;
             return;
         }
 
         dayEnraged |= LibDateUtils.isDay(level());
-        int hoverTicks = stateParameters(CombatState.HOVERING).duration();
-        int spinEnd = hoverTicks + stateParameters(CombatState.SPINNING).durationOr(NORMAL_SPIN_END_TICKS - NORMAL_HOVER_TICKS);
-        combatCycle = (combatCycle + 1) % (spinEnd + COMBAT_CYCLE_TICKS - NORMAL_SPIN_END_TICKS);
-        boolean enraged = isDayEnraged();
-        boolean spinning = enraged
-                || combatCycle >= hoverTicks && combatCycle < spinEnd;
+        int hoverTicks = hoverDuration();
+        int spinTicks = spinDuration();
+        int nextCycle = (combatCycle + 1) % (hoverTicks + spinTicks);
+        // 已经起手的组合技先完成，再进入头部旋转阶段，避免劈砍和冲撞同时抢占姿态。
+        boolean casting = skills.isCasting();
+        double distance = distanceTo(target);
+        boolean pursuing = distance > PURSUIT_DISTANCE;
+        if (!casting && !pursuing) combatCycle = nextCycle;
+        boolean spinning = !casting && (dayEnraged || !pursuing && combatCycle >= hoverTicks);
         setSpinning(spinning);
-        updateStateAttributes(enraged ? CombatState.ENRAGED : spinning ? CombatState.SPINNING : CombatState.HOVERING);
-        if (spinning) {
-            updateSpinningMovement(target, enraged);
-        } else if (combatCycle < hoverTicks) {
-            updateHoverMovement(target);
-        }
-        // 夜间周期的最后十刻只负责等待，不重新运行悬浮追踪，
-        // 因此保留旋转结束时已有的速度，直到下一个周期重新进入悬浮阶段。
-        damageContactTargets();
-        faceTarget(target);
-        applyAirResistance();
-    }
-
-    /// 在行为更新后应用空气阻力。
-    ///
-    /// 悬浮阶段会把旧速度乘以 1.1 后再叠加追踪力；如果缺少这一步阻力，实体一旦越过玩家，
-    /// 旧速度就会稳定卡在最大值，无法重新转向并最终飞出有效高度。旋转阶段同样需要经过该阻力，
-    /// 因而必须统一放在本轮运动计算之后，而不能只修正悬浮分支。
-    private void applyAirResistance() {
-        setDeltaMovement(getDeltaMovement().scale(SPIN_MOMENTUM));
-    }
-
-    /// 使用平滑追踪的速度合成参数。
-    ///
-    /// 当前速度先乘 1.1，再叠加朝向目标的 0.12 吸引力，最终限制在
-    /// 0.3 至 2.5 的速度区间。这里不能改成追逐目标上方固定点，否则悬浮轨迹、
-    /// 转向半径和机械臂相对位置都会与原实现不同。
-    private void updateHoverMovement(LivingEntity target) {
-        Vec3 current = getDeltaMovement();
-        Vec3 targetDirection = target.position().subtract(position());
-        Vec3 result;
-        if (current.lengthSqr() <= 1.0E-9) {
-            result = targetDirection.lengthSqr() <= 1.0E-9
-                    ? Vec3.ZERO
-                    : targetDirection.normalize().scale(SPIN_APPROACH_SPEED);
-        } else if (targetDirection.lengthSqr() <= 1.0E-9) {
-            result = current;
+        if (!spinning) {
+            if (!casting) faceTarget(target);
+            skills.tick(target);
+            if (skills.isCasting()) {
+                Vec3 look = skills.vortexLookPosition();
+                if (look != null) lookAtVortex(look);
+                setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+            tickCombos();
         } else {
-            result = current.scale(SPIN_MOMENTUM_MULTIPLIER).add(targetDirection.normalize().scale(SPIN_ACCELERATION));
+            faceTarget(target);
         }
-        double speed = result.length();
-        if (speed > SPIN_MAX_SPEED) {
-            result = result.scale(SPIN_MAX_SPEED / speed);
-        } else if (speed > 1.0E-9 && speed < SPIN_MIN_SPEED) {
-            result = result.scale(SPIN_MIN_SPEED / speed);
+        updateStateAttributes(dayEnraged ? CombatState.ENRAGED : spinning ? CombatState.SPINNING : CombatState.HOVERING);
+        if (spinning) {
+            if (marked != null && tickCount >= markUntil) clearMark();
+            updateSpinningMovement(target, dayEnraged, distance);
+            damageContactTargets();
+        } else {
+            Vec3 offset = target.position().add(0, HOVER_HEIGHT, 0).subtract(position());
+            Vec3 desired = offset.scale(HOVER_RESPONSE);
+            double speed = balance.speedAt(distance);
+            if (desired.lengthSqr() > speed * speed) desired = desired.normalize().scale(speed);
+            setDeltaMovement(getDeltaMovement().lerp(desired, HOVER_STEERING));
         }
-        setDeltaMovement(result);
     }
 
-    /// 旋转阶段持续朝目标追击；白天狂暴使用更高速度和致命接触伤害。
+    private int hoverDuration() {
+        return Math.max(1, stateParameters(CombatState.HOVERING).durationOr(HOVER_TICKS));
+    }
+
+    private int spinDuration() {
+        return Math.max(1, stateParameters(CombatState.SPINNING).durationOr(SPIN_TICKS));
+    }
+
+    public boolean isSecondPhase() {
+        return entityData.get(SECOND_PHASE);
+    }
+
+    private static final double HEAD_AIM_CLEARANCE = 1.1;
+
+    boolean isInsideHeadClearance(LivingEntity target) {
+        return getBoundingBox().inflate(HEAD_AIM_CLEARANCE * getScale()).intersects(target.getBoundingBox());
+    }
+
+    public void reportArmHit(int arm, LivingEntity victim) {
+        if (!(victim instanceof ServerPlayer player) || !player.isAlive() || !isAlive()
+                || isParalyzed() || isSpinning() || skills.isCasting()) return;
+        boolean combo = previousArm == SkeletronPrimeArm.VICE && arm != SkeletronPrimeArm.VICE
+                && previousVictim == victim && tickCount - previousHitTick <= balance.comboWindowTicks()
+                && liveArm(SkeletronPrimeArm.VICE) != null && liveArm(arm) != null;
+        previousVictim = combo ? null : victim;
+        previousArm = arm;
+        previousHitTick = tickCount;
+        if (combo && arm == SkeletronPrimeArm.CANNON) {
+            if (marked != null) return;
+            SkeletronPrimeArm vice = liveArm(SkeletronPrimeArm.VICE);
+            if (vice == null) return;
+            if (!vice.launchVortex(this, player, PrimeSkillProjectile.Kind.MARK_VORTEX)) return;
+            marked = player;
+            entityData.set(MARKED_PLAYER, player.getId());
+            markUntil = tickCount + balance.markTicks();
+        } else if (combo || arm == SkeletronPrimeArm.VICE && isSecondPhase()) {
+            if (grabbed != null) {
+                if (combo && grabbed == player) grabFollowup = arm;
+                return;
+            }
+            if (player.hasEffect(ModEffects.WEBBED.get())) return;
+            MobEffectInstance effect = new MobEffectInstance(ModEffects.WEBBED.get(), balance.grabTicks());
+            if (player.addEffect(effect, this)) {
+                grabEffect = effect;
+                grabbed = player;
+                grabPosition = player.position();
+                grabUntil = tickCount + balance.grabTicks();
+                grabFollowup = combo ? arm : -1;
+            }
+        }
+    }
+
+    private SkeletronPrimeArm liveArm(int role) {
+        SkeletronPrimeArm arm = getArm(role);
+        return arm != null && arm.isAlive() ? arm : null;
+    }
+
+    /// 炮臂在标记结束前提前转向，给出膛预留瞄准时间。
+    private static final int MARK_AIM_LEAD = 16;
+
+    boolean hasMarkedTarget() {
+        return marked != null;
+    }
+
+    boolean preparingMarkedShot() {
+        return marked != null && tickCount >= markUntil - MARK_AIM_LEAD;
+    }
+
+    boolean preparingFollowup(int role) {
+        return switch (role) {
+            case SkeletronPrimeArm.CANNON -> preparingMarkedShot();
+            case SkeletronPrimeArm.LASER ->
+                    grabbed != null && grabFollowup == role && grabUntil - tickCount <= GRAB_LASER_LEAD;
+            default -> false;
+        };
+    }
+
+    LivingEntity weaponTarget(int role) {
+        if (skills.waitingForVortex() && role != SkeletronPrimeArm.SAW) return null;
+        if (skills.isCasting()) return skills.targetForArms();
+        if (preparingFollowup(role)) return role == SkeletronPrimeArm.CANNON ? marked : grabbed;
+        return getTarget();
+    }
+
+    private void tickCombos() {
+        if (marked != null) {
+            SkeletronPrimeArm cannon = liveArm(SkeletronPrimeArm.CANNON);
+            if (!validComboTarget(marked) || cannon == null || liveArm(SkeletronPrimeArm.VICE) == null
+                    || tickCount > markUntil + MARK_AIM_LEAD * 2) {
+                clearMark();
+            } else if (tickCount >= markUntil && cannon.isAimedAt(this, marked)) {
+                cannon.fireCannon(this, marked, true);
+                clearMark();
+            }
+        }
+        if (grabbed == null) return;
+        SkeletronPrimeArm vice = liveArm(SkeletronPrimeArm.VICE);
+        if (!validComboTarget(grabbed) || vice == null || !grabbed.hasEffect(ModEffects.WEBBED.get()) && tickCount < grabUntil) {
+            clearGrab();
+            return;
+        }
+        SkeletronPrimeArm follower = liveArm(grabFollowup);
+        if (tickCount >= grabUntil) {
+            Vec3 throwDirection = grabbed.position().subtract(vice.position()).normalize();
+            grabbed.setDeltaMovement(throwDirection.scale(THROW_SPEED).add(0, THROW_LIFT, 0));
+            grabbed.hurtMarked = true;
+            clearGrab();
+        } else {
+            if (grabbed.position().distanceToSqr(grabPosition) > 0.01)
+                grabbed.connection.teleport(grabPosition.x, grabPosition.y, grabPosition.z, grabbed.getYRot(), grabbed.getXRot());
+            grabbed.setDeltaMovement(Vec3.ZERO);
+            if (follower != null && grabFollowup == SkeletronPrimeArm.LASER
+                    && grabUntil - tickCount <= GRAB_LASER_LEAD && follower.isAimedAt(this, grabbed)) {
+                follower.fireLaser(this, grabbed, balance.grabLaserDamageMultiplier(), false);
+                grabFollowup = -1;
+            }
+            if (follower != null && grabFollowup == SkeletronPrimeArm.SAW && (grabUntil - tickCount) % GRAB_SAW_INTERVAL == 0)
+                follower.cutGrabbed(this, grabbed);
+        }
+    }
+
+    private void clearMark() {
+        marked = null;
+        entityData.set(MARKED_PLAYER, -1);
+        if (activeVortex != null) activeVortex.endMark();
+    }
+
+    private void clearCombatActions() {
+        setSpinning(false);
+        skills.tick(null);
+        clearGrab();
+        clearMark();
+        replaceVortex(null);
+        previousVictim = null;
+    }
+
+    private void clearGrab() {
+        if (grabbed != null && grabbed.getEffect(ModEffects.WEBBED.get()) == grabEffect)
+            grabbed.removeEffect(ModEffects.WEBBED.get());
+        grabbed = null;
+        grabEffect = null;
+    }
+
+    private boolean validComboTarget(ServerPlayer player) {
+        return player.isAlive() && !player.isRemoved() && player.level() == level() && canAttack(player);
+    }
+
+    public int getMarkedPlayerId() {
+        return entityData.get(MARKED_PLAYER);
+    }
+
     public boolean canBombDestroyBlocks() {
         return isFtw() && level() instanceof ServerLevel serverLevel
                 && !ModSecretSeeds.CELEBRATIONMK10.match(serverLevel)
                 && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
-    private void updateSpinningMovement(LivingEntity target, boolean enraged) {
+    private void updateSpinningMovement(LivingEntity target, boolean enraged, double distance) {
         Vec3 direction = target.getEyePosition().subtract(position());
         if (direction.lengthSqr() <= 1.0E-7) {
             setDeltaMovement(Vec3.ZERO);
             return;
         }
         double speed = stateParameters(enraged ? CombatState.ENRAGED : CombatState.SPINNING)
-                .behavior().chargeSpeedOr(enraged ? 2.0 : 0.8);
+                .behavior().chargeSpeedOr(enraged ? ENRAGED_SPEED : SPIN_SPEED);
         if (isExpert() && !enraged) {
-            speed *= Mth.clamp(direction.length() / 15.0, 1.0, 76.0 / 31.0);
+            speed *= Mth.clamp(direction.length() / EXPERT_SPIN_ACCELERATION_DISTANCE, 1.0, EXPERT_MAX_SPIN_MULTIPLIER);
         }
-        setDeltaMovement(direction.normalize().scale(speed));
+        if (distance > PURSUIT_DISTANCE) speed = Math.max(speed, balance.speedAt(distance));
+        setDeltaMovement(getDeltaMovement().lerp(direction.normalize().scale(speed), HOVER_STEERING));
     }
 
+    /// 头部追踪目标时每刻最多转动的角度。
+    private static final float TRACKING_TURN = 8;
+
     private void faceTarget(LivingEntity target) {
-        faceCombatPosition(target.getEyePosition(), 90.0F, 85.0F);
+        Vec3 direction = target.getEyePosition().subtract(getBoundingBox().getCenter());
+        faceCombatDirection(direction, TRACKING_TURN, TRACKING_TURN);
+        recenterHeadYaw();
+        lookPitch(direction);
+    }
+
+    private void recenterHeadYaw() {
+        entityData.set(HEAD_YAW_OFFSET, Mth.approach(entityData.get(HEAD_YAW_OFFSET), 0, TRACKING_TURN));
+    }
+
+    private void lookAtVortex(Vec3 position) {
+        // 只转头部模型，冻结施法时的肩轴朝向和圆锯落点。
+        Vec3 direction = position.subtract(getBoundingBox().getCenter());
+        if (direction.horizontalDistanceSqr() > 1.0E-6) {
+            float yaw = (float) (Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG);
+            float offset = Mth.clamp(Mth.wrapDegrees(yaw - yBodyRot), -85, 85);
+            entityData.set(HEAD_YAW_OFFSET, Mth.approach(entityData.get(HEAD_YAW_OFFSET), offset, TRACKING_TURN));
+        }
+        lookPitch(direction);
+    }
+
+    private void lookPitch(Vec3 direction) {
+        if (direction.lengthSqr() < 1.0E-6) return;
+        float pitch = (float) (-Mth.atan2(direction.y, direction.horizontalDistance()) * Mth.RAD_TO_DEG);
+        entityData.set(HEAD_PITCH, Mth.approach(entityData.get(HEAD_PITCH), pitch, TRACKING_TURN));
+    }
+
+    public boolean canPullWithVortex(LivingEntity target) {
+        // 牵引不是伤害，开发者模式主动开启仇恨的创造玩家也要能测到吸力。
+        return target instanceof Player player ? canAttack(player) : LibEntityUtils.canMobHit(this, target);
     }
 
     private void updateStateAttributes(CombatState state) {
@@ -236,7 +536,7 @@ public class SkeletronPrime extends MechanicalBoss {
         for (Entity target : SweptContactAttack.findTargets(this, 0.0D, maximumContactSweepDistance(),
                 entity -> entity instanceof LivingEntity living && living.canBeSeenAsEnemy() && canAttack(living))) {
             if (target.hurt(damageSources().mobAttack(this), damage)) {
-                contactCooldown = stateParameters(appliedState).attackIntervalOr(20);
+                contactCooldown = stateParameters(appliedState).attackIntervalOr(CONTACT_INTERVAL);
                 return;
             }
         }
@@ -255,6 +555,8 @@ public class SkeletronPrime extends MechanicalBoss {
         }
         entityData.set(DATA_SPINNING, spinning);
         if (spinning) {
+            clearGrab();
+            previousVictim = null;
             playSound(ModSoundEvents.ROAR.get());
         }
     }
@@ -267,10 +569,6 @@ public class SkeletronPrime extends MechanicalBoss {
     @Override
     public boolean isNoGravity() {
         return true;
-    }
-
-    public boolean isDayEnraged() {
-        return dayEnraged;
     }
 
     private void ensureArms() {
@@ -290,7 +588,6 @@ public class SkeletronPrime extends MechanicalBoss {
         if (arm == null) {
             return null;
         }
-        arm.setPos(position());
         arm.setMaster(this, index);
         if (armHealth[index] > 0.0F) {
             arm.setPartHealth(armHealth[index]);
@@ -301,6 +598,7 @@ public class SkeletronPrime extends MechanicalBoss {
             arm.discard();
             return null;
         }
+        armMaxHealth[index] = arm.getMaxHealth();
         return arm;
     }
 
@@ -327,14 +625,14 @@ public class SkeletronPrime extends MechanicalBoss {
     }
 
     /// 返回头部和四条机械臂共同组成的遭遇生命比例。
-    protected float getEncounterProgress() {
+    private float getEncounterProgress() {
         float current = getHealth();
-        for (float health : armHealth) {
-            current += Math.max(0.0F, health);
+        for (float health : armHealth) current += Math.max(0.0F, health);
+        float maximum = getMaxHealth();
+        for (int index = 0; index < ARM_COUNT; index++) {
+            SkeletronPrimeArm arm = arms[index];
+            maximum += arm == null ? armMaxHealth[index] : arm.getMaxHealth();
         }
-        float armMaximum = (float) net.minecraft.world.entity.ai.attributes.DefaultAttributes
-                .getSupplier(BossEntities.SKELETRON_PRIME_PART.get()).getBaseValue(Attributes.MAX_HEALTH);
-        float maximum = getMaxHealth() + armMaximum * ARM_COUNT;
         return Mth.clamp(current / maximum, 0.0F, 1.0F);
     }
 
@@ -344,9 +642,28 @@ public class SkeletronPrime extends MechanicalBoss {
     }
 
     @Override
+    protected ResourceLocation getBossBarStyle() {
+        if (barTransitionTicks > 0) return TRANSITION_BAR;
+        return isSecondPhase() ? PHASE_TWO_BAR : super.getBossBarStyle();
+    }
+
+    @Override
+    protected List<Health> getBossBarHealth(float health, float maximumHealth) {
+        return List.of(new Health(getHealth(), getMaxHealth()),
+                armBarHealth(SkeletronPrimeArm.LASER), armBarHealth(SkeletronPrimeArm.SAW),
+                armBarHealth(SkeletronPrimeArm.CANNON), armBarHealth(SkeletronPrimeArm.VICE));
+    }
+
+    private Health armBarHealth(int slot) {
+        SkeletronPrimeArm arm = arms[slot];
+        return arm == null ? new Health(Math.max(0, armHealth[slot]), armMaxHealth[slot])
+                : new Health(arm.getHealth(), arm.getMaxHealth());
+    }
+
+    @Override
     public boolean canAttack(LivingEntity entity) {
         return !(entity instanceof SkeletronPrime)
-                && super.canAttack(entity);
+                && !(entity instanceof SkeletronPrimeArm) && super.canAttack(entity);
     }
 
     private void emitHurtSparks() {
@@ -367,6 +684,24 @@ public class SkeletronPrime extends MechanicalBoss {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (!level().isClientSide && !distributingDamage && selectByDifficulty(false, false, false, true)
+                && !isInvulnerableTo(source) && amount > 0 && Float.isFinite(amount)) {
+            List<SkeletronPrimeArm> recipients = new ArrayList<>(ARM_COUNT);
+            for (SkeletronPrimeArm arm : arms) {
+                if (arm != null && arm.isAlive()) recipients.add(arm);
+            }
+            if (!recipients.isEmpty()) {
+                float share = amount / (recipients.size() + 1);
+                distributingDamage = true;
+                try {
+                    if (!hurt(source, share)) return false;
+                    for (SkeletronPrimeArm arm : recipients) arm.hurt(source, share);
+                    return true;
+                } finally {
+                    distributingDamage = false;
+                }
+            }
+        }
         boolean damaged = super.hurt(source, amount);
         if (damaged && getDamageFeedbackTarget() == this) emitHurtSparks();
         return damaged;
@@ -378,8 +713,10 @@ public class SkeletronPrime extends MechanicalBoss {
         tag.putInt(DESTROYED_ARMS_TAG, destroyedArms);
         tag.putInt(COMBAT_CYCLE_TAG, combatCycle);
         tag.putBoolean("DayEnraged", dayEnraged);
+        tag.putBoolean("SecondPhase", isSecondPhase());
         for (int index = 0; index < ARM_COUNT; index++) {
             tag.putFloat(ARM_HEALTH_TAG + index, armHealth[index]);
+            tag.putFloat("ArmMaxHealth" + index, armMaxHealth[index]);
         }
     }
 
@@ -388,15 +725,17 @@ public class SkeletronPrime extends MechanicalBoss {
         super.readAdditionalSaveData(tag);
         destroyedArms = tag.getInt(DESTROYED_ARMS_TAG) & ALL_ARMS_DESTROYED;
         dayEnraged = tag.getBoolean("DayEnraged");
-        combatCycle = Mth.clamp(tag.getInt(COMBAT_CYCLE_TAG), 0, COMBAT_CYCLE_TICKS - 1);
+        entityData.set(SECOND_PHASE, tag.getBoolean("SecondPhase"));
+        combatCycle = Mth.clamp(tag.getInt(COMBAT_CYCLE_TAG), 0, hoverDuration() + spinDuration() - 1);
         for (int index = 0; index < ARM_COUNT; index++) {
+            armMaxHealth[index] = tag.getFloat("ArmMaxHealth" + index);
             String key = ARM_HEALTH_TAG + index;
             armHealth[index] = (destroyedArms & 1 << index) != 0
                     ? 0.0F
                     : tag.contains(key)
                     ? tag.getFloat(key) : -1.0F;
         }
-        java.util.Arrays.fill(arms, null);
+        Arrays.fill(arms, null);
         setSpinning(false);
     }
 
@@ -425,7 +764,14 @@ public class SkeletronPrime extends MechanicalBoss {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide) clearCombatActions();
+        super.remove(reason);
+    }
+
+    @Override
     public void die(DamageSource source) {
+        if (!level().isClientSide) clearCombatActions();
         super.die(source);
         if (level() instanceof ServerLevel serverLevel && !isAlive() && shouldShowMessage()) {
             if (serverLevel.getDifficulty() != Difficulty.PEACEFUL && tryBeginDeathRewardSettlement()) {
@@ -438,4 +784,31 @@ public class SkeletronPrime extends MechanicalBoss {
         }
     }
 
+    /// @param hoverSpeed                目标在 16 格以内时的悬浮速度上限，单位为格/刻。
+    /// @param phaseTwoHealth            本体和四臂的总生命低于此比例时进入二阶段。
+    /// @param expertArmLoss             专家难度触发二阶段所需损毁的手臂数。
+    /// @param masterArmLoss             大师及传奇难度触发二阶段所需损毁的手臂数。
+    /// @param grabLaserDamageMultiplier 组合技追击激光相对普通激光的伤害倍率。
+    /// @param grabTicks                 抓取持续时间，单位为刻。
+    /// @param markTicks                 追踪炮击前的标记时长，单位为刻。
+    /// @param comboWindowTicks          黑洞命中后允许衔接其他武器命中的窗口，单位为刻。
+    /// @param approachSpeed             距目标 32 格时的速度上限，单位为格/刻。
+    /// @param chaseSpeed                距目标 48 格时的速度上限，单位为格/刻。
+    /// @param catchUpSpeed              距目标至少 64 格时的速度上限，单位为格/刻。
+    /// @param castRange                 发动黑洞下劈时，本体与目标的最远距离，单位为格。
+    /// @param escapeRange               黑洞周围此范围内没有目标时提前坍缩，单位为格。
+    public record Balance(
+            double hoverSpeed, float phaseTwoHealth, int expertArmLoss, int masterArmLoss,
+            float grabLaserDamageMultiplier, int grabTicks, int markTicks, int comboWindowTicks,
+            double approachSpeed, double chaseSpeed, double catchUpSpeed, double castRange,
+            double escapeRange
+    ) implements CreatureAttributeBuilder.BossBalance {
+        double speedAt(double distance) {
+            if (distance <= 16) return hoverSpeed;
+            if (distance <= 32) return Mth.lerp((distance - 16) / 16, hoverSpeed, approachSpeed);
+            if (distance <= PURSUIT_DISTANCE)
+                return Mth.lerp((distance - 32) / 16, approachSpeed, chaseSpeed);
+            return Mth.clampedLerp(chaseSpeed, catchUpSpeed, (distance - PURSUIT_DISTANCE) / 16);
+        }
+    }
 }

@@ -7,6 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.ForgeHooksClient;
 import org.confluence.mod.Confluence;
@@ -125,7 +126,31 @@ public class ModRenderTypes extends RenderStateShard {
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
 
-    // 使用原版实体自发光着色器读取叠色，保留 eyes 的加色混合、剔除和只写颜色行为。
+    private static ShaderInstance primeVortexShader;
+
+    public static void setPrimeVortexShader(ShaderInstance shader) {
+        primeVortexShader = shader;
+    }
+
+    public static void bindVortexScene(int color, int depth) {
+        primeVortexShader.setSampler("SceneColor", color);
+        primeVortexShader.setSampler("SceneDepth", depth);
+    }
+
+    // 视界写入深度，让之后绘制的发光层及半透明物体也能正确被挡住。
+    public static final RenderType PRIME_VORTEX_CORE = RenderType.create("confluence_prime_vortex_core",
+            DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1024, false, false,
+            RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> primeVortexShader))
+                    .setDepthTestState(LEQUAL_DEPTH_TEST).setCullState(NO_CULL)
+                    .setWriteMaskState(COLOR_DEPTH_WRITE).createCompositeState(false));
+
+    public static final RenderType PRIME_VORTEX = RenderType.create("confluence_prime_vortex",
+            DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1024, false, true,
+            RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> primeVortexShader))
+                    .setDepthTestState(LEQUAL_DEPTH_TEST).setCullState(NO_CULL)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false));
+
     private static final Function<ResourceLocation, RenderType> ENTITY_GLOW = Util.memoize(texture -> createEntityGlow(texture, NO_LAYERING));
     private static final Function<ResourceLocation, RenderType> DESTROYER_GLOW = Util.memoize(texture -> createEntityGlow(texture, POLYGON_OFFSET_LAYERING));
 
@@ -162,7 +187,7 @@ public class ModRenderTypes extends RenderStateShard {
         return ENTITY_GLOW.apply(texture);
     }
 
-    // 1.20.1 的 entityTranslucentCull 着色器不读取叠色；使用普通实体着色器并保留背面剔除。
+    // entityTranslucentCull 不读取叠色，改用普通实体着色器并保留背面剔除。
     private static final Function<ResourceLocation, RenderType> ENTITY_TRANSLUCENT_CULL_OVERLAY = Util.memoize(texture ->
             RenderType.create("confluence_entity_translucent_cull_overlay", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true,
                     RenderType.CompositeState.builder()

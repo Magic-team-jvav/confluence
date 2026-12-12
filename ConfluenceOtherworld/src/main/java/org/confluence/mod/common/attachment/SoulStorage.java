@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.lib.ConfluenceMagicLib;
+import org.confluence.mod.api.event.AdditionalSoulEvent;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.mod.util.SoulcererUtils;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 import org.mesdag.portlib.attachment.IPortAttachmentHolder;
 import org.mesdag.portlib.attachment.PortAttachmentSyncHandler;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 import org.mesdag.portlib.wrapper.IPortNBTSerializable;
 
@@ -71,6 +73,7 @@ public class SoulStorage implements IPortNBTSerializable<CompoundTag> {
     };
 
     private @Nullable IPortAttachmentHolder owner;
+    private boolean resolvingSoulLimit;
     private int soulsCount;
     private float currentSoul;
     private float recoveryRatio;
@@ -300,7 +303,18 @@ public class SoulStorage implements IPortNBTSerializable<CompoundTag> {
     public int getMaxSoul() {
         AttributeInstance attribute = owner instanceof LivingEntity living ? living.getAttribute(ConfluenceMagicLib.ADDITIONAL_SOUL) : null;
         double additionalSoul = attribute == null ? ConfluenceMagicLib.ADDITIONAL_SOUL.value().getDefaultValue() : attribute.getValue();
-        return Mth.floor(soulsCount * SOUL_PER_COUNT + additionalSoul + ritualCount * SoulSkillParameters.SOUL_PER_RITUAL);
+        double base = soulsCount * SOUL_PER_COUNT + ritualCount * SoulSkillParameters.SOUL_PER_RITUAL;
+        if (owner instanceof Player player && !resolvingSoulLimit) {
+            int original = Mth.floor(additionalSoul);
+            resolvingSoulLimit = true;
+            try {
+                var event = PortEventHandler.postEventWithReturn(new AdditionalSoulEvent(player, this, original, original));
+                if (!event.isCanceled()) additionalSoul = event.getNeoValue();
+            } finally {
+                resolvingSoulLimit = false;
+            }
+        }
+        return Math.max(0, Mth.floor(base + additionalSoul));
     }
 
     /// 读取当前灵魂值；数值在两种资源模式之间保留，是否显示由 UI 判断。

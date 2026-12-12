@@ -17,6 +17,7 @@ import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.init.ModSoundEvents;
 
 /// 地牢守卫。
@@ -28,16 +29,15 @@ import org.confluence.mod.common.init.ModSoundEvents;
 /// 接触伤害使用独立伤害类型并绕过护甲，不能用普通生物攻击再依赖夸张攻击数值间接模拟；
 /// 溺水伤害被明确忽略。行为树只保留永久等待节点，防止通用冲锋动作改写追击速度。
 public class DungeonGuardian extends BaseBoss {
+    /// 出生后检查附近是否还有玩家的半径，单位格。
+    private static final double PLAYER_CHECK_RANGE = 100.0;
+    /// 出生后到首次检查附近玩家的时间，单位刻。
+    private static final int INITIAL_PLAYER_CHECK_TICKS = 50;
+
     /// 失去目标后每 tick 保留的移动速度比例。
     private static final double LOST_TARGET_MOMENTUM = 0.75;
-    /// 出生后的首次玩家检查半径，单位格。
-    private static final double PLAYER_CHECK_RANGE = 100.0;
 
-    /// 出生后允许 50 tick 找到玩家；追击速度单位为方块/tick。
-    private static final int INITIAL_PLAYER_CHECK_TICKS = 50;
-    /// 追向玩家时的基础移动速度，单位格/tick。
-    private static final double PURSUIT_SPEED = 0.80;
-
+    private final Balance balance = bossBalance(Balance.class);
     private int playerCheckTicks = INITIAL_PLAYER_CHECK_TICKS;
 
     public DungeonGuardian(EntityType<? extends Monster> type, Level level) {
@@ -75,7 +75,7 @@ public class DungeonGuardian extends BaseBoss {
         if (target != null && target.isAlive()) {
             Vec3 direction = target.position().subtract(position());
             if (direction.lengthSqr() > 1.0E-6) {
-                Vec3 velocity = direction.normalize().scale(PURSUIT_SPEED);
+                Vec3 velocity = direction.normalize().scale(balance.pursuitSpeed());
                 setDeltaMovement(velocity);
                 faceCombatDirection(velocity, 180.0F, 180.0F);
             }
@@ -89,7 +89,7 @@ public class DungeonGuardian extends BaseBoss {
         }
 
         /// 成功命中会重新开始一次检查；计数越过零后不会反复扫描或因稍后失去目标而直接撤销。
-        if (--playerCheckTicks == 0) {
+        if ((target == null || !target.isAlive() || target instanceof Player) && --playerCheckTicks == 0) {
             Player nearbyPlayer = level().getNearestPlayer(this, PLAYER_CHECK_RANGE);
             if (nearbyPlayer == null || !nearbyPlayer.isAlive()) {
                 discard();
@@ -148,4 +148,6 @@ public class DungeonGuardian extends BaseBoss {
         return ModSoundEvents.SOUL_DEATH.get();
     }
 
+    /// @param pursuitSpeed 追向玩家时的基础移动速度，单位格/tick。
+    public record Balance(double pursuitSpeed) implements CreatureAttributeBuilder.BossBalance {}
 }

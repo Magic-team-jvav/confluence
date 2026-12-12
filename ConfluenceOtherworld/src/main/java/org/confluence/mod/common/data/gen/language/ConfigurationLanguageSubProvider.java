@@ -259,10 +259,6 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.damageIndicator", "Damage Indicator", "伤害数值显示");
         language.add("confluence.configuration.damageIndicator.tooltip", "How damage numbers are displayed: particle indicator, virtual info, or off", "伤害数值的显示方式：粒子信息、虚拟信息或关闭");
         language.add("confluence.configuration.deerclopsNatureSpawning", "Deerclops Natural Spawning", "巨鹿自然生成");
-        language.add("confluence.configuration.defaultRespawnTimeMax", "Default Maximum Respawn Time", "默认最大重生时间");
-        language.add("confluence.configuration.defaultRespawnTimeMax.tooltip", "Set the default maximum respawn time", "设置默认最大重生时间");
-        language.add("confluence.configuration.defaultRespawnTimeMin", "Default Minimum Respawn Time", "默认最小重生时间");
-        language.add("confluence.configuration.defaultRespawnTimeMin.tooltip", "Set the default minimum respawn time", "设置默认最小重生时间");
         language.add("confluence.configuration.doFallingStarSpawning", "Falling Star Spawning", "坠落之星生成");
         language.add("confluence.configuration.doFallingStarSpawning.tooltip", "When enabled, falling stars will spawn at night", "启用时，坠落之星将会在晚上生成");
         language.add("confluence.configuration.doMeteoriteSpawning", "Meteorite Spawning", "陨石生成");

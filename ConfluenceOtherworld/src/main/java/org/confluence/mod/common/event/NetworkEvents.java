@@ -2,7 +2,6 @@ package org.confluence.mod.common.event;
 
 import org.confluence.mod.integration.jei.RecipeTransferPacketC2S;
 import org.confluence.mod.network.AskForSoftcorePacket;
-import org.confluence.mod.network.TeamPacket;
 import org.confluence.mod.network.c2s.*;
 import org.confluence.mod.network.s2c.*;
 import org.mesdag.portlib.event.PortEventHandler;
@@ -45,6 +44,7 @@ public final class NetworkEvents {
         handler.registerInGameC2S(SwordProjectilePacketC2S.class, SwordProjectilePacketC2S.ID, SwordProjectilePacketC2S.STREAM_CODEC);
         handler.registerInGameC2S(SummonSkeletronPacketC2S.class, SummonSkeletronPacketC2S.ID, SummonSkeletronPacketC2S.STREAM_CODEC);
         handler.registerInGameC2S(WormholeToPlayerPacketC2S.class, WormholeToPlayerPacketC2S.ID, WormholeToPlayerPacketC2S.STREAM_CODEC);
+        handler.registerInGameC2S(TeamSettingsPacketC2S.class, TeamSettingsPacketC2S.ID, TeamSettingsPacketC2S.STREAM_CODEC);
         handler.registerInGameC2S(WormholeRequestPlayerDataPacketC2S.class, WormholeRequestPlayerDataPacketC2S.ID, WormholeRequestPlayerDataPacketC2S.STREAM_CODEC);
         handler.registerInGameC2S(ShootPacketC2S.class, ShootPacketC2S.ID, ShootPacketC2S.STREAM_CODEC);
         handler.registerInGameC2S(YoyoControlPacketC2S.class, YoyoControlPacketC2S.ID, YoyoControlPacketC2S.STREAM_CODEC);
@@ -97,9 +97,9 @@ public final class NetworkEvents {
         handler.registerInGameS2C(WormholePlayerDataSyncPacketS2C.class, WormholePlayerDataSyncPacketS2C.ID, WormholePlayerDataSyncPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(SummonerBatchedParticlesS2C.class, SummonerBatchedParticlesS2C.ID, SummonerBatchedParticlesS2C.STREAM_CODEC);
         handler.registerInGameS2C(SummonerBatchedInfoS2C.class, SummonerBatchedInfoS2C.ID, SummonerBatchedInfoS2C.STREAM_CODEC);
+        handler.registerInGameS2C(TeamPacketS2C.class, TeamPacketS2C.ID, TeamPacketS2C.STREAM_CODEC);
 
         // Bidirectional
-        handler.registerInGameBidirectional(TeamPacket.class, TeamPacket.ID, TeamPacket.STREAM_CODEC);
         handler.registerInGameBidirectional(AskForSoftcorePacket.class, AskForSoftcorePacket.ID, AskForSoftcorePacket.STREAM_CODEC);
 
         // Configuration

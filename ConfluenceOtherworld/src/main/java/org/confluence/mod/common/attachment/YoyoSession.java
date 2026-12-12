@@ -3,6 +3,7 @@ package org.confluence.mod.common.attachment;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
+import org.confluence.mod.api.event.item.YoyoCastEvent;
 import org.confluence.mod.common.entity.yoyo.YoyoEntity;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.init.ModTags;
@@ -10,6 +11,7 @@ import org.confluence.mod.common.item.yoyo.YoyoEquipment;
 import org.confluence.mod.common.item.yoyo.YoyoItem;
 import org.confluence.mod.mixed.Immunity;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,7 @@ public final class YoyoSession implements Immunity {
     private int selectedSlot = -1;
     private boolean inputHeld;
     private float spinAge;
+    private int lifetimeTicks;
     private float gloveDrain = 1;
     private int specialHits;
     private YoyoEquipment equipment = new YoyoEquipment(false, false, false, 0);
@@ -65,8 +68,7 @@ public final class YoyoSession implements Immunity {
         if (entity != null && !entity.isAlive()) retract();
         if (entity != null && !entity.isReturning()) {
             spinAge += gloveDrain;
-            int lifetime = equipment.lifetime(((YoyoItem) sourceStack.getItem()).lifetimeTicks());
-            if (lifetime != 0 && spinAge >= lifetime) finishCast(equipment.offstring());
+            if (lifetimeTicks != 0 && spinAge >= lifetimeTicks) finishCast(equipment.offstring());
         }
         if (entity == null && inputHeld) spawn(player);
     }
@@ -114,6 +116,17 @@ public final class YoyoSession implements Immunity {
 
     private boolean spawn(ServerPlayer player) {
         equipment = YoyoEquipment.of(player);
+        if (!(sourceStack.getItem() instanceof YoyoItem yoyo)) {
+            inputHeld = false;
+            return false;
+        }
+        int lifetime = equipment.lifetime(yoyo.lifetimeTicks());
+        var event = PortEventHandler.postEventWithReturn(new YoyoCastEvent(player, sourceStack, equipment, lifetime));
+        if (event.isCanceled()) {
+            inputHeld = false;
+            return false;
+        }
+        lifetimeTicks = event.getLifetimeTicks();
         entity = YoyoEntity.spawn(player, sourceStack, equipment);
         spinAge = 0;
         gloveDrain = 1;

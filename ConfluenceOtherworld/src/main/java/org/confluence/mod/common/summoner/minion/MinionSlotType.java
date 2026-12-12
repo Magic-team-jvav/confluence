@@ -5,6 +5,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.util.LibStreamCodecUtils;
+import org.confluence.mod.api.event.summon.MinionSlotLimitEvent;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
 
 public enum MinionSlotType {
@@ -20,6 +22,7 @@ public enum MinionSlotType {
             case Sentry -> player.getAttribute(ConfluenceMagicLib.SENTRY_CAPACITY);
             case None -> null;
         };
-        return instance == null ? 0 : (int) instance.getValue();
+        if (instance == null) return 0;
+        return PortEventHandler.postEventWithReturn(new MinionSlotLimitEvent(player, this, (int) instance.getValue())).getLimit();
     }
 }

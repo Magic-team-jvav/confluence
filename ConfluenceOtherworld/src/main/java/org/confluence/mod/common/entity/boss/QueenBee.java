@@ -24,6 +24,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.LittleHornet;
 import org.confluence.mod.common.entity.projectile.HornetStingerProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -47,6 +48,9 @@ import java.util.function.IntFunction;
 /// 随从；重复召唤和难度提高只能更快补足空位，不能突破上限。蜂王离开丛林后进入愤怒状态，
 /// 专家及以上难度的冲刺速度和毒素强度随之提高。
 public class QueenBee extends BaseBoss {
+    /// 毒刺发射时按目标当前速度预测的提前量，单位 tick。
+    private static final double STINGER_LEAD_TICKS = 10.0;
+
     private static final EntityDataAccessor<Integer> DATA_COMBAT_STATE = SynchedEntityData.defineId(QueenBee.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ANGRY = SynchedEntityData.defineId(QueenBee.class, EntityDataSerializers.BOOLEAN);
 
@@ -59,13 +63,7 @@ public class QueenBee extends BaseBoss {
 
     /// 各战斗状态时长及召唤间隔，单位均为 tick。
     private static final int INITIALIZATION_TICKS = 1;
-    /// 单次冲刺至少持续的时间，单位 tick。
-    private static final int DASH_MIN_TICKS = 20;
-    /// 只统计并限制当前蜂王拥有的随从，不影响自然生成的黄蜂。
-    private static final int MAX_OWNED_HORNETS = 10;
 
-    /// 状态移动速度单位为方块/tick；愤怒专家模式只对最终冲刺速度应用倍率。
-    private static final double IDLE_SPEED = 1.0;
     /// 冲刺越过目标且距离重新超过 15 方块后允许结束；保存平方值避免反复开方。
     private static final double DASH_END_RANGE_SQR = 15.0 * 15.0;
 
@@ -75,8 +73,6 @@ public class QueenBee extends BaseBoss {
     private static final double DASH_ALIGN_RANGE_SQUARED = 100.0;
     /// 冲刺前允许的最大俯仰误差，单位度。
     private static final float DASH_ALIGN_PITCH_DEGREES = 10.0F;
-    /// 毒刺发射时按目标当前速度预测的提前量，单位 tick。
-    private static final double STINGER_LEAD_TICKS = 10.0;
 
     /// 未进入冲刺时每 tick 保留的旧移动速度比例。
     private static final double IDLE_MOMENTUM = 0.75;
@@ -85,6 +81,7 @@ public class QueenBee extends BaseBoss {
     /// 冲刺中认为已贴近目标的距离平方，单位格²。
     private static final double DASH_CLOSE_RANGE_SQUARED = 2.0;
 
+    private final Balance balance = bossBalance(Balance.class);
     private int stateTicks;
     private int completedDashCycles;
     private Vec3 idleDirection = Vec3.ZERO;
@@ -128,7 +125,6 @@ public class QueenBee extends BaseBoss {
         };
     }
 
-
     @Override
     public void tick() {
         super.tick();
@@ -170,7 +166,7 @@ public class QueenBee extends BaseBoss {
             }
         }
         stateTicks++;
-        setDeltaMovement(idleDirection.scale(IDLE_SPEED));
+        setDeltaMovement(idleDirection.scale(balance.idleSpeed()));
         faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
         if (stateTicks >= stateParameters(CombatState.IDLE).duration() || stateTicks > DASH_MIN_END_TICKS && distanceToSqr(target) > DASH_END_RANGE_SQR) {
             enterState(CombatState.SUMMONING_BEES);
@@ -183,7 +179,7 @@ public class QueenBee extends BaseBoss {
         if (stateTicks % attackInterval() == 0) {
             spawnOneBee();
         }
-        if (stateTicks >= stateParameters(CombatState.SUMMONING_BEES).duration() || countOwnedHornets() >= MAX_OWNED_HORNETS) {
+        if (stateTicks >= stateParameters(CombatState.SUMMONING_BEES).duration() || countOwnedHornets() >= balance.maxOwnedHornets()) {
             enterState(CombatState.SUMMONING_STINGERS);
         }
     }
@@ -239,7 +235,7 @@ public class QueenBee extends BaseBoss {
         setDeltaMovement(lockedDashDirection.scale(speed));
         faceCombatDirection(lockedDashDirection, 180.0F, 180.0F);
         boolean reachedTimeLimit = stateTicks >= stateParameters(CombatState.DASHING).duration();
-        boolean passedTargetRange = stateTicks >= DASH_MIN_TICKS
+        boolean passedTargetRange = stateTicks >= balance.dashMinTicks()
                 && distanceToSqr(target) > DASH_END_RANGE_SQR;
         if (!reachedTimeLimit && !passedTargetRange) {
             return;
@@ -298,7 +294,7 @@ public class QueenBee extends BaseBoss {
     /// 兼容既有调用：一次补充当前难度对应数量的小黄蜂，但永远不突破十只上限。
     void spawnBees() {
         int requested = isMaster() ? 6 : isExpert() ? 4 : 2;
-        int available = MAX_OWNED_HORNETS - countOwnedHornets();
+        int available = balance.maxOwnedHornets() - countOwnedHornets();
         for (int index = 0; index < Math.min(requested, available); index++) {
             if (!spawnOneBee()) {
                 break;
@@ -307,7 +303,7 @@ public class QueenBee extends BaseBoss {
     }
 
     private boolean spawnOneBee() {
-        if (!(level() instanceof ServerLevel serverLevel) || countOwnedHornets() >= MAX_OWNED_HORNETS) {
+        if (!(level() instanceof ServerLevel serverLevel) || countOwnedHornets() >= balance.maxOwnedHornets()) {
             return false;
         }
         LittleHornet hornet = MonsterEntities.LITTLE_HORNET.get().create(level());
@@ -421,7 +417,6 @@ public class QueenBee extends BaseBoss {
         return false;
     }
 
-
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "action", 5, state -> state.setAndContinue(animationForCurrentState())), new AnimationController<>(this, "wing", 0, state -> state.setAndContinue(WING)));
@@ -517,4 +512,9 @@ public class QueenBee extends BaseBoss {
         }
     }
 
+    /// @param dashMinTicks    单次冲刺至少持续的时间，单位 tick。
+    /// @param maxOwnedHornets 只统计并限制当前蜂王拥有的随从，不影响自然生成的黄蜂。
+    /// @param idleSpeed       状态移动速度单位为方块/tick；愤怒专家模式只对最终冲刺速度应用倍率。
+    public record Balance(int dashMinTicks, int maxOwnedHornets, double idleSpeed)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

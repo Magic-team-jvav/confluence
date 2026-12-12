@@ -342,7 +342,7 @@ public class NPCReforgeScreen extends AbstractContainerScreen<NPCReforgeMenu> im
     private boolean canReforge() {
         return menu.getCarried().isEmpty() && PrefixUtils.couldReforge(menu.getReforgeItem()) && menu.getCooldownTicks() == 0
                 && bestPrefixPauseTicks == 0
-                && menu.getCost() < 0x3F3F3F3F && menu.getAvailableMoney() >= menu.getCost();
+                && menu.getCost() < NPCReforgeMenu.UNAVAILABLE_COST && menu.getAvailableMoney() >= menu.getCost();
     }
 
     @Override
@@ -376,7 +376,8 @@ public class NPCReforgeScreen extends AbstractContainerScreen<NPCReforgeMenu> im
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         }
         graphics.blit(BACKGROUND, leftPos + BACKGROUND_X, topPos + BACKGROUND_Y, BACKGROUND_U, BACKGROUND_V, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-        if (menu.getCost() < 0x3F3F3F3F) drawReforgeCost(graphics, menu.getCost());
+        if (menu.getCost() < NPCReforgeMenu.UNAVAILABLE_COST)
+            drawReforgeCost(graphics, menu.getCost());
         graphics.blit(COIN_PANEL, leftPos + BALANCE_PANEL_X, topPos + BALANCE_PANEL_Y,
                 BALANCE_PANEL_U, BALANCE_PANEL_V, BALANCE_PANEL_WIDTH, BALANCE_PANEL_HEIGHT);
         drawCoins(graphics, menu.getAvailableMoney(), leftPos + BALANCE_X, topPos + BALANCE_Y);

@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -20,16 +19,18 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.confluence.mod.api.event.item.PotionUseEvent;
+import org.confluence.mod.api.event.item.PotionUseEvent.QuickUse.Candidate;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.PlayerVoidVaultContainer;
 import org.confluence.mod.common.block.conversion.natural.MoistenConversionTable;
 import org.confluence.mod.common.init.item.PotionItems;
 import org.confluence.mod.common.item.storage.VoidBagItem;
 import org.confluence.mod.util.ModUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
 
 public abstract class AbstractPotionItem extends Item {
@@ -49,9 +50,11 @@ public abstract class AbstractPotionItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (canUse(player.getItemInHand(hand), level, player))
-            return ItemUtils.startUsingInstantly(level, player, hand);
-        return InteractionResultHolder.fail(player.getItemInHand(hand));
+        ItemStack stack = player.getItemInHand(hand);
+        if (!canUse(stack, level, player)) return InteractionResultHolder.fail(stack);
+        var result = PortEventHandler.postEventWithReturn(new PotionUseEvent.Drink(player, hand)).getUseResult();
+        if (result != null) return result;
+        return ItemUtils.startUsingInstantly(level, player, hand);
     }
 
     @Override
@@ -121,36 +124,29 @@ public abstract class AbstractPotionItem extends Item {
 
     public static <T extends AbstractPotionItem> void use(Player player, float required, Class<T> type, ToIntFunction<T> function) {
         if (required <= 0.0F) return;
-        List<Tuple<ItemStack, Integer>> potions = new ArrayList<>();
-        Item item = player.getOffhandItem().getItem();
-        if (type.isInstance(item)) {
-            potions.add(new Tuple<>(player.getOffhandItem(), function.applyAsInt(type.cast(item))));
+        var event = new PotionUseEvent.QuickUse(player, type, required);
+        var potions = event.getCandidates();
+        Consumer<ItemStack> consume = stack -> finishQuickUse(stack, player);
+        ItemStack offhand = player.getOffhandItem();
+        if (type.isInstance(offhand.getItem())) {
+            potions.add(new Candidate(offhand, function.applyAsInt(type.cast(offhand.getItem())), consume));
         }
-        for (ItemStack itemStack : VoidBagItem.accessibleItems(player)) {
-            item = itemStack.getItem();
-            if (type.isInstance(item)) {
-                potions.add(new Tuple<>(itemStack, function.applyAsInt(type.cast(item))));
+        for (ItemStack stack : VoidBagItem.accessibleItems(player)) {
+            if (type.isInstance(stack.getItem())) {
+                potions.add(new Candidate(stack, function.applyAsInt(type.cast(stack.getItem())), consume));
             }
         }
+        PortEventHandler.postEvent(event);
+        potions.removeIf(candidate -> candidate.stack().isEmpty());
         if (potions.isEmpty()) return;
-        potions.sort(Comparator.comparingInt(Tuple::getB));
-        for (int i = 0; i < potions.size(); i++) {
-            Tuple<ItemStack, Integer> left = potions.get(i);
-            if (required <= left.getB()) {
-                finishQuickUse(left.getA(), player);
-                return;
-            }
-            if (i == potions.size() - 1) {
-                finishQuickUse(left.getA(), player);
-                return;
-            } else {
-                Tuple<ItemStack, Integer> right = potions.get(i + 1);
-                if (right.getB() >= required) {
-                    finishQuickUse(right.getA(), player);
-                    return;
-                }
+        potions.sort(Comparator.comparingInt(Candidate::amount));
+        Candidate selected = PortListExtension.getLast(potions);
+        for (Candidate choice : potions) {
+            if (choice.amount() >= required) {
+                selected = choice;
+                break;
             }
         }
-        finishQuickUse(PortListExtension.getLast(potions).getA(), player);
+        selected.consume().accept(selected.stack());
     }
 }

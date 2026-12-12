@@ -10,7 +10,9 @@ import net.minecraft.world.level.Level;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.api.IGeneration;
+import org.confluence.mod.api.event.ranged.ArrowVolleyEvent;
 import org.confluence.mod.util.generation.variant.AboveFallenGeneration;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -36,10 +38,13 @@ public class DaedalusStormbow extends BaseTerraBowItem {
         ItemStack ammo = ammunition.copyWithCount(1);
         int shots = getVolleySize(level.random);
         if (shots <= 0) return;
+        int spawned = 0;
         for (int i = 0; i < shots; i++) {
-            generation.genProjectile(player, weapon, 2f, () -> createProjectile(owner.level(), owner, weapon, ammo, true));
+            spawned += generation.genProjectile(player, weapon, 2f, () -> createProjectile(owner.level(), owner, weapon, ammo, true));
         }
         ammunition.shrink(1);
+        if (spawned > 0)
+            PortEventHandler.postEvent(new ArrowVolleyEvent(player, weapon.copy(), ammo));
     }
 
     @Override

@@ -12,11 +12,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 import java.util.function.Supplier;
 
-
-/// 本体坐骑相关物品。
-///
-/// 普通坐骑物品只填写对应实体的延迟引用。移动速度、能力数值和环境规则
-/// 直接写在对应实体类中，不在物品表重复声明。
 public final class MountItems {
     private MountItems() {
     }

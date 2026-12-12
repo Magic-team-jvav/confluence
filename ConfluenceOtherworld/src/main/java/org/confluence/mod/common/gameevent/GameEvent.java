@@ -56,7 +56,12 @@ public interface GameEvent {
 
     ResourceKey<? extends GameEvent> key();
 
-    /// 返回false表示环境事件
+    /// 入侵事件参与入侵互斥、城镇安全判定和击败记录。注册后此值应保持不变。
+    default boolean isInvasion() {
+        return false;
+    }
+
+    /// 环境事件返回 `false`，不阻止按非环境事件数量判断的 Boss 生成。
     default boolean isNonEnvEvent() {
         return true;
     }

@@ -14,11 +14,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.player.GrapplingHookThrowEvent;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.entity.hook.AbstractHookEntity;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.item.hook.BaseHookItem;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.IPortPacket;
 import org.mesdag.portlib.network.PortPacketDistributor;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
@@ -76,13 +78,15 @@ public record HookThrowingPacketC2S(boolean throwing, int id,
             // 服务端每 tick 最多接受一次发射，阻止修改客户端批量创建临时实体。
             if (player.getCooldowns().isOnCooldown(item)) return;
             if (item.canHook(level, player, extraInventory, itemStack)) {
+                var event = new GrapplingHookThrowEvent(player, itemStack, item.getHookVelocity());
+                if (PortEventHandler.postEventWithReturn(event).isCanceled()) return;
                 ListTag listTag = LibUtils.getItemStackNbt(itemStack).getList("hooks", Tag.TAG_COMPOUND);
                 UUID pendingEviction = null;
                 if (item.getHookType() == BaseHookItem.HookType.SIMULTANEOUS && listTag.size() == item.getHookAmount() && PortListExtension.getFirst(listTag) instanceof CompoundTag first && first.hasUUID("uuid")) {
                     pendingEviction = first.getUUID("uuid");
                 }
                 AbstractHookEntity hook = item.getHook(itemStack, item, player, level, pendingEviction);
-                hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, item.getHookVelocity(), 0.5F);
+                hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, event.getVelocity(), 0.5F);
                 // 无论实体加入是否被事件拒绝，本 tick 都不再接受第二次创建请求。
                 player.getCooldowns().addCooldown(item, 1);
                 if (!level.addFreshEntity(hook)) return;

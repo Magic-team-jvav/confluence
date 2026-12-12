@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.common.entity.boss.BossSummons;
 import org.confluence.mod.common.entity.boss.Skeletron;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -27,8 +28,8 @@ public class ClothierNPC extends BaseNPC {
         if (LibEntityUtils.getOwner(source) instanceof Player player && LibDateUtils.isNight(level)
                 && TCUtils.hasType(player, AccessoryItems.CLOTHIER$KILLER)) {
             Skeletron skeletron = new Skeletron(BossEntities.SKELETRON.get(), level);
-            skeletron.finalizeSpawn(level, level.getCurrentDifficultyAt(player.blockPosition()), MobSpawnType.EVENT, null, null);
-            ModUtils.summonBoss(level, player.blockPosition(), skeletron);
+            skeletron.setPos(ModUtils.getBossSpawnPosition(level, player.blockPosition(), true));
+            BossSummons.summon(level, skeletron, MobSpawnType.EVENT, player);
         }
     }
 }

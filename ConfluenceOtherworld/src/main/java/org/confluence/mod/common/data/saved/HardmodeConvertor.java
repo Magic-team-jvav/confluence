@@ -34,6 +34,7 @@ import org.confluence.lib.color.GlobalColors;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibCodecUtils;
 import org.confluence.mod.api.event.EnterHardmodeEvent;
+import org.confluence.mod.api.event.world.HardmodeConversionEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
 import org.confluence.mod.common.init.ModSecretSeeds;
@@ -90,8 +91,10 @@ public enum HardmodeConvertor implements IGlobalData {
 
     public void start(MinecraftServer server) {
         if (started || completed) return;
-        // 天空之岛跳过困难模式的地形转换（圣化/腐化条带），但困难模式本身照常开启。
-        if (ModSecretSeeds.SKYBLOCK.match(server)) {
+        ServerLevel overworld = OverworldUtils.getLevel(server);
+        BlockPos origin = overworld.getSharedSpawnPos().atY(overworld.getMinBuildHeight());
+        var plan = PortEventHandler.postEventWithReturn(new HardmodeConversionEvent(overworld, origin, !ModSecretSeeds.SKYBLOCK.match(server)));
+        if (!plan.isEnabled()) {
             this.completed = true;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 AchievementUtils.awardAchievement(player, "its_hard");
@@ -105,10 +108,10 @@ public enum HardmodeConvertor implements IGlobalData {
         }
         this.shouldContinue = false;
         this.started = true;
+        BlockPos startPos = plan.getOrigin();
+        int height = overworld.getMaxBuildHeight() - overworld.getMinBuildHeight();
         CompletableFuture.supplyAsync(() -> {
-            ServerLevel overworld = OverworldUtils.getLevel(server);
-            BlockPos startPos = overworld.getSharedSpawnPos().atY(overworld.getMinBuildHeight());
-            int height = overworld.getMaxBuildHeight() - overworld.getMinBuildHeight(), startRadius = 32, thickness = 64;
+            int startRadius = 32, thickness = 64;
             return generateConicalCylinder(startPos, height, startRadius, startRadius + height, thickness);
         }, Util.backgroundExecutor()).thenAccept(list -> {
             this.sanctification = list;

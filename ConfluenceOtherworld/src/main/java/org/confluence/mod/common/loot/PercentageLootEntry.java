@@ -11,7 +11,9 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.confluence.mod.api.event.loot.PercentageLootRollEvent;
 import org.confluence.mod.common.init.ModLootTables;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -104,6 +106,11 @@ public final class PercentageLootEntry extends LootPoolSingletonContainer {
             luckMultipliers[i] = baseWeight > 0 ? luckyWeight / baseWeight : 0;
         }
         probabilities = LootRuleRolls.applyLuck(probabilities, luckMultipliers, exclusive);
+        List<PercentageLootRollEvent.Candidate> candidates = new ArrayList<>(rules.size());
+        for (int i = 0; i < rules.size(); i++) {
+            candidates.add(new PercentageLootRollEvent.Candidate(rules.get(i).entry(), probabilities[i]));
+        }
+        probabilities = PortEventHandler.postEventWithReturn(new PercentageLootRollEvent(context, candidates, exclusive, guarantee)).getProbabilities();
         boolean[] selected = LootRuleRolls.roll(probabilities, exclusive, guarantee, () -> context.getRandom().nextDouble());
         for (int i = 0; i < selected.length; i++) {
             if (!selected[i]) continue;

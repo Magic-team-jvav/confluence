@@ -9,21 +9,26 @@ import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 import org.mesdag.portlib.network.codec.PortByteBufCodecs;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
 
-public record OpenNPCDialogPacketS2C(int entityId, boolean canTrade) implements IPortPacket.S2C {
+/// 发送开场白需要的服务端状态。首次获救的判定取自本次交互前后。
+public record OpenNPCDialogPacketS2C(int entityId, boolean canTrade, boolean rescued,
+                                     boolean homeless, int deaths) implements IPortPacket.S2C {
     public static final ResourceLocation ID = Confluence.asResource("open_npc_dialog");
     public static final PortStreamCodec<PortRegistryFriendlyByteBuf, OpenNPCDialogPacketS2C> STREAM_CODEC = PortStreamCodec.composite(
             PortByteBufCodecs.VAR_INT, OpenNPCDialogPacketS2C::entityId,
             PortByteBufCodecs.BOOL, OpenNPCDialogPacketS2C::canTrade,
+            PortByteBufCodecs.BOOL, OpenNPCDialogPacketS2C::rescued,
+            PortByteBufCodecs.BOOL, OpenNPCDialogPacketS2C::homeless,
+            PortByteBufCodecs.VAR_INT, OpenNPCDialogPacketS2C::deaths,
             OpenNPCDialogPacketS2C::new
     );
 
     public OpenNPCDialogPacketS2C(int entityId) {
-        this(entityId, false);
+        this(entityId, false, false, false, 0);
     }
 
     @Override
     public void work(Player player) {
-        NPCDialogScreen.open(entityId, canTrade);
+        NPCDialogScreen.open(entityId, canTrade, rescued, homeless, deaths);
     }
 
     @Override

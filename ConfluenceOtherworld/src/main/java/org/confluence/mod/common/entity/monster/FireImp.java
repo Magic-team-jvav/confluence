@@ -6,6 +6,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import org.confluence.mod.common.entity.ai.bt.leaf.CasterCycleAction;
+import org.confluence.mod.common.entity.boss.BossOwnedEntity;
 import org.confluence.mod.common.entity.boss.BossOwnerTracker;
 import org.confluence.mod.common.entity.boss.WallOfFlesh;
 import org.confluence.mod.common.entity.projectile.HostileParticleProjectile;
@@ -15,7 +17,8 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 /// 会瞬移并投掷火球的地狱法师。
 ///
 /// 火焰免疫、环境火星和火球点燃效果均属于该生物自身，不由通用法师基类猜测。
-public class FireImp extends BaseCasterMonster {
+public class FireImp extends BaseCasterMonster implements BossOwnedEntity {
+    private final Balance balance = bossBalance(Balance.class);
     private final BossOwnerTracker<WallOfFlesh> wallOwner = new BossOwnerTracker<>(WallOfFlesh.class);
 
     public enum CombatState {WALL_SERVANT}
@@ -30,6 +33,11 @@ public class FireImp extends BaseCasterMonster {
         wallOwner.bind(this, owner);
         setSpecialState(CombatState.WALL_SERVANT, true);
         setHealth(getMaxHealth());
+    }
+
+    @Override
+    public WallOfFlesh getBossOwner() {
+        return wallOwner.resolve(this);
     }
 
     public boolean isWallServant() {return wallOwner.getOwnerUUID() != null;}
@@ -66,6 +74,16 @@ public class FireImp extends BaseCasterMonster {
     public boolean fireImmune() { return true; }
 
     @Override
+    protected CasterCycleAction.Timing casterTiming() {
+        return balance.timing();
+    }
+
+    @Override
+    protected int castsPerCycle() {
+        return balance.castsPerCycle();
+    }
+
+    @Override
     protected EntityType<HostileParticleProjectile> projectileType() {
         return ModEntities.FIRE_IMP_PROJECTILE.get();
     }
@@ -91,4 +109,9 @@ public class FireImp extends BaseCasterMonster {
         }
         level().addParticle(ParticleTypes.FLAME, getRandomX(0.5), getRandomY(), getRandomZ(0.5), 0.0, 0.02, 0.0);
     }
+
+    /// @param timing        瞬移、施法和受击后的战斗时序。
+    /// @param castsPerCycle 两次传送之间的施法次数。
+    public record Balance(CasterCycleAction.Timing timing, int castsPerCycle)
+            implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -46,7 +46,7 @@ public class ShadowOrbBlock extends Block {
     @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         boolean removed = super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
-        if (removed) onPlayerBroken(level, pos);
+        if (removed) onPlayerBroken(level, pos, state);
         return removed;
     }
 
@@ -55,10 +55,28 @@ public class ShadowOrbBlock extends Block {
         boolean present = level.getBlockState(pos).is(this);
         super.onBlockExploded(state, level, pos, explosion);
         if (present && !level.getBlockState(pos).is(this) && explosion.getIndirectSourceEntity() instanceof Player)
-            onPlayerBroken(level, pos);
+            onPlayerBroken(level, pos, state);
     }
 
-    private void onPlayerBroken(Level level, BlockPos pos) {
+    @Override
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
+        super.playerDestroy(level, player, pos, state, blockEntity, tool);
+        if (player instanceof ServerPlayer serverPlayer) {
+            AchievementUtils.awardAchievement(serverPlayer, "smashing_poppet");
+        }
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+        return SHAPE;
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.block();
+    }
+
+    private void onPlayerBroken(Level level, BlockPos pos, BlockState state) {
         if (level instanceof ServerLevel serverLevel) {
             Vec3 center = pos.getCenter();
             ConfluenceData data = ConfluenceData.get(serverLevel);
@@ -88,27 +106,9 @@ public class ShadowOrbBlock extends Block {
             }
 
             /// 世界吞噬怪已经存在时不再重复召唤，避免同屏出现两只。
-            if (data.updateEvilBrokenCount() && !ModUtils.hasBossPresent(serverLevel, BossEntities.EATER_OF_WORLDS.get())) {
+            if (data.updateEvilBrokenCount(serverLevel, pos, state) && !ModUtils.hasBossPresent(serverLevel, BossEntities.EATER_OF_WORLDS.get())) {
                 ModUtils.summonBoss(serverLevel, pos, new EaterOfWorlds(BossEntities.EATER_OF_WORLDS.get(), level), false);
             }
         }
-    }
-
-    @Override
-    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
-        super.playerDestroy(level, player, pos, state, blockEntity, tool);
-        if (player instanceof ServerPlayer serverPlayer) {
-            AchievementUtils.awardAchievement(serverPlayer, "smashing_poppet");
-        }
-    }
-
-    @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return SHAPE;
-    }
-
-    @Override
-    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
     }
 }

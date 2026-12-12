@@ -52,6 +52,10 @@ public final class EnemyTargeting {
     }
 
     public static @Nullable LivingEntity select(Mob mob, @Nullable LivingEntity proposed) {
+        if (mob instanceof BossOwnedEntity dependent) {
+            BaseBoss owner = dependent.getBossOwner();
+            if (owner != null) return owner.getAuthoritativeLivingTarget();
+        }
         LivingEntity current = mob.getTarget();
         if (proposed != null && !(proposed instanceof Player) && valid(mob, proposed))
             return proposed;
@@ -68,11 +72,7 @@ public final class EnemyTargeting {
                 distance = mob.distanceToSqr(player);
             }
         }
-        if (nearest != null) return nearest;
-        if (mob instanceof BossOwnedEntity dependent && dependent.getBossOwner() != null
-                && proposed == dependent.getBossOwner().getTarget() && valid(mob, proposed))
-            return proposed;
-        return null;
+        return nearest;
     }
 
     private static boolean validPlayer(Mob mob, Player player) {

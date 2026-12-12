@@ -15,6 +15,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.entity.boss.BossSummons;
 import org.confluence.mod.common.entity.boss.Skeletron;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
 import org.confluence.mod.common.entity.npc.house.House;
@@ -108,9 +109,8 @@ public class OldManNPC extends BaseNPC {
         if (!serverLevel.getEntitiesOfClass(Skeletron.class, getBoundingBox().inflate(256.0), Skeletron::isAlive).isEmpty())
             return;
         Skeletron skeletron = new Skeletron(BossEntities.SKELETRON.get(), level());
-        skeletron.finalizeSpawn(serverLevel, level().getCurrentDifficultyAt(blockPosition()), MobSpawnType.EVENT, null, null);
-        ModUtils.summonBoss(serverLevel, blockPosition(), skeletron);
-        if (serverLevel.getEntity(skeletron.getUUID()) != skeletron) return;
+        skeletron.setPos(ModUtils.getBossSpawnPosition(serverLevel, blockPosition(), true));
+        if (!BossSummons.summon(serverLevel, skeletron, MobSpawnType.EVENT, player)) return;
         NPCSpawner.INSTANCE.oldManSummoned(this, skeletron);
         NPCSpawner.INSTANCE.onNPCRemoved(this);
         discard();

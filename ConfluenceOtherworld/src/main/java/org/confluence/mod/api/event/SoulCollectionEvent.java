@@ -5,6 +5,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
 
+/**
+ * 服务端结算击杀获得的灵魂前触发。取消后跳过本次收集。
+ */
 @Cancelable
 public class SoulCollectionEvent extends PlayerEvent {
     private final LivingEntity victim;
@@ -30,8 +33,8 @@ public class SoulCollectionEvent extends PlayerEvent {
         return amount;
     }
 
+    /** 设置此次击败目标后获得的灵魂点数。 */
     public void setAmount(float amount) {
         this.amount = amount;
     }
 }
-

@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.confluence.lib.common.LibAttributes;
+import org.confluence.mod.api.event.ranged.ArrowVolleyEvent;
 import org.confluence.mod.api.item.ISoulBow;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.entity.projectile.arrow.BaseArrowEntity;
@@ -34,6 +35,7 @@ import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.SoulcererUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.common.extensions.IPortLivingEntityExtension;
 import org.mesdag.portlib.wrapper.common.extensions.IPortProjectileWeaponItemExtension;
 import org.mesdag.portlib.wrapper.world.entity.PortEquipmentSlotGroup;
@@ -218,6 +220,8 @@ public class BaseTerraBowItem extends BowItem implements IWeaponTooltip {
     private void shoot(ServerLevel level, LivingEntity shooter, InteractionHand hand, ItemStack weapon,
                        List<ItemStack> projectileItems, float velocity, float inaccuracy, boolean isCrit,
                        boolean fullPull, float chargePower, @Nullable LivingEntity target) {
+        ItemStack weaponSample = weapon.copy();
+        ItemStack firedAmmo = ItemStack.EMPTY;
         float processProjectileSpread = 1;
         float angleIncrement = projectileItems.size() == 1 ? 0.0F : 2.0F * processProjectileSpread / (float) (projectileItems.size() - 1);
         float initialAngleOffset = (float) ((projectileItems.size() - 1) % 2) * angleIncrement / 2.0F;
@@ -256,13 +260,18 @@ public class BaseTerraBowItem extends BowItem implements IWeaponTooltip {
                     transformAndApplyOffsetToProjectile(projectile, multiShootOffset);
                 }
                 processArrowBaseEffects(shooter, hand, weapon, projectile, projectileIndex, multiShootCount);
-                level.addFreshEntity(projectile);
+                if (level.addFreshEntity(projectile) && firedAmmo.isEmpty()) {
+                    firedAmmo = itemstack.copyWithCount(1);
+                }
             }
 
             weapon.hurtAndBreak(getDurabilityUse(itemstack), shooter, IPortLivingEntityExtension.getSlotForHand(hand));
             if (weapon.isEmpty()) {
                 break;
             }
+        }
+        if (!firedAmmo.isEmpty()) {
+            PortEventHandler.postEvent(new ArrowVolleyEvent(shooter, weaponSample, firedAmmo));
         }
     }
 

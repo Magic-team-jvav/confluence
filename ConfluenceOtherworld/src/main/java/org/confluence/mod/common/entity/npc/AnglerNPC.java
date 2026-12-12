@@ -227,7 +227,7 @@ public class AnglerNPC extends BaseNPC implements IEntityAdditionalSpawnData {
         else AchievementUtils.awardAchievement(player, "servant_in_training");
 
         AnglerQuestRewards.grant(player, questFish, count, getMood().getBuyPriceMultiplier());
-        PortPacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.COMPLETED, Items.AIR, levelName(player), count));
+        PortPacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.TURNED_IN, Items.AIR, levelName(player), count));
     }
 
     @Override

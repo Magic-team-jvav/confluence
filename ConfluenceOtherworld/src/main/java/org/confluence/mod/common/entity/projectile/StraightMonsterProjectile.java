@@ -85,9 +85,13 @@ public abstract class StraightMonsterProjectile extends Projectile implements IP
     /// 调用方仍然必须显式提供伤害快照和寿命，弹幕不会在后续 tick
     /// 重新读取发射者属性。
     public final void configure(Mob owner, Vec3 origin, Vec3 velocity, float damage, int maximumLifetime) {
+        configure(owner, origin, velocity, damage, maximumLifetime, 1);
+    }
+
+    protected final void configure(Mob owner, Vec3 origin, Vec3 velocity, float damage, int maximumLifetime, float damageMultiplier) {
         setOwner(owner);
         ProjectileOverrides parameters = ProjectileOverrides.get(owner, getType());
-        this.damage = parameters.damageOr(damage);
+        this.damage = parameters.damageOr(damage) * damageMultiplier;
         this.knockback = parameters.knockbackOr(0);
         this.maximumLifetime = parameters.lifetimeOr(maximumLifetime);
         setPos(origin);

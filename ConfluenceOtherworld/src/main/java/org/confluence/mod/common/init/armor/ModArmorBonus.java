@@ -1,9 +1,6 @@
 package org.confluence.mod.common.init.armor;
 
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntMaps;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -60,8 +57,8 @@ import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.common.PortTags;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -594,14 +591,14 @@ PortAttributeModifier.Operation
             Consumer<ArmorSetBonusKey> consumer
     ) {
         ArmorSetBonusKey key = new ArmorSetBonusKey(head, chest, legs, feet, ArmorSetBonusKey.mixHash(head, chest, legs, feet, true));
-        if (ArmorSetBonusKey.MAP.put(id, key) != null) {
-            throw new IllegalArgumentException("Duplicated ArmorBonusKey with id '" + id + "'");
-        }
-        key.types = new HashMap<>();
+        if (ArmorSetBonusKey.MAP.containsKey(id))
+            throw new IllegalArgumentException("Duplicate armor set ID: " + id);
+        key.types = new Object2ObjectOpenHashMap<>();
         key.id = id;
         consumer.accept(key);
+        ArmorSetBonusKey.MAP.put(id, key);
         VALUE_MAP.put(key, new ArmorSetBonusData(new PrimitiveValueComponent(key.types), tooltipCount));
-        key.types = null;
+        key.types = Map.of();
         return key;
     }
 
@@ -643,8 +640,9 @@ PortAttributeModifier.Operation
         return PortEventHandler.postEventWithReturn(new GetArmorSetBonusDataEvent(player, key, VALUE_MAP.get(key))).getNeoData();
     }
 
+    /// 返回已注册的套装和基础加成，只读。玩家实际获得的加成还受 [GetArmorSetBonusDataEvent] 影响。
     public static Object2ObjectMap<ArmorSetBonusKey, ArmorSetBonusData> getValueMap() {
-        return VALUE_MAP;
+        return Object2ObjectMaps.unmodifiable(VALUE_MAP);
     }
 
     public static void addTooltip(@Nullable Player player, ItemStack itemStack, List<Component> toolTip) {

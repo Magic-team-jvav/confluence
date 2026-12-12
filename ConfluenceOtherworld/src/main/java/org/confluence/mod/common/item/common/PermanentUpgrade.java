@@ -6,6 +6,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.player.PermanentUpgradeAppliedEvent;
 import org.confluence.mod.common.attachment.EverBeneficial;
 import org.confluence.mod.common.attachment.ManaStorage;
 import org.confluence.mod.common.init.item.MinecartItems;
@@ -13,6 +14,7 @@ import org.confluence.mod.util.AchievementUtils;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_curio.network.s2c.RightClickSubtractorPacketS2C;
 import org.confluence.terra_curio.util.TCUtils;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.PortPacketDistributor;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
@@ -167,6 +169,7 @@ public enum PermanentUpgrade {
     public final boolean tryUse(ServerPlayer player) {
         if (!use(player, EverBeneficial.of(player))) return false;
         clampHealth(player);
+        PortEventHandler.postEvent(new PermanentUpgradeAppliedEvent(player, this));
         return true;
     }
 

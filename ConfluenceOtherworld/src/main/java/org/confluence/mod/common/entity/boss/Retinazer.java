@@ -22,6 +22,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.TwinEyeProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -44,8 +45,6 @@ public class Retinazer extends AbstractTwinEye {
     private static final int HOVER_CANDIDATES = 10;
     /// 抵达悬停位置的距离平方，单位格²。
     private static final double ARRIVAL_RANGE_SQUARED = 2.25;
-    /// 激光眼移动到悬停点的速度上限，单位格/tick。
-    private static final double HOVER_SPEED = 1.25;
     /// 移动到悬停点时每 tick 保留的旧速度比例。
     private static final double HOVER_DRAG = 0.8;
     /// 悬停位置误差转换为速度的系数。
@@ -87,16 +86,10 @@ public class Retinazer extends AbstractTwinEye {
     private static final double SHOOT_RANGE_SQUARED = 32 * 32;
     /// 进入射击站位后的首次瞄准等待时间，单位 tick。
     private static final int AIM_SETTLE_TICKS = 8;
-    /// 普通难度一阶段小激光发射间隔，单位 tick。
-    private static final int PHASE_ONE_SHOT_INTERVAL = 18;
     /// 传奇难度一阶段小激光发射间隔，单位 tick。
     private static final int LEGENDARY_PHASE_ONE_SHOT_INTERVAL = 10;
-    /// 普通难度二阶段小激光连发间隔，单位 tick。
-    private static final int PHASE_TWO_SHOT_INTERVAL = 4;
     /// 传奇难度二阶段小激光连发间隔，单位 tick。
     private static final int LEGENDARY_PHASE_TWO_SHOT_INTERVAL = 2;
-    /// 二阶段每组小激光的连发数量，连冲结束后同样使用此数量。
-    private static final int VOLLEY_SIZE = 10;
     /// 进入持续追踪光束前的小激光连发组数。
     private static final int VOLLEYS_PER_CYCLE = 3;
     /// 每组小激光连发后的恢复时间，单位 tick。
@@ -122,8 +115,6 @@ public class Retinazer extends AbstractTwinEye {
     private static final double BEAM_RADIUS = 0.4;
     /// 持续追踪光束的蓄力时间，单位 tick。
     private static final int TRACK_CHARGE_TICKS = 24;
-    /// 持续追踪光束的攻击时间，单位 tick。
-    private static final int TRACK_TICKS = 100;
     /// 追踪光束每 tick 的最大转向角度，单位度。
     private static final float TRACK_TURN_DEGREES = 1.2F;
 
@@ -154,8 +145,6 @@ public class Retinazer extends AbstractTwinEye {
     private static final int BLAST_TICKS = 6;
     /// 爆破激光的伤害半径，单位格。
     private static final double BLAST_RADIUS = 3.5;
-    /// 爆破激光相对基础攻击伤害的倍率。
-    private static final float BLAST_DAMAGE_MULTIPLIER = 1.5F;
 
     /// 等待并瞄准搭档巨焰的最长时间，单位 tick。
     private static final int COMBO_AIM_TIMEOUT_TICKS = 100;
@@ -199,15 +188,12 @@ public class Retinazer extends AbstractTwinEye {
     private static final int DASH_TICKS = 12;
     /// 两次连续冲刺之间的恢复时间，单位 tick。
     private static final int DASH_RECOVER_TICKS = 6;
-    /// 一阶段冲刺速度，单位格/tick。
-    private static final double PHASE_ONE_DASH_SPEED = 1.8;
-    /// 二阶段冲刺速度，单位格/tick。
-    private static final double PHASE_TWO_DASH_SPEED = 2.4;
     /// 二阶段每轮连续冲刺的最少次数。
     private static final int PHASE_TWO_DASH_MIN = 3;
     /// 二阶段每轮连续冲刺的最多次数。
     private static final int PHASE_TWO_DASH_MAX = 4;
 
+    private final Balance balance = bossBalance(Balance.class);
     private State state = State.RELOCATE;
     private int stateTicks;
     private int dashCooldown = PHASE_ONE_DASH_INTERVAL;
@@ -262,7 +248,6 @@ public class Retinazer extends AbstractTwinEye {
     @Override
     protected double getMuzzleDistance() {return isTransformed() ? PHASE_TWO_MUZZLE_DISTANCE : PHASE_ONE_MUZZLE_DISTANCE;}
 
-
     @Override
     protected Vec3 getCombatLookDirection(LivingEntity target) {
         if (isDashCycle()) return dashDirection;
@@ -303,7 +288,7 @@ public class Retinazer extends AbstractTwinEye {
                         || stateTicks % 10 == 0 && !level().noCollision(this, getBoundingBox().move(hoverPosition.subtract(position())))) {
                     chooseHoverPosition(target);
                 }
-                steerTo(hoverPosition, HOVER_SPEED);
+                steerTo(hoverPosition, balance.hoverSpeed());
                 if (position().distanceToSqr(hoverPosition) < ARRIVAL_RANGE_SQUARED
                         || stateTicks >= RELOCATE_TICKS && hasFiringLine(getBeamOrigin(), target)) {
                     volleys = 0;
@@ -319,7 +304,7 @@ public class Retinazer extends AbstractTwinEye {
                     relocate();
                     break;
                 }
-                steerTo(hoverPosition, HOVER_SPEED);
+                steerTo(hoverPosition, balance.hoverSpeed());
                 if (shotTimer == SHOT_WARNING_TICKS) muzzleFlash(true);
                 blockedTicks = hasFiringLine(getBeamOrigin(), target) ? 0 : blockedTicks + 1;
                 if (!postDashVolley && isClose(target)) {
@@ -334,9 +319,9 @@ public class Retinazer extends AbstractTwinEye {
                     fireLaser(target);
                     shots++;
                     shotTimer = isTransformed()
-                            ? legendaryCombat() ? LEGENDARY_PHASE_TWO_SHOT_INTERVAL : PHASE_TWO_SHOT_INTERVAL
-                            : legendaryCombat() ? LEGENDARY_PHASE_ONE_SHOT_INTERVAL : PHASE_ONE_SHOT_INTERVAL;
-                    if (isTransformed() && shots >= VOLLEY_SIZE) {
+                            ? legendaryCombat() ? LEGENDARY_PHASE_TWO_SHOT_INTERVAL : balance.phaseTwoShotInterval()
+                            : legendaryCombat() ? LEGENDARY_PHASE_ONE_SHOT_INTERVAL : balance.phaseOneShotInterval();
+                    if (isTransformed() && shots >= balance.volleySize()) {
                         postDashVolley = false;
                         volleys++;
                         enter(State.RECOVER);
@@ -346,7 +331,7 @@ public class Retinazer extends AbstractTwinEye {
                 }
             }
             case RECOVER -> {
-                steerTo(hoverPosition, HOVER_SPEED);
+                steerTo(hoverPosition, balance.hoverSpeed());
                 if (isClose(target)) {
                     beginCloseAttack(target);
                 } else if (stateTicks >= VOLLEY_RECOVERY_TICKS) {
@@ -363,13 +348,13 @@ public class Retinazer extends AbstractTwinEye {
             }
             case DASH_WINDUP -> {
                 brake();
-                if (stateTicks >= DASH_WINDUP_TICKS && launchDash(dashDirection, isTransformed() ? PHASE_TWO_DASH_SPEED : PHASE_ONE_DASH_SPEED)) {
+                if (stateTicks >= DASH_WINDUP_TICKS && launchDash(dashDirection, isTransformed() ? balance.phaseTwoDashSpeed() : balance.phaseOneDashSpeed())) {
                     enter(State.DASH);
                     playSound(ModSoundEvents.ROAR.get(), 0.8F, 1.2F);
                 }
             }
             case DASH -> {
-                setDeltaMovement(dashDirection.scale(isTransformed() ? PHASE_TWO_DASH_SPEED : PHASE_ONE_DASH_SPEED));
+                setDeltaMovement(dashDirection.scale(isTransformed() ? balance.phaseTwoDashSpeed() : balance.phaseOneDashSpeed()));
                 if (stateTicks >= DASH_TICKS) {
                     dashes--;
                     brake();
@@ -411,7 +396,7 @@ public class Retinazer extends AbstractTwinEye {
                     // 限制瞄准方向的变化速度，光束不会瞬间追上横移的目标。
                     beamDirection = turnDirectionToward(beamDirection, aimAt(target), TRACK_TURN_DEGREES);
                     damageBeam(beamDirection, 1.0F);
-                    if (stateTicks >= TRACK_TICKS) relocate();
+                    if (stateTicks >= balance.trackTicks()) relocate();
                 }
             }
             case SWEEP_CHARGE -> {
@@ -668,7 +653,7 @@ public class Retinazer extends AbstractTwinEye {
         for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, new AABB(end, end).inflate(BLAST_RADIUS), this::canAttack)) {
             if (victim.getBoundingBox().getCenter().distanceToSqr(end) <= BLAST_RADIUS * BLAST_RADIUS
                     && level().clip(new ClipContext(end, victim.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) {
-                victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * BLAST_DAMAGE_MULTIPLIER);
+                victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * balance.blastDamageMultiplier());
             }
         }
     }
@@ -747,7 +732,7 @@ public class Retinazer extends AbstractTwinEye {
                 IllegalArgumentException ignored) {return;}
         stateTicks = Mth.clamp(tag.getInt("AttackTicks"), 0, 120);
         shotTimer = Mth.clamp(tag.getInt("ShotTimer"), 0, 30);
-        shots = Mth.clamp(tag.getInt("Shots"), 0, VOLLEY_SIZE);
+        shots = Mth.clamp(tag.getInt("Shots"), 0, balance.volleySize());
         dashes = Mth.clamp(tag.getInt("Dashes"), 0, PHASE_TWO_DASH_MAX);
         postDashVolley = state == State.SHOOT && tag.getBoolean("PostDashVolley");
         partnerDashCycle = tag.getBoolean("PartnerDashCycle");
@@ -818,4 +803,17 @@ public class Retinazer extends AbstractTwinEye {
         }
     }
 
+    /// @param hoverSpeed            激光眼移动到悬停点的速度上限，单位格/tick。
+    /// @param phaseOneShotInterval  普通难度一阶段小激光发射间隔，单位 tick。
+    /// @param phaseTwoShotInterval  普通难度二阶段小激光连发间隔，单位 tick。
+    /// @param volleySize            二阶段每组小激光的连发数量，连冲结束后同样使用此数量。
+    /// @param trackTicks            持续追踪光束的攻击时间，单位 tick。
+    /// @param blastDamageMultiplier 爆破激光相对基础攻击伤害的倍率。
+    /// @param phaseOneDashSpeed     一阶段冲刺速度，单位格/tick。
+    /// @param phaseTwoDashSpeed     二阶段冲刺速度，单位格/tick。
+    public record Balance(
+            double hoverSpeed, int phaseOneShotInterval, int phaseTwoShotInterval, int volleySize,
+            int trackTicks,
+            float blastDamageMultiplier, double phaseOneDashSpeed, double phaseTwoDashSpeed
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

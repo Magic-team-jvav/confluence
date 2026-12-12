@@ -7,7 +7,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -77,7 +76,7 @@ public final class TwinEyeEncounter implements IGlobalData {
         flame.setEncounterUUID(encounterId);
         laser.setPos(position.add(-4, 5, 0));
         flame.setPos(position.add(4, 1, 0));
-        if (!prepare(level, laser, summoner) || !prepare(level, flame, summoner)) {
+        if (!BossSummons.prepare(level, laser, MobSpawnType.SPAWN_EGG) || !BossSummons.prepare(level, flame, MobSpawnType.SPAWN_EGG)) {
             laser.discard();
             flame.discard();
             get(level).encounters.remove(encounterId);
@@ -91,15 +90,10 @@ public final class TwinEyeEncounter implements IGlobalData {
             get(level).encounters.remove(encounterId);
             return false;
         }
-        return true;
-    }
-
-    private static boolean prepare(ServerLevel level, AbstractTwinEye eye, @Nullable Player summoner) {
-        ForgeEventFactory.onFinalizeSpawn(eye, level, level.getCurrentDifficultyAt(eye.blockPosition()), MobSpawnType.SPAWN_EGG, null, null);
-        if (eye.isSpawnCancelled()) return false;
-        BossMultiplayerEnhancement.apply(eye, true);
-        eye.setHealth(eye.getMaxHealth());
-        if (summoner != null) eye.initializeSummonedCombat(summoner);
+        if (summoner != null) {
+            laser.initializeSummonedCombat(summoner);
+            flame.initializeSummonedCombat(summoner);
+        }
         return true;
     }
 

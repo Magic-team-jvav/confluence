@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.summon.SummonMarkApplyEvent;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
@@ -17,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.attachment.IPortAttachmentHolder;
 import org.mesdag.portlib.attachment.PortAttachmentSyncHandler;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
 
 import java.util.HashMap;
@@ -87,6 +89,8 @@ public class WhipMarkTracker {
 
     public void tracker(LivingEntity target, SummonMarkInstance instance) {
         if (owner != target && (!(target instanceof Player) || LibEntityUtils.allowsAttack(owner, target))) {
+            if (owner instanceof ServerPlayer && PortEventHandler.postEventWithReturn(new SummonMarkApplyEvent(owner, target, instance)).isCanceled())
+                return;
             this.target = target;
             marks.put(instance.getType(), instance);
         }

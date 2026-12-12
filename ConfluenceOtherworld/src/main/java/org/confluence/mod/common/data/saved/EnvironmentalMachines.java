@@ -24,6 +24,7 @@ import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibUtils;
+import org.confluence.mod.api.event.world.EnvironmentalBlockConversionEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.block.functional.terraform.EnvironmentalMachineBlock;
 import org.confluence.mod.common.block.functional.terraform.Solution;
@@ -31,6 +32,7 @@ import org.confluence.mod.common.block.natural.BaseDroopingPlantsHeadBlock;
 import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.*;
 
@@ -267,6 +269,13 @@ public enum EnvironmentalMachines implements IGlobalData {
         return true;
     }
 
+    private static void applyConversion(ServerLevel level, BlockPos pos, Solution solution, BlockState source, BlockState target) {
+        if (level.getBlockState(pos) != source) return;
+        var event = new EnvironmentalBlockConversionEvent(level, pos.immutable(), solution, source, target);
+        BlockState result = PortEventHandler.postEventWithReturn(event).getTarget();
+        if (result != source && level.getBlockState(pos) == source) level.setBlock(pos, result, 2);
+    }
+
     private void convertAt(ServerLevel level, BlockPos pos, Solution solution) {
         BlockState source = level.getBlockState(pos);
         if (!source.isAir() && !source.hasBlockEntity()) {
@@ -278,7 +287,7 @@ public enum EnvironmentalMachines implements IGlobalData {
                     if (source.is(BlockTags.LOGS) || source.is(BlockTags.LEAVES)
                             || level.getBlockState(pos.above()).is(BlockTags.LOGS))
                         convertTree(level, pos, solution);
-                    level.setBlock(pos, target, 2);
+                    applyConversion(level, pos, solution, source, target);
                 }
             }
             convertBiome(level, pos, solution);
@@ -305,7 +314,8 @@ public enum EnvironmentalMachines implements IGlobalData {
                     || source.is(NatureBlocks.PALM_LOG_BLOCKS.STRIPPED_WOOD.get())
                     || source.is(NatureBlocks.PALM_LOG_BLOCKS.LEAVES.get());
             BlockState target = solution.convert(level, pos, source);
-            if (target != source) level.setBlock(pos, target, 2);
+            if (target != source && !pos.equals(origin))
+                applyConversion(level, pos, solution, source, target);
             if (source.is(BlockTags.LEAVES)) convertVineColumn(level, pos.below(), solution);
             if (palm) {
                 for (BlockPos neighbor : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1)))
@@ -328,7 +338,7 @@ public enum EnvironmentalMachines implements IGlobalData {
             if (!(source.getBlock() instanceof BaseDroopingPlantsHeadBlock) || solutionAt(level, top) != solution)
                 break;
             BlockState target = solution.convert(level, top, source);
-            if (target != source) level.setBlock(top, target, 2);
+            if (target != source) applyConversion(level, top, solution, source, target);
         }
     }
 

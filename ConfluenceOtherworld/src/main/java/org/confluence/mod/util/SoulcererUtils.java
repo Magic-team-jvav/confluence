@@ -42,6 +42,10 @@ import org.confluence.mod.api.event.SoulCollectionEvent;
 import org.confluence.mod.api.event.SoulConsumeEvent;
 import org.confluence.mod.api.event.SoulRecoveryEvent;
 import org.confluence.mod.api.event.SoulSkillDamageEvent;
+import org.confluence.mod.api.event.soulcerer.SoulModeChangedEvent;
+import org.confluence.mod.api.event.soulcerer.SoulRitualChangedEvent;
+import org.confluence.mod.api.event.soulcerer.SoulSkillCastEvent;
+import org.confluence.mod.api.event.soulcerer.SoulSkillLearnedEvent;
 import org.confluence.mod.api.item.ISoulBow;
 import org.confluence.mod.common.attachment.ManaStorage;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
@@ -378,6 +382,7 @@ public final class SoulcererUtils {
             manaStorage.setCurrentMana(soulMode ? 0.0F : targetResource);
         }
         PlayerUtils.syncMana2Client(player);
+        PortEventHandler.postEvent(new SoulModeChangedEvent(player, soulMode));
         return true;
     }
 
@@ -766,6 +771,7 @@ public final class SoulcererUtils {
         SoulSkillStorage.of(player).getUnlockedSoulSkills().put(skill.getId(), skill);
         refreshSoulSkills(player);
         SoulSkillSyncPacketS2C.sendToClient(player);
+        PortEventHandler.postEvent(new SoulSkillLearnedEvent(player, skill));
         return true;
     }
 
@@ -1171,7 +1177,7 @@ public final class SoulcererUtils {
         if (!isSoulSkillAvailable(player, skill.getId()) || getSoulSkillCooldown(player, skill.getId()) > 0 || !skill.canUse(player, skillStack)) {
             return rejectSoulSkillUse(player, availabilityChanged);
         }
-        if (!castSoulSkill(player, skillStack)) {
+        if (!castSoulSkill(player, skillStack, false)) {
             return rejectSoulSkillUse(player, availabilityChanged);
         }
         /// 束魂锁链 / 魂术轮转：饰品与被动各自的联动
@@ -1180,8 +1186,10 @@ public final class SoulcererUtils {
     }
 
     /// 一次成功的单体施放：结算耗魂、冷却、两端效果与生命代偿；取消时返回 false。
-    private static boolean castSoulSkill(ServerPlayer player, SoulSkillStack skillStack) {
+    private static boolean castSoulSkill(ServerPlayer player, SoulSkillStack skillStack, boolean triggered) {
         SoulSkill skill = skillStack.getSoulSkill();
+        if (PortEventHandler.postEventWithReturn(new SoulSkillCastEvent.Pre(player, skill, triggered)).isCanceled())
+            return false;
         float healthCost = prepareSoulConsumption(player, skill.consumesSoulInternally() ? 0.0F : getSoulSkillCost(player, skillStack));
         if (healthCost < 0.0F) {
             return false;
@@ -1202,6 +1210,7 @@ public final class SoulcererUtils {
         SoulSkillSyncPacketS2C.sendToClient(player);
         SoulSkillUsePacketS2C.sendToClient(player, castStack);
         applySoulOverdraft(player, healthCost);
+        PortEventHandler.postEvent(new SoulSkillCastEvent.Post(player, skill, triggered));
         return true;
     }
 
@@ -1240,7 +1249,7 @@ public final class SoulcererUtils {
                 || getSoulSkillCooldown(player, skill.getId()) > 0 || !skill.canUse(player, stack)) {
             return;
         }
-        castSoulSkill(player, stack);
+        castSoulSkill(player, stack, true);
     }
 
     private static boolean rejectSoulSkillUse(ServerPlayer player, boolean availabilityChanged) {
@@ -1423,6 +1432,8 @@ public final class SoulcererUtils {
             }
         }
         learnSoulSkillsOnRitual(player);
+        SoulSkillSyncPacketS2C.sendToClient(player);
+        PortEventHandler.postEvent(new SoulRitualChangedEvent(player, previous, current));
     }
 
     public static void learnSoulSkillsOnRitual(ServerPlayer player) {

@@ -8,8 +8,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import org.confluence.mod.api.event.npc.NPCMoodEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.entity.npc.BaseNPC;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,6 +101,13 @@ public final class NPCMood {
             factors.add(Component.translatable("gui.confluence.mood.evil_biome"));
         value = environment.housing() != MoodEnvironment.HousingStatus.HOUSED || environment.evilBiome() ? 50 : total;
         reasons = List.copyOf(factors);
+    }
+
+    public void evaluate(BaseNPC npc, MoodEnvironment environment) {
+        evaluate(environment);
+        var event = PortEventHandler.postEventWithReturn(new NPCMoodEvent(npc, environment, value, new ArrayList<>(reasons)));
+        value = event.getValue();
+        reasons = List.copyOf(event.getReasons());
     }
 
     private int calculateNeighbors(Iterable<BaseNPC> neighbors, List<Component> factors) {

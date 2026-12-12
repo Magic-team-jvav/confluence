@@ -16,9 +16,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
@@ -35,6 +33,7 @@ import org.confluence.lib.util.LibMathUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.api.event.SoulOverdraftEvent;
 import org.confluence.mod.api.event.bestiary.ToBeBestiaryEntryEvent;
+import org.confluence.mod.api.event.ranged.ArrowSelectionEvent;
 import org.confluence.mod.api.summon.OwnedSummon;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.*;
@@ -552,6 +551,11 @@ public final class LivingEntityEvents {
         LivingEntity living = event.getEntity();
         event.setProjectileItemStack(ExtraInventory.getProjectile(event.getProjectileItemStack(), event.getProjectileWeaponItemStack(), living));
 
+        if (living instanceof Player player && (event.getProjectileWeaponItemStack().getItem() instanceof BowItem
+                || event.getProjectileWeaponItemStack().getItem() instanceof CrossbowItem)) {
+            var selection = new ArrowSelectionEvent(player, event.getProjectileWeaponItemStack(), event.getProjectileItemStack());
+            event.setProjectileItemStack(PortEventHandler.postEventWithReturn(selection).getAmmo());
+        }
         ItemStack projectileItemStack = event.getProjectileItemStack();
         if (!projectileItemStack.isEmpty() && living instanceof Player player && PlayerUtils.shouldSkipConsumeAmmo(player)) {
             event.setProjectileItemStack(projectileItemStack.copy());

@@ -49,8 +49,10 @@ import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.recipe.ItemStackHandlerRecipeInput;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.api.event.world.OreRevealEvent;
 import org.confluence.mod.client.model.block.AltarBlockModel;
 import org.confluence.mod.common.ModCommonConfigs;
+import org.confluence.mod.common.block.natural.StepRevealingBlock;
 import org.confluence.mod.common.data.saved.ConfluenceData;
 import org.confluence.mod.common.init.ModRecipes;
 import org.confluence.mod.common.init.ModTags;
@@ -61,6 +63,7 @@ import org.confluence.mod.common.recipe.AltarRecipe;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.ModUtils;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.common.extensions.IPortItemStackExtension;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -135,6 +138,8 @@ public class AltarBlock extends BaseEntityBlock {
                         "event.confluence.reveal_step" + data.getRevealStep()
                 ).withColor(GlobalColors.MESSAGE.get());
                 serverLevel.getServer().getPlayerList().broadcastSystemMessage(msg, false);
+                int step = data.getRevealStep();
+                PortEventHandler.postEvent(new OreRevealEvent(serverPlayer, pos, step, List.of(StepRevealingBlock.PAIRS.get()[step])));
             }
             if (tool.is(HammerItems.PWNHAMMER.get())) {
                 AchievementUtils.awardAchievement(serverPlayer, "begone_evil");

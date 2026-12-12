@@ -35,6 +35,7 @@ import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.entity.projectile.PlanteraProjectile;
 import org.confluence.mod.common.entity.projectile.PlanteraProjectile.Variant;
@@ -60,6 +61,11 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.*;
 
 public class Plantera extends BaseBoss implements GeoEntity {
+    /// 花钩寻找可抓附方块的范围，单位格。
+    private static final double HOOK_SEARCH_RANGE = 48.0;
+    /// 藤钩与本体之间允许的最大牵引长度，单位格。
+    private static final double HOOK_TETHER_LENGTH = 48.0;
+
     // 本体、花钩和藤蔓共用的模型倍率，同时用于注册碰撞箱。
     public static final float MODEL_SCALE = 1.5F;
     // 六根藤蔓沿花萼内侧分布，根部与花冠使用同一渲染姿态。
@@ -72,10 +78,6 @@ public class Plantera extends BaseBoss implements GeoEntity {
     static final int TENTACLES_PER_HOOK = 3;
     // 本体槽位排在花钩槽位之前，死亡标记也使用同一套下标。
     static final int TENTACLE_COUNT = BODY_TENTACLE_COUNT + HOOK_COUNT * TENTACLES_PER_HOOK;
-    /// 钩爪搜索与系绳最大长度均为 48 方块；移动速度和加速度单位为方块/tick。
-    private static final double HOOK_SEARCH_RANGE = 48.0;
-    /// 藤钩与本体之间允许的最大牵引长度，单位格。
-    private static final double HOOK_TETHER_LENGTH = 48.0;
     /// 一阶段移动速度上限，单位格/tick。
     public static final double PHASE_ONE_MOVE_SPEED = 0.195;
     /// 二阶段移动速度上限，单位格/tick。
@@ -86,8 +88,6 @@ public class Plantera extends BaseBoss implements GeoEntity {
     public static final double ENRAGED_PHASE_TWO_MOVE_SPEED = 0.819;
     /// 追踪目标时每 tick 的速度调整幅度。
     private static final double MOVE_ACCELERATION = 0.1;
-    /// 被击毁的触手开始重建前的基础等待时间，单位 tick。
-    private static final int TENTACLE_REBUILD_BASE_COOLDOWN = 100;
 
     /// 每次寻找可用钩索锚点的随机尝试次数。
     private static final int HOOK_SEARCH_ATTEMPTS = 18;
@@ -114,12 +114,6 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private static final int POISON_COOLDOWN_COST = 30;
     // 刺球额外扣除的普攻计时点数，限制连续弹跳物的密度。
     private static final int THORN_COOLDOWN_COST = 120;
-    // 低于此生命比例时普攻才会抽取毒种子或刺球。
-    private static final float SPECIAL_SEED_THRESHOLD = 0.8F;
-    // 种子出膛速度（格/tick）。
-    private static final double SEED_SPEED = 1.1;
-    // 刺球出膛速度（格/tick）。
-    private static final double THORN_SPEED = 0.85;
     // 转阶段暂停战斗的 tick 数，血条帧率由客户端样式控制。
     private static final int TRANSFORM_TICKS = 24;
     // 一阶段两次特殊招式之间的追击时间（tick）。
@@ -136,16 +130,12 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private static final int SPORE_COMBO_TICKS = 160;
     // 一次喷泉向周围抛出的孢子数量。
     private static final int SPORE_COUNT = 20;
-    // 独立连射或传奇联动的弹数。
-    private static final int BARRAGE_SHOTS = 20;
     // 非传奇联动的弹数，为完整连射的三成。
     private static final int COMBO_SHOTS = 6;
     // 连射相邻两发的间隔（tick）。
     private static final int BARRAGE_INTERVAL = 3;
     // 同一目标连续无伤多少 tick 后允许强化攻击。
     private static final int UNHURT_TICKS = 400;
-    // 成功见光回血后的冷却（tick）。
-    private static final int SUNLIGHT_HEAL_COOLDOWN = 3600;
     // 寻光被打断后的冷却（tick）。
     private static final int SUNLIGHT_INTERRUPT_COOLDOWN = 6000;
     // 打断窗口内所需的有效受击次数。
@@ -164,14 +154,8 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private static final int MAX_DASH_WINDUP_TICKS = 20;
     // 每段冲刺持续时间（tick）。
     private static final int DASH_TICKS = 12;
-    // 冲刺基础速度（格/tick），狂暴时另乘冲刺倍率。
-    private static final double DASH_SPEED = 1.25;
-    // 二阶段恢复结束后，目标达到这个距离（格）便优先冲刺。
-    private static final double PURSUIT_DASH_DISTANCE = 12.0;
     // 一次扇形撒播的落地种子数量。
     private static final int PLANTING_SEEDS = 5;
-    // 浓花粉的伤害半径（格）。
-    private static final double POLLEN_RADIUS = 5.6;
     // 被风吹散后花粉的伤害半径（格）。
     private static final double THIN_POLLEN_RADIUS = 8.4;
     // 浓花粉开始被吹向目标时的速度（格/tick）。
@@ -182,14 +166,8 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private static final int POLLEN_LIFETIME = 150;
     // 同一团花粉两次伤害检测之间的间隔（tick）。
     private static final int POLLEN_INTERVAL = 10;
-    // 浓花粉的单次基础伤害，稀释后减半。
-    private static final float POLLEN_DAMAGE = 6;
     // 浓花粉命中时施加减速、失明和中毒的时长（tick）。
     private static final int POLLEN_EFFECT_TICKS = 65;
-    // 强化期间每次有效命中触发定身的概率。
-    private static final float ROOT_CHANCE = 0.1F;
-    // 基础定身时长（tick），传奇翻倍。
-    private static final int ROOT_TICKS = 60;
     private static final ResourceLocation POLLEN_PARTICLE = Confluence.asResource("plantera_pollen_cloud_1");
 
     private static final String PHASE_TAG = "Phase";
@@ -199,6 +177,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
     public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("plantera_phase2");
     public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("plantera_transition");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
+    private final Balance balance = bossBalance(Balance.class);
     private int idlePhase = -1;
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final List<PollenCloud> pollen = new ArrayList<>();
@@ -324,7 +303,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
     @Override
     protected void updateHealthPhase() {
-        if (getPhase() == 0 && getHealth() / getMaxHealth() <= 0.5F) {
+        if (getPhase() == 0 && getHealth() / getMaxHealth() <= balance.phaseTwoHealth()) {
             entityData.set(DATA_PHASE, 1);
             begin(CombatState.TRANSFORM);
             broadcastPhaseTransition();
@@ -365,7 +344,8 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     public void reportSporeHit(LivingEntity victim) {
-        if (victim instanceof Player && combatState == CombatState.SPORES) skillHit = true;
+        if ((victim instanceof Player || victim == combatTarget) && combatState == CombatState.SPORES)
+            skillHit = true;
         applyRoot(victim);
     }
 
@@ -400,7 +380,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
             case DASH -> dash();
             case SPLITTING_SEED -> {
                 if (alignedForAttack() || actionTicks >= MAX_DASH_WINDUP_TICKS) {
-                    fire(Variant.SPLITTING_SEED, aim(combatTarget).scale(SEED_SPEED * 0.8));
+                    fire(Variant.SPLITTING_SEED, aim(combatTarget).scale(balance.seedSpeed() * 0.8));
                     begin(CombatState.RECOVER);
                 }
                 yield holdPosition();
@@ -453,7 +433,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
         hitWithBody();
         if (actionTicks < PHASE_TWO_RECOVERY) return false;
-        if (distanceToSqr(combatTarget) >= PURSUIT_DASH_DISTANCE * PURSUIT_DASH_DISTANCE) {
+        if (distanceToSqr(combatTarget) >= balance.pursuitDashDistance() * balance.pursuitDashDistance()) {
             startDash(1);
             return holdPosition();
         }
@@ -498,7 +478,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         if (getPhase() != 0 || getLookAngle().dot(aim(victim)) < FIRING_ALIGNMENT) return -1;
         Variant variant = Variant.SEED;
         int cooldownCost = 0;
-        if (getHealth() < getMaxHealth() * SPECIAL_SEED_THRESHOLD) {
+        if (getHealth() < getMaxHealth() * balance.specialSeedThreshold()) {
             if (getRandom().nextInt(isExpert() ? 2 : 4) == 0) {
                 variant = Variant.POISON_SEED;
                 cooldownCost = POISON_COOLDOWN_COST;
@@ -507,7 +487,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
                 cooldownCost = THORN_COOLDOWN_COST;
             }
         }
-        double speed = variant == Variant.THORN_BALL ? THORN_SPEED : SEED_SPEED;
+        double speed = variant == Variant.THORN_BALL ? balance.thornSpeed() : balance.seedSpeed();
         fire(variant, getLookAngle().scale(speed));
         return cooldownCost;
     }
@@ -516,8 +496,10 @@ public class Plantera extends BaseBoss implements GeoEntity {
         int miss = cloud ? POLLEN_MISS_TICKS : SPORE_MISS_TICKS;
         int delay = cloud ? POLLEN_COMBO_TICKS : SPORE_COMBO_TICKS;
         if (actionTicks == miss) {
-            boolean hit = cloud ? pollen.stream().anyMatch(p -> p.cast == pollenCast && p.hitPlayer) : skillHit;
-            float chance = cloud ? difficultyChance(0.35F, 0.50F, 0.75F) : difficultyChance(0.10F, 0.30F, 0.50F);
+            boolean hit = cloud ? pollen.stream().anyMatch(p -> p.cast == pollenCast && p.hitVictim) : skillHit;
+            float chance = cloud
+                    ? difficultyChance(balance.classicPollenComboChance(), balance.expertPollenComboChance(), balance.masterPollenComboChance())
+                    : difficultyChance(balance.classicSporeComboChance(), balance.expertSporeComboChance(), balance.masterSporeComboChance());
             if (!hit && getRandom().nextFloat() < chance) comboTicks = delay;
             else begin(CombatState.RECOVER);
         }
@@ -542,7 +524,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
             actionTicks--;
             return holdPosition();
         }
-        int shots = combo && !isLegendary() ? COMBO_SHOTS : BARRAGE_SHOTS;
+        int shots = combo && !isLegendary() ? COMBO_SHOTS : balance.barrageShots();
         if ((actionTicks - 1) % BARRAGE_INTERVAL == 0) {
             shootBasic(combatTarget);
             if (actionTicks == 1 && combo && comboPollenCast != 0) {
@@ -563,7 +545,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         }
         if (level.canSeeSky(blockPosition())) {
             setHealth(getMaxHealth());
-            sunlightCooldown = SUNLIGHT_HEAL_COOLDOWN;
+            sunlightCooldown = balance.sunlightHealCooldown();
             begin(CombatState.RECOVER);
             return holdPosition();
         }
@@ -599,7 +581,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private boolean windUpDash() {
         // 远处目标持续移动时，转向对齐不能无限延长冲刺蓄力。
         if (actionTicks >= DASH_WINDUP_TICKS && (alignedForAttack() || actionTicks >= MAX_DASH_WINDUP_TICKS)) {
-            dashVelocity = aim(combatTarget).scale(DASH_SPEED * (isEnraged() ? 1.4 : 1));
+            dashVelocity = aim(combatTarget).scale(balance.dashSpeed() * (isEnraged() ? 1.4 : 1));
             begin(CombatState.DASH);
             setDeltaMovement(dashVelocity);
             return true;
@@ -679,8 +661,8 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private void applyRoot(LivingEntity victim) {
-        if (victim == combatTarget && unhurtTicks >= UNHURT_TICKS && getRandom().nextFloat() < ROOT_CHANCE) {
-            victim.addEffect(new MobEffectInstance(ModEffects.WEBBED.get(), isLegendary() ? ROOT_TICKS * 2 : ROOT_TICKS));
+        if (victim == combatTarget && unhurtTicks >= UNHURT_TICKS && getRandom().nextFloat() < balance.rootChance()) {
+            victim.addEffect(new MobEffectInstance(ModEffects.WEBBED.get(), isLegendary() ? balance.rootTicks() * 2 : balance.rootTicks()));
         }
     }
 
@@ -729,7 +711,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         private Vec3 velocity = Vec3.ZERO;
         private int age;
         private boolean thinned;
-        private boolean hitPlayer;
+        private boolean hitVictim;
 
         private PollenCloud(int cast, Vec3 center) {
             this.cast = cast;
@@ -747,20 +729,22 @@ public class Plantera extends BaseBoss implements GeoEntity {
             if (++age >= POLLEN_LIFETIME) return true;
             center = center.add(velocity);
             velocity = velocity.scale(POLLEN_WIND_DECAY);
-            double radius = thinned ? THIN_POLLEN_RADIUS : POLLEN_RADIUS;
+            double radius = thinned ? THIN_POLLEN_RADIUS : balance.pollenRadius();
             if ((age - 1) % POLLEN_INTERVAL == 0) emitPollen(center, radius, thinned);
             if (age % POLLEN_INTERVAL != 0) return false;
-            for (Player player : level.getEntitiesOfClass(Player.class, new AABB(center, center).inflate(radius))) {
-                if (player.distanceToSqr(center) > radius * radius || !LibEntityUtils.canMobHit(Plantera.this, player))
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius))) {
+                if (victim.distanceToSqr(center) > radius * radius
+                        || !(victim instanceof Player || victim == combatTarget)
+                        || !LibEntityUtils.canMobHit(Plantera.this, victim))
                     continue;
-                if (!player.hurt(damageSources().mobAttack(Plantera.this), (float) (POLLEN_DAMAGE * (thinned ? 0.5 : 1.0) * CreatureDifficultyScaling.attackMultiplier(Plantera.this))))
+                if (!victim.hurt(damageSources().mobAttack(Plantera.this), (float) (balance.pollenDamage() * (thinned ? 0.5 : 1.0) * CreatureDifficultyScaling.attackMultiplier(Plantera.this))))
                     continue;
-                hitPlayer = true;
+                hitVictim = true;
                 if (!thinned) {
-                    applyRoot(player);
-                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, POLLEN_EFFECT_TICKS, 1));
-                    player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, POLLEN_EFFECT_TICKS));
-                    player.addEffect(new MobEffectInstance(MobEffects.POISON, POLLEN_EFFECT_TICKS));
+                    applyRoot(victim);
+                    victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, POLLEN_EFFECT_TICKS, 1));
+                    victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, POLLEN_EFFECT_TICKS));
+                    victim.addEffect(new MobEffectInstance(MobEffects.POISON, POLLEN_EFFECT_TICKS));
                 }
             }
             return false;
@@ -892,7 +876,9 @@ public class Plantera extends BaseBoss implements GeoEntity {
                 : PHASE_TWO_MOVE_SPEED;
         maximumSpeed = stateParameters(isEnraged() ? Temperament.ENRAGED : Temperament.CALM)
                 .behavior().moveSpeedOr(maximumSpeed);
-        if (getPhase() >= 1 && getHealth() < getMaxHealth() * 0.25F) maximumSpeed *= 1.4;
+        if (getPhase() >= 1 && getHealth() < getMaxHealth() * balance.lowHealthSpeedThreshold()) {
+            maximumSpeed *= balance.lowHealthSpeedMultiplier();
+        }
         if (isFtw()) {
             maximumSpeed *= 1.15;
             acceleration = acceleration.scale(PHASE_TWO_ACCELERATION_MULTIPLIER);
@@ -972,7 +958,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
             }
             if (missing < 0) {
                 regenerationTicks[group] = 0;
-            } else if (++regenerationTicks[group] >= TENTACLE_REBUILD_BASE_COOLDOWN * (alive + 1)
+            } else if (++regenerationTicks[group] >= balance.tentacleRebuildBaseCooldown() * (alive + 1)
                     && spawnTentacle(server, missing)) {
                 destroyedTentacles &= ~(1L << missing);
                 regenerationTicks[group] = 0;
@@ -1111,7 +1097,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
             entry.putInt("Cast", cloud.cast);
             entry.putInt("Age", cloud.age);
             entry.putBoolean("Thinned", cloud.thinned);
-            entry.putBoolean("Hit", cloud.hitPlayer);
+            entry.putBoolean("Hit", cloud.hitVictim);
             saveVector(entry, "Center", cloud.center);
             saveVector(entry, "Velocity", cloud.velocity);
             clouds.add(entry);
@@ -1155,7 +1141,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
                 cloud.velocity = loadVector(entry, "Velocity");
                 cloud.age = entry.getInt("Age");
                 cloud.thinned = entry.getBoolean("Thinned");
-                cloud.hitPlayer = entry.getBoolean("Hit");
+                cloud.hitVictim = entry.getBoolean("Hit");
                 pollen.add(cloud);
             }
         }
@@ -1193,4 +1179,38 @@ public class Plantera extends BaseBoss implements GeoEntity {
         }
     }
 
+    /// @param tentacleRebuildBaseCooldown 被击毁的触手开始重建前的基础等待时间，单位 tick。
+    /// @param specialSeedThreshold        低于此生命比例时普攻才会抽取毒种子或刺球。
+    /// @param seedSpeed                   种子出膛速度（格/tick）。
+    /// @param thornSpeed                  刺球出膛速度（格/tick）。
+    /// @param barrageShots                独立连射或传奇联动的弹数。
+    /// @param sunlightHealCooldown        成功见光回血后的冷却（tick）。
+    /// @param dashSpeed                   冲刺基础速度（格/tick），狂暴时另乘冲刺倍率。
+    /// @param pursuitDashDistance         二阶段恢复结束后，目标达到这个距离（格）便优先冲刺。
+    /// @param pollenDamage                花粉每次结算的专家基础伤害。
+    /// @param pollenRadius                浓花粉的伤害半径（格）。
+    /// @param rootChance                  强化期间每次有效命中触发定身的概率。
+    /// @param rootTicks                   基础定身时长（tick），传奇翻倍。
+    /// @param phaseTwoHealth              进入第二阶段的剩余生命比例。
+    /// @param lowHealthSpeedThreshold     第二阶段进一步提速时的剩余生命比例。
+    /// @param lowHealthSpeedMultiplier    第二阶段低血量移速倍率。
+    /// @param classicPollenComboChance    经典难度花粉未命中后触发联动的概率。
+    /// @param expertPollenComboChance     专家难度花粉未命中后触发联动的概率。
+    /// @param masterPollenComboChance     大师及以上难度花粉未命中后触发联动的概率。
+    /// @param classicSporeComboChance     经典难度孢子未命中后触发联动的概率。
+    /// @param expertSporeComboChance      专家难度孢子未命中后触发联动的概率。
+    /// @param masterSporeComboChance      大师及以上难度孢子未命中后触发联动的概率。
+    public record Balance(
+            int tentacleRebuildBaseCooldown, float specialSeedThreshold, double seedSpeed,
+            double thornSpeed,
+            int barrageShots, int sunlightHealCooldown, double dashSpeed,
+            double pursuitDashDistance,
+            float pollenDamage, double pollenRadius, float rootChance, int rootTicks,
+            float phaseTwoHealth,
+            float lowHealthSpeedThreshold, double lowHealthSpeedMultiplier,
+            float classicPollenComboChance,
+            float expertPollenComboChance, float masterPollenComboChance,
+            float classicSporeComboChance,
+            float expertSporeComboChance, float masterSporeComboChance
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

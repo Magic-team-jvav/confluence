@@ -1,0 +1,214 @@
+#version 150
+uniform sampler2D SceneColor;
+uniform sampler2D SceneDepth;
+uniform float GameTime;
+uniform vec4 ColorModulator;
+in vec2 texCoord0;
+flat in vec3 diskNormal;
+flat in float effectWeight;
+out vec4 fragColor;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+    vec2 c = floor(p), w = fract(p);
+    w = w * w * (3.0 - 2.0 * w);
+    return mix(mix(hash(c), hash(c + vec2(1, 0)), w.x),
+               mix(hash(c + vec2(0, 1)), hash(c + vec2(1, 1)), w.x), w.y);
+}
+// 以黑洞阴影半径为尺度。远处偏折随距离衰减，临近阴影边缘时加快弯曲。
+vec2 lensDeflection(vec2 p) {
+    float r = max(length(p), 0.46);
+    float ratio = 0.46 / r;
+    float angle = -log(max(1.0 - ratio, 0.025)) - 0.23 * ratio;
+    return p / r * angle * (1.0 - smoothstep(1.5, 3.8, r));
+}
+
+// 从黑洞中心平面分别向相机和远处积分。远侧采样沿偏折方向前进，近侧按从近到远合成。
+vec4 directDisk(vec2 p, vec3 normal, vec3 diskX, vec3 diskY, float time, vec3 direction) {
+    const float outerRadius = 4.65;
+    const float halfHeight = 0.12;
+    bool farSide = direction.z < 0.0;
+    vec3 origin = vec3(p, 0.0);
+    float projection = dot(origin, direction);
+    float high = sqrt(max(0.0, projection * projection + outerRadius * outerRadius - dot(p, p))) - projection;
+    float low = 0.0;
+    float planeOffset = dot(origin, normal);
+    float slope = dot(direction, normal);
+    if (abs(slope) > 0.0001) {
+        vec2 slab = (vec2(-halfHeight, halfHeight) - planeOffset) / slope;
+        low = max(low, min(slab.x, slab.y));
+        high = min(high, max(slab.x, slab.y));
+    } else if (abs(planeOffset) > halfHeight) return vec4(0.0);
+    if (!farSide) low = max(low, sqrt(max(0.0, 0.46 * 0.46 - dot(p, p))));
+    if (high <= low) return vec4(0.0);
+    vec3 color = vec3(0.0);
+    float transmittance = 1.0;
+    float stepSize = (high - low) / 24.0;
+    // 掠视时视线会沿薄盘走得很远，限制累积亮度以保留远端的渐隐。
+    float grazing = mix(0.43, 1.0, smoothstep(0.0, 0.26, abs(normal.z)));
+    for (int i = 0; i < 24; ++i) {
+        float travel = (float(i) + 0.5) * stepSize;
+        vec3 samplePos = origin + direction * (farSide ? low + travel : high - travel);
+        float height = dot(samplePos, normal);
+        vec2 orbit = vec2(dot(samplePos, diskX), dot(samplePos, diskY));
+        float radius = length(orbit);
+        float edge = smoothstep(0.44, 0.61, radius) * (1.0 - smoothstep(1.25, outerRadius, radius));
+        // 内盘的远侧已由弯曲光线积分，交界处平滑过渡，避免叠画。
+        if (farSide) edge *= smoothstep(0.85, 1.51, radius);
+        float phase = atan(orbit.y, orbit.x) - time + 1.8 * log(1.0 + radius);
+        vec2 flow = vec2(cos(phase), sin(phase));
+        float ripple = noise(flow * 5.0 + radius * 4.0);
+        float threads = noise(flow * 7.0 + (radius * 32.0 + ripple * 1.8) * vec2(0.65, 0.76));
+        float finer = noise(flow * 14.0 + (radius * 51.0 + ripple * 2.3) * vec2(-0.8, 0.6));
+        float streak = smoothstep(0.24, 0.81, 0.65 * threads + 0.35 * finer);
+
+        float outer = smoothstep(0.8, 3.7, radius);
+        float spine = height / mix(0.031, 0.038, outer);
+        float dust = (height - (ripple - 0.5) * 0.035) / mix(0.052, 0.11, outer);
+        float spiral = 0.68 + 0.32 * cos(2.0 * phase + ripple);
+        float ridge = exp(-spine * spine) * (0.28 + 0.72 * streak) * spiral;
+        float haze = exp(-2.0 * dust * dust) * 0.10 * streak;
+        float opacity = 1.0 - exp(-stepSize * edge * (ridge + haze) * (18.0 * grazing) * (1.0 - 0.72 * outer));
+        vec3 gas = mix(vec3(0.92, 0.61, 0.36), vec3(1.0, 0.96, 0.87),
+                       1.0 - smoothstep(0.8, 4.0, radius));
+        color += transmittance * opacity * gas;
+        transmittance *= 1.0 - opacity;
+    }
+    return vec4(color, 1.0 - transmittance);
+}
+
+void main() {
+    if (texCoord0.x >= 32.0) {
+        vec2 uv = texCoord0 - vec2(32.0, 0.0);
+        float distanceFromRing = abs(length(uv * 2.0 - 1.0) - 0.83);
+        float edge = 1.0 - smoothstep(0.016, 0.041, distanceFromRing);
+        float halo = 1.0 - smoothstep(0.02, 0.15, distanceFromRing);
+        float opacity = (edge * 0.76 + halo * 0.24) * effectWeight;
+        if (opacity < 0.005) discard;
+        vec3 gold = mix(vec3(1.0, 0.58, 0.22), vec3(1.0, 0.97, 0.82), edge);
+        fragColor = vec4(gold, opacity);
+        return;
+    }
+    bool split = texCoord0.x >= 16.0;
+    float splitOffset = split ? 16.0 : 0.0;
+    float channel = texCoord0.x - splitOffset;
+    bool emissionPass = channel >= 8.0;
+    float pass = emissionPass ? 8.0 : 0.0;
+    bool corePass = channel - pass >= 2.0;
+    vec2 uv = texCoord0 - vec2(splitOffset + pass + (corePass ? 2.0 : 0.0), 0.0);
+    vec2 diskPosition = (uv * 2.0 - 1.0) * (corePass ? 0.50 : 4.8);
+    // 将盘面坐标换算为屏幕像素，保留相机翻转方向。
+    mat2 pixelToDisk = mat2(dFdx(diskPosition), dFdy(diskPosition));
+    if (length(diskPosition) > 4.72) discard;
+    vec2 p = diskPosition;
+    // 锯缝随同一颗黑洞进入劈开状态，核心两侧轻微分离，盘缘保持连续。
+    if (split && length(p) < 0.68) {
+        float seam = p.x + 0.24 * p.y;
+        float gap = 0.046 * smoothstep(0.0, 1.0, effectWeight) * (1.0 - smoothstep(0.45, 0.68, length(p)));
+        if (abs(seam) < gap) {
+            fragColor = vec4(vec3(0.0), 1.0);
+            return;
+        }
+        p.x -= sign(seam) * gap;
+    }
+    // 每秒旋转 1.5 圈。先取周期内的相位，避免累计时间拉伸噪声。
+    float collapse = split ? 0.0 : effectWeight;
+    // 外盘先向内卷，亮环随后收紧。额外转角随坍缩加速，切换阶段时保持连续。
+    float infall = smoothstep(0.0, 0.83, collapse);
+    float r = length(p), t = 6.2831853 * (fract(GameTime * 1800.0) + 1.5 * collapse * collapse);
+    float blur = max(fwidth(r), 0.001);
+    float core = 1.0 - smoothstep(0.46 - blur, 0.46 + blur, r);
+    // 只有完全不透明的核心写深度，软边和吸积盘仍保留透明混合。
+    if (corePass) {
+        if (core < 1.0) discard;
+        fragColor = vec4(vec3(0.0), 1.0);
+        return;
+    }
+    // 沿弯曲的视线累计穿过气体层的长度，分别绘制前盘和远侧盘像。
+    vec3 pos = vec3(diskPosition * 1.49, 2.5);
+    vec3 ray = vec3(0.0, 0.0, -1.0);
+    vec3 normal = diskNormal;
+    vec3 basisAxis = abs(normal.z) < 0.98 ? vec3(0, 0, 1) : vec3(0, 1, 0);
+    vec3 diskX = normalize(cross(normal, basisAxis));
+    vec3 diskY = cross(diskX, normal);
+    vec3 radiance = vec3(0.0);
+    float transmission = 1.0;
+    for (int i = 0; i < 56 && r < 1.62; ++i) {
+        float distance2 = dot(pos, pos);
+        if (distance2 < 0.035 || pos.z < -2.5) break;
+        float stepSize = clamp(sqrt(distance2) * 0.12, 0.025, 0.28);
+        vec3 lateral = pos - ray * dot(pos, ray);
+        ray = normalize(ray - lateral * (0.36 * stepSize / (distance2 * sqrt(distance2))));
+        vec3 next = pos + ray * stepSize;
+        float a = dot(pos, normal), b = dot(next, normal);
+        float thickness = 0.065;
+        if (min(a, b) < thickness && max(a, b) > -thickness) {
+            float slope = abs(a - b);
+            float inside = slope < 0.00001 ? 1.0 : clamp((min(max(a, b), thickness) - max(min(a, b), -thickness)) / slope, 0.0, 1.0);
+            vec3 hit = mix(pos, next, slope < 0.00001 ? 0.5 : clamp(a / (a - b), 0.0, 1.0));
+            float radius = length(hit);
+            float density = smoothstep(0.49, 0.62, radius) * (1.0 - smoothstep(0.70, 1.51, radius));
+            density *= (1.0 - smoothstep(-0.26, 0.05, hit.z)) * (1.0 - smoothstep(1.35, 1.62, r));
+            vec3 tangent = normalize(cross(normal, hit));
+            float approaching = dot(-ray, tangent);
+            float boost = 1.0 + 0.45 * approaching / sqrt(max(radius, 0.49));
+            float azimuth = atan(dot(hit, diskY), dot(hit, diskX));
+            float phase = azimuth - t + 1.8 * log(1.0 + radius);
+            vec2 orbit = vec2(cos(phase), sin(phase));
+            float cloud = noise(orbit * 4.0 + radius * 5.0);
+            float grain = noise(vec2(radius * 31.0 + cloud * 2.0, orbit.y * 3.0));
+            float band = 1.0 - exp(-inside * stepSize * density * (3.0 + 5.0 * grain + 3.0 * cloud));
+            radiance += transmission * band * boost * mix(vec3(0.97, 0.65, 0.38), vec3(1.0, 0.95, 0.85), band);
+            transmission *= 1.0 - band;
+        }
+        pos = next;
+    }
+    // 近侧尘带盖在远侧弧像上。核心遮挡背后的盘面，只让前景尘气跨过。
+    vec2 deflection = lensDeflection(diskPosition);
+    float diskScale = 1.0 - 0.72 * infall;
+    vec2 diskSample = diskPosition / diskScale;
+    if (core < 1.0) {
+        vec4 farDisk = directDisk(diskSample, normal, diskX, diskY, t, normalize(vec3(-deflection, -1.0)));
+        radiance += transmission * farDisk.rgb;
+        transmission *= 1.0 - farDisk.a;
+    }
+    vec4 foreground = directDisk(diskSample, normal, diskX, diskY, t, vec3(0.0, 0.0, 1.0));
+    radiance = foreground.rgb + (1.0 - foreground.a) * radiance * (1.0 - core);
+    transmission *= 1.0 - foreground.a;
+    float ring = 0.25 * exp(-abs(r - 0.46) / max(blur, 0.006));
+    radiance += vec3(1.0, 0.74, 0.46) * ring;
+    // 落入内盘的气体在视界外积亮，最后随黑核一同消失。
+    float rim = infall * exp(-abs(r - mix(0.85, 0.48, infall)) / 0.09);
+    radiance += rim * vec3(1.0, 0.88, 0.64);
+    ring += rim;
+    float alpha = max(core, clamp(1.0 - transmission + ring, 0.0, 1.0));
+    // 偏折跨过中心时出现倒像。分裂时仍共用同一条光轴，只有背景参与扭曲。
+    if (!emissionPass && core < 1.0 && length(diskPosition) < 3.8) {
+        vec2 size = vec2(textureSize(SceneColor, 0));
+        const float backgroundDistance = 2.7;
+        vec2 offset = inverse(pixelToDisk) * (deflection * backgroundDistance);
+        vec2 src = (gl_FragCoord.xy - offset) / size;
+        vec2 edge = min(src, 1.0 - src);
+        // 屏幕外没有可用的远景，倒像逐渐隐入阴影，避免突然切回未偏折的地平线。
+        float weight = smoothstep(0.0, 0.085, min(edge.x, edge.y));
+        float shadow = (1.0 - smoothstep(0.58, 1.32, length(diskPosition))) * (1.0 - weight);
+        // 前景既不能被卷入倒像，也不能被偏折后的远景覆盖。
+        if ((weight > 0.0 || shadow > 0.0) && (weight == 0.0 || texture(SceneDepth, src).r >= gl_FragCoord.z)
+        && texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r >= gl_FragCoord.z) {
+            vec3 background = texture(SceneColor, clamp(src, 0.0, 1.0)).rgb;
+            vec3 light = min(radiance, vec3(alpha));
+            vec3 color = light + background * (1.0 - alpha) * weight;
+            float coverage = alpha + (1.0 - alpha) * (weight + shadow);
+            fragColor = vec4(color / coverage, coverage) * ColorModulator;
+            return;
+        }
+    }
+    if (alpha < 0.008) discard;
+    if (emissionPass) {
+        float brightness = max(radiance.r, max(radiance.g, radiance.b));
+        fragColor = vec4(clamp(radiance * smoothstep(0.26, 0.95, brightness), 0.0, 1.0), 1.0);
+        return;
+    }
+    vec3 diskColor = clamp(radiance / alpha, 0.0, 1.0);
+    fragColor = vec4(diskColor, alpha) * ColorModulator;
+}

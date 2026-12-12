@@ -4,6 +4,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -27,8 +28,10 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import org.confluence.lib.common.block.StateProperties;
+import org.confluence.mod.api.event.loot.ChestLootGeneratedEvent;
 import org.confluence.mod.common.init.block.ChestBlocks;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.Collections;
 import java.util.List;
@@ -147,6 +150,15 @@ public class BaseChestBlock extends ChestBlock {
 
         public BEntity(BlockEntityType<?> pType, BlockPos pPos, BlockState pBlockState) {
             super(pType, pPos, pBlockState);
+        }
+
+        @Override
+        public void unpackLootTable(@Nullable Player player) {
+            var key = lootTable;
+            super.unpackLootTable(player);
+            if (key != null && lootTable == null && level instanceof ServerLevel) {
+                PortEventHandler.postEvent(new ChestLootGeneratedEvent(this, key, player));
+            }
         }
 
         @Override

@@ -171,5 +171,10 @@ public enum PirateInvasionGameEvent implements GameEvent {
     }
 
     @Override
+    public boolean isInvasion() {
+        return true;
+    }
+
+    @Override
     public ResourceKey<PirateInvasionGameEvent> key() {return KEY;}
 }

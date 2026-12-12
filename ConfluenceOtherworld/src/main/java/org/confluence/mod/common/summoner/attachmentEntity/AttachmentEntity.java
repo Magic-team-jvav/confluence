@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.RegistryObject;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.api.event.summon.SummonAttackEvent;
 import org.confluence.mod.common.attachment.TargetCache;
 import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.component.prefix.ModPrefix;
@@ -20,6 +21,7 @@ import org.confluence.mod.mixed.Immunity;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.mesdag.portlib.event.PortEventHandler;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -124,9 +126,11 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
                 damageAmount *= 1.5F;
             }
             damageAmount = (float) (damageAmount * owner.getAttributeValue(LibAttributes.getSummonDamage()));
+            var event = new SummonAttackEvent(owner, target, logicalTarget, damageSource, damageAmount);
+            if (PortEventHandler.postEventWithReturn(event).isCanceled()) return false;
             immunityDuration = invincibleTime;
             try {
-                return Immunity.hurt(this, target, logicalTarget, damageSource, damageAmount);
+                return Immunity.hurt(this, target, logicalTarget, damageSource, event.getDamage());
             } finally {
                 immunityDuration = 0;
             }

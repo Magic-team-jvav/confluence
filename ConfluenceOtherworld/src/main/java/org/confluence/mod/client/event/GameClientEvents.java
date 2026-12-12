@@ -77,10 +77,7 @@ import org.confluence.mod.client.handler.*;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
 import org.confluence.mod.client.info.InfoRenderDispatcher;
-import org.confluence.mod.client.renderer.entity.DestroyerRenderer;
-import org.confluence.mod.client.renderer.entity.MartianOfficerRenderer;
-import org.confluence.mod.client.renderer.entity.TongueRenderer;
-import org.confluence.mod.client.renderer.entity.WallOfFleshRenderer;
+import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.bullet.BulletVfxManager;
 import org.confluence.mod.client.renderer.item.DungeonCompassRenderer;
 import org.confluence.mod.client.renderer.item.HomingBeeRenderer;
@@ -492,6 +489,7 @@ public final class GameClientEvents {
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             if (!AttachmentEntityRenderDispatcher.isShadowPass()) {
                 WholeModelTransparency.finishFrame();
+                PrimeVortexRenderer.renderEffects(event);
             }
         }
     }

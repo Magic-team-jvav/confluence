@@ -21,9 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/// 把玩家已完成的成就进度同步到客户端，供标题界面的成就界面与本地缓存使用。
-///
-/// 1.20.1 没有 `PlayerAdvancements.Data`，这里直接以 `Map<ResourceLocation, AdvancementProgress>` 承载。
+/// 同步已完成的成就，供标题界面的成就列表离线显示。
 public record AchievementsDataSyncPacketS2C(
         Map<ResourceLocation, AdvancementProgress> value) implements IPortPacket.S2C {
     public static final ResourceLocation ID = Confluence.asResource("achievements_data_sync");

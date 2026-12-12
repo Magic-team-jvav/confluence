@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.lib.ConfluenceMagicLib;
-import org.confluence.mod.api.event.AdditionalSoulEvent;
+import org.confluence.mod.api.event.soulcerer.AdditionalSoulEvent;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.mod.util.SoulcererUtils;

@@ -5,9 +5,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
 import org.confluence.mod.common.data.Team;
 
-/**
- * 玩家请求更换队伍或切换 PvP 时在服务端触发。取消后将原设置同步回发起请求的客户端。
- */
+/// 玩家请求更换队伍或切换 PvP 时在服务端触发。取消后将原设置同步回发起请求的客户端。
 @Cancelable
 public final class TeamSettingsChangeEvent extends PlayerEvent {
     private final Team previousTeam;

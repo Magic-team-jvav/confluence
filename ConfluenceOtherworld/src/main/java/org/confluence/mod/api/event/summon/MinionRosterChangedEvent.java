@@ -6,9 +6,7 @@ import org.confluence.mod.common.summoner.minion.Minion;
 
 import java.util.List;
 
-/**
- * 服务端完成栏位检查和移除操作后，每位玩家每刻最多触发一次。同一刻加入又移除的召唤物不计入变化。
- */
+/// 服务端完成栏位检查和移除操作后，每位玩家每刻最多触发一次。同一刻加入又移除的召唤物不计入变化。
 public final class MinionRosterChangedEvent extends PlayerEvent {
     private final List<Minion> added;
     private final List<Minion> removed;

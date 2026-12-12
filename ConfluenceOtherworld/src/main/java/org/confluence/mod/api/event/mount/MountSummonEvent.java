@@ -5,9 +5,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
 import org.confluence.mod.common.entity.mount.AbstractMountEntity;
 
-/**
- * 服务端从手中或坐骑槽召唤坐骑时触发。
- */
+/// 服务端从手中或坐骑槽召唤坐骑时触发。
 public abstract class MountSummonEvent extends PlayerEvent {
     private final AbstractMountEntity mount;
 
@@ -18,9 +16,7 @@ public abstract class MountSummonEvent extends PlayerEvent {
 
     public AbstractMountEntity getMount() {return mount;}
 
-    /**
-     * 坐骑已绑定主人，尚未加入世界。取消后本次召唤终止。
-     */
+    /// 坐骑已绑定主人，尚未加入世界。取消后本次召唤终止。
     @Cancelable
     public static final class Pre extends MountSummonEvent {
         public Pre(ServerPlayer player, AbstractMountEntity mount) {
@@ -28,9 +24,7 @@ public abstract class MountSummonEvent extends PlayerEvent {
         }
     }
 
-    /**
-     * 仅在坐骑加入世界且玩家成功骑乘后触发。
-     */
+    /// 仅在坐骑加入世界且玩家成功骑乘后触发。
     public static final class Post extends MountSummonEvent {
         public Post(ServerPlayer player, AbstractMountEntity mount) {
             super(player, mount);

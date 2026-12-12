@@ -78,6 +78,8 @@ public在protected上，protected在package-private上，package-private在priva
 字段初始化时final在上；
 字段设置值时要用this.field = value，获取值时直接用field；
 对于较短的条件加表达式可写一行，但较长的就必须用花括号且写多行，如果条件较长，则让if的括号也换行；
+方法定义中的方括号不能在一行，如`public BlockPos getPos() {return pos;}`就是非法的；
+枚举类定义也必须让其元素各自占一行，且统一大写；
 内部类只能在类结尾：
 
 ```java
@@ -123,6 +125,11 @@ public class A {
     }
     
     public record B(int value) {}
+
+    public enum Cause {
+        RANDOM_TICK,
+        BONEMEAL
+    }
 }
 ```
 
@@ -139,3 +146,5 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 非必要不许写全限定类名，要写类名
 
 不用Direction.values()而是用LibUtils.DIRECTIONS
+
+不使用/** */而是使用///来写注释

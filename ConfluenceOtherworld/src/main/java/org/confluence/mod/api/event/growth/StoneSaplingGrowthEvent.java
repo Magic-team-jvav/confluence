@@ -5,10 +5,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * 石树苗随机生长时在服务端触发，检查骨粉能否使用时两端都可能触发。
- * 允许生长后仍由树木生成器检查空间。
- */
+/// 石树苗随机生长时在服务端触发，检查骨粉能否使用时两端都可能触发。
+/// 允许生长后仍由树木生成器检查空间。
 public final class StoneSaplingGrowthEvent extends Event {
     private final LevelReader level;
     private final BlockPos pos;
@@ -24,23 +22,34 @@ public final class StoneSaplingGrowthEvent extends Event {
         this.allowed = allowed;
     }
 
-    public LevelReader getLevel() {return level;}
+    public LevelReader getLevel() {
+        return level;
+    }
 
-    public BlockPos getPos() {return pos;}
+    public BlockPos getPos() {
+        return pos;
+    }
 
-    public BlockState getState() {return state;}
+    public BlockState getState() {
+        return state;
+    }
 
-    public Cause getCause() {return cause;}
+    public Cause getCause() {
+        return cause;
+    }
 
-    public boolean isAllowed() {return allowed;}
+    public boolean isAllowed() {
+        return allowed;
+    }
 
-    /**
-     * 指定本次随机刻或骨粉催生能否使石树苗生长。
-     */
-    public void setAllowed(boolean allowed) {this.allowed = allowed;}
+    /// 指定本次随机刻或骨粉催生能否使石树苗生长。
+    public void setAllowed(boolean allowed) {
+        this.allowed = allowed;
+    }
 
-    /**
-     * 区分自然生长检查和骨粉使用条件检查。
-     */
-    public enum Cause {RANDOM_TICK, BONEMEAL}
+    /// 区分自然生长检查和骨粉使用条件检查。
+    public enum Cause {
+        RANDOM_TICK,
+        BONEMEAL
+    }
 }

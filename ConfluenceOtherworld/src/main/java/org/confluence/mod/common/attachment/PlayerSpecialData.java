@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import org.confluence.lib.util.LibUtils;
-import org.confluence.mod.api.event.AfterFlushArmorSetBonusEvent;
+import org.confluence.mod.api.event.player.AfterFlushArmorSetBonusEvent;
 import org.confluence.mod.common.data.Team;
 import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.init.ModAttachmentTypes;

@@ -1,33 +1,25 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.IPortCancellableEvent;
+import org.mesdag.portlib.event.entity.player.PortPlayerEvent;
 
-/**
- * 服务端按灵魂上限恢复灵魂前触发。取消后跳过本次恢复。
- */
-@Cancelable
-public class SoulRecoveryEvent extends PlayerEvent {
-    private final float originalRatio;
-    private float recoveryRatio;
-
-    public SoulRecoveryEvent(ServerPlayer player, float recoveryRatio) {
-        super(player);
-        this.originalRatio = recoveryRatio;
-        this.recoveryRatio = recoveryRatio;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class SoulRecoveryEvent extends PortPlayerEvent<org.confluence.mod.api.event.soulcerer.SoulRecoveryEvent> implements IPortCancellableEvent {
+    public SoulRecoveryEvent(org.confluence.mod.api.event.soulcerer.SoulRecoveryEvent e) {
+        super(e);
     }
 
     public float getOriginalRatio() {
-        return originalRatio;
+        return e.getOriginalRatio();
     }
 
     public float getRecoveryRatio() {
-        return recoveryRatio;
+        return e.getRecoveryRatio();
     }
 
-    /** @param recoveryRatio 本次恢复占灵魂上限的比例，恢复点数向上取整 */
     public void setRecoveryRatio(float recoveryRatio) {
-        this.recoveryRatio = recoveryRatio;
+        e.setRecoveryRatio(recoveryRatio);
     }
 }

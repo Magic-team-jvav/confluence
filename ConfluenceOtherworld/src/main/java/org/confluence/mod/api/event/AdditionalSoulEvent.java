@@ -1,41 +1,35 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
 import org.confluence.mod.common.attachment.SoulStorage;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.IPortCancellableEvent;
+import org.mesdag.portlib.event.PortEventHooks;
+import org.mesdag.portlib.event.entity.player.PortPlayerEvent;
 
-/**
- * 玩家的灵魂上限在两端计算时触发。只调整属性提供的额外点数，取消后沿用属性原值。监听期间再次查询上限会返回修改前的值。
- */
-@Cancelable
-public class AdditionalSoulEvent extends PlayerEvent {
-    private final SoulStorage soulStorage;
-    private int neoValue;
-    private final int original;
-
-    public AdditionalSoulEvent(Player player, SoulStorage soulStorage, int neoValue, int original) {
-        super(player);
-        this.soulStorage = soulStorage;
-        this.neoValue = neoValue;
-        this.original = original;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class AdditionalSoulEvent extends PortPlayerEvent<org.confluence.mod.api.event.soulcerer.AdditionalSoulEvent> implements IPortCancellableEvent {
+    public AdditionalSoulEvent(org.confluence.mod.api.event.soulcerer.AdditionalSoulEvent e) {
+        super(e);
     }
 
     public SoulStorage getSoulStorage() {
-        return soulStorage;
+        return e.getSoulStorage();
     }
 
-    /** 调整属性提供的额外灵魂点数。取消事件时该值不生效。 */
     public void setNeoValue(int neoValue) {
-        this.neoValue = neoValue;
+        e.setNeoValue(neoValue);
     }
 
     public int getNeoValue() {
-        return neoValue;
+        return e.getNeoValue();
     }
 
-    /** @return 监听器修改前，额外灵魂属性向下取整后的点数 */
     public int getOriginal() {
-        return original;
+        return e.getOriginal();
+    }
+
+    static {
+        PortEventHooks.register();
     }
 }

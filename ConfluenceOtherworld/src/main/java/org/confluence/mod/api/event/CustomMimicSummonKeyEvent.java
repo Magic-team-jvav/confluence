@@ -1,44 +1,37 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.entity.monster.BaseMimic;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.PortEventHooks;
+import org.mesdag.portlib.event.entity.player.PortPlayerEvent;
 
-/**
- * 检查箱子内的召唤钥匙时触发。监听器可调用 {@link #summon} 生成对应的宝箱怪。
- */
-public class CustomMimicSummonKeyEvent extends PlayerEvent {
-    private final ItemStack key;
-    private final ChestMenu menu;
-    private final ChestBlockEntity blockEntity;
-
-    public CustomMimicSummonKeyEvent(Player player, ItemStack key, ChestMenu menu, ChestBlockEntity blockEntity) {
-        super(player);
-        this.key = key;
-        this.menu = menu;
-        this.blockEntity = blockEntity;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class CustomMimicSummonKeyEvent extends PortPlayerEvent<org.confluence.mod.api.event.item.CustomMimicSummonKeyEvent> {
+    public CustomMimicSummonKeyEvent(org.confluence.mod.api.event.item.CustomMimicSummonKeyEvent e) {
+        super(e);
     }
 
     public ItemStack getKey() {
-        return key;
+        return e.getKey();
     }
 
     public ChestMenu getMenu() {
-        return menu;
+        return e.getMenu();
     }
 
     public ChestBlockEntity getBlockEntity() {
-        return blockEntity;
+        return e.getBlockEntity();
     }
 
-    /** 在箱子位置生成宝箱怪。只有实体成功加入世界后才清空并移除箱子。 */
     public static void summon(BaseMimic mimic, ChestBlockEntity blockEntity) {
-        mimic.setPos(blockEntity.getBlockPos().getBottomCenter());
-        if (blockEntity.isRemoved() || !mimic.level().addFreshEntity(mimic)) return;
-        blockEntity.clearContent();
-        mimic.level().removeBlock(blockEntity.getBlockPos(), false);
+        org.confluence.mod.api.event.item.CustomMimicSummonKeyEvent.summon(mimic, blockEntity);
+    }
+
+    static {
+        PortEventHooks.register();
     }
 }

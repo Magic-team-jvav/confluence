@@ -5,9 +5,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
-/**
- * 服务端选中魔力修补的装备并计算附魔阈值后触发。修复量为零时仍可修改本次结果。
- */
+/// 服务端选中魔力修补的装备并计算附魔阈值后触发。修复量为零时仍可修改本次结果。
 public final class ManaMendingEvent extends PlayerEvent {
     private final ItemStack stack;
     private final float manaSpent;
@@ -32,9 +30,7 @@ public final class ManaMendingEvent extends PlayerEvent {
         return repair;
     }
 
-    /**
-     * @param repair 本次恢复的耐久值，最多恢复至满耐久
-     */
+    /// @param repair 本次恢复的耐久值，最多恢复至满耐久
     public void setRepair(int repair) {
         this.repair = Mth.clamp(repair, 0, stack.getDamageValue());
     }

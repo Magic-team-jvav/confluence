@@ -7,10 +7,8 @@ import net.minecraftforge.eventbus.api.Event;
 import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.world.item.crafting.PortRecipeHolder;
 
-/**
- * 煮锅或熔炉在服务端推进有效配方的进度前，通过 Forge 游戏事件总线发布。
- * 机器在每个加工刻重新读取耗时，修改只作用于当次进度判定。
- */
+/// 煮锅或熔炉在服务端推进有效配方的进度前，通过 Forge 游戏事件总线发布。
+/// 机器在每个加工刻重新读取耗时，修改只作用于当次进度判定。
 public final class CookingTimeEvent extends Event {
     private final ServerLevel level;
     private final BlockEntity machine;
@@ -32,9 +30,7 @@ public final class CookingTimeEvent extends Event {
         return machine;
     }
 
-    /**
-     * @return 本次加工使用的配方及其注册名
-     */
+    /// @return 本次加工使用的配方及其注册名
     public PortRecipeHolder<?> getRecipe() {
         return recipe;
     }
@@ -43,16 +39,12 @@ public final class CookingTimeEvent extends Event {
         return ticks;
     }
 
-    /**
-     * @param ticks 完成配方所需的总刻数，小于 1 时按 1 处理
-     */
+    /// @param ticks 完成配方所需的总刻数，小于 1 时按 1 处理
     public void setTicks(int ticks) {
         this.ticks = Math.max(1, ticks);
     }
 
-    /**
-     * 服务端返回监听器调整后的烹饪刻数。客户端和未加入世界的方块实体沿用传入值。
-     */
+    /// 服务端返回监听器调整后的烹饪刻数。客户端和未加入世界的方块实体沿用传入值。
     public static int resolve(BlockEntity machine, Recipe<?> recipe, int ticks) {
         return machine.getLevel() instanceof ServerLevel server ? PortEventHandler.postEventWithReturn(new CookingTimeEvent(server, machine, recipe, ticks)).getTicks() : ticks;
     }

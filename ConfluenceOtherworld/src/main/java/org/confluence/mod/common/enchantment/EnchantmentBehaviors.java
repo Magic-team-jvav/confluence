@@ -27,7 +27,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.LibTags;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.SoulCollectionEvent;
+import org.confluence.mod.api.event.soulcerer.SoulCollectionEvent;
 import org.confluence.mod.common.attachment.ManaStorage;
 import org.confluence.mod.common.attachment.SoulStorage;
 import org.confluence.mod.common.entity.boss.BaseBoss;

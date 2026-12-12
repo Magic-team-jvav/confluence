@@ -5,9 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 
-/**
- * 服务端首次解救该职业的 NPC 后触发。此时已解锁并安排迁居，实际入住另见 {@link NPCHouseChangedEvent}。
- */
+/// 服务端首次解救该职业的 NPC 后触发。此时已解锁并安排迁居，实际入住另见 [NPCHouseChangedEvent]。
 public final class NPCRescuedEvent extends PlayerEvent {
     private final BaseNPC npc;
     private final BlockPos destination;

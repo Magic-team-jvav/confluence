@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.BulletEvent;
+import org.confluence.mod.api.event.ranged.BulletEvent;
 import org.confluence.mod.common.entity.projectile.BaseBulletEntity;
 import org.confluence.mod.common.item.gun.definition.BulletImpactEffect;
 import org.mesdag.portlib.event.PortEventHandler;

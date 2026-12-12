@@ -1,27 +1,24 @@
 package org.confluence.mod.api.event;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.fml.event.IModBusEvent;
 import org.confluence.mod.client.effect.biome.BiomeSkyEffect;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.IPortModBusEvent;
+import org.mesdag.portlib.event.PortEvent;
+import org.mesdag.portlib.event.PortEventHooks;
 
-import java.util.Map;
-
-/**
- * 在模组事件总线上按标识符注册群系天空效果。
- */
-public class BiomeSkyEffectRegisterEvent extends Event implements IModBusEvent {
-    private final Map<ResourceLocation, BiomeSkyEffect> effects;
-
-    public BiomeSkyEffectRegisterEvent(Map<ResourceLocation, BiomeSkyEffect> effects) {
-        this.effects = effects;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class BiomeSkyEffectRegisterEvent extends PortEvent<org.confluence.mod.api.event.client.BiomeSkyEffectRegisterEvent> implements IPortModBusEvent {
+    public BiomeSkyEffectRegisterEvent(org.confluence.mod.api.event.client.BiomeSkyEffectRegisterEvent e) {
+        super(e);
     }
 
-    /** 注册群系天空效果。重复使用同一标识会抛出 {@link IllegalArgumentException}。 */
     public void register(ResourceLocation id, BiomeSkyEffect effect) {
-        if (effects.containsKey(id)) {
-            throw new IllegalArgumentException("Duplicated biome sky effect key: " + id);
-        }
-        effects.put(id, effect);
+        e.register(id, effect);
+    }
+
+    static {
+        PortEventHooks.register();
     }
 }

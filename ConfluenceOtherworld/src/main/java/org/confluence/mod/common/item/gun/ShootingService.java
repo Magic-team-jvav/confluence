@@ -3,7 +3,7 @@ package org.confluence.mod.common.item.gun;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
-import org.confluence.mod.api.event.GunEvent;
+import org.confluence.mod.api.event.ranged.GunEvent;
 import org.confluence.mod.common.init.gun.GunSounds;
 import org.confluence.mod.util.ModGunUtils;
 import org.mesdag.portlib.event.PortEventHandler;

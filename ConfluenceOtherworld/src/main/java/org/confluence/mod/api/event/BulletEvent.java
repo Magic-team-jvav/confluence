@@ -1,176 +1,164 @@
 package org.confluence.mod.api.event;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.eventbus.api.Event;
 import org.confluence.mod.common.entity.projectile.BaseBulletEntity;
 import org.confluence.mod.common.item.BaseBullet;
 import org.confluence.mod.common.item.gun.definition.BulletImpactEffect;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.IPortCancellableEvent;
+import org.mesdag.portlib.event.PortEvent;
+import org.mesdag.portlib.event.PortEventHooks;
 
-/**
- * 子弹实体更新和命中时发布的事件。客户端命中特效见 {@link ImpactEffectEvent}。
- */
-public abstract class BulletEvent extends Event {
-    private final BaseBulletEntity bulletEntity;
-    private final BaseBullet bullet;
-
-    public BulletEvent(BaseBulletEntity bulletEntity, BaseBullet bullet) {
-        this.bulletEntity = bulletEntity;
-        this.bullet = bullet;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public abstract class BulletEvent<E extends org.confluence.mod.api.event.ranged.BulletEvent> extends PortEvent<E> {
+    public BulletEvent(E e) {
+        super(e);
     }
 
     public BaseBulletEntity getBulletEntity() {
-        return bulletEntity;
+        return e.getBulletEntity();
     }
 
     public BaseBullet getBullet() {
-        return bullet;
+        return e.getBullet();
     }
 
-    /** 订阅此类型可同时接收更新前和更新后的事件。 */
-    public static class Tick extends BulletEvent {
-        public Tick(BaseBulletEntity bulletEntity, BaseBullet bullet) {
-            super(bulletEntity, bullet);
+    public static class Tick<E extends org.confluence.mod.api.event.ranged.BulletEvent.Tick> extends BulletEvent<E> {
+        public Tick(E e) {
+            super(e);
         }
 
-        /**
-         * 子弹开始本刻更新时触发。
-         */
-        public static class Pre extends Tick {
-            public Pre(BaseBulletEntity bulletEntity, BaseBullet bullet) {
-                super(bulletEntity, bullet);
+        public static class Pre extends Tick<org.confluence.mod.api.event.ranged.BulletEvent.Tick.Pre> {
+            public Pre(org.confluence.mod.api.event.ranged.BulletEvent.Tick.Pre e) {
+                super(e);
+            }
+
+            static {
+                PortEventHooks.register();
             }
         }
 
-        /**
-         * 子弹结束本刻更新时触发，包括更新期间已被移除的情况。
-         */
-        public static class Post extends Tick {
-            public Post(BaseBulletEntity bulletEntity, BaseBullet bullet) {
-                super(bulletEntity, bullet);
+        public static class Post extends Tick<org.confluence.mod.api.event.ranged.BulletEvent.Tick.Post> {
+            public Post(org.confluence.mod.api.event.ranged.BulletEvent.Tick.Post e) {
+                super(e);
+            }
+
+            static {
+                PortEventHooks.register();
             }
         }
     }
 
-    /** 命中方块或实体时触发，取消会跳过对应的命中处理。 */
-    @Cancelable
-    public static class HitEvent extends BulletEvent {
-        private final HitResult hitResult;
-
-        public HitEvent(BaseBulletEntity bulletEntity, BaseBullet bullet, HitResult hitResult) {
-            super(bulletEntity, bullet);
-            this.hitResult = hitResult;
+    public static class HitEvent<E extends org.confluence.mod.api.event.ranged.BulletEvent.HitEvent> extends BulletEvent<E> implements IPortCancellableEvent {
+        public HitEvent(E e) {
+            super(e);
         }
 
         public HitResult getHitResult() {
-            return hitResult;
+            return e.getHitResult();
         }
 
-        /** 命中方块，命中位置和表面方向由碰撞结果提供。 */
-        public static class Block extends HitEvent {
-            public Block(BaseBulletEntity bulletEntity, BaseBullet bullet, BlockHitResult hitResult) {
-                super(bulletEntity, bullet, hitResult);
+        public static class Block extends HitEvent<org.confluence.mod.api.event.ranged.BulletEvent.HitEvent.Block> {
+            public Block(org.confluence.mod.api.event.ranged.BulletEvent.HitEvent.Block e) {
+                super(e);
+            }
+
+            static {
+                PortEventHooks.register();
             }
         }
 
-        /** 在服务端伤害判定之前触发，命中结果包含被击中的实体。 */
-        public static class Entity extends HitEvent {
-            public Entity(BaseBulletEntity bulletEntity, BaseBullet bullet, EntityHitResult hitResult) {
-                super(bulletEntity, bullet, hitResult);
+        public static class Entity extends HitEvent<org.confluence.mod.api.event.ranged.BulletEvent.HitEvent.Entity> {
+            public Entity(org.confluence.mod.api.event.ranged.BulletEvent.HitEvent.Entity e) {
+                super(e);
+            }
+
+            static {
+                PortEventHooks.register();
             }
         }
     }
 
-    /** 结算命中后检查剩余穿透次数。负值表示无限穿透，0 或 1 表示本次命中后停止。 */
-    public static class PenetrateEvent extends BulletEvent {
-        private int penetrate;
-
-        public PenetrateEvent(BaseBulletEntity bulletEntity, BaseBullet bullet, int penetrate) {
-            super(bulletEntity, bullet);
-            this.penetrate = penetrate;
+    public static class PenetrateEvent extends BulletEvent<org.confluence.mod.api.event.ranged.BulletEvent.PenetrateEvent> {
+        public PenetrateEvent(org.confluence.mod.api.event.ranged.BulletEvent.PenetrateEvent e) {
+            super(e);
         }
 
-        /** 设置本次命中时的剩余穿透次数。负值表示不限制次数。 */
         public void setPenetrate(int penetrate) {
-            this.penetrate = penetrate;
+            e.setPenetrate(penetrate);
         }
 
         public int getPenetrate() {
-            return penetrate;
+            return e.getPenetrate();
+        }
+
+        static {
+            PortEventHooks.register();
         }
     }
 
-    /** 服务端施加击退前触发，可分别调整水平强度和垂直速度。 */
-    public static class KnockbackEvent extends BulletEvent {
-        private float scale;
-        private float motionY;
-
-        public KnockbackEvent(BaseBulletEntity bulletEntity, BaseBullet bullet, float scale, float motionY) {
-            super(bulletEntity, bullet);
-            this.scale = scale;
-            this.motionY = motionY;
+    public static class KnockbackEvent extends BulletEvent<org.confluence.mod.api.event.ranged.BulletEvent.KnockbackEvent> {
+        public KnockbackEvent(org.confluence.mod.api.event.ranged.BulletEvent.KnockbackEvent e) {
+            super(e);
         }
 
-        /** 设置本次击退的水平强度。 */
         public void setScale(float scale) {
-            this.scale = scale;
+            e.setScale(scale);
         }
 
         public float getScale() {
-            return scale;
+            return e.getScale();
         }
 
-        /** 设置本次击退的垂直速度，单位为格/刻。 */
         public void setMotionY(float motionY) {
-            this.motionY = motionY;
+            e.setMotionY(motionY);
         }
 
         public float getMotionY() {
-            return motionY;
+            return e.getMotionY();
+        }
+
+        static {
+            PortEventHooks.register();
         }
     }
 
-    /** 服务端即将对目标造成伤害时触发。取消后同时跳过本次命中效果、击退和穿透结算。 */
-    @Cancelable
-    public static class DamageEntityEvent extends BulletEvent {
-        private final Entity shooter;
-        private final Entity target;
-
-        public DamageEntityEvent(BaseBulletEntity bulletEntity, BaseBullet bullet, Entity shooter, Entity target) {
-            super(bulletEntity, bullet);
-            this.shooter = shooter;
-            this.target = target;
+    public static class DamageEntityEvent extends BulletEvent<org.confluence.mod.api.event.ranged.BulletEvent.DamageEntityEvent> implements IPortCancellableEvent {
+        public DamageEntityEvent(org.confluence.mod.api.event.ranged.BulletEvent.DamageEntityEvent e) {
+            super(e);
         }
 
         public Entity getTarget() {
-            return target;
+            return e.getTarget();
         }
 
         public Entity getShooter() {
-            return shooter;
+            return e.getShooter();
+        }
+
+        static {
+            PortEventHooks.register();
         }
     }
 
-    /** 客户端收到命中特效数据后触发，子弹实体此时可能已经移除。 */
-    public static class ImpactEffectEvent extends Event {
-        private final Vec3 position;
-        private final BulletImpactEffect effect;
-
-        public ImpactEffectEvent(Vec3 position, BulletImpactEffect effect) {
-            this.position = position;
-            this.effect = effect;
+    public static class ImpactEffectEvent extends PortEvent<org.confluence.mod.api.event.ranged.BulletEvent.ImpactEffectEvent> {
+        public ImpactEffectEvent(org.confluence.mod.api.event.ranged.BulletEvent.ImpactEffectEvent e) {
+            super(e);
         }
 
         public Vec3 getPosition() {
-            return position;
+            return e.getPosition();
         }
 
         public BulletImpactEffect getEffect() {
-            return effect;
+            return e.getEffect();
+        }
+
+        static {
+            PortEventHooks.register();
         }
     }
 }

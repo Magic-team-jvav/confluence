@@ -1,27 +1,26 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.IPortCancellableEvent;
+import org.mesdag.portlib.event.PortEventHooks;
+import org.mesdag.portlib.event.entity.player.PortPlayerEvent;
 
-/**
- * 灵魂不足时，在结算生命代偿前触发。取消仅免除这次伤害，已消耗的灵魂和技能冷却不会返还。
- */
-@Cancelable
-public class SoulOverdraftEvent extends PlayerEvent {
-    private float amount;
-
-    public SoulOverdraftEvent(ServerPlayer player, float amount) {
-        super(player);
-        this.amount = amount;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class SoulOverdraftEvent extends PortPlayerEvent<org.confluence.mod.api.event.soulcerer.SoulOverdraftEvent> implements IPortCancellableEvent {
+    public SoulOverdraftEvent(org.confluence.mod.api.event.soulcerer.SoulOverdraftEvent e) {
+        super(e);
     }
 
     public float getAmount() {
-        return amount;
+        return e.getAmount();
     }
 
-    /** 调整透支灵魂时扣除的生命值。 */
     public void setAmount(float amount) {
-        this.amount = amount;
+        e.setAmount(amount);
+    }
+
+    static {
+        PortEventHooks.register();
     }
 }

@@ -6,9 +6,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
 import org.confluence.mod.common.item.yoyo.YoyoEquipment;
 
-/**
- * 服务端生成主悠悠球前触发。装备效果和旋转时长只影响本次抛出。取消后需重新按下使用键。
- */
+/// 服务端生成主悠悠球前触发。装备效果和旋转时长只影响本次抛出。取消后需重新按下使用键。
 @Cancelable
 public final class YoyoCastEvent extends PlayerEvent {
     private final ItemStack stack;
@@ -34,9 +32,7 @@ public final class YoyoCastEvent extends PlayerEvent {
         return lifetimeTicks;
     }
 
-    /**
-     * @param lifetimeTicks 计入装备加成后的旋转时长，单位为刻，零表示不限时
-     */
+    /// @param lifetimeTicks 计入装备加成后的旋转时长，单位为刻，零表示不限时
     public void setLifetimeTicks(int lifetimeTicks) {
         this.lifetimeTicks = Math.max(0, lifetimeTicks);
     }

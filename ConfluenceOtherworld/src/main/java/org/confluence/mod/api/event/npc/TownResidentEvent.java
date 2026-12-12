@@ -3,9 +3,7 @@ package org.confluence.mod.api.event.npc;
 import net.minecraftforge.eventbus.api.Event;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 
-/**
- * 服务端登记居民到达或离开时触发。解救居民另见 {@link NPCRescuedEvent}。
- */
+/// 服务端登记居民到达或离开时触发。解救居民另见 [NPCRescuedEvent]。
 public abstract class TownResidentEvent extends Event {
     private final BaseNPC npc;
 
@@ -17,9 +15,7 @@ public abstract class TownResidentEvent extends Event {
         return npc;
     }
 
-    /**
-     * 到达时没有住所且安排了离开时间的居民标记为临时居民。
-     */
+    /// 到达时没有住所且安排了离开时间的居民标记为临时居民。
     public static final class Arrived extends TownResidentEvent {
         private final boolean temporary;
 
@@ -33,9 +29,7 @@ public abstract class TownResidentEvent extends Event {
         }
     }
 
-    /**
-     * 解除住房登记后触发，包括居民死亡。可用 {@link BaseNPC#isAlive()} 区分。
-     */
+    /// 解除住房登记后触发，包括居民死亡。可用 [#isAlive()] 区分。
     public static final class Departed extends TownResidentEvent {
         public Departed(BaseNPC npc) {
             super(npc);

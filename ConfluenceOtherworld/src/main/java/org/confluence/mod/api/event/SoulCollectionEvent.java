@@ -1,40 +1,35 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.IPortCancellableEvent;
+import org.mesdag.portlib.event.PortEventHooks;
+import org.mesdag.portlib.event.entity.player.PortPlayerEvent;
 
-/**
- * 服务端结算击杀获得的灵魂前触发。取消后跳过本次收集。
- */
-@Cancelable
-public class SoulCollectionEvent extends PlayerEvent {
-    private final LivingEntity victim;
-    private final float originalAmount;
-    private float amount;
-
-    public SoulCollectionEvent(ServerPlayer player, LivingEntity victim, float amount) {
-        super(player);
-        this.victim = victim;
-        this.originalAmount = amount;
-        this.amount = amount;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class SoulCollectionEvent extends PortPlayerEvent<org.confluence.mod.api.event.soulcerer.SoulCollectionEvent> implements IPortCancellableEvent {
+    public SoulCollectionEvent(org.confluence.mod.api.event.soulcerer.SoulCollectionEvent e) {
+        super(e);
     }
 
     public LivingEntity getVictim() {
-        return victim;
+        return e.getVictim();
     }
 
     public float getOriginalAmount() {
-        return originalAmount;
+        return e.getOriginalAmount();
     }
 
     public float getAmount() {
-        return amount;
+        return e.getAmount();
     }
 
-    /** 设置此次击败目标后获得的灵魂点数。 */
     public void setAmount(float amount) {
-        this.amount = amount;
+        e.setAmount(amount);
+    }
+
+    static {
+        PortEventHooks.register();
     }
 }

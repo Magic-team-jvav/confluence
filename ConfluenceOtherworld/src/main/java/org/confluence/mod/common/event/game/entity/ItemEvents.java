@@ -19,9 +19,9 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.GunEvent;
-import org.confluence.mod.api.event.RegisterEvilMaterialReplacesEvent;
-import org.confluence.mod.api.event.ShimmerItemTransmutationEvent;
+import org.confluence.mod.api.event.ranged.GunEvent;
+import org.confluence.mod.api.event.world.RegisterEvilMaterialReplacesEvent;
+import org.confluence.mod.api.event.world.ShimmerItemTransmutationEvent;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.component.prefix.PrefixComponent;
 import org.confluence.mod.common.component.prefix.PrefixType;
@@ -92,7 +92,9 @@ public final class ItemEvents {
                 || prefix.type() == PrefixType.ACCESSORY // 通过curios的事件添加
                 || prefix.modifiers().isEmpty()) return;
         /// 召唤武器不给玩家加成，词缀的加成由召唤物自己持有，避免主手词缀与召唤物词缀重复生效
-        if (itemStack.is(ModTags.Items.SUMMONER_WEAPON) && !itemStack.is(ModTags.Items.WHIP)) return;
+        if (itemStack.is(ModTags.Items.SUMMONER_WEAPON) && !itemStack.is(ModTags.Items.WHIP)) {
+            return;
+        }
         for (Map.Entry<Attribute, Collection<AttributeModifier>> entry : prefix.modifiers().get().asMap().entrySet()) {
             Attribute attribute = entry.getKey();
             for (AttributeModifier modifier : entry.getValue()) {

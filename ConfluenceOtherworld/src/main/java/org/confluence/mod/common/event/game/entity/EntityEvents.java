@@ -20,7 +20,7 @@ import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import org.confluence.lib.api.entity.Boss;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
-import org.confluence.mod.api.event.MinecartAbilityEvent;
+import org.confluence.mod.api.event.player.MinecartAbilityEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.attachment.PlayerSpecialData;

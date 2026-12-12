@@ -3,9 +3,7 @@ package org.confluence.mod.api.event.bestiary;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingEvent;
 
-/**
- * 服务端图鉴条目首次解锁、击杀数或进度变化时触发。进度取值为 0 到 1，更新前为负数表示尚未解锁。
- */
+/// 服务端图鉴条目首次解锁、击杀数或进度变化时触发。进度取值为 0 到 1，更新前为负数表示尚未解锁。
 public final class BestiaryProgressEvent extends LivingEvent {
     private final String key;
     private final int kills;

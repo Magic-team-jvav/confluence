@@ -1,21 +1,22 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.PortEventHooks;
+import org.mesdag.portlib.event.entity.player.PortPlayerEvent;
 
-/**
- * 玩家装备的套装效果刷新完成后触发。
- */
-public class AfterFlushArmorSetBonusEvent extends PlayerEvent {
-    private final PlayerSpecialData data;
-
-    public AfterFlushArmorSetBonusEvent(Player player, PlayerSpecialData data) {
-        super(player);
-        this.data = data;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class AfterFlushArmorSetBonusEvent extends PortPlayerEvent<org.confluence.mod.api.event.player.AfterFlushArmorSetBonusEvent> {
+    public AfterFlushArmorSetBonusEvent(org.confluence.mod.api.event.player.AfterFlushArmorSetBonusEvent e) {
+        super(e);
     }
 
     public PlayerSpecialData getData() {
-        return data;
+        return e.getData();
+    }
+
+    static {
+        PortEventHooks.register();
     }
 }

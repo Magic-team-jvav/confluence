@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.confluence.lib.util.LibRenderUtils;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.BiomeSkyEffectRegisterEvent;
+import org.confluence.mod.api.event.client.BiomeSkyEffectRegisterEvent;
 import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.util.OverworldUtils;

@@ -6,7 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.CustomWorldIconRegisterEvent;
+import org.confluence.mod.api.event.client.CustomWorldIconRegisterEvent;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.mesdag.portlib.event.PortEventHandler;
 

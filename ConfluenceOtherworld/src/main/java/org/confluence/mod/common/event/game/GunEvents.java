@@ -1,7 +1,7 @@
 package org.confluence.mod.common.event.game;
 
-import org.confluence.mod.api.event.BulletEvent;
-import org.confluence.mod.api.event.GunEvent;
+import org.confluence.mod.api.event.ranged.BulletEvent;
+import org.confluence.mod.api.event.ranged.GunEvent;
 import org.confluence.mod.common.entity.projectile.BaseBulletEntity;
 import org.confluence.mod.common.item.gun.BeeGunItem;
 import org.confluence.mod.common.item.gun.ManaGunItem;

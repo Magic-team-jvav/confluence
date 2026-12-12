@@ -7,9 +7,7 @@ import org.confluence.mod.common.component.prefix.PrefixType;
 
 import java.util.List;
 
-/**
- * 抽取词条、显示重铸选项和校验指令时都会查询。候选列表仅对本次查询有效，应在两端使用相同的筛选规则。
- */
+/// 抽取词条、显示重铸选项和校验指令时都会查询。候选列表仅对本次查询有效，应在两端使用相同的筛选规则。
 public final class PrefixPoolEvent extends Event {
     private final ItemStack stack;
     private final PrefixType type;

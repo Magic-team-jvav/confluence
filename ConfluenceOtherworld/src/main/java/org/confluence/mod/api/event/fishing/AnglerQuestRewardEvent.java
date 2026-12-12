@@ -7,9 +7,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import java.util.List;
 
-/**
- * 服务端接受任务鱼后、发奖前触发。奖励列表可修改，清空列表仍计入完成次数。
- */
+/// 服务端接受任务鱼后、发奖前触发。奖励列表可修改，清空列表仍计入完成次数。
 public final class AnglerQuestRewardEvent extends PlayerEvent {
     private final Item questFish;
     private final int completedCount;

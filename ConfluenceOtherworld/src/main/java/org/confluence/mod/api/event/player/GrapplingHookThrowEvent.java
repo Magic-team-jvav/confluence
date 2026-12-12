@@ -5,9 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
 
-/**
- * 服务端确认抓钩可用后、收回旧钩前触发。取消后保留当前已抛出的抓钩。
- */
+/// 服务端确认抓钩可用后、收回旧钩前触发。取消后保留当前已抛出的抓钩。
 @Cancelable
 public final class GrapplingHookThrowEvent extends PlayerEvent {
     private final ItemStack stack;
@@ -27,9 +25,7 @@ public final class GrapplingHookThrowEvent extends PlayerEvent {
         return velocity;
     }
 
-    /**
-     * @param velocity 抛出时的初速度，单位为格每刻
-     */
+    /// @param velocity 抛出时的初速度，单位为格每刻
     public void setVelocity(float velocity) {
         this.velocity = velocity;
     }

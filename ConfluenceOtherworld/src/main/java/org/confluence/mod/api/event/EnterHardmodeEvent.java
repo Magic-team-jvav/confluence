@@ -1,19 +1,22 @@
 package org.confluence.mod.api.event;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.eventbus.api.Event;
+import org.jetbrains.annotations.ApiStatus;
+import org.mesdag.portlib.event.PortEvent;
+import org.mesdag.portlib.event.PortEventHooks;
 
-/**
- * 服务端进入困难模式时触发。
- */
-public class EnterHardmodeEvent extends Event {
-    private final MinecraftServer server;
-
-    public EnterHardmodeEvent(MinecraftServer server) {
-        this.server = server;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class EnterHardmodeEvent extends PortEvent<org.confluence.mod.api.event.world.EnterHardmodeEvent> {
+    public EnterHardmodeEvent(org.confluence.mod.api.event.world.EnterHardmodeEvent e) {
+        super(e);
     }
 
     public MinecraftServer getServer() {
-        return server;
+        return e.getServer();
+    }
+
+    static {
+        PortEventHooks.register();
     }
 }

@@ -5,9 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
-/**
- * 钓鱼会话结算时，在判定是否扣除鱼饵前触发。松露虫召唤单独标记，默认消耗概率为 1。
- */
+/// 钓鱼会话结算时，在判定是否扣除鱼饵前触发。松露虫召唤单独标记，默认消耗概率为 1。
 public final class BaitConsumptionEvent extends PlayerEvent {
     private final ItemStack rod;
     private final ItemStack bait;

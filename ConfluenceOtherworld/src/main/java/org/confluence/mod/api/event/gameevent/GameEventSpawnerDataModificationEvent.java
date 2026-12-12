@@ -12,9 +12,7 @@ import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
 
-/**
- * 服务端为世界事件构建刷怪列表前触发。修改 {@link #getModified()} 会改变本次生成的权重表。
- */
+/// 服务端为世界事件构建刷怪列表前触发。修改 [#getModified()] 会改变本次生成的权重表。
 public class GameEventSpawnerDataModificationEvent extends Event {
     private final ResourceKey<? extends GameEvent> key;
     private final ServerLevel level;
@@ -36,18 +34,18 @@ public class GameEventSpawnerDataModificationEvent extends Event {
         return level;
     }
 
-    /** 返回修改前的只读条目列表。 */
+    /// 返回修改前的只读条目列表。
     public List<MobSpawnSettings.SpawnerData> getOriginal() {
         return original;
     }
 
-    /** 返回本次构建使用的可修改列表，初始内容与原列表相同。 */
+    /// 返回本次构建使用的可修改列表，初始内容与原列表相同。
     public List<MobSpawnSettings.SpawnerData> getModified() {
         return modified;
     }
 
+    /// 按修改后的条目和权重生成刷怪表。
     @ApiStatus.Internal
-    /** 按修改后的条目和权重生成刷怪表。 */
     public WeightedRandomList<MobSpawnSettings.SpawnerData> create() {
         return WeightedRandomList.create(modified);
     }

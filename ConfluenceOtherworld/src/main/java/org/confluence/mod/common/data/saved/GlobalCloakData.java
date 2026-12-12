@@ -26,7 +26,7 @@ import net.neoforged.fml.ModLoader;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibCodecUtils;
 import org.confluence.lib.util.LibStreamCodecUtils;
-import org.confluence.mod.api.event.RegisterCloakDataEvent;
+import org.confluence.mod.api.event.player.RegisterCloakDataEvent;
 import org.confluence.mod.common.block.natural.StepRevealingBlock;
 import org.confluence.mod.common.init.block.OreBlocks;
 import org.confluence.mod.network.s2c.GlobalCloakSyncPacketS2C;

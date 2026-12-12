@@ -14,7 +14,7 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 import org.confluence.lib.ConfluenceMagicLib;
-import org.confluence.mod.api.event.AdditionalSoulEvent;
+import org.confluence.mod.api.event.soulcerer.AdditionalSoulEvent;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.mod.util.SoulcererUtils;

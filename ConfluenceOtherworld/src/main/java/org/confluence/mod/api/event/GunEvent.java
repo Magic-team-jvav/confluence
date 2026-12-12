@@ -5,365 +5,305 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.mod.common.item.gun.BaseGun;
 import org.confluence.mod.common.item.gun.ShotContext;
+import org.jetbrains.annotations.ApiStatus;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * 枪械事件通过 {@link NeoForge#EVENT_BUS} 发布。
- */
-public class GunEvent extends Event {
-    private final Player player;
-    private final BaseGun gun;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public class GunEvent<E extends org.confluence.mod.api.event.ranged.GunEvent> extends Event {
+    protected final E e;
 
-    public GunEvent(Player player, BaseGun gun) {
-        this.player = player;
-        this.gun = gun;
+    public GunEvent(E e) {
+        this.e = e;
     }
 
     public BaseGun getGun() {
-        return gun;
+        return e.getGun();
     }
 
     public Player getPlayer() {
-        return player;
+        return e.getPlayer();
     }
 
-    /** 尝试开火时触发。取消会中止本次尝试，冷却时间以游戏刻为单位。 */
-    public static class Use extends GunEvent implements ICancellableEvent {
-        private int cooldowns;
-
-        public Use(Player player, BaseGun gun, int cooldowns) {
-            super(player, gun);
-            this.cooldowns = cooldowns;
+    public static class Use extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.Use> implements ICancellableEvent {
+        public Use(org.confluence.mod.api.event.ranged.GunEvent.Use e) {
+            super(e);
         }
 
         public int getCooldowns() {
-            return cooldowns;
+            return e.getCooldowns();
         }
 
-        /** 设置使用后的冷却刻数。 */
         public void setCooldowns(int cooldowns) {
-            this.cooldowns = cooldowns;
+            e.setCooldowns(cooldowns);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /** 客户端收到开火反馈时触发。服务端处理成功开火请监听 {@link ShotFired}。 */
     public static class ShotConfirmed extends Event {
-        private final Player player;
+        private final org.confluence.mod.api.event.ranged.GunEvent.ShotConfirmed e;
 
-        public ShotConfirmed(Player player) {
-            this.player = player;
+        public ShotConfirmed(org.confluence.mod.api.event.ranged.GunEvent.ShotConfirmed e) {
+            this.e = e;
         }
 
         public Player getPlayer() {
-            return player;
+            return e.getPlayer();
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /** 检查能否开火时触发。一次实际射击前可能查询多次，成功开火见 {@link ShotFired}。 */
-    public static class Fire extends GunEvent {
-        private ItemStack bullet;
-        private boolean fire;
-
-        public Fire(Player player, BaseGun gun, ItemStack bullet, boolean fire) {
-            super(player, gun);
-            this.bullet = bullet;
-            this.fire = fire;
+    public static class Fire extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.Fire> {
+        public Fire(org.confluence.mod.api.event.ranged.GunEvent.Fire e) {
+            super(e);
         }
 
         public ItemStack getAmmo() {
-            return bullet;
+            return e.getAmmo();
         }
 
-        /** 替换本次检查使用的弹药。是否允许开火由 {@link #setFire} 单独控制。 */
         public void setAmmo(ItemStack bullet) {
-            this.bullet = bullet;
+            e.setAmmo(bullet);
         }
 
         public boolean isFire() {
-            return fire;
+            return e.isFire();
         }
 
-        /** 指定本次检查是否允许开火。 */
         public void setFire(boolean fire) {
-            this.fire = fire;
+            e.setFire(fire);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /**
-     * 枪械完成弹药查找后触发。客户端检查能否开火时也会查询，监听器应在两端给出一致的结果。
-     */
-    public static final class ResolveAmmo extends GunEvent {
-        private final ItemStack weapon;
-        private ItemStack ammo;
-
-        public ResolveAmmo(Player player, BaseGun gun, ItemStack weapon, ItemStack ammo) {
-            super(player, gun);
-            this.weapon = weapon;
-            this.ammo = ammo;
+    public static class ResolveAmmo extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.ResolveAmmo> {
+        public ResolveAmmo(org.confluence.mod.api.event.ranged.GunEvent.ResolveAmmo e) {
+            super(e);
         }
 
         public ItemStack getWeapon() {
-            return weapon;
+            return e.getWeapon();
         }
 
         public ItemStack getAmmo() {
-            return ammo;
+            return e.getAmmo();
         }
 
-        /**
-         * @param ammo 供枪械使用的堆叠。空堆叠表示无弹药。
-         *             开火时默认从传入的堆叠扣除弹药。传入副本时，原堆叠的数量保持不变。
-         */
         public void setAmmo(ItemStack ammo) {
-            this.ammo = ammo;
+            e.setAmmo(ammo);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /**
-     * 服务端生成投射物并处理弹药消耗后触发。每次开火只发布一次，投射物数量见 {@link #getProjectileCount()}。
-     */
-    public static final class ShotFired extends GunEvent {
-        private final ItemStack weapon;
-        private final ItemStack ammoSample;
-        private final int projectileCount;
-
-        public ShotFired(Player player, BaseGun gun, ItemStack weapon, ItemStack ammoSample, int projectileCount) {
-            super(player, gun);
-            this.weapon = weapon;
-            this.ammoSample = ammoSample;
-            this.projectileCount = projectileCount;
+    public static class ShotFired extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.ShotFired> {
+        public ShotFired(org.confluence.mod.api.event.ranged.GunEvent.ShotFired e) {
+            super(e);
         }
 
         public ItemStack getWeapon() {
-            return weapon;
+            return e.getWeapon();
         }
 
-        /**
-         * @return 扣除弹药前复制的单份样本。发射无需弹药时返回空堆叠
-         */
         public ItemStack getAmmoSample() {
-            return ammoSample.copy();
+            return e.getAmmoSample();
         }
 
         public int getProjectileCount() {
-            return projectileCount;
+            return e.getProjectileCount();
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /** 检查单个候选物品与当前枪械的兼容性。 */
-    public static class AmmoSelection extends GunEvent {
-        private final ItemStack ammo;
-        private boolean selected;
-
-        public AmmoSelection(Player player, BaseGun gun, ItemStack ammo, boolean selected) {
-            super(player, gun);
-            this.ammo = ammo;
-            this.selected = selected;
+    public static class AmmoSelection extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.AmmoSelection> {
+        public AmmoSelection(org.confluence.mod.api.event.ranged.GunEvent.AmmoSelection e) {
+            super(e);
         }
 
         public ItemStack getAmmo() {
-            return ammo;
+            return e.getAmmo();
         }
 
         public boolean isSelected() {
-            return selected;
+            return e.isSelected();
         }
 
-        /** 指定当前候选物品能否作为弹药。 */
         public void setSelected(boolean selected) {
-            this.selected = selected;
+            e.setSelected(selected);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /** 扫描弹药前触发，按列表顺序查找第一份兼容的弹药。 */
-    public static class InventoryExtra extends GunEvent {
-        private final List<ItemStack> ammoList;
-
-        public InventoryExtra(Player player, BaseGun gun, List<ItemStack> ammoList) {
-            super(player, gun);
-            this.ammoList = ammoList;
+    public static class InventoryExtra extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.InventoryExtra> {
+        public InventoryExtra(org.confluence.mod.api.event.ranged.GunEvent.InventoryExtra e) {
+            super(e);
         }
 
         public List<ItemStack> getAmmoList() {
-            return ammoList;
+            return e.getAmmoList();
         }
 
-        /** 将一份弹药放到查找顺序的首位。 */
         public void addBulletFirst(ItemStack bullet) {
-            ammoList.addFirst(bullet);
+            e.addBulletFirst(bullet);
         }
 
-        /** 在已有候选之后检查这份弹药。 */
         public void addBulletLast(ItemStack bullet) {
-            ammoList.addLast(bullet);
+            e.addBulletLast(bullet);
         }
 
-        /** 按列表顺序优先检查这批弹药。 */
         public void addAmmoFirst(List<ItemStack> ammo) {
-            this.ammoList.addAll(0, ammo);
+            e.addAmmoFirst(ammo);
         }
 
-        /** 按列表顺序将这批弹药追加到候选末尾。 */
         public void addAmmoLast(List<ItemStack> ammo) {
-            this.ammoList.addAll(ammo);
+            e.addAmmoLast(ammo);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /** 服务端合并枪械与弹药属性后、判定暴击前触发。 */
-    public static class AmmoData extends GunEvent {
-        private float damage;
-        private float critical;
-        private float knockback;
-        private float velocity;
-        private int penetrate;
-        private float inaccuracy;
-        private final ItemStack gunStack;
-
-        public AmmoData(Player player, BaseGun gun, ItemStack gunStack, float damage, float critical, float knockback, float velocity, int penetrate, float inaccuracy) {
-            super(player, gun);
-            this.gunStack = gunStack;
-            this.critical = critical;
-            this.damage = damage;
-            this.knockback = knockback;
-            this.velocity = velocity;
-            this.penetrate = penetrate;
-            this.inaccuracy = inaccuracy;
+    public static class AmmoData extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.AmmoData> {
+        public AmmoData(org.confluence.mod.api.event.ranged.GunEvent.AmmoData e) {
+            super(e);
         }
 
         public ItemStack getGunStack() {
-            return gunStack;
+            return e.getGunStack();
         }
 
         public float getDamage() {
-            return damage;
+            return e.getDamage();
         }
 
         public float getCritical() {
-            return critical;
+            return e.getCritical();
         }
 
         public float getKnockback() {
-            return knockback;
+            return e.getKnockback();
         }
 
         public float getVelocity() {
-            return velocity;
+            return e.getVelocity();
         }
 
         public int getPenetrate() {
-            return penetrate;
+            return e.getPenetrate();
         }
 
-        /** 设置暴击结算前的伤害。 */
         public void setDamage(float damage) {
-            this.damage = damage;
+            e.setDamage(damage);
         }
 
-        /** 设置本次暴击判定使用的暴击率。 */
         public void setCritical(float critical) {
-            this.critical = critical;
+            e.setCritical(critical);
         }
 
-        /** 设置本次发射的击退强度。 */
         public void setKnockback(float knockback) {
-            this.knockback = knockback;
+            e.setKnockback(knockback);
         }
 
-        /** 设置本次发射的初速度。 */
         public void setVelocity(float velocity) {
-            this.velocity = velocity;
+            e.setVelocity(velocity);
         }
 
-        /** 设置射弹初始穿透次数。 */
         public void setPenetrate(int penetrate) {
-            this.penetrate = penetrate;
+            e.setPenetrate(penetrate);
         }
 
         public float getInaccuracy() {
-            return inaccuracy;
+            return e.getInaccuracy();
         }
 
-        /** 设置射弹的散布参数。 */
         public void setInaccuracy(float inaccuracy) {
-            this.inaccuracy = inaccuracy;
+            e.setInaccuracy(inaccuracy);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /** 枪械在服务端选好默认投射物后触发。修改列表会改变随后应用发射参数并生成的投射物。 */
-    public static class ProjectileCreation extends GunEvent {
-        private final ShotContext context;
-        private final List<Projectile> projectiles;
-
-        public ProjectileCreation(BaseGun gun, ShotContext context, Collection<? extends Projectile> projectiles) {
-            super(context.shooter(), gun);
-            this.context = context;
-            this.projectiles = new ArrayList<>(projectiles);
+    public static class ProjectileCreation extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.ProjectileCreation> {
+        public ProjectileCreation(org.confluence.mod.api.event.ranged.GunEvent.ProjectileCreation e) {
+            super(e);
         }
 
         public ShotContext getContext() {
-            return context;
+            return e.getContext();
         }
 
         public List<Projectile> getProjectiles() {
-            return projectiles;
+            return e.getProjectiles();
         }
 
-        /** 替换本次待生成的射弹列表。 */
         public void setProjectiles(Collection<? extends Projectile> projectiles) {
-            this.projectiles.clear();
-            this.projectiles.addAll(projectiles);
+            e.setProjectiles(projectiles);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 
-    /** 射弹生成后扣除弹药前触发。取消只免除弹药消耗。 */
-    public static class ShrinkBullet extends GunEvent implements ICancellableEvent {
-        private int shrink = 1;
-        private boolean infinity;
-        private ItemStack bullet;
-        private final ItemStack gun;
-
-        public ShrinkBullet(Player player, BaseGun baseGun, ItemStack gun, ItemStack bullet, boolean infinity) {
-            super(player, baseGun);
-            this.gun = gun;
-            this.infinity = infinity;
-            this.bullet = bullet;
+    public static class ShrinkBullet extends GunEvent<org.confluence.mod.api.event.ranged.GunEvent.ShrinkBullet> implements ICancellableEvent {
+        public ShrinkBullet(org.confluence.mod.api.event.ranged.GunEvent.ShrinkBullet e) {
+            super(e);
         }
 
-        /** 设置本次从弹药堆叠中扣除的数量。 */
         public void setShrink(int shrink) {
-            this.shrink = shrink;
+            e.setShrink(shrink);
         }
 
         public int getShrink() {
-            return shrink;
+            return e.getShrink();
         }
 
         public boolean isInfinity() {
-            return infinity;
+            return e.isInfinity();
         }
 
-        /** 指定本次发射是否免除弹药消耗。 */
         public void setInfinity(boolean infinity) {
-            this.infinity = infinity;
+            e.setInfinity(infinity);
         }
 
         public ItemStack getBulletStack() {
-            return bullet;
+            return e.getBulletStack();
         }
 
-        /** 指定实际扣减的弹药堆叠。 */
         public void setBulletStack(ItemStack bullet) {
-            this.bullet = bullet;
+            e.setBulletStack(bullet);
         }
 
         public ItemStack getGunStack() {
-            return gun;
+            return e.getGunStack();
+        }
+
+        static {
+            DeprecatedEventDispatch.register("ranged");
         }
     }
 }

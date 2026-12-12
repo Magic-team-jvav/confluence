@@ -1,40 +1,38 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.init.armor.ArmorSetBonusData;
 import org.confluence.mod.common.init.armor.ArmorSetBonusKey;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * 根据套装键查询玩家的套装效果。可替换本次结果，返回空值表示该套装没有效果。
- */
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
 public class GetArmorSetBonusDataEvent extends PlayerEvent {
-    private final ArmorSetBonusKey key;
-    private final @Nullable ArmorSetBonusData originalData;
-    private @Nullable ArmorSetBonusData neoData;
+    private final org.confluence.mod.api.event.player.GetArmorSetBonusDataEvent e;
 
-    public GetArmorSetBonusDataEvent(Player player, ArmorSetBonusKey key, @Nullable ArmorSetBonusData originalData) {
-        super(player);
-        this.key = key;
-        this.originalData = originalData;
-        this.neoData = originalData;
+    public GetArmorSetBonusDataEvent(org.confluence.mod.api.event.player.GetArmorSetBonusDataEvent e) {
+        super(e.getEntity());
+        this.e = e;
     }
 
     public ArmorSetBonusKey getKey() {
-        return key;
+        return e.getKey();
     }
 
     public @Nullable ArmorSetBonusData getOriginalData() {
-        return originalData;
+        return e.getOriginalData();
     }
 
-    /** 替换本次查询的套装加成。传入 {@code null} 可取消本次加成。 */
     public void setNeoData(@Nullable ArmorSetBonusData neoData) {
-        this.neoData = neoData;
+        e.setNeoData(neoData);
     }
 
     public @Nullable ArmorSetBonusData getNeoData() {
-        return neoData;
+        return e.getNeoData();
+    }
+
+    static {
+        DeprecatedEventDispatch.register("player");
     }
 }

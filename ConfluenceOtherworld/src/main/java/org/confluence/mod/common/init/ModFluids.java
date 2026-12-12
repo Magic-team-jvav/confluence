@@ -22,7 +22,7 @@ import org.confluence.mod.common.init.entity.CritterEntities;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.init.item.ToolItems;
 
-import static org.confluence.mod.api.event.ShimmerEntityTransmutationEvent.addEntity;
+import static org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.addEntity;
 
 public final class ModFluids {
     public static final FluidTriple VOID = FluidTriple.builder(Confluence.asResource("void"))

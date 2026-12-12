@@ -4,7 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.util.LibMathUtils;
-import org.confluence.mod.api.event.GunEvent;
+import org.confluence.mod.api.event.ranged.GunEvent;
 import org.confluence.mod.common.item.BaseBullet;
 import org.confluence.mod.common.item.gun.definition.BulletDefinition;
 import org.confluence.mod.common.item.gun.definition.GunDefinition;

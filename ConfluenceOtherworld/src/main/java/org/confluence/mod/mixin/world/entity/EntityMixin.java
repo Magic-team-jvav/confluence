@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.fluids.FluidType;
-import org.confluence.mod.api.event.ShimmerEntityTransmutationEvent;
+import org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent;
 import org.confluence.mod.common.block.common.AetheriumCauldronBlock;
 import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.data.saved.HouseHandler;
@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static org.confluence.mod.api.event.ShimmerEntityTransmutationEvent.ENTITY_TRANSMUTATION;
+import static org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.ENTITY_TRANSMUTATION;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements IEntity {

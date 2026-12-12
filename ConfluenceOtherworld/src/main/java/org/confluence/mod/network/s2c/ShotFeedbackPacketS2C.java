@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.confluence.lib.network.IPacketS2C;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.GunEvent;
+import org.confluence.mod.api.event.ranged.GunEvent;
 
 public enum ShotFeedbackPacketS2C implements IPacketS2C {
     INSTANCE;

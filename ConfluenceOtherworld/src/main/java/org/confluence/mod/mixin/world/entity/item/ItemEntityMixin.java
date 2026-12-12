@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import org.confluence.mod.api.event.ShimmerItemTransmutationEvent;
+import org.confluence.mod.api.event.world.ShimmerItemTransmutationEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.init.ModAdvancements;
 import org.confluence.mod.common.init.ModRecipes;

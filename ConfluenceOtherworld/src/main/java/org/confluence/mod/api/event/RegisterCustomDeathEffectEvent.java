@@ -1,42 +1,37 @@
 package org.confluence.mod.api.event;
 
-import it.unimi.dsi.fastutil.objects.Reference2IntMap;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.BiConsumer;
 import java.util.function.ToIntFunction;
 
-/**
- * 在客户端注册生物死亡特效和血液颜色。颜色使用 RGB 格式。
- */
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
 public class RegisterCustomDeathEffectEvent extends Event implements IModBusEvent {
-    private final Reference2IntMap<EntityType<?>> bloodColor;
-    private final Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> effects;
-    private final Reference2ObjectMap<EntityType<?>, ToIntFunction<?>> bloodColorFunc;
+    private final org.confluence.mod.api.event.client.RegisterCustomDeathEffectEvent e;
 
-    public RegisterCustomDeathEffectEvent(Reference2IntMap<EntityType<?>> bloodColor, Reference2ObjectMap<EntityType<?>, BiConsumer<LivingEntity, ClientLevel>> effects, Reference2ObjectMap<EntityType<?>, ToIntFunction<?>> bloodColorFunc) {
-        this.bloodColor = bloodColor;
-        this.effects = effects;
-        this.bloodColorFunc = bloodColorFunc;
+    public RegisterCustomDeathEffectEvent(org.confluence.mod.api.event.client.RegisterCustomDeathEffectEvent e) {
+        this.e = e;
     }
 
-    /** 指定该类实体死亡时的血液颜色，按 RGB 编码。 */
     public void addBloodColor(EntityType<?> type, int color) {
-        bloodColor.put(type, color);
+        e.addBloodColor(type, color);
     }
 
-    /** 指定该类实体死亡时的血液颜色，按 RGB 编码。 */
     public <T extends LivingEntity> void addBloodColor(EntityType<T> type, ToIntFunction<T> color) {
-        bloodColorFunc.put(type, color);
+        e.addBloodColor(type, color);
     }
 
-    /** 指定实体死亡时在客户端执行的特效回调。 */
     public void addCustomEffect(EntityType<?> type, BiConsumer<LivingEntity, ClientLevel> onDeath) {
-        effects.put(type, onDeath);
+        e.addCustomEffect(type, onDeath);
+    }
+
+    static {
+        DeprecatedEventDispatch.register("client");
     }
 }

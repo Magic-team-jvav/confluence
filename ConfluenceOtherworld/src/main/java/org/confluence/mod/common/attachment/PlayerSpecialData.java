@@ -24,7 +24,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.confluence.lib.util.LibUtils;
-import org.confluence.mod.api.event.AfterFlushArmorSetBonusEvent;
+import org.confluence.mod.api.event.player.AfterFlushArmorSetBonusEvent;
 import org.confluence.mod.common.data.Team;
 import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.init.ModAttachmentTypes;

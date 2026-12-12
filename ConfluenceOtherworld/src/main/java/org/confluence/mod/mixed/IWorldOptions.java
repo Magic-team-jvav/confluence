@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.neoforged.fml.ModLoader;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.CustomWorldIconRegisterEvent;
+import org.confluence.mod.api.event.client.CustomWorldIconRegisterEvent;
 import org.confluence.mod.common.init.ModSecretSeeds;
 
 public interface IWorldOptions {

@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.api.animation.first_person.CameraAnimation;
-import org.confluence.mod.api.event.GunEvent;
+import org.confluence.mod.api.event.ranged.GunEvent;
 import org.confluence.mod.client.ModKeyBindings;
 import org.confluence.mod.client.gui.hud.CrosshairHud;
 import org.confluence.mod.client.renderer.entity.bullet.BulletVfxManager;

@@ -2,29 +2,30 @@ package org.confluence.mod.api.event;
 
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.Event;
+import org.jetbrains.annotations.ApiStatus;
 
-/**
- * 读取物品挖掘力时触发。修改只影响本次查询。
- */
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
 public class GetCustomDiggingPowerEvent extends Event {
-    private final ItemStack itemStack;
-    private int power;
+    private final org.confluence.mod.api.event.world.GetCustomDiggingPowerEvent e;
 
-    public GetCustomDiggingPowerEvent(ItemStack itemStack, int power) {
-        this.itemStack = itemStack;
-        this.power = power;
+    public GetCustomDiggingPowerEvent(org.confluence.mod.api.event.world.GetCustomDiggingPowerEvent e) {
+        this.e = e;
     }
 
     public ItemStack getItemStack() {
-        return itemStack;
+        return e.getItemStack();
     }
 
-    /** 设置该物品本次挖掘判定使用的挖掘力。 */
     public void setPower(int power) {
-        this.power = power;
+        e.setPower(power);
     }
 
     public int getPower() {
-        return power;
+        return e.getPower();
+    }
+
+    static {
+        DeprecatedEventDispatch.register("world");
     }
 }

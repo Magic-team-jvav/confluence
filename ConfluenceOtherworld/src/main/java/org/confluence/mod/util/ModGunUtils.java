@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForge;
-import org.confluence.mod.api.event.GunEvent;
+import org.confluence.mod.api.event.ranged.GunEvent;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.item.GunItems;
 import org.confluence.mod.common.item.BaseBullet;

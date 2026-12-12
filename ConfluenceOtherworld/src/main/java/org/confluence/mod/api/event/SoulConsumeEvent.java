@@ -1,43 +1,40 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import org.jetbrains.annotations.ApiStatus;
 
-/**
- * 服务端检查技能消耗前触发，创造模式也会触发。取消会中止本次消耗请求。
- */
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
 public class SoulConsumeEvent extends PlayerEvent implements ICancellableEvent {
-    private final float originalAmount;
-    private float amount;
-    private float healthPerSoul;
+    private final org.confluence.mod.api.event.soulcerer.SoulConsumeEvent e;
 
-    public SoulConsumeEvent(ServerPlayer player, float amount, float healthPerSoul) {
-        super(player);
-        this.originalAmount = amount;
-        this.amount = amount;
-        this.healthPerSoul = healthPerSoul;
+    public SoulConsumeEvent(org.confluence.mod.api.event.soulcerer.SoulConsumeEvent e) {
+        super(e.getEntity());
+        this.e = e;
     }
 
     public float getOriginalAmount() {
-        return originalAmount;
+        return e.getOriginalAmount();
     }
 
     public float getAmount() {
-        return amount;
+        return e.getAmount();
     }
 
-    /** 设置本次施法需要的灵魂点数，缺少的部分再按透支规则结算。 */
     public void setAmount(float amount) {
-        this.amount = amount;
+        e.setAmount(amount);
     }
 
     public float getHealthPerSoul() {
-        return healthPerSoul;
+        return e.getHealthPerSoul();
     }
 
-    /** @param healthPerSoul 每缺少一点灵魂需要代偿的生命值 */
     public void setHealthPerSoul(float healthPerSoul) {
-        this.healthPerSoul = healthPerSoul;
+        e.setHealthPerSoul(healthPerSoul);
+    }
+
+    static {
+        DeprecatedEventDispatch.register("soulcerer");
     }
 }

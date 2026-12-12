@@ -8,7 +8,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.common.NeoForge;
-import org.confluence.mod.api.event.GetCustomDiggingPowerEvent;
+import org.confluence.mod.api.event.world.GetCustomDiggingPowerEvent;
 import org.confluence.mod.common.init.ModDataMaps;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.ModTiers;

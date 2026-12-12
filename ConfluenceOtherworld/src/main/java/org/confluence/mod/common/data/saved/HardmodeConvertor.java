@@ -28,7 +28,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 import org.confluence.lib.color.GlobalColors;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.lib.util.LibCodecUtils;
-import org.confluence.mod.api.event.EnterHardmodeEvent;
+import org.confluence.mod.api.event.world.EnterHardmodeEvent;
 import org.confluence.mod.api.event.world.HardmodeConversionEvent;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;

@@ -6,115 +6,95 @@ import net.minecraft.world.entity.EntityType;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import org.confluence.mod.common.data.GamePhase;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.function.Predicate;
 
-/**
- * 服务端处理实体的微光转化时触发。掉落物转化见 {@link ShimmerItemTransmutationEvent}。
- */
-public abstract class ShimmerEntityTransmutationEvent extends Event {
-    public static final ArrayList<EntityTransmutation> ENTITY_TRANSMUTATION = new ArrayList<>();
-    protected final Entity sourceEntity;
-    protected int coolDown;
-    protected double speedY;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public abstract class ShimmerEntityTransmutationEvent<E extends org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent> extends Event {
+    public static final ArrayList<org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.EntityTransmutation> ENTITY_TRANSMUTATION = org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.ENTITY_TRANSMUTATION;
+    protected final E e;
 
-    public ShimmerEntityTransmutationEvent(Entity source) {
-        this.sourceEntity = source;
-        this.coolDown = 200;
-        this.speedY = 0.6;
+    protected ShimmerEntityTransmutationEvent(E e) {
+        this.e = e;
     }
 
     public Entity getSource() {
-        return sourceEntity;
+        return e.getSource();
     }
 
-    /** 设置下一次尝试转化前的等待刻数。 */
     public void setCoolDown(int coolDown) {
-        this.coolDown = coolDown;
+        e.setCoolDown(coolDown);
     }
 
     public int getCoolDown() {
-        return coolDown;
+        return e.getCoolDown();
     }
 
-    /** 设置本次处理结束时的垂直速度，单位为格/刻。 */
     public void setSpeedY(double speedY) {
-        this.speedY = speedY;
+        e.setSpeedY(speedY);
     }
 
     public double getSpeedY() {
-        return speedY;
+        return e.getSpeedY();
     }
 
-    /** 实体在微光中等待转化时每刻触发。取消会跳过转化并应用冷却与垂直速度。 */
-    public static class Pre extends ShimmerEntityTransmutationEvent implements ICancellableEvent {
-        private int transformTime = 20;
-
-        public Pre(Entity source) {
-            super(source);
+    public static class Pre extends ShimmerEntityTransmutationEvent<org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.Pre> implements ICancellableEvent {
+        public Pre(org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.Pre e) {
+            super(e);
         }
 
-        /** 设置在微光中等待转化的刻数。 */
         public void setTransformTime(int transformTime) {
-            this.transformTime = transformTime;
+            e.setTransformTime(transformTime);
         }
 
         public int getTransformTime() {
-            return transformTime;
+            return e.getTransformTime();
+        }
+
+        static {
+            DeprecatedEventDispatch.register("world");
         }
     }
 
-    /** 已计算默认转化目标，尚未替换原实体。可通过 {@link #setTarget} 修改结果。 */
-    public static class Post extends ShimmerEntityTransmutationEvent {
-        private @Nullable Entity target;
-
-        public Post(Entity source) {
-            super(source);
+    public static class Post extends ShimmerEntityTransmutationEvent<org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.Post> {
+        public Post(org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.Post e) {
+            super(e);
         }
 
-        /**
-         * @param entity 传入原 NPC 时只切换微光外观，传入 {@code null} 可阻止本次替换。
-         */
         public void setTarget(@Nullable Entity entity) {
-            this.target = entity;
+            e.setTarget(entity);
         }
 
         public @Nullable Entity getTarget() {
-            return target;
+            return e.getTarget();
+        }
+
+        static {
+            DeprecatedEventDispatch.register("world");
         }
     }
 
-    /** 按来源注册微光转化规则。未指定进度时从初始阶段生效。 */
     public static void addEntity(EntityType<?> source, EntityType<?> target) {
-        ENTITY_TRANSMUTATION.add(new EntityTransmutation(entity -> entity.getType() == source, target, GamePhase.BEFORE_SKELETRON));
+        org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.addEntity(source, target);
     }
 
-    /** 按来源注册微光转化规则。未指定进度时从初始阶段生效。 */
     public static void addEntity(Predicate<Entity> source, EntityType<?> target) {
-        ENTITY_TRANSMUTATION.add(new EntityTransmutation(source, target, GamePhase.BEFORE_SKELETRON));
+        org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.addEntity(source, target);
     }
 
-    /** 按来源注册微光转化规则。未指定进度时从初始阶段生效。 */
     public static void addEntity(EntityType<?> source, EntityType<?> target, GamePhase gamePhase) {
-        ENTITY_TRANSMUTATION.add(new EntityTransmutation(entity -> entity.getType() == source, target, gamePhase));
+        org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.addEntity(source, target, gamePhase);
     }
 
-    /** 按来源注册微光转化规则。未指定进度时从初始阶段生效。 */
     public static void addEntity(Predicate<Entity> source, EntityType<?> target, GamePhase gamePhase) {
-        ENTITY_TRANSMUTATION.add(new EntityTransmutation(source, target, gamePhase));
+        org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.addEntity(source, target, gamePhase);
     }
 
-    /** 按来源注册微光转化规则。未指定进度时从初始阶段生效。 */
     public static void addEntity(TagKey<EntityType<?>> sourceTag, EntityType<?> target) {
-        ENTITY_TRANSMUTATION.add(new EntityTransmutation(
-                entity -> entity.getType().is(sourceTag),
-                target,
-                GamePhase.BEFORE_SKELETRON
-        ));
+        org.confluence.mod.api.event.world.ShimmerEntityTransmutationEvent.addEntity(sourceTag, target);
     }
-
-    /** 实体转化规则，包含来源判定、目标类型和所需世界阶段。 */
-    public record EntityTransmutation(Predicate<Entity> source, EntityType<?> target, GamePhase gamePhase) {}
 }

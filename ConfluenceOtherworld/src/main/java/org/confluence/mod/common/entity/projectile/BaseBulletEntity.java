@@ -27,7 +27,7 @@ import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.lib.util.LibUtils;
-import org.confluence.mod.api.event.BulletEvent;
+import org.confluence.mod.api.event.ranged.BulletEvent;
 import org.confluence.mod.common.entity.boss.BossProjectileReflection;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.item.GunItems;

@@ -1,90 +1,80 @@
 package org.confluence.mod.api.event;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
+public abstract class MinecartAbilityEvent<E extends org.confluence.mod.api.event.player.MinecartAbilityEvent> extends PlayerEvent {
+    protected final E e;
 
-/**
- * 玩家使用矿车装备槽上车或回收矿车时触发。
- */
-public abstract class MinecartAbilityEvent extends PlayerEvent {
-    protected @Nullable AbstractMinecart minecart;
-
-    public MinecartAbilityEvent(Player player, @Nullable AbstractMinecart minecart) {
-        super(player);
-        this.minecart = minecart;
+    protected MinecartAbilityEvent(E e) {
+        super(e.getEntity());
+        this.e = e;
     }
 
     public @Nullable AbstractMinecart getMinecart() {
-        return minecart;
+        return e.getMinecart();
     }
 
-    /** 右击轨道时触发。取消或未提供矿车实体时保留装备槽中的矿车。 */
-    public static class RightClickRailBlock extends MinecartAbilityEvent implements ICancellableEvent {
-        private final ItemStack minecartItem;
-        private final BlockState blockState;
-        private final BaseRailBlock railBlock;
-        private final BlockPos blockPos;
-
-        public RightClickRailBlock(Player player, ItemStack minecartItem, BlockState blockState, BaseRailBlock railBlock, BlockPos blockPos) {
-            super(player, null);
-            this.minecartItem = minecartItem;
-            this.blockState = blockState;
-            this.railBlock = railBlock;
-            this.blockPos = blockPos;
+    public static class RightClickRailBlock extends MinecartAbilityEvent<org.confluence.mod.api.event.player.MinecartAbilityEvent.RightClickRailBlock> implements ICancellableEvent {
+        public RightClickRailBlock(org.confluence.mod.api.event.player.MinecartAbilityEvent.RightClickRailBlock e) {
+            super(e);
         }
 
         public ItemStack getMinecartItem() {
-            return minecartItem;
+            return e.getMinecartItem();
         }
 
         public BlockState getBlockState() {
-            return blockState;
+            return e.getBlockState();
         }
 
         public BaseRailBlock getRailBlock() {
-            return railBlock;
+            return e.getRailBlock();
         }
 
         public BlockPos getBlockPos() {
-            return blockPos;
+            return e.getBlockPos();
         }
 
-        /** 提供待加入世界的矿车。成功上车后才会清空装备槽。 */
         public void setMinecart(@NotNull AbstractMinecart minecart) {
-            this.minecart = minecart;
+            e.setMinecart(minecart);
+        }
+
+        static {
+            DeprecatedEventDispatch.register("player");
         }
     }
 
-    /** 下车时触发。取消会跳过矿车物品回收。 */
-    public static class DismountOnMinecart extends MinecartAbilityEvent implements ICancellableEvent {
-        private @Nullable ItemStack minecartItem;
-
-        public DismountOnMinecart(Player player, AbstractMinecart minecart) {
-            super(player, minecart);
+    public static class DismountOnMinecart extends MinecartAbilityEvent<org.confluence.mod.api.event.player.MinecartAbilityEvent.DismountOnMinecart> implements ICancellableEvent {
+        public DismountOnMinecart(org.confluence.mod.api.event.player.MinecartAbilityEvent.DismountOnMinecart e) {
+            super(e);
         }
 
-        /** 指定下车时回收的物品。装备槽已占用时放入背包。 */
         public void setMinecartItem(@NotNull ItemStack minecartItem) {
-            this.minecartItem = minecartItem;
+            e.setMinecartItem(minecartItem);
         }
 
         public @Nullable ItemStack getMinecartItem() {
-            return minecartItem;
+            return e.getMinecartItem();
         }
 
         @Override
         public @NotNull AbstractMinecart getMinecart() {
-            return Objects.requireNonNull(minecart);
+            return e.getMinecart();
+        }
+
+        static {
+            DeprecatedEventDispatch.register("player");
         }
     }
 }

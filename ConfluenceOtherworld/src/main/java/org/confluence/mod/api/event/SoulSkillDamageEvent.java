@@ -1,44 +1,40 @@
 package org.confluence.mod.api.event;
 
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillStack;
+import org.jetbrains.annotations.ApiStatus;
 
-/**
- * 技能伤害与武器伤害合并后触发。修改后的数值用于本次伤害计算。
- */
+@Deprecated(since = "1.2.15", forRemoval = true)
+@ApiStatus.ScheduledForRemoval(inVersion = "1.3.0")
 public class SoulSkillDamageEvent extends PlayerEvent {
-    private final SoulSkillStack skillStack;
-    private final float skillDamage;
-    private final float weaponDamage;
-    private float amount;
+    private final org.confluence.mod.api.event.soulcerer.SoulSkillDamageEvent e;
 
-    public SoulSkillDamageEvent(Player player, SoulSkillStack skillStack, float skillDamage, float weaponDamage) {
-        super(player);
-        this.skillStack = skillStack;
-        this.skillDamage = skillDamage;
-        this.weaponDamage = weaponDamage;
-        this.amount = skillDamage + weaponDamage;
+    public SoulSkillDamageEvent(org.confluence.mod.api.event.soulcerer.SoulSkillDamageEvent e) {
+        super(e.getEntity());
+        this.e = e;
     }
 
     public SoulSkillStack getSkillStack() {
-        return skillStack;
+        return e.getSkillStack();
     }
 
     public float getSkillDamage() {
-        return skillDamage;
+        return e.getSkillDamage();
     }
 
     public float getWeaponDamage() {
-        return weaponDamage;
+        return e.getWeaponDamage();
     }
 
     public float getAmount() {
-        return amount;
+        return e.getAmount();
     }
 
-    /** 设置本次魂技进入伤害结算前的伤害值。 */
     public void setAmount(float amount) {
-        this.amount = amount;
+        e.setAmount(amount);
+    }
+
+    static {
+        DeprecatedEventDispatch.register("soulcerer");
     }
 }

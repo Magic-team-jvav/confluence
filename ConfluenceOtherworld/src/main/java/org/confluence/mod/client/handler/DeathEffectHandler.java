@@ -13,7 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.ModLoader;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.api.event.RegisterCustomDeathEffectEvent;
+import org.confluence.mod.api.event.client.RegisterCustomDeathEffectEvent;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.effect.death.DeathAnimUtils;
 import org.confluence.mod.common.entity.DeadBodyPartEntity;

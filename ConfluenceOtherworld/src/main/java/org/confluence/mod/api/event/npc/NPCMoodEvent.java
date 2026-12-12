@@ -7,9 +7,7 @@ import org.confluence.mod.common.entity.npc.mood.MoodEnvironment;
 
 import java.util.List;
 
-/**
- * 服务端计算 NPC 心情后、同步给玩家前触发。原因列表可修改，最终心情值最低为 50。
- */
+/// 服务端计算 NPC 心情后、同步给玩家前触发。原因列表可修改，最终心情值最低为 50。
 public final class NPCMoodEvent extends Event {
     private final BaseNPC npc;
     private final MoodEnvironment environment;
@@ -39,9 +37,7 @@ public final class NPCMoodEvent extends Event {
         return reasons;
     }
 
-    /**
-     * 调整心情分值。若需同时更新界面说明，请修改 {@link #getReasons()}。
-     */
+    /// 调整心情分值。若需同时更新界面说明，请修改 [#getReasons()]。
     public void setValue(int value) {
         this.value = value;
     }

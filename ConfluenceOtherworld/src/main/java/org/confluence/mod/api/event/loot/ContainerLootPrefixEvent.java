@@ -4,9 +4,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.neoforged.bus.api.Event;
 
-/**
- * 战利品表向容器写入可生成词条的物品前触发。仅控制本次词条生成，不改变战利品表的抽取结果。
- */
+/// 战利品表向容器写入可生成词条的物品前触发。仅控制本次词条生成，不改变战利品表的抽取结果。
 public final class ContainerLootPrefixEvent extends Event {
     private final LootParams params;
     private final ItemStack stack;
@@ -30,15 +28,11 @@ public final class ContainerLootPrefixEvent extends Event {
         return mode;
     }
 
-    /**
-     * 选择本次写入容器时使用的词条生成方式。
-     */
+    /// 选择本次写入容器时使用的词条生成方式。
     public void setMode(Mode mode) {
         this.mode = mode;
     }
 
-    /**
-     * DEFAULT 按普通概率生成，BEST 选择价值最高的词条，SKIP 保留物品当前状态。
-     */
+    /// DEFAULT 按普通概率生成，BEST 选择价值最高的词条，SKIP 保留物品当前状态。
     public enum Mode {DEFAULT, BEST, SKIP}
 }

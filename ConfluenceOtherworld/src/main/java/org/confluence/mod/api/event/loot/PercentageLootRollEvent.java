@@ -7,10 +7,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
 
-/**
- * 百分比战利品条目完成条件检查和幸运值修正后，在抽签前通过 {@link NeoForge#EVENT_BUS} 发布。
- * {@link #getCandidates()} 中的概率是本次抽签的初始值。
- */
+/// 百分比战利品条目完成条件检查和幸运值修正后，在抽签前通过 [NeoForge#EVENT_BUS] 发布。
+/// [#getCandidates()] 中的概率是本次抽签的初始值。
 public final class PercentageLootRollEvent extends Event {
     private final LootContext context;
     private final List<Candidate> candidates;
@@ -42,19 +40,15 @@ public final class PercentageLootRollEvent extends Event {
         return guaranteed;
     }
 
-    /**
-     * @return 当前概率的副本，顺序与 {@link #getCandidates()} 一致
-     */
+    /// @return 当前概率的副本，顺序与 [#getCandidates()] 一致
     public double[] getProbabilities() {
         return probabilities.clone();
     }
 
-    /**
-     * 初始概率为零的条目保持为零。互斥组的总概率上限为 1。
-     *
-     * @param values 按 {@link #getCandidates()} 顺序排列的概率，每项取值为 0 到 1
-     * @throws IllegalArgumentException 概率数量与候选条目数量不一致
-     */
+    /// 初始概率为零的条目保持为零。互斥组的总概率上限为 1。
+    ///
+    /// @param values 按 [#getCandidates()] 顺序排列的概率，每项取值为 0 到 1
+    /// @throws IllegalArgumentException 概率数量与候选条目数量不一致
     public void setProbabilities(double[] values) {
         if (values.length != candidates.size())
             throw new IllegalArgumentException("Expected one probability per loot candidate");
@@ -64,8 +58,6 @@ public final class PercentageLootRollEvent extends Event {
         }
     }
 
-    /**
-     * 抽签前的候选条目及其经过幸运值修正的概率，概率取值为 0 到 1。
-     */
+    /// 抽签前的候选条目及其经过幸运值修正的概率，概率取值为 0 到 1。
     public record Candidate(LootPoolEntryContainer entry, double probability) {}
 }

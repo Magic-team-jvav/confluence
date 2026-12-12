@@ -8,9 +8,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import java.util.List;
 
-/**
- * 服务端打开宝匣或宝藏袋时，在发放前触发。批量开启时每份物品分别抽取，清空奖励列表仍会按原规则消耗物品。
- */
+/// 服务端打开宝匣或宝藏袋时，在发放前触发。批量开启时每份物品分别抽取，清空奖励列表仍会按原规则消耗物品。
 public final class ItemLootEvent extends PlayerEvent {
     private final ItemStack source;
     private final ResourceKey<LootTable> table;

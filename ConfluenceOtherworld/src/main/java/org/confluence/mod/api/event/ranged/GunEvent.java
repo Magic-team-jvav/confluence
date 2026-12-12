@@ -13,9 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * 枪械事件通过 {@link NeoForge#EVENT_BUS} 发布。
- */
+/// 枪械事件通过 [NeoForge#EVENT_BUS] 发布。
 public class GunEvent extends Event {
     private final Player player;
     private final BaseGun gun;
@@ -33,7 +31,7 @@ public class GunEvent extends Event {
         return player;
     }
 
-    /** 尝试开火时触发。取消会中止本次尝试，冷却时间以游戏刻为单位。 */
+    /// 尝试开火时触发。取消会中止本次尝试，冷却时间以游戏刻为单位。
     public static class Use extends GunEvent implements ICancellableEvent {
         private int cooldowns;
 
@@ -46,13 +44,13 @@ public class GunEvent extends Event {
             return cooldowns;
         }
 
-        /** 设置使用后的冷却刻数。 */
+        /// 设置使用后的冷却刻数。
         public void setCooldowns(int cooldowns) {
             this.cooldowns = cooldowns;
         }
     }
 
-    /** 客户端收到开火反馈时触发。服务端处理成功开火请监听 {@link ShotFired}。 */
+    /// 客户端收到开火反馈时触发。服务端处理成功开火请监听 [ShotFired]。
     public static class ShotConfirmed extends Event {
         private final Player player;
 
@@ -65,7 +63,7 @@ public class GunEvent extends Event {
         }
     }
 
-    /** 检查能否开火时触发。一次实际射击前可能查询多次，成功开火见 {@link ShotFired}。 */
+    /// 检查能否开火时触发。一次实际射击前可能查询多次，成功开火见 [ShotFired]。
     public static class Fire extends GunEvent {
         private ItemStack bullet;
         private boolean fire;
@@ -80,7 +78,7 @@ public class GunEvent extends Event {
             return bullet;
         }
 
-        /** 替换本次检查使用的弹药。是否允许开火由 {@link #setFire} 单独控制。 */
+        /// 替换本次检查使用的弹药。是否允许开火由 [#setFire] 单独控制。
         public void setAmmo(ItemStack bullet) {
             this.bullet = bullet;
         }
@@ -89,15 +87,13 @@ public class GunEvent extends Event {
             return fire;
         }
 
-        /** 指定本次检查是否允许开火。 */
+        /// 指定本次检查是否允许开火。
         public void setFire(boolean fire) {
             this.fire = fire;
         }
     }
 
-    /**
-     * 枪械完成弹药查找后触发。客户端检查能否开火时也会查询，监听器应在两端给出一致的结果。
-     */
+    /// 枪械完成弹药查找后触发。客户端检查能否开火时也会查询，监听器应在两端给出一致的结果。
     public static final class ResolveAmmo extends GunEvent {
         private final ItemStack weapon;
         private ItemStack ammo;
@@ -116,18 +112,14 @@ public class GunEvent extends Event {
             return ammo;
         }
 
-        /**
-         * @param ammo 供枪械使用的堆叠。空堆叠表示无弹药。
-         *             开火时默认从传入的堆叠扣除弹药。传入副本时，原堆叠的数量保持不变。
-         */
+        /// @param ammo 供枪械使用的堆叠。空堆叠表示无弹药。
+        ///             开火时默认从传入的堆叠扣除弹药。传入副本时，原堆叠的数量保持不变。
         public void setAmmo(ItemStack ammo) {
             this.ammo = ammo;
         }
     }
 
-    /**
-     * 服务端生成投射物并处理弹药消耗后触发。每次开火只发布一次，投射物数量见 {@link #getProjectileCount()}。
-     */
+    /// 服务端生成投射物并处理弹药消耗后触发。每次开火只发布一次，投射物数量见 [#getProjectileCount()]。
     public static final class ShotFired extends GunEvent {
         private final ItemStack weapon;
         private final ItemStack ammoSample;
@@ -144,9 +136,7 @@ public class GunEvent extends Event {
             return weapon;
         }
 
-        /**
-         * @return 扣除弹药前复制的单份样本。发射无需弹药时返回空堆叠
-         */
+        /// @return 扣除弹药前复制的单份样本。发射无需弹药时返回空堆叠
         public ItemStack getAmmoSample() {
             return ammoSample.copy();
         }
@@ -156,7 +146,7 @@ public class GunEvent extends Event {
         }
     }
 
-    /** 检查单个候选物品与当前枪械的兼容性。 */
+    /// 检查单个候选物品与当前枪械的兼容性。
     public static class AmmoSelection extends GunEvent {
         private final ItemStack ammo;
         private boolean selected;
@@ -175,13 +165,13 @@ public class GunEvent extends Event {
             return selected;
         }
 
-        /** 指定当前候选物品能否作为弹药。 */
+        /// 指定当前候选物品能否作为弹药。
         public void setSelected(boolean selected) {
             this.selected = selected;
         }
     }
 
-    /** 扫描弹药前触发，按列表顺序查找第一份兼容的弹药。 */
+    /// 扫描弹药前触发，按列表顺序查找第一份兼容的弹药。
     public static class InventoryExtra extends GunEvent {
         private final List<ItemStack> ammoList;
 
@@ -194,28 +184,28 @@ public class GunEvent extends Event {
             return ammoList;
         }
 
-        /** 将一份弹药放到查找顺序的首位。 */
+        /// 将一份弹药放到查找顺序的首位。
         public void addBulletFirst(ItemStack bullet) {
             ammoList.addFirst(bullet);
         }
 
-        /** 在已有候选之后检查这份弹药。 */
+        /// 在已有候选之后检查这份弹药。
         public void addBulletLast(ItemStack bullet) {
             ammoList.addLast(bullet);
         }
 
-        /** 按列表顺序优先检查这批弹药。 */
+        /// 按列表顺序优先检查这批弹药。
         public void addAmmoFirst(List<ItemStack> ammo) {
             this.ammoList.addAll(0, ammo);
         }
 
-        /** 按列表顺序将这批弹药追加到候选末尾。 */
+        /// 按列表顺序将这批弹药追加到候选末尾。
         public void addAmmoLast(List<ItemStack> ammo) {
             this.ammoList.addAll(ammo);
         }
     }
 
-    /** 服务端合并枪械与弹药属性后、判定暴击前触发。 */
+    /// 服务端合并枪械与弹药属性后、判定暴击前触发。
     public static class AmmoData extends GunEvent {
         private float damage;
         private float critical;
@@ -260,27 +250,27 @@ public class GunEvent extends Event {
             return penetrate;
         }
 
-        /** 设置暴击结算前的伤害。 */
+        /// 设置暴击结算前的伤害。
         public void setDamage(float damage) {
             this.damage = damage;
         }
 
-        /** 设置本次暴击判定使用的暴击率。 */
+        /// 设置本次暴击判定使用的暴击率。
         public void setCritical(float critical) {
             this.critical = critical;
         }
 
-        /** 设置本次发射的击退强度。 */
+        /// 设置本次发射的击退强度。
         public void setKnockback(float knockback) {
             this.knockback = knockback;
         }
 
-        /** 设置本次发射的初速度。 */
+        /// 设置本次发射的初速度。
         public void setVelocity(float velocity) {
             this.velocity = velocity;
         }
 
-        /** 设置射弹初始穿透次数。 */
+        /// 设置射弹初始穿透次数。
         public void setPenetrate(int penetrate) {
             this.penetrate = penetrate;
         }
@@ -289,13 +279,13 @@ public class GunEvent extends Event {
             return inaccuracy;
         }
 
-        /** 设置射弹的散布参数。 */
+        /// 设置射弹的散布参数。
         public void setInaccuracy(float inaccuracy) {
             this.inaccuracy = inaccuracy;
         }
     }
 
-    /** 枪械在服务端选好默认投射物后触发。修改列表会改变随后应用发射参数并生成的投射物。 */
+    /// 枪械在服务端选好默认投射物后触发。修改列表会改变随后应用发射参数并生成的投射物。
     public static class ProjectileCreation extends GunEvent {
         private final ShotContext context;
         private final List<Projectile> projectiles;
@@ -314,14 +304,14 @@ public class GunEvent extends Event {
             return projectiles;
         }
 
-        /** 替换本次待生成的射弹列表。 */
+        /// 替换本次待生成的射弹列表。
         public void setProjectiles(Collection<? extends Projectile> projectiles) {
             this.projectiles.clear();
             this.projectiles.addAll(projectiles);
         }
     }
 
-    /** 射弹生成后扣除弹药前触发。取消只免除弹药消耗。 */
+    /// 射弹生成后扣除弹药前触发。取消只免除弹药消耗。
     public static class ShrinkBullet extends GunEvent implements ICancellableEvent {
         private int shrink = 1;
         private boolean infinity;
@@ -335,7 +325,7 @@ public class GunEvent extends Event {
             this.bullet = bullet;
         }
 
-        /** 设置本次从弹药堆叠中扣除的数量。 */
+        /// 设置本次从弹药堆叠中扣除的数量。
         public void setShrink(int shrink) {
             this.shrink = shrink;
         }
@@ -348,7 +338,7 @@ public class GunEvent extends Event {
             return infinity;
         }
 
-        /** 指定本次发射是否免除弹药消耗。 */
+        /// 指定本次发射是否免除弹药消耗。
         public void setInfinity(boolean infinity) {
             this.infinity = infinity;
         }
@@ -357,7 +347,7 @@ public class GunEvent extends Event {
             return bullet;
         }
 
-        /** 指定实际扣减的弹药堆叠。 */
+        /// 指定实际扣减的弹药堆叠。
         public void setBulletStack(ItemStack bullet) {
             this.bullet = bullet;
         }

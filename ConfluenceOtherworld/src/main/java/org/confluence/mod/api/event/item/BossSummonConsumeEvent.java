@@ -8,10 +8,8 @@ import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-/**
- * 手持召唤物生成的 Boss 成功加入世界后，服务端在扣除物品前通过 {@link NeoForge#EVENT_BUS} 发布。
- * 取消事件会保留物品，同时继续召唤。拥有无限物品的玩家不会触发此事件。
- */
+/// 手持召唤物生成的 Boss 成功加入世界后，服务端在扣除物品前通过 [NeoForge#EVENT_BUS] 发布。
+/// 取消事件会保留物品，同时继续召唤。拥有无限物品的玩家不会触发此事件。
 public final class BossSummonConsumeEvent extends PlayerEvent implements ICancellableEvent {
     private final InteractionHand hand;
     private final ItemStack stack;
@@ -24,23 +22,17 @@ public final class BossSummonConsumeEvent extends PlayerEvent implements ICancel
         this.boss = boss;
     }
 
-    /**
-     * 返回使用召唤物的手。
-     */
+    /// 返回使用召唤物的手。
     public InteractionHand getHand() {
         return hand;
     }
 
-    /**
-     * 返回本次使用的召唤物。
-     */
+    /// 返回本次使用的召唤物。
     public ItemStack getStack() {
         return stack;
     }
 
-    /**
-     * 返回已加入世界的 Boss。
-     */
+    /// 返回已加入世界的 Boss。
     public Mob getBoss() {
         return boss;
     }

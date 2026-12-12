@@ -7,9 +7,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import java.util.List;
 
-/**
- * 服务端完成提炼抽取后、生成掉落物前触发。可修改产物列表，清空列表仍会消耗一份原料。
- */
+/// 服务端完成提炼抽取后、生成掉落物前触发。可修改产物列表，清空列表仍会消耗一份原料。
 public final class ExtractinatorResultEvent extends PlayerEvent {
     private final BlockPos pos;
     private final ItemStack input;

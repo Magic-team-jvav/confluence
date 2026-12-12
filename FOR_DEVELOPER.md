@@ -142,3 +142,5 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 非必要不许写全限定类名，要写类名
 
 不用Direction.values()而是用LibUtils.DIRECTIONS
+
+不使用/** */而是使用///来写注释

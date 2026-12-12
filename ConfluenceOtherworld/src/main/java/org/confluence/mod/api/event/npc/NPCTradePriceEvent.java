@@ -5,9 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 
-/**
- * 服务端计算普通货币交易价格时触发。显示报价与成交时均会查询，原价退款、回购及以物易物沿用各自的结算规则。
- */
+/// 服务端计算普通货币交易价格时触发。显示报价与成交时均会查询，原价退款、回购及以物易物沿用各自的结算规则。
 public final class NPCTradePriceEvent extends PlayerEvent {
     private final BaseNPC npc;
     private final ItemStack stack;
@@ -30,9 +28,7 @@ public final class NPCTradePriceEvent extends PlayerEvent {
         return stack;
     }
 
-    /**
-     * @return 玩家向 NPC 购买时为 true，向 NPC 出售时为 false
-     */
+    /// @return 玩家向 NPC 购买时为 true，向 NPC 出售时为 false
     public boolean isBuying() {
         return buying;
     }
@@ -41,9 +37,7 @@ public final class NPCTradePriceEvent extends PlayerEvent {
         return price;
     }
 
-    /**
-     * @param price 当前整组物品的铜币价格。设为零会阻止这笔普通交易。
-     */
+    /// @param price 当前整组物品的铜币价格。设为零会阻止这笔普通交易。
     public void setPrice(long price) {
         this.price = Math.max(0, price);
     }

@@ -5,9 +5,7 @@ import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.data.Team;
 
-/**
- * 玩家请求更换队伍或切换 PvP 时在服务端触发。取消后将原设置同步回发起请求的客户端。
- */
+/// 玩家请求更换队伍或切换 PvP 时在服务端触发。取消后将原设置同步回发起请求的客户端。
 public final class TeamSettingsChangeEvent extends PlayerEvent implements ICancellableEvent {
     private final Team previousTeam;
     private final Team team;

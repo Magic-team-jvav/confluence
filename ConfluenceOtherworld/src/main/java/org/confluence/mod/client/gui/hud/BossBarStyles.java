@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.fml.ModLoader;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.client.RegisterBossBarStyleEvent;
 import org.confluence.mod.common.entity.boss.*;
@@ -120,7 +120,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> resources, ResourceManager manager, ProfilerFiller profiler) {
         Map<ResourceLocation, BarStyle> loaded = new HashMap<>();
         builtInStyles(loaded::put);
-        NeoForge.EVENT_BUS.post(new RegisterBossBarStyleEvent(loaded));
+        ModLoader.postEvent(new RegisterBossBarStyleEvent(loaded));
         resources.forEach((id, json) -> BarStyle.CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(message -> Confluence.LOGGER.error("Failed to load boss bar style {}: {}", id, message))
                 .ifPresent(style -> loaded.put(id, style)));
         styles = Map.copyOf(loaded);

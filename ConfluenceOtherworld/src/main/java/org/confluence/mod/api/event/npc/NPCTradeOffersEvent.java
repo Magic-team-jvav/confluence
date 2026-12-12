@@ -8,10 +8,8 @@ import org.confluence.mod.common.entity.npc.trade.NPCTradeOffer;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 服务端在 NPC 选出商品后、检查交易条件前触发。
- * 打开对话和进入商店都会查询商品，查询时不应扣款或发放物品。
- */
+/// 服务端在 NPC 选出商品后、检查交易条件前触发。
+/// 打开对话和进入商店都会查询商品，查询时不应扣款或发放物品。
 public final class NPCTradeOffersEvent extends PlayerEvent {
     private final BaseNPC npc;
     private final List<NPCTradeOffer> offers;
@@ -26,9 +24,7 @@ public final class NPCTradeOffersEvent extends PlayerEvent {
         return npc;
     }
 
-    /**
-     * @return 本次查询的可修改商品列表，新增商品同样需要通过交易条件检查
-     */
+    /// @return 本次查询的可修改商品列表，新增商品同样需要通过交易条件检查
     public List<NPCTradeOffer> getOffers() {
         return offers;
     }

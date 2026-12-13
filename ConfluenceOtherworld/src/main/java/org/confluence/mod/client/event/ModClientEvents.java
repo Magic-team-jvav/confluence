@@ -136,7 +136,6 @@ import software.bernie.geckolib.model.DefaultedItemGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
 import java.io.IOException;
-import java.lang.reflect.Constructor;
 import java.util.*;
 
 import static org.confluence.mod.client.event.ModClientSetups.VOID_B;
@@ -149,17 +148,17 @@ public final class ModClientEvents {
         PortEventHandler.addListener(ModClientEvents::modConfig$Reloading);
         PortEventHandler.addListener(ModClientEvents::registerMenuScreens);
         PortEventHandler.addListener(ModClientEvents::registerGuiLayers);
-        PortEventHandler.addListener(ModClientEvents::registerEntityLayers);
-        PortEventHandler.addListener(ModClientEvents::registerEntityRenderers);
+        PortEventHandler.addListener(ModClientEvents::entityRenderers$RegisterLayerDefinitions);
+        PortEventHandler.addListener(ModClientEvents::entityRenderers$RegisterRenderers);
         PortEventHandler.addListener(ModClientEvents::entityRenderers$AddLayers);
-        PortEventHandler.addListener(ModClientEvents::registerBlockColors);
-        PortEventHandler.addListener(ModClientEvents::registerItemColors);
+        PortEventHandler.addListener(ModClientEvents::registerColorHandlers$Block);
+        PortEventHandler.addListener(ModClientEvents::registerColorHandlers$Item);
         PortEventHandler.addListener(ModClientEvents::registerClientExtensions);
         PortEventHandler.addListener(ModClientEvents::registerParticles);
         PortEventHandler.addListener(ModClientEvents::registerClientCommands);
         PortEventHandler.addListener(ModClientEvents::textureAtlasStitched);
         PortEventHandler.addListener(ModClientEvents::model$ModifyBakingResult);
-        PortEventHandler.addListener(ModClientEvents::registerAdditionalModels);
+        PortEventHandler.addListener(ModClientEvents::model$registerAdditional);
         PortEventHandler.addListener(ModClientEvents::registerRecipeBookCategories);
         PortEventHandler.addListener(ModClientEvents::registerRenderBuffers);
         PortEventHandler.addListener(ModClientEvents::registerClientTooltipComponentFactories);
@@ -167,6 +166,7 @@ public final class ModClientEvents {
         PortEventHandler.addListener(ModClientEvents::registerShaders);
         PortEventHandler.addListener(ModClientEvents::registerCustomBestiaryEntryModel);
         PortEventHandler.addListener(ModClientEvents::registerItemDecorations);
+        PortEventHandler.addListener(ModClientEvents::registerLocatorPreTransformer);
     }
 
     private static void fmlClientSetup(FMLClientSetupEvent event) {
@@ -214,8 +214,6 @@ public final class ModClientEvents {
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.EYE_LASER_TURRET.get(), new EyeLaserTurretRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.EYE_FIREBALL.get(), new EyeFireballRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.ZENITH.get(), new ZenithRenderer());
-
-            registerDestroyerLocatorTransformer();
         });
     }
 
@@ -231,7 +229,7 @@ public final class ModClientEvents {
         }
     }
 
-    private static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+    private static void model$registerAdditional(ModelEvent.RegisterAdditional event) {
         event.register(TongueRenderer.SEGMENT_MODEL);
         WhipModelRegister.register(event);
         ChainModelRegister.register(event);
@@ -288,7 +286,7 @@ public final class ModClientEvents {
         ClientSoulHandler.initSoulSkills();
     }
 
-    private static void registerEntityLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+    private static void entityRenderers$RegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(FireworksRocketModel.LAYER_LOCATION, FireworksRocketModel::createBodyLayer);
         event.registerLayerDefinition(BaseSlimeModel.INNER_LAYER, BaseSlimeModel::createInnerBodyLayer);
         event.registerLayerDefinition(BaseSlimeModel.OUTER_LAYER, BaseSlimeModel::createOuterBodyLayer);
@@ -367,7 +365,7 @@ public final class ModClientEvents {
     }
 
     @SuppressWarnings("all")
-    private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    private static void entityRenderers$RegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EMPTY_ENTITY.get(), EmptyEntityRenderer::new); // 牢枕专用
         event.registerEntityRenderer(SEABED_WATER_COLUMN.get(), InvisibleEntityRenderer::new); // 海床崩裂者水柱
         event.registerEntityRenderer(OPAL_STAFF_PROJECTILE.get(), InvisibleEntityRenderer::new); // 欧泊法杖洪流弹幕
@@ -1055,9 +1053,9 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.VICIOUS_GOLDFISH.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/goldfish.geo.json"), Confluence.asResource("textures/entity/monster/evil/vicious_goldfish.png"), Confluence.asResource("animations/entity/animal/goldfish.animation.json"))));
         event.registerEntityRenderer(MonsterEntities.BLOOD_FEEDER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_FEEDER.getId(), true, 1.2F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ARAPAIMA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ARAPAIMA.getId(), true, 1.0F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("blue")));
-        event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("pink")));
-        event.registerEntityRenderer(MonsterEntities.GREEN_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("green")));
+        event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("blue")));
+        event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("pink")));
+        event.registerEntityRenderer(MonsterEntities.GREEN_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("green")));
         event.registerEntityRenderer(MonsterEntities.BLOOD_JELLY.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/blood_jelly.geo.json"), Confluence.asResource("textures/entity/monster/aquatic/blood_jelly.png"), Confluence.asResource("animations/entity/blood_jelly.animation.json")), 0.0F, true));
         event.registerEntityRenderer(MonsterEntities.FUNGO_FISH.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/fungo_fish.geo.json"), Confluence.asResource("textures/entity/monster/aquatic/fungo_fish.png"), Confluence.asResource("animations/entity/fungo_fish.animation.json")), 0.0F, true));
         event.registerEntityRenderer(MonsterEntities.SHARK.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.SHARK.getId(), true, 1.0F, -0.10625F));
@@ -1107,10 +1105,6 @@ public final class ModClientEvents {
         event.registerBlockEntityRenderer(ModBlocks.ENEMY_BANNER_ENTITY.get(), EnemyBannerBlockRenderer::new);
     }
 
-    private static ExplicitGeoModel<JellyFish> jellyfishModel(String color) {
-        return new ExplicitGeoModel<>(Confluence.asResource("geo/entity/jellyfish.geo.json"), Confluence.asResource("textures/entity/jellyfish/" + color + "_jellyfish.png"), Confluence.asResource("animations/entity/jellyfish.animation.json"));
-    }
-
     private static void entityRenderers$AddLayers(PortEntityRenderersEvent.AddLayers event) {
         for (PortEntityRenderersEvent.AddLayers.Model skin : PortEntityRenderersEvent.AddLayers.Model.values()) {
             PlayerRenderer playerRenderer = event.getSkin(skin);
@@ -1123,7 +1117,7 @@ public final class ModClientEvents {
         }
     }
 
-    private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+    private static void registerColorHandlers$Block(RegisterColorHandlersEvent.Block event) {
         event.register(ModClientSetups.HALLOW_LEAVES_COLOR, NatureBlocks.PEARL_LOG_BLOCKS.LEAVES.get());
         event.register(ModClientSetups.VOID_LEAVES_COLOR, NatureBlocks.VOID_LOG_BLOCKS.LEAVES.get());
         event.register(ModClientSetups.VOID_WEAVE_COLOR, NatureBlocks.VOID_WEAVE.get());
@@ -1132,7 +1126,7 @@ public final class ModClientEvents {
         event.register((state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : GrassColor.getDefaultColor(), NatureBlocks.JUNGLE_GRASS_BLOCK.get());
     }
 
-    private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+    private static void registerColorHandlers$Item(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> 0xFFFFFFFF, SpawnEggItems.THE_TWINS_SPAWN_EGG.get());
         event.register((pStack, pTintIndex) -> VOID_B.get(), NatureBlocks.VOID_LOG_BLOCKS.LEAVES.get());
         event.register((pStack, pTintIndex) -> ColoredItem.getRGBA(pStack), MaterialItems.GEL.get());
@@ -1305,7 +1299,6 @@ public final class ModClientEvents {
     }
 
     private static void registerCustomBestiaryEntryModel(RegisterCustomBestiaryEntryRendererEvent event) {
-        EntityRendererProvider.Context context = event.getContext();
         event.registeSurefaceWorm(MonsterEntities.DEVOURER);
         event.registeSurefaceWorm(MonsterEntities.WORLD_FEEDER);
         event.registerBaseWorm(MonsterEntities.TOMB_CRAWLER);
@@ -1352,13 +1345,7 @@ public final class ModClientEvents {
         VoidSeaRenderSettings.registerCommand(event.getDispatcher());
     }
 
-    private static void registerDestroyerLocatorTransformer() {
-        try {
-            Constructor<RegisterLocatorPreTransformerEvent> constructor = RegisterLocatorPreTransformerEvent.class.getDeclaredConstructor();
-            constructor.setAccessible(true);
-            constructor.newInstance().register(BossEntities.THE_DESTROYER.get(), DestroyerRenderer.locatorTransformer());
-        } catch (ReflectiveOperationException e) {
-            Confluence.LOGGER.error("Failed to register locator pre transformer for The Destroyer", e);
-        }
+    private static void registerLocatorPreTransformer(RegisterLocatorPreTransformerEvent event) {
+        event.register(BossEntities.THE_DESTROYER.get(), DestroyerRenderer.locatorTransformer());
     }
 }

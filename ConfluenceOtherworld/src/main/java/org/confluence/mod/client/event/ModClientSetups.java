@@ -54,12 +54,14 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ColoredGlintContext;
 import org.confluence.mod.client.handler.MeteorLandingHandler;
 import org.confluence.mod.client.model.WrappedBakedModel;
+import org.confluence.mod.client.model.entity.ExplicitGeoModel;
 import org.confluence.mod.client.renderer.item.CustomLightItemExtension;
 import org.confluence.mod.client.renderer.item.EntityDisplayItemRenderer;
 import org.confluence.mod.client.renderer.item.MutableRenderTypeItemExtension;
 import org.confluence.mod.client.security.SecurityFace;
 import org.confluence.mod.common.attachment.LeftClickCooldowns;
 import org.confluence.mod.common.component.RepeaterContents;
+import org.confluence.mod.common.entity.monster.JellyFish;
 import org.confluence.mod.common.init.ModArmPoses;
 import org.confluence.mod.common.init.ModAttachmentEntityTypes;
 import org.confluence.mod.common.init.ModDataComponentTypes;
@@ -191,6 +193,10 @@ public final class ModClientSetups {
         }
     };
     static final EntityDisplayExtensions ENTITY_DISPLAY = new EntityDisplayExtensions();
+
+    static ExplicitGeoModel<JellyFish> jellyfishModel(String color) {
+        return new ExplicitGeoModel<>(Confluence.asResource("geo/entity/jellyfish.geo.json"), Confluence.asResource("textures/entity/jellyfish/" + color + "_jellyfish.png"), Confluence.asResource("animations/entity/jellyfish.animation.json"));
+    }
 
     static final class EntityDisplayExtensions implements IClientItemExtensions {
         private EntityDisplayItemRenderer renderer;

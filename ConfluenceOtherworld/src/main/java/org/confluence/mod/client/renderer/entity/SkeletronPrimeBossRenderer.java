@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
+import org.confluence.mod.common.entity.boss.PrimeDrill;
 import org.confluence.mod.common.entity.boss.SkeletronPrime;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -67,8 +68,12 @@ public class SkeletronPrimeBossRenderer extends PrimeGeoRenderer<SkeletronPrime>
         if (!boss.isSpinning()) return;
         float center = boss.getBbHeight() * 0.5F / boss.getScale();
         poseStack.translate(0, center, 0);
-        float yaw = Mth.rotLerp(partialTick, boss.yBodyRotO, boss.yBodyRot) * Mth.DEG_TO_RAD;
-        poseStack.mulPose(Axis.of(new Vector3f((float) Math.cos(yaw), 0.0F, (float) Math.sin(yaw))).rotationDegrees((boss.tickCount + partialTick) * 36.0F));
+        if (boss.drilling()) {
+            poseStack.mulPose(Axis.of(boss.drillAxis().toVector3f()).rotation(PrimeDrill.roll(boss.drillAge(partialTick))));
+        } else {
+            float yaw = Mth.rotLerp(partialTick, boss.yBodyRotO, boss.yBodyRot) * Mth.DEG_TO_RAD;
+            poseStack.mulPose(Axis.of(new Vector3f((float) Math.cos(yaw), 0.0F, (float) Math.sin(yaw))).rotationDegrees((boss.tickCount + partialTick) * 36.0F));
+        }
         poseStack.translate(0, -center, 0);
     }
 

@@ -282,6 +282,7 @@ public final class GameClientEvents {
         ClientBestiary.getInstance().reset();
         LucyTheAxeHandler.reset();
         ClientGameEventSystem.reset();
+        PrimeVortexRenderer.clearInterior();
         AchievementUtils.saveData();
         AfterimageHelper.reset();
     }
@@ -440,6 +441,8 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void playerTick$Post(PlayerTickEvent.Post event) {
         AfterimageHelper.tick(event.getEntity());
+        if (event.getEntity() instanceof AbstractClientPlayer player)
+            VortexPlayerEffect.tick(player);
     }
 
     @SubscribeEvent

@@ -8,10 +8,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.boss.SkeletronPrime;
 import org.confluence.mod.common.entity.boss.SkeletronPrimeArm;
 
-/// 机械骷髅王激光臂发射的直线弹幕。
-///
-/// 弹幕仅在生成时计算一次方向，之后保持匀速飞行并正常与方块、实体碰撞。
-/// 目标后续移动不会改变弹道，因此玩家可以通过走位躲避，而不是承受无法规避的瞬时射线。
+/// 激光弹离手后不再追踪目标，经过黑洞时沿引力弯曲。
 public final class PrimeLaserProjectile extends StraightMonsterProjectile {
     /// 激光直线飞行速度，单位为格/刻。
     private static final double SPEED = 1.55;
@@ -20,6 +17,7 @@ public final class PrimeLaserProjectile extends StraightMonsterProjectile {
 
 
     private boolean reportsArmHit;
+    private boolean absorbed;
 
     public PrimeLaserProjectile(EntityType<? extends PrimeLaserProjectile> type, Level level) {
         super(type, level);
@@ -32,6 +30,27 @@ public final class PrimeLaserProjectile extends StraightMonsterProjectile {
 
     public void setReportsArmHit(boolean reportsArmHit) {
         this.reportsArmHit = reportsArmHit;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (absorbed) discard();
+    }
+
+    @Override
+    protected Vec3 modifyVelocity(Vec3 velocity) {
+        if (level().isClientSide || !(getOwner() instanceof SkeletronPrime boss)) return velocity;
+        PrimeVortexProjectile lens = boss.laserLens();
+        if (lens == null) return velocity;
+        double step = velocity.length();
+        Vec3 direction = velocity.normalize();
+        Vec3 bent = lens.bendLight(position(), direction, step);
+        double travel = lens.lightTravel(position(), bent, step);
+        this.absorbed = travel < step;
+        if (bent == direction && !absorbed) return velocity;
+        this.hasImpulse = true;
+        return bent.scale(travel);
     }
 
     @Override

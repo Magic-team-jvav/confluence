@@ -1,17 +1,16 @@
 package org.confluence.mod.common.entity.boss;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.confluence.mod.common.entity.projectile.PrimeSkillProjectile;
-import org.confluence.mod.common.entity.projectile.PrimeSkillProjectile.Kind;
-import org.confluence.mod.common.init.entity.ModEntities;
+import org.confluence.mod.common.entity.projectile.PrimeVortexProjectile;
+import org.confluence.mod.common.entity.projectile.PrimeVortexProjectile.Kind;
+import org.jetbrains.annotations.Nullable;
 
 /// 本体协调黑洞手、圆锯和其余两臂，从抬手、发射、下劈到收招。
 final class SkeletronPrimeSkills {
-    /// 冷却从收招或中断开始，单位为刻。
-    private static final int COOLDOWN = 240;
-    /// 从起手到黑洞手发射的时间，单位为刻。
-    private static final int RAISE_TICKS = 20;
+    /// 奇点斩从收招或中断开始冷却，单位为刻。
+    private static final int COOLDOWN = 120;
     /// 黑洞离手后给弹体留出几刻飞行时间，再释放圆锯下劈。
     private static final int RELEASE_LEAD_TICKS = 3;
 
@@ -22,7 +21,7 @@ final class SkeletronPrimeSkills {
     private Vec3 raisedHand;
     private Vec3 previousBlade;
     private Vec3 previousVortex;
-    private PrimeSkillProjectile vortex;
+    private PrimeVortexProjectile vortex;
 
     SkeletronPrimeSkills(SkeletronPrime boss) {
         this.boss = boss;
@@ -32,7 +31,7 @@ final class SkeletronPrimeSkills {
         return vortex != null && (vortex.kind() == Kind.COLLAPSING_SINGULARITY || vortex.kind() == Kind.SPLIT_SINGULARITY);
     }
 
-    void tick(LivingEntity target) {
+    void tick(@Nullable LivingEntity target) {
         if (target == null || !target.isAlive() || boss.isParalyzed()) {
             if (isCasting()) finish();
             return;
@@ -52,51 +51,43 @@ final class SkeletronPrimeSkills {
                 cooldown--;
                 return;
             }
-            if (!boss.canStartSingularity(target) || boss.isInsideHeadClearance(target) || !available() || boss.hasActiveVortex())
+            if (!boss.canStartSingularity(target) || !available())
                 return;
             Vec3 front = Vec3.directionFromRotation(0, boss.yBodyRot);
             Vec3 toward = target.position().subtract(boss.position()).multiply(1, 0, 1).normalize();
             // 抬手时锁定整个招式的朝向，等本体转过来再起手。
             if (toward.lengthSqr() > 0 && front.dot(toward) < 0.85) return;
             boss.getArm(SkeletronPrimeArm.SAW).cancelSawStroke();
-            elapsed = 0;
-            castTarget = target;
+            this.elapsed = 0;
+            this.castTarget = target;
             Vec3 side = boss.getArm(SkeletronPrimeArm.VICE).formationSide(boss.yBodyRot);
-            raisedHand = boss.getBoundingBox().getCenter().add(front.scale(5)).add(side.scale(5)).add(0, 2, 0);
+            this.raisedHand = boss.getBoundingBox().getCenter().add(front.scale(5)).add(side.scale(5)).add(0, 2, 0);
             boss.beginVortexSkill();
+            this.vortex = PrimeVortexProjectile.form(boss, Kind.SINGULARITY, target);
         }
-        if (!available()) {
+        if (vortex == null || !available()) {
             finish();
             return;
         }
         SkeletronPrimeArm saw = boss.getArm(SkeletronPrimeArm.SAW);
-        if (elapsed == RAISE_TICKS + RELEASE_LEAD_TICKS - SkeletronPrimeArm.CHOP_WINDUP_TICKS) {
+        if (elapsed == boss.singularitySettings().castTicks() + RELEASE_LEAD_TICKS - SkeletronPrimeArm.CHOP_WINDUP_TICKS) {
             Vec3 direction = target.getBoundingBox().getCenter().subtract(raisedHand).normalize();
-            saw.startSawStroke(boss, raisedHand.add(direction.scale(ModEntities.PRIME_SINGULARITY.launchSpeed() * 2)), true);
+            saw.prepareChop(boss, raisedHand.add(direction.scale(boss.singularitySettings().launchSpeed() * 2)));
         }
-        if (elapsed >= RAISE_TICKS) {
-            if (elapsed == RAISE_TICKS) {
-                Vec3 origin = boss.getArm(SkeletronPrimeArm.VICE).muzzle(boss);
-                Vec3 direction = target.getBoundingBox().getCenter().subtract(origin).normalize();
-                vortex = PrimeSkillProjectile.spawn(boss, Kind.SINGULARITY, origin, direction.scale(ModEntities.PRIME_SINGULARITY.launchSpeed()), target);
-            }
-            if (vortex == null || vortex.isRemoved()) {
-                finish();
-                return;
-            }
-            if (vortex.kind() == Kind.SINGULARITY) tickChop(saw);
-        }
+        if (elapsed == boss.singularitySettings().castTicks()) vortex.launch(boss);
+        if (elapsed >= boss.singularitySettings().castTicks() && vortex.kind() == Kind.SINGULARITY)
+            tickChop(saw);
         elapsed++;
     }
 
     private void tickChop(SkeletronPrimeArm saw) {
-        int release = RAISE_TICKS + RELEASE_LEAD_TICKS;
+        int release = boss.singularitySettings().castTicks() + RELEASE_LEAD_TICKS;
         if (elapsed < release) return;
         Vec3 blade = saw.skillWeaponPosition(boss);
         Vec3 hole = vortex.position();
         if (elapsed == release) {
-            previousBlade = blade;
-            previousVortex = hole;
+            this.previousBlade = blade;
+            this.previousVortex = hole;
             saw.releaseSawChop(boss, vortex.predictSingularityPosition(SkeletronPrimeArm.CHOP_SWING_TICKS / 2));
             return;
         }
@@ -105,7 +96,7 @@ final class SkeletronPrimeSkills {
         Vec3 end = blade.subtract(hole);
         Vec3 relativeMotion = end.subtract(start);
         double fraction = relativeMotion.lengthSqr() < 1e-8 ? 0 :
-                net.minecraft.util.Mth.clamp(-start.dot(relativeMotion) / relativeMotion.lengthSqr(), 0, 1);
+            Mth.clamp(-start.dot(relativeMotion) / relativeMotion.lengthSqr(), 0, 1);
         // 在黑洞的参考系内找两刻之间离球心最近的一点，避免快速下劈漏判。
         float coreRadius = vortex.coreRadius();
         if (saw.isSawStriking() && blade.y < previousBlade.y
@@ -114,8 +105,8 @@ final class SkeletronPrimeSkills {
         } else if (elapsed > release + SkeletronPrimeArm.CHOP_SWING_TICKS + 1) {
             finish();
         }
-        previousBlade = blade;
-        previousVortex = hole;
+        this.previousBlade = blade;
+        this.previousVortex = hole;
     }
 
     Vec3 formationOffset(int role) {
@@ -124,7 +115,7 @@ final class SkeletronPrimeSkills {
         // 另一侧两臂随施法节拍向外撑开，给同侧的发射和挥击留出空间。
         double brace = Math.min(1.0, elapsed / 12.0);
         if (vortex != null && vortex.kind() == Kind.SPLIT_SINGULARITY) {
-            brace *= Math.max(0, 1 - (vortex.collapseAge(0) - PrimeSkillProjectile.COLLAPSE_TICKS) / PrimeSkillProjectile.SHOCKWAVE_TICKS);
+            brace *= Math.max(0, 1 - (vortex.collapseAge(0) - PrimeVortexProjectile.COLLAPSE_TICKS) / PrimeVortexProjectile.SHOCKWAVE_TICKS);
         }
         SkeletronPrimeArm arm = boss.getArm(role);
         return arm == null ? Vec3.ZERO : arm.formationSide(boss.yBodyRot).scale(brace * boss.getScale());
@@ -136,27 +127,30 @@ final class SkeletronPrimeSkills {
         return saw != null && saw.isAlive() && vice != null && vice.isAlive();
     }
 
-    Vec3 armTarget(int index) {
-        if (!isCasting() || index != SkeletronPrimeArm.VICE || elapsed > RAISE_TICKS + RELEASE_LEAD_TICKS)
+    @Nullable Vec3 armTarget(int index) {
+        if (!isCasting() || index != SkeletronPrimeArm.VICE || elapsed > boss.singularitySettings().castTicks() + RELEASE_LEAD_TICKS)
             return null;
         return raisedHand;
     }
 
     boolean isCasting() {return castTarget != null;}
 
-    LivingEntity targetForArms() {return castTarget;}
+    @Nullable LivingEntity targetForArms() {return castTarget;}
 
-    Vec3 vortexLookPosition() {
-        return vortex == null || vortex.isRemoved() ? null : vortex.position();
+    @Nullable Vec3 vortexLookPosition() {
+        return vortex == null || vortex.isRemoved() || elapsed <= boss.singularitySettings().windupTicks() ? null : vortex.position();
     }
 
     private void finish() {
         if (vortex != null && !vortex.isRemoved()) vortex.discard();
-        vortex = null;
+        this.vortex = null;
         SkeletronPrimeArm saw = boss.getArm(SkeletronPrimeArm.SAW);
         if (saw != null) saw.cancelSawStroke();
         boss.setSingularitySequence(false);
-        castTarget = null;
-        cooldown = COOLDOWN;
+        this.castTarget = null;
+        this.raisedHand = null;
+        this.previousBlade = null;
+        this.previousVortex = null;
+        this.cooldown = COOLDOWN;
     }
 }

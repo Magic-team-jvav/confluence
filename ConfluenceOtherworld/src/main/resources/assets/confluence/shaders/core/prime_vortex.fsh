@@ -94,6 +94,8 @@ void main() {
     float channel = texCoord0.x - splitOffset;
     bool emissionPass = channel >= 8.0;
     float pass = emissionPass ? 8.0 : 0.0;
+    bool forming = channel - pass >= 4.0;
+    if (forming) pass += 4.0;
     bool corePass = channel - pass >= 2.0;
     vec2 uv = texCoord0 - vec2(splitOffset + pass + (corePass ? 2.0 : 0.0), 0.0);
     vec2 diskPosition = (uv * 2.0 - 1.0) * (corePass ? 0.50 : 4.8);
@@ -112,12 +114,17 @@ void main() {
         p.x -= sign(seam) * gap;
     }
     // 每秒旋转 1.5 圈。先取周期内的相位，避免累计时间拉伸噪声。
-    float collapse = split ? 0.0 : effectWeight;
+    float collapse = split || forming ? 0.0 : effectWeight;
+    float birth = forming ? effectWeight : 1.0;
+    float gravity = smoothstep(0.0, 0.44, birth);
+    if (forming && gravity == 0.0) discard;
+    float growth = smoothstep(0.16, 0.94, birth);
+    float horizon = 0.46 * growth * (1.0 + 0.065 * sin(3.14159265 * smoothstep(0.78, 1.0, birth)));
     // 外盘先向内卷，亮环随后收紧。额外转角随坍缩加速，切换阶段时保持连续。
     float infall = smoothstep(0.0, 0.83, collapse);
-    float r = length(p), t = 6.2831853 * (fract(GameTime * 1800.0) + 1.5 * collapse * collapse);
+    float r = length(p), t = 6.2831853 * (fract(GameTime * 1800.0) + 3.0 * collapse * collapse);
     float blur = max(fwidth(r), 0.001);
-    float core = 1.0 - smoothstep(0.46 - blur, 0.46 + blur, r);
+    float core = growth > 0.0 ? 1.0 - smoothstep(horizon - blur, horizon + blur, r) : 0.0;
     // 只有完全不透明的核心写深度，软边和吸积盘仍保留透明混合。
     if (corePass) {
         if (core < 1.0) discard;
@@ -164,7 +171,7 @@ void main() {
         pos = next;
     }
     // 近侧尘带盖在远侧弧像上。核心遮挡背后的盘面，只让前景尘气跨过。
-    vec2 deflection = lensDeflection(diskPosition);
+    vec2 deflection = lensDeflection(diskPosition) * gravity;
     float diskScale = 1.0 - 0.72 * infall;
     vec2 diskSample = diskPosition / diskScale;
     if (core < 1.0) {
@@ -175,12 +182,24 @@ void main() {
     vec4 foreground = directDisk(diskSample, normal, diskX, diskY, t, vec3(0.0, 0.0, 1.0));
     radiance = foreground.rgb + (1.0 - foreground.a) * radiance * (1.0 - core);
     transmission *= 1.0 - foreground.a;
-    float ring = 0.25 * exp(-abs(r - 0.46) / max(blur, 0.006));
+    float ring = 0.25 * growth * exp(-abs(r - horizon) / max(blur, 0.006));
     radiance += vec3(1.0, 0.74, 0.46) * ring;
     // 落入内盘的气体在视界外积亮，最后随黑核一同消失。
     float rim = infall * exp(-abs(r - mix(0.85, 0.48, infall)) / 0.09);
     radiance += rim * vec3(1.0, 0.88, 0.64);
     ring += rim;
+    float compression = smoothstep(0.65, 1.0, collapse);
+    radiance += vec3(1.0, 0.92, 0.74) * core * compression * 1.8;
+    if (forming) {
+        // 光丝先卷向掌心，内盘亮起后再向外展开。
+        float disk = smoothstep(0.32, 0.98, birth) * (1.0 - smoothstep(0.2 + 4.6 * birth, 0.65 + 4.6 * birth, r));
+        float phase = atan(p.y, p.x) + 2.4 * log(0.05 + r) + birth * 7.0;
+        float filament = pow(max(0.0, cos(phase * 5.0)), 36.0) * gravity * (1.0 - smoothstep(0.48, 0.94, birth));
+        filament *= (1.0 - core) * (1.0 - smoothstep(0.35, 1.75, r)) * 0.42;
+        radiance = radiance * disk + vec3(1.0, 0.63, 0.31) * filament;
+        transmission = mix(1.0, transmission, disk);
+        ring = ring * disk + filament;
+    }
     float alpha = max(core, clamp(1.0 - transmission + ring, 0.0, 1.0));
     // 偏折跨过中心时出现倒像。分裂时仍共用同一条光轴，只有背景参与扭曲。
     if (!emissionPass && core < 1.0 && length(diskPosition) < 3.8) {
@@ -190,8 +209,8 @@ void main() {
         vec2 src = (gl_FragCoord.xy - offset) / size;
         vec2 edge = min(src, 1.0 - src);
         // 屏幕外没有可用的远景，倒像逐渐隐入阴影，避免突然切回未偏折的地平线。
-        float weight = smoothstep(0.0, 0.085, min(edge.x, edge.y));
-        float shadow = (1.0 - smoothstep(0.58, 1.32, length(diskPosition))) * (1.0 - weight);
+        float weight = gravity * smoothstep(0.0, 0.085, min(edge.x, edge.y));
+        float shadow = gravity * (1.0 - smoothstep(0.58, 1.32, length(diskPosition))) * (1.0 - weight);
         // 前景既不能被卷入倒像，也不能被偏折后的远景覆盖。
         if ((weight > 0.0 || shadow > 0.0) && (weight == 0.0 || texture(SceneDepth, src).r >= gl_FragCoord.z)
         && texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r >= gl_FragCoord.z) {

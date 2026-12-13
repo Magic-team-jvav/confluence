@@ -11,6 +11,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.boss.*;
 import org.confluence.mod.common.entity.model.CrownOfKingSlimeModelEntity;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
+import org.confluence.mod.common.entity.projectile.PrimeVortexProjectile;
 import org.confluence.mod.common.entity.projectile.SlimeSpikeEntity;
 
 import static org.confluence.mod.common.entity.monster.CreatureAttributeBuilder.DynamicValue.*;
@@ -239,7 +240,21 @@ public final class BossEntities {
                     .state(SkeletronPrime.CombatState.ENRAGED, state -> state.attackDamage(9999).armor(9999).chargeSpeed(2.0).attackInterval(20))
                     .projectile(ModEntities.PRIME_LASER, projectile -> projectile.damage(26).speed(1.55).lifetime(80))
                     .projectile(ModEntities.PRIME_CANNONBALL, projectile -> projectile.damage(42).speed(0.72).inaccuracy(0.03).lifetime(80))
-                    .bossBalance(new SkeletronPrime.Balance(0.6, 0.5F, 3, 2, 2, 40, 200, 100, 1.0, 1.6, 2.4, 24, 40))
+                    .bossBalance(new SkeletronPrime.Balance(
+                            0.6, 0.5F, 3, 2, 2, 40, 200, 100, 1.0, 1.6, 2.4, 24, 40, 2.15,
+                            new PrimeVortexProjectile.ArmVortex(
+                                    new PrimeVortexProjectile.Vortex(3.3F, 0.8, 16, 22, 8, 100, 16, 0.112, 0.8F),
+                                    new PrimeVortexProjectile.VortexAttack(0.48, 28, 4),
+                                    new PrimeVortexProjectile.Damage(23, 10, 2.4, 36, 4),
+                                    new PrimeVortexProjectile.Collapse(10, 21, 9, 4, 16)
+                            ),
+                            new PrimeVortexProjectile.Singularity(
+                                    new PrimeVortexProjectile.Vortex(6.6F, 0.65, 26, 42, 10, 200, 32, 0.14, 1.0F),
+                                    new PrimeVortexProjectile.SingularityPull(90, 1.35, 0.48, 0.34, 0.72),
+                                    new PrimeVortexProjectile.Damage(32, 20, 4.8, 56, 8),
+                                    new PrimeVortexProjectile.Collapse(20, 40, 16, 6, 30)
+                            )
+                    ))
                     .build());
 
     public static final DeferredHolder<EntityType<?>, EntityType<SkeletronPrimeArm>> SKELETRON_PRIME_PART = withAttributes(registerEntity("skeletron_prime_arm", "机械骷髅王机械臂", EntityType.Builder.of(SkeletronPrimeArm::new, MobCategory.MONSTER).sized(2.6F, 2.6F).clientTrackingRange(10).updateInterval(1).noSave()),
@@ -249,8 +264,8 @@ public final class BossEntities {
                     .state(SkeletronPrimeArm.ArmRole.VICE, state -> state.attribute(Attributes.MAX_HEALTH, 3510).attackDamage(23).armor(16).attribute(Attributes.ARMOR_TOUGHNESS, 6))
                     .state(SkeletronPrimeArm.ArmRole.CANNON, state -> state.attribute(Attributes.MAX_HEALTH, 2730).attackDamage(14).armor(11).attribute(Attributes.ARMOR_TOUGHNESS, 4))
                     .bossBalance(new SkeletronPrimeArm.Balance(
-                            67, 47, 42, 32, 86, 12, 100, 0.78,
-                            1.18, 105, 10, 78, 22
+                            32, 35, 42, 32, 60, 12, 100, 0.78,
+                            1.18, 105, 10, 48, 22
                     ))
                     .build());
 

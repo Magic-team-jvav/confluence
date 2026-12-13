@@ -31,15 +31,16 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
     private static final double ELBOW_GAP = 1.35;
     /// 腕端与武器头中心之间的距离，单位为模型格。
     private static final double WEAPON_CLEARANCE = 2.35;
+    static final double UPPER_LENGTH = UPPER_INNER.x - UPPER_ELBOW.x;
+    static final double LOWER_LENGTH = LOWER_ELBOW.x - LOWER_HAND.x + ELBOW_GAP + WEAPON_CLEARANCE;
     /// 头部外缘加上腕端和武器外壳的余量，单位为模型格。
     private static final double HEAD_SWEEP_CLEARANCE = 3.9;
     /// 前臂相对上臂伸展方向的最大偏转，超过该角度时保持肘部可达姿态。
     private static final double MAX_ELBOW_FLEX = Math.toRadians(100);
-    private static final double SAW_UPPER = UPPER_INNER.x - UPPER_ELBOW.x;
-    private static final double SAW_LOWER = LOWER_ELBOW.x - LOWER_HAND.x + ELBOW_GAP + WEAPON_CLEARANCE + WEAPON_FORWARD_OFFSET;
-    private static final double SAW_REACH = SAW_UPPER + SAW_LOWER - 0.02;
-    private static final double SAW_MIN_REACH = Math.sqrt(SAW_UPPER * SAW_UPPER + SAW_LOWER * SAW_LOWER
-            + 2 * SAW_UPPER * SAW_LOWER * Math.cos(MAX_ELBOW_FLEX));
+    private static final double SAW_LOWER = LOWER_LENGTH + WEAPON_FORWARD_OFFSET;
+    private static final double SAW_REACH = UPPER_LENGTH + SAW_LOWER - 0.02;
+    private static final double SAW_MIN_REACH = Math.sqrt(UPPER_LENGTH * UPPER_LENGTH + SAW_LOWER * SAW_LOWER
+            + 2 * UPPER_LENGTH * SAW_LOWER * Math.cos(MAX_ELBOW_FLEX));
     /// 手腕最多偏离前臂 80 度，避免近距离瞄准时手掌翻向肘部。
     private static final double MAX_WRIST_FLEX = Math.toRadians(80);
     /// 上臂和前臂模型绕局部 X、Y、Z 轴的角度偏移，单位为度。
@@ -96,13 +97,15 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         // 腕部目标保留在所属侧与上下排。肘部求解也使用同一活动区域。
         hand = hand.add(forwardAxis.scale(Math.max(0, -hand.subtract(center).dot(forwardAxis))));
         Vec3 relative = hand.subtract(center);
-        hand = hand.add(side.scale(Math.max(0, SHOULDER_WIDTH - relative.dot(side))))
+        boolean aimingLower = !upper && !owner.isCastingArmSkill() && idleWeight < 1;
+        double sideLimit = aimingLower && arm.getArmType() == SkeletronPrimeArm.CANNON ? -5 : SHOULDER_WIDTH;
+        hand = hand.add(side.scale(Math.max(0, sideLimit - relative.dot(side))))
                 .add(vertical.scale((owner.singularitySequence() ? 0 : Math.max(0, SHOULDER_HEIGHT + 0.8 - relative.dot(vertical)))));
         Vec3 requested = hand.subtract(shoulder).normalize();
         float aimWeight = 1 - idleWeight;
         // 固定肩轴，用肩到目标的距离解肘角。目标越近越屈肘，超出臂展时保持伸展。
-        double upperLength = UPPER_INNER.x - UPPER_ELBOW.x;
-        double lowerLength = LOWER_ELBOW.x - LOWER_HAND.x + ELBOW_GAP + WEAPON_CLEARANCE;
+        double upperLength = UPPER_LENGTH;
+        double lowerLength = LOWER_LENGTH;
         double minReach = Math.sqrt(upperLength * upperLength + lowerLength * lowerLength
                 + 2 * upperLength * lowerLength * Math.cos(MAX_ELBOW_FLEX));
         double reach = Mth.clamp(hand.distanceTo(shoulder), minReach, upperLength + lowerLength - 0.02);
@@ -124,7 +127,7 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         Vec3 lowerOut = travel.lengthSqr() < 1.0E-6 ? neutral : travel.normalize();
         // 以实际烘焙后的上臂中轴作为肘的零角，避免前臂折回上臂。
         Vec3 upperDirection = upperTip.subtract(shoulder).normalize();
-        if (upper) {
+        if (upper || aimingLower) {
             double flex = Math.acos(Mth.clamp(upperDirection.dot(lowerOut), -1, 1));
             if (flex > MAX_ELBOW_FLEX) {
                 Vec3 bend = lowerOut.subtract(upperDirection.scale(upperDirection.dot(lowerOut))).normalize();
@@ -149,8 +152,7 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
     }
 
     static PrimeArmDynamics dynamics() {
-        return new PrimeArmDynamics(UPPER_INNER.x - UPPER_ELBOW.x,
-                ELBOW_GAP + LOWER_ELBOW.x - LOWER_HAND.x + WEAPON_CLEARANCE, WEAPON_FORWARD_OFFSET);
+        return new PrimeArmDynamics(UPPER_LENGTH, LOWER_LENGTH, WEAPON_FORWARD_OFFSET);
     }
 
     PrimeArmRotation advance(PrimeArmDynamics motion, Vec3 center, SkeletronPrimeArm arm, SkeletronPrime owner, double precision) {
@@ -161,11 +163,12 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         Vector3d a = new Vector3d(upper.transform(new Vector3f(-1, 0, 0))).normalize();
         Vector3d b = new Vector3d(lower.transform(new Vector3f(-1, 0, 0))).normalize();
         Vector3d c = new Vector3d(hand.transform(new Vector3f(0, 0, -1))).normalize();
-        motion.advance(a, b, c, owner.isSpinning() || owner.isParalyzed(), precision);
+        motion.trail(a, b, c, arm, owner);
+        motion.advance(a, b, c, owner.isParalyzed(), precision);
 
         // 在实际杆轴上限位，避免模型的初始旋转再次改变肘角。
         Vec3 upperAxis = new Vec3(a.x, a.y, a.z);
-        Vec3 elbow = inner.add(upperAxis.scale(UPPER_INNER.x - UPPER_ELBOW.x));
+        Vec3 elbow = inner.add(upperAxis.scale(UPPER_LENGTH));
         Vec3 lowerAxis = limitBend(upperAxis, new Vec3(b.x, b.y, b.z), MAX_ELBOW_FLEX);
         lowerAxis = limitElbowSweep(center, elbow, lowerAxis, upperAxis, Vec3.ZERO, up);
         Vec3 handAxis = limitBend(lowerAxis, new Vec3(c.x, c.y, c.z), MAX_WRIST_FLEX);
@@ -173,13 +176,20 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
                 align(lower, new Vector3f(-1, 0, 0), lowerAxis), align(hand, new Vector3f(0, 0, -1), handAxis));
     }
 
-    static Frame frame(Vec3 center, SkeletronPrimeArm arm, float yaw, PrimeArmRotation rotation) {
+    static Frame frame(Vec3 center, SkeletronPrimeArm arm, float yaw, PrimeArmRotation rotation, float partialTick) {
         int role = arm.getArmType();
         double height = role == SkeletronPrimeArm.SAW || role == SkeletronPrimeArm.LASER ? SHOULDER_HEIGHT : -SHOULDER_HEIGHT;
         Vec3 shoulder = center.add(arm.formationSide(yaw).scale(SHOULDER_WIDTH)).add(0, height, 0);
+        SkeletronPrime boss = arm.getOwner();
+        if (boss != null && boss.drilling()) {
+            PrimeDrill drill = PrimeDrill.sample(boss, yaw, partialTick);
+            Vec3 radial = shoulder.subtract(center);
+            shoulder = center.add(drill.rotate(radial));
+            rotation = drill.fold(rotation, radial, role);
+        }
         Vec3 upper = new Vec3(rotation.upper().transform(new Vector3f(-1, 0, 0)));
         Vec3 lower = new Vec3(rotation.lower().transform(new Vector3f(-1, 0, 0)));
-        Vec3 elbow = shoulder.add(upper.scale(UPPER_INNER.x - UPPER_ELBOW.x));
+        Vec3 elbow = shoulder.add(upper.scale(UPPER_LENGTH));
         Vec3 start = elbow.add(lower.scale(ELBOW_GAP));
         Vec3 wrist = start.add(lower.scale(LOWER_ELBOW.x - LOWER_HAND.x));
         Vec3 forward = new Vec3(rotation.hand().transform(new Vector3f(0, 0, -1)));
@@ -199,7 +209,7 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         if (goal.dot(forward) < 0 || goal.dot(side) < -0.85) return false;
         SkeletronPrimeArmPose pose = solveSaw(Vec3.ZERO, shoulder, goal, side, forward, FORMATION_UP, 0, 0, false);
         Vec3 upper = pose.upperEnd.subtract(shoulder);
-        Vec3 elbow = shoulder.add(upper.scale(SAW_UPPER));
+        Vec3 elbow = shoulder.add(upper.scale(UPPER_LENGTH));
         Vec3 lower = pose.outer.subtract(pose.lowerEnd);
         lower = limitElbowSweep(Vec3.ZERO, elbow, lower, upper, Vec3.ZERO, FORMATION_UP);
         Vec3 blade = center.add(elbow.add(lower.scale(SAW_LOWER)).scale(scale));
@@ -261,7 +271,7 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         Vec3 direction = delta.normalize();
         Vec3 pole = chop ? side.subtract(forward) : side.subtract(forward.scale(0.35));
         Vec3 bend = pole.subtract(direction.scale(pole.dot(direction))).normalize();
-        double upper = SAW_UPPER;
+        double upper = UPPER_LENGTH;
         double lower = LOWER_ELBOW.x - LOWER_HAND.x;
         double totalLower = SAW_LOWER;
         double reach = Mth.clamp(delta.length(), SAW_MIN_REACH, SAW_REACH);

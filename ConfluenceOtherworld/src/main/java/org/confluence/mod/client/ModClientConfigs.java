@@ -105,7 +105,6 @@ public final class ModClientConfigs {
     public static EnumValue<GoreEffect> GORE_EFFECT;
     public static EnumValue<IndicatorMode> DAMAGE_INDICATOR;
     public static EnumValue<IndicatorMode> HEAL_INDICATOR;
-    public static BooleanValue WEAPON_PLAYER_ANIMATION;
     public static BooleanValue VIRTUAL_ENTITY_FIRST_PERSON_FADE;
 
     public static IntValue MIN_ECTO_MIST_EFFECT_RADIUS;
@@ -123,6 +122,7 @@ public final class ModClientConfigs {
     public static BooleanValue WIND_SLANTS_RAIN_CLOUDS;
     public static BooleanValue BLIZZARD_AMBIENCE;
 
+    public static BooleanValue WEAPON_PLAYER_ANIMATION;
     public static BooleanValue NIGHTS_EDGE_ANIMATION;
 
     public static void onLoad() {

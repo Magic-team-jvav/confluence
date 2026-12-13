@@ -122,6 +122,7 @@ import org.confluence.mod.network.c2s.ElectrifiedInputPacketC2S;
 import org.confluence.mod.network.c2s.EmptyTargetSweepPacketC2S;
 import org.confluence.mod.network.c2s.SpearAttackPacketC2S;
 import org.confluence.mod.util.*;
+import org.confluence.terra_curio.api.event.PlayerAboutToAutoAttackEvent;
 import org.confluence.terra_curio.api.event.PlayerEmptyAutoAttackEvent;
 import org.lwjgl.glfw.GLFW;
 import software.bernie.geckolib.event.GeoRenderEvent;
@@ -631,6 +632,15 @@ public final class GameClientEvents {
         }
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void playerAboutToAutoAttack$Lowest(PlayerAboutToAutoAttackEvent event) {
+        /// 自动攻击直接调用 gameMode.attack，不经过原版按键流程，也就不会触发
+        /// InputEvent.InteractionKeyMappingTriggered，这里补发一次攻击动画
+        if (!event.isCouldPerform() || event.getAction().isFalse()) return;
+        Player player = event.getEntity();
+        PlayerAttackingStatePacket.sendToServer(player);
+    }
+
     @SubscribeEvent
     public static void playerEmptyAutoAttack(PlayerEmptyAutoAttackEvent event) {
         Player player = event.getEntity();
@@ -638,7 +648,7 @@ public final class GameClientEvents {
         if (itemStack.is(SwordItems.NIGHTS_EDGE)) {
             if (!player.getCooldowns().isOnCooldown(itemStack.getItem())) {
                 player.resetAttackStrengthTicker();
-                PlayerAttackingStatePacket.sendToServer(player, Minecraft.getInstance().options.getCameraType().isFirstPerson()); // todo 修复
+                PlayerAttackingStatePacket.sendToServer(player); // todo 修复
             }
             event.setCanceled(true);
         } else if (PlayerUtils.couldPerformEmptyTargetSweep(player)) {

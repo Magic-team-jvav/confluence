@@ -44,6 +44,7 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.confluence.lib.api.animation.first_person.use_third_person_animation.FirstPersonHandConfig;
 import org.confluence.lib.api.animation.third_person.AddPlayerGeoModelEvent;
 import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
 import org.confluence.lib.client.render.item.SimpleClientItemExtensions;
@@ -421,7 +422,7 @@ public final class ModClientEvents {
                 poses.popPose();
             }
         });
-        event.registerEntityRenderer(NIGHTS_EDGE.get(), NightEdgeProjectileRenderer::new);
+        event.registerEntityRenderer(NIGHTS_EDGE.get(), ModClientConfigs.WEAPON_PLAYER_ANIMATION.isTrue() ? NoopRenderer::new : NightEdgeProjectileRenderer::new);
         event.registerEntityRenderer(PHASEBLADE.get(), PhasebladeProjectileRenderer::new);
         event.registerEntityRenderer(PHASESABER.get(), PhasebladeProjectileRenderer::new);
 
@@ -866,7 +867,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.BLOOD_FEEDER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_FEEDER.getId(), true, 1.2F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.BLOOD_JELLY.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/blood_jelly.geo.json"), Confluence.asResource("textures/entity/monster/aquatic/blood_jelly.png"), Confluence.asResource("animations/entity/blood_jelly.animation.json")), 0.0F, true));
         event.registerEntityRenderer(MonsterEntities.BLOOD_TUMORS.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_TUMORS.getId()));
-        event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("blue")));
+        event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("blue")));
         event.registerEntityRenderer(MonsterEntities.BONE_BITER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BONE_BITER.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.BONE_LEE.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.CHAOS_ELEMENTAL.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.CHAOS_ELEMENTAL.getId()));
@@ -897,7 +898,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.GOBLIN_SORCERER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GOBLIN_SORCERER.getId().withPrefix("goblin/")));
         event.registerEntityRenderer(MonsterEntities.GOBLIN_WARLOCK.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GOBLIN_WARLOCK.getId().withPrefix("goblin/")));
         event.registerEntityRenderer(SHADOW_HAND.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/shadow_hand.geo.json"), Confluence.asResource("textures/entity/proj/shadow_hand.png"), null)));
-        event.registerEntityRenderer(MonsterEntities.GREEN_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("green")));
+        event.registerEntityRenderer(MonsterEntities.GREEN_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("green")));
         event.registerEntityRenderer(MonsterEntities.HARPY.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.HARPY.getId()));
         event.registerEntityRenderer(MonsterEntities.HOPLITE.get(), c -> new GeoNormalRenderer<>(c, new HopliteModel(c)));
         event.registerEntityRenderer(MonsterEntities.HORNET.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.HORNET.getId(), false), true, 1.0F, 0.2F));
@@ -947,7 +948,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.NYMPH.get(), c -> new GeoNormalRenderer<>(c, new NymphModel(MonsterEntities.NYMPH.getId())));
         event.registerEntityRenderer(MonsterEntities.OLD_SHAKING_CHEST.get(), OldShakingChestRenderer::new);
         event.registerEntityRenderer(MonsterEntities.PALADIN.get(), MissingModelRenderer::new); // todo 专用模型
-        event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, jellyfishModel("pink")));
+        event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("pink")));
         event.registerEntityRenderer(MonsterEntities.PIRANHA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRANHA.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.PIRATES_CURSE.get(), c -> new FullbrightGeoRenderer<PirateFlyingMonster>(c, MonsterEntities.PIRATES_CURSE.getId(), -0.75F));
         event.registerEntityRenderer(MonsterEntities.PIRATE_CAPTAIN.get(), c -> new VanillaHumanoidRenderer<>(c,
@@ -1374,11 +1375,13 @@ public final class ModClientEvents {
                 state -> {
                     AnimationController<PlayerGeoAnimatable> controller = state.getController();
                     RawAnimation currentRawAnimation = controller.getCurrentRawAnimation();
+                    if (state.consumeAttackRequest()) {
+                        state.isAttacking = true;
+                    }
                     if (state.isAttacking) {
                         if (!attack.equals(currentRawAnimation)) {
                             state.setAnimation(attack);
-                        }
-                        if (controller.hasAnimationFinished()) {
+                        } else if (controller.hasAnimationFinished()) {
                             state.setAnimation(attackEnd);
                             state.isAttacking = false;
                         }
@@ -1386,18 +1389,14 @@ public final class ModClientEvents {
                         if (controller.hasAnimationFinished()) {
                             state.setAnimation(idle);
                         }
-                    }
-                    if (currentRawAnimation == null) {
+                    } else if (currentRawAnimation == null) {
                         controller.setAnimation(idle);
                     }
                     return PlayState.CONTINUE;
-                }
+                },
+                FirstPersonHandConfig.DEFAULT
         );
         event.add(SwordItems.NIGHTS_EDGE.getId(), player -> ModClientConfigs.NIGHTS_EDGE_ANIMATION.isTrue() && player.getMainHandItem().is(SwordItems.NIGHTS_EDGE) ? group : null);
-    }
-
-    private static ExplicitGeoModel<JellyFish> jellyfishModel(String color) {
-        return new ExplicitGeoModel<>(Confluence.asResource("geo/entity/jellyfish.geo.json"), Confluence.asResource("textures/entity/jellyfish/" + color + "_jellyfish.png"), Confluence.asResource("animations/entity/jellyfish.animation.json"));
     }
 
     @SubscribeEvent
@@ -1420,6 +1419,4 @@ public final class ModClientEvents {
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_time_stop"), DefaultVertexFormat.POSITION),
                 PrimeVortexRenderer::setTimeStopShader);
     }
-
-
 }

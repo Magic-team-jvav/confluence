@@ -101,6 +101,12 @@ void main() {
     vec2 diskPosition = (uv * 2.0 - 1.0) * (corePass ? 0.50 : 4.8);
     // 将盘面坐标换算为屏幕像素，保留相机翻转方向。
     mat2 pixelToDisk = mat2(dFdx(diskPosition), dFdy(diskPosition));
+    // 网格跟随球心，黑核直径约 40 个色块。远处不足一个屏幕像素时恢复原始采样。
+    float pixel = length(pixelToDisk[0]) * (emissionPass ? 0.5 : 1.0);
+    float cell = min(0.023, 6.0 * pixel);
+    float strength = smoothstep(1.0, 2.0, cell / pixel);
+    vec2 snap = ((floor(diskPosition / cell) + 0.5) * cell - diskPosition) * strength;
+    diskPosition += snap;
     if (length(diskPosition) > 4.72) discard;
     vec2 p = diskPosition;
     // 锯缝随同一颗黑洞进入劈开状态，核心两侧轻微分离，盘缘保持连续。
@@ -123,7 +129,7 @@ void main() {
     // 外盘先向内卷，亮环随后收紧。额外转角随坍缩加速，切换阶段时保持连续。
     float infall = smoothstep(0.0, 0.83, collapse);
     float r = length(p), t = 6.2831853 * (fract(GameTime * 1800.0) + 3.0 * collapse * collapse);
-    float blur = max(fwidth(r), 0.001);
+    float blur = max(pixel, 0.001);
     float core = growth > 0.0 ? 1.0 - smoothstep(horizon - blur, horizon + blur, r) : 0.0;
     // 只有完全不透明的核心写深度，软边和吸积盘仍保留透明混合。
     if (corePass) {
@@ -205,7 +211,9 @@ void main() {
     if (!emissionPass && core < 1.0 && length(diskPosition) < 3.8) {
         vec2 size = vec2(textureSize(SceneColor, 0));
         const float backgroundDistance = 2.7;
-        vec2 offset = inverse(pixelToDisk) * (deflection * backgroundDistance);
+        // 只在透镜偏折明显的区域对齐背景采样，避免外缘出现方形滤镜边界。
+        float lens = smoothstep(0.0, 0.04, length(deflection));
+        vec2 offset = inverse(pixelToDisk) * (deflection * backgroundDistance - snap * lens);
         vec2 src = (gl_FragCoord.xy - offset) / size;
         vec2 edge = min(src, 1.0 - src);
         // 屏幕外没有可用的远景，倒像逐渐隐入阴影，避免突然切回未偏折的地平线。

@@ -80,7 +80,6 @@ import org.confluence.mod.client.gui.container.HouseOcclusion;
 import org.confluence.mod.client.gui.container.HouseSelectionScreen;
 import org.confluence.mod.client.gui.hud.CrosshairHud;
 import org.confluence.mod.client.gui.hud.CustomBossBarRenderer;
-import org.confluence.mod.client.gui.hud.HitMarkerHud;
 import org.confluence.mod.client.handler.*;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
@@ -97,7 +96,6 @@ import org.confluence.mod.client.summoner.AfterimageManager;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
 import org.confluence.mod.client.summoner.RenderUtil;
 import org.confluence.mod.client.summoner.WholeModelTransparency;
-import org.confluence.mod.client.summoner.model.virtual.VirtualEntityRenderer;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.component.ValueComponent;
@@ -118,16 +116,12 @@ import org.confluence.mod.common.item.spear.AbstractSpearItem;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
 import org.confluence.mod.integration.ars_nouveau.ArsNouveauHelper;
 import org.confluence.mod.integration.irons_spell.IronSpellHelper;
-import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.integration.prism_lib.PrismLibHelper;
 import org.confluence.mod.mixed.ILocalPlayer;
 import org.confluence.mod.network.c2s.ElectrifiedInputPacketC2S;
 import org.confluence.mod.network.c2s.EmptyTargetSweepPacketC2S;
 import org.confluence.mod.network.c2s.SpearAttackPacketC2S;
-import org.confluence.mod.util.AchievementUtils;
-import org.confluence.mod.util.ModAttributeUtils;
-import org.confluence.mod.util.PlayerUtils;
-import org.confluence.mod.util.PrefixUtils;
+import org.confluence.mod.util.*;
 import org.confluence.terra_curio.api.event.PlayerEmptyAutoAttackEvent;
 import org.lwjgl.glfw.GLFW;
 import software.bernie.geckolib.event.GeoRenderEvent;
@@ -263,36 +257,14 @@ public final class GameClientEvents {
 
     @SubscribeEvent
     public static void level$Unload(LevelEvent.Unload event) {
-        if (!event.getLevel().isClientSide()) return;
-        clearClientWorldReferences();
-    }
-
-    /// 释放所有会跨维度持有旧 ClientLevel/LocalPlayer 的客户端静态缓存。
-    private static void clearClientWorldReferences() {
-        DeathEffectHandler.reset();
-        DestroyerShellEffectHandler.reset();
-        CameraShake.clear();
-        DukeFishronSkyRenderer.clear();
-        EmpPulseRenderer.clear();
-        ArcSurgeVfx.clear();
-        ThunderstrikeVfx.clear();
-        HitMarkerHud.clear();
-        CrosshairHud.clear();
-        ClientBestiary.getInstance().clearLevel();
-        ParticleHandler.clear();
-        ScryingOrbHandler.clear();
-        VirtualEntityRenderer.clear();
-        AfterimageManager.close();
-        WholeModelTransparency.close();
-        /// 世界卸载时清理生物显示物品渲染器中缓存的实体和假玩家。
-        ModClientSetups.ENTITY_DISPLAY.clear();
-        ClientSoulHandler.clearHudPlayers();
-        OpalLightIntegration.clearWorld();
+        if (event.getLevel().isClientSide()) {
+            ClientUtils.clearClientWorldReferences();
+        }
     }
 
     @SubscribeEvent
     public static void clientPlayerNetwork$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        clearClientWorldReferences();
+        ClientUtils.clearClientWorldReferences();
         FlailHandler.reset();
         LeftClickItemHandler.reset();
         ClientNPCDialogs.clear();
@@ -344,7 +316,7 @@ public final class GameClientEvents {
     }
 
     @SubscribeEvent
-    public static void input$MouseButtonPre(InputEvent.MouseButton.Pre event) {
+    public static void input$MouseButton$Pre(InputEvent.MouseButton.Pre event) {
         if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return;
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && (event.getAction() == InputConstants.PRESS || event.getAction() == InputConstants.RELEASE)) {
@@ -380,7 +352,7 @@ public final class GameClientEvents {
     }
 
     @SubscribeEvent
-    public static void renderGuiOverlay$Pre(RenderGuiLayerEvent.Pre event) {
+    public static void renderGuiLayer$Pre(RenderGuiLayerEvent.Pre event) {
         ResourceLocation name = event.getName();
         if ((ModClientConfigs.TERRA_STYLE_HEALTH.isTrue() && VanillaGuiLayers.PLAYER_HEALTH.equals(name)) ||
                 (ModClientConfigs.TERRA_STYLE_FOOD.isTrue() && VanillaGuiLayers.FOOD_LEVEL.equals(name)) ||
@@ -394,7 +366,7 @@ public final class GameClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void renderTooltip$GatherComponents(RenderTooltipEvent.GatherComponents event) {
+    public static void renderTooltip$GatherComponents$Lowest(RenderTooltipEvent.GatherComponents event) {
         ItemStack itemStack = event.getItemStack();
         if (itemStack.isEmpty()) return;
         List<Either<FormattedText, TooltipComponent>> tooltipElements = event.getTooltipElements();
@@ -421,7 +393,7 @@ public final class GameClientEvents {
     }
 
     @SubscribeEvent
-    public static void itemToolTip(ItemTooltipEvent event) {
+    public static void itemTooltip(ItemTooltipEvent event) {
         List<Component> toolTip = event.getToolTip();
         ItemStack stack = event.getItemStack();
         Holder<Item> holder = stack.getItemHolder();
@@ -445,7 +417,7 @@ public final class GameClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
-    public static void addAttributeTooltips(AddAttributeTooltipsEvent event) {
+    public static void addAttributeTooltips$Low(AddAttributeTooltipsEvent event) {
         ModAttributeUtils.addPrefixTooltips(event);
     }
 
@@ -552,9 +524,12 @@ public final class GameClientEvents {
                         widget.getMessage().getContents() instanceof TranslatableContents contents &&
                         "menu.online".equals(contents.getKey())
                 ) {
-                    event.addListener(new ImageButton(widget.getX() - 24, widget.getY(), 20, 20, AchievementScreen.SPRITES, button -> {
-                        Minecraft.getInstance().pushGuiLayer(new AchievementScreen());
-                    }) {
+                    event.addListener(new ImageButton(
+                            widget.getX() - 24, widget.getY(),
+                            20, 20,
+                            AchievementScreen.SPRITES,
+                            button -> Minecraft.getInstance().pushGuiLayer(new AchievementScreen())
+                    ) {
                         @Override
                         public void setFocused(boolean focused) {}
                     });

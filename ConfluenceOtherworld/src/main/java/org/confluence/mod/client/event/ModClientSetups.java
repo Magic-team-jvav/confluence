@@ -186,9 +186,9 @@ public final class ModClientSetups {
             return true;
         }
     };
-    static final EntityDisplayExtensions ENTITY_DISPLAY = new EntityDisplayExtensions();
+    public static final EntityDisplayExtensions ENTITY_DISPLAY = new EntityDisplayExtensions();
 
-    static final class EntityDisplayExtensions implements IClientItemExtensions {
+    public static final class EntityDisplayExtensions implements IClientItemExtensions {
         private EntityDisplayItemRenderer renderer;
 
         @Override
@@ -199,7 +199,7 @@ public final class ModClientSetups {
             return renderer;
         }
 
-        void clear() {
+        public void clear() {
             if (renderer != null) {
                 renderer.clear();
             }

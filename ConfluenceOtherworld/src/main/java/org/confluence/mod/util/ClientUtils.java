@@ -22,12 +22,30 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.confluence.lib.util.LibClientUtils;
+import org.confluence.mod.client.effect.ArcSurgeVfx;
+import org.confluence.mod.client.effect.CameraShake;
+import org.confluence.mod.client.effect.EmpPulseRenderer;
+import org.confluence.mod.client.effect.ThunderstrikeVfx;
+import org.confluence.mod.client.effect.biome.DukeFishronSkyRenderer;
+import org.confluence.mod.client.event.ModClientSetups;
+import org.confluence.mod.client.gui.hud.CrosshairHud;
+import org.confluence.mod.client.gui.hud.HitMarkerHud;
+import org.confluence.mod.client.handler.DeathEffectHandler;
+import org.confluence.mod.client.handler.DestroyerShellEffectHandler;
+import org.confluence.mod.client.handler.ParticleHandler;
+import org.confluence.mod.client.handler.ScryingOrbHandler;
+import org.confluence.mod.client.handler.bestiary.ClientBestiary;
+import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
+import org.confluence.mod.client.summoner.AfterimageManager;
+import org.confluence.mod.client.summoner.WholeModelTransparency;
+import org.confluence.mod.client.summoner.model.virtual.VirtualEntityRenderer;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.data.Team;
 import org.confluence.mod.common.init.item.VanityArmorItems;
 import org.confluence.mod.common.item.common.BaseDyeItem;
 import org.confluence.mod.common.worldgen.secret_seed.TheConstant;
+import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3i;
 
@@ -279,5 +297,28 @@ public final class ClientUtils {
         if (copper > 0)
             cmp.append(Component.literal(copper + " ").withColor(-3837899)).append(Component.translatable("tooltip.price.copper").withColor(-3837899));
         return cmp;
+    }
+
+    /// 释放所有会跨维度持有旧 ClientLevel/LocalPlayer 的客户端静态缓存。
+    public static void clearClientWorldReferences() {
+        DeathEffectHandler.reset();
+        DestroyerShellEffectHandler.reset();
+        CameraShake.clear();
+        DukeFishronSkyRenderer.clear();
+        EmpPulseRenderer.clear();
+        ArcSurgeVfx.clear();
+        ThunderstrikeVfx.clear();
+        HitMarkerHud.clear();
+        CrosshairHud.clear();
+        ClientBestiary.getInstance().clearLevel();
+        ParticleHandler.clear();
+        ScryingOrbHandler.clear();
+        VirtualEntityRenderer.clear();
+        AfterimageManager.close();
+        WholeModelTransparency.close();
+        /// 世界卸载时清理生物显示物品渲染器中缓存的实体和假玩家。
+        ModClientSetups.ENTITY_DISPLAY.clear();
+        ClientSoulHandler.clearHudPlayers();
+        OpalLightIntegration.clearWorld();
     }
 }

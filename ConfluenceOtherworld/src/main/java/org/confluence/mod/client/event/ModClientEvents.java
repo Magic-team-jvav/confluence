@@ -74,7 +74,6 @@ import org.confluence.mod.client.handler.WormholeHandlerClient;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
 import org.confluence.mod.client.model.ChainModelRegister;
-import org.confluence.mod.client.renderer.entity.ChainRenderHelper;
 import org.confluence.mod.client.model.WhipModelRegister;
 import org.confluence.mod.client.model.block.*;
 import org.confluence.mod.client.model.entity.*;
@@ -83,7 +82,7 @@ import org.confluence.mod.client.model.entity.fishing.BaseFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.BloodyFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.GlowingFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.HotlineFishingHookModel;
-import org.confluence.mod.client.model.entity.hook.*;
+import org.confluence.mod.client.model.entity.hook.BaseHookModel;
 import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
 import org.confluence.mod.client.particle.*;
@@ -98,7 +97,8 @@ import org.confluence.mod.client.renderer.entity.fishing.BloodyFishingHookRender
 import org.confluence.mod.client.renderer.entity.fishing.GlowingFishingHookRenderer;
 import org.confluence.mod.client.renderer.entity.fishing.HotlineFishingHookRenderer;
 import org.confluence.mod.client.renderer.entity.flail.BaseFlailRenderer;
-import org.confluence.mod.client.renderer.entity.hook.*;
+import org.confluence.mod.client.renderer.entity.hook.BaseHookRenderer;
+import org.confluence.mod.client.renderer.entity.hook.HookGeoRenderer;
 import org.confluence.mod.client.renderer.entity.projectile.*;
 import org.confluence.mod.client.renderer.entity.projectile.bomb.*;
 import org.confluence.mod.client.renderer.entity.projectile.sword.NightEdgeProjectileRenderer;
@@ -164,7 +164,7 @@ import static org.confluence.mod.common.init.entity.ModEntities.*;
 @EventBusSubscriber(value = Dist.CLIENT, modid = Confluence.MODID)
 public final class ModClientEvents {
     @SubscribeEvent
-    public static void clientSetup(FMLClientSetupEvent event) {
+    public static void fmlClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ModDynamicLights.register();
             OpalLightIntegration.register();
@@ -281,7 +281,7 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerEntityLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+    public static void entityRenderers$RegisterEntityLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(BaseBombEntityModel.LAYER_LOCATION, BaseBombEntityModel::createBodyLayer);
         event.registerLayerDefinition(BouncyBombEntityModel.LAYER_LOCATION, BouncyBombEntityModel::createBodyLayer);
         event.registerLayerDefinition(ScarabBombEntityModel.LAYER_LOCATION, ScarabBombEntityModel::createBodyLayer);
@@ -359,7 +359,7 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    public static void entityRenderers$RegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EMPTY_ENTITY.get(), EmptyEntityRenderer::new); // 牢枕专用
         event.registerEntityRenderer(SEABED_WATER_COLUMN.get(), InvisibleEntityRenderer::new); // 海床崩裂者水柱
         event.registerEntityRenderer(OPAL_STAFF_PROJECTILE.get(), InvisibleEntityRenderer::new); // 欧泊法杖洪流弹幕
@@ -1115,7 +1115,7 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+    public static void registerColorHandlers$Block(RegisterColorHandlersEvent.Block event) {
         event.register(ModClientSetups.HALLOW_LEAVES_COLOR, NatureBlocks.PEARL_LOG_BLOCKS.LEAVES.get());
         event.register(ModClientSetups.VOID_LEAVES_COLOR, NatureBlocks.VOID_LOG_BLOCKS.LEAVES.get());
         event.register(ModClientSetups.VOID_WEAVE_COLOR, NatureBlocks.VOID_WEAVE.get());
@@ -1125,7 +1125,7 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+    public static void registerColorHandlers$Item(RegisterColorHandlersEvent.Item event) {
         event.register((pStack, pTintIndex) -> VOID_B.get(), NatureBlocks.VOID_LOG_BLOCKS.LEAVES.get());
         event.register((pStack, pTintIndex) -> ColoredItem.getRGBA(pStack), MaterialItems.GEL.get());
         event.register((pStack, pTintIndex) -> GrassColor.getDefaultColor(), NatureBlocks.JUNGLE_GRASS_BLOCK.get());
@@ -1206,7 +1206,7 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
-    public static void registerParticles(RegisterParticleProvidersEvent event) {
+    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpecial(ModParticleTypes.WHOLE_ITEM.get(), new WholeItemParticle.Provider());
         event.registerSpecial(ModParticleTypes.NO_TRAIL.get(), (type, level, x, y, z, xSpeed, ySpeed, zSpeed) -> null);
         event.registerSpriteSet(ModParticleTypes.LUMINITE_IMPACT.get(), LuminiteImpactParticle.Provider::new);
@@ -1338,7 +1338,6 @@ public final class ModClientEvents {
 
     @SubscribeEvent
     public static void registerCustomBestiaryEntryModel(RegisterCustomBestiaryEntryRendererEvent event) {
-        EntityRendererProvider.Context context = event.getContext();
         event.registeSurefaceWorm(MonsterEntities.DEVOURER);
         event.registeSurefaceWorm(MonsterEntities.WORLD_FEEDER);
         event.registerBaseWorm(MonsterEntities.TOMB_CRAWLER);
@@ -1394,7 +1393,7 @@ public final class ModClientEvents {
                     return PlayState.CONTINUE;
                 }
         );
-        event.add(SwordItems.NIGHTS_EDGE.getId(), player -> player.getMainHandItem().is(SwordItems.NIGHTS_EDGE) ? group : null);
+        event.add(SwordItems.NIGHTS_EDGE.getId(), player -> ModClientConfigs.NIGHTS_EDGE_ANIMATION.isTrue() && player.getMainHandItem().is(SwordItems.NIGHTS_EDGE) ? group : null);
     }
 
     private static ExplicitGeoModel<JellyFish> jellyfishModel(String color) {
@@ -1421,9 +1420,6 @@ public final class ModClientEvents {
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_time_stop"), DefaultVertexFormat.POSITION),
                 PrimeVortexRenderer::setTimeStopShader);
     }
-
-
-
 
 
 }

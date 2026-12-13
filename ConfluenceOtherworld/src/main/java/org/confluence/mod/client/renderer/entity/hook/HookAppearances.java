@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.model.ChainModelRegister;
 import org.confluence.mod.common.entity.hook.AbstractHookEntity;
@@ -26,7 +25,7 @@ public final class HookAppearances {
     /// @param chainModel 链条模型（`models/chain/<name>.json`），与 `chainBlock` 二选一
     /// @param chainBlock 锁链方块（宝石链 / 骨链 / 丝链 / 原版锁链），与 `chainModel` 二选一
     public record Appearance(ResourceLocation model, ResourceLocation texture,
-                             @Nullable ModelResourceLocation chainModel, @Nullable BlockState chainBlock) {
+                             @Nullable ResourceLocation chainModel, @Nullable BlockState chainBlock) {
     }
 
     private HookAppearances() {
@@ -48,10 +47,10 @@ public final class HookAppearances {
         }
         if (entity instanceof LunarHookEntity lunar) {
             return switch (lunar.getVariant()) {
-                case NEBULA -> chainHook("lunar_hook_nebula");
-                case SOLAR -> chainHook("lunar_hook_solar");
-                case STARDUST -> chainHook("lunar_hook_stardust");
-                case VORTEX -> chainHook("lunar_hook_vortex");
+                case NEBULA -> chainHook("lunar_hook_nebula", "lunar_hook_chain_nebula");
+                case SOLAR -> chainHook("lunar_hook_solar", "lunar_hook_chain_solar");
+                case STARDUST -> chainHook("lunar_hook_stardust", "lunar_hook_chain_stardust");
+                case VORTEX -> chainHook("lunar_hook_vortex", "lunar_hook_chain_vortex");
             };
         }
 
@@ -81,7 +80,12 @@ public final class HookAppearances {
 
     /// 模型、贴图、链条都同名的常规钩爪。
     private static Appearance chainHook(String name) {
-        return new Appearance(geo(name), texture(name), ChainModelRegister.location(name + "_chain"), null);
+        return chainHook(name, name + "_chain");
+    }
+
+    /// 链条模型名与头部不同名的钩爪，如月球钩的 `lunar_hook_chain_nebula`。
+    private static Appearance chainHook(String name, String chainModel) {
+        return new Appearance(geo(name), texture(name), ChainModelRegister.location(chainModel), null);
     }
 
     private static ResourceLocation geo(String name) {

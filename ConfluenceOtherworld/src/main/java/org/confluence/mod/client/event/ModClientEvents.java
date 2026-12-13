@@ -148,6 +148,7 @@ import java.util.*;
 
 import static org.confluence.mod.client.event.ModClientSetups.VOID_B;
 import static org.confluence.mod.common.init.entity.ModEntities.*;
+import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 
 public final class ModClientEvents {
     public static void init() {
@@ -195,6 +196,7 @@ public final class ModClientEvents {
             ClientBiomeEffectSystem.registerEffects();
             AccessoryMovementModifiers.registerFlightDurationModifier((player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
             AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) ? 1.5 : 1.0);
+            AccessoryRenderers.register();
 
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.FINCH.get(), new FinchRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.HORNET.get(), new HornetRenderer());

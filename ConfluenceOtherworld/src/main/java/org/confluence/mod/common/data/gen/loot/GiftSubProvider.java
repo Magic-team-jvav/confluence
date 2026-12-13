@@ -83,6 +83,11 @@ public record GiftSubProvider() implements LootTableSubProvider {
                                 PercentageLootEntry.rule(5, LootItem.lootTableItem(FunctionalBlocks.HELLFORGE))
                         ))
                 )
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.independent(false,
+                                PercentageLootEntry.rule(19, LootItem.lootTableItem(TCItems.FLAME_WAKER_BOOTS))
+                        ))
+                )
         );
         output.accept(Confluence.asResource("gameplay/crate/obsidian_lock_box"), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
@@ -434,6 +439,11 @@ public record GiftSubProvider() implements LootTableSubProvider {
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(25, LootItem.lootTableItem(TFBlocks.HANGING_POT).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2))))
+                        ))
+                )
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.independent(false,
+                                PercentageLootEntry.rule(19, LootItem.lootTableItem(TCItems.FLAME_WAKER_BOOTS))
                         ))
                 )
         );
@@ -1225,6 +1235,7 @@ public record GiftSubProvider() implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.GOLD_COIN)
                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(22)))
                 ))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.BONE_HELM)))
         );
         output.accept(Confluence.asResource("treasure_bag/deerclops/master"), deerclopsTreasureBagCommon()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.SILVER_COIN)
@@ -1234,6 +1245,7 @@ public record GiftSubProvider() implements LootTableSubProvider {
                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(22)))
                 ))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(DecorativeBlocks.DEERCLOPS_RELIC)))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.BONE_HELM)))
         );
         //克脑
 

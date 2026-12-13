@@ -14,6 +14,7 @@ import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.common.particle.CrossDustParticleOptions;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibMathUtils;
+import org.confluence.mod.client.ModClientConfigs;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector4f;
 
@@ -92,6 +93,7 @@ public class NightEdgeProjectile extends SwordProjectile {
     }
 
     private void emitParticles(Level level) {
+        if (ModClientConfigs.NIGHTS_EDGE_ANIMATION.get()) return;
         Vec3 pos = position().offsetRandom(level.random, 0.3f);
         Entity particleOwner = getOwner();
         if (particleOwner != null) {

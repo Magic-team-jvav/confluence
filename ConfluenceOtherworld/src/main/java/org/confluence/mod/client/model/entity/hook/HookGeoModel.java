@@ -1,6 +1,7 @@
 package org.confluence.mod.client.model.entity.hook;
 
 import net.minecraft.resources.ResourceLocation;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.client.renderer.entity.hook.HookAppearances;
 import org.confluence.mod.common.entity.hook.AbstractHookEntity;
 import org.jetbrains.annotations.Nullable;
@@ -8,8 +9,8 @@ import software.bernie.geckolib.model.GeoModel;
 
 /// 钩爪头部的 GeckoLib 模型：模型与贴图都由 {@link HookAppearances} 按实体类型（含变体）解析。
 public class HookGeoModel extends GeoModel<AbstractHookEntity> {
-    private static final ResourceLocation FALLBACK_MODEL = new ResourceLocation("confluence", "geo/entity/hook/slime_hook.geo.json");
-    private static final ResourceLocation FALLBACK_TEXTURE = new ResourceLocation("confluence", "textures/entity/hook/slime_hook.png");
+    private static final ResourceLocation FALLBACK_MODEL = Confluence.asResource("geo/entity/hook/slime_hook.geo.json");
+    private static final ResourceLocation FALLBACK_TEXTURE = Confluence.asResource("textures/entity/hook/slime_hook.png");
 
     @Override
     public ResourceLocation getModelResource(AbstractHookEntity animatable) {

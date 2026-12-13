@@ -59,7 +59,8 @@
 
 杜绝任何形式的build.gradle任务修改（模组依赖除外）
 
-使用it.unimi.dsi.fastutil的数据结构，对于ResourceKey、Item、Block、BlockState、EntityType等单例，用Reference，其它用Object，如`Reference2IntMap<ResourceKey<Item>>`
+使用it.unimi.dsi.fastutil的数据结构，对于ResourceKey、Item、Block、BlockState、EntityType等单例，用Reference，其它用Object，如
+`Reference2IntMap<ResourceKey<Item>>`
 
 对于简单的表达式，尽量只占一行，如需多行，请让括号单独一行：
 
@@ -123,7 +124,7 @@ public class A {
         ) doSomethingShort();
         return true;
     }
-    
+
     public record B(int value) {}
 
     public enum Cause {
@@ -148,3 +149,5 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 不用Direction.values()而是用LibUtils.DIRECTIONS
 
 不使用/** */而是使用///来写注释
+
+不允许用new ResourceLocation，而是用其内的静态方法，对于模组内id要用Confluence.asResource

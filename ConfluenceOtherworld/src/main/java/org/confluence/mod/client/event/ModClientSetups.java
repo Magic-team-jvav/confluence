@@ -192,13 +192,13 @@ public final class ModClientSetups {
             return true;
         }
     };
-    static final EntityDisplayExtensions ENTITY_DISPLAY = new EntityDisplayExtensions();
+    public static final EntityDisplayExtensions ENTITY_DISPLAY = new EntityDisplayExtensions();
 
     static ExplicitGeoModel<JellyFish> jellyfishModel(String color) {
         return new ExplicitGeoModel<>(Confluence.asResource("geo/entity/jellyfish.geo.json"), Confluence.asResource("textures/entity/jellyfish/" + color + "_jellyfish.png"), Confluence.asResource("animations/entity/jellyfish.animation.json"));
     }
 
-    static final class EntityDisplayExtensions implements IClientItemExtensions {
+    public static final class EntityDisplayExtensions implements IClientItemExtensions {
         private EntityDisplayItemRenderer renderer;
 
         @Override
@@ -209,7 +209,7 @@ public final class ModClientSetups {
             return renderer;
         }
 
-        void clear() {
+        public void clear() {
             if (renderer != null) {
                 renderer.clear();
             }

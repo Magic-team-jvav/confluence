@@ -33,6 +33,9 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.confluence.lib.api.animation.first_person.use_third_person_animation.FirstPersonHandConfig;
+import org.confluence.lib.api.animation.third_person.AddPlayerGeoModelEvent;
+import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
 import org.confluence.lib.client.render.item.SimpleClientItemExtensions;
 import org.confluence.lib.common.item.ColoredItem;
 import org.confluence.mod.Confluence;
@@ -69,7 +72,7 @@ import org.confluence.mod.client.model.entity.fishing.BaseFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.BloodyFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.GlowingFishingHookModel;
 import org.confluence.mod.client.model.entity.fishing.HotlineFishingHookModel;
-import org.confluence.mod.client.model.entity.hook.*;
+import org.confluence.mod.client.model.entity.hook.BaseHookModel;
 import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
 import org.confluence.mod.client.particle.*;
@@ -85,7 +88,8 @@ import org.confluence.mod.client.renderer.entity.fishing.GlowingFishingHookRende
 import org.confluence.mod.client.renderer.entity.fishing.HotlineFishingHookRenderer;
 import org.confluence.mod.client.renderer.entity.flail.BaseFlailRenderer;
 import org.confluence.mod.client.renderer.entity.flail.FlailModel;
-import org.confluence.mod.client.renderer.entity.hook.*;
+import org.confluence.mod.client.renderer.entity.hook.BaseHookRenderer;
+import org.confluence.mod.client.renderer.entity.hook.HookGeoRenderer;
 import org.confluence.mod.client.renderer.entity.projectile.*;
 import org.confluence.mod.client.renderer.entity.projectile.bomb.*;
 import org.confluence.mod.client.renderer.entity.projectile.sword.NightEdgeProjectileRenderer;
@@ -131,6 +135,10 @@ import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.event.client.*;
 import org.mesdag.portlib.event.client.extensions.common.PortRegisterClientExtensionsEvent;
 import org.mesdag.portlib.registries.PortRegistryEntry;
+import software.bernie.geckolib.core.animation.Animation;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
 import software.bernie.geckolib.model.DefaultedItemGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
@@ -167,6 +175,7 @@ public final class ModClientEvents {
         PortEventHandler.addListener(ModClientEvents::registerCustomBestiaryEntryModel);
         PortEventHandler.addListener(ModClientEvents::registerItemDecorations);
         PortEventHandler.addListener(ModClientEvents::registerLocatorPreTransformer);
+        PortEventHandler.addListener(ModClientEvents::addPlayerGeoModel);
     }
 
     private static void fmlClientSetup(FMLClientSetupEvent event) {
@@ -1347,5 +1356,40 @@ public final class ModClientEvents {
 
     private static void registerLocatorPreTransformer(RegisterLocatorPreTransformerEvent event) {
         event.register(BossEntities.THE_DESTROYER.get(), DestroyerRenderer.locatorTransformer());
+    }
+
+    private static void addPlayerGeoModel(AddPlayerGeoModelEvent event) {
+        if (!ModClientConfigs.WEAPON_PLAYER_ANIMATION.get()) return;
+        RawAnimation idle = RawAnimation.begin().thenLoop("greatsword-idle");
+        RawAnimation attack = RawAnimation.begin().then("greatsword-attack-1", Animation.LoopType.PLAY_ONCE);
+        RawAnimation attackEnd = RawAnimation.begin().then("greatsword-attack-end", Animation.LoopType.PLAY_ONCE);
+        AddPlayerGeoModelEvent.Group group = new AddPlayerGeoModelEvent.Group(
+                Confluence.asResource("geo/item/nights_edge.geo.json"),
+                Confluence.asResource("animations/item/nights_edge.animation.json"),
+                state -> {
+                    AnimationController<PlayerGeoAnimatable> controller = state.getController();
+                    RawAnimation currentRawAnimation = controller.getCurrentRawAnimation();
+                    if (state.consumeAttackRequest()) {
+                        state.isAttacking = true;
+                    }
+                    if (state.isAttacking) {
+                        if (!attack.equals(currentRawAnimation)) {
+                            state.setAnimation(attack);
+                        } else if (controller.hasAnimationFinished()) {
+                            state.setAnimation(attackEnd);
+                            state.isAttacking = false;
+                        }
+                    } else if (attackEnd.equals(currentRawAnimation)) {
+                        if (controller.hasAnimationFinished()) {
+                            state.setAnimation(idle);
+                        }
+                    } else if (currentRawAnimation == null) {
+                        controller.setAnimation(idle);
+                    }
+                    return PlayState.CONTINUE;
+                },
+                FirstPersonHandConfig.DEFAULT
+        );
+        event.add(SwordItems.NIGHTS_EDGE.getId(), player -> ModClientConfigs.NIGHTS_EDGE_ANIMATION.get() && player.getMainHandItem().is(SwordItems.NIGHTS_EDGE.get()) ? group : null);
     }
 }

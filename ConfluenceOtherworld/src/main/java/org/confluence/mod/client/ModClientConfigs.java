@@ -121,6 +121,9 @@ public final class ModClientConfigs {
     public static BooleanValue WIND_SLANTS_RAIN_CLOUDS;
     public static BooleanValue BLIZZARD_AMBIENCE;
 
+    public static BooleanValue WEAPON_PLAYER_ANIMATION;
+    public static BooleanValue NIGHTS_EDGE_ANIMATION;
+
     public static void onLoad() {
         crosshairAnimationBlacklist = CROSSHAIR_ANIMATION_BLACKLIST.get().stream().map(id -> BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(id))).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toUnmodifiableSet());
         CrosshairHud.clear();
@@ -275,6 +278,13 @@ public final class ModClientConfigs {
             SHOW_WIND_PARTICLES = builder.defineInRange("showWindParticles", 90, 0, 100);
             WIND_SLANTS_RAIN_CLOUDS = builder.define("windSlantsRainClouds", true);
             BLIZZARD_AMBIENCE = builder.define("blizzardAmbience", true);
+            builder.pop();
+        }
+
+        {
+            builder.push("WeaponAnimation");
+            WEAPON_PLAYER_ANIMATION = builder.worldRestart().define("weaponPlayerAnimation", true);
+            NIGHTS_EDGE_ANIMATION = builder.define("nightsEdgeAnimation", true);
             builder.pop();
         }
 

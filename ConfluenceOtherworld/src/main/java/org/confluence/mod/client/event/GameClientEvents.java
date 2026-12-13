@@ -46,6 +46,7 @@ import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.LevelEvent;
+import org.confluence.lib.api.animation.third_person.PlayerAttackingStatePacket;
 import org.confluence.lib.api.event.OnGatherEffectScreenTooltipsEvent;
 import org.confluence.lib.api.event.RenderSelectedItemNameEvent;
 import org.confluence.lib.client.color.ExpertColorAnimation;
@@ -72,7 +73,6 @@ import org.confluence.mod.client.gui.container.HouseOcclusion;
 import org.confluence.mod.client.gui.container.HouseSelectionScreen;
 import org.confluence.mod.client.gui.hud.CrosshairHud;
 import org.confluence.mod.client.gui.hud.CustomBossBarRenderer;
-import org.confluence.mod.client.gui.hud.HitMarkerHud;
 import org.confluence.mod.client.handler.*;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
@@ -88,7 +88,6 @@ import org.confluence.mod.client.summoner.AfterimageManager;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
 import org.confluence.mod.client.summoner.RenderUtil;
 import org.confluence.mod.client.summoner.WholeModelTransparency;
-import org.confluence.mod.client.summoner.model.virtual.VirtualEntityRenderer;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.component.ValueComponent;
@@ -107,15 +106,15 @@ import org.confluence.mod.common.init.item.SwordItems;
 import org.confluence.mod.common.item.gun.BaseGun;
 import org.confluence.mod.common.item.spear.AbstractSpearItem;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
-import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.mixed.ILocalPlayer;
 import org.confluence.mod.network.c2s.ElectrifiedInputPacketC2S;
 import org.confluence.mod.network.c2s.EmptyTargetSweepPacketC2S;
 import org.confluence.mod.network.c2s.SpearAttackPacketC2S;
-import org.confluence.mod.util.AchievementUtils;
+import org.confluence.mod.util.ClientUtils;
 import org.confluence.mod.util.ModAttributeUtils;
 import org.confluence.mod.util.PlayerUtils;
 import org.confluence.mod.util.PrefixUtils;
+import org.confluence.terra_curio.api.event.PlayerAboutToAutoAttackEvent;
 import org.confluence.terra_curio.api.event.PlayerEmptyAutoAttackEvent;
 import org.lwjgl.glfw.GLFW;
 import org.mesdag.portlib.client.gui.components.PortImageButton;
@@ -162,6 +161,7 @@ public final class GameClientEvents {
         PortEventHandler.addListener(GameClientEvents::playerInteract$LeftClickBlock);
         PortEventHandler.addListener(GameClientEvents::playerInteract$RightClickItem);
         PortEventHandler.addListener(GameClientEvents::playerEmptyAutoAttack);
+        PortEventHandler.addListener(PortEventPriority.LOWEST, GameClientEvents::playerAboutToAutoAttack);
         PortEventHandler.addListener(GameClientEvents::afterFlushArmorSetBonus);
         PortEventHandler.addListener(GameClientEvents::bullet$ImpactEffect);
         PortEventHandler.addListener(PortEventPriority.LOWEST, GameClientEvents::viewport$RenderFog$Lowest);
@@ -269,34 +269,11 @@ public final class GameClientEvents {
 
     private static void level$Unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
-        clearClientWorldReferences();
-    }
-
-    /// 释放所有会跨维度持有旧 ClientLevel/LocalPlayer 的客户端静态缓存。
-    private static void clearClientWorldReferences() {
-        DeathEffectHandler.reset();
-        DestroyerShellEffectHandler.reset();
-        CameraShake.clear();
-        DukeFishronSkyRenderer.clear();
-        EmpPulseRenderer.clear();
-        ArcSurgeVfx.clear();
-        ThunderstrikeVfx.clear();
-        HitMarkerHud.clear();
-        CrosshairHud.clear();
-        ClientBestiary.getInstance().clearLevel();
-        ScryingOrbHandler.clear();
-        VirtualEntityRenderer.clear();
-        AfterimageManager.close();
-        WholeModelTransparency.close();
-        /// 世界卸载时清理生物显示物品渲染器中缓存的实体和假玩家。
-        ModClientSetups.ENTITY_DISPLAY.clear();
-        ClientSoulHandler.clearHudPlayers();
-        OpalLightIntegration.clearWorld();
-        AchievementUtils.saveData();
+        ClientUtils.clearClientWorldReferences();
     }
 
     private static void clientPlayerNetwork$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        clearClientWorldReferences();
+        ClientUtils.clearClientWorldReferences();
         FlailHandler.reset();
         LeftClickItemHandler.reset();
         ClientNPCDialogs.clear();
@@ -601,13 +578,20 @@ public final class GameClientEvents {
         }
     }
 
+    private static void playerAboutToAutoAttack(PlayerAboutToAutoAttackEvent event) {
+        /// 自动攻击直接调用 gameMode.attack，不经过原版按键流程，也就不会触发
+        /// InputEvent.InteractionKeyMappingTriggered，这里补发一次攻击动画
+        if (!event.isCouldPerform() || event.getAction().isFalse()) return;
+        PlayerAttackingStatePacket.sendToServer(event.getEntity());
+    }
+
     private static void playerEmptyAutoAttack(PlayerEmptyAutoAttackEvent event) {
         Player player = event.getEntity();
         ItemStack itemStack = event.getItemStack();
         if (itemStack.is(SwordItems.NIGHTS_EDGE)) {
             if (!player.getCooldowns().isOnCooldown(itemStack.getItem())) {
-                player.swing(InteractionHand.MAIN_HAND);
                 player.resetAttackStrengthTicker();
+                PlayerAttackingStatePacket.sendToServer(player);
             }
             event.setCanceled(true);
         } else if (PlayerUtils.couldPerformEmptyTargetSweep(player)) {

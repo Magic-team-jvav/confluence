@@ -6,18 +6,24 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.confluence.mod.client.gameevent.ClientGameEventSystem;
 import org.confluence.mod.client.handler.ClientPacketHandler;
 import org.confluence.mod.client.handler.WeatherHandler;
+import org.confluence.mod.client.renderer.entity.VortexPlayerEffect;
 import org.confluence.mod.common.block.natural.herbs.BaseHerbBlock;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.mixed.ILevelRenderer;
@@ -144,5 +150,27 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
         if (!WeatherHandler.cloudDriftApplies()) return original;
         float drift = WeatherHandler.cloudDriftZ();
         return drift == 0.0F ? original : original + drift;
+    }
+
+    @WrapOperation(method = "renderEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;render(Lnet/minecraft/world/entity/Entity;DDDFFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+    private void confluence$vortexPlayer(
+            EntityRenderDispatcher dispatcher, Entity entity, double x, double y, double z,
+            float yaw, float partial, PoseStack poses, MultiBufferSource buffers, int light, Operation<Void> original
+    ) {
+        if (entity instanceof AbstractClientPlayer player && !player.isSpectator() && !player.isInvisible()) {
+            var effect = VortexPlayerEffect.find(player, partial);
+            if (effect != null) {
+                poses.pushPose();
+                try {
+                    effect.transform(poses, x, y, z);
+                    original.call(dispatcher, entity, x, y, z, yaw, partial, poses, effect.tint(buffers), light);
+                } finally {
+                    poses.popPose();
+                }
+                effect.drawEcho(player, poses, buffers, x, y, z, partial);
+                return;
+            }
+        }
+        original.call(dispatcher, entity, x, y, z, yaw, partial, poses, buffers, light);
     }
 }

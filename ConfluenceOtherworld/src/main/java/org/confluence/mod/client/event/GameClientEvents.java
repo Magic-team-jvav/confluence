@@ -265,6 +265,7 @@ public final class GameClientEvents {
     private static void playerTick$Post(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         AfterimageHelper.tick(event.player);
+        if (event.player instanceof AbstractClientPlayer player) VortexPlayerEffect.tick(player);
     }
 
     private static void level$Unload(LevelEvent.Unload event) {
@@ -287,6 +288,7 @@ public final class GameClientEvents {
 //        CompatibilityHandler.reset();
         DropletsHandler.reset();
         EctoMistHelper.reset();
+        PrimeVortexRenderer.clearInterior();
         AfterimageHelper.reset();
         ClientBestiary.getInstance().reset();
         LucyTheAxeHandler.reset();

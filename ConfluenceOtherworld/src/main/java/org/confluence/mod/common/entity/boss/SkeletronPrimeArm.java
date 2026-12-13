@@ -26,10 +26,11 @@ import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.PrimeCannonballProjectile;
 import org.confluence.mod.common.entity.projectile.PrimeLaserProjectile;
-import org.confluence.mod.common.entity.projectile.PrimeSkillProjectile;
+import org.confluence.mod.common.entity.projectile.PrimeVortexProjectile;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.mesdag.particlestorm.data.molang.MolangExp;
@@ -66,8 +67,6 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     /// 远程臂提前抬手瞄准，发射后短暂停留再收回。
     private static final int AIM_LEAD_TICKS = 16;
     private static final int FOLLOW_THROUGH_TICKS = 5;
-    /// 主动横扫时链锯相对玩家的横向振幅，单位为格。
-    private static final double SAW_STRIKE_SWAY = 2.2;
     /// 机械臂每刻允许转过的最大角度。
     private static final float TURN_SPEED = 10;
     /// 俯仰角速度每刻的最大变化量，单位为度/刻²。
@@ -113,6 +112,13 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     private Vec3 lastBodyPosition;
     private int attackCooldown;
     private int activeTicks;
+    private int cutIndex;
+    private int burstShots;
+    private int shotDelay;
+    private int beamCooldown;
+    private @Nullable Vec3 sweepCenter;
+    private Vec3 sweepSide;
+    private boolean volley;
     private int contactCooldown;
     private int lastSparkTick = -SPARK_INTERVAL;
 
@@ -144,7 +150,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     /// 只插值旋转，端点按固定杆长重建，避免两帧间肩轴漂移或肘部缩短。
     public SkeletronPrimeArmPose.Frame renderFrame(Vec3 center, float yaw, float partialTick) {
         PrimeArmRotation sample = rotation == null ? readRotation() : previousRotation.interpolate(rotation, partialTick);
-        return SkeletronPrimeArmPose.frame(center, this, yaw, sample);
+        return SkeletronPrimeArmPose.frame(center, this, yaw, sample, partialTick);
     }
 
     public boolean isVortexActive() {
@@ -170,25 +176,6 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     public Vec3 formationSide(float bodyYaw) {
         Vec3 left = Vec3.directionFromRotation(0, bodyYaw + 90);
         return getArmType() == LASER || getArmType() == CANNON ? left : left.scale(-1);
-    }
-
-    /// 飞行和停驻期间都以球心计算视线、牵引和近核伤害。
-    public void tickFlyingVortex(SkeletronPrime master, PrimeSkillProjectile vortex, int age) {
-        Vec3 center = vortex.position();
-        double range = vortex.settings().range();
-        var attack = ModEntities.ARM_VORTEX_ATTACK;
-        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(range),
-                master::canPullWithVortex)) {
-            Vec3 offset = center.subtract(victim.getBoundingBox().getCenter());
-            double distance = offset.length();
-            if (distance > range || level().clip(new ClipContext(center, victim.getEyePosition(),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS)
-                continue;
-            vortex.pullToCenter(victim, offset, distance, attack.pull() * (1 - distance / range));
-            if (age % attack.damageInterval() == 0 && distance < attack.damageRadius()
-                    && LibEntityUtils.canMobHit(master, victim) && victim.hurt(damageSources().mobAttack(master), attackDamage()))
-                master.reportArmHit(VICE, victim);
-        }
     }
 
     @Override
@@ -236,6 +223,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
             updateArmBounds(master);
             return;
         }
+        Vec3 previousCenter = master.drillStriking() ? getBoundingBox().getCenter() : null;
         // 队形随肩轴一起转动，关节只需追赶相对本体的位移。
         float turn = lastBodyPosition == null ? 0 : -Mth.wrapDegrees(master.yBodyRot - lastBodyYaw) * Mth.DEG_TO_RAD;
         Vec3 carried = lastBodyPosition == null ? position() : master.position().add(position().subtract(lastBodyPosition).yRot(turn));
@@ -249,13 +237,18 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         Vec3 side = formationSide(master.yBodyRot);
         Vec3 anchor = formationPosition(master, side).add(master.skillFormationOffset(getArmType()));
         if (attackCooldown > 0) attackCooldown--;
+        if (beamCooldown > 0) beamCooldown--;
+        if (shotDelay > 0) shotDelay--;
+        if (getArmType() == VICE && isVortexActive() && !master.hasActiveVortex()) {
+            entityData.set(VORTEX_ACTIVE, false);
+            this.attackCooldown = interval(balance.vortexCooldown(), master.isSecondPhase());
+        }
         if (contactCooldown > 0) contactCooldown--;
         if (followThroughTicks > 0) followThroughTicks--;
         if (master.isParalyzed() || master.isSpinning() || target == null || !target.isAlive()) {
-            activeTicks = 0;
+            stopFiring();
             followThroughTicks = 0;
             cancelSawStroke();
-            entityData.set(VORTEX_ACTIVE, false);
             setAiming(false);
             if (master.isParalyzed()) {
                 setDeltaMovement(Vec3.ZERO);
@@ -265,6 +258,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
                 turnToFormation(master);
             }
             updateArmBounds(master);
+            if (previousCenter != null) master.drillContact(this, previousCenter);
             return;
         }
 
@@ -276,23 +270,23 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
                 Vec3 end = impact.add(sawStroke.followThrough().subtract(sawStroke.impact()));
                 sawStroke = new SawStroke(sawStroke.start(), sawStroke.raised(), impact, end,
                         sawStroke.windup(), sawStroke.strike(), sawStroke.recovery());
-                attackCooldown = Math.max(1, balance.sawCycle() - sawTick);
             } else {
                 cancelSawStroke();
                 attackCooldown = POSE_BLEND_TICKS;
             }
         }
         Vec3 skillTarget = master.skillArmTarget(role);
+        PrimeVortexProjectile charge = role == VICE ? master.chargingVortex() : null;
         boolean aiming;
         if (role == SAW) {
             aiming = sawStroke != null && sawTick < sawStroke.windup() + sawStroke.strike();
         } else if (master.isCastingArmSkill()) {
             aiming = skillTarget != null;
         } else {
-            boolean preparing = attackCooldown <= AIM_LEAD_TICKS || master.preparingFollowup(role);
+            boolean preparing = charge != null || burstShots > 0 || attackCooldown <= AIM_LEAD_TICKS || master.preparingFollowup(role);
             aiming = (preparing || followThroughTicks > 0 || role == LASER && activeTicks > 0)
                     && canAimPastHead(master, target);
-            if (aiming) anchor = aimAnchor(master, target, anchor);
+            if (aiming) anchor = aimAnchor(master, target, side);
         }
         setAiming(aiming);
         boolean secondPhase = master.isSecondPhase();
@@ -310,69 +304,38 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
                 Vec3 modelOffset = role == SAW ? Vec3.ZERO : skillWeaponPosition(master).subtract(weaponCenter());
                 anchor = skillTarget.subtract(modelOffset).add(0, -getBbHeight() * 0.5, 0);
             }
+            if (charge != null) anchor = castAnchor(master, charge, side, carried, anchor);
             moveTowards(anchor, carried, balance.armSpeed());
         }
         if (aiming) turnWeaponTowards(aimAt(master, target, aimOrigin(master)));
         else turnToFormation(master);
         updateArmBounds(master);
         if (master.isCastingArmSkill()) {
-            activeTicks = 0;
-            entityData.set(VORTEX_ACTIVE, false);
+            stopFiring();
             return;
         }
-        boolean aimed = aiming && role != SAW && isAimedAt(master, target);
-
+        if (sawStriking && contactCooldown == 0) sweepSaw(master, previousWeapon, secondPhase);
+        if (!master.inAttackRange(target)) {
+            stopFiring();
+            return;
+        }
         switch (role) {
-            case LASER -> {
-                if (activeTicks > 0) {
-                    if (aimed) fireBeam(master, server, target);
-                    activeTicks--;
-                } else if (attackCooldown == 0 && aimed && master.claimArmAttack()) {
-                    if (secondPhase) {
-                        activeTicks = balance.beamDuration();
-                        attackCooldown = balance.beamDuration() + balance.beamCooldown();
-                    } else {
-                        fireLaser(master, target, 1, true);
-                        followThroughTicks = FOLLOW_THROUGH_TICKS;
-                        attackCooldown = balance.laserInterval();
-                    }
-                }
-            }
-            case CANNON -> {
-                if (attackCooldown == 0 && aimed && !master.preparingMarkedShot() && master.claimArmAttack()) {
-                    fireCannon(master, target, false);
-                    followThroughTicks = FOLLOW_THROUGH_TICKS;
-                    attackCooldown = balance.cannonInterval();
-                }
-            }
+            case LASER, CANNON -> tickRanged(master, server, target, aiming, secondPhase);
             case VICE -> {
-                if (activeTicks > 0) {
-                    activeTicks--;
-                } else if (attackCooldown == 0 && aimed && !master.hasMarkedTarget()
-                        && !master.hasActiveVortex() && master.claimArmAttack()) {
-                    if (!launchVortex(master, target, PrimeSkillProjectile.Kind.ARM_VORTEX)) break;
-                    followThroughTicks = FOLLOW_THROUGH_TICKS;
-                    activeTicks = ModEntities.ARM_VORTEX.duration();
-                    attackCooldown = ModEntities.ARM_VORTEX.duration() + balance.vortexCooldown();
+                if (attackCooldown > 0 || master.hasActiveVortex() || master.hasMarkedTarget() || !aiming || !isAimedAt(master, target))
+                    return;
+                if (PrimeVortexProjectile.form(master, PrimeVortexProjectile.Kind.ARM_VORTEX, target) != null) {
+                    this.followThroughTicks = master.armVortex().vortex().castTicks() + FOLLOW_THROUGH_TICKS;
+                    entityData.set(VORTEX_ACTIVE, true);
                 }
-                entityData.set(VORTEX_ACTIVE, activeTicks > 0);
             }
             case SAW -> {
-                if (sawStriking) {
-                    if (contactCooldown == 0) {
-                        // 回推上一刻实际锯头位置，把肘腕转动也算进扫掠判定。
-                        Vec3 previous = position().add(previousWeapon.subtract(skillWeaponPosition(master)));
-                        for (Entity entity : SweptContactAttack.findTargets(this, previous, 0,
-                                SweptContactAttack.DEFAULT_MAX_SWEEP_DISTANCE,
-                                hit -> hit instanceof LivingEntity living && LibEntityUtils.canMobHit(master, living))) {
-                            if (entity instanceof LivingEntity victim && hitSaw(master, victim, secondPhase, true)) {
-                                contactCooldown = balance.sawContactInterval();
-                                break;
-                            }
-                        }
-                    }
-                } else if (sawStroke == null && attackCooldown == 0 && canSweep(master, target) && master.claimArmAttack()) {
-                    startSawStroke(master, target.getBoundingBox().getCenter(), false);
+                if (sawStroke == null && attackCooldown == 0 && canSweep(master, target)) {
+                    this.attackCooldown = interval(balance.sawCycle(), secondPhase);
+                    startCut(master, target, 0);
+                } else if (sawStriking && sawTick == sawStroke.windup() + sawStroke.strike()
+                        && cutIndex < 2 && canSweep(master, target)) {
+                    startCut(master, target, cutIndex + 1);
                 }
             }
         }
@@ -418,22 +381,21 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         tag.putInt(ARM_TYPE_TAG, getArmType());
     }
 
-    void startSawStroke(SkeletronPrime master, Vec3 target, boolean chop) {
+    boolean wantsMelee() {
+        return sawStroke != null && sawTick < sawStroke.windup() + sawStroke.strike() || attackCooldown <= AIM_LEAD_TICKS;
+    }
+
+    void prepareChop(SkeletronPrime master, Vec3 target) {
         Vec3 side = formationSide(master.yBodyRot);
         Vec3 forward = Vec3.directionFromRotation(0, master.yBodyRot);
         Vec3 center = master.getBoundingBox().getCenter();
-        Vec3 impact = target;
-        if (chop) {
-            Vec3 offset = target.subtract(center);
-            impact = target.add(side.scale(Math.max(0, 3.4 * master.getScale() - offset.dot(side))))
-                    .add(forward.scale(Math.max(0, 1.5 * master.getScale() - offset.dot(forward))));
-        }
-        Vec3 sweep = chop ? new Vec3(0, -3.5, 0) : side.scale(-SAW_STRIKE_SWAY).add(0, -1.6, 0);
-        int windup = chop ? CHOP_WINDUP_TICKS : 10;
-        int strike = chop ? CHOP_SWING_TICKS : Math.max(6, balance.sawDuration() / 3);
+        Vec3 offset = target.subtract(center);
+        Vec3 impact = target.add(side.scale(Math.max(0, 3.4 * master.getScale() - offset.dot(side))))
+                .add(forward.scale(Math.max(0, 1.5 * master.getScale() - offset.dot(forward))));
+        Vec3 sweep = new Vec3(0, -3.5, 0);
         Vec3 arcBack = forward.scale(-Math.min(0.85, impact.subtract(center).dot(forward) - 0.35));
         sawStroke = new SawStroke(skillWeaponPosition(master), impact.subtract(sweep).add(arcBack), impact,
-                impact.add(sweep).add(arcBack), windup, strike, 12);
+                impact.add(sweep).add(arcBack), CHOP_WINDUP_TICKS, CHOP_SWING_TICKS, 12);
         sawTick = 0;
         sawStriking = false;
         setDeltaMovement(Vec3.ZERO);
@@ -471,7 +433,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         return master.getBoundingBox().getCenter().add(weaponPose(master).center().scale(master.getScale()));
     }
 
-    Vec3 muzzle(SkeletronPrime master) {
+    public Vec3 muzzle(SkeletronPrime master) {
         return master.getBoundingBox().getCenter().add(weaponPose(master).muzzle(getArmType()).scale(master.getScale()));
     }
 
@@ -503,10 +465,71 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         hitSaw(master, victim, true, false);
     }
 
-    boolean launchVortex(SkeletronPrime master, LivingEntity target, PrimeSkillProjectile.Kind kind) {
-        Vec3 origin = muzzle(master);
-        Vec3 direction = target.getBoundingBox().getCenter().subtract(origin).normalize();
-        return PrimeSkillProjectile.spawn(master, kind, origin, direction.scale(ModEntities.ARM_VORTEX.launchSpeed()), target) != null;
+    private boolean canSweep(SkeletronPrime master, LivingEntity target) {
+        return !master.isInsideHeadClearance(target) && SkeletronPrimeArmPose.canSweep(this, master, target.getBoundingBox());
+    }
+
+    private void startCut(SkeletronPrime master, LivingEntity target, int index) {
+        Vec3 impact = target.getBoundingBox().getCenter();
+        Vec3 side = formationSide(master.yBodyRot);
+        Vec3 front = Vec3.directionFromRotation(0, master.yBodyRot);
+        Vec3 sweep = switch (index) {
+            case 0 -> side.scale(-4);
+            case 1 -> side.scale(3).add(0, -3, 0);
+            default -> front.scale(3);
+        };
+        Vec3 start = skillWeaponPosition(master);
+        this.cutIndex = index;
+        int windup = interval(index == 0 ? 12 : 7, master.isSecondPhase());
+        int strike = Math.max(6, balance.sawDuration() / 3);
+        this.sawStroke = new SawStroke(start, impact.subtract(sweep), impact, impact.add(sweep), windup, strike, 12);
+        this.sawTick = 0;
+        this.sawStriking = false;
+        setDeltaMovement(Vec3.ZERO);
+    }
+
+    private static int interval(int ticks, boolean secondPhase) {
+        return secondPhase ? Math.round(ticks * 0.8F) : ticks;
+    }
+
+    private void stopFiring() {
+        this.activeTicks = 0;
+        this.sweepCenter = null;
+        this.burstShots = 0;
+    }
+
+    private void tickRanged(SkeletronPrime master, ServerLevel server, LivingEntity target, boolean aiming, boolean secondPhase) {
+        boolean laser = getArmType() == LASER;
+        if (activeTicks > 0) {
+            int age = balance.beamDuration() - activeTicks;
+            if (aiming)
+                fireBeam(master, server, weaponPose(master).forward(), master.laserLens(), age);
+            if (--activeTicks == 0) this.sweepCenter = null;
+            return;
+        }
+        if (!aiming || shotDelay > 0 || master.preparingFollowup(getArmType())) return;
+        if (burstShots == 0) {
+            if (attackCooldown > 0 || !isAimedAt(master, target)) return;
+            int interval = interval(laser ? balance.laserInterval() : balance.cannonInterval(), secondPhase);
+            if (laser && beamCooldown == 0 && volley) {
+                // 扫射锁定起手时的方向，玩家移动不会把整条扫射轨迹拖走。
+                this.sweepCenter = target.getBoundingBox().getCenter();
+                this.sweepSide = formationSide(master.yBodyRot);
+                this.activeTicks = balance.beamDuration();
+                this.beamCooldown = activeTicks + interval(balance.beamCooldown(), secondPhase);
+                this.attackCooldown = activeTicks + interval;
+                this.volley = false;
+                return;
+            }
+            this.burstShots = volley || secondPhase ? (laser ? 3 : 2) : 1;
+            this.volley = !volley;
+            this.attackCooldown = interval;
+        }
+        if (laser) fireLaser(master, target, 1, true);
+        else fireCannon(master, target, false);
+        this.burstShots--;
+        this.shotDelay = laser ? 4 : 9;
+        this.followThroughTicks = FOLLOW_THROUGH_TICKS;
     }
 
     private void setAiming(boolean aiming) {
@@ -537,14 +560,44 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
                 .add(0, -getBbHeight() * 0.5, 0);
     }
 
-    private Vec3 aimAnchor(SkeletronPrime master, LivingEntity target, Vec3 formation) {
-        // 目标越远，前臂伸得越直。玩家贴近时屈肘，手仍留在本体前方。
-        Vec3 toward = target.getBoundingBox().getCenter().subtract(master.getBoundingBox().getCenter());
+    private Vec3 aimAnchor(SkeletronPrime master, LivingEntity target, Vec3 side) {
+        Vec3 center = master.getBoundingBox().getCenter();
+        Vec3 front = Vec3.directionFromRotation(0, master.yBodyRot);
+        Vec3 toward = target.getBoundingBox().getCenter().subtract(center);
+        double reach = Mth.clamp((toward.dot(front) - 10) / 7, 0, 1);
+        // 靠近目标时把腕部收回，避免炮口越过目标后又向后瞄准。
+        Vec3 offset = switch (getArmType()) {
+            case LASER -> front.scale(7 + 3 * reach).add(side.scale(6)).add(0, 3, 0);
+            case CANNON ->
+                    front.scale(5 + 4 * reach).subtract(side.scale(1 + 3 * reach)).add(0, -4, 0);
+            default ->
+                    front.scale(4 + 3 * reach).add(side.scale(3 + 2 * reach)).add(0, -5 - 2 * reach, 0);
+        };
+        return center.add(offset.scale(master.getScale())).add(0, -getBbHeight() * 0.5, 0);
+    }
+
+    private Vec3 castAnchor(SkeletronPrime master, PrimeVortexProjectile charge, Vec3 side, Vec3 carried, Vec3 release) {
         Vec3 forward = Vec3.directionFromRotation(0, master.yBodyRot);
-        double reach = Mth.clamp(toward.dot(forward) / 24, 0, 1);
-        double lift = Mth.clamp(toward.normalize().y * 2.5, -2, 2);
-        double extension = getArmType() == LASER ? 3.5 + 3 * reach : 0.5 + 3 * reach;
-        return formation.add(forward.scale(extension * master.getScale())).add(0, lift * master.getScale(), 0);
+        double scale = master.getScale();
+        // 先把肘收回身侧，再抬起掌心。最后前送到原来的发射点，圆锯仍按该点预判。
+        boolean high = charge.kind() == PrimeVortexProjectile.Kind.SINGULARITY;
+        double drop = high ? 4.5 : 8.5;
+        Vec3 tucked = master.getBoundingBox().getCenter().add(side.scale(7.5 * scale))
+                .add(forward.scale(1.5 * scale)).add(0, -drop * scale - getBbHeight() * 0.5, 0);
+        int remaining = charge.ticksUntilLaunch();
+        var timing = charge.settings();
+        int age = timing.castTicks() - remaining;
+        if (age < timing.windupTicks()) {
+            double retract = Math.min(1, 1.5 * age / timing.windupTicks());
+            return carried.lerp(tucked, retract * retract * (3 - 2 * retract));
+        }
+        double lift = Mth.clamp((timing.formationTicks() - remaining) / (timing.formationTicks() * 0.55), 0, 1);
+        // 提前三刻完成前送，给关节留出跟上发射点的时间。
+        double thrustTicks = timing.thrustTicks();
+        double thrust = Mth.clamp(1 - (remaining - 3) / thrustTicks, 0, 1);
+        Vec3 raised = release.subtract(forward.scale(2.8 * scale)).add(side.scale(1.2 * scale));
+        if (!high) raised = raised.add(0, 2.5 * scale, 0);
+        return tucked.lerp(raised, lift * lift * (3 - 2 * lift)).lerp(release, thrust * thrust * (3 - 2 * thrust));
     }
 
     private Vec3 weaponCenter() {
@@ -567,7 +620,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
             entityData.set(HAND_ROTATION, PrimeArmRotation.pack(rotation.hand()));
         }
         if (previousRotation == null) previousRotation = rotation;
-        currentFrame = SkeletronPrimeArmPose.frame(Vec3.ZERO, this, master.yBodyRot, rotation);
+        currentFrame = SkeletronPrimeArmPose.frame(Vec3.ZERO, this, master.yBodyRot, rotation, 1);
         currentFrame.updateBounds(this, origin, scale);
     }
 
@@ -621,10 +674,6 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         setXRot(nextPitch);
     }
 
-    private boolean canSweep(SkeletronPrime master, LivingEntity target) {
-        return !master.isInsideHeadClearance(target) && SkeletronPrimeArmPose.canSweep(this, master, target.getBoundingBox());
-    }
-
     private boolean canAimPastHead(SkeletronPrime master, LivingEntity target) {
         if (master.isSpinning() || master.isInsideHeadClearance(target)) return false;
         // 用稳定的腕部目标判断是否继续瞄准，避免结果随武器正在转动的姿态来回切换。
@@ -635,7 +684,28 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
 
     private Vec3 aimAt(SkeletronPrime master, LivingEntity target, Vec3 origin) {
         Vec3 center = target.getBoundingBox().getCenter();
-        return getArmType() == CANNON ? PrimeCannonballProjectile.launchDirection(master, origin, center) : center.subtract(origin).normalize();
+        if (getArmType() == CANNON) {
+            Vec3 motion = target.position().subtract(new Vec3(target.xo, target.yo, target.zo));
+            return PrimeCannonballProjectile.predictDirection(master, origin, center, motion);
+        }
+        if (sweepCenter != null && !master.isCastingArmSkill()) {
+            double t = 1 - (double) activeTicks / balance.beamDuration();
+            center = sweepCenter.add(sweepSide.scale(8 * Math.sin(t * Mth.TWO_PI)));
+        }
+        return center.subtract(origin).normalize();
+    }
+
+    private void sweepSaw(SkeletronPrime master, Vec3 previousWeapon, boolean secondPhase) {
+        // 回推上一刻实际锯头位置，把肘腕转动也算进扫掠判定。
+        Vec3 previous = position().add(previousWeapon.subtract(skillWeaponPosition(master)));
+        for (Entity entity : SweptContactAttack.findTargets(this, previous, 0,
+                SweptContactAttack.DEFAULT_MAX_SWEEP_DISTANCE,
+                hit -> hit instanceof LivingEntity living && LibEntityUtils.canMobHit(master, living))) {
+            if (entity instanceof LivingEntity victim && hitSaw(master, victim, secondPhase, true)) {
+                contactCooldown = balance.sawContactInterval();
+                break;
+            }
+        }
     }
 
     private boolean hitSaw(SkeletronPrime master, LivingEntity victim, boolean armorBreak, boolean report) {
@@ -646,34 +716,58 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         return true;
     }
 
-    private void fireBeam(SkeletronPrime master, ServerLevel server, LivingEntity target) {
-        Vec3 start = muzzle(master);
-        Vec3 limit = start.add(weaponPose(master).forward().scale(balance.beamRange()));
-        Vec3 end = level().clip(new ClipContext(start, limit, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
-        // 每次照射中周期性扩宽，视觉宽度和伤害检测使用同一半径。
-        float pulse = 0.5F + 0.5F * Mth.cos(activeTicks * Mth.TWO_PI / 16);
+    private void fireBeam(SkeletronPrime master, ServerLevel server, Vec3 direction, @Nullable PrimeVortexProjectile lens, int age) {
+        boolean damage = age % balance.beamDamageInterval() == 0;
+        if (!damage && (age & 1) != 0) return;
+        float pulse = 0.5F + 0.5F * Mth.cos(age * Mth.TWO_PI / 16);
         double radius = 0.18 + 0.55 * pulse * pulse;
-        LivingEntity first = null;
-        double nearest = start.distanceToSqr(end);
-        for (LivingEntity candidate : level().getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(radius),
-                entity -> LibEntityUtils.canMobHit(master, entity))) {
-            var crossing = candidate.getBoundingBox().inflate(radius).clip(start, end);
-            if (crossing.isEmpty()) continue;
-            double distance = start.distanceToSqr(crossing.get());
-            if (distance < nearest) {
-                first = candidate;
-                nearest = distance;
-            }
-        }
-        if (first != null && activeTicks % balance.beamDamageInterval() == 0
-                && first.hurt(damageSources().mobAttack(master), attackDamage()))
-            master.reportArmHit(LASER, first);
-        if ((activeTicks & 1) != 0) return;
         DustParticleOptions beam = new DustParticleOptions(BEAM_PARTICLE.getColor(), (float) (radius * 3));
-        Vec3 visualEnd = start.add(end.subtract(start).normalize().scale(Math.sqrt(nearest)));
-        for (int i = 0, count = Math.max(1, (int) (start.distanceTo(visualEnd) * 2)); i <= count; i++) {
-            Vec3 point = start.lerp(visualEnd, (double) i / count);
-            server.sendParticles(beam, point.x, point.y, point.z, 1, 0, 0, 0, 0);
+        Vec3 start = muzzle(master);
+        double remaining = balance.beamRange();
+        while (remaining > 0) {
+            double step = remaining;
+            boolean absorbed = false;
+            if (lens != null) {
+                double distance = lens.position().distanceTo(start);
+                double core = lens.lensRadius();
+                if (distance <= core) return;
+                // 越靠近视界步长越短。只改变切线方向，光束的总长度不变。
+                step = Math.min(remaining, Mth.clamp((distance - core) * 0.22, 0.35, 3));
+                direction = lens.bendLight(start, direction, step);
+                double travel = lens.lightTravel(start, direction, step);
+                absorbed = travel < step;
+                step = travel;
+                if (step <= 0) return;
+            }
+            Vec3 limit = start.add(direction.scale(step));
+            var block = level().clip(new ClipContext(start, limit, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            Vec3 end = block.getLocation();
+            double nearest = start.distanceToSqr(end);
+            LivingEntity first = null;
+            for (LivingEntity candidate : level().getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(radius),
+                    entity -> LibEntityUtils.canMobHit(master, entity))) {
+                AABB box = candidate.getBoundingBox().inflate(radius);
+                Vec3 hit = box.contains(start) ? start : box.clip(start, end).orElse(null);
+                if (hit != null && start.distanceToSqr(hit) < nearest) {
+                    first = candidate;
+                    nearest = start.distanceToSqr(hit);
+                }
+            }
+            double length = Math.sqrt(nearest);
+            Vec3 tip = start.add(direction.scale(length));
+            int count = Math.max(1, Mth.ceil(length * 2));
+            for (int i = 0; i < count; i++) {
+                Vec3 point = start.lerp(tip, (double) i / count);
+                server.sendParticles(beam, point.x, point.y, point.z, 1, 0, 0, 0, 0);
+            }
+            if (first != null) {
+                if (damage && first.hurt(damageSources().mobAttack(master), attackDamage()))
+                    master.reportArmHit(LASER, first);
+                return;
+            }
+            if (absorbed || block.getType() != HitResult.Type.MISS) return;
+            start = end;
+            remaining -= step;
         }
     }
 
@@ -709,10 +803,10 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     /// @param armorBreakDuration 链锯命中施加破甲的时间，单位为刻。
     /// @param armSpeed           悬浮状态的机械臂移动速度上限，单位为格/刻。
     /// @param spinArmSpeed       旋转状态的机械臂移动速度上限，单位为格/刻。
-    /// @param beamCooldown       持续激光结束后到下次启动的冷却，单位为刻。
+    /// @param beamCooldown       扫射结束到下次扫射的冷却，期间仍可发射激光弹。
     /// @param beamDamageInterval 持续激光相邻两次伤害判定的间隔，单位为刻。
-    /// @param sawCycle           悬浮时链锯两次主动横扫之间的间隔，单位为刻。
-    /// @param sawDuration        单次链锯主动横扫的持续时间，单位为刻。
+    /// @param sawCycle           两轮连斩起手之间的最短间隔，单位为刻。
+    /// @param sawDuration        三段连斩共用的挥击时长，单位为刻，不含前摇和收招。
     public record Balance(
             int laserInterval, int cannonInterval, int beamDuration, double beamRange,
             int vortexCooldown,

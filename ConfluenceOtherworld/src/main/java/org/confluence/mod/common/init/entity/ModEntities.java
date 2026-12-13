@@ -298,21 +298,8 @@ public final class ModEntities {
                     .updateInterval(1)
                     .noSave()
                     .build(id.toString()));
-    /// 普通黑洞与二技能黑洞。炮击标记沿用普通黑洞的尺寸和初速度。
-    public static final PrimeSkillProjectile.Vortex ARM_VORTEX = new PrimeSkillProjectile.Vortex(
-            3.3F, 0.8, 100, 16, 0.112, 0.8F
-    );
-    public static final PrimeSkillProjectile.VortexAttack ARM_VORTEX_ATTACK =
-            new PrimeSkillProjectile.VortexAttack(0.48, 10, 2.4);
-    public static final PrimeSkillProjectile.Vortex PRIME_SINGULARITY = new PrimeSkillProjectile.Vortex(
-            6.6F, 0.65, 200, 32, 0.14, 1.0F
-    );
-    public static final PrimeSkillProjectile.SingularityPull SINGULARITY_PULL =
-            new PrimeSkillProjectile.SingularityPull(90, 1.35, 0.48, 0.34, 0.72);
-    /// 黑洞寿命结束后，坍缩至爆炸所需的刻数。
-    public static final int VORTEX_IMPLOSION_TICKS = 50;
-    public static final RegistryObject<EntityType<PrimeSkillProjectile>> PRIME_SKILL_PROJECTILE = register(
-            "prime_skill_projectile", "机械骷髅王技能弹幕", id -> EntityType.Builder.of(PrimeSkillProjectile::new, MobCategory.MISC)
+    public static final RegistryObject<EntityType<PrimeVortexProjectile>> PRIME_VORTEX = register(
+            "prime_vortex", "机械骷髅王黑洞", id -> EntityType.Builder.of(PrimeVortexProjectile::new, MobCategory.MISC)
                     .sized(0.65F, 0.65F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
     public static final RegistryObject<EntityType<PrimeLaserProjectile>> PRIME_LASER = register("prime_laser", "机械激光", id -> EntityType.Builder.of(PrimeLaserProjectile::new, MobCategory.MISC)
                     .sized(0.35F, 0.35F)

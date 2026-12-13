@@ -14,7 +14,7 @@ out vec2 texCoord0;
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     diskNormal = normalize(Color.rgb * 2.0 - 1.0);
-    // 顶点透明度传递切缝宽度、坍缩进度或冲击波强度。
+    // 顶点透明度传递成形进度、切缝宽度、坍缩进度或冲击波强度。
     effectWeight = Color.a;
     texCoord0 = UV0;
 }

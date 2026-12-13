@@ -522,7 +522,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(WALL_OF_FLESH_LASER.get(), c -> new LaserProjectileRenderer<>(c, 0xDD52FF, 0xA238DD, 0x6E09A6));
         event.registerEntityRenderer(HILL_FIRE_BOUND.get(), NoopRenderer::new);
         event.registerEntityRenderer(DESTROYER_LASER.get(), DestroyerLaserRenderer::new);
-        event.registerEntityRenderer(PRIME_SKILL_PROJECTILE.get(), PrimeSkillProjectileRenderer::new);
+        event.registerEntityRenderer(PRIME_VORTEX.get(), PrimeVortexProjectileRenderer::new);
         event.registerEntityRenderer(PRIME_LASER.get(), c -> new LaserProjectileRenderer<>(c, 0xFF0000, 0x8E0000, 0x4D0000));
         event.registerEntityRenderer(PLANTERA_SEED.get(), NoopRenderer::new);
         event.registerEntityRenderer(PLANTERA_THORN_BALL.get(), NoopRenderer::new);
@@ -1337,8 +1337,8 @@ public final class ModClientEvents {
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex"), DefaultVertexFormat.POSITION_TEX_COLOR), ModRenderTypes::setPrimeVortexShader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_bloom"), DefaultVertexFormat.POSITION),
                     PrimeVortexRenderer::setBloomShader);
-            event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_time_stop"), DefaultVertexFormat.POSITION),
-                    PrimeVortexRenderer::setTimeStopShader);
+            event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_post"), DefaultVertexFormat.POSITION),
+                    PrimeVortexRenderer::setVortexPostShader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_sea"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), shader -> VoidSeaRenderer.voidSeaShader = shader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_sea_submerged_surface"), DefaultVertexFormat.POSITION), shader -> VoidSeaRenderer.voidSeaSubmergedSurfaceShader = shader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_sea_refraction"), DefaultVertexFormat.POSITION), shader -> VoidSeaFilterRenderer.voidSeaRefractionShader = shader);

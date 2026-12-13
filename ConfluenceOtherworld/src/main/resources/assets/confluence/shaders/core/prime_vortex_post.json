@@ -1,12 +1,15 @@
 {
     "vertex": "confluence:void_sea_refraction",
-    "fragment": "confluence:prime_time_stop",
+    "fragment": "confluence:prime_vortex_post",
     "attributes": [
         "Position"
     ],
     "samplers": [
         {
             "name": "Source"
+        },
+        {
+            "name": "History"
         }
     ],
     "uniforms": [
@@ -47,6 +50,37 @@
                 0.0,
                 0.0,
                 0.0
+            ]
+        },
+        {
+            "name": "Flow",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0,
+                0,
+                0
+            ]
+        },
+        {
+            "name": "Orbit",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0,
+                0,
+                0
+            ]
+        },
+        {
+            "name": "Finale",
+            "type": "float",
+            "count": 4,
+            "values": [
+                0,
+                0,
+                0,
+                0
             ]
         }
     ]

@@ -30,7 +30,7 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
-import org.confluence.mod.common.entity.projectile.PrimeSkillProjectile;
+import org.confluence.mod.common.entity.projectile.PrimeVortexProjectile;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -38,6 +38,8 @@ import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
 import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.Health;
 import org.confluence.mod.util.AchievementUtils;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
@@ -95,6 +97,40 @@ public class SkeletronPrime extends MechanicalBoss {
     public static final int CONTACT_INTERVAL = 20;
     private static final EntityDataAccessor<Boolean> SINGULARITY_SEQUENCE = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.BOOLEAN);
 
+    public boolean isSpinning() {
+        return entityData.get(DATA_SPINNING);
+    }
+
+    public boolean drilling() {
+        return entityData.get(DRILL_START) >= 0;
+    }
+
+    public Vec3 drillAxis() {
+        return new Vec3(entityData.get(DRILL_AXIS));
+    }
+
+    public float drillAge(float partialTick) {
+        return Math.max(0, level().getGameTime() - entityData.get(DRILL_START) - 1 + partialTick);
+    }
+
+    boolean drillStriking() {
+        if (!drilling()) return false;
+        float age = drillAge(1);
+        return age >= PrimeDrill.LAUNCH && age < PrimeDrill.BRAKE;
+    }
+
+    void drillContact(SkeletronPrimeArm arm, Vec3 previousCenter) {
+        if (contactCooldown > 0 || !drillStriking()) return;
+        Vec3 previous = arm.position().add(previousCenter.subtract(arm.getBoundingBox().getCenter()));
+        for (Entity victim : SweptContactAttack.findTargets(arm, previous, 0, SweptContactAttack.DEFAULT_MAX_SWEEP_DISTANCE,
+                entity -> entity instanceof LivingEntity living && living.canBeSeenAsEnemy() && canAttack(living))) {
+            if (victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
+                this.contactCooldown = stateParameters(appliedState).attackIntervalOr(CONTACT_INTERVAL);
+                return;
+            }
+        }
+    }
+
     public boolean singularitySequence() {return entityData.get(SINGULARITY_SEQUENCE);}
 
     void setSingularitySequence(boolean active) {entityData.set(SINGULARITY_SEQUENCE, active);}
@@ -122,6 +158,8 @@ public class SkeletronPrime extends MechanicalBoss {
     private static final String COMBAT_CYCLE_TAG = "CombatCycle";
 
     private static final EntityDataAccessor<Integer> MARKED_PLAYER = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DRILL_START = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Vector3f> DRILL_AXIS = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Boolean> DATA_SPINNING = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.BOOLEAN);
 
     private final Balance balance = bossBalance(Balance.class);
@@ -144,21 +182,29 @@ public class SkeletronPrime extends MechanicalBoss {
     private int grabUntil;
     private int grabFollowup = -1;
     private ServerPlayer marked;
-    private PrimeSkillProjectile activeVortex;
-    private int nextArmAttackTick;
+    private PrimeVortexProjectile activeVortex;
 
-    /// 本体为普通手臂分配起手时机，已开始的攻击由手臂完成。
     boolean canStartSingularity(LivingEntity target) {
-        return distanceToSqr(target) <= balance.castRange() * balance.castRange();
+        return marked == null && grabbed == null && !hasActiveVortex() && !isInsideHeadClearance(target)
+                && distanceToSqr(target) <= balance.castRange() * balance.castRange();
     }
 
-    boolean claimArmAttack() {
-        LivingEntity target = getTarget();
-        if (target == null || distanceToSqr(target) > PURSUIT_DISTANCE * PURSUIT_DISTANCE)
-            return false;
-        if (isSpinning() || skills.isCasting() || tickCount < nextArmAttackTick) return false;
-        nextArmAttackTick = tickCount + 6;
-        return true;
+    boolean inAttackRange(LivingEntity target) {
+        return distanceToSqr(target) <= PURSUIT_DISTANCE * PURSUIT_DISTANCE;
+    }
+
+    public @Nullable PrimeVortexProjectile laserLens() {
+        if (!hasActiveVortex() || activeVortex.forming() || activeVortex.implosionScale(0) <= 0)
+            return null;
+        return activeVortex;
+    }
+
+    PrimeVortexProjectile.ArmVortex armVortex() {
+        return balance.armVortex();
+    }
+
+    PrimeVortexProjectile.Vortex singularitySettings() {
+        return balance.singularity().vortex();
     }
 
     boolean hasActiveVortex() {
@@ -174,9 +220,13 @@ public class SkeletronPrime extends MechanicalBoss {
         };
     }
 
-    public void replaceVortex(PrimeSkillProjectile vortex) {
+    public void replaceVortex(PrimeVortexProjectile vortex) {
         if (activeVortex != null && activeVortex != vortex) activeVortex.discard();
         activeVortex = vortex;
+    }
+
+    @Nullable PrimeVortexProjectile chargingVortex() {
+        return hasActiveVortex() && activeVortex.forming() ? activeVortex : null;
     }
 
     void beginVortexSkill() {
@@ -191,7 +241,7 @@ public class SkeletronPrime extends MechanicalBoss {
 
     private final SkeletronPrimeSkills skills = new SkeletronPrimeSkills(this);
 
-    Vec3 skillArmTarget(int role) {return skills.armTarget(role);}
+    @Nullable Vec3 skillArmTarget(int role) {return skills.armTarget(role);}
 
     boolean isCastingArmSkill() {return skills.isCasting();}
 
@@ -217,6 +267,8 @@ public class SkeletronPrime extends MechanicalBoss {
         entityData.define(HEAD_PITCH, 0.0F);
         entityData.define(HEAD_YAW_OFFSET, 0.0F);
         entityData.define(DATA_SPINNING, false);
+        entityData.define(DRILL_START, -1L);
+        entityData.define(DRILL_AXIS, new Vector3f(0, 0, 1));
         entityData.define(SECOND_PHASE, false);
         entityData.define(MARKED_PLAYER, -1);
     }
@@ -283,7 +335,7 @@ public class SkeletronPrime extends MechanicalBoss {
         // 已经起手的组合技先完成，再进入头部旋转阶段，避免劈砍和冲撞同时抢占姿态。
         boolean casting = skills.isCasting();
         double distance = distanceTo(target);
-        boolean pursuing = distance > PURSUIT_DISTANCE;
+        boolean pursuing = distance > PURSUIT_DISTANCE && !drilling();
         if (!casting && !pursuing) combatCycle = nextCycle;
         boolean spinning = !casting && (dayEnraged || !pursuing && combatCycle >= hoverTicks);
         setSpinning(spinning);
@@ -297,20 +349,28 @@ public class SkeletronPrime extends MechanicalBoss {
                 return;
             }
             tickCombos();
-        } else {
+        } else if (!drilling()) {
             faceTarget(target);
         }
         updateStateAttributes(dayEnraged ? CombatState.ENRAGED : spinning ? CombatState.SPINNING : CombatState.HOVERING);
         if (spinning) {
             if (marked != null && tickCount >= markUntil) clearMark();
-            updateSpinningMovement(target, dayEnraged, distance);
+            if (!tickDrill(target, dayEnraged ? Integer.MAX_VALUE : hoverTicks + spinTicks - combatCycle)) {
+                updateSpinningMovement(target, dayEnraged, distance);
+            }
             damageContactTargets();
         } else {
-            Vec3 offset = target.position().add(0, HOVER_HEIGHT, 0).subtract(position());
-            Vec3 desired = offset.scale(HOVER_RESPONSE);
-            double speed = balance.speedAt(distance);
+            // 圆锯就绪时压低高度，给远程臂保留朝前射击的空间。
+            SkeletronPrimeArm saw = liveArm(SkeletronPrimeArm.SAW);
+            boolean closing = saw != null && saw.wantsMelee() && inAttackRange(target);
+            Vec3 front = Vec3.directionFromRotation(0, yBodyRot);
+            Vec3 goal = target.getBoundingBox().getCenter().subtract(front.scale(closing ? 10 : 17))
+                    .add(0, closing ? 0 : HOVER_HEIGHT * 0.5, 0);
+            Vec3 offset = goal.subtract(getBoundingBox().getCenter());
+            Vec3 desired = offset.scale(closing ? 0.28 : HOVER_RESPONSE);
+            double speed = closing ? balance.chaseSpeed() : balance.speedAt(distance);
             if (desired.lengthSqr() > speed * speed) desired = desired.normalize().scale(speed);
-            setDeltaMovement(getDeltaMovement().lerp(desired, HOVER_STEERING));
+            setDeltaMovement(getDeltaMovement().lerp(desired, closing ? 0.38 : HOVER_STEERING));
         }
     }
 
@@ -345,10 +405,11 @@ public class SkeletronPrime extends MechanicalBoss {
             if (marked != null) return;
             SkeletronPrimeArm vice = liveArm(SkeletronPrimeArm.VICE);
             if (vice == null) return;
-            if (!vice.launchVortex(this, player, PrimeSkillProjectile.Kind.MARK_VORTEX)) return;
+            if (PrimeVortexProjectile.form(this, PrimeVortexProjectile.Kind.MARK_VORTEX, player) == null)
+                return;
             marked = player;
             entityData.set(MARKED_PLAYER, player.getId());
-            markUntil = tickCount + balance.markTicks();
+            markUntil = tickCount + balance.armVortex().vortex().castTicks() + balance.markTicks();
         } else if (combo || arm == SkeletronPrimeArm.VICE && isSecondPhase()) {
             if (grabbed != null) {
                 if (combo && grabbed == player) grabFollowup = arm;
@@ -366,7 +427,7 @@ public class SkeletronPrime extends MechanicalBoss {
         }
     }
 
-    private SkeletronPrimeArm liveArm(int role) {
+    private @Nullable SkeletronPrimeArm liveArm(int role) {
         SkeletronPrimeArm arm = getArm(role);
         return arm != null && arm.isAlive() ? arm : null;
     }
@@ -391,9 +452,11 @@ public class SkeletronPrime extends MechanicalBoss {
         };
     }
 
-    LivingEntity weaponTarget(int role) {
+    @Nullable LivingEntity weaponTarget(int role) {
         if (skills.waitingForVortex() && role != SkeletronPrimeArm.SAW) return null;
         if (skills.isCasting()) return skills.targetForArms();
+        if (role == SkeletronPrimeArm.VICE && marked != null && chargingVortex() != null)
+            return marked;
         if (preparingFollowup(role)) return role == SkeletronPrimeArm.CANNON ? marked : grabbed;
         return getTarget();
     }
@@ -471,6 +534,43 @@ public class SkeletronPrime extends MechanicalBoss {
                 && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
+    private boolean tickDrill(LivingEntity target, int remaining) {
+        for (SkeletronPrimeArm arm : arms) {
+            if (arm == null || !arm.isAlive()) {
+                entityData.set(DRILL_START, -1L);
+                return false;
+            }
+        }
+        if (drilling() && drillAge(1) >= PrimeDrill.DURATION) {
+            if (remaining < PrimeDrill.DURATION) {
+                setDeltaMovement(getDeltaMovement().scale(0.65));
+                return true;
+            }
+            entityData.set(DRILL_START, -1L);
+        }
+        if (!drilling()) {
+            if (remaining < PrimeDrill.DURATION) return false;
+            Vec3 direction = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+            if (direction.lengthSqr() < 0.01) return false;
+            entityData.set(DRILL_AXIS, direction.normalize().toVector3f());
+            entityData.set(DRILL_START, level().getGameTime());
+            faceCombatDirection(direction, 180, 180);
+        }
+        Vec3 axis = drillAxis();
+        recenterHeadYaw();
+        lookPitch(axis);
+        float age = drillAge(1);
+        if (age < PrimeDrill.LAUNCH) {
+            setDeltaMovement(axis.scale(-0.65 * (1 - age / PrimeDrill.LAUNCH)));
+        } else if (age < PrimeDrill.BRAKE) {
+            double speed = stateParameters(appliedState).behavior().chargeSpeedOr(SPIN_SPEED);
+            setDeltaMovement(axis.scale(Math.max(balance.drillSpeed(), speed * 1.6)));
+        } else {
+            setDeltaMovement(getDeltaMovement().scale(0.65));
+        }
+        return true;
+    }
+
     private void updateSpinningMovement(LivingEntity target, boolean enraged, double distance) {
         Vec3 direction = target.getEyePosition().subtract(position());
         if (direction.lengthSqr() <= 1.0E-7) {
@@ -529,7 +629,7 @@ public class SkeletronPrime extends MechanicalBoss {
     }
 
     private void damageContactTargets() {
-        if (--contactCooldown > 0) {
+        if (--contactCooldown > 0 || drilling() && !drillStriking()) {
             return;
         }
         float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -554,15 +654,12 @@ public class SkeletronPrime extends MechanicalBoss {
             return;
         }
         entityData.set(DATA_SPINNING, spinning);
+        if (!spinning) entityData.set(DRILL_START, -1L);
         if (spinning) {
             clearGrab();
             previousVictim = null;
             playSound(ModSoundEvents.ROAR.get());
         }
-    }
-
-    public boolean isSpinning() {
-        return entityData.get(DATA_SPINNING);
     }
 
     /// 机械骷髅王的悬停和旋转追击不叠加原版重力。
@@ -795,13 +892,17 @@ public class SkeletronPrime extends MechanicalBoss {
     /// @param approachSpeed             距目标 32 格时的速度上限，单位为格/刻。
     /// @param chaseSpeed                距目标 48 格时的速度上限，单位为格/刻。
     /// @param catchUpSpeed              距目标至少 64 格时的速度上限，单位为格/刻。
-    /// @param castRange                 发动黑洞下劈时，本体与目标的最远距离，单位为格。
+    /// @param castRange                 本体发动奇点斩时与目标的最远距离，单位为格。
     /// @param escapeRange               黑洞周围此范围内没有目标时提前坍缩，单位为格。
+    /// @param drillSpeed                四臂收拢后突进的最低速度，单位为格/刻。
+    /// @param armVortex                普通黑洞与炮击标记共用的参数。
+    /// @param singularity              圆锯劈裂的大黑洞参数。
     public record Balance(
             double hoverSpeed, float phaseTwoHealth, int expertArmLoss, int masterArmLoss,
             float grabLaserDamageMultiplier, int grabTicks, int markTicks, int comboWindowTicks,
             double approachSpeed, double chaseSpeed, double catchUpSpeed, double castRange,
-            double escapeRange
+            double escapeRange, double drillSpeed, PrimeVortexProjectile.ArmVortex armVortex,
+            PrimeVortexProjectile.Singularity singularity
     ) implements CreatureAttributeBuilder.BossBalance {
         double speedAt(double distance) {
             if (distance <= 16) return hoverSpeed;

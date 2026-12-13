@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.boss;
 
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
 /// 上臂转动时会带动前臂和手，停下后各段靠阻尼逐渐收稳。
@@ -14,6 +15,10 @@ final class PrimeArmDynamics {
     private final double upperLower;
     private final double upperHand;
     private final double lowerHand;
+    private final Vector3d shoulderDrag = new Vector3d();
+    private final Vector3d elbowDrag = new Vector3d();
+    private final Vector3d wristDrag = new Vector3d();
+    private int dragTicks;
     private boolean initialized;
 
     PrimeArmDynamics(double upperLength, double lowerLength, double handLength) {
@@ -32,8 +37,44 @@ final class PrimeArmDynamics {
         hand.turn(radians);
     }
 
+    void trail(Vector3d a, Vector3d b, Vector3d c, SkeletronPrimeArm arm, SkeletronPrime owner) {
+        boolean spinning = owner.isSpinning() && !owner.drilling() && !owner.isParalyzed();
+        if (!spinning && dragTicks == 0) return;
+        this.dragTicks = owner.isParalyzed() ? 0 : spinning ? Math.min(10, dragTicks + 1) : dragTicks - 1;
+        if (dragTicks == 0) {
+            shoulderDrag.zero();
+            elbowDrag.zero();
+            wristDrag.zero();
+            return;
+        }
+
+        // 速度保存在世界坐标中，转弯时腕端会短暂沿原方向拖行。
+        Vec3 velocity = spinning ? owner.getDeltaMovement() : Vec3.ZERO;
+        double speed = velocity.length();
+        double factor = -1 / Math.max(SkeletronPrime.SPIN_SPEED, speed);
+        shoulderDrag.lerp(new Vector3d(velocity.x, velocity.y, velocity.z).mul(factor), 0.38);
+        elbowDrag.lerp(shoulderDrag, 0.27);
+        wristDrag.lerp(elbowDrag, 0.21);
+
+        Vec3 side = arm.formationSide(owner.yBodyRot);
+        boolean top = arm.getArmType() == SkeletronPrimeArm.LASER || arm.getArmType() == SkeletronPrimeArm.SAW;
+        Vector3d spread = new Vector3d(side.x, top ? 0.64 : -0.64, side.z);
+        trailLink(a, spread, shoulderDrag, 0.95);
+        trailLink(b, spread, elbowDrag, 2.3);
+        trailLink(c, spread, wristDrag, 3.4);
+    }
+
+    private void trailLink(Vector3d goal, Vector3d spread, Vector3d drag, double strength) {
+        Vector3d direction = new Vector3d(spread).fma(strength, drag);
+        // 横移时仍给左右臂留出间隔，避免贴到头部。
+        double outward = direction.x * spread.x + direction.z * spread.z;
+        if (outward < 0.35)
+            direction.add((0.35 - outward) * spread.x, 0, (0.35 - outward) * spread.z);
+        goal.lerp(direction.normalize(), dragTicks / 10.0).normalize();
+    }
+
     /// 传入上臂、前臂和手的目标方向，返回时三个向量已更新为这一刻的实际方向。
-    /// 头部旋转或麻痹时清除惯性，避免恢复行动后接着上一次挥击甩动。
+    /// 麻痹时清除惯性，避免恢复行动后接着上一次挥击甩动。
     void advance(Vector3d upperGoal, Vector3d lowerGoal, Vector3d handGoal, boolean locked, double precision) {
         if (!initialized || locked) {
             upper.reset(upperGoal);

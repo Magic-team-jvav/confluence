@@ -88,6 +88,11 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                                 PercentageLootEntry.rule(5, LootItem.lootTableItem(FunctionalBlocks.HELLFORGE))
                         ))
                 )
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.independent(false,
+                                PercentageLootEntry.rule(19, LootItem.lootTableItem(TCItems.FLAME_WAKER_BOOTS))
+                        ))
+                )
         );
         output.accept(Confluence.asResourceKey(Registries.LOOT_TABLE, "gameplay/crate/obsidian_lock_box"), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
@@ -442,6 +447,11 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(25, LootItem.lootTableItem(TFBlocks.HANGING_POT).apply(SetItemCountFunction.setCount(new ConstantValue(2))))
+                        ))
+                )
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.independent(false,
+                                PercentageLootEntry.rule(19, LootItem.lootTableItem(TCItems.FLAME_WAKER_BOOTS))
                         ))
                 )
         );
@@ -1235,6 +1245,7 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.GOLD_COIN)
                         .apply(SetItemCountFunction.setCount(new ConstantValue(22)))
                 ))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.BONE_HELM)))
         );
         output.accept(Confluence.asResourceKey(Registries.LOOT_TABLE, "treasure_bag/deerclops/master"), deerclopsTreasureBagCommon()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.SILVER_COIN)
@@ -1244,6 +1255,7 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                         .apply(SetItemCountFunction.setCount(new ConstantValue(22)))
                 ))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(DecorativeBlocks.DEERCLOPS_RELIC)))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.BONE_HELM)))
         );
         //克脑
 

@@ -22,8 +22,8 @@ public final class ChainModelRegister {
     }
 
     /// 链条模型位置：`assets/confluence/models/chain/<name>.json`。
-    public static ModelResourceLocation location(String name) {
-        return ModelResourceLocation.standalone(Confluence.asResource("chain/" + name));
+    public static ResourceLocation location(String name) {
+        return Confluence.asResource("chain/" + name);
     }
 
     private static ModelResourceLocation stripModelResourcePath(ResourceLocation resource) {

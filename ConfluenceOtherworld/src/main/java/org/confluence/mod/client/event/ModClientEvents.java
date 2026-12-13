@@ -53,6 +53,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.ModStartupConfigs;
 import org.confluence.mod.api.event.bestiary.RegisterCustomBestiaryEntryRendererEvent;
 import org.confluence.mod.client.ModClientConfigs;
+import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 import org.confluence.mod.client.effect.*;
 import org.confluence.mod.client.effect.biome.ClientBiomeEffectSystem;
 import org.confluence.mod.client.effect.connected.CustomBlockModels;
@@ -185,6 +186,7 @@ public final class ModClientEvents {
             ClientBiomeEffectSystem.registerEffects();
             AccessoryMovementModifiers.registerFlightDurationModifier((player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
             AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN) ? 1.5 : 1.0);
+            AccessoryRenderers.register();
 
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.FINCH.get(), new FinchRenderer());
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.HORNET.get(), new HornetRenderer());

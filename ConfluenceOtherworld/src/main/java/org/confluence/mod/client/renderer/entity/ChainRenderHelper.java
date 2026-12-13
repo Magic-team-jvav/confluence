@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -41,9 +42,11 @@ public final class ChainRenderHelper {
     }
 
     /// 从当前坐标系原点沿 +Y 画一整条链：每格一节，最后不足一格的按比例压缩。
-    public static void renderChain(PoseStack poseStack, MultiBufferSource buffers, ModelResourceLocation modelLocation, int packedLight, double distance) {
+    ///
+    /// @param modelLocation `models/chain` 下的链条模型路径，由 `ChainModelRegister` 登记
+    public static void renderChain(PoseStack poseStack, MultiBufferSource buffers, ResourceLocation modelLocation, int packedLight, double distance) {
         if (distance < 0.05) return;
-        BakedModel model = Minecraft.getInstance().getModelManager().getModel(modelLocation);
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(modelLocation));
         int fullLinks = (int) distance;
         for (int i = 0; i < fullLinks; i++) {
             renderLink(poseStack, buffers, model, packedLight);

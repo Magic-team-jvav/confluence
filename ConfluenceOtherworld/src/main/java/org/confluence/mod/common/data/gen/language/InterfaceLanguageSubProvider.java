@@ -186,7 +186,7 @@ public final class InterfaceLanguageSubProvider {
         language.add("death.attack.falling_star", "%1$s got a response from a meteor", "%1$s 得到了流星的回应");
         language.add("death.attack.falling_star.player", "%1$s's wish was finally granted in the presence of %2$s", "%1$s 在 %2$s 的见证下成功实现了愿望");
         language.add("death.attack.frost_burn_damage_type", "%1$s felt warm before the end", "%1$s 至少死前觉得很温暖");
-        language.add("death.attack.pass_armor_damage_type", "%1$s was pierced through along with their armor", "%1$s 和他悲哀的护甲一同被击穿了");
+        language.add("death.attack.dungeon_guardian", "%1$s was pierced through along with their armor", "%1$s 和他悲哀的护甲一同被击穿了");
         language.add("death.attack.summon_damage_type", "%1$s was flogged mercilessly", "%1$s 被抽得皮开肉绽");
         language.add("death.attack.summoner_damage_type", "%1$s failed to communicate in time", "%1$s 没能及时沟通");
         language.add("description.confluence.secret_seeds_selection.boulder_world", "You know what? The world is actually one giant boulder. So everything in the world is a boulder.", "你知道吗？世界其实是一个巨大的巨石。所以世界上的万物都是巨石。");

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +23,7 @@ public final class HookChainRenderer {
 
     public static void render(AbstractHookEntity entity, Player owner, float partialTick, PoseStack poseStack,
                               MultiBufferSource buffers, int packedLight,
-                              @Nullable BlockState chain, @Nullable ModelResourceLocation chainModel) {
+                              @Nullable BlockState chain, @Nullable ResourceLocation chainModel) {
         if (chain == null && chainModel == null) return;
         Vec3 ownerPos = position(owner, owner.getBbHeight() * 0.65, partialTick);
         Vec3 hookPos = position(entity, 0.25, partialTick);

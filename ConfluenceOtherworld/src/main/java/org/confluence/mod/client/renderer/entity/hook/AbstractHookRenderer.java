@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +43,7 @@ public abstract class AbstractHookRenderer<T extends AbstractHookEntity> extends
         return null;
     }
 
-    public @Nullable ModelResourceLocation getChainModel(T entity) {
+    public @Nullable ResourceLocation getChainModel(T entity) {
         return null;
     }
 

@@ -72,8 +72,14 @@ public final class PrimeCannonballProjectile extends Projectile {
     }
 
     public static Vec3 launchDirection(SkeletronPrime owner, Vec3 origin, Vec3 target) {
+        return predictDirection(owner, origin, target, Vec3.ZERO);
+    }
+
+    public static Vec3 predictDirection(SkeletronPrime owner, Vec3 origin, Vec3 target, Vec3 motion) {
         float speed = ProjectileOverrides.get(owner, ModEntities.PRIME_CANNONBALL.get()).speedOr(LAUNCH_SPEED);
         Vec3 offset = target.subtract(origin);
+        double lead = Math.min(16, Math.min(offset.length() / speed, 5 / Math.max(0.01, motion.length())));
+        offset = offset.add(motion.scale(lead));
         double speedTerm = speed * speed - GRAVITY * offset.y;
         double distanceSquared = offset.lengthSqr();
         double discriminant = speedTerm * speedTerm - GRAVITY * GRAVITY * distanceSquared;

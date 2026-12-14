@@ -13,8 +13,19 @@ public final class HelFireYoyoItem extends YoyoItem {
     private final int minEffectTicks;
     private final int maxEffectTicks;
 
-    public HelFireYoyoItem(ModRarity rarity, float damage, float range, int lifetimeTicks, float knockback, int minEffectTicks, int maxEffectTicks) {
-        super(ModItems.unbreakable(), rarity, damage, range, lifetimeTicks, knockback);
+    /// @param rarity         物品稀有度。
+    /// @param damage         球体的基础接触伤害。
+    /// @param range          基础绳长，单位为格。
+    /// @param speed          追踪速度上限，单位为格/刻。
+    /// @param lifetimeTicks  基础滞空时间，单位为刻。0 表示不限时。
+    /// @param knockback      基础击退值，抛出时除以 6 再加上玩家的击退属性。
+    /// @param minEffectTicks 效果最短持续时间，单位为刻。
+    /// @param maxEffectTicks 效果最长持续时间，单位为刻，包含上限。
+    public HelFireYoyoItem(
+            ModRarity rarity, float damage, float range, float speed, int lifetimeTicks, float knockback,
+            int minEffectTicks, int maxEffectTicks
+    ) {
+        super(ModItems.unbreakable(), rarity, damage, range, speed, lifetimeTicks, knockback);
         this.minEffectTicks = minEffectTicks;
         this.maxEffectTicks = maxEffectTicks;
     }

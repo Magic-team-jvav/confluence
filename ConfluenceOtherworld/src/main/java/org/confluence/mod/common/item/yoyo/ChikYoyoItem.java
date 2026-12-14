@@ -19,8 +19,24 @@ public final class ChikYoyoItem extends YoyoItem {
     private final double projectileSpeed;
     private final int projectileImmunityTicks;
 
-    public ChikYoyoItem(ModRarity rarity, float damage, float range, int lifetimeTicks, float knockback, int hitInterval, int shardCount, float specialDamageMultiplier, float projectileDamageMultiplier, double projectileSpeed, int projectileImmunityTicks) {
-        super(ModItems.unbreakable(), rarity, damage, range, lifetimeTicks, knockback);
+    /// @param rarity                     物品稀有度。
+    /// @param damage                     球体的基础接触伤害。
+    /// @param range                      基础绳长，单位为格。
+    /// @param speed                      追踪速度上限，单位为格/刻。
+    /// @param lifetimeTicks              基础滞空时间，单位为刻。0 表示不限时。
+    /// @param knockback                  基础击退值，抛出时除以 6 再加上玩家的击退属性。
+    /// @param hitInterval                每累计多少次命中触发一次特殊攻击。
+    /// @param shardCount                 每次特殊攻击发射的碎片数量。
+    /// @param specialDamageMultiplier    触发特殊攻击时，本次接触伤害的倍率。
+    /// @param projectileDamageMultiplier 弹幕伤害相对球体伤害的倍率。
+    /// @param projectileSpeed            弹幕初速度，单位为格/刻。
+    /// @param projectileImmunityTicks    碎片对同一目标的伤害间隔，单位为刻。
+    public ChikYoyoItem(
+            ModRarity rarity, float damage, float range, float speed, int lifetimeTicks, float knockback,
+            int hitInterval, int shardCount, float specialDamageMultiplier,
+            float projectileDamageMultiplier, double projectileSpeed, int projectileImmunityTicks
+    ) {
+        super(ModItems.unbreakable(), rarity, damage, range, speed, lifetimeTicks, knockback);
         this.specialDamageMultiplier = specialDamageMultiplier;
         this.hitInterval = hitInterval;
         this.shardCount = shardCount;
@@ -50,5 +66,5 @@ public final class ChikYoyoItem extends YoyoItem {
     public boolean fullBright() {return true;}
 
     @Override
-    protected Component effectTooltip() {return Component.translatable("tooltip.confluence.yoyo.crystals", hitInterval, shardCount);}
+    protected Component effectTooltip() {return Component.translatable("tooltip.confluence.yoyo.crystals");}
 }

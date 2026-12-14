@@ -5,100 +5,90 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.mod.api.event.item.YoyoCastEvent;
+import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.entity.yoyo.YoyoEntity;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.item.yoyo.YoyoEquipment;
 import org.confluence.mod.common.item.yoyo.YoyoItem;
 import org.confluence.mod.mixed.Immunity;
+import org.confluence.mod.util.AchievementUtils;
+import org.confluence.terra_curio.common.init.TCItems;
+import org.confluence.terra_curio.util.TCUtils;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
-/// 玩家的有绳悠悠球组；脱手弹幕不再占用下一次发射的所有权。
+/// 玩家按键和跨次抛出共享的连击、命中间隔。松手后主球仍可继续收线。
 public final class YoyoSession implements Immunity {
-    private final List<YoyoEntity> attached = new ArrayList<>(4);
-    private @Nullable YoyoEntity entity;
+    private @Nullable YoyoEntity main;
     private ItemStack sourceStack = ItemStack.EMPTY;
     private int selectedSlot = -1;
-    private boolean inputHeld;
-    private float spinAge;
-    private int lifetimeTicks;
-    private float gloveDrain = 1;
+    private boolean pendingPress;
     private int specialHits;
-    private YoyoEquipment equipment = new YoyoEquipment(false, false, false, 0);
 
     public static YoyoSession of(ServerPlayer player) {
         return player.getData(ModAttachmentTypes.YOYO_SESSION);
     }
 
-    public boolean press(ServerPlayer player, ItemStack stack) {
-        if (!stack.is(ModTags.Items.YOYO) || !player.isAlive() || player.isSpectator())
-            return false;
-        boolean sameSource = selectedSlot == player.getInventory().selected && sourceStack == stack;
-        if (!sameSource) retract();
-        inputHeld = true;
-        selectedSlot = player.getInventory().selected;
-        sourceStack = stack;
-        if (entity == null || !entity.isAlive()) return spawn(player);
-        return false;
+    public void press(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof YoyoItem) || !player.isAlive() || player.isSpectator())
+            return;
+        if (isSourceSelected(player)) return;
+        if (main != null) main.beginReturn();
+        this.selectedSlot = player.getInventory().selected;
+        this.sourceStack = stack;
+        this.pendingPress = true;
+        if (main == null) cast(player);
     }
 
     public void release(ServerPlayer player) {
-        inputHeld = false;
-        if (!player.isAlive() || player.isSpectator() || !isSourceSelected(player)) retract();
-        else finishCast(equipment.offstring());
+        if (main != null) {
+            if (player.isAlive() && !player.isSpectator() && isSourceSelected(player))
+                main.release();
+            else main.beginReturn();
+        }
+        stopInput();
     }
 
     public void adjustRange(ServerPlayer player, int amount) {
-        if (inputHeld && isSourceSelected(player) && entity != null && entity.isAlive())
-            entity.adjustRange(amount);
+        if (main != null && main.isControlled() && isSourceSelected(player))
+            main.adjustRange(amount);
     }
 
     public void tick(ServerPlayer player) {
-        attached.removeIf(part -> !part.isAlive());
-        if (!player.isAlive() || player.isSpectator() || !isSourceSelected(player)) {
-            inputHeld = false;
-            retract();
-            sourceStack = ItemStack.EMPTY;
-            selectedSlot = -1;
+        if (main == null && sourceStack.isEmpty()) return;
+        if (!player.isAlive() || player.isSpectator() || (main != null && main.level() != player.level())) {
+            if (main != null) main.discardGroup();
+            this.main = null;
+            stopInput();
             return;
         }
-        if (entity != null && !entity.isAlive()) retract();
-        if (entity != null && !entity.isReturning()) {
-            spinAge += gloveDrain;
-            if (lifetimeTicks != 0 && spinAge >= lifetimeTicks) finishCast(equipment.offstring());
+        if (selectedSlot != -1 && !isSourceSelected(player)) {
+            stopInput();
+            if (main != null) main.beginReturn();
         }
-        if (entity == null && inputHeld) spawn(player);
+        if (main != null) {
+            if (!main.tickGroup()) return;
+            this.main = null;
+        }
+        if (sourceStack.isEmpty()) return;
+        // 重新按下只补抛一次。原按键一直未松开时，收线结束才检查自动挥舞。
+        if (pendingPress || canAutoSwing(player)) cast(player);
+        else stopInput();
     }
 
     public boolean owns(YoyoEntity candidate, ServerPlayer player) {
-        return attached.contains(candidate) && isSourceSelected(player);
+        return main != null && main.controls(candidate) && isSourceSelected(player);
     }
 
-    /// 手套优先生成副球，然后逐次生成两个平衡锤；平衡锤本身不能触发武器特效。
     public void onHit(ServerPlayer owner, YoyoEntity source) {
-        if (entity == null || source.isDetached() || source.isReturning() || source.isCounterweight() || !attached.contains(source))
-            return;
-        YoyoEntity.Role role;
-        if (equipment.glove() && !hasRole(YoyoEntity.Role.DUPLICATE)) {
-            role = YoyoEntity.Role.DUPLICATE;
-        } else if (equipment.counterweight() != 0 && !hasRole(YoyoEntity.Role.COUNTERWEIGHT)) {
-            role = YoyoEntity.Role.COUNTERWEIGHT;
-        } else if (equipment.glove() && equipment.counterweight() != 0 && !hasRole(YoyoEntity.Role.SECOND_COUNTERWEIGHT)) {
-            role = YoyoEntity.Role.SECOND_COUNTERWEIGHT;
-        } else return;
-        YoyoEntity part = YoyoEntity.spawnCompanion(owner, entity, role, equipment);
-        if (part != null) {
-            attached.add(part);
-            if (role == YoyoEntity.Role.DUPLICATE)
-                gloveDrain = 2 + owner.getRandom().nextFloat() * 2;
-        }
+        if (owns(source, owner) && !source.isCounterweight()) main.spawnNextCompanion(owner);
     }
 
-    private boolean hasRole(YoyoEntity.Role role) {
-        return attached.stream().anyMatch(part -> part.getRole() == role && part.isAlive());
+    public void onContact(ServerPlayer owner, YoyoEntity source, boolean obstructed) {
+        if (!owns(source, owner) || source.isCounterweight()) return;
+        main.consumeSpin(obstructed);
+        main.spawnNextCompanion(owner);
     }
 
     /// 四种连击悠悠球共用玩家计数；收回、换球不会重置，平衡锤不参与。
@@ -107,58 +97,48 @@ public final class YoyoSession implements Immunity {
 
     public void countSpecialHit() {++specialHits;}
 
-    /// 普通命中消耗三分之一秒，球与玩家之间隔着实体方块时消耗一秒。
-    public void consumeSpin(boolean obstructed) {spinAge += obstructed ? 20 : 20.0F / 3;}
-
-    private boolean isSourceSelected(ServerPlayer player) {
-        return selectedSlot == player.getInventory().selected && sourceStack == player.getMainHandItem() && sourceStack.is(ModTags.Items.YOYO);
-    }
-
-    private boolean spawn(ServerPlayer player) {
-        equipment = YoyoEquipment.of(player);
-        if (!(sourceStack.getItem() instanceof YoyoItem yoyo)) {
-            inputHeld = false;
-            return false;
-        }
-        int lifetime = equipment.lifetime(yoyo.lifetimeTicks());
-        var event = NeoForge.EVENT_BUS.post(new YoyoCastEvent(player, sourceStack, equipment, lifetime));
-        if (event.isCanceled()) {
-            inputHeld = false;
-            return false;
-        }
-        lifetimeTicks = event.getLifetimeTicks();
-        entity = YoyoEntity.spawn(player, sourceStack, equipment);
-        spinAge = 0;
-        gloveDrain = 1;
-        if (entity != null) attached.add(entity);
-        return entity != null;
-    }
-
-    /// 非主动松手的物品切换不产生免费脱手弹幕。
-    private void retract() {
-        for (YoyoEntity part : attached) part.beginReturn();
-        attached.clear();
-        entity = null;
-    }
-
-    private void finishCast(boolean detach) {
-        if (!detach) {
-            for (YoyoEntity part : attached) part.beginReturn();
-            return;
-        }
-        for (YoyoEntity part : attached) part.detach();
-        attached.clear();
-        entity = null;
-    }
-
     @Override
     public Type confluence$getImmunityType() {
         return Type.LOCAL;
     }
 
-    /// 同一玩家的主球、副球和平衡锤共用命中间隔，避免每增加一个球就成倍叠伤。
+    /// 默认由同一玩家的主球、副球和平衡锤共用命中间隔。泰拉悠悠球的球体单独使用静态免疫。
     @Override
     public int confluence$getImmunityDuration(DamageSource source) {
         return source.getDirectEntity() instanceof YoyoEntity yoyo ? yoyo.confluence$getImmunityDuration(source) : 5;
+    }
+
+    private boolean isSourceSelected(ServerPlayer player) {
+        return selectedSlot == player.getInventory().selected && sourceStack == player.getMainHandItem() && !sourceStack.isEmpty();
+    }
+
+    private boolean canAutoSwing(ServerPlayer player) {
+        if (sourceStack.is(ModTags.Items.AUTO_ATTACK_BLACKLIST)) return false;
+        return ModCommonConfigs.AUTO_SWING_ALL_SWORDS.get() || sourceStack.is(ModTags.Items.AUTO_ATTACK_WHITELIST)
+                || TCUtils.hasType(player, TCItems.AUTO$ATTACK);
+    }
+
+    private void cast(ServerPlayer player) {
+        this.pendingPress = false;
+        if (!(sourceStack.getItem() instanceof YoyoItem yoyo) || player.getCooldowns().isOnCooldown(yoyo)) {
+            stopInput();
+            return;
+        }
+        YoyoEquipment equipment = YoyoEquipment.of(player);
+        int lifetime = equipment.lifetime(yoyo.lifetimeTicks());
+        var event = NeoForge.EVENT_BUS.post(new YoyoCastEvent(player, sourceStack, equipment, lifetime));
+        if (event.isCanceled() || !isSourceSelected(player)) {
+            stopInput();
+            return;
+        }
+        this.main = YoyoEntity.spawn(player, sourceStack, equipment, event.getLifetimeTicks());
+        if (main == null) stopInput();
+        else AchievementUtils.awardAchievement(player, "throwing_lines");
+    }
+
+    private void stopInput() {
+        this.sourceStack = ItemStack.EMPTY;
+        this.selectedSlot = -1;
+        this.pendingPress = false;
     }
 }

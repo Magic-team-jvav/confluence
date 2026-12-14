@@ -18,14 +18,25 @@ public final class CascadeYoyoItem extends YoyoItem {
     private final double projectileSpeed;
     private final double projectileTargetRange;
 
-    @Override
-    public boolean fullBright() {return true;}
-
-    @Override
-    protected Component effectTooltip() {return Component.translatable("tooltip.confluence.yoyo.cascade", hitInterval);}
-
-    public CascadeYoyoItem(ModRarity rarity, float damage, float range, int lifetimeTicks, float knockback, int hitInterval, int procDenominator, int minFireSeconds, int maxFireSeconds, float projectileDamageMultiplier, double projectileSpeed, double projectileTargetRange) {
-        super(new Properties().unbreakable(), rarity, damage, range, lifetimeTicks, knockback);
+    /// @param rarity                     物品稀有度。
+    /// @param damage                     球体的基础接触伤害。
+    /// @param range                      基础绳长，单位为格。
+    /// @param speed                      追踪速度上限，单位为格/刻。
+    /// @param lifetimeTicks              基础滞空时间，单位为刻。0 表示不限时。
+    /// @param knockback                  基础击退值，抛出时除以 6 再加上玩家的击退属性。
+    /// @param hitInterval                每累计多少次有绳命中发射一次火弹。
+    /// @param procDenominator            球体和火弹命中时的点燃概率均为 1 / procDenominator。
+    /// @param minFireSeconds             点燃的最短时间，单位为秒。
+    /// @param maxFireSeconds             点燃的最长时间，单位为秒，包含上限。
+    /// @param projectileDamageMultiplier 弹幕伤害相对球体伤害的倍率。
+    /// @param projectileSpeed            弹幕初速度，单位为格/刻。
+    /// @param projectileTargetRange      弹幕索敌范围，单位为格。
+    public CascadeYoyoItem(
+            ModRarity rarity, float damage, float range, float speed, int lifetimeTicks, float knockback,
+            int hitInterval, int procDenominator, int minFireSeconds, int maxFireSeconds,
+            float projectileDamageMultiplier, double projectileSpeed, double projectileTargetRange
+    ) {
+        super(new Properties().unbreakable(), rarity, damage, range, speed, lifetimeTicks, knockback);
         this.procDenominator = procDenominator;
         this.minFireSeconds = minFireSeconds;
         this.maxFireSeconds = maxFireSeconds;
@@ -34,6 +45,12 @@ public final class CascadeYoyoItem extends YoyoItem {
         this.projectileSpeed = projectileSpeed;
         this.projectileTargetRange = projectileTargetRange;
     }
+
+    @Override
+    public boolean fullBright() {return true;}
+
+    @Override
+    protected Component effectTooltip() {return Component.translatable("tooltip.confluence.yoyo.cascade");}
 
     @Override
     protected void onHitTarget(YoyoEntity yoyo, ServerPlayer owner, LivingEntity target) {

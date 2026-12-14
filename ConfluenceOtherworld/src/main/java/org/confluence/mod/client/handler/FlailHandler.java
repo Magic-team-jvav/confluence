@@ -12,7 +12,6 @@ public final class FlailHandler {
 
     public static void handle(LocalPlayer player, boolean attackHeld) {
         ItemStack mainHandItem = player.getMainHandItem();
-        ClientWeaponInputManager.tick(player);
         boolean isFlail = mainHandItem.getItem() instanceof BaseFlailItem;
         Minecraft minecraft = Minecraft.getInstance();
         boolean keyHeld = isFlail && (ModClientConfigs.usesLeftWeaponButton(mainHandItem)

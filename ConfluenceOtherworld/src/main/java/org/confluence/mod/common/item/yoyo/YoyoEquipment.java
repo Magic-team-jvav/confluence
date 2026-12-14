@@ -61,6 +61,7 @@ public record YoyoEquipment(boolean string, boolean glove, boolean offstring, in
         return new Appearance(color, counterweight);
     }
 
+    /// 彩虹线和魔法线每 120 刻循环一次色相，魔法线的饱和度减半。
     public static int animatedColor(int color, float ticks) {
         if (color == RAINBOW_COLOR || color == MAGIC_COLOR)
             return 0xFF000000 | Mth.hsvToRgb((ticks % 120) / 120, color == MAGIC_COLOR ? 0.5F : 1, 1);
@@ -74,10 +75,12 @@ public record YoyoEquipment(boolean string, boolean glove, boolean offstring, in
                 TCUtils.getValue(owner, AccessoryItems.YOYO$COUNTERWEIGHT));
     }
 
+    /// 球线将基础绳长增加四分之一，再增加 2 格。
     public float range(float base) {
         return string ? base * 1.25F + 2 : base;
     }
 
+    /// 球线延长一半滞空时间，单位为刻。无限时长仍用 0 表示。
     public int lifetime(int base) {
         return base == 0 ? 0 : string ? base * 3 / 2 : base;
     }

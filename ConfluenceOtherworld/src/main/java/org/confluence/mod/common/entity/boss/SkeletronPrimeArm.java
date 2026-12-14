@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.boss;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -93,6 +94,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     /// 发射前允许的炮口角度误差约为 5 度。
     private static final double FIRE_ALIGNMENT = 0.996;
 
+    private final IntOpenHashSet sawVictims = new IntOpenHashSet();
     private final PrimeArmDynamics dynamics = SkeletronPrimeArmPose.dynamics();
     private final Balance balance = ModEntities.bossBalance(getType(), Balance.class);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -112,14 +114,12 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     private Vec3 lastBodyPosition;
     private int attackCooldown;
     private int activeTicks;
-    private int cutIndex;
     private int burstShots;
     private int shotDelay;
     private int beamCooldown;
     private @Nullable Vec3 sweepCenter;
     private Vec3 sweepSide;
     private boolean volley;
-    private int contactCooldown;
     private int lastSparkTick = -SPARK_INTERVAL;
 
     public SkeletronPrimeArm(EntityType<? extends Monster> type, Level level) {
@@ -243,7 +243,6 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
             entityData.set(VORTEX_ACTIVE, false);
             this.attackCooldown = interval(balance.vortexCooldown(), master.isSecondPhase());
         }
-        if (contactCooldown > 0) contactCooldown--;
         if (followThroughTicks > 0) followThroughTicks--;
         if (master.isParalyzed() || master.isSpinning() || target == null || !target.isAlive()) {
             stopFiring();
@@ -263,18 +262,6 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         }
 
         int role = getArmType();
-        // 蓄力期间允许玩家脱离。出手时只修正一次落点，挥击过程中不再跟随玩家。
-        if (role == SAW && sawStroke != null && sawTick == sawStroke.windup() && !master.isCastingArmSkill()) {
-            if (canSweep(master, target)) {
-                Vec3 impact = target.getBoundingBox().getCenter();
-                Vec3 end = impact.add(sawStroke.followThrough().subtract(sawStroke.impact()));
-                sawStroke = new SawStroke(sawStroke.start(), sawStroke.raised(), impact, end,
-                        sawStroke.windup(), sawStroke.strike(), sawStroke.recovery());
-            } else {
-                cancelSawStroke();
-                attackCooldown = POSE_BLEND_TICKS;
-            }
-        }
         Vec3 skillTarget = master.skillArmTarget(role);
         PrimeVortexProjectile charge = role == VICE ? master.chargingVortex() : null;
         boolean aiming;
@@ -314,7 +301,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
             stopFiring();
             return;
         }
-        if (sawStriking && contactCooldown == 0) sweepSaw(master, previousWeapon, secondPhase);
+        if (sawStriking) sweepSaw(master, previousWeapon, secondPhase);
         if (!master.inAttackRange(target)) {
             stopFiring();
             return;
@@ -332,10 +319,7 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
             case SAW -> {
                 if (sawStroke == null && attackCooldown == 0 && canSweep(master, target)) {
                     this.attackCooldown = interval(balance.sawCycle(), secondPhase);
-                    startCut(master, target, 0);
-                } else if (sawStriking && sawTick == sawStroke.windup() + sawStroke.strike()
-                        && cutIndex < 2 && canSweep(master, target)) {
-                    startCut(master, target, cutIndex + 1);
+                    startCut(master, target);
                 }
             }
         }
@@ -461,30 +445,24 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         if (!level().addFreshEntity(shot)) shot.discard();
     }
 
-    void cutGrabbed(SkeletronPrime master, LivingEntity victim) {
-        hitSaw(master, victim, true, false);
-    }
-
     private boolean canSweep(SkeletronPrime master, LivingEntity target) {
         return !master.isInsideHeadClearance(target) && SkeletronPrimeArmPose.canSweep(this, master, target.getBoundingBox());
     }
 
-    private void startCut(SkeletronPrime master, LivingEntity target, int index) {
+    private void startCut(SkeletronPrime master, LivingEntity target) {
+        // 起手时锁定落点。锯片从肩外上方切入，越过落点后向下收回。
         Vec3 impact = target.getBoundingBox().getCenter();
         Vec3 side = formationSide(master.yBodyRot);
         Vec3 front = Vec3.directionFromRotation(0, master.yBodyRot);
-        Vec3 sweep = switch (index) {
-            case 0 -> side.scale(-4);
-            case 1 -> side.scale(3).add(0, -3, 0);
-            default -> front.scale(3);
-        };
-        Vec3 start = skillWeaponPosition(master);
-        this.cutIndex = index;
-        int windup = interval(index == 0 ? 12 : 7, master.isSecondPhase());
-        int strike = Math.max(6, balance.sawDuration() / 3);
-        this.sawStroke = new SawStroke(start, impact.subtract(sweep), impact, impact.add(sweep), windup, strike, 12);
+        double scale = master.getScale();
+        Vec3 back = front.scale(-3 * scale);
+        Vec3 raised = impact.add(back).add(side.scale(5 * scale)).add(0, 5 * scale, 0);
+        Vec3 end = impact.add(back).add(0, -6 * scale, 0);
+        int windup = interval(balance.sawWindup(), master.isSecondPhase());
+        this.sawStroke = new SawStroke(skillWeaponPosition(master), raised, impact, end, windup, balance.sawDuration(), 14);
         this.sawTick = 0;
         this.sawStriking = false;
+        this.sawVictims.clear();
         setDeltaMovement(Vec3.ZERO);
     }
 
@@ -701,19 +679,14 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         for (Entity entity : SweptContactAttack.findTargets(this, previous, 0,
                 SweptContactAttack.DEFAULT_MAX_SWEEP_DISTANCE,
                 hit -> hit instanceof LivingEntity living && LibEntityUtils.canMobHit(master, living))) {
-            if (entity instanceof LivingEntity victim && hitSaw(master, victim, secondPhase, true)) {
-                contactCooldown = balance.sawContactInterval();
-                break;
+            if (!(entity instanceof LivingEntity victim) || !sawVictims.add(victim.getId()))
+                continue;
+            if (!victim.hurt(damageSources().mobAttack(master), attackDamage())) continue;
+            if (secondPhase) {
+                victim.addEffect(new MobEffectInstance(ModEffects.BROKEN_ARMOR.get(), balance.armorBreakDuration()), master);
             }
+            master.reportArmHit(SAW, victim);
         }
-    }
-
-    private boolean hitSaw(SkeletronPrime master, LivingEntity victim, boolean armorBreak, boolean report) {
-        if (!victim.hurt(damageSources().mobAttack(master), attackDamage())) return false;
-        if (armorBreak)
-            victim.addEffect(new MobEffectInstance(ModEffects.BROKEN_ARMOR.get(), balance.armorBreakDuration()), master);
-        if (report) master.reportArmHit(SAW, victim);
-        return true;
     }
 
     private void fireBeam(SkeletronPrime master, ServerLevel server, Vec3 direction, @Nullable PrimeVortexProjectile lens, int age) {
@@ -799,23 +772,23 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     /// @param beamDuration       二阶段一次持续激光的照射时长，单位为刻。
     /// @param beamRange          持续激光的最大长度，单位为格。
     /// @param vortexCooldown     黑洞消失后到下次启动的冷却，单位为刻。
-    /// @param sawContactInterval 链锯两次接触伤害之间的最短间隔，单位为刻。
+    /// @param sawWindup          圆锯锁定落点后抬臂的时间，单位为刻。
     /// @param armorBreakDuration 链锯命中施加破甲的时间，单位为刻。
     /// @param armSpeed           悬浮状态的机械臂移动速度上限，单位为格/刻。
     /// @param spinArmSpeed       旋转状态的机械臂移动速度上限，单位为格/刻。
     /// @param beamCooldown       扫射结束到下次扫射的冷却，期间仍可发射激光弹。
     /// @param beamDamageInterval 持续激光相邻两次伤害判定的间隔，单位为刻。
-    /// @param sawCycle           两轮连斩起手之间的最短间隔，单位为刻。
-    /// @param sawDuration        三段连斩共用的挥击时长，单位为刻，不含前摇和收招。
+    /// @param sawCycle           两次挥锯起手之间的最短间隔，单位为刻。
+    /// @param sawDuration        圆锯单次挥击时长，单位为刻，不含前摇和收招。
     public record Balance(
             int laserInterval, int cannonInterval, int beamDuration, double beamRange,
             int vortexCooldown,
-            int sawContactInterval, int armorBreakDuration, double armSpeed, double spinArmSpeed,
+            int sawWindup, int armorBreakDuration, double armSpeed, double spinArmSpeed,
             int beamCooldown, int beamDamageInterval,
             int sawCycle, int sawDuration
     ) implements CreatureAttributeBuilder.BossBalance {}
 
-    /// 锯心的世界坐标。蓄力结束时锁定落点，随后沿弧线挥过目标。
+    /// 锯心依次经过起点、抬臂点、落点和收刀点，均为世界坐标。
     private record SawStroke(Vec3 start, Vec3 raised, Vec3 impact, Vec3 followThrough, int windup,
                              int strike, int recovery) {
         // 起手末段逐渐收紧锯心的轨迹，越过目标后再放松，避免出手那一刻突然跳到落点。

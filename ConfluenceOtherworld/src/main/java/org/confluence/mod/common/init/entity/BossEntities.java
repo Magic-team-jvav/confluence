@@ -259,8 +259,8 @@ public final class BossEntities {
                     .state(SkeletronPrimeArm.ArmRole.VICE, state -> state.attribute(Attributes.MAX_HEALTH, 3510).attackDamage(23).armor(16).attribute(Attributes.ARMOR_TOUGHNESS, 6))
                     .state(SkeletronPrimeArm.ArmRole.CANNON, state -> state.attribute(Attributes.MAX_HEALTH, 2730).attackDamage(14).armor(11).attribute(Attributes.ARMOR_TOUGHNESS, 4))
                     .bossBalance(new SkeletronPrimeArm.Balance(
-                            32, 35, 42, 32, 60, 12, 100, 0.78,
-                            1.18, 105, 10, 48, 22
+                            32, 35, 42, 32, 60, 16, 100, 0.78,
+                            1.18, 105, 10, 60, 12
                     ))
                     .build());
 

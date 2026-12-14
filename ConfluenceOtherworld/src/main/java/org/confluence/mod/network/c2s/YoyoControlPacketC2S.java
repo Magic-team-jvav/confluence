@@ -3,25 +3,14 @@ package org.confluence.mod.network.c2s;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.attachment.YoyoSession;
-import org.confluence.mod.common.item.yoyo.YoyoItem;
 import org.mesdag.portlib.network.IPortPacket;
 import org.mesdag.portlib.network.PortPacketDistributor;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
 
-/// 悠悠球左键控制包。
-///
-/// 客户端只提交按下、松开或一格距离调整；实体、目标、伤害和最大射程全部由服务端解析。
-public record YoyoControlPacketC2S(Action action, int amount)
-        implements IPortPacket.C2S {
-    public enum Action {
-        PRESS,
-        RELEASE,
-        ADJUST_RANGE
-    }
-
+/// 两种按键共用同一套控制动作。物品、目标和射程由服务端确定。
+public record YoyoControlPacketC2S(Action action, int amount) implements IPortPacket.C2S {
     public static final ResourceLocation ID = Confluence.asResource("yoyo_control");
     public static final PortStreamCodec<ByteBuf, YoyoControlPacketC2S>
             STREAM_CODEC = new PortStreamCodec<>() {
@@ -54,15 +43,11 @@ public record YoyoControlPacketC2S(Action action, int amount)
 
     @Override
     public void work(ServerPlayer player) {
+        YoyoSession session = YoyoSession.of(player);
         switch (action) {
-            case PRESS -> {
-                ItemStack stack = player.getMainHandItem();
-                if (stack.getItem() instanceof YoyoItem item) {
-                    item.press(player, stack);
-                }
-            }
-            case RELEASE -> YoyoSession.of(player).release(player);
-            case ADJUST_RANGE -> YoyoSession.of(player).adjustRange(player, amount);
+            case PRESS -> session.press(player);
+            case RELEASE -> session.release(player);
+            case ADJUST_RANGE -> session.adjustRange(player, amount);
         }
     }
 
@@ -76,5 +61,11 @@ public record YoyoControlPacketC2S(Action action, int amount)
 
     public static void sendRangeAdjustment(int amount) {
         PortPacketDistributor.sendToServer(new YoyoControlPacketC2S(Action.ADJUST_RANGE, amount));
+    }
+
+    public enum Action {
+        PRESS,
+        RELEASE,
+        ADJUST_RANGE
     }
 }

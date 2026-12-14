@@ -11,8 +11,18 @@ import org.confluence.mod.common.init.ModEffects;
 public final class YeletsYoyoItem extends YoyoItem {
     private final int effectTicks;
 
-    public YeletsYoyoItem(ModRarity rarity, float damage, float range, int lifetimeTicks, float knockback, int effectTicks) {
-        super(new Properties().unbreakable(), rarity, damage, range, lifetimeTicks, knockback);
+    /// @param rarity        物品稀有度。
+    /// @param damage        球体的基础接触伤害。
+    /// @param range         基础绳长，单位为格。
+    /// @param speed         追踪速度上限，单位为格/刻。
+    /// @param lifetimeTicks 基础滞空时间，单位为刻。0 表示不限时。
+    /// @param knockback     基础击退值，抛出时除以 6 再加上玩家的击退属性。
+    /// @param effectTicks   酸性毒液持续时间，单位为刻。
+    public YeletsYoyoItem(
+            ModRarity rarity, float damage, float range, float speed, int lifetimeTicks, float knockback,
+            int effectTicks
+    ) {
+        super(new Properties().unbreakable(), rarity, damage, range, speed, lifetimeTicks, knockback);
         this.effectTicks = effectTicks;
     }
 

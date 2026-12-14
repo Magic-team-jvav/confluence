@@ -220,6 +220,7 @@ public final class GameClientEvents {
             LucyTheAxeHandler.handle(player.getId());
             SwordProjectileInputHandler.handle(player, attackHeld);
             LeftClickItemHandler.tick(minecraft, player, attackHeld);
+            ClientWeaponInputManager.tick(player);
             FlailHandler.handle(player, attackHeld);
             if (minecraft.level != null) HouseOcclusion.tick(minecraft.level);
             ClientBiomeEffectSystem.tick(player);
@@ -311,6 +312,11 @@ public final class GameClientEvents {
 
         if (event.getHand() == InteractionHand.MAIN_HAND) {
             ItemStack stack = player.getMainHandItem();
+            if (event.isUseItem() && YoyoInputHandler.INSTANCE.holdingUse()) {
+                event.setCanceled(true);
+                event.setSwingHand(false);
+                return;
+            }
             if (stack.is(ModTags.Items.SPEAR) || stack.is(ModTags.Items.FLAIL) || stack.is(ModTags.Items.YOYO)) {
                 if (event.isAttack()) {
                     event.setCanceled(true);
@@ -574,9 +580,13 @@ public final class GameClientEvents {
     }
 
     private static void playerInteract$RightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() == InteractionHand.MAIN_HAND && ClientWeaponInputManager.blocksUse(event.getItemStack())) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        if (ClientWeaponInputManager.blocksUse(event.getItemStack())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
+        } else if (event.getEntity() instanceof LocalPlayer player && YoyoInputHandler.INSTANCE.beginUse(player, event.getItemStack())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.CONSUME);
         }
     }
 

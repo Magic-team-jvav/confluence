@@ -20,8 +20,25 @@ public final class KrakenYoyoItem extends YoyoItem {
     private final float projectileDamageMultiplier;
     private final double projectileSpeed;
 
-    public KrakenYoyoItem(ModRarity rarity, float damage, float range, int lifetimeTicks, float knockback, int hitInterval, int waveCount, double hitRadius, float duplicateSpeedMultiplier, float bonusCriticalChance, float projectileDamageMultiplier, double projectileSpeed) {
-        super(new Properties().unbreakable(), rarity, damage, range, lifetimeTicks, knockback);
+    /// @param rarity                     物品稀有度。
+    /// @param damage                     球体的基础接触伤害。
+    /// @param range                      基础绳长，单位为格。
+    /// @param speed                      追踪速度上限，单位为格/刻。
+    /// @param lifetimeTicks              基础滞空时间，单位为刻。0 表示不限时。
+    /// @param knockback                  基础击退值，抛出时除以 6 再加上玩家的击退属性。
+    /// @param hitInterval                每累计多少次命中触发一次特殊攻击。
+    /// @param waveCount                  每次特殊攻击发射的波浪数量。
+    /// @param hitRadius                  在球体半宽之外增加的命中距离，单位为格。
+    /// @param duplicateSpeedMultiplier   手套副球追踪和收回时的速度倍率。
+    /// @param bonusCriticalChance        额外暴击率，0.1 表示增加 10 个百分点。
+    /// @param projectileDamageMultiplier 弹幕伤害相对球体伤害的倍率。
+    /// @param projectileSpeed            弹幕初速度，单位为格/刻。
+    public KrakenYoyoItem(
+            ModRarity rarity, float damage, float range, float speed, int lifetimeTicks, float knockback,
+            int hitInterval, int waveCount, double hitRadius, float duplicateSpeedMultiplier,
+            float bonusCriticalChance, float projectileDamageMultiplier, double projectileSpeed
+    ) {
+        super(new Properties().unbreakable(), rarity, damage, range, speed, lifetimeTicks, knockback);
         this.hitRadius = hitRadius;
         this.duplicateSpeedMultiplier = duplicateSpeedMultiplier;
         this.bonusCriticalChance = bonusCriticalChance;
@@ -47,6 +64,9 @@ public final class KrakenYoyoItem extends YoyoItem {
     public double hitRadius() {return hitRadius;}
 
     @Override
+    public float reboundSpeed() {return 0.75F;}
+
+    @Override
     public float duplicateSpeedMultiplier() {return duplicateSpeedMultiplier;}
 
     @Override
@@ -67,5 +87,5 @@ public final class KrakenYoyoItem extends YoyoItem {
     }
 
     @Override
-    protected Component effectTooltip() {return Component.translatable("tooltip.confluence.yoyo.waves", hitInterval, waveCount);}
+    protected Component effectTooltip() {return Component.translatable("tooltip.confluence.yoyo.waves");}
 }

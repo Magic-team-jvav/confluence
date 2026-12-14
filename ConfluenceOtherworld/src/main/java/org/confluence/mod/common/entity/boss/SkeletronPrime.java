@@ -60,14 +60,12 @@ public class SkeletronPrime extends MechanicalBoss {
     private static final double HOVER_STEERING = 0.16;
     /// 超出此距离先追上目标，已经开始的挥击仍然正常收招。
     private static final double PURSUIT_DISTANCE = 48;
-    /// 专家及以上旋转追击开始随距离加速的距离，单位为格。
-    private static final double EXPERT_SPIN_ACCELERATION_DISTANCE = 15;
-    /// 专家及以上旋转远距离追击时的最大速度倍率。
-    private static final double EXPERT_MAX_SPIN_MULTIPLIER = 76.0 / 31.0;
+    /// 四臂全毁后，两次旋转之间只留 1.5 秒调整位置。
+    private static final int HEAD_ONLY_RECOVERY = 30;
+    /// 普通模式旋转时从这个距离开始加速，贴近玩家后恢复基础速度。
+    private static final double SPIN_ACCELERATION_DISTANCE = 10;
     /// 组合技激光在抛出玩家前提前发射的刻数。
     private static final int GRAB_LASER_LEAD = 10;
-    /// 组合技链锯两次切割之间的间隔，单位为刻。
-    private static final int GRAB_SAW_INTERVAL = 10;
     /// 抓取结束向外抛出的速度，单位为格/刻。
     private static final double THROW_SPEED = 1.35;
     /// 抛出时追加的向上速度，单位为格/刻。
@@ -175,12 +173,15 @@ public class SkeletronPrime extends MechanicalBoss {
     private boolean distributingDamage;
     private int previousArm = -1;
     private int previousHitTick;
+    private int pursuitTarget = -1;
+    private Vec3 previousTargetCenter = Vec3.ZERO;
+    private double escapeSpeed;
     private LivingEntity previousVictim;
     private ServerPlayer grabbed;
     private MobEffectInstance grabEffect;
     private Vec3 grabPosition;
     private int grabUntil;
-    private int grabFollowup = -1;
+    private boolean grabLaserPending;
     private ServerPlayer marked;
     private PrimeVortexProjectile activeVortex;
 
@@ -308,6 +309,7 @@ public class SkeletronPrime extends MechanicalBoss {
             barTransitionTicks = BAR_TRANSITION_TICKS;
         }
         LivingEntity target = getTarget();
+        if (target != null && target.isAlive()) updatePursuit(target);
         // 等待坍缩结束再追击。多人战斗中，仍在黑洞附近的玩家可以继续承受牵引。
         if (skills.waitingForVortex() && hasActiveVortex()) {
             setSpinning(false);
@@ -335,9 +337,10 @@ public class SkeletronPrime extends MechanicalBoss {
         // 已经起手的组合技先完成，再进入头部旋转阶段，避免劈砍和冲撞同时抢占姿态。
         boolean casting = skills.isCasting();
         double distance = distanceTo(target);
-        boolean pursuing = distance > PURSUIT_DISTANCE && !drilling();
+        // 远距离只暂停有臂阶段的起手计时，不能打断已经开始的旋转。
+        boolean pursuing = destroyedArms != ALL_ARMS_DESTROYED && combatCycle < hoverTicks && distance > PURSUIT_DISTANCE;
         if (!casting && !pursuing) combatCycle = nextCycle;
-        boolean spinning = !casting && (dayEnraged || !pursuing && combatCycle >= hoverTicks);
+        boolean spinning = !casting && (dayEnraged || combatCycle >= hoverTicks);
         setSpinning(spinning);
         if (!spinning) {
             if (!casting) faceTarget(target);
@@ -356,9 +359,15 @@ public class SkeletronPrime extends MechanicalBoss {
         if (spinning) {
             if (marked != null && tickCount >= markUntil) clearMark();
             if (!tickDrill(target, dayEnraged ? Integer.MAX_VALUE : hoverTicks + spinTicks - combatCycle)) {
-                updateSpinningMovement(target, dayEnraged, distance);
+                updateSpinningMovement(target, dayEnraged);
             }
             damageContactTargets();
+        } else if (destroyedArms == ALL_ARMS_DESTROYED) {
+            // 收招时只在近处拉开间距，远处继续跟进。
+            Vec3 offset = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+            double speed = Mth.clamp((offset.length() - 7) * 0.24, -balance.hoverSpeed(), balance.speedAt(distance));
+            if (offset.length() > 7) speed = Math.max(speed, escapeSpeed);
+            setDeltaMovement(offset.normalize().scale(speed));
         } else {
             // 圆锯就绪时压低高度，给远程臂保留朝前射击的空间。
             SkeletronPrimeArm saw = liveArm(SkeletronPrimeArm.SAW);
@@ -375,7 +384,8 @@ public class SkeletronPrime extends MechanicalBoss {
     }
 
     private int hoverDuration() {
-        return Math.max(1, stateParameters(CombatState.HOVERING).durationOr(HOVER_TICKS));
+        int duration = Math.max(1, stateParameters(CombatState.HOVERING).durationOr(HOVER_TICKS));
+        return destroyedArms == ALL_ARMS_DESTROYED ? Math.min(duration, HEAD_ONLY_RECOVERY) : duration;
     }
 
     private int spinDuration() {
@@ -412,7 +422,8 @@ public class SkeletronPrime extends MechanicalBoss {
             markUntil = tickCount + balance.armVortex().vortex().castTicks() + balance.markTicks();
         } else if (combo || arm == SkeletronPrimeArm.VICE && isSecondPhase()) {
             if (grabbed != null) {
-                if (combo && grabbed == player) grabFollowup = arm;
+                if (combo && grabbed == player && arm == SkeletronPrimeArm.LASER)
+                    this.grabLaserPending = true;
                 return;
             }
             if (player.hasEffect(ModEffects.WEBBED.get())) return;
@@ -422,7 +433,7 @@ public class SkeletronPrime extends MechanicalBoss {
                 grabbed = player;
                 grabPosition = player.position();
                 grabUntil = tickCount + balance.grabTicks();
-                grabFollowup = combo ? arm : -1;
+                this.grabLaserPending = combo && arm == SkeletronPrimeArm.LASER;
             }
         }
     }
@@ -447,7 +458,7 @@ public class SkeletronPrime extends MechanicalBoss {
         return switch (role) {
             case SkeletronPrimeArm.CANNON -> preparingMarkedShot();
             case SkeletronPrimeArm.LASER ->
-                    grabbed != null && grabFollowup == role && grabUntil - tickCount <= GRAB_LASER_LEAD;
+                    grabbed != null && grabLaserPending && grabUntil - tickCount <= GRAB_LASER_LEAD;
             default -> false;
         };
     }
@@ -478,7 +489,6 @@ public class SkeletronPrime extends MechanicalBoss {
             clearGrab();
             return;
         }
-        SkeletronPrimeArm follower = liveArm(grabFollowup);
         if (tickCount >= grabUntil) {
             Vec3 throwDirection = grabbed.position().subtract(vice.position()).normalize();
             grabbed.setDeltaMovement(throwDirection.scale(THROW_SPEED).add(0, THROW_LIFT, 0));
@@ -488,13 +498,13 @@ public class SkeletronPrime extends MechanicalBoss {
             if (grabbed.position().distanceToSqr(grabPosition) > 0.01)
                 grabbed.connection.teleport(grabPosition.x, grabPosition.y, grabPosition.z, grabbed.getYRot(), grabbed.getXRot());
             grabbed.setDeltaMovement(Vec3.ZERO);
-            if (follower != null && grabFollowup == SkeletronPrimeArm.LASER
-                    && grabUntil - tickCount <= GRAB_LASER_LEAD && follower.isAimedAt(this, grabbed)) {
-                follower.fireLaser(this, grabbed, balance.grabLaserDamageMultiplier(), false);
-                grabFollowup = -1;
+            if (preparingFollowup(SkeletronPrimeArm.LASER)) {
+                SkeletronPrimeArm laser = liveArm(SkeletronPrimeArm.LASER);
+                if (laser != null && laser.isAimedAt(this, grabbed)) {
+                    laser.fireLaser(this, grabbed, balance.grabLaserDamageMultiplier(), false);
+                    this.grabLaserPending = false;
+                }
             }
-            if (follower != null && grabFollowup == SkeletronPrimeArm.SAW && (grabUntil - tickCount) % GRAB_SAW_INTERVAL == 0)
-                follower.cutGrabbed(this, grabbed);
         }
     }
 
@@ -505,6 +515,7 @@ public class SkeletronPrime extends MechanicalBoss {
     }
 
     private void clearCombatActions() {
+        this.pursuitTarget = -1;
         setSpinning(false);
         skills.tick(null);
         clearGrab();
@@ -516,7 +527,8 @@ public class SkeletronPrime extends MechanicalBoss {
     private void clearGrab() {
         if (grabbed != null && grabbed.getEffect(ModEffects.WEBBED.get()) == grabEffect)
             grabbed.removeEffect(ModEffects.WEBBED.get());
-        grabbed = null;
+        this.grabLaserPending = false;
+        this.grabbed = null;
         grabEffect = null;
     }
 
@@ -571,19 +583,39 @@ public class SkeletronPrime extends MechanicalBoss {
         return true;
     }
 
-    private void updateSpinningMovement(LivingEntity target, boolean enraged, double distance) {
-        Vec3 direction = target.getEyePosition().subtract(position());
-        if (direction.lengthSqr() <= 1.0E-7) {
-            setDeltaMovement(Vec3.ZERO);
-            return;
+    private void updatePursuit(LivingEntity target) {
+        // 服务端玩家的速度不一定包含飞行位移，按连续两刻的位置计算远离头部的分量。
+        Vec3 center = target.getBoundingBox().getCenter();
+        Vec3 movement = center.subtract(previousTargetCenter);
+        if (pursuitTarget != target.getId() || movement.lengthSqr() > 64) {
+            this.escapeSpeed = 0;
+        } else {
+            Vec3 axis = center.subtract(getBoundingBox().getCenter()).normalize();
+            this.escapeSpeed = Mth.lerp(0.4, escapeSpeed, Mth.clamp(movement.dot(axis), 0, balance.catchUpSpeed() * 2));
         }
+        this.pursuitTarget = target.getId();
+        this.previousTargetCenter = center;
+    }
+
+    private void updateSpinningMovement(LivingEntity target, boolean enraged) {
+        Vec3 offset = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+        double distance = offset.length();
         double speed = stateParameters(enraged ? CombatState.ENRAGED : CombatState.SPINNING)
                 .behavior().chargeSpeedOr(enraged ? ENRAGED_SPEED : SPIN_SPEED);
-        if (isExpert() && !enraged) {
-            speed *= Mth.clamp(direction.length() / EXPERT_SPIN_ACCELERATION_DISTANCE, 1.0, EXPERT_MAX_SPIN_MULTIPLIER);
+        if (enraged) {
+            if (distance > PURSUIT_DISTANCE) speed = Math.max(speed, balance.speedAt(distance));
+        } else if (isExpert()) {
+            speed *= 1.125 / SPIN_SPEED;
+            if (distance > 150.0 / 16) speed *= 1.05;
+            for (int pixels = 200; pixels <= 600 && distance > pixels / 16.0; pixels += 50) {
+                speed *= 1.1;
+            }
+        } else {
+            double fraction = (distance - SPIN_ACCELERATION_DISTANCE) / (PURSUIT_DISTANCE - SPIN_ACCELERATION_DISTANCE);
+            speed = Mth.clampedLerp(speed, Math.max(speed, balance.catchUpSpeed()), fraction);
         }
-        if (distance > PURSUIT_DISTANCE) speed = Math.max(speed, balance.speedAt(distance));
-        setDeltaMovement(getDeltaMovement().lerp(direction.normalize().scale(speed), HOVER_STEERING));
+        speed = Math.max(speed, escapeSpeed + Math.min(distance * 0.16, SPIN_SPEED));
+        setDeltaMovement(offset.normalize().scale(Math.min(speed, distance)));
     }
 
     /// 头部追踪目标时每刻最多转动的角度。
@@ -709,7 +741,9 @@ public class SkeletronPrime extends MechanicalBoss {
         if (index < 0 || index >= ARM_COUNT) {
             return;
         }
+        boolean hadArms = destroyedArms != ALL_ARMS_DESTROYED;
         destroyedArms |= 1 << index;
+        if (hadArms && destroyedArms == ALL_ARMS_DESTROYED) this.combatCycle = hoverDuration() - 1;
         armHealth[index] = 0.0F;
         if (arms[index] == arm) {
             arms[index] = null;

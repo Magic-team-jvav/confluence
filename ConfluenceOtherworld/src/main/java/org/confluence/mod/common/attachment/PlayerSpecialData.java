@@ -222,7 +222,8 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
             }
         }
 
-        setToDefaultValue();
+        // 只清空装备加成，保留渔夫任务进度和队伍等玩家数据。
+        super.setToDefaultValue();
         ArmorSetBonusData data = ModArmorBonus.getArmorSetBonusData(player, key);
         if (data == null) {
             this.armorSetBonusKey = ArmorSetBonusKey.NONE;

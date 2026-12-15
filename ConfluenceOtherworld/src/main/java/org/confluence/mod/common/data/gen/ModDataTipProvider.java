@@ -1745,8 +1745,8 @@ public final class ModDataTipProvider implements DataProvider {
                 modifierOptions().margins(0, 0, 8, 0)));
         add(root, ToolItems.NPC_INVITATION.get(), vbox(0,
                 translate(language, "tooltip.item.confluence.npc_invitation.0",
-                        "Use it to invite a new batch of NPCs in the current area!",
-                        "使用它，在当前区域邀请一批新的NPC吧！",
+                        "Invite unlocked residents back to this region. During the day, one may arrive immediately.",
+                        "邀请已解锁的居民回到本区域，白天使用时可立即迎来一名居民。",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
         add(root, ToolItems.OCEAN_KEY.get(), vbox(0,
                 translate(language, "tooltip.item.confluence.ocean_key.0",

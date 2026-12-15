@@ -14,6 +14,7 @@ import org.confluence.mod.common.init.item.YoyoItems;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
 import org.confluence.mod.common.item.gun.BaseGun;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.network.codec.PortByteBufCodecs;
@@ -65,6 +66,49 @@ public enum PrefixType implements StringRepresentable {
         return List.copyOf(PortEventHandler.postEventWithReturn(event).getPrefixes());
     }
 
+    public @Nullable ModPrefix randomPrefix(RandomSource random, ItemStack stack) {
+        List<ModPrefix> prefixes = getRollablePrefixes(stack);
+        return prefixes.isEmpty() ? null : prefixes.get(random.nextInt(prefixes.size()));
+    }
+
+    public @Nullable ModPrefix bestPrefix(RandomSource random, ItemStack stack) {
+        List<ModPrefix> pool = getRollablePrefixes(stack);
+        if (pool.isEmpty()) return null;
+        float highestValue = Collections.max(pool, Comparator.comparingDouble(ModPrefix::value)).value();
+        List<ModPrefix> best = pool.stream().filter(prefix -> prefix.value() == highestValue).toList();
+        return best.get(random.nextInt(best.size()));
+    }
+
+    /// 十周年宝箱只从该类别的指定词缀中抽取，仍受物品自身和附属词缀池限制。
+    public @Nullable ModPrefix celebrationPrefix(RandomSource random, ItemStack stack) {
+        List<ModPrefix> options = switch (this) {
+            case ACCESSORY ->
+                    List.of(Accessory.WARDING, Accessory.LUCKY, Accessory.MENACING, Accessory.QUICK, Accessory.HAUNTING);
+            case MELEE, UNIVERSAL -> List.of(Melee.LEGENDARY, Universal.GODLY, Universal.RUTHLESS);
+            case RANGED -> List.of(Ranged.UNREAL, Universal.RUTHLESS, Universal.DEMONIC);
+            case MAGIC -> List.of(Magic.MYTHICAL, Universal.RUTHLESS, Universal.DEMONIC);
+            case SUMMON ->
+                    List.of(Summon.FABLED, Universal.GODLY, Summon.EAGER, Summon.BALLISTIC, Summon.SCRAGGLING);
+            case SOUL -> List.of(Soul.TRANSCENDENT);
+            case UNKNOWN -> List.of();
+        };
+        if (options.isEmpty()) return bestPrefix(random, stack);
+        List<ModPrefix> pool = getRollablePrefixes(stack);
+        List<ModPrefix> eligible = options.stream().filter(pool::contains).toList();
+        return eligible.isEmpty() ? null : eligible.get(random.nextInt(eligible.size()));
+    }
+
+    @NotNull
+    @Override
+    public String getSerializedName() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public static PrefixType byId(int id) {
+        if (id < 0 || id >= VALUES.length) return UNKNOWN;
+        return VALUES[id];
+    }
+
     private List<ModPrefix> defaultPrefixes(ItemStack stack) {
         // 法器的击退由射弹结算；重铸仅检查该武器是否允许带击退的修饰语。
         if (this == MAGIC)
@@ -80,19 +124,6 @@ public enum PrefixType implements StringRepresentable {
         return available;
     }
 
-    public @Nullable ModPrefix randomPrefix(RandomSource random, ItemStack stack) {
-        List<ModPrefix> prefixes = getRollablePrefixes(stack);
-        return prefixes.isEmpty() ? null : prefixes.get(random.nextInt(prefixes.size()));
-    }
-
-    public @Nullable ModPrefix bestPrefix(RandomSource random, ItemStack stack) {
-        List<ModPrefix> pool = getRollablePrefixes(stack);
-        if (pool.isEmpty()) return null;
-        float highestValue = Collections.max(pool, Comparator.comparingDouble(ModPrefix::value)).value();
-        List<ModPrefix> best = pool.stream().filter(prefix -> prefix.value() == highestValue).toList();
-        return best.get(random.nextInt(best.size()));
-    }
-
     private static boolean hasKnockback(ItemStack stack) {
         if (stack.getItem() instanceof SummonerWeaponItem<?> summon)
             return summon.getBaseSummonKnockback() > 0;
@@ -102,13 +133,4 @@ public enum PrefixType implements StringRepresentable {
         return stack.getAttributeModifiers(EquipmentSlot.MAINHAND).containsKey(Attributes.ATTACK_KNOCKBACK);
     }
 
-    @Override
-    public String getSerializedName() {
-        return name().toLowerCase(Locale.ROOT);
-    }
-
-    public static PrefixType byId(int id) {
-        if (id < 0 || id >= VALUES.length) return UNKNOWN;
-        return VALUES[id];
-    }
 }

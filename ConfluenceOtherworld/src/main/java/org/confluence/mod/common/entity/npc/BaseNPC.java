@@ -265,7 +265,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
             rescueDestination = null;
             arrival.assignTo(this);
-            NPCSpawner.INSTANCE.trackNPC(this);
         });
     }
 
@@ -336,14 +335,8 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         BlockPos scanPos = house.isValid() ? house.center() : blockPosition();
         if (!level.isLoaded(scanPos)) return;
 
-        HouseHandler.INSTANCE.removeHouse(level.dimension(), getUUID());
         House found = HouseValidater.scan(level, scanPos).make(getUUID());
-        if (found.isValid() && (!canLiveAt(found.center())
-                || HouseHandler.INSTANCE.isOccupiedByOther(level.dimension(), found, getUUID(), isTownPet()))) {
-            found = House.EMPTY;
-        }
-        setHouse(found);
-        HouseHandler.INSTANCE.setHouse(this, house);
+        setHouse(found.isValid() && !canOccupy(found) ? House.EMPTY : found);
     }
 
     // === 房屋 ===
@@ -355,16 +348,22 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return PortEventHandler.postEventWithReturn(new NPCHabitatEvent(this, pos.immutable(), allowed)).isAllowed();
     }
 
+    public boolean canOccupy(House candidate) {
+        NPCSpawner.Region destination = new NPCSpawner.Region(candidate.center());
+        return canLiveAt(candidate.center()) && NPCSpawner.INSTANCE.canMoveIn(this, destination)
+                && !HouseHandler.INSTANCE.isOccupiedByOther(level().dimension(), candidate, getUUID(), isTownPet());
+    }
+
     public void setHouse(House house) {
         if (requiresRescue()) house = House.EMPTY;
-        if (house.isValid() && !canLiveAt(house.center())) return;
+        if (house.isValid() && !canOccupy(house)) return;
         if (!house.isValid() && this.house.isValid() && !canLiveAt(this.house.center())) {
             this.spawnAtPos = blockPosition();
         }
         House previous = this.house;
         this.house = house;
-        if (house.isValid()) homelessDeparture = Long.MAX_VALUE;
         if (house.isValid()) {
+            this.homelessDeparture = Long.MAX_VALUE;
             this.spawnAtPos = house.center();
             this.spawnAtPosInitialized = true;
             restrictTo(house.center(), 20);
@@ -377,6 +376,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             clearRestriction();
         }
         if (!level().isClientSide && !house.equals(previous)) {
+            HouseHandler.INSTANCE.setHouse(this, house);
             PortEventHandler.postEvent(new NPCHouseChangedEvent(this, previous, house));
         }
     }
@@ -887,7 +887,8 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     @Override
     public void onAddedToWorld() {
         super.onAddedToWorld();
-        if (!regionInitialized) setRegion(new NPCSpawner.Region(blockPosition()));
+        if (house.isValid()) setRegion(new NPCSpawner.Region(house.center()));
+        else if (!regionInitialized) setRegion(new NPCSpawner.Region(blockPosition()));
         if (!level().isClientSide) {
             if (requiresRescue()) HouseHandler.INSTANCE.removeHouse(level().dimension(), getUUID());
             NPCSpawner.INSTANCE.normalizeRescueState(this);
@@ -924,9 +925,11 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
-            if (reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION)
+            if (reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION) {
                 NPCSpawner.INSTANCE.forgetNPC(this);
-            else NPCSpawner.INSTANCE.trackNPC(this);
+            } else {
+                NPCSpawner.INSTANCE.trackNPC(this);
+            }
         }
         super.remove(reason);
     }

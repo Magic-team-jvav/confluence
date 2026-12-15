@@ -26,9 +26,11 @@ public record HouseArrival(House house, BlockPos position) {
         for (BlockPos candidate : candidates) {
             if (!level.isLoaded(candidate)) continue;
             House found = HouseValidater.scan(level, candidate).make(npc.getUUID());
-            if (!found.isValid() || !npc.canLiveAt(found.center())
-                    || HouseHandler.INSTANCE.isOccupiedByOther(level.dimension(), found, npc.getUUID(), npc.isTownPet()))
+            if (!found.isValid() || !region.isOnRegion(found.center())) continue;
+            if (!npc.canLiveAt(found.center())) continue;
+            if (HouseHandler.INSTANCE.isOccupiedByOther(level.dimension(), found, npc.getUUID(), npc.isTownPet())) {
                 continue;
+            }
             Optional<BlockPos> position = findHouseSpawnLocation(level, found, npc);
             if (position.isPresent()) return Optional.of(new HouseArrival(found, position.get()));
         }
@@ -37,7 +39,6 @@ public record HouseArrival(House house, BlockPos position) {
 
     public void assignTo(BaseNPC npc) {
         npc.setHouse(house);
-        HouseHandler.INSTANCE.setHouse(npc, house);
     }
 
     private static Optional<BlockPos> findHouseSpawnLocation(ServerLevel level, House house, BaseNPC npc) {

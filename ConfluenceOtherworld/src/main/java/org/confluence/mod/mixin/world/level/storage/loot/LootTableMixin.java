@@ -19,9 +19,15 @@ public abstract class LootTableMixin {
     @Inject(method = "fill", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Container;setItem(ILnet/minecraft/world/item/ItemStack;)V", ordinal = 1))
     private void initPrefix(CallbackInfo ci, @Local(argsOnly = true) LootParams params, @Local ItemStack stack, @Local RandomSource randomsource) {
         if (PrefixUtils.canInit(stack)) {
-            var mode = ModSecretSeeds.CELEBRATIONMK10.match(params.getLevel()) ? ContainerLootPrefixEvent.Mode.BEST : ContainerLootPrefixEvent.Mode.DEFAULT;
+            boolean celebration = ModSecretSeeds.CELEBRATIONMK10.match(params.getLevel());
+            var mode = celebration ? ContainerLootPrefixEvent.Mode.CELEBRATION : ContainerLootPrefixEvent.Mode.DEFAULT;
             var event = PortEventHandler.postEventWithReturn(new ContainerLootPrefixEvent(params, stack, mode));
             switch (event.getMode()) {
+                case CELEBRATION -> {
+                    var type = PrefixUtils.getPrefixType(stack);
+                    var prefix = type.celebrationPrefix(randomsource, stack);
+                    if (prefix != null) PrefixUtils.setAndUpdate(stack, type, prefix);
+                }
                 case BEST -> PrefixUtils.best(randomsource, stack);
                 case DEFAULT -> PrefixUtils.initPrefix(randomsource, stack);
                 case SKIP -> {}

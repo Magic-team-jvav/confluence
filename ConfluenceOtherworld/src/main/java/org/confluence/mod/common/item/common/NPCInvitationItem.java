@@ -1,9 +1,9 @@
 package org.confluence.mod.common.item.common;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -11,6 +11,7 @@ import org.confluence.lib.color.GlobalColors;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.item.CustomRarityItem;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.util.OverworldUtils;
 
 public class NPCInvitationItem extends CustomRarityItem {
     public NPCInvitationItem() {
@@ -20,11 +21,9 @@ public class NPCInvitationItem extends CustomRarityItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack itemStack = player.getItemInHand(usedHand);
-        if (!level.isClientSide) {
+        if (player instanceof ServerPlayer serverPlayer && level.dimension() == OverworldUtils.dimension()) {
             NPCSpawner.Region region = new NPCSpawner.Region(player.chunkPosition());
-            for (EntityType<?> entityType : NPCSpawner.INSTANCE.getNpcSpawned()) {
-                NPCSpawner.INSTANCE.setNPCAlive(region, entityType, false);
-            }
+            NPCSpawner.INSTANCE.inviteResidents(serverPlayer.serverLevel(), player.blockPosition());
             player.sendSystemMessage(Component.translatable(
                     "event.confluence.npc_invitation",
                     region.x(), region.z(),

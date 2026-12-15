@@ -61,7 +61,7 @@ public final class WorldLanguageSubProvider {
         language.add("event.confluence.npc.left", "%s has left!", "%s已离开！");
         language.add("event.confluence.npc.slain", "%2$s the %1$s was slain...", "%1$s%2$s被杀死了……");
         language.add("event.confluence.npc.slain.unnamed", "%s was slain...", "%s被杀死了……");
-        language.add("event.confluence.npc_invitation", "Invitation delivered! A new batch of NPCs will be added in the region from chunk pos [%1$s, %2$s] to [%3$s, %4$s]!", "请柬已送达，区块坐标为[%1$s, %2$s]到[%3$s, %4$s]的区域将会添加一批新的NPC！");
+        language.add("event.confluence.npc_invitation", "Invitations sent to residents of chunks [%1$s, %2$s] to [%3$s, %4$s].", "已邀请居民回到区块 [%1$s, %2$s] 至 [%3$s, %4$s] 所在的区域。");
         language.add("event.confluence.pirate_invasion", "Pirate Invasion", "海盗入侵");
         language.add("event.confluence.reveal_step0", "Your world has been blessed with Cobalt and Palladium!", "你的世界已赐钴，钯金！");
         language.add("event.confluence.reveal_step1", "Your world has been blessed with Mythril and Orichalcum!", "你的世界已赐秘银，山铜！");

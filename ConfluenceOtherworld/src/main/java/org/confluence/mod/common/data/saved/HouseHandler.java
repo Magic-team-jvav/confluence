@@ -67,6 +67,7 @@ public enum HouseHandler implements IGlobalData {
     }
 
     public void setHouse(ResourceKey<Level> dimension, NPCSpawner.Region region, UUID uuid, House house) {
+        removeHouse(dimension, uuid);
         getOrCreateHouses(dimension, region).put(uuid, house);
     }
 
@@ -85,14 +86,14 @@ public enum HouseHandler implements IGlobalData {
         NPCSpawner.Region region = new NPCSpawner.Region(house.center());
         UUID uuid = npc.getUUID();
         if (house == House.EMPTY) {
-            removeHouse(dimension, region, uuid);
+            removeHouse(dimension, uuid);
         } else {
             setHouse(dimension, region, uuid, house);
         }
     }
 
     public @Nullable House getHouse(BaseNPC npc) {
-        return getHouse(npc.level().dimension(), new NPCSpawner.Region(npc.blockPosition()), npc.getUUID());
+        return getHouse(npc.level().dimension(), npc.getRegion(), npc.getUUID());
     }
 
     public void removeHouse(ResourceKey<Level> dimension, NPCSpawner.Region region, UUID uuid) {
@@ -105,10 +106,7 @@ public enum HouseHandler implements IGlobalData {
         if (map.isEmpty()) data.remove(dimension);
     }
 
-    /// 在一个维度的所有区域中解除指定 NPC 的房屋。
-    ///
-    /// 清空房屋时已经没有可用于反推区域的房屋中心，不能再拿 {@link House#EMPTY}
-    /// 的零坐标删除，否则只会清理世界原点区域并留下幽灵占用记录。
+    /// 搬家可能跨区，按房主 UUID 清除旧住所。
     public void removeHouse(ResourceKey<Level> dimension, UUID uuid) {
         Map<NPCSpawner.Region, Map<UUID, House>> regions = data.get(dimension);
         if (regions == null) return;

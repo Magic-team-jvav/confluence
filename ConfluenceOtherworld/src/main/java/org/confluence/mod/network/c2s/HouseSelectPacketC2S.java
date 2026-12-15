@@ -7,6 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -24,9 +25,7 @@ import org.confluence.mod.network.s2c.HouseSelectionFeedbackPacketS2C;
 import java.util.Comparator;
 import java.util.function.Consumer;
 
-/// 区别于下方的网络包
-///
-/// @see org.confluence.terraentity.network.c2s.ServerBoundHousePacket
+/// 选房只调整已有居民的住所，不创建新居民。
 public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPacketC2S {
     public static final Type<HouseSelectPacketC2S> TYPE = Confluence.createType("house_select");
     public static final StreamCodec<ByteBuf, HouseSelectPacketC2S> STREAM_CODEC = StreamCodec.composite(
@@ -55,19 +54,27 @@ public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPacke
         HouseValidater.Result result = HouseValidater.scan(player.level(), pos);
         NPCSpawner.Region region = new NPCSpawner.Region(pos); // 房屋所处区域
 
-        if (selected == 0) { // 检测模式
-            if (isEmptyHouse) { // 如果是空房子，输出消息
-                HouseSelectionFeedbackPacketS2C.sendToClient(player, result.message());
-            } else if (player.serverLevel().getEntity(house.uuid().get()) instanceof BaseNPC npc) { // 如果不是空房子，获取所有者并告知已被占领
-                HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.occupied", npc.getType().getDescription()));
-            } else {
-                HouseHandler.INSTANCE.removeHouse(dimension, house.uuid().get());
-                HouseSelectionFeedbackPacketS2C.sendToClient(player, result.message());
+        EntityType<?> owner = null;
+        if (!isEmptyHouse) {
+            var uuid = house.uuid().get();
+            // 房主所在区块可能已卸载，先查存档中的居民记录。
+            owner = NPCSpawner.INSTANCE.getResidentType(uuid);
+            if (owner == null && player.serverLevel().getEntity(uuid) instanceof BaseNPC npc)
+                owner = npc.getType();
+            if (owner == null) {
+                HouseHandler.INSTANCE.removeHouse(dimension, uuid);
+                isEmptyHouse = true;
             }
-        } else if (!result.isValid()) { // 添加、删除房屋模式，但房屋检测失败
+        }
+        if (selected == 0 || owner != null && !AvailableHouseSelectPacketS2C.matchesSelection(selected, owner)) {
+            Component message = owner == null ? result.message() : Component.translatable(
+                    "message.confluence.house_select.feedback.occupied", owner.getDescription()
+            );
+            HouseSelectionFeedbackPacketS2C.sendToClient(player, message);
+        } else if (!result.isValid()) {
             HouseSelectionFeedbackPacketS2C.sendToClient(player, result.message());
-        } else { // 添加、删除房屋模式
-            if (isEmptyHouse) { // 如果是空房子就为该类型的npc添加房屋
+        } else {
+            if (isEmptyHouse) {
                 getNpc(player, selected, region, npc -> {
                     House candidate = result.make(npc.getUUID());
                     if (!npc.canLiveAt(candidate.center())) {
@@ -75,34 +82,30 @@ public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPacke
                         return;
                     }
                     npc.setHouse(candidate);
-                    if (!npc.getHouse().isValid()) return;
-                    HouseHandler.INSTANCE.setHouse(npc, npc.getHouse());
+                    if (!npc.getHouse().equals(candidate)) {
+                        HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.npc_not_found"));
+                        return;
+                    }
                     PacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
                     HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.assigned"));
                 });
-            } else if (player.serverLevel().getEntity(house.uuid().get()) instanceof BaseNPC npc) { // 不是空房子，可以通过uuid获取到所有者
-                if (AvailableHouseSelectPacketS2C.matchesSelection(selected, npc.getType())) { // 是该NPC的房屋时删除房屋
-                    HouseHandler.INSTANCE.removeHouse(dimension, npc.getUUID());
-                    npc.setHouse(House.EMPTY);
-                    PacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
-                    HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.removed"));
-                } else { // 告知已被占领
-                    HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.occupied", npc.getType().getDescription()));
-                }
-            } else { // 获取不到房屋所有者
+            } else if (player.serverLevel().getEntity(house.uuid().get()) instanceof BaseNPC npc) {
+                npc.setHouse(House.EMPTY);
+                PacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
+                HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.removed"));
+            } else {
                 HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.npc_not_found"));
             }
         }
     }
 
-    /// 获取在region内的特定type的npc
+    /// 旧存档可能有多名同职业居民，优先安置尚未入住的居民。
     private void getNpc(ServerPlayer player, int selected, NPCSpawner.Region region, Consumer<BaseNPC> ifSuccess) {
         player.serverLevel().getEntitiesOfClass(BaseNPC.class, new AABB(pos).inflate(player.requestedViewDistance() * 16)).stream()
-                /// 待救实体尚未入住，不能让选房工具留下只存在于全局表中的房屋占用。
                 .filter(npc -> npc.isAlive() && !npc.requiresRescue())
                 .filter(npc -> AvailableHouseSelectPacketS2C.matchesSelection(selected, npc.getType()))
                 .filter(npc -> region.equals(npc.getRegion()))
-                .min(Comparator.comparingDouble(npc -> npc.distanceToSqr(player)))
+                .min(Comparator.comparing((BaseNPC npc) -> npc.getHouse().isValid()).thenComparingDouble(npc -> npc.distanceToSqr(player)))
                 .ifPresentOrElse(ifSuccess, () -> HouseSelectionFeedbackPacketS2C.sendToClient(player, Component.translatable("message.confluence.house_select.feedback.npc_not_found")));
     }
 

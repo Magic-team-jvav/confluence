@@ -33,6 +33,6 @@ public final class ContainerLootPrefixEvent extends Event {
         this.mode = mode;
     }
 
-    /// DEFAULT 按普通概率生成，BEST 选择价值最高的词条，SKIP 保留物品当前状态。
-    public enum Mode {DEFAULT, BEST, SKIP}
+    /// DEFAULT 按普通概率生成，BEST 选择价值最高的词条，SKIP 保留物品当前状态，CELEBRATION 使用十周年宝箱词缀池。
+    public enum Mode {DEFAULT, BEST, SKIP, CELEBRATION}
 }

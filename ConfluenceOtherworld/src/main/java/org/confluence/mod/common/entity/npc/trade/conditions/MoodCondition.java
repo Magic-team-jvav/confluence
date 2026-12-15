@@ -15,6 +15,7 @@ public record MoodCondition(int value, boolean less) implements TradeCondition {
             ).apply(b, MoodCondition::new));
 
     @Override public boolean test(ServerPlayer player, BaseNPC npc) {
+        if (!npc.hasMood()) return false;
         int mood = npc.getMood().getValue();
         return less ? mood <= value : mood >= value;
     }

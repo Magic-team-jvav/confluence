@@ -274,13 +274,32 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return mood;
     }
 
+    /// 常住居民即使暂时无房，也会参与幸福度计算。
+    public boolean isTownResident() {
+        return !NpcEntities.isVisitor(getType()) && !isTownPet() && !requiresRescue();
+    }
+
+    /// 空报告表示没有心情，和心情值为 100 的普通居民不同。
+    public boolean hasMood() {
+        return !entityData.get(DATA_MOOD).isEmpty();
+    }
+
     protected void tickMood() {
         if ((tickCount + getId()) % 20 != 0) return;
         refreshMood();
     }
 
     private void refreshMood() {
-        mood.evaluate(this, MoodEnvironment.around(this, (ServerLevel) level()));
+        ServerLevel level = (ServerLevel) level();
+        if (!isTownResident() || ModSecretSeeds.DONT_DIG_UP.match(level) || ModSecretSeeds.GET_FIXED_BOI.match(level)) {
+            if (hasMood()) {
+                CompoundTag empty = new CompoundTag();
+                mood.loadTag(empty);
+                entityData.set(DATA_MOOD, empty);
+            }
+            return;
+        }
+        mood.evaluate(this, MoodEnvironment.around(this, level));
         CompoundTag state = mood.toTag();
         if (!state.equals(entityData.get(DATA_MOOD))) entityData.set(DATA_MOOD, state);
     }
@@ -467,7 +486,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (source.currentChat != null) chatState.putInt("DisplayTicks", chatDisplayTicks);
         entityData.set(DATA_CHAT, chatState);
         currentChat = source.currentChat == null ? null : new NPCChat(source.currentChat.text(), source.currentChat.emoji(), source.currentChat.item().map(ItemStack::copy));
-        CompoundTag moodState = source.mood.toTag();
+        CompoundTag moodState = source.entityData.get(DATA_MOOD).copy();
         mood.loadTag(moodState);
         entityData.set(DATA_MOOD, moodState);
     }
@@ -611,7 +630,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             if (isTownPet() && player.getItemInHand(hand).isEmpty()) {
                 AchievementUtils.awardAchievement(sp, "feeling_petty");
             }
-            if (!isTownPet() && getMood().getValue() >= HAPPIEST_MOOD) {
+            if (hasMood() && getMood().getValue() >= HAPPIEST_MOOD) {
                 AchievementUtils.awardAchievement(sp, "leading_landlord");
             }
 
@@ -787,8 +806,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
                     ? Math.max(0, Math.min(100, encoded.getInt("DisplayTicks"))) : 100;
         }
         if (DATA_MOOD.equals(key) && level().isClientSide) {
-            CompoundTag state = entityData.get(DATA_MOOD);
-            if (!state.isEmpty()) mood.loadTag(state);
+            mood.loadTag(entityData.get(DATA_MOOD));
         }
     }
 

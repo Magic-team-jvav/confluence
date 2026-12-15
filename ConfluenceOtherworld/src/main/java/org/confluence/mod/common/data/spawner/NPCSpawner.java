@@ -239,10 +239,7 @@ public enum NPCSpawner implements IGlobalData {
 
     /// 临时访客不参与日后的城镇居民补充。
     public void addSpawned(EntityType<?> entityType) {
-        if (entityType != NpcEntities.TRAVELING_MERCHANT.get() && entityType != NpcEntities.OLD_MAN.get()
-                && entityType != NpcEntities.SKELETON_MERCHANT.get()) {
-            npcSpawned.add(entityType);
-        }
+        if (!NpcEntities.isVisitor(entityType)) npcSpawned.add(entityType);
     }
 
     public void moveNPCToAnotherRegion(BaseNPC living, Region from, Region to) {
@@ -517,16 +514,16 @@ public enum NPCSpawner implements IGlobalData {
         if (!(entityType.create(level) instanceof BaseNPC npc)) return false;
         // 普通城镇刷新使用醒姿尺寸定位，不能在加入世界后才改变碰撞箱。
         if (npc instanceof AnglerNPC angler) angler.setWakeUp(true);
-        Optional<HouseArrival> arrival = isVisitor(entityType) ? Optional.empty() : HouseArrival.find(level, pos, npc);
+        Optional<HouseArrival> arrival = NpcEntities.isVisitor(entityType) ? Optional.empty() : HouseArrival.find(level, pos, npc);
         Optional<BlockPos> safePos = arrival.map(HouseArrival::position);
         boolean starter = entityType == NpcEntities.GUIDE.get()
                 || (entityType == NpcEntities.PARTY_GIRL.get() && ModSecretSeeds.DRUNK_WORLD.match(level.getServer()));
         long elapsedSinceDawn = Math.floorMod(level.getDayTime() - LibDateUtils._04$30, 24000L);
         long day = level.getDayTime() - elapsedSinceDawn;
-        boolean temporary = arrival.isEmpty() && !starter && !isVisitor(entityType) && !npc.isTownPet()
+        boolean temporary = arrival.isEmpty() && !starter && !NpcEntities.isVisitor(entityType) && !npc.isTownPet()
                 && LibDateUtils.isDay(level) && level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
                 && day != lastHomelessArrivalDay;
-        if (safePos.isEmpty() && (isVisitor(entityType) || starter || temporary)) {
+        if (safePos.isEmpty() && (NpcEntities.isVisitor(entityType) || starter || temporary)) {
             safePos = findSafeSpawnLocation(level, pos, npc);
         }
         if (safePos.isEmpty()) return false;
@@ -693,7 +690,7 @@ public enum NPCSpawner implements IGlobalData {
         }
         if (ModSecretSeeds.DRUNK_WORLD.match(player.server)) {
             candidates.add(NpcEntities.GUIDE.get());
-        } else if (player.getRandom1211().nextInt(40) == 0 && residents.count(region, type -> !isVisitor(type), true) >= 20) {
+        } else if (player.getRandom1211().nextInt(40) == 0 && residents.count(region, type -> !NpcEntities.isVisitor(type), true) >= 20) {
             candidates.add(NpcEntities.PARTY_GIRL.get());
         }
         if (ModUtils.isHardmode()) candidates.add(NpcEntities.TRUFFLE.get());
@@ -788,11 +785,6 @@ public enum NPCSpawner implements IGlobalData {
             }
         }
         return false;
-    }
-
-    private static boolean isVisitor(EntityType<?> type) {
-        return type == NpcEntities.OLD_MAN.get() || type == NpcEntities.TRAVELING_MERCHANT.get()
-                || type == NpcEntities.SKELETON_MERCHANT.get();
     }
 
     private boolean trySpawnAngler(ServerPlayer player) {

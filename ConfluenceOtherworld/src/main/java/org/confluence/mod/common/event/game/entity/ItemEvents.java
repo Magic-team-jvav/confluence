@@ -1,6 +1,5 @@
 package org.confluence.mod.common.event.game.entity;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,13 +17,13 @@ import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.LibAttributes;
-import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.ranged.GunEvent;
 import org.confluence.mod.api.event.world.RegisterEvilMaterialReplacesEvent;
 import org.confluence.mod.api.event.world.ShimmerItemTransmutationEvent;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.component.prefix.PrefixComponent;
 import org.confluence.mod.common.component.prefix.PrefixType;
+import org.confluence.mod.common.enchantment.SummonerPactEnchantment;
 import org.confluence.mod.common.entity.TreasureBagItemEntity;
 import org.confluence.mod.common.entity.npc.TownSlimeNPC;
 import org.confluence.mod.common.gameevent.SlimeRainGameEvent;
@@ -44,8 +43,8 @@ import org.confluence.mod.mixed.IWorldOptions;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.PlayerUtils;
 import org.confluence.mod.util.PrefixUtils;
-import org.mesdag.portlib.event.PortEventHandler;
-import org.mesdag.portlib.event.PortEventPriority;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.other.PortItemAttributeModifierEvent;
 import org.mesdag.portlib.wrapper.world.entity.PortEquipmentSlotGroup;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
@@ -53,23 +52,9 @@ import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifi
 import java.util.Collection;
 import java.util.Map;
 
+@PortEventBusSubscriber
 public final class ItemEvents {
-    private static final ResourceLocation SUMMONER_PACT_MODIFIER_ID = Confluence.asResource("enchantment.summoner_pact");
-
-    public static void init() {
-        PortEventHandler.addListener(PortEventPriority.NORMAL, true, ItemEvents::itemStackedOnOther);
-        PortEventHandler.addListener(ItemEvents::attributeModifier);
-        PortEventHandler.addListener(ItemEvents::toss);
-        PortEventHandler.addListener(ItemEvents::gunFire);
-        PortEventHandler.addListener(ItemEvents::gun$Use);
-        PortEventHandler.addListener(ItemEvents::gun$ShrinkBullet);
-        PortEventHandler.addListener(ItemEvents::gun$AmmoData);
-        PortEventHandler.addListener(ItemEvents::gun$AmmoSelection);
-        PortEventHandler.addListener(ItemEvents::gun$InventoryExtra);
-        PortEventHandler.addListener(ItemEvents::shimmerItemTransmutation$Pre);
-        PortEventHandler.addListener(ItemEvents::shimmerItemTransmutation$Post);
-    }
-
+    @PortSubscribeEvent(receiveCanceled = true)
     private static void itemStackedOnOther(ItemStackedOnOtherEvent event) {
         ItemStack carried = event.getCarriedItem();
         ItemStack stackedOn = event.getStackedOnItem();
@@ -79,12 +64,13 @@ public final class ItemEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void attributeModifier(PortItemAttributeModifierEvent event) {
         ItemStack itemStack = event.getItemStack();
         int summonerPactLevel = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.SUMMONER_PACT.get(), itemStack);
         if (summonerPactLevel > 0) {
             event.addModifier(ConfluenceMagicLib.MINION_CAPACITY,
-                    new PortAttributeModifier(SUMMONER_PACT_MODIFIER_ID, 1.0 + 0.5 * (summonerPactLevel - 1), PortAttributeModifier.Operation.ADD_VALUE),
+                    new PortAttributeModifier(SummonerPactEnchantment.MODIFIER_ID, 1.0 + 0.5 * (summonerPactLevel - 1), PortAttributeModifier.Operation.ADD_VALUE),
                     PortEquipmentSlotGroup.HEAD);
         }
         PrefixComponent prefix = PrefixUtils.getPrefix(itemStack);
@@ -103,6 +89,7 @@ public final class ItemEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void toss(ItemTossEvent event) {
         ItemEntity itemEntity = event.getEntity();
         ItemStack itemStack = itemEntity.getItem();
@@ -120,13 +107,15 @@ public final class ItemEvents {
         }
     }
 
-    private static void gunFire(GunEvent.Fire event) {
+    @PortSubscribeEvent
+    private static void gun$Fire(GunEvent.Fire event) {
         if (event.getGun() instanceof ManaGunItem) {
             event.setAmmo(ItemStack.EMPTY);
             event.setFire(true);
         }
     }
 
+    @PortSubscribeEvent
     private static void gun$Use(GunEvent.Use event) {
         event.setCooldowns(PrefixUtils.calculateUseTime(event.getPlayer(), event.getCooldowns()));
         if (event.getGun() instanceof ManaGunItem manaGun && event.getPlayer() instanceof ServerPlayer player && !manaGun.consumeMana(player, player.getMainHandItem())) {
@@ -134,6 +123,7 @@ public final class ItemEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void gun$ShrinkBullet(GunEvent.ShrinkBullet event) {
         if (event.getGun() instanceof ManaGunItem) {
             event.setCanceled(true);
@@ -142,6 +132,7 @@ public final class ItemEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void gun$AmmoData(GunEvent.AmmoData event) {
         Player player = event.getPlayer();
         if (event.getGun() instanceof ManaGunItem manaGun) {
@@ -156,16 +147,19 @@ public final class ItemEvents {
         event.setKnockback(event.getKnockback() * (float) player.getAttributeValue(Attributes.ATTACK_KNOCKBACK));
     }
 
+    @PortSubscribeEvent
     private static void gun$AmmoSelection(GunEvent.AmmoSelection event) {
         if (GunItems.STAR_CANNON.get() == event.getGun()) {
             event.setSelected(event.getAmmo().is(MaterialItems.FALLING_STAR.get()));
         }
     }
 
+    @PortSubscribeEvent
     private static void gun$InventoryExtra(GunEvent.InventoryExtra event) {
         event.addAmmoFirst(ExtraInventory.of(event.getPlayer()).getAllAmmo());
     }
 
+    @PortSubscribeEvent
     private static void shimmerItemTransmutation$Pre(ShimmerItemTransmutationEvent.Pre event) {
         ItemEntity source = event.getSource();
         if (source.getItem().is(ConsumableItems.SPARKLE_SLIME_BALLOON.get()) && source.level() instanceof ServerLevel level) {
@@ -183,6 +177,7 @@ public final class ItemEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void shimmerItemTransmutation$Post(ShimmerItemTransmutationEvent.Post event) {
         if (event.getTargets() == null) return;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();

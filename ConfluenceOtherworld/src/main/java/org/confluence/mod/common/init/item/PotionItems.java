@@ -23,8 +23,6 @@ import java.util.function.Supplier;
 
 
 public class PotionItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BottleItem> BOTTLE = registerItem("bottle", "玻璃瓶", BottleItem::new);

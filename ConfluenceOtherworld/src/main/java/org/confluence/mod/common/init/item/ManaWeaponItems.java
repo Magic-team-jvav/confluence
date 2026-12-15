@@ -21,8 +21,6 @@ import java.util.function.Supplier;
 
 
 public class ManaWeaponItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     // 魔法武器数值参考为 原数值÷2 +5 为基础值

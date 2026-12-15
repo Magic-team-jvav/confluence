@@ -43,8 +43,6 @@ import java.util.function.Supplier;
 /// 自动挥舞由 {@link ModTags.Items#AUTO_ATTACK_WHITELIST} 判断。
 /// 特殊横扫由 {@link SwordDefinition.Builder#specialSweep(float)} 配置。
 public class SwordItems {
-    public static void init() {}
-
     /// 星怒弹幕的交叉面片外观；星泣 / 星乐 / 星惧的坠星复用同一份外观。
     public static final SwordProjectileAppearance.Cross STAR_FURY_APPEARANCE = new SwordProjectileAppearance.Cross(
             Confluence.asResource("textures/entity/projectile/star_fury_projectile.png"), 0xFFFFFFFF, 2.0F, 18.0F, 10);

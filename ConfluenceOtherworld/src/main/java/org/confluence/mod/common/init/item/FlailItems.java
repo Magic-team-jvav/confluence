@@ -14,8 +14,6 @@ import java.util.function.Supplier;
 
 /// 连枷物品注册
 public class FlailItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     /// 致伤球

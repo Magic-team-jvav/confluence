@@ -14,8 +14,6 @@ import java.util.function.Supplier;
 
 
 public class PetItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<StorageCompanionItem<ChesterEntity>> CHESTER_STAFF = registerItemWithEnglishName("chester_staff", "眼骨", "Eye Bone", () -> new StorageCompanionItem<>(new Item.Properties(), ModEntities.CHESTER));

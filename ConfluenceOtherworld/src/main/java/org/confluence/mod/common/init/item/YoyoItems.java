@@ -12,8 +12,6 @@ import java.util.function.Supplier;
 
 
 public class YoyoItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
     public static final PortDeferredItem<YoyoItem> AMAZON = register("amazon", "亚马逊球", ModRarity.ORANGE, 7F, 13.4375F, 2.4375F, 8, 3.75F);
     public static final PortDeferredItem<YoyoItem> ARTERY = register("artery", "血脉球", ModRarity.BLUE, 6.5F, 12.9375F, 2.25F, 6, 4F);

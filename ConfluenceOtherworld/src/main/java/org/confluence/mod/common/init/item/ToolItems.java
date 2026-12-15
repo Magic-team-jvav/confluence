@@ -30,8 +30,6 @@ import java.util.function.Supplier;
 
 
 public class ToolItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BossTargetSelectorItem> BOSS_TARGET_SELECTOR = registerItemWithEnglishName("boss_target_selector", "BOSS创造模式仇恨", "BOSS Creative Mode Aggro", BossTargetSelectorItem::new);

@@ -10,8 +10,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 
 public class LanceItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BaseLanceItem> JOUSTING_LANCE = register("jousting_lance", "骑枪", ModRarity.LIGHT_RED, 4, 9, 32, 1.5);

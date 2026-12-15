@@ -15,18 +15,14 @@ import org.confluence.mod.common.wind.WindField;
 import org.confluence.mod.common.worldgen.TheEndBiomeHolder;
 import org.confluence.mod.common.worldgen.biome.injector.ConfluenceBiomeInjector;
 import org.confluence.mod.util.OverworldUtils;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventPriority;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 
+@PortEventBusSubscriber
 public final class ServerEvents {
-    public static void init() {
-        PortEventHandler.addListener(PortEventPriority.LOWEST, ServerEvents::serverAboutToStart);
-        PortEventHandler.addListener(ServerEvents::serverStarted);
-        PortEventHandler.addListener(ServerEvents::serverStopping);
-        PortEventHandler.addListener(ServerEvents::serverStopped);
-    }
-
-    public static void serverAboutToStart(ServerAboutToStartEvent event) {
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
+    public static void serverAboutToStart$Lowest(ServerAboutToStartEvent event) {
         NetworkService.INSTANCE.onServerStart();
         MinecraftServer server = event.getServer();
         if (Confluence.THE_END_BIOMES) {
@@ -36,11 +32,13 @@ public final class ServerEvents {
         ConfluenceBiomeInjector.install(server);
     }
 
+    @PortSubscribeEvent
     public static void serverStarted(ServerStartedEvent event) {
         KillBoard.INSTANCE.updateProgressFromKills();
         GameEventSystem.INSTANCE.open(event.getServer());
     }
 
+    @PortSubscribeEvent
     public static void serverStopping(ServerStoppingEvent event) {
         GameEventSystem.INSTANCE.close(event.getServer());
         if (Confluence.THE_END_BIOMES) {
@@ -51,6 +49,7 @@ public final class ServerEvents {
         WindField.reset();
     }
 
+    @PortSubscribeEvent
     public static void serverStopped(ServerStoppedEvent event) {
         PathService.INSTANCE.onServerStop();
         NetworkService.INSTANCE.onServerStop();

@@ -17,10 +17,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.confluence.terra_curio.mixin.client.accessor.MinecraftAccessor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.wrapper.PortEnvironment;
 
 import java.util.function.Function;
 
@@ -58,7 +58,7 @@ public class SingleItemStackSwapperBlock extends Block {
                 }
                 return InteractionResult.CONSUME;
             }
-        } else if (FMLEnvironment.dist.isClient()) {
+        } else if (PortEnvironment.isPhysicalClient()) {
             ((MinecraftAccessor) Minecraft.getInstance()).setRightClickDelay(1);
         }
         return InteractionResult.SUCCESS;

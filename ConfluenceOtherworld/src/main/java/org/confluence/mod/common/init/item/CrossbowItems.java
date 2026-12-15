@@ -11,8 +11,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 
 public class CrossbowItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     // 弩

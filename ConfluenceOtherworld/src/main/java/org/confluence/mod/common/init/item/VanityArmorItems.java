@@ -26,8 +26,6 @@ import java.util.function.Supplier;
 
 
 public class VanityArmorItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
     public static final List<BaseDyeItem> COLORED_DYE_ITEMS = new ArrayList<>();
 

@@ -46,8 +46,6 @@ import static net.minecraft.world.level.block.Blocks.LANTERN;
 import static org.confluence.mod.common.init.block.ModBlocks.BLOCK_ENTITIES;
 
 public class FunctionalBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
     static List<PortDeferredBlock<? extends Block>> MECHANICAL_BLOCKS = new ArrayList<>();
 

@@ -33,8 +33,6 @@ import java.util.function.Supplier;
 
 
 public class ConsumableItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<ManaCrystalItem> MANA_CRYSTAL = registerItem("mana_crystal", "魔力水晶", ManaCrystalItem::new);

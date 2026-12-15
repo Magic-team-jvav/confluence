@@ -16,8 +16,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 /// 弓箭位置修正参考[ArrowInBowRenderer]
 public class BowItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     // 短弓

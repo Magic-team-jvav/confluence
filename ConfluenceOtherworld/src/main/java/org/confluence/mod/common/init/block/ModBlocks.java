@@ -43,18 +43,17 @@ import java.util.function.Function;
 import static net.minecraft.world.level.block.Blocks.STONE;
 
 public final class ModBlocks {
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
-        NatureBlocks.BLOCK_ENTITIES.register(eventBus);
-        ChestBlocks.init();
-        CrateBlocks.init();
-        DecorativeBlocks.init();
-        FunctionalBlocks.init();
-        NatureBlocks.init();
-        OreBlocks.init();
-        PotBlocks.init();
-        StatueBlocks.init();
-        TorchBlocks.init();
+        ChestBlocks.BLOCKS.register();
+        CrateBlocks.BLOCKS.register();
+        DecorativeBlocks.BLOCKS.register();
+        FunctionalBlocks.BLOCKS.register();
+        NatureBlocks.BLOCKS.register();
+        OreBlocks.BLOCKS.register();
+        PotBlocks.BLOCKS.register();
+        StatueBlocks.BLOCKS.register();
+        TorchBlocks.BLOCKS.register();
     }
 
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);

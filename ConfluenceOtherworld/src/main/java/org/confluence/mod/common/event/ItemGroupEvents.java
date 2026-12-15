@@ -6,13 +6,12 @@ import org.confluence.mod.common.init.ModTabs;
 import org.confluence.mod.common.init.block.*;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.terra_curio.common.init.TCItems;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 
+@PortEventBusSubscriber
 public final class ItemGroupEvents {
-    public static void init() {
-        PortEventHandler.addListener(ItemGroupEvents::customGroupItemIcon);
-    }
-
+    @PortSubscribeEvent
     private static void customGroupItemIcon(CustomGroupItemIconEvent event) {
         event.register(ModTabs.NATURAL_BLOCKS.getKey(), helper -> {
             helper.register(Confluence.asResource("ebony"), NatureBlocks.EBONY_LOG_BLOCKS.LOG.toStack());

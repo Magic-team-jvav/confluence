@@ -52,27 +52,16 @@ import org.confluence.mod.util.ModUtils;
 import org.confluence.terra_curio.api.event.RegisterAccessoriesComponentUnitValueTypeLocalSyncEvent;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_curio.common.init.TCTabs;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.event.PortEventPriority;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.entity.PortRegisterSpawnPlacementsEvent;
 import org.mesdag.portlib.event.other.PortBlockEntityTypeAddBlocksEvent;
 
+@PortEventBusSubscriber
 public final class ModEvents {
-    public static void init() {
-        PortEventHandler.addListener(ModEvents::commonSetup);
-        PortEventHandler.addListener(ModEvents::modConfig$Loading);
-        PortEventHandler.addListener(ModEvents::modConfig$Reloading);
-        PortEventHandler.addListener(ModEvents::loadComplete);
-        PortEventHandler.addListener(ModEvents::addPackFinders);
-        PortEventHandler.addListener(ModEvents::entityAttributeCreation);
-        PortEventHandler.addListener(ModEvents::registerAccessoriesComponentUnitValueTypeLocalSync);
-        PortEventHandler.addListener(PortEventPriority.LOW, ModEvents::buildCreativeModeTabContents);
-        PortEventHandler.addListener(ModEvents::blockEntityTypeAddBlocks);
-        PortEventHandler.addListener(ModEvents::registerBestiaryKeys);
-        PortEventHandler.addListener(PortEventPriority.LOW, ModEvents::registerSpawnReplacements);
-        PortEventHandler.addListener(ModEvents::registerEvilMaterialReplaces);
-    }
-
+    @PortSubscribeEvent
     private static void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             // 原版攻击伤害默认不向客户端同步，武器面板需要读取服务端的装备和状态加成。
@@ -82,7 +71,6 @@ public final class ModEvents {
             Confluence.registerGameRules();
             ModFluids.registerInteraction();
             ModFluids.registerShimmerTransform();
-            //            ModBiomes.registerRegionAndSurface();
             ModBiomes.registerRegionAndSurface();
             if (ModStartupConfigs.forceAllowWipItemsDisplayInCreativeModeTab()) {
                 WipNotDisplayOutput.forceAllow();
@@ -109,12 +97,14 @@ public final class ModEvents {
         });
     }
 
+    @PortSubscribeEvent
     private static void modConfig$Loading(ModConfigEvent.Loading event) {
         if (event.getConfig().getType() == ModConfig.Type.COMMON && Confluence.MODID.equals(event.getConfig().getModId())) {
             ModCommonConfigs.onLoad();
         }
     }
 
+    @PortSubscribeEvent
     private static void modConfig$Reloading(ModConfigEvent.Reloading event) {
         if (event.getConfig().getType() == ModConfig.Type.COMMON && Confluence.MODID.equals(event.getConfig().getModId())) {
             ModCommonConfigs.onLoad();
@@ -122,6 +112,7 @@ public final class ModEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void loadComplete(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
             LogBlockSet.wrapStrip();
@@ -150,6 +141,7 @@ public final class ModEvents {
         });
     }
 
+    @PortSubscribeEvent
     private static void addPackFinders(AddPackFindersEvent event) {
         if (event.getPackType() == PackType.CLIENT_RESOURCES) {
             IModFile modFile = ModList.get().getModFileById(Confluence.MODID).getFile();
@@ -192,14 +184,17 @@ public final class ModEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void entityAttributeCreation(EntityAttributeCreationEvent event) {
         ModEntities.registerAttributes(event);
     }
 
+    @PortSubscribeEvent
     private static void registerAccessoriesComponentUnitValueTypeLocalSync(RegisterAccessoriesComponentUnitValueTypeLocalSyncEvent event) {
         AccessoryItems.AFK_INDEX = event.register(AccessoryItems.$AFK);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void buildCreativeModeTabContents(BuildCreativeModeTabContentsEvent event) {
         if (event.getTab() == TCTabs.ACCESSORIES.get()) {
             WipNotDisplayOutput output = new WipNotDisplayOutput(event);
@@ -261,6 +256,7 @@ public final class ModEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void blockEntityTypeAddBlocks(PortBlockEntityTypeAddBlocksEvent event) {
         event.modify(BlockEntityType.BRUSHABLE_BLOCK, OreBlocks.OPAL_ORE.get());
         event.modify(BlockEntityType.SIGN, LogBlockSet.getSignBlocks());
@@ -269,6 +265,7 @@ public final class ModEvents {
         event.modify(BlockEntityType.CAMPFIRE, FunctionalBlocks.LIFE_CAMPFIRE.get());
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void registerSpawnReplacements(PortRegisterSpawnPlacementsEvent event) {
         CreatureSpawnPlacements.register(event);
 //        event.register(ModEntities.INVERSE_ENDERMAN.get(), InverseEntityType.ON_CEIL, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, InverseEnderMan::checkInverseEnderManSpawnRules, PortRegisterSpawnPlacementsEvent.Operation.REPLACE);
@@ -277,6 +274,7 @@ public final class ModEvents {
         PortEventHandler.postEvent(new RegisterBestiaryKeyEvent());
     }
 
+    @PortSubscribeEvent
     private static void registerBestiaryKeys(RegisterBestiaryKeyEvent event) {
         event.register(CritterEntities.BUNNY.get(), (type, bunny) -> {
             var variant = bunny.getBunnyVariant();
@@ -298,12 +296,9 @@ public final class ModEvents {
         event.register(MonsterEntities.DEMON_EYE.get(), (type, eye) -> type.getDescriptionId() + '.' + eye.getVariant().getSerializedName());
     }
 
+    @PortSubscribeEvent
     private static void registerEvilMaterialReplaces(RegisterEvilMaterialReplacesEvent event) {
         event.register(MaterialItems.DEMONITE_INGOT, MaterialItems.CRIMTANE_INGOT);
         event.register(NatureBlocks.VILE_MUSHROOM, NatureBlocks.VICIOUS_MUSHROOM);
     }
-
-//    private static void registerConfigurationTasks (PortRegisterConfigurationTasksEvent event){
-//        event.register(new AchievementsTask(event.getListener()));
-//    }
 }

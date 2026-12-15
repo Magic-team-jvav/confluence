@@ -10,14 +10,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -42,7 +40,6 @@ import org.confluence.lib.api.event.PlayerNaturalHealEvent;
 import org.confluence.lib.api.event.SwitchItemFunctionEvent;
 import org.confluence.lib.common.event.LibGameEvents;
 import org.confluence.lib.common.item.ColoredItem;
-import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.api.event.item.CustomMimicSummonKeyEvent;
 import org.confluence.mod.api.event.player.AfterFlushArmorSetBonusEvent;
 import org.confluence.mod.api.event.player.GetArmorSetBonusDataEvent;
@@ -68,15 +65,12 @@ import org.confluence.mod.common.entity.minecart.BaseMinecartEntity;
 import org.confluence.mod.common.entity.monster.BaseMimic;
 import org.confluence.mod.common.entity.mount.MountManager;
 import org.confluence.mod.common.entity.npc.BaseNPC;
-import org.confluence.mod.common.entity.npc.TownSlimeNPC;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.armor.ArmorSetBonusKey;
 import org.confluence.mod.common.init.armor.ModArmorBonus;
 import org.confluence.mod.common.init.block.NatureBlocks;
-import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
 import org.confluence.mod.common.init.entity.MonsterEntities;
-import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.*;
@@ -91,8 +85,10 @@ import org.confluence.mod.network.s2c.AchievementsDataSyncPacketS2C;
 import org.confluence.mod.network.s2c.VisibilityPacketS2C;
 import org.confluence.mod.util.*;
 import org.confluence.terra_curio.util.TCUtils;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.event.PortEventPriority;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.entity.player.*;
 import org.mesdag.portlib.wrapper.common.extensions.IPortParticleUtilsExtension;
 import org.mesdag.portlib.wrapper.common.util.PortTriState;
@@ -100,41 +96,9 @@ import org.mesdag.portlib.wrapper.world.PortItemInteractionResult;
 
 import static org.confluence.mod.api.event.player.MinecartAbilityEvent.RightClickRailBlock;
 
+@PortEventBusSubscriber
 public final class PlayerEvents {
-    public static void init() {
-        PortEventHandler.addListener(PlayerEvents::itemFished);
-        PortEventHandler.addListener(PlayerEvents::loggedIn);
-        PortEventHandler.addListener(PlayerEvents::loggedOut);
-        PortEventHandler.addListener(PlayerEvents::interact$LeftClickBlock);
-        PortEventHandler.addListener(PlayerEvents::interact$RightClickBlock);
-        PortEventHandler.addListener(PlayerEvents::interact$EntityInteract);
-        PortEventHandler.addListener(PlayerEvents::itemEntityPickup$Pre);
-        PortEventHandler.addListener(PlayerEvents::itemEntityPickup$Post);
-        PortEventHandler.addListener(PlayerEvents::interact$RightClickItem);
-        PortEventHandler.addListener(PlayerEvents::useItemOnBlock);
-        PortEventHandler.addListener(PlayerEvents::attackEntity);
-        PortEventHandler.addListener(PlayerEvents::cloneE);
-        PortEventHandler.addListener(PlayerEvents::respawn);
-        PortEventHandler.addListener(PlayerEvents::harvestCheck);
-        PortEventHandler.addListener(PlayerEvents::advancementEarn);
-        PortEventHandler.addListener(PlayerEvents::advancementProgress);
-        PortEventHandler.addListener(PlayerEvents::startTracking);
-        PortEventHandler.addListener(PlayerEvents::changedDimension);
-        PortEventHandler.addListener(PlayerEvents::container$Close);
-        PortEventHandler.addListener(PlayerEvents::canSleep);
-        PortEventHandler.addListener(PlayerEvents::canContinueSleeping);
-        PortEventHandler.addListener(PlayerEvents::canSpawnPhantom);
-        PortEventHandler.addListener(PlayerEvents::naturalHeal);
-        PortEventHandler.addListener(PlayerEvents::bonemeal);
-        PortEventHandler.addListener(PlayerEvents::afterFlushArmorSetBonus);
-        PortEventHandler.addListener(PlayerEvents::switchItemFunction$Post);
-        PortEventHandler.addListener(PlayerEvents::rightClickRailBlock);
-        PortEventHandler.addListener(PlayerEvents::dismountOnMinecart);
-        PortEventHandler.addListener(PortEventPriority.HIGHEST, PlayerEvents::getArmorSetBonus);
-        PortEventHandler.addListener(PlayerEvents::customPickupRange);
-        PortEventHandler.addListener(PlayerEvents::soulCollection);
-    }
-
+    @PortSubscribeEvent
     private static void loggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         ServerPlayer player = (ServerPlayer) event.getEntity();
         PermanentUpgrade.restore(player);
@@ -167,6 +131,7 @@ public final class PlayerEvents {
         PlayerUtils.askForSoftcore(player);
     }
 
+    @PortSubscribeEvent
     private static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         ServerPlayer player = (ServerPlayer) event.getEntity();
         MountManager.dismiss(player);
@@ -175,6 +140,7 @@ public final class PlayerEvents {
         ModCommonConfigs.reset();
     }
 
+    @PortSubscribeEvent
     private static void interact$LeftClickBlock(PortPlayerInteractEvent.LeftClickBlock event) {
         if (ElixirEffects.isPetrified(event.getEntity())) {
             event.setCanceled(true);
@@ -187,6 +153,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void interact$RightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (ElixirEffects.isPetrified(event.getEntity())) {
             event.setCanceled(true);
@@ -265,6 +232,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void interact$EntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (ElixirEffects.isPetrified(event.getEntity())) {
             event.setCanceled(true);
@@ -284,6 +252,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void itemEntityPickup$Pre(PortItemEntityPickupEvent.Pre event) {
 // 不用管这个       // Forge 事件可能收到自定义 Player 实现；服务端附件逻辑只处理真实服务端玩家。
 //        if (!(event.getPlayer() instanceof ServerPlayer player)) {
@@ -325,6 +294,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void itemEntityPickup$Post(PlayerEvent.ItemPickupEvent event) {
 // 不用管这个       if (!(event.getEntity() instanceof ServerPlayer player)) {
 //            return;
@@ -337,6 +307,7 @@ public final class PlayerEvents {
     }
 
 
+    @PortSubscribeEvent
     private static void itemFished(ItemFishedEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         FishingHook hook = event.getHookEntity();
@@ -353,41 +324,13 @@ public final class PlayerEvents {
         // 任务鱼已在收竿流程中优先选出，血月生物不得再清空它。
         boolean questCatch = AnglerData.INSTANCE.hasValidQuest() && event.getDrops().stream()
                 .anyMatch(stack -> stack.is(AnglerData.INSTANCE.getQuestFish()));
-        boolean caughtMob = !questCatch && tryCatchBloodMoonMob(player, hook, session);
+        boolean caughtMob = !questCatch && PlayerUtils.tryCatchBloodMoonMob(player, hook, session);
         if (caughtMob) event.getDrops().clear();
         if (session != null && (caughtMob || !event.getDrops().isEmpty()))
             session.consumeBait(player);
     }
 
-    /// 血月夜晚的水中捕获可替换为生物；仅成功生成时返回 true，失败则保留原鱼获。
-    private static boolean tryCatchBloodMoonMob(ServerPlayer player, FishingHook hook, FishingSession session) {
-        if (!BloodMoonGameEvent.INSTANCE.started() || LibDateUtils.isDay(player.level())
-                || !hook.getInBlockState().getFluidState().is(FluidTags.WATER)) return false;
-        boolean chumCaster = session != null && session.rod().is(FishingPoleItems.CHUM_CASTER.get());
-        if (player.getRandom().nextInt(chumCaster ? 3 : 6) != 0) return false;
-        // 尚未解锁的暴躁史莱姆占生物捕获的 1/5；已解锁时继续选择敌怪。
-        if (player.getRandom().nextInt(5) == 0) {
-            TownSlimeNPC slime = TownSlimeNPC.unlock(player.serverLevel(), NpcEntities.SURLY_SLIME.get(), hook.position());
-            if (slime != null) {
-                slime.setDeltaMovement(player.position().subtract(slime.position()).normalize().scale(0.4));
-                return true;
-            }
-        }
-        var eyeFish = MonsterEntities.WANDERING_EYE_FISH.get();
-        var merman = MonsterEntities.ZOMBIE_MERMAN.get();
-        boolean allowEyeFish = DevelopmentSpawnPolicy.allowsAutomaticSpawn(eyeFish);
-        boolean allowMerman = DevelopmentSpawnPolicy.allowsAutomaticSpawn(merman);
-        if (!allowEyeFish && !allowMerman) return false;
-        // TODO 僵尸人鱼完成后取消注册处的 developmentOnly；两种可生成时各占一半。
-        // TODO 困难模式补齐血浆哥布林鲨鱼、血鳗鱼、恐惧鹦鹉螺：前四种各 22.5%，鹦鹉螺 10%。
-        var type = allowEyeFish && (!allowMerman || player.getRandom().nextBoolean()) ? eyeFish : merman;
-        var enemy = type.spawn(player.serverLevel(), hook.blockPosition(), MobSpawnType.EVENT);
-        if (enemy == null) return false;
-        enemy.setTarget(player);
-        enemy.setDeltaMovement(player.position().subtract(enemy.position()).normalize().scale(0.35));
-        return true;
-    }
-
+    @PortSubscribeEvent
     private static void interact$RightClickItem(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
         if (player.isSpectator()) return;
@@ -402,6 +345,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void useItemOnBlock(PortUseItemOnBlockEvent event) {
         ItemStack stack = event.getItemStack();
         Player player = event.getPlayer();
@@ -424,6 +368,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void attackEntity(AttackEntityEvent event) {
         if (ElixirEffects.isPetrified(event.getEntity())) {
             event.setCanceled(true);
@@ -440,6 +385,7 @@ public final class PlayerEvents {
         SoulcererUtils.soulKnifeReach(event);
     }
 
+    @PortSubscribeEvent
     private static void cloneE(PlayerEvent.Clone event) {
         Player old = event.getOriginal();
         Player neo = event.getEntity();
@@ -452,6 +398,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         ServerPlayer player = (ServerPlayer) event.getEntity();
         MountManager.dismiss(player);
@@ -464,6 +411,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void harvestCheck(PlayerEvent.HarvestCheck event) {
         ItemStack itemStack = event.getEntity().getMainHandItem();
         if (!itemStack.isEmpty() && itemStack.is(ItemTags.PICKAXES)) {
@@ -471,6 +419,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void advancementEarn(AdvancementEvent.AdvancementEarnEvent event) {
         Advancement advancement = event.getAdvancement();
         ServerPlayer player = (ServerPlayer) event.getEntity();
@@ -481,10 +430,12 @@ public final class PlayerEvents {
     }
 
     /// 成就进度变化时增量同步该成就，标题界面的成就界面据此展示已完成状态。
+    @PortSubscribeEvent
     private static void advancementProgress(AdvancementEvent.AdvancementProgressEvent event) {
         AchievementsDataSyncPacketS2C.sendToPlayer((ServerPlayer) event.getEntity(), event.getAdvancement().getId());
     }
 
+    @PortSubscribeEvent
     private static void startTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target) {
             ServerPlayer sendTo = (ServerPlayer) event.getEntity();
@@ -494,16 +445,15 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         ServerPlayer player = (ServerPlayer) event.getEntity();
-        ServerLevel previousLevel = player.server.getLevel(event.getFrom());
-        if (previousLevel != null) {
-        }
         MountManager.dismiss(player);
         PlayerUtils.flushLocalData(player, player);
         PlayerUtils.syncPlayerData(player);
     }
 
+    @PortSubscribeEvent
     private static void container$Close(PlayerContainerEvent.Close event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         IMinecraftServer server = IMinecraftServer.of(player.server);
@@ -552,6 +502,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void canSleep(PortCanPlayerSleepEvent event) {
         if (!ModCommonConfigs.ALLOW_SLEEP_DURING_BLOOD_MOON.get() && BloodMoonGameEvent.INSTANCE.started()) {
             event.setProblem(Player.BedSleepingProblem.NOT_SAFE);
@@ -560,12 +511,14 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void canContinueSleeping(PortCanContinueSleepingEvent event) {
         if (event.mayContinueSleeping() && !ModCommonConfigs.ALLOW_SLEEP_DURING_BLOOD_MOON.get() && BloodMoonGameEvent.INSTANCE.started()) {
             event.setContinueSleeping(false);
         }
     }
 
+    @PortSubscribeEvent
     private static void canSpawnPhantom(PlayerSpawnPhantomsEvent event) {
         if (ModSecretSeeds.NEVER_SLEEP.match(((ServerPlayer) event.getEntity()).server)) {
             event.setResult(PortPlayerSpawnPhantomsEvent.Result.ALLOW);
@@ -575,12 +528,14 @@ public final class PlayerEvents {
     /// 阻止自然回血的药水效果，已改为使用EffectCure，并提取到Lib了
     ///
     /// [LibGameEvents#playerNaturalHeal]
+    @PortSubscribeEvent
     private static void naturalHeal(PlayerNaturalHealEvent event) {
         if (PlayerUtils.skipHealIfOnFire(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
+    @PortSubscribeEvent
     private static void bonemeal(BonemealEvent event) {
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
@@ -624,6 +579,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void afterFlushArmorSetBonus(AfterFlushArmorSetBonusEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerUtils.flushPrimitiveValueData(player);
@@ -632,6 +588,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void switchItemFunction$Post(SwitchItemFunctionEvent.Post event) {
         Player player = event.getEntity();
         if (player instanceof ServerPlayer serverPlayer) {
@@ -648,6 +605,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void rightClickRailBlock(MinecartAbilityEvent.RightClickRailBlock event) {
         AbstractMinecart minecart = event.getMinecart();
         if (minecart != null) return;
@@ -670,13 +628,15 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void dismountOnMinecart(MinecartAbilityEvent.DismountOnMinecart event) {
         if (event.getMinecartItem() == null && event.getMinecart().getMinecartType() == AbstractMinecart.Type.RIDEABLE) {
             event.setMinecartItem(IAbstractMinecart.of(event.getMinecart()).confluence$getDropItem().getDefaultInstance());
         }
     }
 
-    private static void getArmorSetBonus(GetArmorSetBonusDataEvent event) {
+    @PortSubscribeEvent(priority = PortEventPriority.HIGHEST)
+    private static void getArmorSetBonus$Highest(GetArmorSetBonusDataEvent event) {
         ArmorSetBonusKey key = event.getKey();
         if (key.chest().builtInRegistryHolder().is(ModTags.Items.ROBE)) {
             if (key.head() == ArmorItems.WIZARD_HAT.get()) {
@@ -687,6 +647,7 @@ public final class PlayerEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void customPickupRange(CustomPickupRangeEvent event) {
         Player player = event.getEntity();
         event.addRange(PlayerUtils.MANA_RANGE, TCUtils.getValue(player, AccessoryItems.MANA$PICKUP$RANGE).getA(), stack -> stack.is(ModTags.Items.PROVIDE_MANA));
@@ -694,6 +655,7 @@ public final class PlayerEvents {
         event.addRange(PlayerUtils.HEART_RANGE, ModEffects.getHeartReachRange(player), stack -> stack.is(ModTags.Items.PROVIDE_LIFE));
     }
 
+    @PortSubscribeEvent
     private static void soulCollection(SoulCollectionEvent event) {
         SoulcererUtils.soulBowExtraSoul(event);
         SoulcererUtils.soulKnifeExtraSoul(event);

@@ -13,13 +13,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 import java.util.function.Supplier;
 
 public final class MountItems {
-    private MountItems() {
-    }
-
-    /// 触发类加载，使 PortLib 收集本类的延迟注册项。
-    public static void init() {
-    }
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<Item> FUZZY_CARROT = registerItem("fuzzy_carrot", "绒毛胡萝卜", () -> new CustomRarityItem(new Item.Properties().stacksTo(1), ModRarity.ORANGE));

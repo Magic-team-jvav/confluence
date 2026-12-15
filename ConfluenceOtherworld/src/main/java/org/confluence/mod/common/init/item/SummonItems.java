@@ -26,9 +26,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 
-public class SummonItems {
-    public static void init() {}
-    // 取wiki 75%的数值为基础再调
+public class SummonItems {    // 取wiki 75%的数值为基础再调
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<SummonerWeaponItem<FinchMinion>> FINCH_STAFF = registerItem("finch_staff", "雀杖", () -> new SummonerWeaponItem<>(

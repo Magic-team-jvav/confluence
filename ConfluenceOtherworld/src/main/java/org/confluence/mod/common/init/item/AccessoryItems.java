@@ -38,8 +38,6 @@ import static org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttribut
 
 @SuppressWarnings("unused")
 public class AccessoryItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final ValueType.UnitType LUCKY$COIN = ValueType.ofUnit("lucky_coin");

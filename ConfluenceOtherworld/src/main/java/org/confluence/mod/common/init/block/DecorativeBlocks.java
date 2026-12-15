@@ -32,8 +32,6 @@ import java.util.function.Function;
 import static net.minecraft.world.level.block.Blocks.*;
 
 public class DecorativeBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
     public static final List<PortDeferredBlock<RelicBlock>> RELIC_BLOCKS = new ArrayList<>();
 

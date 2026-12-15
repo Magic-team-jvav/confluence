@@ -21,8 +21,6 @@ import static org.confluence.mod.common.entity.minecart.BaseMinecartEntity.*;
 
 @SuppressWarnings("unchecked")
 public class MinecartItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BaseMinecartItem> MECHANICAL_CART = registerItem("mechanical_cart", "机械矿车", () -> new BaseMinecartItem(new Item.Properties().fireResistant(), ModRarity.EXPERT, Types.MECHANICAL, MechanicalCartEntity::new));

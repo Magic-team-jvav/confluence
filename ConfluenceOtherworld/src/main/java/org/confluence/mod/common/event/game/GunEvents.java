@@ -8,16 +8,14 @@ import org.confluence.mod.common.item.gun.ManaGunItem;
 import org.confluence.mod.common.item.gun.SpaceGunItem;
 import org.confluence.mod.common.item.gun.StarCannonItem;
 import org.confluence.mod.network.s2c.BulletImpactPacketS2C;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 
 import java.util.List;
 
+@PortEventBusSubscriber
 public final class GunEvents {
-    public static void init() {
-        PortEventHandler.addListener(GunEvents::createProjectile);
-        PortEventHandler.addListener(GunEvents::bulletImpact);
-    }
-
+    @PortSubscribeEvent
     private static void createProjectile(GunEvent.ProjectileCreation event) {
         if (event.getGun() instanceof StarCannonItem starCannon) {
             event.setProjectiles(List.of(starCannon.createProjectile(event.getContext().shooter(), event.getContext().ammo())));
@@ -38,6 +36,7 @@ public final class GunEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void bulletImpact(BulletEvent.HitEvent event) {
         if (!event.getBulletEntity().level().isClientSide) {
             BulletImpactPacketS2C.send(event.getBulletEntity(), event.getHitResult().getLocation());

@@ -17,8 +17,6 @@ import java.util.function.Supplier;
 
 
 public class BoomerangItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BoomerangItem> ENCHANTED_BOOMERANG = register("enchanted_boomerang", "附魔回旋镖", 6.6F, 1.55F, 1.55F, 15, 10, 1, 1, false, 300);

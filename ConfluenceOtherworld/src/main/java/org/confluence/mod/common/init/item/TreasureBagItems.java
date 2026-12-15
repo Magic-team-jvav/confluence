@@ -26,8 +26,6 @@ import java.util.function.Supplier;
 
 
 public class TreasureBagItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<TreasureBagItem> KING_SLIME_TREASURE_BAG = registerItem("king_slime_treasure_bag", "史莱姆王宝藏袋", () -> new TreasureBagItem(Confluence.asResource("treasure_bag/king_slime"), ModRarity.BLUE));

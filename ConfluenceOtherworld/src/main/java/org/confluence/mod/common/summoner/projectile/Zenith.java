@@ -11,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
@@ -28,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import org.mesdag.portlib.client.PortDeltaTicker;
 import org.mesdag.portlib.network.codec.PortByteBufCodecs;
 import org.mesdag.portlib.network.codec.PortStreamCodec;
+import org.mesdag.portlib.wrapper.PortEnvironment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -110,7 +110,7 @@ public class Zenith extends AttachmentEntity implements IEntityCollision<Zenith>
     }
 
     public Ellipse getRenderEllipse() {
-        return getRenderEllipse(FMLEnvironment.dist.isClient() ? PortDeltaTicker.INSTANCE.getGameTimeDeltaPartialTick(true) : 1.0F);
+        return getRenderEllipse(PortEnvironment.isPhysicalClient() ? PortDeltaTicker.INSTANCE.getGameTimeDeltaPartialTick(true) : 1.0F);
     }
 
     public Ellipse getRenderEllipse(float partialTick) {

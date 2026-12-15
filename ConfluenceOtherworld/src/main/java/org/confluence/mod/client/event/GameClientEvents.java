@@ -118,64 +118,26 @@ import org.confluence.terra_curio.api.event.PlayerAboutToAutoAttackEvent;
 import org.confluence.terra_curio.api.event.PlayerEmptyAutoAttackEvent;
 import org.lwjgl.glfw.GLFW;
 import org.mesdag.portlib.client.gui.components.PortImageButton;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventPriority;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.client.PortAddAttributeTooltipsEvent;
 import org.mesdag.portlib.event.client.PortInputEvent;
+import org.mesdag.portlib.wrapper.PortEnvironment;
 import software.bernie.geckolib.event.GeoRenderEvent;
 
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
+@PortEventBusSubscriber(value = PortEnvironment.CLIENT)
 public final class GameClientEvents {
-    public static void init() {
-        ClientWeaponInputManager.init();
-        PortEventHandler.addListener(PortEventPriority.LOWEST, GameClientEvents::livingEntityUseItem$Stop);
-        PortEventHandler.addListener(GameClientEvents::clientTick$Pre);
-        PortEventHandler.addListener(GameClientEvents::clientTick$Post);
-        PortEventHandler.addListener(GameClientEvents::playerTick$Post);
-        PortEventHandler.addListener(GameClientEvents::clientPlayerNetwork$LoggingIn);
-        PortEventHandler.addListener(GameClientEvents::clientPlayerNetwork$LoggingOut);
-        PortEventHandler.addListener(GameClientEvents::input$InteractionKeyMappingTriggered);
-        PortEventHandler.addListener(GameClientEvents::input$MouseButtonPre);
-        PortEventHandler.addListener(GameClientEvents::input$MouseScrolling);
-        PortEventHandler.addListener(GameClientEvents::renderGuiLayer$Pre);
-        PortEventHandler.addListener(GameClientEvents::customizeGuiOverlay$BossEventProgress);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, GameClientEvents::renderTooltip$GatherComponents);
-        PortEventHandler.addListener(GameClientEvents::renderSelectedItemName);
-        PortEventHandler.addListener(GameClientEvents::itemToolTip);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, WeaponTooltip::update);
-        PortEventHandler.addListener(PortEventPriority.LOW, GameClientEvents::addAttributeTooltips);
-        PortEventHandler.addListener(GameClientEvents::movementInputUpdate);
-        PortEventHandler.addListener(GameClientEvents::renderLevelStage);
-        PortEventHandler.addListener(GameClientEvents::screen$Render$Post);
-        PortEventHandler.addListener(GameClientEvents::renderGui$Post);
-        PortEventHandler.addListener(GameClientEvents::screen$Init$Post);
-        PortEventHandler.addListener(GameClientEvents::renderLiving$Post);
-        PortEventHandler.addListener(GameClientEvents::geoRender$Entity$Post);
-        PortEventHandler.addListener(GameClientEvents::renderPlayer$Pre);
-        PortEventHandler.addListener(GameClientEvents::renderArm);
-        PortEventHandler.addListener(GameClientEvents::onGatherEffectScreenTooltips);
-        PortEventHandler.addListener(GameClientEvents::playerInteract$LeftClickEmpty);
-        PortEventHandler.addListener(GameClientEvents::playerInteract$LeftClickBlock);
-        PortEventHandler.addListener(GameClientEvents::playerInteract$RightClickItem);
-        PortEventHandler.addListener(GameClientEvents::playerEmptyAutoAttack);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, GameClientEvents::playerAboutToAutoAttack);
-        PortEventHandler.addListener(GameClientEvents::afterFlushArmorSetBonus);
-        PortEventHandler.addListener(GameClientEvents::bullet$ImpactEffect);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, GameClientEvents::viewport$RenderFog$Lowest);
-        PortEventHandler.addListener(GameClientEvents::viewport$ComputeFogColor);
-        PortEventHandler.addListener(GameClientEvents::viewport$RenderFog);
-        PortEventHandler.addListener(GameClientEvents::viewport$ComputeCameraAngles);
-        PortEventHandler.addListener(GameClientEvents::level$Unload);
-        PortEventHandler.addListener(GameClientEvents::playSound);
-    }
-
+    @PortSubscribeEvent
     private static void customizeGuiOverlay$BossEventProgress(CustomizeGuiOverlayEvent.BossEventProgress event) {
         CustomBossBarRenderer.render(event);
     }
 
+    @PortSubscribeEvent
     private static void clientTick$Pre(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
         Minecraft minecraft = Minecraft.getInstance();
@@ -206,6 +168,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void clientTick$Post(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
@@ -252,28 +215,33 @@ public final class GameClientEvents {
         WeatherHandler.handle();
     }
 
-    private static void livingEntityUseItem$Stop(LivingEntityUseItemEvent.Stop event) {
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
+    private static void livingEntityUseItem$Stop$Lowest(LivingEntityUseItemEvent.Stop event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && event.getEntity() == player) {
             CrosshairHud.onBowRelease(player, event.getItem(), event.getDuration());
         }
     }
 
+    @PortSubscribeEvent
     private static void clientPlayerNetwork$LoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         WeatherHandler.initialize(event.getPlayer());
     }
 
+    @PortSubscribeEvent
     private static void playerTick$Post(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         AfterimageHelper.tick(event.player);
         if (event.player instanceof AbstractClientPlayer player) VortexPlayerEffect.tick(player);
     }
 
+    @PortSubscribeEvent
     private static void level$Unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
         ClientUtils.clearClientWorldReferences();
     }
 
+    @PortSubscribeEvent
     private static void clientPlayerNetwork$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientUtils.clearClientWorldReferences();
         FlailHandler.reset();
@@ -300,6 +268,7 @@ public final class GameClientEvents {
 //        AchievementUtils.saveData();
     }
 
+    @PortSubscribeEvent
     private static void input$InteractionKeyMappingTriggered(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
@@ -334,6 +303,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void input$MouseButtonPre(PortInputEvent.PortMouseButton.Pre event) {
         if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return;
         LocalPlayer player = Minecraft.getInstance().player;
@@ -342,6 +312,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void input$MouseScrolling(PortInputEvent.MouseScrollingEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
@@ -353,6 +324,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void renderGuiLayer$Pre(RenderGuiOverlayEvent.Pre event) {
         ResourceLocation name = event.getOverlay().id();
         if ((ModClientConfigs.TERRA_STYLE_HEALTH.get() && VanillaGuiOverlay.PLAYER_HEALTH.id().equals(name)) ||
@@ -364,7 +336,8 @@ public final class GameClientEvents {
         }
     }
 
-    private static void renderTooltip$GatherComponents(RenderTooltipEvent.GatherComponents event) {
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
+    private static void renderTooltip$GatherComponents$Lowest(RenderTooltipEvent.GatherComponents event) {
         ItemStack itemStack = event.getItemStack();
         if (itemStack.isEmpty()) return;
         List<Either<FormattedText, TooltipComponent>> tooltipElements = event.getTooltipElements();
@@ -382,6 +355,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void renderSelectedItemName(RenderSelectedItemNameEvent event) {
         PrefixComponent prefix = PrefixUtils.getPrefix(event.getStack());
         if (prefix != null && prefix.type() != PrefixType.UNKNOWN) {
@@ -389,6 +363,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void itemToolTip(ItemTooltipEvent event) {
         List<Component> toolTip = event.getToolTip();
         ItemStack stack = event.getItemStack();
@@ -407,10 +382,17 @@ public final class GameClientEvents {
         }
     }
 
-    private static void addAttributeTooltips(PortAddAttributeTooltipsEvent event) {
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
+    private static void itemTooltip$Lowest(ItemTooltipEvent event) {
+        WeaponTooltip.update(event);
+    }
+
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
+    private static void addAttributeTooltips$Low(PortAddAttributeTooltipsEvent event) {
         ModAttributeUtils.addPrefixTooltips(event);
     }
 
+    @PortSubscribeEvent
     private static void movementInputUpdate(MovementInputUpdateEvent event) {
         Input input = event.getInput();
         LocalPlayer player = (LocalPlayer) event.getEntity();
@@ -425,6 +407,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void renderLevelStage(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         ArcSurgeVfx.render(event);
@@ -479,16 +462,19 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void screen$Render$Post(ScreenEvent.Render.Post event) {
         LucyTheAxeDialogRenderer.renderDelayed(event.getGuiGraphics());
     }
 
+    @PortSubscribeEvent
     private static void renderGui$Post(RenderGuiEvent.Post event) {
         if (Minecraft.getInstance().screen == null) {
             LucyTheAxeDialogRenderer.renderDelayed(event.getGuiGraphics());
         }
     }
 
+    @PortSubscribeEvent
     private static void screen$Init$Post(ScreenEvent.Init.Post event) {
         Screen screen = event.getScreen();
         boolean isInventoryScreen = screen instanceof InventoryScreen;
@@ -515,12 +501,14 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void renderLiving$Post(RenderLivingEvent.Post<?, ?> event) {
         TongueRenderer.render(event);
         LivingEntity living = event.getEntity();
         DeathEffectHandler.onRendered(living);
     }
 
+    @PortSubscribeEvent
     private static void geoRender$Entity$Post(GeoRenderEvent.Entity.Post event) {
         // 渲染这个实体结束的时候检测是不是刚死，这时候方便获取到这个实体的姿势
         if (event.getEntity() instanceof LivingEntity living) {
@@ -528,11 +516,13 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void renderPlayer$Pre(RenderPlayerEvent.Pre event) {
         ZombieArmRenderer.getInstance().render(event.getRenderer(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getEntity(), event.getPartialTick());
         AfterimageHelper.render(event);
     }
 
+    @PortSubscribeEvent
     private static void renderArm(RenderArmEvent event) {
         AbstractClientPlayer player = event.getPlayer();
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
@@ -540,6 +530,7 @@ public final class GameClientEvents {
                 event.getPackedLight(), player, event.getArm())) event.setCanceled(true);
     }
 
+    @PortSubscribeEvent
     private static void onGatherEffectScreenTooltips(OnGatherEffectScreenTooltipsEvent event) {
         MobEffect effect = event.getEffect();
         if (effect.equals(ModEffects.ENEMY_BANNER.get())) {
@@ -560,6 +551,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void playerInteract$LeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
         Player player = event.getEntity();
         if (!player.getMainHandItem().is(ModTags.Items.AUTO_ATTACK_WHITELIST) && PlayerUtils.couldPerformEmptyTargetSweep(player)) {
@@ -567,6 +559,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void playerInteract$LeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         Player player = event.getEntity();
         /// 刃弓的左键是近战攻击，创造模式下不该顺手把准星对着的方块挖掉。
@@ -579,6 +572,7 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void playerInteract$RightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         if (ClientWeaponInputManager.blocksUse(event.getItemStack())) {
@@ -590,13 +584,15 @@ public final class GameClientEvents {
         }
     }
 
-    private static void playerAboutToAutoAttack(PlayerAboutToAutoAttackEvent event) {
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
+    private static void playerAboutToAutoAttack$Lowest(PlayerAboutToAutoAttackEvent event) {
         /// 自动攻击直接调用 gameMode.attack，不经过原版按键流程，也就不会触发
         /// InputEvent.InteractionKeyMappingTriggered，这里补发一次攻击动画
         if (!event.isCouldPerform() || event.getAction().isFalse()) return;
         PlayerAttackingStatePacket.sendToServer(event.getEntity());
     }
 
+    @PortSubscribeEvent
     private static void playerEmptyAutoAttack(PlayerEmptyAutoAttackEvent event) {
         Player player = event.getEntity();
         ItemStack itemStack = event.getItemStack();
@@ -611,18 +607,23 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void afterFlushArmorSetBonus(AfterFlushArmorSetBonusEvent event) {
         ClientPacketHandler.setLuminance(event.getEntity(), event.getData());
     }
 
+    @PortSubscribeEvent
     private static void viewport$ComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         CameraShake.cameraAngles(event);
     }
 
+    @PortSubscribeEvent
     private static void viewport$RenderFog(ViewportEvent.RenderFog event) {
         VoidSeaFilterRenderer.renderFog(event);
+        EctoMistHelper.renderFog(event);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
     private static void viewport$RenderFog$Lowest(ViewportEvent.RenderFog event) {
         Camera camera = event.getCamera();
         if (camera.getFluidInCamera() == FogType.LAVA) {
@@ -636,14 +637,18 @@ public final class GameClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void viewport$ComputeFogColor(ViewportEvent.ComputeFogColor event) {
         VoidSeaFilterRenderer.computeFogColor(event);
+        EctoMistHelper.fogColor(event);
     }
 
+    @PortSubscribeEvent
     private static void bullet$ImpactEffect(BulletEvent.ImpactEffectEvent event) {
         BulletVfxManager.play(event.getEffect(), event.getPosition());
     }
 
+    @PortSubscribeEvent
     private static void playSound(PlaySoundEvent event) {
         if (event.getSound() != null && ModClientConfigs.MUTE_WARDEN_SOUND.get()) {
             ResourceLocation location = event.getSound().getLocation();

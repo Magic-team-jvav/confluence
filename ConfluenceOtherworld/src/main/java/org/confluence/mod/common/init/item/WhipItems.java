@@ -41,8 +41,6 @@ public final class WhipItems {
 
     private WhipItems() {}
 
-    public static void init() {}
-
     private static <T extends Item> PortDeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {
         PortDeferredItem<T> entry = ITEMS.register(registryId, factory::get);
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));

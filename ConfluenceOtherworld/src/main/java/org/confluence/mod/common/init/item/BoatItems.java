@@ -13,7 +13,7 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 @SuppressWarnings("all")
 public class BoatItems {
-    public static void init() {}
+    public static void register() {}
 
     public static final PortItemRegistration BOAT_ITEMS = PortRegisterHandler.item(Confluence.MODID);
     public static final PortItemRegistration CHEST_BOAT_ITEMS = PortRegisterHandler.item(Confluence.MODID);

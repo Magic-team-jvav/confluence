@@ -11,8 +11,6 @@ import java.util.function.Supplier;
 
 
 public class SpearItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
     // 矛参考数值为 泰拉wiki中的伤害÷2为基础值 击退值为一半
     public static final PortDeferredItem<SpearItem> SPEAR = registerItem("spear", "长矛", SpearItem::new);

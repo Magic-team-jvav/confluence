@@ -311,8 +311,6 @@ public final class SpawnEggItems {
     public static final PortDeferredItem<ForgeSpawnEggItem> GIGAZAPPER_AF2_SPAWN_EGG = registerWithEnglishName(MonsterEntities.GIGAZAPPER_AF2, "电击怪 - AF2刷怪蛋", "Gigazapper - AF2 Spawn Egg");
     public static final PortDeferredItem<ForgeSpawnEggItem> MARTIAN_OFFICER_SPAWN_EGG = register(MonsterEntities.MARTIAN_OFFICER, "火星军官刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> MARTIAN_WALKER_SPAWN_EGG = register(MonsterEntities.MARTIAN_WALKER, "火星走妖刷怪蛋");
-    public static void init() {}
-
     private static PortDeferredItem<ForgeSpawnEggItem> register(RegistryObject<? extends EntityType<? extends Mob>> type, int bc, int hc) {
         return ITEMS.register(type.getId().getPath() + "_spawn_egg", () -> new ForgeSpawnEggItem(type, bc, hc, new Item.Properties()));
     }

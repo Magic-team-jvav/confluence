@@ -35,17 +35,13 @@ import org.confluence.mod.mixed.IServerPlayer;
 import org.confluence.mod.mixed.Immunity;
 import org.confluence.mod.network.s2c.WindSpeedPacketS2C;
 import org.confluence.mod.util.*;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.tick.PortEntityTickEvent;
 
+@PortEventBusSubscriber
 public final class TickEvents {
-    public static void init() {
-        PortEventHandler.addListener(TickEvents::levelTick$Post);
-        PortEventHandler.addListener(TickEvents::playerTick$Post);
-        PortEventHandler.addListener(TickEvents::entityTick$Post);
-        PortEventHandler.addListener(TickEvents::serverTick$Post);
-    }
-
+    @PortSubscribeEvent
     private static void levelTick$Post(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         ResourceKey<Level> dimension = event.level.dimension();
@@ -94,6 +90,7 @@ public final class TickEvents {
         HardmodeConvertor.INSTANCE.scheduleRefill(level);
     }
 
+    @PortSubscribeEvent
     private static void playerTick$Post(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         LeftClickCooldowns.of(event.player).tick();
@@ -145,6 +142,7 @@ public final class TickEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void entityTick$Post(PortEntityTickEvent.Post event) {
         Immunity.tick(event.getEntity());
         /// 虚空液体：浸泡在其中的生物持续获得「虚空强袭」
@@ -153,6 +151,7 @@ public final class TickEvents {
         GameEventSystem.INSTANCE.pushEventWind(event.getEntity());
     }
 
+    @PortSubscribeEvent
     private static void serverTick$Post(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         PathService.INSTANCE.pathFindingTick();

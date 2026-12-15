@@ -18,8 +18,6 @@ import java.util.function.Supplier;
 import static org.confluence.lib.common.component.ModRarity.*;
 
 public class BaitItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BaitItem> APPRENTICE_BAIT = register("apprentice_bait", "学徒诱饵", BLUE, 0.15F),

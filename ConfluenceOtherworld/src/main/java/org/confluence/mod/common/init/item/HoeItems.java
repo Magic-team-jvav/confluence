@@ -14,8 +14,6 @@ import java.util.function.Supplier;
 import static org.confluence.mod.common.init.item.ModItems.unbreakable;
 
 public class HoeItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BaseHoeItem> COPPER_HOE = registerItem("copper_hoe", "铜锄", () -> new BaseHoeItem(ModTiers.COPPER, 1, 1f, ModRarity.COMMON));

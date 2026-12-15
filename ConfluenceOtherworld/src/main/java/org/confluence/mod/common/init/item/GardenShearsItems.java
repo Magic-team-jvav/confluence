@@ -13,8 +13,6 @@ import java.util.function.Supplier;
 import static org.confluence.mod.common.init.item.ModItems.unbreakable;
 
 public class GardenShearsItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<GardenShearsItem> COBALT_GARDEN_SHEARS = registerItem("cobalt_garden_shears", "钴园艺剪", () -> new GardenShearsItem(unbreakable(), ModRarity.LIGHT_RED));

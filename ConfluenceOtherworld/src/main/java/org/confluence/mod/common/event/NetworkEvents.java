@@ -4,15 +4,14 @@ import org.confluence.mod.integration.jei.RecipeTransferPacketC2S;
 import org.confluence.mod.network.AskForSoftcorePacket;
 import org.confluence.mod.network.c2s.*;
 import org.confluence.mod.network.s2c.*;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.network.PortRegisterPayloadHandlersEvent;
 import org.mesdag.portlib.network.PortPayloadHandler;
 
+@PortEventBusSubscriber
 public final class NetworkEvents {
-    public static void init() {
-        PortEventHandler.addListener(NetworkEvents::registerPayloadHandlers);
-    }
-
+    @PortSubscribeEvent
     private static void registerPayloadHandlers(PortRegisterPayloadHandlersEvent event) {
         PortPayloadHandler handler = event.registrar("2");
 

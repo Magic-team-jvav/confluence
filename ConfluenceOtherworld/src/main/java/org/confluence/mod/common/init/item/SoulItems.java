@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.Confluence;
@@ -62,10 +61,6 @@ public class SoulItems {
         stack.set(ModDataComponentTypes.SOUL_SKILL.get(), bookId);
         stack.set(ConfluenceMagicLib.MOD_RARITY, SoulBooks.rarity(bookId));
         return stack;
-    }
-
-    /// 注册魂师物品，法器同样登记在 {@link #ITEMS} 内。
-    public static void register(IEventBus eventBus) {
     }
 
     // ===== 法器：放在 1/2/3 快捷栏时按对应数字键直接使用 =====

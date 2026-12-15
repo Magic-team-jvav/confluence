@@ -47,22 +47,14 @@ import org.confluence.mod.network.s2c.BrushingColorPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.OverworldUtils;
 import org.confluence.terra_curio.util.TCUtils;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.level.PortBlockDropsEvent;
 import org.mesdag.portlib.event.level.PortModifyCustomSpawnersEvent;
 
+@PortEventBusSubscriber
 public final class LevelEvents {
-    public static void init() {
-        PortEventHandler.addListener(LevelEvents::explosion$Detonate);
-        PortEventHandler.addListener(LevelEvents::block$ToolModification);
-        PortEventHandler.addListener(LevelEvents::blockDrops);
-        PortEventHandler.addListener(LevelEvents::chunkWatch$Watch);
-        PortEventHandler.addListener(LevelEvents::block$Break);
-        PortEventHandler.addListener(LevelEvents::block$EntityPlace);
-        PortEventHandler.addListener(LevelEvents::farmlandTrample);
-        PortEventHandler.addListener(LevelEvents::modifyCustomSpawners);
-    }
-
+    @PortSubscribeEvent
     private static void explosion$Detonate(ExplosionEvent.Detonate event) {
         BaseBombEntity.itemInvulnerableToExplosion(event.getExplosion().getDirectSourceEntity(), event.getAffectedEntities());
         if (event.getExplosion().getDirectSourceEntity() instanceof BaseBulletEntity bullet && bullet.getOwner() != null) {
@@ -71,6 +63,7 @@ public final class LevelEvents {
         NoTraps.entityInvulnerableToExplosion(event.getLevel(), event.getAffectedEntities());
     }
 
+    @PortSubscribeEvent
     private static void block$ToolModification(BlockEvent.BlockToolModificationEvent event) {
         if (ToolActions.AXE_STRIP == event.getToolAction()) {
             BlockState originalState = event.getState();
@@ -81,6 +74,7 @@ public final class LevelEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void blockDrops(PortBlockDropsEvent event) {
         ItemStack tool = event.getTool();
         Entity breaker = event.getBreaker();
@@ -97,12 +91,14 @@ public final class LevelEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void block$EntityPlace(BlockEvent.EntityPlaceEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getPlacedBlock().is(BlockTags.SAPLINGS)) {
             AchievementUtils.conservationist(player);
         }
     }
 
+    @PortSubscribeEvent
     private static void chunkWatch$Watch(ChunkWatchEvent.Watch event) {
         BrushData data = ChunkBrushData.of(event.getLevel()).getDataMap().get(event.getPos());
         if (data != null && !data.colors().isEmpty()) {
@@ -111,6 +107,7 @@ public final class LevelEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void block$Break(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         BlockState state = event.getState();
@@ -133,12 +130,14 @@ public final class LevelEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void farmlandTrample(BlockEvent.FarmlandTrampleEvent event) {
         if (event.getEntity() instanceof Player player && !PlayerSpecialData.of(player).isCouldDamageEnvironment()) {
             event.setCanceled(true);
         }
     }
 
+    @PortSubscribeEvent
     private static void modifyCustomSpawners(PortModifyCustomSpawnersEvent event) {
         event.addCustomSpawner(new TownCritterSpawner());
         if (event.getLevel().dimension() == OverworldUtils.dimension()) {

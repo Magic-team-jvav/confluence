@@ -23,8 +23,8 @@ import java.util.function.Consumer;
 
 
 public class ArmorItems {
-    public static void init() {
-        ModArmorMaterials.init();
+    public static void register() {
+        ModArmorMaterials.ARMOR_MATERIALS.register();
     }
 
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);

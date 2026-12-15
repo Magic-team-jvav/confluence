@@ -22,8 +22,6 @@ import java.util.function.Function;
 
 
 public class OreBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
 
     public static final PortDeferredBlock<Block> SANCTIFICATION_COAL_ORE = copyBlockRegister("sanctification_coal_ore", "圣化煤矿石", Blocks.COAL_ORE);

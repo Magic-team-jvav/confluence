@@ -36,8 +36,9 @@ import org.confluence.mod.network.s2c.ExtraInventorySyncPacketS2C;
 import org.confluence.mod.network.s2c.NPCDialogSyncPacketS2C;
 import org.confluence.mod.util.PrefixUtils;
 import org.confluence.terra_curio.common.init.TCItems;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventPriority;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.brewing.PortRegisterBrewingRecipesEvent;
 import org.mesdag.portlib.event.other.PortAddReloadListenerEvent;
 import org.mesdag.portlib.event.other.PortOnDatapackSyncEvent;
@@ -48,20 +49,14 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+@PortEventBusSubscriber
 public final class GameEvents {
-    public static void init() {
-        PortEventHandler.addListener(GameEvents::command);
-        PortEventHandler.addListener(GameEvents::curioAttributeModifier);
-        PortEventHandler.addListener(GameEvents::registerBrewingRecipes);
-        PortEventHandler.addListener(PortEventPriority.LOW, GameEvents::onDatapackSync); // 需晚于Curios API
-        PortEventHandler.addListener(GameEvents::addReloadListener);
-        PortEventHandler.addListener(GameEvents::villagerTrades);
-    }
-
+    @PortSubscribeEvent
     private static void command(PortRegisterCommandsEvent event) {
         ModCommands.register(event.getDispatcher());
     }
 
+    @PortSubscribeEvent
     private static void curioAttributeModifier(CurioAttributeModifierEvent event) {
         PrefixComponent prefix = PrefixUtils.getPrefix(event.getItemStack());
         if (prefix == null) return;
@@ -73,13 +68,15 @@ public final class GameEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void registerBrewingRecipes(PortRegisterBrewingRecipesEvent event) {
         if (ModStartupConfigs.brewingStandRecipe()) {
             ModRecipes.Brewing.registerRecipes(event.getBuilder()::addRecipe);
         }
     }
 
-    private static void onDatapackSync(PortOnDatapackSyncEvent event) {
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
+    private static void onDatapackSync(PortOnDatapackSyncEvent event) { // 需晚于Curios API
         ServerPlayer sendTo = event.getPlayer();
         for (ServerPlayer target : sendTo == null ? event.getPlayerList().getPlayers() : List.of(sendTo))
             NPCDialogSyncPacketS2C.sendToClient(target);
@@ -93,6 +90,7 @@ public final class GameEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void addReloadListener(PortAddReloadListenerEvent event) {
         event.addListener(AchievementOffset.Loader.getInstance());
         event.addListener(NPCDialogLoader.getInstance());
@@ -103,6 +101,7 @@ public final class GameEvents {
         event.addListener(AnglerQuestLoader.getInstance());
     }
 
+    @PortSubscribeEvent
     public static void villagerTrades(VillagerTradesEvent event) {
         VillagerProfession type = event.getType();
         Int2ObjectMap<List<VillagerTrades.ItemListing>> trades = event.getTrades();

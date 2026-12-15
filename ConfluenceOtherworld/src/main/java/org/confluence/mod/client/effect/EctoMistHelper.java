@@ -4,11 +4,10 @@ import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraftforge.client.event.ViewportEvent;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.common.init.ModBlockCounters;
 import org.confluence.mod.common.init.ModParticleTypes;
-import org.mesdag.portlib.event.PortEventHandler;
-import org.mesdag.portlib.event.client.PortViewportEvent;
 import software.bernie.geckolib.core.animation.EasingType;
 
 public class EctoMistHelper {
@@ -18,11 +17,6 @@ public class EctoMistHelper {
     private static float originalFarFog = 0.0F;
     private static float lastStart = 4;
     private static boolean turnOn = true;
-
-    public static void init() {
-        PortEventHandler.addListener(EctoMistHelper::fogColor);
-        PortEventHandler.addListener(EctoMistHelper::renderFog);
-    }
 
     public static void tick(Minecraft minecraft, LocalPlayer player) {
         if (ModClientConfigs.MIN_ECTO_MIST_EFFECT_RADIUS.get() <= 0) {
@@ -53,7 +47,7 @@ public class EctoMistHelper {
         return effectiveTombstones >= 7;
     }
 
-    public static void fogColor(PortViewportEvent.ComputeFogColor event) {
+    public static void fogColor(ViewportEvent.ComputeFogColor event) {
         if (isGraveyard()) {
             if (ectoMistStep > 0.0F) {
                 ectoMistStep -= 0.5F / Minecraft.getInstance().getFps();
@@ -73,7 +67,7 @@ public class EctoMistHelper {
         }
     }
 
-    public static void renderFog(PortViewportEvent.RenderFog event) {
+    public static void renderFog(ViewportEvent.RenderFog event) {
         if (isGraveyard()) {
             float exp = (float) EasingType.exp(ectoMistStep);
             lastStart = Math.max(ModClientConfigs.MIN_ECTO_MIST_EFFECT_RADIUS.get(), 28.0F / (effectiveTombstones - 6));

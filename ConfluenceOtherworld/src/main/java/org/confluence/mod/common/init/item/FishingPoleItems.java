@@ -9,8 +9,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 
 public class FishingPoleItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<AbstractFishingPole> WOOD_FISHING_POLE = register("wood_fishing_pole", "木钓竿", WoodFishingPole::new),

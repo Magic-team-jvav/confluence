@@ -16,8 +16,6 @@ import static org.confluence.mod.common.init.item.ModItems.unbreakable;
 
 /// [链锯](https://terraria.wiki.gg/zh/wiki/%E9%93%BE%E9%94%AF)
 public class ChainsawItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BaseChainSawItem> COBALT_CHAINSAW = registerItem("cobalt_chainsaw", "钴链锯", () -> new BaseChainSawItem(ModTiers.COBALT, 18, 2.2F, unbreakable(), attributes(-1, 0.0275), ModRarity.LIGHT_RED));

@@ -2,26 +2,26 @@ package org.confluence.mod.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.common.util.Lazy;
 import org.lwjgl.glfw.GLFW;
-import org.mesdag.portlib.event.PortEventHandler;
-import org.mesdag.portlib.event.client.PortRegisterKeyMappingsEvent;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
+import org.mesdag.portlib.wrapper.PortEnvironment;
 
 import java.util.LinkedList;
 import java.util.List;
 import java.util.function.Supplier;
 
+@PortEventBusSubscriber(value = PortEnvironment.CLIENT)
 public final class ModKeyBindings {
     public static final String KEY_BINDINGS_CATEGORY = "key.confluence.gameplay";
     private static List<Lazy<KeyMapping>> keyMappings = new LinkedList<>();
 
-    public static void init() {
-        PortEventHandler.addListener(ModKeyBindings::keyBinding);
-    }
-
-    private static void keyBinding(PortRegisterKeyMappingsEvent event) {
+    @PortSubscribeEvent
+    private static void keyBinding(RegisterKeyMappingsEvent event) {
         for (Lazy<KeyMapping> lazy : keyMappings) {
             event.register(lazy.get());
         }

@@ -20,8 +20,6 @@ import java.util.function.Supplier;
 
 
 public class MaterialItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<Item> GEL = registerItem("gel", "凝胶", GelItem::new);

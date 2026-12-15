@@ -14,8 +14,6 @@ import java.util.function.Supplier;
 public class LightPetItems {
     /// 光宠物物品注册。
     /// 当前阶段只保留与 1.21 侧一致的物品与标签接入，实际跟随光源实体会在光宠系统统一迁移时补齐。
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<Item> SHADOW_ORB = registerItem("shadow_orb", "暗影珠", () -> new CustomRarityItem(new Item.Properties().stacksTo(1), ModRarity.BLUE));

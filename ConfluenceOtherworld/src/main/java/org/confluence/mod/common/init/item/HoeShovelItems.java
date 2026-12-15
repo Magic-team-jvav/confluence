@@ -15,8 +15,6 @@ import static org.confluence.mod.common.init.item.ModItems.attributes;
 import static org.confluence.mod.common.init.item.ModItems.unbreakable;
 
 public class HoeShovelItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<HoeShovelItem> METEOR_HOE_SHOVEL = registerItem("meteor_hoe_shovel", "流星锄锹", () -> new HoeShovelItem(ModTiers.METEOR, 8, 0.8F, unbreakable(), attributes(0, 0.7), ModRarity.BLUE));

@@ -42,29 +42,21 @@ import org.confluence.mod.mixed.ILivingEntity;
 import org.confluence.mod.mixed.Immunity;
 import org.confluence.mod.util.AchievementUtils;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.entity.PortEntityInvulnerabilityCheckEvent;
 
+@PortEventBusSubscriber
 public final class EntityEvents {
+    @PortSubscribeEvent
     private static void projectileImpact(ProjectileImpactEvent event) {
         if (!event.isCanceled() && event.getRayTraceResult() instanceof EntityHitResult hit
                 && BossProjectileReflection.reflect(event.getProjectile(), hit.getEntity()))
             event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
     }
 
-    public static void init() {
-        PortEventHandler.addListener(EntityEvents::joinLevel);
-        PortEventHandler.addListener(EntityEvents::leaveLevel);
-        PortEventHandler.addListener(EntityEvents::mount);
-        PortEventHandler.addListener(EntityEvents::invulnerabilityCheck);
-        PortEventHandler.addListener(EntityEvents::projectileImpact);
-    }
-
-    /// 统一处理所有生成路径最终都会触发的实体加入事件。
-    ///
-    /// 从区块存档恢复的 Boss 不应再次发送苏醒消息。多人强化则始终进行
-    /// 一次幂等检查，以兼容未经过 {@code finalizeSpawn} 的脚本生成和直接
-    /// {@code addFreshEntity} 路径。
+    @PortSubscribeEvent
     private static void joinLevel(EntityJoinLevelEvent event) {
         Entity entity = event.getEntity();
         /// 烟火之箭：被法器标记的下一支箭整支替换成烟花火箭射弹（箭矢本身不再存在）。
@@ -93,6 +85,7 @@ public final class EntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void leaveLevel(EntityLeaveLevelEvent event) {
         Entity entity = event.getEntity();
         if (!event.getLevel().isClientSide && (entity instanceof OldManNPC || entity instanceof Skeletron)
@@ -101,6 +94,7 @@ public final class EntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void mount(EntityMountEvent event) {
         Entity beingMounted = event.getEntityBeingMounted();
         if (beingMounted.isRemoved() || !(event.getEntityMounting() instanceof ServerPlayer player)) {
@@ -126,6 +120,7 @@ public final class EntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void invulnerabilityCheck(PortEntityInvulnerabilityCheckEvent event) {
         if (event.isInvulnerable() || !(event.getEntity() instanceof LivingEntity victim)) return;
         if (ILivingEntity.of(victim).confluence$getExtraInvulnerableTicks() > 0) return;

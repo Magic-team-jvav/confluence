@@ -16,8 +16,6 @@ import static org.confluence.mod.common.init.item.ModItems.attributes;
 import static org.confluence.mod.common.init.item.ModItems.unbreakable;
 
 public class PickaxeItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<PickaxeItem> CACTUS_PICKAXE = registerItem("cactus_pickaxe", "仙人掌镐", () -> new BasePickaxeItem(ModTiers.CACTUS, 4, 1.2F, new Item.Properties(), attributes(0, 0.2), ModRarity.WHITE));

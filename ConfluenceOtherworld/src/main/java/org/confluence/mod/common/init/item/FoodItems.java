@@ -31,8 +31,6 @@ import static net.minecraft.world.item.Items.BOWL;
 import static org.confluence.mod.common.item.food.ModFoodProperties.hasEffectProperties;
 
 public class FoodItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     // 常规食物

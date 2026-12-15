@@ -20,8 +20,6 @@ import java.util.function.Supplier;
 
 
 public class PaintItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
     public static final List<PaintItem> PAINT_ITEMS = new ArrayList<>();
 

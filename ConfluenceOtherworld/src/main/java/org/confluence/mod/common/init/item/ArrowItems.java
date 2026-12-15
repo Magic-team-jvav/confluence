@@ -12,8 +12,6 @@ import java.util.function.Supplier;
 
 /// 以木箭MC4伤，TR5伤为起点，TR伤害每+1，MC伤害+0.2
 public class ArrowItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<FlamingArrowItem> FLAMING_ARROW = registerItem("flaming_arrow", "烈焰箭", FlamingArrowItem::new);

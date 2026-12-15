@@ -131,16 +131,17 @@ import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.util.ClientUtils;
 import org.confluence.terra_curio.api.AccessoryMovementModifiers;
 import org.mesdag.particlestorm.api.geckolib.RegisterLocatorPreTransformerEvent;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.client.*;
 import org.mesdag.portlib.event.client.extensions.common.PortRegisterClientExtensionsEvent;
 import org.mesdag.portlib.registries.PortRegistryEntry;
+import org.mesdag.portlib.wrapper.PortEnvironment;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
-import software.bernie.geckolib.model.DefaultedItemGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
 import java.io.IOException;
@@ -150,35 +151,9 @@ import static org.confluence.mod.client.event.ModClientSetups.VOID_B;
 import static org.confluence.mod.common.init.entity.ModEntities.*;
 import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 
+@PortEventBusSubscriber(value = PortEnvironment.CLIENT)
 public final class ModClientEvents {
-    public static void init() {
-        PortEventHandler.addListener(ModClientEvents::fmlClientSetup);
-        PortEventHandler.addListener(ModClientEvents::modConfig$Loading);
-        PortEventHandler.addListener(ModClientEvents::modConfig$Reloading);
-        PortEventHandler.addListener(ModClientEvents::registerMenuScreens);
-        PortEventHandler.addListener(ModClientEvents::registerGuiLayers);
-        PortEventHandler.addListener(ModClientEvents::entityRenderers$RegisterLayerDefinitions);
-        PortEventHandler.addListener(ModClientEvents::entityRenderers$RegisterRenderers);
-        PortEventHandler.addListener(ModClientEvents::entityRenderers$AddLayers);
-        PortEventHandler.addListener(ModClientEvents::registerColorHandlers$Block);
-        PortEventHandler.addListener(ModClientEvents::registerColorHandlers$Item);
-        PortEventHandler.addListener(ModClientEvents::registerClientExtensions);
-        PortEventHandler.addListener(ModClientEvents::registerParticles);
-        PortEventHandler.addListener(ModClientEvents::registerClientCommands);
-        PortEventHandler.addListener(ModClientEvents::textureAtlasStitched);
-        PortEventHandler.addListener(ModClientEvents::model$ModifyBakingResult);
-        PortEventHandler.addListener(ModClientEvents::model$registerAdditional);
-        PortEventHandler.addListener(ModClientEvents::registerRecipeBookCategories);
-        PortEventHandler.addListener(ModClientEvents::registerRenderBuffers);
-        PortEventHandler.addListener(ModClientEvents::registerClientTooltipComponentFactories);
-        PortEventHandler.addListener(ModClientEvents::registerClientReloadListeners);
-        PortEventHandler.addListener(ModClientEvents::registerShaders);
-        PortEventHandler.addListener(ModClientEvents::registerCustomBestiaryEntryModel);
-        PortEventHandler.addListener(ModClientEvents::registerItemDecorations);
-        PortEventHandler.addListener(ModClientEvents::registerLocatorPreTransformer);
-        PortEventHandler.addListener(ModClientEvents::addPlayerGeoModel);
-    }
-
+    @PortSubscribeEvent
     private static void fmlClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ModDynamicLights.register();
@@ -228,18 +203,21 @@ public final class ModClientEvents {
         });
     }
 
+    @PortSubscribeEvent
     private static void modConfig$Loading(ModConfigEvent.Loading event) {
         if (event.getConfig().getType() == ModConfig.Type.CLIENT && Confluence.MODID.equals(event.getConfig().getModId())) {
             ModClientConfigs.onLoad();
         }
     }
 
+    @PortSubscribeEvent
     private static void modConfig$Reloading(ModConfigEvent.Reloading event) {
         if (event.getConfig().getType() == ModConfig.Type.CLIENT && Confluence.MODID.equals(event.getConfig().getModId())) {
             ModClientConfigs.onLoad();
         }
     }
 
+    @PortSubscribeEvent
     private static void model$registerAdditional(ModelEvent.RegisterAdditional event) {
         event.register(TongueRenderer.SEGMENT_MODEL);
         WhipModelRegister.register(event);
@@ -249,6 +227,7 @@ public final class ModClientEvents {
         event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
     }
 
+    @PortSubscribeEvent
     private static void registerMenuScreens(PortRegisterMenuScreensEvent event) {
         // block
         event.register(ModMenuTypes.SKY_MILL.get(), SkyMillScreen::new);
@@ -273,6 +252,7 @@ public final class ModClientEvents {
         event.register(ModMenuTypes.NPC_TRADE.get(), NPCTradeScreens::create);
     }
 
+    @PortSubscribeEvent
     private static void registerGuiLayers(PortRegisterGuiLayersEvent event) {
         event.registerBelow(VanillaGuiOverlay.VIGNETTE.id(), Confluence.asResource("void_sea_filter"), VoidSeaFilterRenderer::renderFilter);
         ResourceLocation repeaterHud = Confluence.asResource("repeater_hud");
@@ -297,6 +277,7 @@ public final class ModClientEvents {
         ClientSoulHandler.initSoulSkills();
     }
 
+    @PortSubscribeEvent
     private static void entityRenderers$RegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(FireworksRocketModel.LAYER_LOCATION, FireworksRocketModel::createBodyLayer);
         event.registerLayerDefinition(BaseSlimeModel.INNER_LAYER, BaseSlimeModel::createInnerBodyLayer);
@@ -375,6 +356,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(PetrifiedPlayerLayer.SLIM, () -> PetrifiedPlayerLayer.createLayer(true));
     }
 
+    @PortSubscribeEvent
     @SuppressWarnings("all")
     private static void entityRenderers$RegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EMPTY_ENTITY.get(), EmptyEntityRenderer::new); // 牢枕专用
@@ -1116,6 +1098,7 @@ public final class ModClientEvents {
         event.registerBlockEntityRenderer(ModBlocks.ENEMY_BANNER_ENTITY.get(), EnemyBannerBlockRenderer::new);
     }
 
+    @PortSubscribeEvent
     private static void entityRenderers$AddLayers(PortEntityRenderersEvent.AddLayers event) {
         for (PortEntityRenderersEvent.AddLayers.Model skin : PortEntityRenderersEvent.AddLayers.Model.values()) {
             PlayerRenderer playerRenderer = event.getSkin(skin);
@@ -1128,6 +1111,7 @@ public final class ModClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void registerColorHandlers$Block(RegisterColorHandlersEvent.Block event) {
         event.register(ModClientSetups.HALLOW_LEAVES_COLOR, NatureBlocks.PEARL_LOG_BLOCKS.LEAVES.get());
         event.register(ModClientSetups.VOID_LEAVES_COLOR, NatureBlocks.VOID_LOG_BLOCKS.LEAVES.get());
@@ -1137,6 +1121,7 @@ public final class ModClientEvents {
         event.register((state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : GrassColor.getDefaultColor(), NatureBlocks.JUNGLE_GRASS_BLOCK.get());
     }
 
+    @PortSubscribeEvent
     private static void registerColorHandlers$Item(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> 0xFFFFFFFF, SpawnEggItems.THE_TWINS_SPAWN_EGG.get());
         event.register((pStack, pTintIndex) -> VOID_B.get(), NatureBlocks.VOID_LOG_BLOCKS.LEAVES.get());
@@ -1146,6 +1131,7 @@ public final class ModClientEvents {
         event.register((stack, tintIndex) -> tintIndex == 1 ? BaseDyeItem.getARGB(stack) : 0xFFFFFFFF, VanityArmorItems.COLORED_DYE_ITEMS.toArray(new Item[0]));
     }
 
+    @PortSubscribeEvent
     private static void registerClientExtensions(PortRegisterClientExtensionsEvent event) {
         event.registerFluidType(ModClientSetups.HONEY_CLIENT_EXTENSIONS, ModFluids.HONEY.type());
         event.registerFluidType(ModClientSetups.VOID_CLIENT_EXTENSIONS, ModFluids.VOID.type());
@@ -1188,8 +1174,8 @@ public final class ModClientEvents {
         event.registerItem(ModClientSetups.FULL_LIGHT, MaterialItems.STARDUST_FRAGMENT);
         event.registerItem(ModClientSetups.GLINT_RAINBOW_EXTENSIONS, TreasureBagItems.ITEMS.getEntries().stream().map(PortRegistryEntry::get).toArray(Item[]::new));
         event.registerItem(new EnemyBannerItemRenderer(), ModItems.ENEMY_BANNER);
-        registerGunModel(event, ManaWeaponItems.BEE_GUN);
-        registerGunModel(event, ManaWeaponItems.SPACE_GUN);
+        ModClientSetups.registerGunModel(event, ManaWeaponItems.BEE_GUN);
+        ModClientSetups.registerGunModel(event, ManaWeaponItems.SPACE_GUN);
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_deadeye_gun.geo.json"),
                 Confluence.asResource("textures/item/gun/pirate_deadeye_gun.png"),
                 Confluence.asResource("animations/item/gun/pirate_deadeye_gun.animation.json")), GunItems.PIRATE_DEADEYE_GUN.get());
@@ -1198,15 +1184,11 @@ public final class ModClientEvents {
                 Confluence.asResource("animations/item/gun/pirate_captain_gun.animation.json")), GunItems.PIRATE_CAPTAIN_GUN.get());
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_captain_cannon.geo.json"),
                 Confluence.asResource("textures/item/gun/pirate_captain_cannon.png"), null), GunItems.PIRATE_CAPTAIN_CANNON.get());
-        GunItems.GUN_ITEMS.forEach(holder -> registerGunModel(event, holder));
+        GunItems.GUN_ITEMS.forEach(holder -> ModClientSetups.registerGunModel(event, holder));
         event.registerMobEffect(ModClientSetups.TRANSLUCENT_EFFECT_ICON, ModEffects.LUCK_EFFECT.get());
     }
 
-    private static void registerGunModel(PortRegisterClientExtensionsEvent event, PortRegistryEntry<Item, ? extends Item> gunSupplier) {
-        ResourceLocation loc = Confluence.asResource("gun/" + gunSupplier.getId().getPath());
-        event.registerItem(new SimpleGeoItemRenderer<>(new DefaultedItemGeoModel<>(loc)), gunSupplier.get());
-    }
-
+    @PortSubscribeEvent
     private static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticleTypes.SPIT_GLOW.get(), SpitParticle.EmissiveProvider::new);
         event.registerSpecial(ModParticleTypes.WHOLE_ITEM.get(), new WholeItemParticle.Provider());
@@ -1228,6 +1210,7 @@ public final class ModClientEvents {
         event.registerSpriteSet(ModParticleTypes.ZENITH.get(), ZenithParticle.ZenithParticleProvider::new);
     }
 
+    @PortSubscribeEvent
     private static void textureAtlasStitched(PortTextureAtlasStitchedEvent event) {
         TextureAtlas atlas = event.getAtlas();
         StitchedSprite.onTextureStitchPost(atlas);
@@ -1246,6 +1229,7 @@ public final class ModClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void model$ModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         Map<ResourceLocation, BakedModel> modelRegistry = event.getModels();
 
@@ -1284,21 +1268,25 @@ public final class ModClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void registerRecipeBookCategories(RegisterRecipeBookCategoriesEvent event) {
         ModRecipes.TYPES.getEntries().forEach(holder -> event.registerRecipeCategoryFinder(holder.get(), recipeHolder -> RecipeBookCategories.UNKNOWN));
     }
 
+    @PortSubscribeEvent
     private static void registerRenderBuffers(PortRegisterRenderBuffersEvent event) {
         for (ColoredGlintContext context : ColoredGlintContext.COLORED_GLINT_CONTEXTS) {
             event.registerRenderBuffer(context.renderType());
         }
     }
 
+    @PortSubscribeEvent
     private static void registerClientTooltipComponentFactories(RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(AltImageComponent.class, AltImageTooltip::new);
         event.register(RepeaterComponent.class, ClientRepeaterContentsTooltip::new);
     }
 
+    @PortSubscribeEvent
     private static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(BossBarStyles.INSTANCE);
         event.registerReloadListener((ResourceManagerReloadListener) manager -> DestroyerRenderer.clearDestroyerMeshes());
@@ -1309,6 +1297,7 @@ public final class ModClientEvents {
         event.registerReloadListener(WormholeHandlerClient::reload);
     }
 
+    @PortSubscribeEvent
     private static void registerCustomBestiaryEntryModel(RegisterCustomBestiaryEntryRendererEvent event) {
         event.registeSurefaceWorm(MonsterEntities.DEVOURER);
         event.registeSurefaceWorm(MonsterEntities.WORLD_FEEDER);
@@ -1320,6 +1309,7 @@ public final class ModClientEvents {
         event.registerBoneSerpent(MonsterEntities.WITHER_BONE_SERPENT);
     }
 
+    @PortSubscribeEvent
     private static void registerItemDecorations(RegisterItemDecorationsEvent event) {
         for (PortRegistryEntry<Item, ? extends Item> entry : FishingPoleItems.ITEMS.getEntries()) {
             event.register(entry.get(), ModClientSetups.FISHING_POLE_DECORATOR);
@@ -1333,6 +1323,7 @@ public final class ModClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void registerShaders(RegisterShadersEvent event) {
         try {
             ResourceProvider provider = event.getResourceProvider();
@@ -1352,14 +1343,17 @@ public final class ModClientEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void registerClientCommands(RegisterClientCommandsEvent event) {
         VoidSeaRenderSettings.registerCommand(event.getDispatcher());
     }
 
+    @PortSubscribeEvent
     private static void registerLocatorPreTransformer(RegisterLocatorPreTransformerEvent event) {
         event.register(BossEntities.THE_DESTROYER.get(), DestroyerRenderer.locatorTransformer());
     }
 
+    @PortSubscribeEvent
     private static void addPlayerGeoModel(AddPlayerGeoModelEvent event) {
         if (!ModClientConfigs.WEAPON_PLAYER_ANIMATION.get()) return;
         RawAnimation idle = RawAnimation.begin().thenLoop("greatsword-idle");

@@ -4,7 +4,6 @@ import com.google.common.base.Supplier;
 import com.mojang.datafixers.DSL;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -15,15 +14,14 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.confluence.lib.common.block.SupAttachedStemBlock;
 import org.confluence.lib.common.block.SupStemBlock;
 import org.confluence.lib.common.block.TransparentLeavesBlock;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.common.PooBlock;
-import org.confluence.mod.common.block.natural.MushroomBlock;
 import org.confluence.mod.common.block.natural.*;
+import org.confluence.mod.common.block.natural.MushroomBlock;
 import org.confluence.mod.common.block.natural.herbs.*;
 import org.confluence.mod.common.block.natural.sapling.BaseSaplingBlock;
 import org.confluence.mod.common.block.natural.sapling.PineSaplingBlock;
@@ -47,10 +45,7 @@ import static org.confluence.mod.common.block.natural.LogBlockSet.WoodSetType.*;
 import static org.confluence.mod.common.init.block.DecorativeBlocks.LOST_PAPER_BLOCK;
 
 public class NatureBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Confluence.MODID);
 
     // 非环境树苗
     public static final PortDeferredBlock<StoneSaplingBlock> RUBY_SAPLING = registerWithItem("ruby_sapling", "红玉树苗", () -> new StoneSaplingBlock(ModFeatures.TreeGrowers.RUBY_GROWER));
@@ -458,7 +453,7 @@ public class NatureBlocks {
     public static final PortDeferredBlock<BaseHerbBlock> SHIVERTHORN = registerWithoutItem("shiverthorn", "寒颤棘", ShiveringThorn::new); // 寒颤棘
     public static final PortDeferredBlock<BaseHerbBlock> DAYBLOOM = registerWithoutItem("daybloom", "太阳花", Daybloom::new); // 太阳花
     public static final PortDeferredBlock<DeathWeed> DEATHWEED = registerWithoutItem("deathweed", "死亡草", DeathWeed::new); // 死亡草
-    public static final RegistryObject<BlockEntityType<BaseHerbBlock.BEntity>> HERBS_ENTITY = BLOCK_ENTITIES.register("herbs_entity", () -> BlockEntityType.Builder.of(BaseHerbBlock.BEntity::new,
+    public static final RegistryObject<BlockEntityType<BaseHerbBlock.BEntity>> HERBS_ENTITY = ModBlocks.BLOCK_ENTITIES.register("herbs_entity", () -> BlockEntityType.Builder.of(BaseHerbBlock.BEntity::new,
             WATERLEAF.get(), FIREBLOSSOM.get(), MOONGLOW.get(), BLINKROOT.get(), SHIVERTHORN.get(), DAYBLOOM.get(), DEATHWEED.get()).build(DSL.remainderType()));
 
     public static final PortDeferredBlock<PooBlock> POO = registerWithItem("poo", "臭臭", () -> new PooBlock(BlockBehaviour.Properties.copy(Blocks.MUD).mapColor(MapColor.COLOR_BROWN)));

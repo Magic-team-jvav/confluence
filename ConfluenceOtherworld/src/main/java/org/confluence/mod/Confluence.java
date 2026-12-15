@@ -19,31 +19,20 @@ import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.lib.util.consumer.Consumer3;
 import org.confluence.mod.client.ModClientConfigs;
-import org.confluence.mod.client.ModKeyBindings;
-import org.confluence.mod.client.effect.EctoMistHelper;
-import org.confluence.mod.client.event.GameClientEvents;
-import org.confluence.mod.client.event.ModClientEvents;
 import org.confluence.mod.client.gui.MergedConfigurationScreen;
+import org.confluence.mod.client.handler.ClientWeaponInputManager;
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.advancement.ShimmerTransmutationTrigger;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.data.TranslationConsumer;
-import org.confluence.mod.common.event.ItemGroupEvents;
-import org.confluence.mod.common.event.ModEvents;
-import org.confluence.mod.common.event.NetworkEvents;
-import org.confluence.mod.common.event.game.*;
-import org.confluence.mod.common.event.game.entity.EntityEvents;
-import org.confluence.mod.common.event.game.entity.ItemEvents;
-import org.confluence.mod.common.event.game.entity.LivingEntityEvents;
-import org.confluence.mod.common.event.game.entity.PlayerEvents;
 import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.block.ModBlocks;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.item.ModItems;
-import org.confluence.mod.common.init.item.SoulItems;
 import org.confluence.mod.common.worldgen.secret_seed.ForTheWorthy;
 import org.confluence.mod.integration.terra_furniture.TFReferences;
+import org.mesdag.portlib.event.PortEventHooks;
 import org.mesdag.portlib.wrapper.PortEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +53,7 @@ public final class Confluence {
     public static final boolean UNRELEASED_EVENTS = LibUtils.isDev();
 
     public Confluence(FMLJavaModLoadingContext context) {
+        PortEventHooks.autoSubscribe(this);
         IEventBus eventBus = context.getModEventBus();
         {
             LibUtils.setForTheWorthyPredicate(ForTheWorthy::isEnabled);
@@ -75,34 +65,17 @@ public final class Confluence {
         DynamicBiomeUtils.enable();
         ModStartupConfigs.register();
         ModCommonConfigs.register(context);
-        NetworkEvents.init();
-        ModEvents.init();
-        ModDataMaps.init();
-        EntityEvents.init();
-        ItemEvents.init();
-        LivingEntityEvents.init();
-        PlayerEvents.init();
-        GameEvents.init();
-        GunEvents.init();
-        LevelEvents.init();
-        TickEvents.init();
-        ItemGroupEvents.init();
-        ServerEvents.init();
         if (LibUtils.isPhysicalClient()) {
             ModClientConfigs.register(context);
-            ModKeyBindings.init();
-            ModClientEvents.init();
-            EctoMistHelper.init();
-            GameClientEvents.init();
+            ClientWeaponInputManager.init();
             context.registerExtensionPoint(
                     ConfigScreenHandler.ConfigScreenFactory.class,
                     () -> new ConfigScreenHandler.ConfigScreenFactory(MergedConfigurationScreen::factory)
             );
         }
 
-        ModBlocks.init(eventBus);
-        ModItems.init();
-        SoulItems.register(eventBus);
+        ModBlocks.register(eventBus);
+        ModItems.register();
         ModVillagers.register(eventBus);
         ModRecipes.register(eventBus);
         ModFeatures.register(eventBus);
@@ -116,15 +89,15 @@ public final class Confluence {
 
         ModTabs.TABS.register(eventBus);
         ModEntities.register(eventBus);
-        ModDataComponentTypes.init();
+        ModDataComponentTypes.TYPES.register();
         ModSoundEvents.EVENTS.register(eventBus);
-        ModAttachmentTypes.init();
+        ModAttachmentTypes.TYPES.register();
         ModSoulSkills.register(eventBus);
         ModAttachmentEntityTypes.register(eventBus);
         ModSummonMarkTypes.register(eventBus);
         ModEffects.EFFECTS.register(eventBus);
         ModMenuTypes.TYPES.register(eventBus);
-        ModParticleTypes.init();
+        ModParticleTypes.PARTICLES.register();
         ModChunkGenerators.GENERATORS.register(eventBus);
         ModCarvers.CARVERS.register(eventBus);
         ModStructures.TYPES.register(eventBus);

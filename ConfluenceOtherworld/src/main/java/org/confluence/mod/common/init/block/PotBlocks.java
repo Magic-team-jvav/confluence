@@ -13,8 +13,6 @@ import java.util.function.IntSupplier;
 
 
 public class PotBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
 
     public static final PortDeferredBlock<BasePotBlock> FOREST_POT = registerWithItem("forest_pot", "森林罐子", 1.0F, 500);

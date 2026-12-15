@@ -33,8 +33,6 @@ import java.util.function.Supplier;
 import static org.confluence.mod.common.init.block.ModBlocks.BLOCK_ENTITIES;
 
 public class ChestBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
     public static final ArrayList<PortDeferredBlock<BaseChestBlock>> NORMAL_CHESTS = new ArrayList<>();
     public static final ArrayList<PortDeferredBlock<DeathChestBlock>> DEATH_CHESTS = new ArrayList<>();

@@ -18,12 +18,14 @@ import org.mesdag.portlib.datamap.PortAdvancedDataMapType;
 import org.mesdag.portlib.datamap.PortDataMapType;
 import org.mesdag.portlib.datamap.PortDataMapValueMerger;
 import org.mesdag.portlib.datamap.PortDataMapValueRemover;
-import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.registries.PortRegisterDataMapTypesEvent;
 
 import java.util.LinkedList;
 import java.util.List;
 
+@PortEventBusSubscriber
 public final class ModDataMaps {
     private static List<PortDataMapType<?, ?>> types = new LinkedList<>();
 
@@ -70,15 +72,6 @@ public final class ModDataMaps {
         return register(path, resourceKey, codec, removerCodec, null, synced);
     }
 
-    public static void init() {
-        PortEventHandler.addListener((PortRegisterDataMapTypesEvent event) -> {
-            for (PortDataMapType<?, ?> type : types) {
-                event.register(type);
-            }
-            types = null;
-        });
-    }
-
     public static <T> @Nullable T getEntityData(PortDataMapType<EntityType<?>, T> type, Entity entity) {
         return getEntityData(type, entity.getType());
     }
@@ -86,5 +79,13 @@ public final class ModDataMaps {
     @SuppressWarnings("deprecation")
     public static <T> @Nullable T getEntityData(PortDataMapType<EntityType<?>, T> type, EntityType<?> entityType) {
         return BuiltInRegistries.ENTITY_TYPE.getData(type, entityType.builtInRegistryHolder().unwrapKey().orElseThrow());
+    }
+
+    @PortSubscribeEvent
+    private static void registerDataMapTypes(PortRegisterDataMapTypesEvent event) {
+        for (PortDataMapType<?, ?> type : types) {
+            event.register(type);
+        }
+        types = null;
     }
 }

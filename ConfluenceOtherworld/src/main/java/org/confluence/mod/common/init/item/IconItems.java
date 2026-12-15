@@ -8,8 +8,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 
 public class IconItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<IconItem> MATERIAL_ICON = register("material_icon", "材料图标");

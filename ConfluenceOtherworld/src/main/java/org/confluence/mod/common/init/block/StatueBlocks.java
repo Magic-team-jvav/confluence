@@ -49,8 +49,6 @@ import java.util.function.Supplier;
 import static org.confluence.mod.common.init.block.ModBlocks.BLOCK_ENTITIES;
 
 public class StatueBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
     private static List<PortDeferredBlock<BehaviourStatueBlock>> BEHAVIOUR_STATUES = new ArrayList<>();
 

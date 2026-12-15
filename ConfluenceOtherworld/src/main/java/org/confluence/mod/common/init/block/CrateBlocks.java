@@ -14,8 +14,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 
 public class CrateBlocks {
-    public static void init() {}
-
     public static final PortBlockRegistration BLOCKS = PortRegisterHandler.block(Confluence.MODID);
 
     public static final PortDeferredBlock<Block> WOODEN_CRATE = register("wooden_crate", "木匣", ModLootTables.WOODEN_CRATE);

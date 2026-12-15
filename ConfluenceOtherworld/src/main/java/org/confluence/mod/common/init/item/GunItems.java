@@ -26,8 +26,6 @@ import java.util.function.Supplier;
 import static org.confluence.mod.common.item.gun.definition.BulletImpactEffect.*;
 
 public class GunItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
     public static final List<PortDeferredItem<BaseGun>> GUN_ITEMS = new ArrayList<>();
     public static final List<PortDeferredItem<BaseBullet>> BULLET_ITEMS = new ArrayList<>();

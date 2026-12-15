@@ -11,11 +11,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.confluence.lib.common.block.ILibSimulatorBlock;
 import org.confluence.lib.common.block.StateProperties;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.client.handler.ClientPacketHandler;
+import org.mesdag.portlib.wrapper.PortEnvironment;
 
 public class EchoBlock extends HalfTransparentBlock implements ILibSimulatorBlock {
     public EchoBlock() {
@@ -58,7 +58,7 @@ public class EchoBlock extends HalfTransparentBlock implements ILibSimulatorBloc
 
     @Override
     public BlockState getSimulatedBlock(boolean isClient) {
-        if (isClient && FMLEnvironment.dist.isClient()) {
+        if (isClient && PortEnvironment.isPhysicalClient()) {
             return defaultBlockState().setValue(StateProperties.VISIBLE, ClientPacketHandler.hasEchoVisible());
         }
         return defaultBlockState();

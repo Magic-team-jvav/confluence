@@ -98,8 +98,10 @@ import org.confluence.mod.util.*;
 import org.confluence.terra_curio.api.event.AfterAccessoryAbilitiesFlushedEvent;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.diff.Diff;
+import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.event.PortEventPriority;
+import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.entity.living.*;
 import org.mesdag.portlib.wrapper.common.util.PortTriState;
 import top.theillusivec4.curios.api.event.CurioChangeEvent;
@@ -109,45 +111,15 @@ import java.util.List;
 
 import static org.confluence.mod.util.PlayerUtils.receiveMana;
 
+@PortEventBusSubscriber
 public final class LivingEntityEvents {
-    // 原版僵尸变为史莱姆僵尸的概率。
-
-    public static void init() {
-        PortEventHandler.addListener(LivingEntityEvents::knockBack);
-        PortEventHandler.addListener(LivingEntityEvents::death);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, LivingEntityEvents::death$Lowest);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, LivingEntityEvents::heal$Lowest);
-        PortEventHandler.addListener(PortEventPriority.LOWEST, true, LivingEntityEvents::incomingDamage$Lowest$ReceiveCanceled);
-        PortEventHandler.addListener(LivingEntityEvents::incomingDamage);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::livingDamage$Pre$Low);
-        PortEventHandler.addListener(LivingEntityEvents::livingDamage$Post);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::processCriticalDamage$Low);
-        PortEventHandler.addListener(LivingEntityEvents::mobEffect$Applicable);
-        PortEventHandler.addListener(LivingEntityEvents::jump);
-        PortEventHandler.addListener(LivingEntityEvents::mobEffect$Added);
-        PortEventHandler.addListener(LivingEntityEvents::mobEffect$Remove);
-        PortEventHandler.addListener(LivingEntityEvents::equipmentChange);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::drops$Low);
-        PortEventHandler.addListener(LivingEntityEvents::getProjectile);
-        PortEventHandler.addListener(LivingEntityEvents::breathe);
-        PortEventHandler.addListener(PortEventPriority.HIGHEST, LivingEntityEvents::finalizeSpawn$Highest);
-        PortEventHandler.addListener(LivingEntityEvents::useItem$Start);
-        PortEventHandler.addListener(LivingEntityEvents::useItem$Finish);
-        PortEventHandler.addListener(LivingEntityEvents::mobSpawn$PositionCheck);
-        PortEventHandler.addListener(LivingEntityEvents::mobSpawn$SpawnPlacementCheck);
-        PortEventHandler.addListener(PortEventPriority.LOW, LivingEntityEvents::spawnClusterSize$Low);
-        PortEventHandler.addListener(LivingEntityEvents::afterAccessoryAbilitiesFlushed);
-        PortEventHandler.addListener(LivingEntityEvents::curioChange);
-        PortEventHandler.addListener(LivingEntityEvents::toBeBestiaryEntry);
-        PortEventHandler.addListener(LivingEntityEvents::armorPenetration);
-        PortEventHandler.addListener(LivingEntityEvents::potionColorCalculation);
-    }
-
+    @PortSubscribeEvent
     private static void knockBack(LivingKnockBackEvent event) {
         if (ElixirEffects.isPetrified(event.getEntity())) event.setCanceled(true);
         else SoulcererUtils.soulDamageKnockback(event);
     }
 
+    @PortSubscribeEvent
     private static void death(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         DamageSource damageSource = event.getSource();
@@ -200,6 +172,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
     private static void death$Lowest(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim instanceof ServerPlayer player) {
@@ -219,6 +192,7 @@ public final class LivingEntityEvents {
         DungeonSpirit.onDeath(event);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST)
     private static void heal$Lowest(PortLivingHealEvent event) {
         LivingEntity living = event.getEntity();
         if (!living.isAddedToWorld() ||
@@ -244,10 +218,12 @@ public final class LivingEntityEvents {
         InfoData.heal(amount, level, living);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOWEST, receiveCanceled = true)
     public static void incomingDamage$Lowest$ReceiveCanceled(PortLivingIncomingDamageEvent event) {
         SoulcererUtils.clearCanceledSoulDamage(event);
     }
 
+    @PortSubscribeEvent
     private static void incomingDamage(PortLivingIncomingDamageEvent event) {
         DamageSource damageSource = event.getSource();
         if (damageSource.is(LibTags.DamageTypes.SOUL_OVERDRAFT)) {
@@ -305,11 +281,12 @@ public final class LivingEntityEvents {
         SoulcererUtils.soulSkillOnHurt(event);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void livingDamage$Pre$Low(PortLivingDamageEvent.Pre event) {
         float amount = event.getNewDamage();
         if (amount <= 0.0F) return; // 防止莫名的负数伤害
         LivingEntity victim = event.getEntity();
-        if (!(victim.level() instanceof ServerLevel level)) return;
+        if (!(victim.level() instanceof ServerLevel)) return;
         DamageSource damageSource = event.getSource();
         if (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         @Nullable Entity attacker = damageSource.getEntity();
@@ -346,6 +323,7 @@ public final class LivingEntityEvents {
         event.setNewDamage(ElixirEffects.modifyDamage(damageSource, victim, amount));
     }
 
+    @PortSubscribeEvent
     private static void livingDamage$Post(PortLivingDamageEvent.Post event) {
         SoulcererUtils.commitSoulDamage(event);
         float amount = event.getNewDamage();
@@ -358,7 +336,7 @@ public final class LivingEntityEvents {
         /// 只记录实际造成伤害的外部攻击者，射弹和部件追溯到所有者。
         if (victim instanceof Mob mob && EnemyTargeting.isConfluenceEnemy(mob)) {
             LivingEntity retaliateAgainst = EnemyTargeting.attacker(damageSource);
-            if (retaliateAgainst != null && EnemyTargeting.allowsTarget(mob, retaliateAgainst)) {
+            if (EnemyTargeting.allowsTarget(mob, retaliateAgainst)) {
                 mob.setLastHurtByMob(retaliateAgainst);
                 if (EnemyTargeting.applies(mob))
                     mob.setTarget(EnemyTargeting.select(mob, retaliateAgainst));
@@ -393,6 +371,7 @@ public final class LivingEntityEvents {
         InfoData.post(serverLevel, amount, attacker, victim, damageSource);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void processCriticalDamage$Low(ProcessCriticalDamageEvent event) {
         Entity directEntity = event.getDamageSource().getDirectEntity();
         if (directEntity instanceof BeeKeeperProjectile bee) {
@@ -418,6 +397,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void mobEffect$Applicable(PortMobEffectEvent.Applicable event) {
         if (event.getResult() == PortMobEffectEvent.Applicable.Result.DEFAULT && !(event.getEntity() instanceof Player)) {
             MobEffect effect = event.getEffectInstance().getEffect();
@@ -436,13 +416,15 @@ public final class LivingEntityEvents {
         SweetSword.applyEffects(event);
     }
 
-    /// 记录起跳时刻，供「跳跃后 3 秒」类套装效果结算。
+    @PortSubscribeEvent
     public static void jump(LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            /// 记录起跳时刻，供「跳跃后 3 秒」类套装效果结算。
             player.getPersistentData().putLong(ModArmorBonus.LAST_JUMP_TAG, player.level().getGameTime());
         }
     }
 
+    @PortSubscribeEvent
     private static void mobEffect$Added(MobEffectEvent.Added event) {
         MobEffectInstance instance = event.getEffectInstance();
         if (event.getEffectSource() != null) {
@@ -462,12 +444,14 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void mobEffect$Remove(MobEffectEvent.Remove event) {
         MobEffectInstance effectInstance = event.getEffectInstance();
         if (effectInstance == null) return;
         ModEffects.onLuckEffectRemove(event.getEntity(), effectInstance.getEffect(), effectInstance.amplifier);
     }
 
+    @PortSubscribeEvent
     private static void equipmentChange(LivingEquipmentChangeEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (event.getSlot() == EquipmentSlot.MAINHAND && event.getFrom().getItem() instanceof BaseGun gun) {
@@ -488,6 +472,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void drops$Low(LivingDropsEvent event) {
         LivingEntity living = event.getEntity();
         ServerLevel level = (ServerLevel) living.level();
@@ -547,6 +532,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void getProjectile(LivingGetProjectileEvent event) {
         LivingEntity living = event.getEntity();
         event.setProjectileItemStack(ExtraInventory.getProjectile(event.getProjectileItemStack(), event.getProjectileWeaponItemStack(), living));
@@ -562,6 +548,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void breathe(LivingBreatheEvent event) {
         LivingEntity living = event.getEntity();
         boolean b = !living.getActiveEffectsMap().isEmpty();
@@ -582,6 +569,7 @@ public final class LivingEntityEvents {
         ModArmorBonus.onBreath(event);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.HIGHEST)
     private static void finalizeSpawn$Highest(MobSpawnEvent.FinalizeSpawn event) {
         ServerLevel level = event.getLevel().getLevel();
         Mob mob = event.getEntity();
@@ -604,6 +592,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void useItem$Start(LivingEntityUseItemEvent.Start event) {
         if (ElixirEffects.isPetrified(event.getEntity())) {
             event.setCanceled(true);
@@ -620,6 +609,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void useItem$Finish(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack itemStack = event.getItem();
@@ -652,6 +642,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void mobSpawn$PositionCheck(MobSpawnEvent.PositionCheck event) {
         if (event.getSpawnType() != MobSpawnType.NATURAL) return;
         // 墓地的额外放行不能覆盖其他监听器或游戏事件已经作出的禁止生成决定。
@@ -669,6 +660,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void mobSpawn$SpawnPlacementCheck(MobSpawnEvent.SpawnPlacementCheck event) {
         if ((event.getSpawnType() == MobSpawnType.NATURAL || event.getSpawnType() == MobSpawnType.CHUNK_GENERATION)
                 && !DevelopmentSpawnPolicy.allowsAutomaticSpawn(event.getEntityType())) {
@@ -688,6 +680,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void spawnClusterSize$Low(PortSpawnClusterSizeEvent event) {
         if (BloodMoonGameEvent.INSTANCE.started()) {
             Mob mob = event.getEntity();
@@ -697,12 +690,14 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void afterAccessoryAbilitiesFlushed(AfterAccessoryAbilitiesFlushedEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerUtils.flushPrimitiveValueData(player);
         }
     }
 
+    @PortSubscribeEvent
     private static void curioChange(CurioChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (PrefixUtils.canInit(event.getTo())) {
@@ -711,6 +706,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void toBeBestiaryEntry(ToBeBestiaryEntryEvent event) {
         LivingEntity living = event.getEntity();
         EntityType<?> type = living.getType();
@@ -719,6 +715,7 @@ public final class LivingEntityEvents {
         }
     }
 
+    @PortSubscribeEvent
     private static void armorPenetration(ArmorPenetrationEvent event) {
         DamageSource damageSource = event.getDamageSource();
         if (damageSource instanceof WhipDamageSource whipSource) {
@@ -752,6 +749,7 @@ public final class LivingEntityEvents {
     }
 
     @Diff
+    @PortSubscribeEvent
     private static void potionColorCalculation(PotionColorCalculationEvent event) {
         List<MobEffectInstance> enabled = event.getEffects().stream().filter(instance -> ILibMobEffectInstance.of(instance).confluence$isEnabled()).toList();
         if (enabled.isEmpty()) {

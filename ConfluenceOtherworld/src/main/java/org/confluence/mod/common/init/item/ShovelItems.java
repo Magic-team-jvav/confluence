@@ -15,8 +15,6 @@ import java.util.function.Supplier;
 import static org.confluence.mod.common.init.item.ModItems.unbreakable;
 
 public class ShovelItems {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<BaseShovelItem> COPPER_SHOVEL = registerItem("copper_shovel", "铜锹", () -> new BaseShovelItem(ModTiers.COPPER, 3.5f, 1, ModRarity.COMMON));

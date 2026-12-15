@@ -10,8 +10,6 @@ import org.mesdag.portlib.registries.PortRegisterHandler;
 
 
 public class QuestedFishes {
-    public static void init() {}
-
     public static final PortItemRegistration ITEMS = PortRegisterHandler.item(Confluence.MODID);
 
     public static final PortDeferredItem<Item> AMANITA_FUNGIFIN = register("amanita_fungifin", "毒菌鱼"), // 毒菌鱼

@@ -3,10 +3,7 @@ package org.confluence.mod.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class SpitParticle extends RisingParticle {
     private final SpriteSet sprites;
     protected boolean isGlowing;
@@ -33,7 +30,6 @@ public class SpitParticle extends RisingParticle {
         this.quadSize = 1 - this.age / (float) this.lifetime;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
@@ -48,7 +44,6 @@ public class SpitParticle extends RisingParticle {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class EmissiveProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 

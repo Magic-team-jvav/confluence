@@ -88,8 +88,8 @@ public final class ClientNPCDialogs {
             case "pre_hardmode" -> !ModUtils.isHardmode();
             case "crimson" -> SecretFlagMatcher.matchesSecretFlag(IWorldOptions.THE_CRIMSON);
             case "corruption" -> SecretFlagMatcher.matchesSecretFlag(IWorldOptions.THE_CORRUPTION);
-            case "happy" -> npc.getMood().getValue() > 100;
-            case "unhappy" -> npc.getMood().getValue() < 100;
+            case "happy" -> npc.hasMood() && npc.getMood().getValue() > 100;
+            case "unhappy" -> npc.hasMood() && npc.getMood().getValue() < 100;
             case "low_health" -> player.getHealth() < player.getMaxHealth() / 3;
             case "injured" ->
                     player.getHealth() >= player.getMaxHealth() / 3 && player.getHealth() < player.getMaxHealth() * 2 / 3;

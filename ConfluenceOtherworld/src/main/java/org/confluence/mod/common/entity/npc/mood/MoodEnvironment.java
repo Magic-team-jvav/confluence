@@ -6,9 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.AABB;
 import org.confluence.mod.common.entity.npc.BaseNPC;
-import org.confluence.mod.common.entity.npc.OldManNPC;
-import org.confluence.mod.common.entity.npc.SkeletonMerchantNPC;
-import org.confluence.mod.common.entity.npc.TravelingMerchantNPC;
 import org.confluence.mod.util.OverworldUtils;
 
 import java.util.ArrayList;
@@ -36,9 +33,7 @@ public record MoodEnvironment(List<BaseNPC> neighbors, int distantCount, Holder<
         List<BaseNPC> neighbors = new ArrayList<>();
         int distantCount = 0;
         for (BaseNPC other : level.getEntitiesOfClass(BaseNPC.class, new AABB(anchor).inflate(QUERY_RADIUS))) {
-            if (other == owner || !other.isAlive() || other instanceof TravelingMerchantNPC
-                    || other instanceof SkeletonMerchantNPC || other instanceof OldManNPC
-                    || other.isTownPet() || other.requiresRescue()) continue;
+            if (other == owner || !other.isAlive() || !other.isTownResident()) continue;
             double distance = anchor.distSqr(anchorOf(other));
             if (distance <= NEIGHBOR_DISTANCE_SQR) neighbors.add(other);
             else if (distance <= TOWN_DISTANCE_SQR) distantCount++;

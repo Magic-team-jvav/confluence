@@ -61,7 +61,7 @@ public final class NPCMood {
         pricesAffected = ModCommonConfigs.NPC_HAPPINESS_AFFECTS_PRICES.get();
         List<BaseNPC> neighbors = new ArrayList<>();
         for (LivingEntity entity : nearbyEntities) {
-            if (entity instanceof BaseNPC npc) neighbors.add(npc);
+            if (entity instanceof BaseNPC npc && npc.isTownResident()) neighbors.add(npc);
         }
         List<Component> factors = new ArrayList<>();
         value = calculateNeighbors(neighbors, factors);
@@ -150,6 +150,12 @@ public final class NPCMood {
     }
 
     public void loadTag(CompoundTag tag) {
+        if (tag.isEmpty()) {
+            this.value = BASE_VALUE;
+            this.pricesAffected = false;
+            this.reasons = List.of();
+            return;
+        }
         value = tag.getInt("Value");
         pricesAffected = !tag.contains("PricesAffected") || tag.getBoolean("PricesAffected");
         List<Component> descriptions = new ArrayList<>();

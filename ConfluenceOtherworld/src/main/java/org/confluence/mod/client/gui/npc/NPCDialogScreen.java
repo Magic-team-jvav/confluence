@@ -296,16 +296,20 @@ public class NPCDialogScreen extends Screen {
             graphics.blit(portrait, left() + PORTRAIT_X_OFFSET, portraitY, 0, 0,
                     PORTRAIT_TEXTURE_SIZE, PORTRAIT_TEXTURE_SIZE, PORTRAIT_TEXTURE_SIZE, PORTRAIT_TEXTURE_SIZE);
         }
-        int moodValue = npc.getMood().getValue();
-        Component mood = Component.translatable("gui.confluence.mood.value", moodValue);
-        int moodColor = moodValue < NEUTRAL_MOOD ? LOW_MOOD_COLOR
-                : moodValue == NEUTRAL_MOOD ? NEUTRAL_MOOD_COLOR : HIGH_MOOD_COLOR;
-        int moodX = right() - CONTENT_INSET - font.width(mood);
         int headerY = top + HEADER_Y_OFFSET;
-        graphics.drawString(font, mood, moodX, headerY, moodColor);
+        int nameRight = right() - CONTENT_INSET;
+        boolean hoveringMood = false;
+        if (npc.hasMood()) {
+            int moodValue = npc.getMood().getValue();
+            Component mood = Component.translatable("gui.confluence.mood.value", moodValue);
+            int moodColor = moodValue < NEUTRAL_MOOD ? LOW_MOOD_COLOR : moodValue == NEUTRAL_MOOD ? NEUTRAL_MOOD_COLOR : HIGH_MOOD_COLOR;
+            int moodX = nameRight - font.width(mood);
+            graphics.drawString(font, mood, moodX, headerY, moodColor);
+            hoveringMood = mouseX >= moodX && mouseX < nameRight && mouseY >= headerY && mouseY < headerY + font.lineHeight;
+            nameRight = moodX - HEADER_TEXT_GAP;
+        }
         Component status = headerStatus();
         int statusWidth = font.width(status);
-        int nameRight = moodX - HEADER_TEXT_GAP;
         if (statusWidth > 0) {
             int statusX = nameRight - statusWidth;
             graphics.drawString(font, status, statusX, headerY, DIALOG_COLOR);
@@ -321,7 +325,7 @@ public class NPCDialogScreen extends Screen {
             y += dialogLineStep();
         }
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (mouseX >= moodX && mouseX < right() - CONTENT_INSET && mouseY >= top + HEADER_Y_OFFSET && mouseY < top + HEADER_Y_OFFSET + font.lineHeight)
+        if (hoveringMood)
             graphics.renderComponentTooltip(font, npc.getMood().getReasons(), mouseX, mouseY);
     }
 

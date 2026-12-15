@@ -2,6 +2,7 @@ package org.confluence.mod.common.component.prefix;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
@@ -96,7 +97,7 @@ public enum PrefixType implements StringRepresentable {
         if (options.isEmpty()) return bestPrefix(random, stack);
         List<ModPrefix> pool = getRollablePrefixes(stack);
         List<ModPrefix> eligible = options.stream().filter(pool::contains).toList();
-        return eligible.isEmpty() ? null : eligible.get(random.nextInt(eligible.size()));
+        return eligible.isEmpty() ? null : Util.getRandom(eligible, random);
     }
 
     @NotNull

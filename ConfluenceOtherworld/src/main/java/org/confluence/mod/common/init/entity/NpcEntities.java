@@ -145,6 +145,7 @@ public class NpcEntities {
     /// 城镇史莱姆是独立类型的无序集合，不参与性别变种的职业合并。
     public static final Set<DeferredHolder<EntityType<?>, EntityType<TownSlimeNPC>>> TOWN_SLIMES = Set.of(
             NERDY_SLIME, COOL_SLIME, ELDER_SLIME, CLUMSY_SLIME, DIVA_SLIME, SURLY_SLIME, MYSTIC_SLIME, SQUIRE_SLIME);
+    private static final Set<Supplier<? extends EntityType<?>>> VISITORS = Set.of(TRAVELING_MERCHANT, SKELETON_MERCHANT, OLD_MAN);
 
     /// 首次查询时才解析注册项，避免外部注册类初始化时访问尚未绑定的实体类型。
     private static final class ProfessionVariants {
@@ -161,6 +162,14 @@ public class NpcEntities {
     /// 比较职业身份；普通 NPC 和未登记额外变种的类型默认只与自身同族。
     public static boolean isSameProfession(EntityType<?> first, EntityType<?> second) {
         return first != null && second != null && getProfession(first) == getProfession(second);
+    }
+
+    /// 访客不参与常住居民的回归和幸福度计算。
+    public static boolean isVisitor(EntityType<?> type) {
+        for (var visitor : VISITORS) {
+            if (visitor.get() == type) return true;
+        }
+        return false;
     }
 
     /// 常规 NPC（含老人和游商）支持微光外观，城镇史莱姆保留自身的宠物转换规则。

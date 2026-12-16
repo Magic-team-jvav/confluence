@@ -52,8 +52,8 @@
             }
         },
         "textures": {
-            "layer0": "confluence:item/spear/titanium_trident",
-            "particle": "confluence:item/spear/titanium_trident"
+            "layer0": "confluence:item/weapon/melee/titanium_trident",
+            "particle": "confluence:item/weapon/melee/titanium_trident"
         }
     },
     "gui_light": "front",
@@ -62,25 +62,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/titanium_trident_inventory"
+                "layer0": "confluence:item/weapon/melee/titanium_trident_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/titanium_trident_inventory"
+                "layer0": "confluence:item/weapon/melee/titanium_trident_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/titanium_trident_inventory"
+                "layer0": "confluence:item/weapon/melee/titanium_trident_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/titanium_trident_head"
+                "layer0": "confluence:item/weapon/melee/titanium_trident_head"
             }
         }
     }

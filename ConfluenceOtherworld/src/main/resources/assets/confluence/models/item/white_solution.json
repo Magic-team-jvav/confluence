@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/solution/white_solution"
+        "layer0": "confluence:item/misc/white_solution"
     }
 }

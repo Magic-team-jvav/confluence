@@ -1,7 +1,7 @@
 {
     "parent": "item/generated",
     "textures": {
-        "layer0": "confluence:item/compass/meteor_compass_16"
+        "layer0": "confluence:item/tool/meteor_compass_16"
     },
     "overrides": [
         { "predicate": { "angle": 0.000000 }, "model": "confluence:item/meteor_compass" },

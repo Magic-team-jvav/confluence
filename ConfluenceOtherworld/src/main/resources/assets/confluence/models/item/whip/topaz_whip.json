@@ -2,7 +2,7 @@
     "parent": "block/chain",
     "render_type": "cutout",
     "textures": {
-        "particle": "confluence:block/chain/topaz_chain",
-        "all": "confluence:block/chain/topaz_chain"
+        "particle": "confluence:block/decorative/topaz_chain",
+        "all": "confluence:block/decorative/topaz_chain"
     }
 }

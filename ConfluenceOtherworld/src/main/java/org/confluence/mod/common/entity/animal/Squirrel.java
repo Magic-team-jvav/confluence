@@ -142,7 +142,7 @@ public class Squirrel extends BaseCritter implements VariantHolder<Squirrel.Vari
                 case GOLD -> "golden_squirrel";
                 default -> getSerializedName() + "_squirrel";
             };
-            return IVariant.resource("textures/entity/animal/squirrel/" + name + ".png");
+            return IVariant.resource("textures/entity/animal/" + name + ".png");
         }
 
         @Override

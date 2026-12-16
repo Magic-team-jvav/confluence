@@ -2,8 +2,8 @@
     "format_version": "1.21.6",
     "credit": "Made with Blockbench",
     "textures": {
-        "0": "confluence:item/whip_model_tex/firecracker",
-        "particle": "confluence:item/whip_model_tex/firecracker"
+        "0": "confluence:item/weapon/summon/model/firecracker",
+        "particle": "confluence:item/weapon/summon/model/firecracker"
     },
     "elements": [
         {

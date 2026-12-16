@@ -5,7 +5,7 @@
             "identifier": "confluence:the_destroyer_beam_outer_glow_1",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:destroyer_attack/inner"
+                "texture": "confluence:inner"
             }
         },
         "components": {

@@ -4,26 +4,26 @@
     "base": {
         "parent": "builtin/entity",
         "textures": {
-            "particle": "confluence:item/flail/sunfury_item"
+            "particle": "confluence:item/weapon/melee/sunfury_inventory"
         }
     },
     "perspectives": {
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/sunfury_item"
+                "layer0": "confluence:item/weapon/melee/sunfury_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/sunfury_item"
+                "layer0": "confluence:item/weapon/melee/sunfury_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/sunfury_item"
+                "layer0": "confluence:item/weapon/melee/sunfury_inventory"
             }
         }
     }

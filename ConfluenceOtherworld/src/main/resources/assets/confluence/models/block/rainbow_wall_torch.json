@@ -2,6 +2,6 @@
     "parent": "minecraft:block/template_torch_wall",
     "render_type": "cutout",
     "textures": {
-        "torch": "confluence:block/torch/rainbow_torch"
+        "torch": "confluence:block/decorative/rainbow_torch"
     }
 }

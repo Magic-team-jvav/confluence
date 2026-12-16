@@ -20,7 +20,6 @@ import org.confluence.mod.common.block.functional.terraform.Solution;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.common.BaseDyeItem;
-import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
 import org.confluence.mod.common.item.paint.PaintItem;
 import org.confluence.mod.common.item.soulcerer.SoulBooks;
 import org.mesdag.portlib.registries.PortDeferredItem;
@@ -67,78 +66,78 @@ public class ModItemModelProvider extends ItemModelProvider {
             // 占位子弹暂无贴图，跳过模型生成，避免贴图校验失败
             if (item == GunItems.DUMMY_BULLET) return;
             String path = item.getId().getPath();
-            withExistingParent(path, "item/generated").texture("layer0", Confluence.asResource("item/ammo/" + path));
+            withExistingParent(path, "item/generated").texture("layer0", Confluence.asResource("item/weapon/ranged/" + path));
         });
 
         ModelFile.UncheckedModelFile templateReverse24x = new ModelFile.UncheckedModelFile(Confluence.asResource("item/template_reverse24x"));
         ModelFile.UncheckedModelFile templateNormal24x = new ModelFile.UncheckedModelFile(Confluence.asResource("item/template_normal24x"));
 
-        handheldTextureAlias(SoulItems.BROKEN_GLIMMER, Confluence.asResource("item/soul_lantern/broken_glimmer"));
-        handheldTextureAlias(SoulItems.SOUL_CONDUIT, Confluence.asResource("item/soul_lantern/soul_conduit"));
-        handheldTextureAlias(SoulItems.PILLAGING_FLAME, Confluence.asResource("item/soul_lantern/pillaging_flame"));
-        handheldTextureAlias(SoulItems.SOUL_CHANT_GUIDE, Confluence.asResource("item/soul_lantern/soul_chant_guide"));
-        handheldTextureAlias(SoulItems.TRUFFLE_LANTERN, Confluence.asResource("item/soul_lantern/truffle_lantern"));
-        handheldTextureAlias(SoulItems.LIFE_SPLENDOR, Confluence.asResource("item/soul_lantern/life_splendor"));
-        handheldTextureAlias(SoulItems.STAR_SPIRIT, Confluence.asResource("item/soul_lantern/star_spirit"));
-        handheldTextureAlias(SoulItems.DAY_AND_NIGHT_ALIKE, Confluence.asResource("item/soul_lantern/day_and_night_alike"));
-        handheldTextureAlias(SoulItems.SENIOR_PATHFINDER_PRO, Confluence.asResource("item/soul_lantern/senior_pathfinder_pro"));
-        handheldTextureAlias(SoulItems.SPIRITWARD_BLADE, Confluence.asResource("item/sword/spiritward_blade"));
-        withExistingParent(SoulItems.FALLEN_SOUL_CORE.getId().getPath(), "item/generated").texture("layer0", Confluence.asResource("item/consumable/fallen_soul_core"));
+        handheldTextureAlias(SoulItems.BROKEN_GLIMMER, Confluence.asResource("item/weapon/soulcerer/broken_glimmer"));
+        handheldTextureAlias(SoulItems.SOUL_CONDUIT, Confluence.asResource("item/weapon/soulcerer/soul_conduit"));
+        handheldTextureAlias(SoulItems.PILLAGING_FLAME, Confluence.asResource("item/weapon/soulcerer/pillaging_flame"));
+        handheldTextureAlias(SoulItems.SOUL_CHANT_GUIDE, Confluence.asResource("item/weapon/soulcerer/soul_chant_guide"));
+        handheldTextureAlias(SoulItems.TRUFFLE_LANTERN, Confluence.asResource("item/weapon/soulcerer/truffle_lantern"));
+        handheldTextureAlias(SoulItems.LIFE_SPLENDOR, Confluence.asResource("item/weapon/soulcerer/life_splendor"));
+        handheldTextureAlias(SoulItems.STAR_SPIRIT, Confluence.asResource("item/weapon/soulcerer/star_spirit"));
+        handheldTextureAlias(SoulItems.DAY_AND_NIGHT_ALIKE, Confluence.asResource("item/weapon/soulcerer/day_and_night_alike"));
+        handheldTextureAlias(SoulItems.SENIOR_PATHFINDER_PRO, Confluence.asResource("item/weapon/soulcerer/senior_pathfinder_pro"));
+        handheldTextureAlias(SoulItems.SPIRITWARD_BLADE, Confluence.asResource("item/weapon/soulcerer/spiritward_blade"));
+        withExistingParent(SoulItems.FALLEN_SOUL_CORE.getId().getPath(), "item/generated").texture("layer0", Confluence.asResource("item/misc/fallen_soul_core"));
         skip.add(SoulItems.FALLEN_SOUL_CORE.get());
         ItemModelBuilder skillBookModel = withExistingParent(SoulItems.SOUL_SKILL_BOOK.getId().getPath(), "item/generated").texture("layer0", ResourceLocation.withDefaultNamespace("item/book"));
         for (SoulBooks.Definition book : SoulBooks.styled()) {
             String path = SoulItems.SOUL_SKILL_BOOK.getId().getPath() + "/" + book.id().getPath();
-            ModelFile styledBook = withExistingParent(path, "item/generated").texture("layer0", Confluence.asResource("item/skill_book/" + book.id().getPath()));
+            ModelFile styledBook = withExistingParent(path, "item/generated").texture("layer0", Confluence.asResource("item/misc/" + book.id().getPath()));
             skillBookModel.override().predicate(Confluence.asResource("soul_book"), SoulBooks.styleIndex(book.id())).model(styledBook).end();
         }
         skip.add(SoulItems.SOUL_SKILL_BOOK.get());
 
-        separateModel(SwordItems.BEE_KEEPER, templateReverse24x, "sword/");
+        separateModel(SwordItems.BEE_KEEPER, templateReverse24x, "weapon/melee/");
         /// 天顶剑的物品栏模型由手写 JSON（models/item/zenith.json + zenith_gui.json）持有，
-        /// 物品栏/展示位改用 32x 的 zenith_inventory 贴图，手持继续用 item/summon/zenith。
+        /// 物品栏/展示位改用 32x 的 zenith_inventory 贴图，手持继续用 item/weapon/melee/zenith。
         skip.add(SwordItems.ZENITH.get());
-        handheldTextureAlias(SwordItems.TRUE_COPPER_SHORTSWORD, Confluence.asResource("item/sword/copper_short_sword"));
+        handheldTextureAlias(SwordItems.TRUE_COPPER_SHORTSWORD, Confluence.asResource("item/weapon/melee/copper_short_sword"));
 
         /// 裂天剑：物品栏用 16x 的 sky_fracture_inventory，手持/预览用 24x 的 sky_fracture；
         /// 整套模型（含毁灭刃同款手持参数）由手写 JSON 持有（models/item/sky_fracture*.json）。
         skip.add(ManaWeaponItems.SKY_FRACTURE.get());
 
-        separateModel(SwordItems.ICE_BLADE, templateReverse24x, "sword/");
-        separateModel(SwordItems.MURAMASA, templateReverse24x, "sword/");
-        separateModel(SwordItems.LIGHTS_BANE, templateReverse24x, "sword/");
-        separateModel(SwordItems.BLADE_OF_GRASS, templateReverse24x, "sword/");
-        separateModel(SwordItems.BONE_SWORD, templateReverse24x, "sword/");
-        separateModel(SwordItems.BLOOD_BUTCHERER, templateReverse24x, "sword/");
-        separateModel(SwordItems.NIGHTS_EDGE, templateReverse24x, "sword/");
-        separateModel(SwordItems.DEVELOPER_SWORD, templateReverse24x, "sword/");
-        separateModel(SwordItems.PURPLE_CLUBBERFISH, templateReverse24x, "sword/");
-        separateModel(SwordItems.CANDY_CANE_SWORD, templateReverse24x, "sword/");
-        separateModel(SwordItems.BAT_BAT, templateReverse24x, "sword/");
-        separateModel(SwordItems.KATANA, templateReverse24x, "sword/");
-        separateModel(SwordItems.VOLCANO, templateNormal24x, "sword/");
-        separateModel(SwordItems.COBALT_SWORD, templateNormal24x, "sword/");
-        separateModel(SwordItems.PALLADIUM_SWORD, templateNormal24x, "sword/");
-        separateModel(SwordItems.MYTHRIL_SWORD, templateNormal24x, "sword/");
-        separateModel(SwordItems.ORICHALCUM_SWORD, templateNormal24x, "sword/");
-        separateModel(SwordItems.ADAMANTITE_SWORD, templateNormal24x, "sword/");
-        separateModel(SwordItems.TITANIUM_SWORD, templateNormal24x, "sword/");
-        separateModel(HammerItems.THE_BREAKER, templateReverse24x, "hammer/");
-        separateModel(HammerItems.FLESH_GRINDER, templateNormal24x, "hammer/");
-        separateModel(HammerItems.ROCKFISH, templateNormal24x, "hammer/");
-        separateModel(HammerItems.SEAFLOOR_CRACKER, templateNormal24x, "hammer/");
-        separateModel(HamaxeItems.METEOR_HAMAXE, templateNormal24x, "hamaxe/");
-        separateModel(HamaxeItems.MOLTEN_HAMAXE, templateNormal24x, "hamaxe/");
-        separateModel(AxeItems.WAR_AXE_OF_THE_NIGHT, templateReverse24x, "axe/");
-        separateModel(AxeItems.BLOOD_LUST_CLUSTER, templateNormal24x, "axe/");
-        separateModel(AxeItems.COBALT_WARAXE, templateNormal24x, "axe/");
-        separateModel(AxeItems.PALLADIUM_WARAXE, templateNormal24x, "axe/");
-        separateModel(AxeItems.MYTHRIL_WARAXE, templateNormal24x, "axe/");
-        separateModel(AxeItems.ORICHALCUM_WARAXE, templateNormal24x, "axe/");
-        separateModel(AxeItems.ADAMANTITE_WARAXE, templateNormal24x, "axe/");
-        separateModel(AxeItems.TITANIUM_WARAXE, templateNormal24x, "axe/");
-        separateModel(AxeItems.AXE_OF_REGROWTH, templateNormal24x, "axe/");
-        separateModel(ToolItems.STAFF_OF_REGROWTH, templateNormal24x, "axe/");
-        separateModel(SwordItems.WAFFLES_IRON, templateNormal24x, "sword/");
+        separateModel(SwordItems.ICE_BLADE, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.MURAMASA, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.LIGHTS_BANE, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.BLADE_OF_GRASS, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.BONE_SWORD, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.BLOOD_BUTCHERER, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.NIGHTS_EDGE, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.DEVELOPER_SWORD, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.PURPLE_CLUBBERFISH, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.CANDY_CANE_SWORD, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.BAT_BAT, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.KATANA, templateReverse24x, "weapon/melee/");
+        separateModel(SwordItems.VOLCANO, templateNormal24x, "weapon/melee/");
+        separateModel(SwordItems.COBALT_SWORD, templateNormal24x, "weapon/melee/");
+        separateModel(SwordItems.PALLADIUM_SWORD, templateNormal24x, "weapon/melee/");
+        separateModel(SwordItems.MYTHRIL_SWORD, templateNormal24x, "weapon/melee/");
+        separateModel(SwordItems.ORICHALCUM_SWORD, templateNormal24x, "weapon/melee/");
+        separateModel(SwordItems.ADAMANTITE_SWORD, templateNormal24x, "weapon/melee/");
+        separateModel(SwordItems.TITANIUM_SWORD, templateNormal24x, "weapon/melee/");
+        separateModel(HammerItems.THE_BREAKER, templateReverse24x, "digging_tool/");
+        separateModel(HammerItems.FLESH_GRINDER, templateNormal24x, "digging_tool/");
+        separateModel(HammerItems.ROCKFISH, templateNormal24x, "digging_tool/");
+        separateModel(HammerItems.SEAFLOOR_CRACKER, templateNormal24x, "digging_tool/");
+        separateModel(HamaxeItems.METEOR_HAMAXE, templateNormal24x, "digging_tool/");
+        separateModel(HamaxeItems.MOLTEN_HAMAXE, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.WAR_AXE_OF_THE_NIGHT, templateReverse24x, "digging_tool/");
+        separateModel(AxeItems.BLOOD_LUST_CLUSTER, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.COBALT_WARAXE, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.PALLADIUM_WARAXE, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.MYTHRIL_WARAXE, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.ORICHALCUM_WARAXE, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.ADAMANTITE_WARAXE, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.TITANIUM_WARAXE, templateNormal24x, "digging_tool/");
+        separateModel(AxeItems.AXE_OF_REGROWTH, templateNormal24x, "digging_tool/");
+        separateModel(ToolItems.STAFF_OF_REGROWTH, templateNormal24x, "digging_tool/");
+        separateModel(SwordItems.WAFFLES_IRON, templateNormal24x, "weapon/melee/");
         flailModel(FlailItems.MACE);
         flailModel(FlailItems.FLAMING_MACE);
         flailModel(FlailItems.WIND_ANCHOR);
@@ -154,9 +153,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         flailModel(FlailItems.FLAIRON);
         flailModel(FlailItems.CHAIN_KNIFE);
         flailModel(FlailItems.ANCHOR);
-        separateModel(PickaxeItems.REAVER_SHARK_PICKAXE, templateReverse24x, "pickaxe/");
+        separateModel(PickaxeItems.REAVER_SHARK_PICKAXE, templateReverse24x, "digging_tool/");
 
-        getBuilder(SwordItems.NIGHTS_EDGE.getId().getPath()).parent(templateReverse24x).texture("layer0", SwordItems.NIGHTS_EDGE.getId().withPrefix("item/sword/"));
+        getBuilder(SwordItems.NIGHTS_EDGE.getId().getPath()).parent(templateReverse24x).texture("layer0", SwordItems.NIGHTS_EDGE.getId().withPrefix("item/weapon/melee/"));
         skip.add(SwordItems.NIGHTS_EDGE.get());
 
         ResourceLocation templateDye = Confluence.asResource("item/template_dye");
@@ -171,7 +170,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         for (PortRegistryEntry<Item, ?> entry : BowItems.ITEMS.getEntries()) {
             String path = entry.getId().getPath();
             try {
-                ResourceLocation texture = Confluence.asResource("item/bow/" + path);
+                ResourceLocation texture = Confluence.asResource("item/weapon/ranged/" + path);
                 ItemModelBuilder builder = withExistingParent(path, handheldRod).texture("layer0", texture)
                         .transforms()
                         .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(-80, 260, -40).translation(-1, -2, 2.5F).scale(0.9F, 0.9F, 0.9F).end()
@@ -198,7 +197,7 @@ public class ModItemModelProvider extends ItemModelProvider {
             String path = entry.getId().getPath();
             Item item = entry.get();
             try {
-                String path1 = "item/crossbow/" + ((item instanceof BaseTerraRepeaterItem ? "repeater/" : "") + path);
+                String path1 = "item/weapon/ranged/" + path;
                 ResourceLocation texture = Confluence.asResource(path1);
                 /// 基础图标和拉弓图标齐全后才创建特制模型，缺图时保持占位模型。
                 if (!existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures")
@@ -224,38 +223,37 @@ public class ModItemModelProvider extends ItemModelProvider {
         }
 
         // 一般物品
-        // tip：MATERIALS的贴图分多个文件夹 "materials/","gem/","ingot/","ore/"，物品多的文件夹放前面提高速度
         List<Map<PortItemRegistration, String[]>> customModels = new ArrayList<>();
         customModels.add(createDir(AccessoryItems.ITEMS, "accessory/"));
-        customModels.add(createDir(ArmorItems.ITEMS, "armor_item/"));
-        customModels.add(createDir(ArrowItems.ITEMS, "arrow/"));
-        customModels.add(createDir(BoatItems.BOAT_ITEMS, "boat/"));
-        customModels.add(createDir(BoatItems.CHEST_BOAT_ITEMS, "boat/"));
-        customModels.add(createDir(BaitItems.ITEMS, "bait/"));
-        customModels.add(createDir(ConsumableItems.ITEMS, "consumable/"));
-        customModels.add(createDir(FoodItems.ITEMS, "food/", "seed/"));
+        customModels.add(createDir(ArmorItems.ITEMS, "armor/"));
+        customModels.add(createDir(ArrowItems.ITEMS, "weapon/ranged/"));
+        customModels.add(createDir(BoatItems.BOAT_ITEMS, "misc/"));
+        customModels.add(createDir(BoatItems.CHEST_BOAT_ITEMS, "misc/"));
+        customModels.add(createDir(BaitItems.ITEMS, "tool/"));
+        customModels.add(createDir(ConsumableItems.ITEMS, "misc/"));
+        customModels.add(createDir(FoodItems.ITEMS, "food/", "misc/"));
         /// 法器贴图统一放在 `item/artifact/` 下；还没有贴图的法器会自动落到占位图标。
-        customModels.add(createDir(SoulItems.ITEMS, "artifact/"));
-        customModels.add(createDir(HookItems.ITEMS, "hook/"));
-        customModels.add(createDir(IconItems.ITEMS, "icon/"));
-        customModels.add(createDir(LightPetItems.ITEMS, "light_pet/"));
-        customModels.add(createDir(PetItems.ITEMS, "pet/"));
-        customModels.add(createDir(MaterialItems.ITEMS, "materials/", "ingot/"));
-        customModels.add(createDir(MinecartItems.ITEMS, "minecart/"));
-        customModels.add(createDir(MountItems.ITEMS, "rideable/"));
+        customModels.add(createDir(SoulItems.ITEMS, "misc/"));
+        customModels.add(createDir(HookItems.ITEMS, "tool/"));
+        customModels.add(createDir(IconItems.ITEMS, "misc/"));
+        customModels.add(createDir(LightPetItems.ITEMS, "misc/"));
+        customModels.add(createDir(PetItems.ITEMS, "misc/"));
+        customModels.add(createDir(MaterialItems.ITEMS, "misc/"));
+        customModels.add(createDir(MinecartItems.ITEMS, "misc/"));
+        customModels.add(createDir(MountItems.ITEMS, "misc/"));
         customModels.add(createDir(ModItems.ITEMS, "misc/"));
         customModels.add(createDir(ModItems.HIDDEN, "misc/"));
-        customModels.add(createDir(PaintItems.ITEMS, "paint/"));
+        customModels.add(createDir(PaintItems.ITEMS, "tool/"));
         customModels.add(createDir(PotionItems.ITEMS, "potion/"));
-        customModels.add(createDir(QuestedFishes.ITEMS, "quested_fish/"));
+        customModels.add(createDir(QuestedFishes.ITEMS, "misc/"));
         customModels.add(createDir(ToolItems.ITEMS, "tool/"));
         treasureBagModelAlias(TreasureBagItems.QUEEN_SLIME_TREASURE_BAG, "king_slime_treasure_bag");
         treasureBagModelAlias(TreasureBagItems.PLANTERA_TREASURE_BAG, "queen_bee_treasure_bag");
         treasureBagModelAlias(TreasureBagItems.LUNATIC_CULTIST_TREASURE_BAG, "skeletron_treasure_bag");
         treasureBagModelAlias(TreasureBagItems.QUEEN_SLIME_TREASURE_BAG, "king_slime_treasure_bag");
-        customModels.add(createDir(TreasureBagItems.ITEMS, "treasure_bag/"));
-        customModels.add(createDir(VanityArmorItems.ITEMS, "vanity_armor_item/"));
-        customModels.add(createDir(YoyoItems.ITEMS, "yoyo/"));
+        customModels.add(createDir(TreasureBagItems.ITEMS, "misc/"));
+        customModels.add(createDir(VanityArmorItems.ITEMS, "armor/"));
+        customModels.add(createDir(YoyoItems.ITEMS, "weapon/melee/"));
         YoyoItems.ITEMS.getEntries().forEach(item -> {
             if (hasHandwrittenModel(Confluence.asResource("item/" + item.getId().getPath())))
                 skip.add(item.get());
@@ -265,22 +263,22 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         // 手持物品
         List<Map<PortItemRegistration, String[]>> handheld = new ArrayList<>();
-        handheld.add(createDir(SwordItems.ITEMS, "sword/"));
-        handheld.add(createDir(AxeItems.ITEMS, "axe/"));
-        handheld.add(createDir(HammerItems.ITEMS, "hammer/"));
-        handheld.add(createDir(BoomerangItems.ITEMS, "boomerang/"));
-        handheld.add(createDir(PickaxeItems.ITEMS, "pickaxe/"));
-        handheld.add(createDir(PickaxeAxeItems.ITEMS, "pickaxe_axe/"));
-        handheld.add(createDir(ManaWeaponItems.ITEMS, "mana_staff/"));
-        handheld.add(createDir(SummonItems.ITEMS, "summon/"));
-        handheld.add(createDir(WhipItems.ITEMS, "whip/"));
-        handheld.add(createDir(HoeItems.ITEMS, "hoe/"));
-        handheld.add(createDir(ShovelItems.ITEMS, "shovel/"));
-        handheld.add(createDir(HamaxeItems.ITEMS, "hamaxe/"));
-        handheld.add(createDir(HoeShovelItems.ITEMS, "hoe_shovel/"));
-        handheld.add(createDir(GardenShearsItems.ITEMS, "garden_shears/"));
-        handheldTextureAlias(SummonItems.NEW_HORNET_STAFF, Confluence.asResource("item/summon/hornet_staff"));
-        handheldTextureAlias(SummonItems.OPTIC_STAFF, Confluence.asResource("item/summon/eye_laser_turret_staff"));
+        handheld.add(createDir(SwordItems.ITEMS, "weapon/melee/"));
+        handheld.add(createDir(AxeItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(HammerItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(BoomerangItems.ITEMS, "weapon/melee/"));
+        handheld.add(createDir(PickaxeItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(PickaxeAxeItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(ManaWeaponItems.ITEMS, "weapon/magic/"));
+        handheld.add(createDir(SummonItems.ITEMS, "weapon/summon/"));
+        handheld.add(createDir(WhipItems.ITEMS, "weapon/summon/"));
+        handheld.add(createDir(HoeItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(ShovelItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(HamaxeItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(HoeShovelItems.ITEMS, "digging_tool/"));
+        handheld.add(createDir(GardenShearsItems.ITEMS, "tool/"));
+        handheldTextureAlias(SummonItems.NEW_HORNET_STAFF, Confluence.asResource("item/weapon/summon/hornet_staff"));
+        handheldTextureAlias(SummonItems.OPTIC_STAFF, Confluence.asResource("item/weapon/summon/eye_laser_turret_staff"));
 
         /// 眼球激光塔法杖：物品栏用 16x 的 eye_laser_turret_staff，手持/预览用 24x 的 eye_laser_turret_staff_display；
         /// 整套模型由手写 JSON 持有（models/item/eye_laser_turret_staff*.json）。
@@ -294,7 +292,7 @@ public class ModItemModelProvider extends ItemModelProvider {
             String path = entry.getId().getPath();
             try {
                 if (item instanceof SignItem) {
-                    ResourceLocation texture = Confluence.asResource("item/sign/" + path);
+                    ResourceLocation texture = Confluence.asResource("item/misc/" + path);
                     if (existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures")) {
                         withExistingParent(path, "item/generated").texture("layer0", texture);
                     } else {
@@ -303,7 +301,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 } else if (item instanceof BlockItem item2) {
                     Block block = item2.getBlock();
                     if (block instanceof DoorBlock) {
-                        ResourceLocation texture = Confluence.asResource("item/decoration/door/" + path);
+                        ResourceLocation texture = Confluence.asResource("item/misc/" + path);
                         if (existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures")) {
                             withExistingParent(path, "item/generated").texture("layer0", texture);
                         } else {
@@ -312,7 +310,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                     } else if (block instanceof TrapDoorBlock) {
                         withExistingParent(path, Confluence.asResource("block/" + path + "_bottom"));
                     } else if (block instanceof SaplingBlock) {
-                        withExistingParent(path, "item/generated").texture("layer0", "confluence:block/" + path);
+                        withExistingParent(path, "item/generated").texture("layer0", "confluence:block/wood/" + path);
                     } else if (block instanceof ButtonBlock) {
                         withExistingParent(path, Confluence.asResource("block/" + path + "_inventory"));
                     } else if (block instanceof FenceBlock) {
@@ -320,10 +318,10 @@ public class ModItemModelProvider extends ItemModelProvider {
                     } else if (block instanceof WallBlock) {
                         withExistingParent(path, Confluence.asResource("block/" + path + "_inventory"));
                     } else if (block instanceof ChainBlock) {
-                        withExistingParent(path, "item/generated").texture("layer0", Confluence.asResource("item/chain/" + path));
+                        withExistingParent(path, "item/generated").texture("layer0", Confluence.asResource("item/misc/" + path));
 
                     } else if (block instanceof TorchBlock) {
-                        ResourceLocation torchTexture = Confluence.asResource("block/torch/" + path);
+                        ResourceLocation torchTexture = Confluence.asResource("block/decorative/" + path);
                         if (existingFileHelper.exists(torchTexture, PackType.CLIENT_RESOURCES, ".png", "textures")) {
                             withExistingParent(path, "item/generated").texture("layer0", torchTexture);
                         } else {
@@ -353,7 +351,7 @@ public class ModItemModelProvider extends ItemModelProvider {
             StringBuilder s = new StringBuilder("meteor_compass_");
             if (i < 10) s.append(0);
             String name = s.append(i).toString();
-            withExistingParent(name, "item/generated").texture("layer0", Confluence.asResource("item/compass/" + name));
+            withExistingParent(name, "item/generated").texture("layer0", Confluence.asResource("item/tool/" + name));
         }
 
         /// 1.21 已提供独立贴图的刷怪蛋使用普通物品模型，其余 1.20 独有刷怪蛋才回退原版颜色模板。
@@ -361,7 +359,7 @@ public class ModItemModelProvider extends ItemModelProvider {
             String path = entry.getId().getPath();
             String texturePath = SHARED_SLIME_EGGS.contains(path)
                     ? "slime_spawn_egg" : SPAWN_EGG_TEXTURE_ALIASES.getOrDefault(path, path);
-            ResourceLocation texture = Confluence.asResource("item/egg/" + texturePath);
+            ResourceLocation texture = Confluence.asResource("item/spawn_egg/" + texturePath);
             if (existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures")) {
                 withExistingParent(path, ResourceLocation.withDefaultNamespace("item/generated")).texture("layer0", texture);
             } else {
@@ -383,12 +381,16 @@ public class ModItemModelProvider extends ItemModelProvider {
         getBuilder(path).guiLight(BlockModel.GuiLight.FRONT).customLoader((builder, helper) -> {
             ResourceLocation none = Confluence.asResource("");
             ResourceLocation bigTexture = Confluence.asResource("item/" + parentPath + path);
+            ResourceLocation headTexture = bigTexture.withSuffix("_head");
+            if (!existingFileHelper.exists(headTexture, PackType.CLIENT_RESOURCES, ".png", "textures")) {
+                headTexture = bigTexture;
+            }
             ItemModelBuilder smallModel = new ItemModelBuilder(none, helper)
                     .parent(itemGenerated)
                     .texture("layer0", bigTexture.withSuffix("_inventory"));
             return SeparateTransformsModelBuilder.begin(builder, helper)
                     .base(new ItemModelBuilder(none, helper).parent(parentModel).texture("layer0", bigTexture))
-                    .perspective(ItemDisplayContext.HEAD, new ItemModelBuilder(none, helper).parent(itemGenerated).texture("layer0", bigTexture.withSuffix("_head")))
+                    .perspective(ItemDisplayContext.HEAD, new ItemModelBuilder(none, helper).parent(itemGenerated).texture("layer0", headTexture))
                     .perspective(ItemDisplayContext.GUI, smallModel)
                     .perspective(ItemDisplayContext.GROUND, smallModel)
                     .perspective(ItemDisplayContext.FIXED, smallModel);
@@ -400,7 +402,7 @@ public class ModItemModelProvider extends ItemModelProvider {
     private void flailModel(PortDeferredItem<?> deferredItem) {
         String path = deferredItem.getId().getPath();
         ResourceLocation none = Confluence.asResource("");
-        ResourceLocation icon = Confluence.asResource("item/flail/" + path + "_inventory");
+        ResourceLocation icon = Confluence.asResource("item/weapon/melee/" + path + "_inventory");
         ModelFile builtinEntity = new ModelFile.UncheckedModelFile(ResourceLocation.withDefaultNamespace("builtin/entity"));
         getBuilder(path).guiLight(BlockModel.GuiLight.FRONT)
                 .customLoader((builder, helper) -> {
@@ -424,7 +426,7 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     private void treasureBagModelAlias(PortDeferredItem<? extends Item> item, String textureName) {
         withExistingParent(item.getId().getPath(), "item/generated")
-                .texture("layer0", Confluence.asResource("item/treasure_bag/" + textureName));
+                .texture("layer0", Confluence.asResource("item/misc/" + textureName));
         skip.add(item.get());
     }
 

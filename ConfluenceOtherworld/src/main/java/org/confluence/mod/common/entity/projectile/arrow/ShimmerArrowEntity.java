@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import org.confluence.mod.Confluence;
 
 public class ShimmerArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/shimmer_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/shimmer_arrow.png");
 
     public ShimmerArrowEntity(EntityType<? extends AbstractArrow> entityType, Level level) {
         super(entityType, level);

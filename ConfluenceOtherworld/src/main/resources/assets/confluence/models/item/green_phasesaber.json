@@ -2,7 +2,7 @@
     "loader": "forge:separate_transforms",
     "gui_light": "front",
     "textures": {
-        "particle": "confluence:item/phasesaber/green_phasesaber_item"
+        "particle": "confluence:item/weapon/melee/green_phasesaber_item"
     },
     "base": {
         "credit": "Made by Mesdag",

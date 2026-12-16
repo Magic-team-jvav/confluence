@@ -2,8 +2,8 @@
     "ambientocclusion": false,
     "render_type": "cutout_mipped",
     "textures": {
-        "particle": "confluence:block/moss/krypton_moss",
-        "glow_lichen": "confluence:block/moss/krypton_moss"
+        "particle": "confluence:block/plant/krypton_moss",
+        "glow_lichen": "confluence:block/plant/krypton_moss"
     },
     "elements": [
         {

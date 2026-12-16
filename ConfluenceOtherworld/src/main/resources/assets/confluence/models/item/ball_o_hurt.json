@@ -4,26 +4,26 @@
     "base": {
         "parent": "builtin/entity",
         "textures": {
-            "particle": "confluence:item/flail/ball_o_hurt_item"
+            "particle": "confluence:item/weapon/melee/ball_o_hurt_inventory"
         }
     },
     "perspectives": {
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/ball_o_hurt_item"
+                "layer0": "confluence:item/weapon/melee/ball_o_hurt_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/ball_o_hurt_item"
+                "layer0": "confluence:item/weapon/melee/ball_o_hurt_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/ball_o_hurt_item"
+                "layer0": "confluence:item/weapon/melee/ball_o_hurt_inventory"
             }
         }
     }

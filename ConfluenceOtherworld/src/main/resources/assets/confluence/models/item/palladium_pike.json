@@ -57,8 +57,8 @@
             }
         },
         "textures": {
-            "layer0": "confluence:item/spear/palladium_pike",
-            "particle": "confluence:item/spear/palladium_pike"
+            "layer0": "confluence:item/weapon/melee/palladium_pike",
+            "particle": "confluence:item/weapon/melee/palladium_pike"
         }
     },
     "gui_light": "front",
@@ -67,25 +67,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/palladium_pike_inventory"
+                "layer0": "confluence:item/weapon/melee/palladium_pike_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/palladium_pike_inventory"
+                "layer0": "confluence:item/weapon/melee/palladium_pike_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/palladium_pike_inventory"
+                "layer0": "confluence:item/weapon/melee/palladium_pike_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/palladium_pike_head"
+                "layer0": "confluence:item/weapon/melee/palladium_pike_head"
             }
         }
     }

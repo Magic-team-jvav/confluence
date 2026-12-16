@@ -2,7 +2,7 @@
     "parent": "block/chain",
     "render_type": "cutout",
     "textures": {
-        "particle": "confluence:block/chain/amethyst_chain",
-        "all": "confluence:block/chain/amethyst_chain"
+        "particle": "confluence:block/decorative/amethyst_chain",
+        "all": "confluence:block/decorative/amethyst_chain"
     }
 }

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-      "all": "confluence:block/decorative/bricks/meteorite_bricks"
+      "all": "confluence:block/decorative/meteorite_bricks"
   }
 }

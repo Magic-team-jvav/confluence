@@ -1,9 +1,9 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-        "0": "confluence:block/wood/gem/topaz_branches",
-        "1": "confluence:block/cavern/stony_log_top",
-        "particle": "confluence:block/wood/gem/topaz_branches"
+        "0": "confluence:block/wood/topaz_branches",
+        "1": "confluence:block/misc/stony_log_top",
+        "particle": "confluence:block/wood/topaz_branches"
 	},
 	"elements": [
 		{

@@ -57,8 +57,8 @@
             }
         },
         "textures": {
-            "layer0": "confluence:item/spear/gungnir",
-            "particle": "confluence:item/spear/gungnir"
+            "layer0": "confluence:item/weapon/melee/gungnir",
+            "particle": "confluence:item/weapon/melee/gungnir"
         }
     },
     "gui_light": "front",
@@ -67,25 +67,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/gungnir_inventory"
+                "layer0": "confluence:item/weapon/melee/gungnir_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/gungnir_inventory"
+                "layer0": "confluence:item/weapon/melee/gungnir_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/gungnir_inventory"
+                "layer0": "confluence:item/weapon/melee/gungnir_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/gungnir_head"
+                "layer0": "confluence:item/weapon/melee/gungnir_head"
             }
         }
     }

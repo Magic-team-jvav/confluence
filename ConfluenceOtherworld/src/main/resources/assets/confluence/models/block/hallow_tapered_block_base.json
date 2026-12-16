@@ -1,8 +1,8 @@
 {
   "parent": "block/cross",
   "textures": {
-      "cross": "confluence:block/hallow/hallow_tapered_block_base",
-      "particle": "confluence:block/hallow/hallow_tapered_block_base"
+      "cross": "confluence:block/terrain/hallow_tapered_block_base",
+      "particle": "confluence:block/terrain/hallow_tapered_block_base"
   },
   "render_type": "cutout"
 }

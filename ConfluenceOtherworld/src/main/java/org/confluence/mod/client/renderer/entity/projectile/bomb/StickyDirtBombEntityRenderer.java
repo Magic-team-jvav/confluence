@@ -8,7 +8,7 @@ import org.confluence.mod.client.model.entity.bomb.DirtBombEntityModel;
 import org.confluence.mod.common.entity.projectile.bomb.BaseDirtBombEntity;
 
 public class StickyDirtBombEntityRenderer extends BombEntityRenderer<BaseDirtBombEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/bomb/sticky_dirt_bomb_entity.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/sticky_dirt_bomb_entity.png");
     private final DirtBombEntityModel model;
 
     public StickyDirtBombEntityRenderer(EntityRendererProvider.Context pContext) {

@@ -47,7 +47,7 @@
             }
         },
         "textures": {
-            "particle": "confluence:item/sword/umbrella/tragic_umbrella"
+            "particle": "confluence:item/weapon/melee/umbrella/tragic_umbrella"
         }
     },
     "gui_light": "front",
@@ -56,19 +56,19 @@
         "fixed": {
             "parent": "minecraft:item/handheld",
             "textures": {
-                "layer0": "confluence:item/sword/tragic_umbrella"
+                "layer0": "confluence:item/weapon/melee/tragic_umbrella"
             }
         },
         "gui": {
             "parent": "minecraft:item/handheld",
             "textures": {
-                "layer0": "confluence:item/sword/tragic_umbrella"
+                "layer0": "confluence:item/weapon/melee/tragic_umbrella"
             }
         },
         "ground": {
             "parent": "minecraft:item/handheld",
             "textures": {
-                "layer0": "confluence:item/sword/tragic_umbrella"
+                "layer0": "confluence:item/weapon/melee/tragic_umbrella"
             }
         }
     }

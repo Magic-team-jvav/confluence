@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "confluence:item/bosssummons/gelatin_crystal"
+      "layer0": "confluence:item/misc/summon/gelatin_crystal"
   }
 }

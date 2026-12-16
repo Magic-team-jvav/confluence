@@ -103,6 +103,6 @@
     }
   },
   "textures": {
-      "particle": "confluence:item/gun/space_gun"
+      "particle": "confluence:item/weapon/ranged/space_gun"
   }
 }

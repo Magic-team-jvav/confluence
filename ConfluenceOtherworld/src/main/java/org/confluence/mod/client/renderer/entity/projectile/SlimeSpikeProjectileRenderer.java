@@ -14,9 +14,9 @@ import org.confluence.mod.common.entity.projectile.SlimeSpikeEntity;
 
 /// 按弹丸当前运动方向绘制史莱姆尖刺。
 public class SlimeSpikeProjectileRenderer extends EntityRenderer<SlimeSpikeEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/proj/slime_spiked_projectile.png");
-    private static final ResourceLocation JUNGLE_TEXTURE = Confluence.asResource("textures/entity/proj/jungle_spiked_projectile.png");
-    private static final ResourceLocation ICE_TEXTURE = Confluence.asResource("textures/entity/proj/ice_spiked_projectile.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/slime_spiked_projectile.png");
+    private static final ResourceLocation JUNGLE_TEXTURE = Confluence.asResource("textures/entity/projectile/jungle_spiked_projectile.png");
+    private static final ResourceLocation ICE_TEXTURE = Confluence.asResource("textures/entity/projectile/ice_spiked_projectile.png");
     private final SlimeSpikeProjectileModel model;
 
     public SlimeSpikeProjectileRenderer(EntityRendererProvider.Context context) {

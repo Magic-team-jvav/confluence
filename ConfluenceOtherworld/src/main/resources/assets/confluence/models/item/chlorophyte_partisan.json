@@ -52,8 +52,8 @@
             }
         },
         "textures": {
-            "layer0": "confluence:item/spear/chlorophyte_partisan",
-            "particle": "confluence:item/spear/chlorophyte_partisan"
+            "layer0": "confluence:item/weapon/melee/chlorophyte_partisan",
+            "particle": "confluence:item/weapon/melee/chlorophyte_partisan"
         }
     },
     "gui_light": "front",
@@ -62,25 +62,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/chlorophyte_partisan_inventory"
+                "layer0": "confluence:item/weapon/melee/chlorophyte_partisan_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/chlorophyte_partisan_inventory"
+                "layer0": "confluence:item/weapon/melee/chlorophyte_partisan_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/chlorophyte_partisan_inventory"
+                "layer0": "confluence:item/weapon/melee/chlorophyte_partisan_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/chlorophyte_partisan_head"
+                "layer0": "confluence:item/weapon/melee/chlorophyte_partisan_head"
             }
         }
     }

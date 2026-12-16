@@ -73,7 +73,8 @@ public class BaseChainSawItem extends AxeItem implements GeoItem, IWeaponTooltip
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 if (renderer == null) {
-                    this.renderer = new GeoItemRenderer<>(new DefaultedItemGeoModel<>(BuiltInRegistries.ITEM.getKey(BaseChainSawItem.this).withPrefix("chainsaw/")));
+                    var id = BuiltInRegistries.ITEM.getKey(BaseChainSawItem.this);
+                    this.renderer = new GeoItemRenderer<>(new DefaultedItemGeoModel<BaseChainSawItem>(id.withPrefix("chainsaw/")).withAltTexture(id.withPrefix("digging_tool/")));
                 }
                 return renderer;
             }

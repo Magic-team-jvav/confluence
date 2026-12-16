@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 /// 与其它射弹不同：没有可追踪目标时它**原路返回**（转向 180°），不会按碰撞面做镜像反射；
 /// 半径内存在敌怪时改为朝该敌怪的方向反弹。命中敌怪则与普通箭一样直接消失（不穿透）。
 public class ChlorophyteArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/chlorophyte_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/chlorophyte_arrow.png");
     /// 最大反弹次数。
     private static final int MAX_BOUNCES = 4;
     /// 反弹后寻找敌怪的方向修正半径。

@@ -1,10 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "confluence:block/jungle/jungle_pot_2",
-		"1": "confluence:block/jungle/jungle_pot_top_2",
-		"2": "confluence:block/jungle/jungle_pot_bottom_2",
-		"particle": "confluence:block/jungle/jungle_pot_2"
+        "0": "confluence:block/pot/jungle_pot_2",
+        "1": "confluence:block/pot/jungle_pot_top_2",
+        "2": "confluence:block/pot/jungle_pot_bottom_2",
+        "particle": "confluence:block/pot/jungle_pot_2"
 	},
 	"elements": [
 		{

@@ -1,7 +1,7 @@
 {
     "textures": {
-        "particle": "confluence:block/crimson/crimsand",
-        "texture": "confluence:block/crimson/crimsand"
+        "particle": "confluence:block/terrain/crimsand",
+        "texture": "confluence:block/terrain/crimsand"
     },
     "elements": [
         {   "from": [ 0, 0, 0 ],

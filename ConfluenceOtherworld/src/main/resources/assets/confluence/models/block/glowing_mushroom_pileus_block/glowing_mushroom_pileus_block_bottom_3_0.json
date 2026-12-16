@@ -1,7 +1,7 @@
 {
   "textures": {
-      "texture": "confluence:block/mushroom/glowing/glowing_mushroom_pileus_block_bottom",
-      "particle": "confluence:block/mushroom/glowing/glowing_mushroom_pileus_block_bottom"
+      "texture": "confluence:block/plant/glowing_mushroom_pileus_block_bottom",
+      "particle": "confluence:block/plant/glowing_mushroom_pileus_block_bottom"
   },
   "elements": [
     {

@@ -392,7 +392,8 @@ public abstract class AbstractSpearItem extends TooltipItem implements GeoItem, 
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 if (renderer == null) {
-                    this.renderer = new GeoItemRenderer<>(new DefaultedItemGeoModel<>(Confluence.asResource("spear/" + BuiltInRegistries.ITEM.getKey(AbstractSpearItem.this).getPath())));
+                    String name = BuiltInRegistries.ITEM.getKey(AbstractSpearItem.this).getPath();
+                    this.renderer = new GeoItemRenderer<>(new DefaultedItemGeoModel<AbstractSpearItem>(Confluence.asResource("spear/" + name)).withAltTexture(Confluence.asResource("weapon/melee/" + name)));
                 }
                 return renderer;
             }

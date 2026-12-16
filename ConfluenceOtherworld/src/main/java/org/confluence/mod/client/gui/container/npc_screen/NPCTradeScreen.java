@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /// 客户端只显示服务端同步的商品和价格说明，不参与报价与成交计算。
 public class NPCTradeScreen extends AbstractContainerScreen<NPCTradeMenu> {
-    private static final ResourceLocation CONTAINER_TEXTURE = Confluence.asResource("textures/gui/trade/npc_trade_menu.png");
+    private static final ResourceLocation CONTAINER_TEXTURE = Confluence.asResource("textures/gui/npc/npc_trade_menu.png");
     private static final int HOLD_DELAY = 8;
     private static final int HOLD_INTERVAL = 2;
     /// 相对原版容器居中位置的整体偏移；正数下移，负数上移，单位为 GUI 像素。

@@ -1,9 +1,9 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-        "0": "confluence:block/underground_desert/fragile_sandstone_background",
-        "4": "confluence:block/decorative/bricks/enchanted_blue_bricks",
-        "particle": "confluence:block/decorative/bricks/enchanted_blue_bricks"
+        "0": "confluence:block/terrain/fragile_sandstone_background",
+        "4": "confluence:block/decorative/enchanted_blue_bricks",
+        "particle": "confluence:block/decorative/enchanted_blue_bricks"
 	},
 	"elements": [
 		{

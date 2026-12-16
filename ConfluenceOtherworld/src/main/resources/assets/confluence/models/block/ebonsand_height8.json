@@ -1,7 +1,7 @@
 {
     "textures": {
-        "particle": "confluence:block/corruption/ebonsand",
-        "texture": "confluence:block/corruption/ebonsand"
+        "particle": "confluence:block/terrain/ebonsand",
+        "texture": "confluence:block/terrain/ebonsand"
     },
     "elements": [
         {   "from": [ 0, 0, 0 ],

@@ -558,7 +558,7 @@ public class Duck extends BaseCritter implements VariantHolder<Duck.Variant> {
 
         @Override
         public ResourceLocation texturePath() {
-            return IVariant.resource("textures/entity/animal/duck/" + textureName + ".png");
+            return IVariant.resource("textures/entity/animal/" + textureName + ".png");
         }
 
         @Override

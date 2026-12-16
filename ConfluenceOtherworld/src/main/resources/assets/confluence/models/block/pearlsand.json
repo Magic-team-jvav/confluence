@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-      "all": "confluence:block/hallow/pearlsand"
+      "all": "confluence:block/terrain/pearlsand"
   }
 }

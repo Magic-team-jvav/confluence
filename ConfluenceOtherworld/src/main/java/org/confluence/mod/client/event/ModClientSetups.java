@@ -204,7 +204,8 @@ public final class ModClientSetups {
 
     static void registerGunModel(PortRegisterClientExtensionsEvent event, PortRegistryEntry<Item, ? extends Item> gunSupplier) {
         ResourceLocation loc = Confluence.asResource("gun/" + gunSupplier.getId().getPath());
-        event.registerItem(new SimpleGeoItemRenderer<>(new DefaultedItemGeoModel<>(loc)), gunSupplier.get());
+        ResourceLocation texture = Confluence.asResource("textures/item/weapon/ranged/" + gunSupplier.getId().getPath() + ".png");
+        event.registerItem(new SimpleGeoItemRenderer<>(new DefaultedItemGeoModel<>(loc), texture), gunSupplier.get());
     }
 
     public static final class EntityDisplayExtensions implements IClientItemExtensions {

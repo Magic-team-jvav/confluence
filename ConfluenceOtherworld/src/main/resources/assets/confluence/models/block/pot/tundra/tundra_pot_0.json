@@ -1,13 +1,13 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "confluence:block/tundra/tundra_pot_0",
-		"1": "confluence:block/tundra/tundra_pot_top_0",
-		"2": "confluence:block/tundra/tundra_pot_bottom_0",
-		"3": "confluence:block/tundra/tundra_pot_ice_0",
-		"4": "confluence:block/tundra/tundra_pot_ice_top_0",
-		"5": "confluence:block/tundra/tundra_pot_ice_bottom_0",
-		"particle": "confluence:block/tundra/tundra_pot_0"
+        "0": "confluence:block/pot/tundra_pot_0",
+        "1": "confluence:block/pot/tundra_pot_top_0",
+        "2": "confluence:block/pot/tundra_pot_bottom_0",
+        "3": "confluence:block/pot/tundra_pot_ice_0",
+        "4": "confluence:block/pot/tundra_pot_ice_top_0",
+        "5": "confluence:block/misc/air",
+        "particle": "confluence:block/pot/tundra_pot_0"
 	},
 	"elements": [
 		{

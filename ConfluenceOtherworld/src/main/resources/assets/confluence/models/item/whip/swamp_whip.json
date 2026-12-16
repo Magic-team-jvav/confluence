@@ -5,7 +5,7 @@
         32
     ],
     "textures": {
-        "1": "confluence:item/whip_model_tex/swamp_whip"
+        "1": "confluence:item/weapon/summon/model/swamp_whip"
     },
     "elements": [
         {

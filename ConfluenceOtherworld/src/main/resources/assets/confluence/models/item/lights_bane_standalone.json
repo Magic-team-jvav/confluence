@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/handheld",
     "textures": {
-        "layer0": "confluence:item/sword/lights_bane_standalone"
+        "layer0": "confluence:item/weapon/melee/lights_bane_standalone"
     }
 }

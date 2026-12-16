@@ -14,7 +14,7 @@ import org.confluence.mod.common.entity.projectile.SlimeSpikeEntity;
 
 /// 按弹丸当前运动方向绘制史莱姆尖刺。
 public class CrystalSpikeProjectileRenderer extends EntityRenderer<SlimeSpikeEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/proj/crystal_spike.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/crystal_spike.png");
     private final CrystalSpikeProjectileModel model;
 
     public CrystalSpikeProjectileRenderer(EntityRendererProvider.Context context) {

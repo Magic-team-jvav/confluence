@@ -1,8 +1,8 @@
 {
     "render_type": "translucent",
     "textures": {
-        "all": "confluence:block/shimmer/dream_bubble",
-        "particle": "confluence:block/shimmer/dream_bubble"
+        "all": "confluence:block/misc/dream_bubble",
+        "particle": "confluence:block/misc/dream_bubble"
     },
     "elements": [
         {

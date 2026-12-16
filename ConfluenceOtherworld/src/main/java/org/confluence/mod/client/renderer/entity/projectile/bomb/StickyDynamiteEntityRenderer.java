@@ -8,7 +8,7 @@ import org.confluence.mod.client.model.entity.bomb.BaseDynamiteEntityModel;
 import org.confluence.mod.common.entity.projectile.bomb.BaseDynamiteEntity;
 
 public class StickyDynamiteEntityRenderer extends BombEntityRenderer<BaseDynamiteEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/bomb/sticky_dynamite_entity.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/sticky_dynamite_entity.png");
     private final BaseDynamiteEntityModel model;
 
     public StickyDynamiteEntityRenderer(EntityRendererProvider.Context pContext) {

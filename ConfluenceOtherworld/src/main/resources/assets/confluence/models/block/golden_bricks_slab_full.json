@@ -1,9 +1,9 @@
 {
   "parent": "block/cube_bottom_top",
   "textures": {
-      "bottom": "confluence:block/decorative/bricks/golden_bricks",
-      "top": "confluence:block/decorative/bricks/golden_bricks",
-      "side": "confluence:block/decorative/bricks/golden_bricks"
+      "bottom": "confluence:block/decorative/golden_bricks",
+      "top": "confluence:block/decorative/golden_bricks",
+      "side": "confluence:block/decorative/golden_bricks"
   },
   "render_type": "solid"
 }

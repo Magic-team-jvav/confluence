@@ -4,26 +4,26 @@
     "base": {
         "parent": "builtin/entity",
         "textures": {
-            "particle": "confluence:item/flail/wind_anchor_item"
+            "particle": "confluence:item/weapon/melee/wind_anchor_inventory"
         }
     },
     "perspectives": {
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/wind_anchor_item"
+                "layer0": "confluence:item/weapon/melee/wind_anchor_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/wind_anchor_item"
+                "layer0": "confluence:item/weapon/melee/wind_anchor_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/wind_anchor_item"
+                "layer0": "confluence:item/weapon/melee/wind_anchor_inventory"
             }
         }
     }

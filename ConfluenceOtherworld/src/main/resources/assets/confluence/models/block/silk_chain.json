@@ -2,7 +2,7 @@
     "parent": "block/chain",
     "render_type": "cutout",
     "textures": {
-        "particle": "confluence:block/chain/silk_chain",
-        "all": "confluence:block/chain/silk_chain"
+        "particle": "confluence:block/decorative/silk_chain",
+        "all": "confluence:block/decorative/silk_chain"
     }
 }

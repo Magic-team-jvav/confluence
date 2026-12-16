@@ -2,11 +2,11 @@
 	"credit": "Made with Blockbench",
 	"render_type": "cutout_mipped",
 	"textures": {
-		"0": "confluence:block/underground_desert/underground_desert_pot_1",
-		"1": "confluence:block/underground_desert/underground_desert_pot_top_1",
-		"2": "confluence:block/underground_desert/underground_desert_pot_bottom_1",
-		"3": "confluence:block/underground_desert/underground_desert_pot_handle_1",
-		"particle": "confluence:block/underground_desert/underground_desert_pot_1"
+        "0": "confluence:block/pot/underground_desert_pot_1",
+        "1": "confluence:block/pot/underground_desert_pot_top_1",
+        "2": "confluence:block/pot/underground_desert_pot_bottom_1",
+        "3": "confluence:block/pot/underground_desert_pot_handle_1",
+        "particle": "confluence:block/pot/underground_desert_pot_1"
 	},
 	"elements": [
 		{

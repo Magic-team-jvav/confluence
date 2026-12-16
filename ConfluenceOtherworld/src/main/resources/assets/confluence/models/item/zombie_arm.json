@@ -2,7 +2,7 @@
   "base": {
     "parent": "builtin/entity",
     "textures": {
-      "layer0": "confluence:item/sword/zombie_arm"
+        "layer0": "confluence:item/weapon/melee/zombie_arm"
     }
   },
   "gui_light": "front",
@@ -11,25 +11,25 @@
     "fixed": {
       "parent": "minecraft:item/handheld",
       "textures": {
-        "layer0": "confluence:item/sword/zombie_arm"
+          "layer0": "confluence:item/weapon/melee/zombie_arm"
       }
     },
     "ground": {
       "parent": "minecraft:item/handheld",
       "textures": {
-        "layer0": "confluence:item/sword/zombie_arm"
+          "layer0": "confluence:item/weapon/melee/zombie_arm"
       }
     },
     "gui": {
       "parent": "minecraft:item/handheld",
       "textures": {
-        "layer0": "confluence:item/sword/zombie_arm"
+          "layer0": "confluence:item/weapon/melee/zombie_arm"
       }
     },
     "head": {
       "parent": "minecraft:item/handheld",
       "textures": {
-        "layer0": "confluence:item/sword/zombie_arm"
+          "layer0": "confluence:item/weapon/melee/zombie_arm"
       }
     }
   }

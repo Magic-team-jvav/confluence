@@ -76,6 +76,7 @@ import org.confluence.mod.client.model.entity.hook.BaseHookModel;
 import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
 import org.confluence.mod.client.particle.*;
+import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 import org.confluence.mod.client.renderer.block.*;
 import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.BatRenderer;
@@ -149,7 +150,6 @@ import java.util.*;
 
 import static org.confluence.mod.client.event.ModClientSetups.VOID_B;
 import static org.confluence.mod.common.init.entity.ModEntities.*;
-import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 
 @PortEventBusSubscriber(value = PortEnvironment.CLIENT)
 public final class ModClientEvents {
@@ -339,8 +339,6 @@ public final class ModClientEvents {
         event.registerLayerDefinition(SkullProjectileModel.LAYER_LOCATION, SkullProjectileModel::createBodyLayer);
         event.registerLayerDefinition(SpearProjectileModels.STORM, SpearProjectileModels::createSpearLayer);
         event.registerLayerDefinition(SpearProjectileModels.NORTH_POLE, SpearProjectileModels::createSpearLayer);
-        event.registerLayerDefinition(SpearProjectileModels.MUSHROOM, SpearProjectileModels::createMushroomLayer);
-        event.registerLayerDefinition(SpearProjectileModels.GHASTLY, SpearProjectileModels::createGhastlyLayer);
 
         event.registerLayerDefinition(BaseHookModel.LAYER_LOCATION, BaseHookModel::createBodyLayer);
         event.registerLayerDefinition(CrownOfKingSlimeModel.LAYER_LOCATION, CrownOfKingSlimeModel::createBodyLayer);
@@ -533,7 +531,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(THROWN_ROCK.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ANTLION_SAND_BALL.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(SPIDER_WEB_SPIT.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(DANDELION_SEED.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/angry_dandelion.geo.json"), Confluence.asResource("textures/entity/proj/angry_dandelion.png"), Confluence.asResource("animations/entity/proj/angry_dandelion.animation.json")), false, 1.0F, 0.0F));
+        event.registerEntityRenderer(DANDELION_SEED.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/angry_dandelion.geo.json"), Confluence.asResource("textures/entity/projectile/angry_dandelion.png"), Confluence.asResource("animations/entity/proj/angry_dandelion.animation.json")), false, 1.0F, 0.0F));
         event.registerEntityRenderer(ICEWATER_SPIT.get(), NoopRenderer::new);
         event.registerEntityRenderer(PALADIN_HAMMER_PROJECTILE.get(), PaladinHammerProjectileRenderer::new);
         event.registerEntityRenderer(ANCIENT_LIGHT.get(), NoopRenderer::new);
@@ -568,8 +566,8 @@ public final class ModClientEvents {
         event.registerEntityRenderer(SPORE_CLOUD.get(), NoopRenderer::new);//todo 贴图模型粒子
         event.registerEntityRenderer(NORTH_POLE.get(), context -> new SpearProjectileRenderer(context, SpearProjectileModels.NORTH_POLE));
         event.registerEntityRenderer(NORTH_POLE_SUB.get(), NoopRenderer::new);
-        event.registerEntityRenderer(GHASTLY.get(), context -> new SpearProjectileRenderer(context, SpearProjectileModels.GHASTLY));
-        event.registerEntityRenderer(MUSHROOM.get(), context -> new SpearProjectileRenderer(context, SpearProjectileModels.MUSHROOM));
+        event.registerEntityRenderer(GHASTLY.get(), NoopRenderer::new);
+        event.registerEntityRenderer(MUSHROOM.get(), NoopRenderer::new);
         event.registerEntityRenderer(GOLDEN_SHOWER.get(), NoopRenderer::new);
         event.registerEntityRenderer(MAGIC_MISSILE.get(), NoopRenderer::new);
         event.registerEntityRenderer(FLAMELASH.get(), NoopRenderer::new);
@@ -644,8 +642,8 @@ public final class ModClientEvents {
         event.registerEntityRenderer(CritterEntities.MYSTIC_FROG.get(), c -> new GeoNormalRenderer<>(c, new MysticFrogModel(c)));
         event.registerEntityRenderer(CritterEntities.GOLDFISH.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/goldfish.geo.json"), Confluence.asResource("textures/entity/animal/goldfish.png"), Confluence.asResource("animations/entity/animal/goldfish.animation.json")), false, 1.0F, 0.1875F));
         // penguin.bbmodel 的三个变种共用模型和动画，差异仅在贴图。
-        event.registerEntityRenderer(MonsterEntities.CORRUPT_PENGUIN.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/penguin.geo.json"), Confluence.asResource("textures/entity/monster/evil/corrupt_penguin.png"), Confluence.asResource("animations/entity/animal/penguin.animation.json"))));
-        event.registerEntityRenderer(MonsterEntities.VICIOUS_PENGUIN.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/penguin.geo.json"), Confluence.asResource("textures/entity/monster/evil/vicious_penguin.png"), Confluence.asResource("animations/entity/animal/penguin.animation.json"))));
+        event.registerEntityRenderer(MonsterEntities.CORRUPT_PENGUIN.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/penguin.geo.json"), Confluence.asResource("textures/entity/monster/corrupt_penguin.png"), Confluence.asResource("animations/entity/animal/penguin.animation.json"))));
+        event.registerEntityRenderer(MonsterEntities.VICIOUS_PENGUIN.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/penguin.geo.json"), Confluence.asResource("textures/entity/monster/vicious_penguin.png"), Confluence.asResource("animations/entity/animal/penguin.animation.json"))));
         event.registerEntityRenderer(CritterEntities.EXPLOSIVE_BUNNY.get(), context -> new BunnyRenderer<>(context));
         event.registerEntityRenderer(CritterEntities.HOSTILE_BUNNY.get(), context -> new BunnyRenderer<>(context));
         event.registerEntityRenderer(CritterEntities.BIRD.get(), CritterRenderer::new);
@@ -729,14 +727,14 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.BIG_MUSCLE_ANGER_BONES.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.skeleton(c, MonsterEntities.BIG_MUSCLE_ANGER_BONES.getId())).withScale(1.2F));
         event.registerEntityRenderer(MonsterEntities.BIG_HELMET_ANGER_BONES.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.skeleton(c, MonsterEntities.BIG_HELMET_ANGER_BONES.getId())).withScale(1.25F));
         event.registerEntityRenderer(MonsterEntities.UNDEAD_VIKING.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.skeleton(c, MonsterEntities.UNDEAD_VIKING.getId())));
-        event.registerEntityRenderer(MonsterEntities.ARMORED_VIKING.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/armored_viking.geo.json"), Confluence.asResource("textures/entity/monster/undead/armored_viking.png"), true)));
-        event.registerEntityRenderer(MonsterEntities.ARMORED_SKELETON.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/armored_skeleton.geo.json"), Confluence.asResource("textures/entity/monster/undead/armored_skeleton.png"), true)));
+        event.registerEntityRenderer(MonsterEntities.ARMORED_VIKING.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/armored_viking.geo.json"), Confluence.asResource("textures/entity/monster/armored_viking.png"), true)));
+        event.registerEntityRenderer(MonsterEntities.ARMORED_SKELETON.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/armored_skeleton.geo.json"), Confluence.asResource("textures/entity/monster/armored_skeleton.png"), true)));
         event.registerEntityRenderer(MonsterEntities.ICE_ELEMENTAL.get(), c -> new FullbrightGeoRenderer<IceElemental>(c, MonsterEntities.ICE_ELEMENTAL.getId()));
-        event.registerEntityRenderer(MonsterEntities.ICY_MERMAN.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/icy_merman.geo.json"), Confluence.asResource("textures/entity/monster/undead/icy_merman.png"), true), false, 1.0F, 0.015625F));
+        event.registerEntityRenderer(MonsterEntities.ICY_MERMAN.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/icy_merman.geo.json"), Confluence.asResource("textures/entity/monster/icy_merman.png"), true), false, 1.0F, 0.015625F));
         event.registerEntityRenderer(MonsterEntities.ICE_GOLEM.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ICE_GOLEM.getId(), false, 2.0F, -0.021875F));
         // giant_tortoise.bbmodel 内的两种陆龟共用骨架与动画，使用各自贴图。
         event.registerEntityRenderer(MonsterEntities.GIANT_TORTOISE.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GIANT_TORTOISE.getId()));
-        event.registerEntityRenderer(MonsterEntities.ICE_TORTOISE.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/giant_tortoise.geo.json"), Confluence.asResource("textures/entity/monster/snow/ice_tortoise.png"), Confluence.asResource("animations/entity/giant_tortoise.animation.json"))));
+        event.registerEntityRenderer(MonsterEntities.ICE_TORTOISE.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/giant_tortoise.geo.json"), Confluence.asResource("textures/entity/monster/ice_tortoise.png"), Confluence.asResource("animations/entity/giant_tortoise.animation.json"))));
         event.registerEntityRenderer(MonsterEntities.UNICORN.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.UNICORN.getId()));
         event.registerEntityRenderer(MonsterEntities.GASTROPOD.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GASTROPOD.getId(), false, 1.0F, -0.1875F));
         event.registerEntityRenderer(MonsterEntities.WYVERN.get(), c -> new WyvernRenderer<>(c, 1.0F));
@@ -764,28 +762,28 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.DOCTOR_BONES.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.DOCTOR_BONES.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.THE_GROOM.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.zombie(c, MonsterEntities.THE_GROOM.getId()), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.THE_BRIDE.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.zombie(c, MonsterEntities.THE_BRIDE.getId()), false, 1.0F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.ZOMBIE_MERMAN.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/zombie_merman.geo.json"), Confluence.asResource("textures/entity/monster/undead/zombie_merman.png"), true), false, 1.0F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.ZOMBIE_MERMAN.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/zombie_merman.geo.json"), Confluence.asResource("textures/entity/monster/zombie_merman.png"), true), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.GOBLIN_SORCERER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GOBLIN_SORCERER.getId().withPrefix("goblin/")));
         event.registerEntityRenderer(MonsterEntities.GOBLIN_WARLOCK.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GOBLIN_WARLOCK.getId().withPrefix("goblin/")));
         event.registerEntityRenderer(MonsterEntities.PIRATE_CROSSBOWER.get(), c -> new VanillaHumanoidRenderer<>(c,
                 VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_crossbower.geo.json"),
-                        Confluence.asResource("textures/entity/monster/pirate/pirate_crossbower.png")), "Left Arm", "Right Arm"));
+                        Confluence.asResource("textures/entity/monster/pirate_crossbower.png")), "Left Arm", "Right Arm"));
         event.registerEntityRenderer(MonsterEntities.PIRATE_CORSAIR.get(), c -> new VanillaHumanoidRenderer<>(c,
                 VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_corsair.geo.json"),
-                        Confluence.asResource("textures/entity/monster/pirate/pirate_corsair.png")), "Left Arm", "Right Arm"));
+                        Confluence.asResource("textures/entity/monster/pirate_corsair.png")), "Left Arm", "Right Arm"));
         event.registerEntityRenderer(MonsterEntities.PIRATE_CAPTAIN.get(), c -> new VanillaHumanoidRenderer<>(c,
                 VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_captain.geo.json"),
-                        Confluence.asResource("textures/entity/monster/pirate/pirate_captain.png")), "Left Arm", "Right Arm"));
+                        Confluence.asResource("textures/entity/monster/pirate_captain.png")), "Left Arm", "Right Arm"));
         event.registerEntityRenderer(MonsterEntities.PIRATE_PARROT.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRATE_PARROT.getId()));
         event.registerEntityRenderer(MonsterEntities.PIRATES_CURSE.get(), c -> new FullbrightGeoRenderer<PirateFlyingMonster>(c, MonsterEntities.PIRATES_CURSE.getId(), -0.75F));
         event.registerEntityRenderer(MonsterEntities.MARTIAN_PROBE.get(), MartianProbeRenderer::new);
-        event.registerEntityRenderer(MonsterEntities.BRAIN_SCRAMBLER.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/brain_scrambler.geo.json"), Confluence.asResource("textures/entity/monster/martian/brain_scrambler.png"), Confluence.asResource("animations/entity/brain_scrambler.animation.json")), false, 1.3F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.GRAY_GRUNT.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/gray_grunt.geo.json"), Confluence.asResource("textures/entity/monster/martian/gray_grunt.png"), Confluence.asResource("animations/entity/gray_grunt.animation.json")), false, 1.3F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.GIGAZAPPER.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/gigazapper.geo.json"), Confluence.asResource("textures/entity/monster/martian/gigazapper.png"), Confluence.asResource("animations/entity/gigazapper.animation.json")), false, 1.3F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.GIGAZAPPER_AF2.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/gigazapper_af2.geo.json"), Confluence.asResource("textures/entity/monster/martian/gigazapper_af2.png"), Confluence.asResource("animations/entity/gigazapper_af2.animation.json")), false, 1.3F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.BRAIN_SCRAMBLER.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/brain_scrambler.geo.json"), Confluence.asResource("textures/entity/monster/brain_scrambler.png"), Confluence.asResource("animations/entity/brain_scrambler.animation.json")), false, 1.3F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.GRAY_GRUNT.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/gray_grunt.geo.json"), Confluence.asResource("textures/entity/monster/gray_grunt.png"), Confluence.asResource("animations/entity/gray_grunt.animation.json")), false, 1.3F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.GIGAZAPPER.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/gigazapper.geo.json"), Confluence.asResource("textures/entity/monster/gigazapper.png"), Confluence.asResource("animations/entity/gigazapper.animation.json")), false, 1.3F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.GIGAZAPPER_AF2.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/gigazapper_af2.geo.json"), Confluence.asResource("textures/entity/monster/gigazapper_af2.png"), Confluence.asResource("animations/entity/gigazapper_af2.animation.json")), false, 1.3F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.MARTIAN_ENGINEER.get(), c -> new GeoNormalRenderer<>(c,
                 new ExplicitGeoModel<>(Confluence.asResource("geo/entity/martian_engineer.geo.json"),
-                        Confluence.asResource("textures/entity/monster/martian/martian_engineer.png"),
+                        Confluence.asResource("textures/entity/monster/martian_engineer.png"),
                         Confluence.asResource("animations/entity/martian_engineer.animation.json"))));
         event.registerEntityRenderer(MonsterEntities.MARTIAN_OFFICER.get(), MartianOfficerRenderer::new);
         event.registerEntityRenderer(MonsterEntities.MARTIAN_WALKER.get(), MartianWalkerRenderer::new);
@@ -796,22 +794,22 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MONSTER_LASER.get(), c -> new LaserProjectileRenderer<MonsterLaser>(c, laser -> laserStyles.get(laser.variant())));
         event.registerEntityRenderer(MonsterEntities.TESLA_TURRET.get(), c -> new GeoNormalRenderer<>(c,
                 new ExplicitGeoModel<>(Confluence.asResource("geo/entity/tesla_turret.geo.json"),
-                        Confluence.asResource("textures/entity/monster/martian/tesla_turret.png"),
+                        Confluence.asResource("textures/entity/monster/tesla_turret.png"),
                         Confluence.asResource("animations/entity/tesla_turret.animation.json"))));
         event.registerEntityRenderer(MonsterEntities.RAY_GUNNER.get(), c -> new GeoNormalRenderer<>(c,
                 new ExplicitGeoModel<RayGunner>(Confluence.asResource("geo/entity/ray_gunner.geo.json"),
-                        Confluence.asResource("textures/entity/monster/martian/ray_gunner.png"),
+                        Confluence.asResource("textures/entity/monster/ray_gunner.png"),
                         Confluence.asResource("animations/entity/ray_gunner.animation.json")).setHeadName("head")));
         event.registerEntityRenderer(MonsterEntities.SCUTLIX.get(), c -> new GeoNormalRenderer<>(c,
                 new ExplicitGeoModel<>(Confluence.asResource("geo/entity/scutlix.geo.json"),
-                        Confluence.asResource("textures/entity/monster/martian/scutlix.png"),
+                        Confluence.asResource("textures/entity/monster/scutlix.png"),
                         Confluence.asResource("animations/entity/scutlix.animation.json"))));
         event.registerEntityRenderer(MonsterEntities.PIRATE_DEADEYE.get(), c -> new VanillaHumanoidRenderer<>(c,
                 VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_deadeye.geo.json"),
-                        Confluence.asResource("textures/entity/monster/pirate/pirate_deadeye.png")), "LeftArm", "RightArm"));
+                        Confluence.asResource("textures/entity/monster/pirate_deadeye.png")), "LeftArm", "RightArm"));
         event.registerEntityRenderer(MonsterEntities.PIRATE_DECKHAND.get(), c -> new VanillaHumanoidRenderer<>(c,
                 VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/pirate_corsair.geo.json"),
-                        Confluence.asResource("textures/entity/monster/pirate/pirate_deckhand.png")), "Left Arm", "Right Arm"));
+                        Confluence.asResource("textures/entity/monster/pirate_deckhand.png")), "Left Arm", "Right Arm"));
         /// 幻鬼整体就是一根 `head` 骨骼，关闭头部朝向追踪，避免整只随玩家相对视角俯仰/偏航。
         event.registerEntityRenderer(MonsterEntities.SHADOWFLAME_APPARITION.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.SHADOWFLAME_APPARITION.getId(), false)));
         event.registerEntityRenderer(MonsterEntities.CHAOS_ELEMENTAL.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.CHAOS_ELEMENTAL.getId()));
@@ -868,7 +866,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ICE_PILLAR.get(), DeerclopsIcePillarRenderer::new);
         event.registerEntityRenderer(PHASEBLADE.get(), PhasebladeProjectileRenderer::new);
         event.registerEntityRenderer(PHASESABER.get(), PhasebladeProjectileRenderer::new);
-        event.registerEntityRenderer(SHADOW_HAND.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/shadow_hand.geo.json"), Confluence.asResource("textures/entity/proj/shadow_hand.png"), null)));
+        event.registerEntityRenderer(SHADOW_HAND.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/shadow_hand.geo.json"), Confluence.asResource("textures/entity/projectile/shadow_hand.png"), null)));
         event.registerEntityRenderer(BossEntities.HILL_OF_FLESH.get(), HillOfFleshRenderer::new);
         // 父实体模型已经包含全部眼睛和嘴部网格，这些子实体只承担命中判定，不单独渲染。
         event.registerEntityRenderer(BossEntities.PRIME_ENDER_DRAGON.get(), PrimeEnderDragonRenderer::new);
@@ -917,7 +915,7 @@ public final class ModClientEvents {
                 new GeoNormalModel<>(MonsterEntities.ILLUMINANT_BAT.getId(), false) {
                     @Override
                     public ResourceLocation getTextureResource(CaveBat bat) {
-                        return Confluence.asResource("textures/entity/monster/bat/giant_bat.png");
+                        return Confluence.asResource("textures/entity/monster/giant_bat.png");
                     }
                 }));
         event.registerEntityRenderer(MonsterEntities.GIANT_FLYING_FOX.get(), c -> new GeoNormalRenderer<CaveBat>(c, new GeoNormalModel<>(MonsterEntities.GIANT_FLYING_FOX.getId(), false)));
@@ -965,11 +963,11 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.RUNE_WIZARD.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.RUNE_WIZARD.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ANGRY_DANDELION.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANGRY_DANDELION.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ANTLION_SWARMER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANTLION_SWARMER.getId(), true, 1.0F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.ANTLION_CHARGER.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/antlion.geo.json"), Confluence.asResource("textures/entity/monster/insect/antlion.png"), Confluence.asResource("animations/entity/antlion_charger.animation.json")), false, 1.0F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.ANTLION_CHARGER.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/antlion.geo.json"), Confluence.asResource("textures/entity/monster/antlion.png"), Confluence.asResource("animations/entity/antlion_charger.animation.json")), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ANTLION.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANTLION.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ANTLION_LARVA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANTLION_LARVA.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.GNOME.get(), c -> new VanillaHumanoidRenderer<>(c,
-                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/gnome.geo.json"), Confluence.asResource("textures/entity/monster/surface/gnome.png"))));
+                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/gnome.geo.json"), Confluence.asResource("textures/entity/monster/gnome.png"))));
         event.registerEntityRenderer(MonsterEntities.ANGRY_NIMBUS.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANGRY_NIMBUS.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.RED_DEVIL.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.RED_DEVIL.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.WINDY_BALLOON.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.WINDY_BALLOON.getId(), false, 1.0F, 0.0F));
@@ -990,8 +988,8 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.SNOW_FLINX.get(), SnowFlinxMonsterRenderer::new);
         event.registerEntityRenderer(MonsterEntities.FACE_MONSTER.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.FACE_MONSTER.getId(), "RightArm", "LeftArm")));
         event.registerEntityRenderer(MonsterEntities.BLOOD_TUMORS.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_TUMORS.getId()));
-        event.registerEntityRenderer(MonsterEntities.WEREWOLF.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/werewolf.geo.json"), Confluence.asResource("textures/entity/monster/surface/werewolf.png"), true), false, 1.0F, -0.015625F));
-        event.registerEntityRenderer(MonsterEntities.POSSESSED_ARMOR.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/possessed_armor.geo.json"), Confluence.asResource("textures/entity/monster/construct/possessed_armor.png"))));
+        event.registerEntityRenderer(MonsterEntities.WEREWOLF.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/werewolf.geo.json"), Confluence.asResource("textures/entity/monster/werewolf.png"), true), false, 1.0F, -0.015625F));
+        event.registerEntityRenderer(MonsterEntities.POSSESSED_ARMOR.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/possessed_armor.geo.json"), Confluence.asResource("textures/entity/monster/possessed_armor.png"))));
         event.registerEntityRenderer(MonsterEntities.MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.MUMMY.getId(), "RightArm", "LeftArm")).withCutout());
         event.registerEntityRenderer(MonsterEntities.DARK_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.DARK_MUMMY.getId(), "RightArm", "LeftArm")).withCutout());
         event.registerEntityRenderer(MonsterEntities.BLOOD_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.BLOOD_MUMMY.getId(), "RightArm", "LeftArm")).withCutout());
@@ -1042,21 +1040,21 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.PIRANHA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRANHA.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ANGLER_FISH.get(), c -> new GeoNegativeVolumeRenderer<>(c, new GeoNormalModel<>(MonsterEntities.ANGLER_FISH.getId(), false), true, 1.0F, -0.1875F).addBoneToGlow("light"));
         // goldfish.bbmodel 自带的腐化、猩红贴图变种。
-        event.registerEntityRenderer(MonsterEntities.CORRUPT_GOLDFISH.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/goldfish.geo.json"), Confluence.asResource("textures/entity/monster/evil/corrupt_goldfish.png"), Confluence.asResource("animations/entity/animal/goldfish.animation.json"))));
-        event.registerEntityRenderer(MonsterEntities.VICIOUS_GOLDFISH.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/goldfish.geo.json"), Confluence.asResource("textures/entity/monster/evil/vicious_goldfish.png"), Confluence.asResource("animations/entity/animal/goldfish.animation.json"))));
+        event.registerEntityRenderer(MonsterEntities.CORRUPT_GOLDFISH.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/goldfish.geo.json"), Confluence.asResource("textures/entity/monster/corrupt_goldfish.png"), Confluence.asResource("animations/entity/animal/goldfish.animation.json"))));
+        event.registerEntityRenderer(MonsterEntities.VICIOUS_GOLDFISH.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/animal/goldfish.geo.json"), Confluence.asResource("textures/entity/monster/vicious_goldfish.png"), Confluence.asResource("animations/entity/animal/goldfish.animation.json"))));
         event.registerEntityRenderer(MonsterEntities.BLOOD_FEEDER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_FEEDER.getId(), true, 1.2F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ARAPAIMA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ARAPAIMA.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("blue")));
         event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("pink")));
         event.registerEntityRenderer(MonsterEntities.GREEN_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("green")));
-        event.registerEntityRenderer(MonsterEntities.BLOOD_JELLY.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/blood_jelly.geo.json"), Confluence.asResource("textures/entity/monster/aquatic/blood_jelly.png"), Confluence.asResource("animations/entity/blood_jelly.animation.json")), 0.0F, true));
-        event.registerEntityRenderer(MonsterEntities.FUNGO_FISH.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/fungo_fish.geo.json"), Confluence.asResource("textures/entity/monster/aquatic/fungo_fish.png"), Confluence.asResource("animations/entity/fungo_fish.animation.json")), 0.0F, true));
+        event.registerEntityRenderer(MonsterEntities.BLOOD_JELLY.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/blood_jelly.geo.json"), Confluence.asResource("textures/entity/monster/blood_jelly.png"), Confluence.asResource("animations/entity/blood_jelly.animation.json")), 0.0F, true));
+        event.registerEntityRenderer(MonsterEntities.FUNGO_FISH.get(), c -> new JellyFishRenderer(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/fungo_fish.geo.json"), Confluence.asResource("textures/entity/monster/fungo_fish.png"), Confluence.asResource("animations/entity/fungo_fish.animation.json")), 0.0F, true));
         event.registerEntityRenderer(MonsterEntities.SHARK.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.SHARK.getId(), true, 1.0F, -0.10625F));
         // 卷壳怪
         event.registerEntityRenderer(MonsterEntities.GIANT_SHELLY.get(), c -> new GeoNormalRenderer<>(c, new VariantTextureGeoModel<>(Confluence.asResource("geo/entity/giant_shelly.geo.json"), Confluence.asResource("animations/entity/giant_shelly.animation.json"), shelly -> Confluence.asResource(shelly.getVariant() == 0 ? "textures/entity/giant_shelly/purple.png" : "textures/entity/giant_shelly/yellow.png"))));
         event.registerEntityRenderer(MonsterEntities.CRAWDAD.get(), c -> new GeoNormalRenderer<>(c, new VariantTextureGeoModel<>(Confluence.asResource("geo/entity/crawdad.geo.json"), Confluence.asResource("animations/entity/crawdad.animation.json"), crawdad -> Confluence.asResource(crawdad.getVariant() == 0 ? "textures/entity/crawdad/blue.png" : "textures/entity/crawdad/red.png"))));
         // Wraith + Mimics
-        event.registerEntityRenderer(MonsterEntities.WRAITH.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/item/armor/wraith_armor.geo.json"), Confluence.asResource("textures/item/armor/wraith_armor.png"), false)));
+        event.registerEntityRenderer(MonsterEntities.WRAITH.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/item/armor/wraith_armor.geo.json"), Confluence.asResource("textures/item/armor/model/wraith_armor.png"), false)));
         event.registerEntityRenderer(MonsterEntities.WOODEN_MIMIC.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.WOODEN_MIMIC.getId()));
         event.registerEntityRenderer(MonsterEntities.GOLDEN_MIMIC.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GOLDEN_MIMIC.getId()));
         event.registerEntityRenderer(MonsterEntities.ICE_MIMIC.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ICE_MIMIC.getId()));
@@ -1084,10 +1082,10 @@ public final class ModClientEvents {
         event.registerBlockEntityRenderer(DecorativeBlocks.RELIC_ENTITY.get(), context -> new IgnoreEnvironmentLightGeoBlockRenderer<>(new RelicBlockModel()));
         event.registerBlockEntityRenderer(DecorativeBlocks.GARDEN_GNOME_ENTITY.get(), context -> new GeoBlockRenderer<>(new GardenGnomeBlockModel()));
         event.registerBlockEntityRenderer(StatueBlocks.BLOCK_ENTITY.get(), ClientUtils.rendererProvider(MechanicalBlockRenderer::new));
-        event.registerBlockEntityRenderer(FunctionalBlocks.COOKING_POT_ENTITY.get(), context -> new GeoBlockRenderer<>(new DefaultedBlockGeoModel<CookingPotBlock.BEntity>(Confluence.asResource("cooking_pot")).withAltTexture(Confluence.asResource("functional/workstation/cooking_pot"))));
+        event.registerBlockEntityRenderer(FunctionalBlocks.COOKING_POT_ENTITY.get(), context -> new GeoBlockRenderer<>(new DefaultedBlockGeoModel<CookingPotBlock.BEntity>(Confluence.asResource("cooking_pot")).withAltTexture(Confluence.asResource("functional/cooking_pot"))));
         event.registerBlockEntityRenderer(FunctionalBlocks.ANNOUNCEMENT_BOX_ENTITY.get(), SignRenderer::new);
         event.registerBlockEntityRenderer(FunctionalBlocks.VOID_VAULT_ENTITY.get(), context -> new GeoBlockRenderer<>(new VoidVaultModel<>()));
-        event.registerBlockEntityRenderer(FunctionalBlocks.SAFE_ENTITY.get(), context -> new GeoBlockRenderer<>(new DefaultedBlockGeoModel<SafeBlock.BEntity>(Confluence.asResource("safe")).withAltTexture(Confluence.asResource("functional/storage/safe"))));
+        event.registerBlockEntityRenderer(FunctionalBlocks.SAFE_ENTITY.get(), context -> new GeoBlockRenderer<>(new DefaultedBlockGeoModel<SafeBlock.BEntity>(Confluence.asResource("safe")).withAltTexture(Confluence.asResource("functional/safe"))));
         event.registerBlockEntityRenderer(DecorativeBlocks.MURAL_ENTITY_BLOCK.get(), ClientUtils.rendererProvider(MuralBlockRenderer::new));
         event.registerBlockEntityRenderer(FunctionalBlocks.BEWITCHING_TABLE_ENTITY.get(), ClientUtils.rendererProvider(BewitchingTableBlockRenderer::new));
         event.registerBlockEntityRenderer(FunctionalBlocks.LOOM_ENTITY.get(), ClientUtils.rendererProvider(LoomBlockRenderer::new));
@@ -1177,13 +1175,13 @@ public final class ModClientEvents {
         ModClientSetups.registerGunModel(event, ManaWeaponItems.BEE_GUN);
         ModClientSetups.registerGunModel(event, ManaWeaponItems.SPACE_GUN);
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_deadeye_gun.geo.json"),
-                Confluence.asResource("textures/item/gun/pirate_deadeye_gun.png"),
+                Confluence.asResource("textures/item/weapon/ranged/pirate_deadeye_gun.png"),
                 Confluence.asResource("animations/item/gun/pirate_deadeye_gun.animation.json")), GunItems.PIRATE_DEADEYE_GUN.get());
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_captain_gun.geo.json"),
-                Confluence.asResource("textures/item/gun/pirate_captain_gun.png"),
+                Confluence.asResource("textures/item/weapon/ranged/pirate_captain_gun.png"),
                 Confluence.asResource("animations/item/gun/pirate_captain_gun.animation.json")), GunItems.PIRATE_CAPTAIN_GUN.get());
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_captain_cannon.geo.json"),
-                Confluence.asResource("textures/item/gun/pirate_captain_cannon.png"), null), GunItems.PIRATE_CAPTAIN_CANNON.get());
+                Confluence.asResource("textures/item/weapon/ranged/pirate_captain_cannon.png"), null), GunItems.PIRATE_CAPTAIN_CANNON.get());
         GunItems.GUN_ITEMS.forEach(holder -> ModClientSetups.registerGunModel(event, holder));
         event.registerMobEffect(ModClientSetups.TRANSLUCENT_EFFECT_ICON, ModEffects.LUCK_EFFECT.get());
     }

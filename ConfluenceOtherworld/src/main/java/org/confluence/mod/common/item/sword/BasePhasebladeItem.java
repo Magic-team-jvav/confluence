@@ -70,11 +70,11 @@ public abstract class BasePhasebladeItem extends BaseSwordItem implements GeoIte
     protected abstract String texturePrefix();
 
     public final ResourceLocation textureResource() {
-        return Confluence.asResource("textures/item/" + texturePrefix() + "/" + color.resourceName() + "_" + texturePrefix() + ".png");
+        return Confluence.asResource("textures/item/weapon/melee/" + color.resourceName() + "_" + texturePrefix() + ".png");
     }
 
     public final ResourceLocation emissiveResource() {
-        return Confluence.asResource("textures/item/" + texturePrefix() + "/" + color.resourceName() + "_" + texturePrefix() + "_mark.png");
+        return Confluence.asResource("textures/item/weapon/melee/" + color.resourceName() + "_" + texturePrefix() + "_mark.png");
     }
 
     public final PhaseColor color() {

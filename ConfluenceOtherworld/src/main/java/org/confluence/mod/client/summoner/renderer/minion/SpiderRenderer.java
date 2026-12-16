@@ -18,9 +18,9 @@ public class SpiderRenderer extends AbstractAttachmentEntityGeoRenderer<SpiderMi
     public ResourceLocation getTextureLocation(SpiderMinion spider) {
         int variant = spider.variant < 0 ? 0 : Math.floorMod(spider.variant, 3);
         return variant == 1
-                ? Confluence.asResource("textures/entity/summon/spider/jumper.png")
+                ? Confluence.asResource("textures/entity/summon/jumper.png")
                 : variant == 2
-                ? Confluence.asResource("textures/entity/summon/spider/dangerous.png")
+                ? Confluence.asResource("textures/entity/summon/dangerous.png")
                 : Confluence.asResource("textures/entity/summon/spider.png");
     }
 

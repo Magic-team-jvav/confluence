@@ -1,10 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "confluence:block/forest/forest_pot_2",
-		"1": "confluence:block/forest/forest_pot_top_2",
-		"2": "confluence:block/forest/forest_pot_bottom_2",
-		"particle": "confluence:block/forest/forest_pot_2"
+        "0": "confluence:block/pot/forest_pot_2",
+        "1": "confluence:block/pot/forest_pot_top_2",
+        "2": "confluence:block/pot/forest_pot_bottom_2",
+        "particle": "confluence:block/pot/forest_pot_2"
 	},
 	"elements": [
 		{

@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/handheld",
     "textures": {
-        "layer0": "confluence:item/summon/finch_staff_empty"
+        "layer0": "confluence:item/weapon/summon/finch_staff_empty"
     }
 }

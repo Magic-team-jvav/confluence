@@ -2,12 +2,12 @@
 	"credit": "Made with Blockbench",
 	"render_type": "cutout_mipped",
 	"textures": {
-		"0": "confluence:block/pyramid/pyramid_pot_face_1",
-		"1": "confluence:block/pyramid/pyramid_pot_top_1",
-		"2": "confluence:block/pyramid/pyramid_pot_bottom_1",
-		"3": "confluence:block/pyramid/pyramid_pot_handle_1",
-		"4": "confluence:block/pyramid/pyramid_pot_1",
-		"particle": "confluence:block/pyramid/pyramid_pot_face_1"
+        "0": "confluence:block/pot/pyramid_pot_face_1",
+        "1": "confluence:block/pot/pyramid_pot_top_1",
+        "2": "confluence:block/pot/pyramid_pot_bottom_1",
+        "3": "confluence:block/pot/pyramid_pot_handle_1",
+        "4": "confluence:block/pot/pyramid_pot_1",
+        "particle": "confluence:block/pot/pyramid_pot_face_1"
 	},
 	"elements": [
 		{

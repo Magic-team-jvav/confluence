@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiGraphics.class)
 public abstract class GuiGraphicsMixin implements SelfGetter<GuiGraphics> {
     @Unique
-    private static final ResourceLocation confluence$death = Confluence.asResource("textures/gui/icon/death.png");
+    private static final ResourceLocation confluence$death = Confluence.asResource("textures/gui/hud/death.png");
 
     @Shadow
     public abstract void blit(ResourceLocation atlasLocation, int x, int y, float uOffset, float vOffset, int width, int height, int textureWidth, int textureHeight);

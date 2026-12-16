@@ -275,8 +275,8 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
         public static final Supplier<Parameters> CHAIN_KNIFE = () -> new Parameters(
                 6.0F, 1.2F, 1.2F, 1.3F, 10.0F, 1.0F, 0.0F,
                 20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
-                ModEntities.CHAIN_KNIFE_FLAIL.getId(), Confluence.asResource("textures/entity/flail/chain_knife.png"),
-                Confluence.asResource("textures/block/chain/chain_knife.png"),
+                ModEntities.CHAIN_KNIFE_FLAIL.getId(), Confluence.asResource("textures/entity/projectile/chain_knife.png"),
+                Confluence.asResource("textures/block/decorative/chain_knife.png"),
                 new Behavior(0.3F, true, 13, false, 0, false));
         public static final Supplier<Parameters> CHAIN_GUILLOTINES = launchedPreset(
                 "chain_guillotines", 30.0F, 0.3F, 1.5F, 1.3F, 32.0F, 2.6F,
@@ -290,8 +290,8 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
         public static final Supplier<Parameters> ANCHOR = () -> new Parameters(
                 35.0F, 1.2F, 1.2F, 1.3F, 100.0F, 1.0F, 0.05F,
                 20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
-                ModEntities.ANCHOR_FLAIL.getId(), Confluence.asResource("textures/entity/flail/anchor.png"),
-                Confluence.asResource("textures/block/chain/anchor.png"),
+                ModEntities.ANCHOR_FLAIL.getId(), Confluence.asResource("textures/entity/projectile/anchor.png"),
+                Confluence.asResource("textures/block/decorative/anchor.png"),
                 new Behavior(0.8F, true, 13, false, 0, false));
 
         private static Supplier<Parameters> preset(String id, float damageFactor, float spinRadius, float spinSpeed, float throwSpeed, float maxDistance, float retractSpeed, float gravity, boolean customChain) {
@@ -309,9 +309,9 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
                 float gravity,
                 boolean customChain,
                 ResourceLocation entityType) {
-            ResourceLocation ballTexture = Confluence.asResource("textures/entity/flail/" + id + ".png");
+            ResourceLocation ballTexture = Confluence.asResource("textures/entity/projectile/" + id + ".png");
             ResourceLocation chainTexture = customChain
-                    ? Confluence.asResource("textures/block/chain/" + id + ".png")
+                    ? Confluence.asResource("textures/block/decorative/" + id + ".png")
                     : ResourceLocation.withDefaultNamespace("textures/block/chain.png");
             return () -> new Parameters(damageFactor, spinRadius, spinSpeed, throwSpeed, maxDistance, retractSpeed, gravity, 20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(), entityType, ballTexture, chainTexture, Behavior.NORMAL);
         }
@@ -325,8 +325,8 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
                 float maxDistance,
                 float retractSpeed,
                 Behavior behavior) {
-            ResourceLocation ballTexture = Confluence.asResource("textures/entity/flail/" + id + ".png");
-            ResourceLocation chainTexture = Confluence.asResource("textures/block/chain/" + id + ".png");
+            ResourceLocation ballTexture = Confluence.asResource("textures/entity/projectile/" + id + ".png");
+            ResourceLocation chainTexture = Confluence.asResource("textures/block/decorative/" + id + ".png");
             return () -> new Parameters(
                     damageFactor, 1.2F, spinSpeed, throwSpeed, maxDistance, retractSpeed, 0.0F,
                     20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),

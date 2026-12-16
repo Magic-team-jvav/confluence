@@ -5,7 +5,7 @@
             "identifier": "confluence:white_phasesaber",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phasesaber/white_phasesaber"
+                "texture": "confluence:white_phasesaber"
             }
         },
         "components": {

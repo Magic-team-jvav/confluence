@@ -4,26 +4,26 @@
     "base": {
         "parent": "builtin/entity",
         "textures": {
-            "particle": "confluence:item/flail/flaming_mace_item"
+            "particle": "confluence:item/weapon/melee/flaming_mace_inventory"
         }
     },
     "perspectives": {
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/flaming_mace_item"
+                "layer0": "confluence:item/weapon/melee/flaming_mace_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/flaming_mace_item"
+                "layer0": "confluence:item/weapon/melee/flaming_mace_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/flaming_mace_item"
+                "layer0": "confluence:item/weapon/melee/flaming_mace_inventory"
             }
         }
     }

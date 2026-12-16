@@ -2,7 +2,7 @@
   "base": {
     "parent": "confluence:item/sky_fracture_display",
     "textures": {
-      "layer0": "confluence:item/mana_staff/sky_fracture"
+        "layer0": "confluence:item/weapon/magic/sky_fracture"
     }
   },
   "gui_light": "front",
@@ -11,25 +11,25 @@
     "fixed": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/sky_fracture_inventory"
+          "layer0": "confluence:item/weapon/magic/sky_fracture_inventory"
       }
     },
     "ground": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/sky_fracture_inventory"
+          "layer0": "confluence:item/weapon/magic/sky_fracture_inventory"
       }
     },
     "gui": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/sky_fracture_inventory"
+          "layer0": "confluence:item/weapon/magic/sky_fracture_inventory"
       }
     },
     "head": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/sky_fracture_head"
+          "layer0": "confluence:item/weapon/magic/sky_fracture"
       }
     }
   }

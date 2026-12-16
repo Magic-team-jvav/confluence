@@ -7,7 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.confluence.mod.Confluence;
 
 /// <h1>蘑菇弹射物</h1>
 /// 自旋悬浮弹射物，可穿墙，单次命中后销毁，无击退。
@@ -54,12 +53,5 @@ public class MushroomProjectile extends SpearProjectile {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         return false;
-    }
-
-    // ===== 渲染元数据 =====
-
-    @Override
-    public net.minecraft.resources.ResourceLocation getProjTexture() {
-        return Confluence.asResource("textures/entity/mushroom_projectile.png");
     }
 }

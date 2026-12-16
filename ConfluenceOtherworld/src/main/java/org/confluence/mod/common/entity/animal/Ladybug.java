@@ -183,7 +183,7 @@ public class Ladybug extends BaseFlyingCritter implements VariantHolder<Ladybug.
         @Override
         public ResourceLocation texturePath() {
             String name = this == GOLD ? "gold_ladybug" : "ladybug";
-            return IVariant.resource("textures/entity/animal/ladybug/" + name + ".png");
+            return IVariant.resource("textures/entity/animal/" + name + ".png");
         }
 
         @Override

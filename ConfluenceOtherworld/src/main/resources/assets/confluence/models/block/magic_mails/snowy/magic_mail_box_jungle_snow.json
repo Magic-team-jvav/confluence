@@ -4,11 +4,11 @@
 	"textures": {
 		"0": "block/jungle_log_top",
 		"1": "block/jungle_log",
-		"2": "confluence:block/magic_mail/leaves_snow",
+        "2": "confluence:block/functional/leaves_snow",
 		"3": "block/cocoa_stage0",
-		"5": "confluence:block/magic_mail/snowy",
+        "5": "confluence:block/functional/snowy",
 		"6": "block/snow",
-		"7": "confluence:block/magic_mail/cocoa_stage0_snow",
+        "7": "confluence:block/functional/cocoa_stage0_snow",
 		"particle": "block/jungle_planks"
 	},
 	"elements": [

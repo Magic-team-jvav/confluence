@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "confluence:item/summon/zenith_inventory"
+      "layer0": "confluence:item/weapon/melee/zenith_inventory"
   },
   "display": {
     "fixed": {

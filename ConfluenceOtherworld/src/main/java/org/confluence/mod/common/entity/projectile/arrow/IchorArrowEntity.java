@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 /// 灵液箭：命中时附加灵液减益（敌怪 10 秒，玩家 15 秒）。
 public class IchorArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/ichor_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/ichor_arrow.png");
     private static final int ENEMY_TICKS = 10 * 20;
     private static final int PLAYER_TICKS = 15 * 20;
 

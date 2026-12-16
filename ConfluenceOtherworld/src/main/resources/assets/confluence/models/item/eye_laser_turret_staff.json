@@ -2,7 +2,7 @@
   "base": {
     "parent": "confluence:item/eye_laser_turret_staff_display",
     "textures": {
-      "layer0": "confluence:item/summon/eye_laser_turret_staff_display"
+        "layer0": "confluence:item/weapon/summon/eye_laser_turret_staff_display"
     }
   },
   "gui_light": "front",
@@ -11,25 +11,25 @@
     "fixed": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/summon/eye_laser_turret_staff"
+          "layer0": "confluence:item/weapon/summon/eye_laser_turret_staff"
       }
     },
     "ground": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/summon/eye_laser_turret_staff"
+          "layer0": "confluence:item/weapon/summon/eye_laser_turret_staff"
       }
     },
     "gui": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/summon/eye_laser_turret_staff"
+          "layer0": "confluence:item/weapon/summon/eye_laser_turret_staff"
       }
     },
     "head": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/summon/eye_laser_turret_staff_head"
+          "layer0": "confluence:item/weapon/summon/eye_laser_turret_staff_display"
       }
     }
   }

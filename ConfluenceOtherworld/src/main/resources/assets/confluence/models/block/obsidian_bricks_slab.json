@@ -1,9 +1,9 @@
 {
   "parent": "block/slab",
   "textures": {
-      "bottom": "confluence:block/decorative/bricks/obsidian_bricks",
-      "top": "confluence:block/decorative/bricks/obsidian_bricks",
-      "side": "confluence:block/decorative/bricks/obsidian_bricks"
+      "bottom": "confluence:block/decorative/obsidian_bricks",
+      "top": "confluence:block/decorative/obsidian_bricks",
+      "side": "confluence:block/decorative/obsidian_bricks"
   },
   "render_type": "solid"
 }

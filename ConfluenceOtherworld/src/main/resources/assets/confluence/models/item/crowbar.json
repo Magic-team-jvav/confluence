@@ -2,8 +2,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [32, 32],
 	"textures": {
-		"0": "confluence:item/developer/crowbar",
-		"particle": "confluence:item/developer/crowbar"
+        "0": "confluence:item/misc/crowbar",
+        "particle": "confluence:item/misc/crowbar"
 	},
 	"elements": [
 		{

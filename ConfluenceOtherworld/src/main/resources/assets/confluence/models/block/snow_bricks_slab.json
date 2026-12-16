@@ -1,9 +1,9 @@
 {
   "parent": "block/slab",
   "textures": {
-      "bottom": "confluence:block/decorative/bricks/snow_bricks",
-      "top": "confluence:block/decorative/bricks/snow_bricks",
-      "side": "confluence:block/decorative/bricks/snow_bricks"
+      "bottom": "confluence:block/decorative/snow_bricks",
+      "top": "confluence:block/decorative/snow_bricks",
+      "side": "confluence:block/decorative/snow_bricks"
   },
   "render_type": "solid"
 }

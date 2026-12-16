@@ -4,9 +4,9 @@
 	"textures": {
 		"0": "block/acacia_log_top",
 		"1": "block/acacia_log",
-		"2": "confluence:block/magic_mail/acacia_leaves_snow",
+        "2": "confluence:block/functional/acacia_leaves_snow",
 		"4": "block/snow",
-		"5": "confluence:block/magic_mail/snowy",
+        "5": "confluence:block/functional/snowy",
 		"particle": "block/acacia_planks"
 	},
 	"elements": [

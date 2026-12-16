@@ -1,7 +1,7 @@
 {
   "parent": "confluence:item/template_normal24x",
   "textures": {
-    "layer0": "confluence:item/summon/eye_laser_turret_staff_display"
+      "layer0": "confluence:item/weapon/summon/eye_laser_turret_staff_display"
   },
   "display": {
     "firstperson_lefthand": {

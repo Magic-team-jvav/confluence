@@ -5,7 +5,7 @@
             "identifier": "confluence:orange_phasesaber",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phasesaber/orange_phasesaber"
+                "texture": "confluence:orange_phasesaber"
             }
         },
         "components": {

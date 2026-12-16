@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:block/forest/cattails_head"
+        "layer0": "confluence:block/plant/cattails_head"
     }
 }

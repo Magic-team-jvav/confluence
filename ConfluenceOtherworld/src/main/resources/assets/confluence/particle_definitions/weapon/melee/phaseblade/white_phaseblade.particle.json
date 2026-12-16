@@ -5,7 +5,7 @@
             "identifier": "confluence:white_phaseblade",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phaseblade/white_phaseblade"
+                "texture": "confluence:white_phaseblade"
             }
         },
         "components": {

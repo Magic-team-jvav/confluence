@@ -22,9 +22,9 @@ public final class MushroomAnimalModel<T extends Animal & GeoEntity> extends Geo
     public ResourceLocation getTextureResource(T entity) {
         if (entity instanceof Cluckshroom chicken) {
             if (chicken.isGlowing())
-                return Confluence.asResource("textures/entity/animal/cluckshroom/glowing.png");
+                return Confluence.asResource("textures/entity/animal/glowing.png");
             if (chicken.isBrown())
-                return Confluence.asResource("textures/entity/animal/cluckshroom/brown.png");
+                return Confluence.asResource("textures/entity/animal/brown.png");
         }
         return super.getTextureResource(entity);
     }

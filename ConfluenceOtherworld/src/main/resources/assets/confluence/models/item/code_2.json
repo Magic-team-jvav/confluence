@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "confluence:item/yoyo/code_2"
+      "layer0": "confluence:item/weapon/melee/code_2"
   }
 }

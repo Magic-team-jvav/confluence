@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-      "all": "confluence:block/decorative/novelty/poo"
+      "all": "confluence:block/decorative/poo_block"
   }
 }

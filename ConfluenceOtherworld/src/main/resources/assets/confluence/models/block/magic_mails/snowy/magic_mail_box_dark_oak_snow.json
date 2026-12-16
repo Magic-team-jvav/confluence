@@ -4,11 +4,11 @@
 	"textures": {
 		"0": "block/dark_oak_log_top",
 		"1": "block/dark_oak_log",
-		"2": "confluence:block/magic_mail/leaves_snow",
+        "2": "confluence:block/functional/leaves_snow",
 		"3": "block/mushroom_stem",
 		"4": "block/red_mushroom_block",
 		"5": "block/mushroom_block_inside",
-		"7": "confluence:block/magic_mail/snowy",
+        "7": "confluence:block/functional/snowy",
 		"8": "block/snow",
 		"particle": "block/dark_oak_planks"
 	},

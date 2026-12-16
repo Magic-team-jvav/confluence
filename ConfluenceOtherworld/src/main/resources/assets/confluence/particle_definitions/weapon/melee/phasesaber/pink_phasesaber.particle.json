@@ -5,7 +5,7 @@
             "identifier": "confluence:pink_phasesaber",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phasesaber/pink_phasesaber"
+                "texture": "confluence:pink_phasesaber"
             }
         },
         "components": {

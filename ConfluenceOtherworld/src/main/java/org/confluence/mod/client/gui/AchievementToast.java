@@ -29,7 +29,7 @@ import java.util.List;
 
 public class AchievementToast implements Toast {
     public static final Component DISPLAY = Component.translatable("achievements.toast.complete");
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/gui/achievement/toast.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/gui/toast.png");
     private static final Hashtable<ResourceLocation, AchievementToast> ACHIEVEMENTS = new Hashtable<>();
     private static final Object2BooleanMap<ResourceLocation> HIDE_LINK = new Object2BooleanOpenHashMap<>();
     private final ResourceLocation icon;

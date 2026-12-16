@@ -4,7 +4,7 @@
 	"textures": {
 		"0": "block/dark_oak_log_top",
 		"1": "block/dark_oak_log",
-		"2": "confluence:block/magic_mail/leaves",
+        "2": "confluence:block/functional/leaves",
 		"3": "block/mushroom_stem",
 		"4": "block/red_mushroom_block",
 		"5": "block/mushroom_block_inside",

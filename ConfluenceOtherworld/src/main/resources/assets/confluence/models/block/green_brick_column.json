@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cube_column",
   "textures": {
-      "end": "confluence:block/decorative/bricks/green_brick_column_end",
-      "side": "confluence:block/decorative/bricks/green_brick_column_side"
+      "end": "confluence:block/decorative/green_brick_column_end",
+      "side": "confluence:block/decorative/green_brick_column_side"
   }
 }

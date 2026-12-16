@@ -1,13 +1,13 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "confluence:block/spider_nest/spider_nest_pot_2",
-		"1": "confluence:block/spider_nest/spider_nest_pot_bottom_2",
-		"2": "confluence:block/spider_nest/spider_nest_pot_top_2",
-		"3": "confluence:block/spider_nest/spider_nest_pot_net_2",
-		"4": "confluence:block/spider_nest/spider_nest_pot_bottom_net_2",
-		"5": "confluence:block/spider_nest/spider_nest_pot_top_net_2",
-		"6": "confluence:block/spider_nest/spider_nest_pot_string_2",
+        "0": "confluence:block/pot/spider_nest_pot_2",
+        "1": "confluence:block/pot/spider_nest_pot_bottom_2",
+        "2": "confluence:block/pot/spider_nest_pot_top_2",
+        "3": "confluence:block/pot/spider_nest_pot_net_2",
+        "4": "confluence:block/pot/spider_nest_pot_bottom_net_2",
+        "5": "confluence:block/pot/spider_nest_pot_top_net_2",
+        "6": "confluence:block/pot/spider_nest_pot_string_2",
 		"particle": "spider_nest_pot_2"
 	},
 	"elements": [

@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import org.confluence.mod.Confluence;
 
 public class FlamingArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/flaming_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/flaming_arrow.png");
     private static final ResourceLocation PARTICLE = Confluence.asResource("flaming_arrow_flame");
 
     public FlamingArrowEntity(EntityType<? extends AbstractArrow> entityType, Level level) {

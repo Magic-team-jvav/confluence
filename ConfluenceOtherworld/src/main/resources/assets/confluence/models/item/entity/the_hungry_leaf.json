@@ -5,8 +5,8 @@
         64
     ],
     "textures": {
-        "0": "confluence:item/snatcher/the_hungry_leaf",
-        "particle": "confluence:item/snatcher/the_hungry_leaf"
+        "0": "confluence:item/misc/the_hungry_leaf",
+        "particle": "confluence:item/misc/the_hungry_leaf"
     },
     "elements": [
         {

@@ -63,7 +63,7 @@ public class BaseVanityArmorItem extends BaseArmorItem implements GeoItem {
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
                 if (renderer == null) {
-                    ResourceLocation textureResource = Confluence.asResource("textures/item/" + name + ".png");
+                    ResourceLocation textureResource = Confluence.asResource("textures/item/armor/model/" + name.substring(name.lastIndexOf('/') + 1) + ".png");
                     if (Minecraft.getInstance().getResourceManager().getResource(textureResource).isEmpty()) {
                         this.renderer = new NormalArmorItemRenderer<>(DEFAULT_NAME);
                     } else {

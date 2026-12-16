@@ -1,9 +1,9 @@
 {   "parent": "block/block",
     "textures": {
-        "particle": "confluence:block/underworld/ash_block",
-        "top": "confluence:block/underworld/ash_path_top",
-        "side": "confluence:block/underworld/ash_path_side",
-        "bottom": "confluence:block/underworld/ash_block"
+        "particle": "confluence:block/terrain/ash_block",
+        "top": "confluence:block/terrain/ash_path_top",
+        "side": "confluence:block/terrain/ash_path_side",
+        "bottom": "confluence:block/terrain/ash_block"
     },
     "elements": [
         {   "from": [ 0, 0, 0 ],

@@ -32,7 +32,7 @@ public class PrismaticLacewing extends BaseFlyingCritter {
 
     @Override
     public ResourceLocation getTexturePath() {
-        return Confluence.asResource("textures/entity/animal/butterfly/prismatic_lacewing.png");
+        return Confluence.asResource("textures/entity/animal/prismatic_lacewing.png");
     }
 
     @Override

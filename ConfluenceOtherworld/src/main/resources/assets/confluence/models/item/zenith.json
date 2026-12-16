@@ -2,7 +2,7 @@
   "base": {
     "parent": "confluence:item/zenith_display",
     "textures": {
-      "layer0": "confluence:item/summon/zenith"
+        "layer0": "confluence:item/weapon/melee/zenith"
     }
   },
   "gui_light": "front",
@@ -11,25 +11,25 @@
     "fixed": {
       "parent": "confluence:item/zenith_gui",
       "textures": {
-        "layer0": "confluence:item/summon/zenith_inventory"
+          "layer0": "confluence:item/weapon/melee/zenith_inventory"
       }
     },
     "ground": {
       "parent": "confluence:item/zenith_gui",
       "textures": {
-        "layer0": "confluence:item/summon/zenith_inventory"
+          "layer0": "confluence:item/weapon/melee/zenith_inventory"
       }
     },
     "gui": {
       "parent": "confluence:item/zenith_gui",
       "textures": {
-        "layer0": "confluence:item/summon/zenith_inventory"
+          "layer0": "confluence:item/weapon/melee/zenith_inventory"
       }
     },
     "head": {
       "parent": "confluence:item/zenith_gui",
       "textures": {
-        "layer0": "confluence:item/summon/zenith"
+          "layer0": "confluence:item/weapon/melee/zenith"
       }
     }
   }

@@ -11,7 +11,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.ModEffects;
 
 public class FrostburnArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/frostburn_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/frostburn_arrow.png");
     private static final ResourceLocation PARTICLE = Confluence.asResource("frost_projectile");
 
     public FrostburnArrowEntity(EntityType<? extends AbstractArrow> entityType, Level level) {

@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/materials/cursed_flame"
+        "layer0": "confluence:item/misc/cursed_flame"
     }
 }

@@ -5,7 +5,7 @@
             "identifier": "confluence:orange_phaseblade",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phaseblade/orange_phaseblade"
+                "texture": "confluence:orange_phaseblade"
             }
         },
         "components": {

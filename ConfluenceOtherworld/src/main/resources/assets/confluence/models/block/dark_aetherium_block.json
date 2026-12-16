@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-      "all": "confluence:block/decorative/novelty/dark_aetherium_block"
+      "all": "confluence:block/decorative/dark_aetherium_block"
   }
 }

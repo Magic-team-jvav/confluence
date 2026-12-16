@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-      "all": "confluence:block/ocean/marine_gravel"
+      "all": "confluence:block/terrain/marine_gravel"
   }
 }

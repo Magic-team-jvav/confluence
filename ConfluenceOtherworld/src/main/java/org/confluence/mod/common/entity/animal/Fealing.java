@@ -39,6 +39,6 @@ public final class Fealing extends BaseFlyingCritter {
 
     @Override
     public ResourceLocation getTexturePath() {
-        return Confluence.asResource("textures/entity/animal/fairy/faeling.png");
+        return Confluence.asResource("textures/entity/animal/faeling.png");
     }
 }

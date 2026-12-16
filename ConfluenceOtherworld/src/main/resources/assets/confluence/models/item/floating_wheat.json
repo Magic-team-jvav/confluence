@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/materials/floating_wheat_heads"
+        "layer0": "confluence:item/misc/floating_wheat_heads"
     }
 }

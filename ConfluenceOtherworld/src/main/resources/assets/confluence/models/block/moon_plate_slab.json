@@ -1,9 +1,9 @@
 {
 "parent":"block/slab",
 "textures":{
-    "bottom": "confluence:block/decorative/plate/moon_plate",
-    "top": "confluence:block/decorative/plate/moon_plate",
-    "side": "confluence:block/decorative/plate/moon_plate"
+    "bottom": "confluence:block/decorative/moon_plate",
+    "top": "confluence:block/decorative/moon_plate",
+    "side": "confluence:block/decorative/moon_plate"
 },
 "render_type":"solid"
 }

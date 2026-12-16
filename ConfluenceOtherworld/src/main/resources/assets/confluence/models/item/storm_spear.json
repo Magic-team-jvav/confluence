@@ -57,8 +57,8 @@
             }
         },
         "textures": {
-            "layer0": "confluence:item/spear/storm_spear",
-            "particle": "confluence:item/spear/storm_spear"
+            "layer0": "confluence:item/weapon/melee/storm_spear",
+            "particle": "confluence:item/weapon/melee/storm_spear"
         }
     },
     "gui_light": "front",
@@ -67,25 +67,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/storm_spear_inventory"
+                "layer0": "confluence:item/weapon/melee/storm_spear_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/storm_spear_inventory"
+                "layer0": "confluence:item/weapon/melee/storm_spear_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/storm_spear_inventory"
+                "layer0": "confluence:item/weapon/melee/storm_spear_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/storm_spear_head"
+                "layer0": "confluence:item/weapon/melee/storm_spear_head"
             }
         }
     }

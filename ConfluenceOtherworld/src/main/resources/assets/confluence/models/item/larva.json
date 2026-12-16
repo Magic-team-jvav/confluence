@@ -2,8 +2,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [128, 128],
 	"textures": {
-        "0": "confluence:block/jungle/larva",
-        "particle": "confluence:block/jungle/larva"
+        "0": "confluence:block/misc/larva",
+        "particle": "confluence:block/misc/larva"
 	},
 	"elements": [
 		{

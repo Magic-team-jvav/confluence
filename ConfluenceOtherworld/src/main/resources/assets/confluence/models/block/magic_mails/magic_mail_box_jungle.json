@@ -4,7 +4,7 @@
 	"textures": {
 		"0": "block/jungle_log_top",
 		"1": "block/jungle_log",
-		"2": "confluence:block/magic_mail/leaves",
+        "2": "confluence:block/functional/leaves",
 		"3": "block/cocoa_stage0",
 		"particle": "block/jungle_planks"
 	},

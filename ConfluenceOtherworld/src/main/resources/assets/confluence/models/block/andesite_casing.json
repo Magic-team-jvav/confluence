@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-      "all": "confluence:block/functional/mechanism/andesite_casing"
+      "all": "confluence:block/functional/andesite_casing"
   }
 }

@@ -4,8 +4,8 @@
 	"textures": {
 		"0": "block/mangrove_log_top",
 		"1": "block/mangrove_log",
-		"2": "confluence:block/magic_mail/leaves",
-		"3": "confluence:block/magic_mail/mangrove_roots_side",
+        "2": "confluence:block/functional/leaves",
+        "3": "confluence:block/functional/mangrove_roots_side",
 		"particle": "block/mangrove_planks"
 	},
 	"elements": [

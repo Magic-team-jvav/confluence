@@ -2,8 +2,8 @@
   "ambientocclusion": false,
   "render_type": "cutout_mipped",
   "textures": {
-      "particle": "confluence:block/moss/xenon_moss_random",
-      "glow_lichen": "confluence:block/moss/xenon_moss_random"
+      "particle": "confluence:block/plant/xenon_moss_random",
+      "glow_lichen": "confluence:block/plant/xenon_moss_random"
   },
   "elements": [
     {   "from": [ 0, 0, 0.1 ],

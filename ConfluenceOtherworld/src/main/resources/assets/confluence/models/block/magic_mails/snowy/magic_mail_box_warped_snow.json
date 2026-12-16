@@ -4,8 +4,8 @@
 	"textures": {
 		"0": "block/warped_stem_top",
 		"1": "block/warped_stem",
-		"2": "confluence:block/magic_mail/warped_roots_pot_snow",
-		"4": "confluence:block/magic_mail/snowy",
+        "2": "confluence:block/functional/warped_roots_pot_snow",
+        "4": "confluence:block/functional/snowy",
 		"5": "block/snow",
 		"particle": "block/warped_planks"
 	},

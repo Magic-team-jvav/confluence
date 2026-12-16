@@ -2,7 +2,7 @@
     "parent": "minecraft:block/cube_bottom_top",
     "textures": {
         "bottom": "minecraft:block/sculk_catalyst_bottom",
-        "side": "confluence:block/trap/sculk_trap_side",
-        "top": "confluence:block/trap/sculk_trap_top"
+        "side": "confluence:block/functional/sculk_trap_side",
+        "top": "confluence:block/functional/sculk_trap_top"
     }
 }

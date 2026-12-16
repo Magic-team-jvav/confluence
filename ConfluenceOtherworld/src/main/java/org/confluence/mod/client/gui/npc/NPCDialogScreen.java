@@ -171,7 +171,7 @@ public class NPCDialogScreen extends Screen {
         if (npc.getType() == NpcEntities.ZOOLOGIST.get() && ClientNPCDialogs.isZoologistTransformed(npc)) {
             portraitName = "zoologist_beast";
         }
-        ResourceLocation candidate = Confluence.asResource("textures/gui/npc_portrait/" + portraitName + ".png");
+        ResourceLocation candidate = Confluence.asResource("textures/gui/npc/" + portraitName + ".png");
         portrait = minecraft.getResourceManager().getResource(candidate).isPresent() ? candidate : null;
         addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog.leave"), button -> onClose()).build());
         layoutButtons();

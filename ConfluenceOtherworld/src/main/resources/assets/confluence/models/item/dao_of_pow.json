@@ -4,26 +4,26 @@
     "base": {
         "parent": "builtin/entity",
         "textures": {
-            "particle": "confluence:item/flail/dao_of_pow_item"
+            "particle": "confluence:item/weapon/melee/dao_of_pow_inventory"
         }
     },
     "perspectives": {
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/dao_of_pow_item"
+                "layer0": "confluence:item/weapon/melee/dao_of_pow_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/dao_of_pow_item"
+                "layer0": "confluence:item/weapon/melee/dao_of_pow_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/dao_of_pow_item"
+                "layer0": "confluence:item/weapon/melee/dao_of_pow_inventory"
             }
         }
     }

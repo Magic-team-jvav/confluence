@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 ///
 /// 除了飞得更快，没有别的特殊效果。
 public class FrostArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/frost_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/frost_arrow.png");
     /// 相对普通箭矢的速度倍率。
     private static final double SPEED_SCALE = 1.35;
 

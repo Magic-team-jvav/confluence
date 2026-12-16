@@ -1,7 +1,7 @@
 {
     "parent": "item/handheld_rod",
     "textures": {
-        "layer0": "confluence:item/bow/molten_fury"
+        "layer0": "confluence:item/weapon/ranged/molten_fury"
     },
     "display": {
         "thirdperson_righthand": {

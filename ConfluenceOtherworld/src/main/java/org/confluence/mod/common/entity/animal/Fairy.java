@@ -413,7 +413,7 @@ public class Fairy extends BaseFlyingCritter implements VariantHolder<Fairy.Vari
 
         @Override
         public ResourceLocation texturePath() {
-            return IVariant.resource("textures/entity/animal/fairy/" + getSerializedName() + "_fairy.png");
+            return IVariant.resource("textures/entity/animal/" + getSerializedName() + "_fairy.png");
         }
 
         @Override

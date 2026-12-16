@@ -26,10 +26,10 @@ import java.util.UUID;
 
 public class SkullProjectile extends AbstractManaProjectile {
     private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_ONLY);
-
     private static final EntityDataAccessor<Integer> DATA_TARGET_ID = SynchedEntityData.defineId(SkullProjectile.class, EntityDataSerializers.INT);
-    private UUID targetUUID;
-    private transient LivingEntity target;
+
+    private @Nullable UUID targetUUID;
+    private transient @Nullable Entity target;
 
     public SkullProjectile(EntityType<? extends SkullProjectile> entityType, Level level) {
         super(entityType, level);
@@ -42,18 +42,10 @@ public class SkullProjectile extends AbstractManaProjectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder.define(DATA_TARGET_ID, -114514));
-    }
-
-    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (level().isClientSide && DATA_TARGET_ID.equals(key)) {
-            Entity entity = level().getEntity(entityData.get(DATA_TARGET_ID));
-            if (entity instanceof LivingEntity living) {
-                this.target = living;
-            }
+            this.target = LibEntityUtils.getEntityOrPart(level(), entityData.get(DATA_TARGET_ID));
         }
     }
 
@@ -66,12 +58,15 @@ public class SkullProjectile extends AbstractManaProjectile {
                 LivingEntity nearest = LibEntityUtils.nearest(
                         level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(12.5)),
                         living -> TARGETING.canAcquire(getOwner(), living),
-                        Comparator.comparingDouble(living -> living.distanceToSqr(this)));
+                        Comparator.comparingDouble(living -> living.distanceToSqr(this))
+                );
                 if (nearest != null) setTarget(nearest);
             }
         } else if (!target.isRemoved()) {
             if (TARGETING.canKeep(getOwner(), target)) {
-                Vec3 vec3 = getDeltaMovement().add(LibMathUtils.getVectorA2B(this, target).scale(0.4375));
+                Vec3 direction = target instanceof LivingEntity ? LibMathUtils.getVectorA2B(this, target)
+                        : target.getBoundingBox().getCenter().subtract(position()).normalize();
+                Vec3 vec3 = getDeltaMovement().add(direction.scale(0.4375));
                 if (vec3.lengthSqr() > 0.4375 * 0.4375) {
                     setDeltaMovement(vec3.normalize().scale(0.4375));
                 }
@@ -82,6 +77,32 @@ public class SkullProjectile extends AbstractManaProjectile {
 
         doSimpleMove();
         updateRotation();
+    }
+
+    public void setTarget(@Nullable Entity target) {
+        this.target = target;
+        if (target == null) {
+            this.targetUUID = null;
+            entityData.set(DATA_TARGET_ID, -114514);
+        } else {
+            this.targetUUID = target.getUUID();
+            entityData.set(DATA_TARGET_ID, target.getId());
+        }
+    }
+
+    public @Nullable Entity getTarget() {
+        if (target == null && targetUUID != null && level() instanceof ServerLevel level) {
+            Entity entity = level.getEntity(targetUUID);
+            if (entity instanceof LivingEntity living) {
+                this.target = living;
+            }
+        }
+        return target;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder.define(DATA_TARGET_ID, -114514));
     }
 
     @Override
@@ -99,27 +120,6 @@ public class SkullProjectile extends AbstractManaProjectile {
             doHurtAndKnockback(entity, 0.35, 0.1);
             doDiscardInMaxPenetrate(3);
         }
-    }
-
-    public void setTarget(@Nullable LivingEntity target) {
-        this.target = target;
-        if (target == null) {
-            this.targetUUID = null;
-            entityData.set(DATA_TARGET_ID, -114514);
-        } else {
-            this.targetUUID = target.getUUID();
-            entityData.set(DATA_TARGET_ID, target.getId());
-        }
-    }
-
-    public @Nullable LivingEntity getTarget() {
-        if (target == null && targetUUID != null && level() instanceof ServerLevel level) {
-            Entity entity = level.getEntity(targetUUID);
-            if (entity instanceof LivingEntity living) {
-                this.target = living;
-            }
-        }
-        return target;
     }
 
     @Override

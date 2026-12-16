@@ -42,11 +42,6 @@ public final class WyvernRenderer<T extends BaseWormMonster> extends GeoNormalRe
     }
 
     @Override
-    protected boolean usesInterpolatedLight(T wyvern) {
-        return true;
-    }
-
-    @Override
     public void preRender(
             PoseStack poseStack,
             T wyvern,

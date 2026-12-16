@@ -515,12 +515,6 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
         MolangParticleEngine.INSTANCE.addEmitter(emitter);
     }
 
-    /// 头部与每个体节分别采样相邻格点光照，平滑跨越明暗边界。
-    @Override
-    protected boolean usesInterpolatedLight(T entity) {
-        return true;
-    }
-
     @Override
     public int getPackedOverlay(T entity, float u, float partialTick) {
         return OverlayTexture.NO_OVERLAY;
@@ -638,8 +632,11 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
             bodyPieces.clear();
         }
         try {
-            // 父类会按插值位置采样光照，此处无需提前查询一次。
-            super.render((T) entity, entity.getYRot(), partialTick, poses, buffers, 0);
+            T section = (T) entity;
+            // 使用插值后的受击箱覆盖外甲和伸出地面的尖刺。
+            Vec3 offset = section.getLightProbePosition(partialTick).subtract(section.getBoundingBox().getCenter());
+            int light = sampleLight(section, section.getBoundingBox().move(offset));
+            renderWithSampledLight(section, entity.getYRot(), partialTick, poses, buffers, light);
             if (activeBodyKey != null && bodyAnchor != null) {
                 BodyMesh mesh = cachedBody;
                 if (mesh == null && !bodyPieces.isEmpty()) {

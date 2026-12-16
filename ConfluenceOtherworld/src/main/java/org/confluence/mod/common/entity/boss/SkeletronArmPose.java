@@ -6,6 +6,13 @@ import net.minecraft.world.phys.Vec3;
 
 /// 渲染与接触判定共用的肩、肘、掌骨架，坐标均为世界坐标。
 public record SkeletronArmPose(Vec3 shoulder, Vec3 elbow, Vec3 palm, Vec3 reach, Vec3 pole) {
+    private static final double FOREARM_LENGTH = 85.0 / 16.0;
+    private static final double UPPER_ARM_LENGTH = 62.0 / 16.0;
+
+    public static double maximumReach(double scale) {
+        return (FOREARM_LENGTH + UPPER_ARM_LENGTH) * scale;
+    }
+
     public static SkeletronArmPose solve(Vec3 shoulder, Vec3 palm, Vec3 ownerPosition, float yaw, float scale) {
         Vec3 front = new Vec3(-Mth.sin(yaw * Mth.DEG_TO_RAD), 0.0, Mth.cos(yaw * Mth.DEG_TO_RAD));
         Vec3 side = shoulder.subtract(ownerPosition).multiply(1.0, 0.0, 1.0).normalize();
@@ -21,10 +28,9 @@ public record SkeletronArmPose(Vec3 shoulder, Vec3 elbow, Vec3 palm, Vec3 reach,
             pole = fallback.subtract(reach.scale(fallback.dot(reach)));
         }
         pole = pole.normalize();
-        // skeletron 模型的掌、肘、肩枢轴 X 分别为 0、-85、-147 像素。
-        double distal = 85.0 / 16.0 * scale;
-        double upper = 62.0 / 16.0 * scale;
-        double maximum = distal + upper;
+        double distal = FOREARM_LENGTH * scale;
+        double upper = UPPER_ARM_LENGTH * scale;
+        double maximum = maximumReach(scale);
         double minimum = distal - upper;
         if (distance >= maximum) {
             distal *= distance / maximum;

@@ -33,11 +33,6 @@ public class PlanteraRenderer extends BossGeoRenderer<Plantera> {
     }
 
     @Override
-    protected boolean usesInterpolatedLight(Plantera entity) {
-        return true;
-    }
-
-    @Override
     protected void applyRotations(Plantera animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float scale) {
         poseStack.translate(0, animatable.getBbHeight() * 0.5, 0);
         // 花冠沿模型的正 Y 轴开放，俯仰时需将这条轴转到实体视线方向。

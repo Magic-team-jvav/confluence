@@ -36,11 +36,6 @@ public class PlanteraPartRenderer<T extends BaseLivingBossPart<Plantera> & GeoEn
     }
 
     @Override
-    protected boolean usesInterpolatedLight(T entity) {
-        return true;
-    }
-
-    @Override
     public void render(T part, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
         super.render(part, yaw, partialTick, poses, buffers, light);
         Plantera boss = part.getOwner();
@@ -73,7 +68,7 @@ public class PlanteraPartRenderer<T extends BaseLivingBossPart<Plantera> & GeoEn
             Vec3 position = start.add(offset.scale((double) index / count));
             // 每节藤蔓取中点光照，使一条跨越明暗区域的藤蔓能逐段过渡。
             Vec3 midpoint = part.getPosition(partialTick).add(position).add(offset.scale(0.5 / count));
-            int segmentLight = EntityLightSampler.sample(midpoint, pos -> getBlockLightLevel(part, pos), pos -> getSkyLightLevel(part, pos));
+            int segmentLight = sampleLight(part, midpoint);
             poses.pushPose();
             poses.translate(position.x, position.y, position.z);
             poses.mulPose(rotation);

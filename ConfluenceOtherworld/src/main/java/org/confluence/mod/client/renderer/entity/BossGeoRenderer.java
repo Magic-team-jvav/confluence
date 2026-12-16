@@ -5,7 +5,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import org.confluence.mod.common.entity.boss.BaseBossPart;
-import org.confluence.mod.common.entity.boss.BaseWormBoss;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.model.GeoModel;
 
@@ -28,11 +27,6 @@ public class BossGeoRenderer<T extends Entity & GeoEntity> extends GeoNormalRend
 
     public BossGeoRenderer(EntityRendererProvider.Context context, GeoModel<T> model, boolean rotateAlongPitch, float modelScale, float modelOffsetY) {
         super(context, model, rotateAlongPitch, modelScale, modelOffsetY);
-    }
-
-    @Override
-    protected boolean usesInterpolatedLight(T entity) {
-        return entity instanceof BaseWormBoss;
     }
 
     @Override

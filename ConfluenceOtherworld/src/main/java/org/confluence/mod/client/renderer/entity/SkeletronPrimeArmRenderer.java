@@ -102,10 +102,6 @@ public class SkeletronPrimeArmRenderer extends PrimeGeoRenderer<SkeletronPrimeAr
     @Override
     protected void applyRotations(SkeletronPrimeArm arm, PoseStack pose, float age, float yaw, float partialTick, float scale) {}
 
-    private int sampleLight(SkeletronPrimeArm arm, Vec3 position) {
-        return EntityLightSampler.sample(position, pos -> getBlockLightLevel(arm, pos), pos -> getSkyLightLevel(arm, pos));
-    }
-
     private void drawWeapon(PoseStack pose, SkeletronPrimeArm arm, RenderType type, MultiBufferSource buffers,
                             VertexConsumer buffer, boolean reRender, float partialTick, int light, int overlay, int colour,
                             Vec3 center, Quaternionf orientation) {

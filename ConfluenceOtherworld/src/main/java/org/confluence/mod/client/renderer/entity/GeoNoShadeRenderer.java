@@ -19,7 +19,7 @@ public class GeoNoShadeRenderer<T extends Entity & GeoEntity> extends GeoNormalR
 
     @Override
     public void render(T entity, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int packedLight) {
-        super.render(entity, yaw, partialTick, poses, buffers, LightTexture.FULL_BRIGHT);
+        renderWithSampledLight(entity, yaw, partialTick, poses, buffers, LightTexture.FULL_BRIGHT);
     }
 
     @Override

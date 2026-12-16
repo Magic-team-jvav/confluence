@@ -1,6 +1,5 @@
 package org.confluence.mod.common.entity.npc.ai;
 
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import org.confluence.mod.common.data.map.CreatureDefinition;
@@ -37,12 +36,14 @@ public record NPCCombatProfile(Function<BaseNPC, Item> weapon, Attack attack,
         NPCCombatProgression progression = NPCCombatProgression.current();
         float damage = (float) (npc.getAttributeValue(Attributes.ATTACK_DAMAGE) * progression.damageScale(npc));
         int attackInterval = overrides.shotCooldownOr(behavior.attackInterval());
-        return new Values(damage,
+        return new Values(
+                damage,
                 overrides.attackRangeOr(behavior.attackRange()),
                 overrides.retreatRangeOr(behavior.retreatRange()),
                 overrides.windupTicksOr(behavior.prepareTime()),
                 progression.intervalTicks(attackInterval),
-                overrides.projectileSpeedOr(behavior.projectileSpeed()));
+                overrides.projectileSpeedOr(behavior.projectileSpeed())
+        );
     }
 
     /// 返回数据包覆盖后的每秒自然恢复量；0 表示关闭自然恢复。
@@ -58,7 +59,7 @@ public record NPCCombatProfile(Function<BaseNPC, Item> weapon, Attack attack,
         }
 
         /// 以本次决策的稳定数值对目标发动一次攻击。
-        void perform(BaseNPC npc, LivingEntity target, Values values);
+        void perform(BaseNPC npc, NPCCombatTarget target, Values values);
     }
 
     /// 注册时写入实体 Attribute 的默认值；生物定义数据图中的同名字段可在运行时覆盖。
@@ -131,91 +132,91 @@ public record NPCCombatProfile(Function<BaseNPC, Item> weapon, Attack attack,
 
         /// 设置默认最大生命；生物定义数据图的 max_health 可覆盖该值。
         public Builder maxHealth(double value) {
-            maxHealth = value;
+            this.maxHealth = value;
             return this;
         }
 
         /// 设置默认攻击伤害；生物定义数据图的 attack_damage 可覆盖该值。
         public Builder damage(double value) {
-            damage = value;
+            this.damage = value;
             return this;
         }
 
         /// 设置默认防御；生物定义数据图的 armor 可覆盖该值。
         public Builder defense(double value) {
-            defense = value;
+            this.defense = value;
             return this;
         }
 
         /// 设置默认移动速度；生物定义数据图的 movement_speed 可覆盖该值。
         public Builder movementSpeed(double value) {
-            movementSpeed = value;
+            this.movementSpeed = value;
             return this;
         }
 
         /// 设置默认索敌上限；生物定义数据图的 follow_range 可覆盖该值。
         public Builder followRange(double value) {
-            followRange = value;
+            this.followRange = value;
             return this;
         }
 
         /// 设置默认击退抗性；生物定义数据图的 knockback_resistance 可覆盖该值。
         public Builder knockbackResistance(double value) {
-            knockbackResistance = value;
+            this.knockbackResistance = value;
             return this;
         }
 
         /// 设置默认攻击距离；生物定义数据图的 attack_range 可覆盖该值。
         public Builder attackRange(double value) {
-            attackRange = value;
+            this.attackRange = value;
             return this;
         }
 
         /// 设置默认后撤距离；0 可关闭后撤，生物定义数据图的 retreat_range 可覆盖该值。
         public Builder retreatRange(double value) {
-            retreatRange = value;
+            this.retreatRange = value;
             return this;
         }
 
         /// 设置默认攻击准备 tick 数；生物定义数据图的 windup_ticks 可覆盖该值。
         public Builder prepareTime(int value) {
-            prepareTime = value;
+            this.prepareTime = value;
             return this;
         }
 
         /// 设置默认攻击间隔 tick 数；生物定义数据图的 shot_cooldown 可覆盖该值。
         public Builder attackInterval(int value) {
-            attackInterval = value;
+            this.attackInterval = value;
             return this;
         }
 
         /// 设置默认弹体初速度；生物定义数据图的 projectile_speed 可覆盖该值。
         public Builder projectileSpeed(double value) {
-            projectileSpeed = value;
+            this.projectileSpeed = value;
             return this;
         }
 
         /// 设置默认每秒自然恢复量；生物定义数据图的 health_regeneration 可覆盖该值。
         public Builder healthRegeneration(double value) {
-            healthRegeneration = value;
+            this.healthRegeneration = value;
             return this;
         }
 
         /// 校验全部默认值并生成实体可安全共享的不可变战斗定义。
         public NPCCombatProfile build() {
             validate();
-            return new NPCCombatProfile(weapon, attack,
-                    new AttributesDefaults(maxHealth, damage, defense, movementSpeed, followRange,
-                            knockbackResistance),
-                    new BehaviorDefaults(attackRange, retreatRange, prepareTime, attackInterval, projectileSpeed,
-                            healthRegeneration));
+            return new NPCCombatProfile(
+                    weapon, attack,
+                    new AttributesDefaults(maxHealth, damage, defense, movementSpeed, followRange, knockbackResistance),
+                    new BehaviorDefaults(attackRange, retreatRange, prepareTime, attackInterval, projectileSpeed, healthRegeneration)
+            );
         }
 
         /// 在注册阶段拒绝越界值，避免无效参数进入实体 tick。
         private void validate() {
-            if (maxHealth <= 0 || damage < 0 || defense < 0 || movementSpeed < 0 || followRange < 0
-                    || knockbackResistance < 0 || attackRange < 0 || retreatRange < 0
-                    || prepareTime < 0 || attackInterval <= 0 || projectileSpeed <= 0 || healthRegeneration < 0) {
+            if (maxHealth <= 0 || damage < 0 || defense < 0 || movementSpeed < 0 || followRange < 0 ||
+                    knockbackResistance < 0 || attackRange < 0 || retreatRange < 0 ||
+                    prepareTime < 0 || attackInterval <= 0 || projectileSpeed <= 0 || healthRegeneration < 0) {
                 throw new IllegalArgumentException("NPC combat profile values are out of range");
             }
         }

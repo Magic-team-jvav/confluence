@@ -44,7 +44,7 @@ public class ForbiddenSignRenderer extends GeoNormalRenderer<ForbiddenSignEntity
         poseStack.pushPose();
         poseStack.translate(backX, owner.getEyeHeight() + BASE_HEIGHT, backZ);
         /// 满亮渲染：不跟随世界光照，标记在任何亮度下都是自发光的。
-        super.render(entity, bodyYaw, partialTick, poseStack, bufferSource, LightTexture.FULL_BRIGHT);
+        renderWithSampledLight(entity, bodyYaw, partialTick, poseStack, bufferSource, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
     }
 }

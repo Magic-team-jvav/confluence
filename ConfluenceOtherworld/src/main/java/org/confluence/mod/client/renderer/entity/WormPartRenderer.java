@@ -41,11 +41,6 @@ public final class WormPartRenderer extends GeoNormalRenderer<BaseWormPart> {
     }
 
     @Override
-    protected boolean usesInterpolatedLight(BaseWormPart segment) {
-        return true;
-    }
-
-    @Override
     protected Vector3f getWormModelCenter(BaseWormPart segment) {
         return WormHeadRenderer.sharedModelCenter(family);
     }

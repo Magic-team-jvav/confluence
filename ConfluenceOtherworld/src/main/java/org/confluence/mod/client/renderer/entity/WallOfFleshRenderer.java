@@ -17,6 +17,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -40,6 +41,7 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
     private static final float WALL_THICKNESS = 2;
     private static final ResourceLocation BACKGROUND = Confluence.asResource("textures/entity/boss/wall_of_flesh_background");
     private static final ResourceLocation MODEL_TEXTURE = Confluence.asResource("textures/entity/boss/wall_of_flesh.png");
+
     private BakedGeoModel cachedModel;
     private GeoBone eye;
     private GeoBone eyeHead;
@@ -65,15 +67,6 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
         });
     }
 
-    private void prepareModels() {
-        BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(animatable));
-        if (model == cachedModel) return;
-        cachedModel = model;
-        eye = copyBone(getGeoModel().getBone("bone_eye").orElseThrow(), null);
-        mouth = copyBone(getGeoModel().getBone("bone_mouth").orElseThrow(), null);
-        eyeHead = eye.getChildBones().stream().filter(bone -> "Head_eye".equals(bone.getName())).findFirst().orElse(null);
-    }
-
     /// 标准实体入口不重复绘制；墙面可能可见而管理原点仍在未编译区段中。
     @Override
     public void render(WallOfFlesh wall, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {}
@@ -92,8 +85,16 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
         }
     }
 
-    private void renderWall(WallOfFlesh wall, PoseStack poses, MultiBufferSource buffers,
-                            Frustum frustum, Vec3 camera, float partialTick) {
+    private void prepareModels() {
+        BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(animatable));
+        if (model == cachedModel) return;
+        cachedModel = model;
+        eye = copyBone(getGeoModel().getBone("bone_eye").orElseThrow(), null);
+        mouth = copyBone(getGeoModel().getBone("bone_mouth").orElseThrow(), null);
+        eyeHead = eye.getChildBones().stream().filter(bone -> "Head_eye".equals(bone.getName())).findFirst().orElse(null);
+    }
+
+    private void renderWall(WallOfFlesh wall, PoseStack poses, MultiBufferSource buffers, Frustum frustum, Vec3 camera, float partialTick) {
         animatable = wall;
         prepareModels();
         Vec3 origin = wall.getPosition(partialTick);
@@ -101,7 +102,7 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
         Vec3 lateral = new Vec3(-forward.z, 0, forward.x);
         float scale = wall.getScale();
         RenderType type = getRenderType(wall, getTextureLocation(wall), buffers, partialTick);
-        int light = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(wall, partialTick);
+        WallLight light = new WallLight(wall, origin, lateral, forward, scale);
         poses.pushPose();
         poses.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
         poses.scale(scale, scale, scale);
@@ -163,9 +164,11 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
             poses.translate(0, pivotY, 0);
             poses.mulPose(Axis.ZP.rotationDegrees(part.getVisualRoll()));
             poses.translate(0, -pivotY, 0);
-            super.renderRecursively(poses, wall, part instanceof WallOfFleshEye ? eye : mouth,
-                    type, buffers, vertices, false, partialTick, light,
-                    overlay, 0xFFFFFFFF);
+            int partLight = light.sample(center.add(0, part.getBbHeight() * 0.5, 0));
+            super.renderRecursively(
+                    poses, wall, part instanceof WallOfFleshEye ? eye : mouth,
+                    type, buffers, vertices, false, partialTick, partLight, overlay, 0xFFFFFFFF
+            );
             poses.popPose();
         }
         poses.popPose();
@@ -173,8 +176,7 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
     }
 
     /// 本体原点可能不进入常规实体绘制，调试碰撞箱随墙面事件绘制，位置取自真实部件。
-    private static void renderPartHitboxes(WallOfFlesh wall, PoseStack poses, MultiBufferSource buffers,
-                                           Frustum frustum, Vec3 camera, float partialTick) {
+    private static void renderPartHitboxes(WallOfFlesh wall, PoseStack poses, MultiBufferSource buffers, Frustum frustum, Vec3 camera, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!minecraft.getEntityRenderDispatcher().shouldRenderHitBoxes() || minecraft.showOnlyReducedInfo() || wall.isInvisible())
             return;
@@ -190,9 +192,10 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
     }
 
     /// axis=0 为前后面，1 为左右封边，2 为上下封边；反向顶点顺序保证外表面朝外。
-    private static void backgroundFace(PoseStack poses, VertexConsumer buffer, float left, float bottom,
-                                       float right, float top, int axis, float plane, boolean reverse,
-                                       int variant, int light, int overlay) {
+    private static void backgroundFace(
+            PoseStack poses, VertexConsumer buffer, float left, float bottom, float right, float top,
+            int axis, float plane, boolean reverse, int variant, WallLight light, int overlay
+    ) {
         float u0 = variant * 0.5F;
         float u1 = u0 + 0.5F;
         backgroundVertex(poses, buffer, left, bottom, axis, plane, u0, 1, reverse, light, overlay);
@@ -207,15 +210,16 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
         }
     }
 
-    private static void backgroundVertex(PoseStack poses, VertexConsumer buffer, float a, float b,
-                                         int axis, float plane, float u, float v, boolean reverse,
-                                         int light, int overlay) {
+    private static void backgroundVertex(
+            PoseStack poses, VertexConsumer buffer, float a, float b, int axis, float plane, float u,
+            float v, boolean reverse, WallLight light, int overlay
+    ) {
         float x = axis == 1 ? plane : a;
         float y = axis == 2 ? plane : b;
         float z = axis == 0 ? plane : axis == 1 ? a : b;
         float sign = reverse ? -1 : 1;
         buffer.addVertex(poses.last(), x, y, z).setColor(255, 255, 255, 255)
-                .setUv(u, v).setOverlay(overlay).setLight(light)
+                .setUv(u, v).setOverlay(overlay).setLight(light.vertex(x, y, z))
                 .setNormal(poses.last(), axis == 1 ? sign : 0, axis == 2 ? sign : 0, axis == 0 ? -sign : 0);
     }
 
@@ -254,5 +258,22 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> im
         float pitch = (float) Math.atan2(difference.y, difference.horizontalDistance());
         eyeHead.setRotY(Mth.clamp(-yaw, -Mth.PI / 3, Mth.PI / 3));
         eyeHead.setRotX(Mth.clamp(pitch, -Mth.PI / 4, Mth.PI / 4));
+    }
+
+    /// 共用墙面网格顶点的世界坐标采光，避免整个肉墙跟随中心点同时变暗。
+    private record WallLight(WallOfFlesh wall, Vec3 origin, Vec3 lateral, Vec3 forward,
+                             float scale) {
+        private int vertex(float x, float y, float z) {
+            Vec3 point = origin.add(lateral.scale(x * scale)).add(0, y * scale, 0).subtract(forward.scale(z * scale));
+            return sample(point);
+        }
+
+        private int sample(Vec3 point) {
+            return EntityLightSampler.sample(
+                    wall.level(), AABB.ofSize(point, 1, 1, 1),
+                    pos -> wall.level().getBrightness(LightLayer.BLOCK, pos),
+                    pos -> wall.level().getBrightness(LightLayer.SKY, pos)
+            );
+        }
     }
 }

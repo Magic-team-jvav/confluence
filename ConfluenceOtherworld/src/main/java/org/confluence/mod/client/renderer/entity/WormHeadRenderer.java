@@ -14,11 +14,6 @@ public class WormHeadRenderer<T extends BaseWormMonster> extends GeoNormalRender
     }
 
     @Override
-    protected boolean usesInterpolatedLight(T worm) {
-        return true;
-    }
-
-    @Override
     protected Vector3f getWormModelCenter(T worm) {
         return sharedModelCenter(worm);
     }

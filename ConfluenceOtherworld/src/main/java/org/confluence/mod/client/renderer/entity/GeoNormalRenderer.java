@@ -10,6 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.entity.PartHitTarget;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.GeoNormalModel;
@@ -30,13 +32,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRenderer<T> implements ColoredGeoRenderer<T> {
-
     protected final boolean rotateAlongPitch;
     protected final float modelScale;
     protected final float modelOffsetY;
     protected float motionAnimThreshold = 0.01F;
     private final Map<BakedGeoModel, Boolean> cullingModels = new WeakHashMap<>();
     private boolean cutout;
+
     public GeoNormalRenderer(EntityRendererProvider.Context context, ResourceLocation path) {
         this(context, path, false, 1.0F, 0.0F);
     }
@@ -63,18 +65,10 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
 
     @Override
     public void render(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        int light = packedLight;
-        if (usesInterpolatedLight(entity)) {
-            light = EntityLightSampler.sample(entity.getLightProbePosition(partialTick),
-                    pos -> getBlockLightLevel(entity, pos), pos -> getSkyLightLevel(entity, pos));
-        }
-
-        super.render(entity, yaw, partialTick, poseStack, buffers, light);
-    }
-
-    protected final void renderWithSampledLight(T entity, float yaw, float partialTick, PoseStack poseStack,
-                                                MultiBufferSource buffers, int packedLight) {
-        super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
+        Vec3 center = entity.getPosition(partialTick).add(0, entity.getBbHeight() * 0.5, 0);
+        double width = Math.max(1, entity.getBbWidth());
+        AABB bounds = AABB.ofSize(center, width, Math.max(1, entity.getBbHeight()), width);
+        super.render(entity, yaw, partialTick, poseStack, buffers, sampleLight(entity, bounds));
     }
 
     @Override
@@ -94,43 +88,16 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         return this;
     }
 
-    /// 按烘焙模型缓存负尺寸检测；模型变体切换或资源重载后重新检查。
-    protected final boolean hasNegativeCubes(T entity) {
-        BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(entity));
-        return cullingModels.computeIfAbsent(model,
-                baked -> baked.topLevelBones().stream().anyMatch(GeoNormalRenderer::needsFaceCulling));
-    }
-
-    /// 仅由跨方块的长模型或分段实体显式启用，普通实体沿用原版单点光照。
-    protected boolean usesInterpolatedLight(T entity) {
-        return false;
-    }
-
-    private static boolean needsFaceCulling(GeoBone bone) {
-        return bone.getCubes().stream().anyMatch(GeoNormalRenderer::needsFaceCulling) || bone.getChildBones().stream().anyMatch(GeoNormalRenderer::needsFaceCulling);
-    }
-
-    private static boolean needsFaceCulling(GeoCube cube) {
-        var size = cube.size();
-        return size.x < 0 || size.y < 0 || size.z < 0;
-    }
-
     /// 应用通用 Geo 渲染参数。
     ///
     /// 这里仅处理模型缩放、垂直偏移和沿俯仰方向旋转。它们只影响客户端显示，
     /// 不参与服务端实体碰撞箱、移动路径或伤害判定。
     @Override
     public void preRender(
-            PoseStack poseStack,
-            T animatable,
-            BakedGeoModel model,
-            MultiBufferSource bufferSource,
-            VertexConsumer buffer,
-            boolean isReRender,
-            float partialTick,
-            int packedLight,
-            int packedOverlay,
-            int colour) {
+            PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource,
+            VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
+            int packedOverlay, int colour
+    ) {
         if (!isReRender) {
             float effectiveScale = getEffectiveModelScale(animatable) * getEncounterScale(animatable);
             poseStack.scale(effectiveScale, effectiveScale, effectiveScale);
@@ -151,7 +118,51 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
+    @Override
+    public float getMotionAnimThreshold(T animatable) {
+        return motionAnimThreshold;
+    }
+
+    @Override
+    public GeoNormalRenderer<T> withScale(float scale) {
+        super.withScale(scale);
+        return this;
+    }
+
+    public GeoNormalRenderer<T> setMotionAnimThreshold(float threshold) {
+        this.motionAnimThreshold = threshold;
+        return this;
+    }
+
+    public GeoNormalRenderer<T> setShadowRadius(float shadowRadius) {
+        this.shadowRadius = shadowRadius;
+        return this;
+    }
+
+    protected final int sampleLight(T entity, Vec3 center) {
+        return sampleLight(entity, AABB.ofSize(center, 1, 1, 1));
+    }
+
+    protected final int sampleLight(T entity, AABB bounds) {
+        return EntityLightSampler.sample(
+                entity.level(), bounds,
+                pos -> getBlockLightLevel(entity, pos), pos -> getSkyLightLevel(entity, pos)
+        );
+    }
+
+    protected final void renderWithSampledLight(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+        super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
+    }
+
+    /// 按烘焙模型缓存负尺寸检测；模型变体切换或资源重载后重新检查。
+    protected final boolean hasNegativeCubes(T entity) {
+        BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(entity));
+        return cullingModels.computeIfAbsent(model,
+                baked -> baked.topLevelBones().stream().anyMatch(GeoNormalRenderer::needsFaceCulling));
+    }
+
     protected void adjustPose(PoseStack poseStack, T animatable, BakedGeoModel model, float partialTick) {}
+
     protected boolean shouldRotateAlongPitch(T animatable) {
         return rotateAlongPitch;
     }
@@ -186,13 +197,6 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         return modelScale;
     }
 
-    /// 非生物部件没有自己的 scale 属性，渲染时继承遭遇主体的同步倍率。
-    private float getEncounterScale(T animatable) {
-        if (animatable instanceof PartHitTarget part && part.encounterOwner() instanceof LivingEntity owner)
-            return owner.getScale();
-        return animatable instanceof LivingEntity living ? living.getScale() : 1.0F;
-    }
-
     /// 4.8.4 的 5 参 `applyRotations` 已标记 `@Deprecated(forRemoval)`，且基类渲染路径调用的是
     /// **6 参**版（`GeoEntityRenderer.render` 里 `invokevirtual applyRotations:(…FFFF)V`，已用 `javap -c` 确认）
     /// → 必须改覆写 6 参版，否则本覆写会变成「永不执行的死代码」，蠕虫的偏航/俯仰修正会静默失效。
@@ -223,24 +227,19 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         return animatable instanceof BaseWormMonster || animatable instanceof BaseWormBoss ? 0.0F : super.getDeathMaxRotation(animatable);
     }
 
-    @Override
-    public float getMotionAnimThreshold(T animatable) {
-        return motionAnimThreshold;
+    private static boolean needsFaceCulling(GeoBone bone) {
+        return bone.getCubes().stream().anyMatch(GeoNormalRenderer::needsFaceCulling) || bone.getChildBones().stream().anyMatch(GeoNormalRenderer::needsFaceCulling);
     }
 
-    @Override
-    public GeoNormalRenderer<T> withScale(float scale) {
-        super.withScale(scale);
-        return this;
+    private static boolean needsFaceCulling(GeoCube cube) {
+        var size = cube.size();
+        return size.x < 0 || size.y < 0 || size.z < 0;
     }
 
-    public GeoNormalRenderer<T> setMotionAnimThreshold(float threshold) {
-        this.motionAnimThreshold = threshold;
-        return this;
-    }
-
-    public GeoNormalRenderer<T> setShadowRadius(float shadowRadius) {
-        this.shadowRadius = shadowRadius;
-        return this;
+    /// 非生物部件没有自己的 scale 属性，渲染时继承遭遇主体的同步倍率。
+    private float getEncounterScale(T animatable) {
+        if (animatable instanceof PartHitTarget part && part.encounterOwner() instanceof LivingEntity owner)
+            return owner.getScale();
+        return animatable instanceof LivingEntity living ? living.getScale() : 1.0F;
     }
 }

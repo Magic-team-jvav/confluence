@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 public final class ChainRenderHelper {
     /// 锁链统一压到 10 级方块光，天空光沿用实体所在位置。
     private static final int CHAIN_BLOCK_LIGHT = 10;
-    /// 链条模型取自方块图集（`textures/block/chain/**` 会被图集目录源自动 stitch），走实体 cutout 通道采样。
+    /// 链条模型取自方块图集（`textures/block/decorative/*_chain.png` 会被图集目录源自动 stitch），走实体 cutout 通道采样。
     private static final RenderType CHAIN_MODEL_RENDER_TYPE = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
 
     private ChainRenderHelper() {

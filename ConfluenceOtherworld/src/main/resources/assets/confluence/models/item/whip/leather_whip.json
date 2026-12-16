@@ -1,7 +1,7 @@
 {
     "credit": "Made with Blockbench",
     "textures": {
-        "0": "confluence:item/whip_model_tex/leather_whip"
+        "0": "confluence:item/weapon/summon/model/leather_whip"
     },
     "elements": [
         {

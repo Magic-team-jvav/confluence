@@ -2,19 +2,19 @@ package org.confluence.mod.client.gui.container;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.Tags;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.init.ModTags;
 
@@ -85,11 +85,10 @@ public final class HouseOcclusion {
         return wall.contains(hit) ? wall : Set.of();
     }
 
-    static boolean isCutawayMaterial(BlockState state) {
-        return state.is(BlockTags.PLANKS) || state.is(BlockTags.LOGS) || state.is(BlockTags.STONE_BRICKS)
-                || state.is(BlockTags.WOOL) || state.is(BlockTags.STAIRS) || state.is(BlockTags.SLABS)
-                || state.is(BlockTags.DOORS) || state.is(Tags.Blocks.GLASS_BLOCKS) || state.is(Tags.Blocks.GLASS_PANES)
-                || state.is(ModTags.Blocks.NPC_HOUSE_CONSTITUTE);
+    // 房间扫描确定边界，淡出层只接管有碰撞体的普通方块模型。
+    static boolean canCutAway(ClientLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getRenderShape() == RenderShape.MODEL && !state.hasBlockEntity() && state.getFluidState().isEmpty() && !state.getCollisionShape(level, pos).isEmpty();
     }
 
     static boolean isCurrentCutaway(ClientLevel level, BlockPos pos) {
@@ -97,10 +96,8 @@ public final class HouseOcclusion {
     }
 
     private static boolean canFade(ClientLevel level, BlockPos wall, Direction face) {
-        BlockState state = level.getBlockState(wall);
         BlockPos outside = wall.relative(face);
-        return isCutawayMaterial(state) && state.getRenderShape() == RenderShape.MODEL && !state.hasBlockEntity()
-                && state.getFluidState().isEmpty() && level.getBlockState(outside).getCollisionShape(level, outside).isEmpty();
+        return canCutAway(level, wall) && level.getBlockState(outside).getCollisionShape(level, outside).isEmpty();
     }
 
     public static void finish(ClientLevel level) {
@@ -182,20 +179,18 @@ public final class HouseOcclusion {
     }
 
     private static void dirtySections(Set<BlockPos> old, Set<BlockPos> next) {
-        Set<BlockPos> sections = new HashSet<>();
+        // 只在墙块贴近区段边界时更新相邻区段的面和光照。
+        LongOpenHashSet sections = new LongOpenHashSet();
         for (BlockPos pos : old) {
-            if (!next.contains(pos)) sections.add(section(pos));
+            if (!next.contains(pos)) SectionPos.aroundAndAtBlockPos(pos, sections::add);
         }
         for (BlockPos pos : next) {
-            if (!old.contains(pos)) sections.add(section(pos));
+            if (!old.contains(pos)) SectionPos.aroundAndAtBlockPos(pos, sections::add);
         }
         var renderer = Minecraft.getInstance().levelRenderer;
-        for (BlockPos pos : sections)
-            renderer.setSectionDirtyWithNeighbors(pos.getX(), pos.getY(), pos.getZ());
-    }
-
-    private static BlockPos section(BlockPos pos) {
-        return new BlockPos(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4);
+        for (long section : sections) {
+            renderer.setSectionDirty(SectionPos.x(section), SectionPos.y(section), SectionPos.z(section));
+        }
     }
 
     private record Snapshot(Level level, Set<BlockPos> hidden) {}

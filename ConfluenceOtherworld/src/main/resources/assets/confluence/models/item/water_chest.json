@@ -1,6 +1,6 @@
 {
     "parent": "confluence:item/chest_variant",
     "textures": {
-        "0": "confluence:item/chest/unlocked_water"
+        "0": "confluence:item/misc/unlocked_water"
     }
 }

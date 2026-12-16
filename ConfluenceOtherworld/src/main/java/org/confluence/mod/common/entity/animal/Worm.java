@@ -126,7 +126,7 @@ public class Worm extends BaseCritter implements VariantHolder<Worm.Variant> {
                 case GOLD -> "gold_worm";
                 case NIGHTCRAWLER -> "enchanted_nightcrawler";
             };
-            return IVariant.resource("textures/entity/animal/worm/" + name + ".png");
+            return IVariant.resource("textures/entity/animal/" + name + ".png");
         }
 
         @Override

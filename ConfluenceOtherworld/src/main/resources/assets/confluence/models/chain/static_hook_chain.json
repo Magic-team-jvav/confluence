@@ -1,6 +1,6 @@
 {
     "parent": "confluence:chain/five_size_chain",
     "textures": {
-        "all": "confluence:block/chain/static_hook_chain"
+        "all": "confluence:block/decorative/static_hook_chain"
     }
 }

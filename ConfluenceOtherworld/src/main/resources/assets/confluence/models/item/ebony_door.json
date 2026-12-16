@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/decoration/door/ebony_door"
+        "layer0": "confluence:item/misc/ebony_door"
     }
 }

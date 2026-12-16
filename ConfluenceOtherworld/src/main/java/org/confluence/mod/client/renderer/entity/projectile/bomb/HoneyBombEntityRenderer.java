@@ -8,7 +8,7 @@ import org.confluence.mod.client.model.entity.bomb.HoneyBombEntityModel;
 import org.confluence.mod.common.entity.projectile.bomb.LiquidBombEntity;
 
 public class HoneyBombEntityRenderer extends BombEntityRenderer<LiquidBombEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/bomb/honey_bomb_entity.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/honey_bomb_entity.png");
     private final HoneyBombEntityModel model;
 
     public HoneyBombEntityRenderer(EntityRendererProvider.Context pContext) {

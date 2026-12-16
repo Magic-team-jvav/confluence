@@ -103,6 +103,6 @@
         }
     },
     "textures": {
-        "particle": "confluence:item/gun/snowball_cannon"
+        "particle": "confluence:item/weapon/ranged/snowball_cannon"
     }
 }

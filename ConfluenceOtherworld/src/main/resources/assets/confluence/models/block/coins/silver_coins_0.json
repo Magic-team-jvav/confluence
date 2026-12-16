@@ -1,8 +1,8 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-        "0": "confluence:block/decorative/coins/silver_coins",
-        "particle": "confluence:block/decorative/coins/silver_coins"
+		"0": "confluence:block/decorative/silver_coins",
+		"particle": "confluence:block/decorative/silver_coins"
 	},
 	"elements": [
 		{

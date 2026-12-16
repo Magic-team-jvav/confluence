@@ -17,7 +17,7 @@ import static org.confluence.lib.util.LibUtils.getSlotIndex;
 
 public class NormalArmorItemRenderer<T extends Item & GeoItem> extends DyeableGeoArmorRenderer<T> {
     public NormalArmorItemRenderer(String path) {
-        super(new DefaultedItemGeoModel<>(Confluence.asResource(path)));
+        super(new DefaultedItemGeoModel<T>(Confluence.asResource(path)).withAltTexture(Confluence.asResource("armor/model/" + path.substring(path.lastIndexOf('/') + 1))));
     }
 
     @Override

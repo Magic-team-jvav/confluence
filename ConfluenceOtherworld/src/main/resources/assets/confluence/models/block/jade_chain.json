@@ -2,7 +2,7 @@
     "parent": "block/chain",
     "render_type": "cutout",
     "textures": {
-        "particle": "confluence:block/chain/jade_chain",
-        "all": "confluence:block/chain/jade_chain"
+        "particle": "confluence:block/decorative/jade_chain",
+        "all": "confluence:block/decorative/jade_chain"
     }
 }

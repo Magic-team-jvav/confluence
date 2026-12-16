@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "confluence:item/summon/zenith"
+      "layer0": "confluence:item/weapon/melee/zenith"
   },
   "display": {
     "firstperson_lefthand": {

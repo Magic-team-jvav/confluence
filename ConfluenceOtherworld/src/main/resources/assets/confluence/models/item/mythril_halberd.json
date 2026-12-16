@@ -57,7 +57,7 @@
             }
         },
         "textures": {
-            "particle": "confluence:item/spear/mythril_halberd"
+            "particle": "confluence:item/weapon/melee/mythril_halberd"
         }
     },
     "gui_light": "front",
@@ -66,25 +66,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/mythril_halberd_inventory"
+                "layer0": "confluence:item/weapon/melee/mythril_halberd_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/mythril_halberd_inventory"
+                "layer0": "confluence:item/weapon/melee/mythril_halberd_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/mythril_halberd_inventory"
+                "layer0": "confluence:item/weapon/melee/mythril_halberd_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/mythril_halberd_head"
+                "layer0": "confluence:item/weapon/melee/mythril_halberd_head"
             }
         }
     }

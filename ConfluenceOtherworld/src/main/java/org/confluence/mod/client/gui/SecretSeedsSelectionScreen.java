@@ -54,20 +54,20 @@ import java.util.function.Predicate;
 
 public class SecretSeedsSelectionScreen extends Screen {
     public static final WidgetSprites SPRITES = new WidgetSprites(Confluence.asResource("seed_icon"), Confluence.asResource("seed_icon_highlighted"));
-    private static final ResourceLocation FIRST = Confluence.asResource("textures/gui/secret_seeds_selection/first.png");
+    private static final ResourceLocation FIRST = Confluence.asResource("textures/gui/first.png");
     private static final SecretSeed[] SPECIAL_SEEDS = ModSecretSeeds.VALUES.stream().filter(Predicate.not(SecretSeed::isHided)).toArray(SecretSeed[]::new);
     private static final Path UNLOCKED_SECRET_SEEDS_PATH = FMLPaths.GAMEDIR.get().resolve("confluence").resolve("unlocked_secret_seeds.json");
     private static final Codec<Set<SecretSeed>> UNLOCKED_SECRET_SEEDS_CODEC = ModSecretSeeds.CODEC.listOf().xmap(LinkedHashSet::new, ArrayList::new);
     private static final SecretSeed[] SECRET_SEEDS = ModSecretSeeds.VALUES.stream().filter(SecretSeed::isHided).toArray(SecretSeed[]::new);
     private static final Long2ObjectArrayMap<Triple<ResourceLocation, Component, Component>> DESCRIPTIONS = Util.make(new Long2ObjectArrayMap<>(12), map -> {
-        ResourceLocation normal = Confluence.asResource("textures/gui/secret_seeds_selection/world_icon/normal.png");
+        ResourceLocation normal = Confluence.asResource("textures/gui/world_icon/normal.png");
         map.defaultReturnValue(new ImmutableTriple<>(
                 normal,
                 Component.translatable("title.confluence.secret_seeds_selection.empty"),
                 Component.translatable("description.confluence.secret_seeds_selection.empty")
         ));
         map.put(-1, new ImmutableTriple<>(
-                Confluence.asResource("textures/gui/secret_seeds_selection/world_icon/secret_seed.png"),
+                Confluence.asResource("textures/gui/world_icon/secret_seed.png"),
                 Component.translatable("title.confluence.secret_seeds_selection.secret_seed"),
                 Component.translatable("description.confluence.secret_seeds_selection.secret_seed")
         ));
@@ -79,7 +79,7 @@ public class SecretSeedsSelectionScreen extends Screen {
         for (SecretSeed seed : SPECIAL_SEEDS) {
             ResourceLocation id = seed.getId();
             map.put(seed.getFlag(), new ImmutableTriple<>(
-                    Confluence.asResource("textures/gui/secret_seeds_selection/world_icon/" + id.getPath() + ".png"),
+                    Confluence.asResource("textures/gui/world_icon/" + id.getPath() + ".png"),
                     Component.translatable("title." + id.getNamespace() + ".secret_seeds_selection." + id.getPath()),
                     Component.translatable("description." + id.getNamespace() + ".secret_seeds_selection." + id.getPath())
             ));
@@ -87,7 +87,7 @@ public class SecretSeedsSelectionScreen extends Screen {
         for (SecretSeed seed : SECRET_SEEDS) {
             ResourceLocation id = seed.getId();
             map.put(seed.getFlag(), new ImmutableTriple<>(
-                    Confluence.asResource("textures/gui/secret_seeds_selection/world_icon/" + id.getPath() + ".png"),
+                    Confluence.asResource("textures/gui/world_icon/" + id.getPath() + ".png"),
                     CommonComponents.EMPTY,
                     Component.translatable("description." + id.getNamespace() + ".secret_seeds_selection." + id.getPath())
             ));
@@ -450,7 +450,7 @@ public class SecretSeedsSelectionScreen extends Screen {
     }
 
     public class SecondScreen extends Screen {
-        private static final ResourceLocation SECOND = Confluence.asResource("textures/gui/secret_seeds_selection/second.png");
+        private static final ResourceLocation SECOND = Confluence.asResource("textures/gui/second.png");
 
         private int imageWidth;
         private int imageHeight;

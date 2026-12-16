@@ -1,8 +1,8 @@
 {
   "parent": "block/cross",
   "textures": {
-      "cross": "confluence:block/herb/shiverthorn",
-      "particle": "confluence:block/herb/shiverthorn"
+      "cross": "confluence:block/plant/shiverthorn",
+      "particle": "confluence:block/plant/shiverthorn"
   },
   "render_type": "cutout"
 }

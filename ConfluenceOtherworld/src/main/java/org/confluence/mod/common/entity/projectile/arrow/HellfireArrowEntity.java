@@ -11,7 +11,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.ModEffects;
 
 public class HellfireArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/hellfire_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/hellfire_arrow.png");
     private static final ResourceLocation PARTICLE = Confluence.asResource("ball_of_fire_trail");
 
     public HellfireArrowEntity(EntityType<? extends AbstractArrow> entityType, Level level) {

@@ -57,7 +57,7 @@
             }
         },
         "textures": {
-            "particle": "confluence:item/spear/the_rotted_fork"
+            "particle": "confluence:item/weapon/melee/the_rotted_fork"
         }
     },
     "gui_light": "front",
@@ -66,25 +66,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/the_rotted_fork_inventory"
+                "layer0": "confluence:item/weapon/melee/the_rotted_fork_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/the_rotted_fork_inventory"
+                "layer0": "confluence:item/weapon/melee/the_rotted_fork_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/the_rotted_fork_inventory"
+                "layer0": "confluence:item/weapon/melee/the_rotted_fork_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/the_rotted_fork_head"
+                "layer0": "confluence:item/weapon/melee/the_rotted_fork_head"
             }
         }
     }

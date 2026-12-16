@@ -7,7 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.map.ImmunityDataMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -77,13 +76,6 @@ public class GhastlyProjectile extends SpearProjectile {
         return false;
     }
 
-    /// ===== 渲染元数据 =====
-
-    @Override
-    public net.minecraft.resources.ResourceLocation getProjTexture() {
-        return Confluence.asResource("textures/entity/ghastly_projectile.png");
-    }
-
     @Override
     @Nullable
     protected net.minecraft.core.particles.ParticleOptions getTrailParticle() {
@@ -95,5 +87,4 @@ public class GhastlyProjectile extends SpearProjectile {
     public int confluence$getImmunityDuration(DamageSource source) {
         return ImmunityDataMap.getImmunityDuration(this, source, ignored -> DAMAGE_INTERVAL);
     }
-
 }

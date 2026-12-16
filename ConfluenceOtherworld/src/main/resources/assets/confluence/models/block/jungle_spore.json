@@ -1,8 +1,8 @@
 {
   "parent": "block/cross",
   "textures": {
-      "cross": "confluence:block/jungle/jungle_spore",
-      "particle": "confluence:block/jungle/jungle_spore"
+      "cross": "confluence:block/plant/jungle_spore",
+      "particle": "confluence:block/plant/jungle_spore"
   },
   "render_type": "cutout"
 }

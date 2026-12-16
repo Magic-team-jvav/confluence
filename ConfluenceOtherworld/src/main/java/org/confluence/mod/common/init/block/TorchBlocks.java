@@ -16,7 +16,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.item.ModItems;
 
 
-/// 泰拉瑞亚的火把。全部由注册信息推导资源：直立与墙挂共用一张 `block/torch/<名字>` 纹理，
+/// 泰拉瑞亚的火把。全部由注册信息推导资源：直立与墙挂共用一张 `block/decorative/<名字>` 纹理，
 /// 彩光颜色在 {@code ModOpalDataProvider} 中登记。
 public class TorchBlocks {
     public static void init() {}

@@ -45,7 +45,7 @@ public class PylonBlocks {
         int count = BLOCKS.getEntries().size();
         DeferredBlock<BasePylonBlock> block = BLOCKS.register(name, () -> new BasePylonBlock(count, properties, survive));
         ModItems.BLOCK_ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties().component(ConfluenceMagicLib.MOD_RARITY, ModRarity.BLUE)));
-        TYPE_TO_TEXTURE.put(block.getId(), Confluence.asResource("textures/gui/pylon/" + block.getId().getPath() + ".png"));
+        TYPE_TO_TEXTURE.put(block.getId(), Confluence.asResource("textures/gui/hud/" + block.getId().getPath() + ".png"));
         return block;
     }
 

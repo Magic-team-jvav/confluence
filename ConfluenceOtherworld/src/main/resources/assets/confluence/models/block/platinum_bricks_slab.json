@@ -1,9 +1,9 @@
 {
   "parent": "block/slab",
   "textures": {
-      "bottom": "confluence:block/decorative/bricks/platinum_bricks",
-      "top": "confluence:block/decorative/bricks/platinum_bricks",
-      "side": "confluence:block/decorative/bricks/platinum_bricks"
+      "bottom": "confluence:block/decorative/platinum_bricks",
+      "top": "confluence:block/decorative/platinum_bricks",
+      "side": "confluence:block/decorative/platinum_bricks"
   },
   "render_type": "solid"
 }

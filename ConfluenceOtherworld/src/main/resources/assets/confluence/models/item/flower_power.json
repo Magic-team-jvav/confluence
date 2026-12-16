@@ -3,26 +3,26 @@
     "base": {
         "parent": "builtin/entity",
         "textures": {
-            "particle": "confluence:item/flail/flower_power_inventory"
+            "particle": "confluence:item/weapon/melee/flower_power_inventory"
         }
     },
     "perspectives": {
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/flower_power_inventory"
+                "layer0": "confluence:item/weapon/melee/flower_power_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/flower_power_inventory"
+                "layer0": "confluence:item/weapon/melee/flower_power_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/flower_power_inventory"
+                "layer0": "confluence:item/weapon/melee/flower_power_inventory"
             }
         }
     }

@@ -8,7 +8,7 @@ import org.confluence.mod.client.model.entity.bomb.BaseGrenadeEntityModel;
 import org.confluence.mod.common.entity.projectile.bomb.BaseGrenadeEntity;
 
 public class BaseGrenadeEntityRenderer extends BombEntityRenderer<BaseGrenadeEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/bomb/grenade_entity.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/grenade_entity.png");
     private final BaseGrenadeEntityModel model;
 
     public BaseGrenadeEntityRenderer(EntityRendererProvider.Context pContext) {

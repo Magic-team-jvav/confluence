@@ -5,7 +5,7 @@
             "identifier": "confluence:spazmatism_combo_fireball",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:fire/hellfire"
+                "texture": "confluence:hellfire"
             }
         },
         "components": {

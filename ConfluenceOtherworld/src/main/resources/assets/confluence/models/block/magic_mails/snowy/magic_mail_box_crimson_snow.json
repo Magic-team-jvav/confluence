@@ -4,9 +4,9 @@
 	"textures": {
 		"0": "block/crimson_stem_top",
 		"1": "block/crimson_stem",
-		"2": "confluence:block/magic_mail/crimson_fungus_snow",
+		"2": "confluence:block/functional/crimson_fungus_snow",
 		"3": "block/shroomlight",
-		"5": "confluence:block/magic_mail/snowy",
+		"5": "confluence:block/functional/snowy",
 		"6": "block/snow",
 		"particle": "block/crimson_planks"
 	},

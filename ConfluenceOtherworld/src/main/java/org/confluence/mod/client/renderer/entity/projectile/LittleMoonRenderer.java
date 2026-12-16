@@ -16,7 +16,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 /// 小月光：小小的月牙，飞行时会朝向移动方向。
 public class LittleMoonRenderer extends GeoEntityRenderer<LittleMoonEntity> {
     private static final ResourceLocation MODEL = Confluence.asResource("geo/entity/proj/little_moon.geo.json");
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/proj/little_moon.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/little_moon.png");
 
     public LittleMoonRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());

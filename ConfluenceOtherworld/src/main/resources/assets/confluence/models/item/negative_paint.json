@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/paint/negative_paint"
+        "layer0": "confluence:item/tool/negative_paint"
     }
 }

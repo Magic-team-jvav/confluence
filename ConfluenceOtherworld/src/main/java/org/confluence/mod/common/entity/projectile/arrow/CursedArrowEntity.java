@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 /// 诅咒箭：命中敌怪时附加 7 秒诅咒狱火。
 public class CursedArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/cursed_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/cursed_arrow.png");
     private static final int CURSED_INFERNO_TICKS = 7 * 20;
 
     public CursedArrowEntity(EntityType<? extends AbstractArrow> entityType, Level level) {

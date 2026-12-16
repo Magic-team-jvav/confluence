@@ -19,7 +19,7 @@ import org.confluence.mod.common.init.ModEffects;
 public final class PetrifiedPlayerLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     public static final ModelLayerLocation WIDE = new ModelLayerLocation(Confluence.asResource("petrified_player"), "wide");
     public static final ModelLayerLocation SLIM = new ModelLayerLocation(Confluence.asResource("petrified_player"), "slim");
-    private static final RenderType STONE = RenderType.entityCutout(Confluence.asResource("textures/block/lihzahrd/lihzahrd_stone.png"));
+    private static final RenderType STONE = RenderType.entityCutout(Confluence.asResource("textures/block/terrain/lihzahrd_stone.png"));
 
     private final PlayerModel<AbstractClientPlayer> shell;
 

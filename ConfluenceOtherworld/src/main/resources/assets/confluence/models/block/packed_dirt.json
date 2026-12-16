@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-      "all": "confluence:block/forest/packed_dirt"
+      "all": "confluence:block/terrain/packed_dirt"
   }
 }

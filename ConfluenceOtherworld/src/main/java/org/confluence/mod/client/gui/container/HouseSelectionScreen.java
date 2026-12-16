@@ -132,6 +132,9 @@ public final class HouseSelectionScreen extends Screen {
     private double focusY;
     private double focusZ;
     private boolean pickingThroughWall;
+    private @Nullable BlockPos checkedFloor;
+    private boolean floorEnclosed;
+    private long nextFloorCheck;
     private float yaw;
     private float pitch = 76.0F;
     private double distance = 20.0;
@@ -470,14 +473,25 @@ public final class HouseSelectionScreen extends Screen {
         BlockPos wall = surface.getBlockPos();
         Direction face = surface.getDirection();
         BlockPos visible = findRoomFloor(wall.relative(face));
-        if (visible != null) return visible;
-        if (face == Direction.DOWN || !HouseOcclusion.isCutawayMaterial(level.getBlockState(wall)))
-            return null;
+        if (face == Direction.DOWN || !HouseOcclusion.canCutAway(level, wall)) return visible;
 
-        // 只允许从首个命中的建筑方块检查紧邻内侧的空间。
         BlockPos inside = findRoomFloor(wall.relative(face.getOpposite()));
-        pickingThroughWall = inside != null;
+        if (inside == null) return visible;
+        // 屋檐下也有顶盖，只有外侧确实封闭时才优先选择近侧房间。
+        if (visible != null && isEnclosed(visible)) return visible;
+        pickingThroughWall = true;
         return inside;
+    }
+
+    private boolean isEnclosed(BlockPos pos) {
+        if (roomInterior.contains(pos) && level.getGameTime() < lastPreview + PREVIEW_REFRESH)
+            return true;
+        if (!pos.equals(checkedFloor) || level.getGameTime() >= nextFloorCheck) {
+            checkedFloor = pos;
+            floorEnclosed = HouseValidater.scan(level, pos, null).hasBounds();
+            nextFloorCheck = level.getGameTime() + PREVIEW_REFRESH;
+        }
+        return floorEnclosed;
     }
 
     private @Nullable BlockPos findRoomFloor(BlockPos pos) {
@@ -496,7 +510,7 @@ public final class HouseSelectionScreen extends Screen {
         return pos.equals(hovered) && preview != null && preview.hasBounds() && roomInterior.contains(pos)
                 && (preview.isValid() || preview.fixtures().door() != null)
                 && surface != null && surface.getType() == HitResult.Type.BLOCK && surface.getDirection() != Direction.DOWN
-                && HouseOcclusion.isCutawayMaterial(level.getBlockState(surface.getBlockPos()))
+                && HouseOcclusion.canCutAway(level, surface.getBlockPos())
                 && roomInterior.contains(surface.getBlockPos().relative(surface.getDirection().getOpposite()));
     }
 
@@ -713,7 +727,7 @@ public final class HouseSelectionScreen extends Screen {
             BlockHitResult obstruction = findMarkerObstruction(center);
             if (obstruction.getType() == HitResult.Type.BLOCK) {
                 BlockPos wall = obstruction.getBlockPos();
-                if (!HouseOcclusion.isCutawayMaterial(level.getBlockState(wall))
+                if (!HouseOcclusion.canCutAway(level, wall)
                         || !marker.contains(wall.relative(obstruction.getDirection().getOpposite())))
                     continue;
             }

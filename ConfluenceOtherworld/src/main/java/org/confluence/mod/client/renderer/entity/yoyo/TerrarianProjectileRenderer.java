@@ -17,7 +17,7 @@ import software.bernie.geckolib.util.Color;
 
 public final class TerrarianProjectileRenderer extends GeoEntityRenderer<TerrarianProjectile> implements ColoredGeoRenderer<TerrarianProjectile> {
     private static final ResourceLocation MODEL = Confluence.asResource("geo/entity/yoyos.geo.json");
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/yoyos/terrarian_projectile.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/terrarian_projectile.png");
     private static final Color COLOR = Color.ofRGBA(255, 255, 255, 255);
 
     public TerrarianProjectileRenderer(EntityRendererProvider.Context context) {

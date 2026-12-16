@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-      "bottom": "confluence:block/corruption/ebonsandstone_bottom",
-      "side": "confluence:block/corruption/ebonsandstone",
-      "top": "confluence:block/corruption/ebonsandstone_top"
+      "bottom": "confluence:block/terrain/ebonsandstone_bottom",
+      "side": "confluence:block/terrain/ebonsandstone",
+      "top": "confluence:block/terrain/ebonsandstone_top"
   }
 }

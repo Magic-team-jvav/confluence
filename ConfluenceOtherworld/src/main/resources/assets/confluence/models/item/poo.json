@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/materials/poo"
+        "layer0": "confluence:item/misc/poo"
     }
 }

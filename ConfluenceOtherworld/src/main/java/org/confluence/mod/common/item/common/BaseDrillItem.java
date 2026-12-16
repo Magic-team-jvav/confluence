@@ -81,7 +81,8 @@ public class BaseDrillItem extends PickaxeItem implements GeoItem, IWeaponToolti
             @Override
             public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (renderer == null) {
-                    this.renderer = new GeoItemRenderer<>(new DefaultedItemGeoModel<>(BuiltInRegistries.ITEM.getKey(BaseDrillItem.this).withPrefix("drill/")));
+                    var id = BuiltInRegistries.ITEM.getKey(BaseDrillItem.this);
+                    this.renderer = new GeoItemRenderer<>(new DefaultedItemGeoModel<BaseDrillItem>(id.withPrefix("drill/")).withAltTexture(id.withPrefix("digging_tool/")));
                 }
                 return renderer;
             }

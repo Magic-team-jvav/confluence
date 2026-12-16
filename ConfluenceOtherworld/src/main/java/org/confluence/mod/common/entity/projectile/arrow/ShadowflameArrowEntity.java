@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 /// 命中时附加暗影焰；比耀星之箭再慢一点（耀星之箭是 ×0.8，这里 ×0.75），
 /// 受重力影响也比普通箭略小；最多穿过 2 个敌怪，击中第 3 个时消失。
 public class ShadowflameArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/shadowflame_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/shadowflame_arrow.png");
     private static final int SHADOWFLAME_TICKS = 5 * 20;
     /// 飞行速度：耀星之箭是 0.8，这里再少一点。
     private static final double SPEED_SCALE = 0.75;

@@ -13,8 +13,6 @@ import org.confluence.mod.Confluence;
 public final class SpearProjectileModels {
     public static final ModelLayerLocation STORM = new ModelLayerLocation(Confluence.asResource("storm_spear_shot_projectile"), "main");
     public static final ModelLayerLocation NORTH_POLE = new ModelLayerLocation(Confluence.asResource("north_pole_projectile"), "main");
-    public static final ModelLayerLocation MUSHROOM = new ModelLayerLocation(Confluence.asResource("mushroom_projectile"), "main");
-    public static final ModelLayerLocation GHASTLY = new ModelLayerLocation(Confluence.asResource("ghastly_projectile"), "main");
 
     private SpearProjectileModels() {}
 
@@ -42,25 +40,6 @@ public final class SpearProjectileModels {
                                 -1.0F, -0.5858F, -4.0F,
                                 2.0F, 2.0F, 8.0F, new CubeDeformation(-0.01F)),
                 PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.7854F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 32, 32);
-    }
-
-    /// 蘑菇弹幕的扁盘菌盖与短菌柄网格。
-    public static LayerDefinition createMushroomLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("cap", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-3.0F, -3.0F, 0.0F, 6.0F, 6.0F, 1.0F), PartPose.ZERO);
-        root.addOrReplaceChild("stem", CubeListBuilder.create()
-                .texOffs(0, 8).addBox(-1.0F, -1.0F, -2.0F, 2.0F, 2.0F, 2.0F), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 32, 32);
-    }
-
-    /// 恶魂弹幕的半透明方块体网格。
-    public static LayerDefinition createGhastlyLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO);
         return LayerDefinition.create(mesh, 32, 32);
     }
 }

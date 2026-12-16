@@ -1,6 +1,6 @@
 {
     "parent": "confluence:chain/three_size_chain",
     "textures": {
-        "all": "confluence:block/chain/slime_hook_chain"
+        "all": "confluence:block/decorative/slime_hook_chain"
     }
 }

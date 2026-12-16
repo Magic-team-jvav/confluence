@@ -5,7 +5,7 @@
             "identifier": "confluence:the_destroyer_small_laser_ray_1",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:destroyer_small_laser/laser"
+                "texture": "confluence:laser"
             }
         },
         "components": {

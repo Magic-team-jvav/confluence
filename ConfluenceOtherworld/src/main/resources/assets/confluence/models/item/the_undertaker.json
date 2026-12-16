@@ -93,6 +93,6 @@
         }
     },
     "textures": {
-        "particle": "confluence:item/gun/the_undertaker"
+        "particle": "confluence:item/weapon/ranged/the_undertaker"
     }
 }

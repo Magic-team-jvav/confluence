@@ -108,7 +108,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
     }
 
     private static SpriteSheet sprite(String path, int frames) {
-        return new SpriteSheet(Confluence.asResource("textures/entity/boss_bar/" + path + ".png"), frames);
+        return new SpriteSheet(Confluence.asResource("textures/gui/boss_bar/" + path + ".png"), frames);
     }
 
     public @Nullable BarStyle get(ResourceLocation id) {
@@ -300,7 +300,7 @@ public final class BossBarStyles extends SimpleJsonResourceReloadListener {
         }
 
         void register(BiConsumer<ResourceLocation, BarStyle> output) {
-            String directory = "textures/entity/boss_bar/";
+            String directory = "textures/gui/boss_bar/";
             output.accept(id, new BarStyle(new FrameLayer(Confluence.asResource(directory + frame + "_bar_1.png"), foregroundFrame),
                     Confluence.asResource(directory + fill + "_bar_2.png"), textureWidth,
                     textureHeight == 0 ? height * frames : textureHeight, width, height, sourceY, targetY,

@@ -1,8 +1,8 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-        "0": "confluence:block/trap/spike",
-        "particle": "confluence:block/trap/spike"
+		"0": "confluence:block/functional/spike",
+		"particle": "confluence:block/functional/spike"
 	},
 	"render_type": "cutout",
 	"elements": [

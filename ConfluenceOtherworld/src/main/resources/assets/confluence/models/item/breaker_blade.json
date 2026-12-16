@@ -2,7 +2,7 @@
   "base": {
     "parent": "confluence:item/breaker_blade_display",
     "textures": {
-      "layer0": "confluence:item/sword/breaker_blade"
+      "layer0": "confluence:item/weapon/melee/breaker_blade"
     }
   },
   "gui_light": "front",
@@ -11,25 +11,25 @@
     "fixed": {
       "parent": "confluence:item/breaker_blade_gui",
       "textures": {
-        "layer0": "confluence:item/sword/breaker_blade_inventory"
+        "layer0": "confluence:item/weapon/melee/breaker_blade_inventory"
       }
     },
     "ground": {
       "parent": "confluence:item/breaker_blade_gui",
       "textures": {
-        "layer0": "confluence:item/sword/breaker_blade_inventory"
+        "layer0": "confluence:item/weapon/melee/breaker_blade_inventory"
       }
     },
     "gui": {
       "parent": "confluence:item/breaker_blade_gui",
       "textures": {
-        "layer0": "confluence:item/sword/breaker_blade_inventory"
+        "layer0": "confluence:item/weapon/melee/breaker_blade_inventory"
       }
     },
     "head": {
       "parent": "confluence:item/breaker_blade_gui",
       "textures": {
-        "layer0": "confluence:item/sword/breaker_blade_head"
+        "layer0": "confluence:item/weapon/melee/breaker_blade"
       }
     }
   }

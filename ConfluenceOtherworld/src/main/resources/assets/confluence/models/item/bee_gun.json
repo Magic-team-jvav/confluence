@@ -103,6 +103,6 @@
     }
   },
   "textures": {
-      "particle": "confluence:item/gun/bee_gun"
+    "particle": "confluence:item/weapon/ranged/bee_gun"
   }
 }

@@ -21,7 +21,7 @@ import java.util.Map;
 
 public final class BaseFlailItemRenderer extends GeoItemRenderer<BaseFlailItem> implements ColoredGeoRenderer<BaseFlailItem> {
     private static final ResourceLocation HANDLE_MODEL = Confluence.asResource("geo/item/flail/handle.geo.json");
-    private static final ResourceLocation FALLBACK_TEXTURE = Confluence.asResource("textures/entity/flail/default_ball.png");
+    private static final ResourceLocation FALLBACK_TEXTURE = Confluence.asResource("textures/entity/projectile/default_ball.png");
 
     private final FlailItemModel model;
     private final Map<String, ResourceLocation> modelCache = new HashMap<>();
@@ -34,7 +34,7 @@ public final class BaseFlailItemRenderer extends GeoItemRenderer<BaseFlailItem> 
     /// 按当前物品更新模型和贴图。
     ///
     /// 模型优先查找 {@code geo/item/flail/<物品名>.geo.json}，没有时回退到
-    /// {@code handle.geo.json}；贴图优先查找 {@code textures/item/flail/<物品名>.png}，
+    /// {@code handle.geo.json}；贴图优先查找 {@code textures/item/weapon/melee/<物品名>.png}，
     /// 没有时使用实体连枷默认贴图。
     private void updateModelForStack(ItemStack stack) {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
@@ -44,7 +44,7 @@ public final class BaseFlailItemRenderer extends GeoItemRenderer<BaseFlailItem> 
             return resourceExists(specific) ? specific : HANDLE_MODEL;
         });
 
-        ResourceLocation texture = Confluence.asResource("textures/item/flail/" + name + ".png");
+        ResourceLocation texture = Confluence.asResource("textures/item/weapon/melee/" + name + ".png");
         model.texture = resourceExists(texture) ? texture : FALLBACK_TEXTURE;
     }
 

@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cross",
   "textures": {
-      "cross": "confluence:block/wood/gem/diamond_sapling"
+      "cross": "confluence:block/wood/diamond_sapling"
   },
   "render_type": "cutout"
 }

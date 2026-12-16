@@ -107,6 +107,6 @@
         }
     },
     "textures": {
-        "particle": "confluence:item/gun/flintlock_pistol"
+        "particle": "confluence:item/weapon/ranged/flintlock_pistol"
     }
 }

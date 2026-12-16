@@ -1,8 +1,8 @@
 {
   "parent": "block/cross",
   "textures": {
-      "cross": "confluence:block/herb/daybloom",
-      "particle": "confluence:block/herb/daybloom"
+      "cross": "confluence:block/plant/daybloom",
+      "particle": "confluence:block/plant/daybloom"
   },
   "render_type": "cutout"
 }

@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "confluence:item/mana_staff/sky_fracture"
+    "layer0": "confluence:item/weapon/magic/sky_fracture"
   },
   "display": {
     "firstperson_lefthand": {

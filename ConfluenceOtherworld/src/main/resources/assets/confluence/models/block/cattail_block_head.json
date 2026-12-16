@@ -1,8 +1,8 @@
 {
     "parent": "block/cross",
     "textures": {
-        "cross": "confluence:block/forest/cattails_head",
-        "particle": "confluence:block/forest/cattails_head"
+        "cross": "confluence:block/plant/cattails_head",
+        "particle": "confluence:block/plant/cattails_head"
     },
     "render_type": "cutout"
 }

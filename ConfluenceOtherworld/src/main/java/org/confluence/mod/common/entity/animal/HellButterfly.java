@@ -35,7 +35,7 @@ public class HellButterfly extends BaseFlyingCritter {
 
     @Override
     public ResourceLocation getTexturePath() {
-        return Confluence.asResource("textures/entity/animal/butterfly/hell_butterfly.png");
+        return Confluence.asResource("textures/entity/animal/hell_butterfly.png");
     }
 
     @Override

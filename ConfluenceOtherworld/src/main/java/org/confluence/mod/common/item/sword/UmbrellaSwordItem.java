@@ -17,7 +17,7 @@ public class UmbrellaSwordItem extends GeoSwordItem {
 
     @Override
     protected ResourceLocation textureId(ResourceLocation modelId) {
-        return modelId.withPath("sword/umbrella/" + modelId.getPath());
+        return modelId.withPath("weapon/melee/umbrella/" + modelId.getPath());
     }
 
     @Override

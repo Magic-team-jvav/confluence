@@ -71,6 +71,6 @@
     }
   },
   "textures": {
-    "layer0": "confluence:item/mana_staff/dusk_dawn"
+    "layer0": "confluence:item/weapon/magic/dusk_dawn"
   }
 }

@@ -171,7 +171,7 @@ public class BaseLanceItem extends CustomRarityItem implements ILeftClickStateIt
                 if (renderer == null) {
                     String path = BuiltInRegistries.ITEM.getKey(BaseLanceItem.this).getPath();
                     ResourceLocation model = Confluence.asResource("geo/item/lance/" + path + ".geo.json");
-                    ResourceLocation texture = Confluence.asResource("textures/item/lance/" + path + ".png");
+                    ResourceLocation texture = Confluence.asResource("textures/item/weapon/melee/" + path + ".png");
                     ResourceLocation animation = Confluence.asResource("animations/item/lance.animation.json");
                     this.renderer = new GeoItemRenderer<>(new GeoModel<>() {
                         @Override

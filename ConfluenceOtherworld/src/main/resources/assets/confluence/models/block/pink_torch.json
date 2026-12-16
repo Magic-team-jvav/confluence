@@ -2,6 +2,6 @@
     "parent": "minecraft:block/template_torch",
     "render_type": "cutout",
     "textures": {
-        "torch": "confluence:block/torch/pink_torch"
+        "torch": "confluence:block/decorative/pink_torch"
     }
 }

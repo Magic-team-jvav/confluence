@@ -5,7 +5,7 @@
 			"identifier": "confluence:spark_projectile",
 			"basic_render_parameters": {
 				"material": "particles_add",
-                "texture": "confluence:magic/spark_projectile"
+                "texture": "confluence:spark_projectile"
 			}
 		},
 		"curves": {

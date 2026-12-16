@@ -2,12 +2,12 @@
 	"credit": "Made with Blockbench",
 	"render_type": "cutout_mipped",
 	"textures": {
-		"0": "confluence:block/marble_cave/marble_cave_pot_2",
-		"1": "confluence:block/marble_cave/marble_cave_pot_top_2",
-		"2": "confluence:block/marble_cave/marble_cave_pot_bottom_2",
-		"3": "confluence:block/marble_cave/marble_cave_pot_inside_top_2",
-		"4": "confluence:block/marble_cave/marble_cave_pot_inside_2",
-		"particle": "confluence:block/marble_cave/marble_cave_pot_2"
+		"0": "confluence:block/pot/marble_cave_pot_2",
+		"1": "confluence:block/pot/marble_cave_pot_top_2",
+		"2": "confluence:block/pot/marble_cave_pot_bottom_2",
+		"3": "confluence:block/pot/marble_cave_pot_inside_top_2",
+		"4": "confluence:block/pot/marble_cave_pot_inside_2",
+		"particle": "confluence:block/pot/marble_cave_pot_2"
 	},
 	"elements": [
 		{

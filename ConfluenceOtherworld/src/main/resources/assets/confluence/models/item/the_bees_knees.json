@@ -1,7 +1,7 @@
 {
     "parent": "item/handheld_rod",
     "textures": {
-        "layer0": "confluence:item/bow/the_bees_knees"
+        "layer0": "confluence:item/weapon/ranged/the_bees_knees"
     },
     "display": {
         "thirdperson_righthand": {

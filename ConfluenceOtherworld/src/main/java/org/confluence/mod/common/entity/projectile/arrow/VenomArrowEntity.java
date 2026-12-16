@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 /// 毒液箭：命中时附加 10 秒酸性毒液与 2 秒烈性酸液。
 public class VenomArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/venom_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/venom_arrow.png");
     private static final int ACID_VENOM_TICKS = 10 * 20;
     private static final int VENOM_TICKS = 2 * 20;
 

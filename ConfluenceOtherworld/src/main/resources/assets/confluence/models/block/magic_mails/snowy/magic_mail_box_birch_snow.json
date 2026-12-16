@@ -4,9 +4,9 @@
 	"textures": {
 		"0": "block/birch_log_top",
 		"1": "block/birch_log",
-		"2": "confluence:block/magic_mail/birch_leaves_snow",
+		"2": "confluence:block/functional/birch_leaves_snow",
 		"3": "block/brown_mushroom_block",
-		"5": "confluence:block/magic_mail/snowy",
+		"5": "confluence:block/functional/snowy",
 		"6": "block/snow",
 		"particle": "block/birch_planks"
 	},

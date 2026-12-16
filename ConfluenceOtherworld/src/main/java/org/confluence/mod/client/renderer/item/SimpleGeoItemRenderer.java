@@ -52,9 +52,9 @@ public class SimpleGeoItemRenderer<T extends Item & GeoAnimatable> implements Ge
         this.faceCulling = faceCulling;
     }
 
-    public SimpleGeoItemRenderer(DefaultedItemGeoModel<T> gunItemModel) {
+    public SimpleGeoItemRenderer(DefaultedItemGeoModel<T> gunItemModel, ResourceLocation texture) {
         this.model = gunItemModel.getModelResource(null);
-        this.texture = gunItemModel.getTextureResource(null);
+        this.texture = texture;
         this.animation = gunItemModel.getAnimationResource(null);
         this.gunRenderer = true;
         this.faceCulling = false;

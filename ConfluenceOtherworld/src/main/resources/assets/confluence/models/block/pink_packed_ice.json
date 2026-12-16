@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-      "all": "confluence:block/tundra/pink_packed_ice"
+      "all": "confluence:block/terrain/pink_packed_ice"
   }
 }

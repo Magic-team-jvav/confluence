@@ -1,9 +1,9 @@
 {
   "parent": "block/cube_bottom_top",
   "textures": {
-      "bottom": "confluence:block/decorative/bricks/pink_brick",
-      "top": "confluence:block/decorative/bricks/pink_brick",
-      "side": "confluence:block/decorative/bricks/pink_brick"
+      "bottom": "confluence:block/decorative/pink_bricks",
+      "top": "confluence:block/decorative/pink_bricks",
+      "side": "confluence:block/decorative/pink_bricks"
   },
   "render_type": "solid"
 }

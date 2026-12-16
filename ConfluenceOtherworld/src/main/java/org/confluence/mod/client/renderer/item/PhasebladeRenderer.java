@@ -21,7 +21,7 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class PhasebladeRenderer extends GeoItemRenderer<BasePhasebladeItem> implements ColoredGeoRenderer<BasePhasebladeItem> {
-    private static final ResourceLocation LIGHTNING = Confluence.asResource("textures/particle/phaseblade/phaseblade_lightling.png");
+    private static final ResourceLocation LIGHTNING = Confluence.asResource("textures/particle/phaseblade_lightling.png");
     private final boolean forceBladeOn;
     private boolean bladeOn;
 
@@ -113,7 +113,7 @@ public class PhasebladeRenderer extends GeoItemRenderer<BasePhasebladeItem> impl
         double extension = minecraft.screen == null ? BladeItemVisualState.get(getCurrentItemStack(), time).extension(time) : 1;
         String suffix = extension <= 0 ? "inactive" : extension >= 1 ? "item" : "activation";
         String family = animatable instanceof Phasesaber ? "phasesaber" : "phaseblade";
-        ResourceLocation texture = Confluence.asResource("textures/item/" + family + "/" + animatable.color().resourceName() + "_" + family + "_" + suffix + ".png");
+        ResourceLocation texture = Confluence.asResource("textures/item/weapon/melee/" + animatable.color().resourceName() + "_" + family + "_" + suffix + ".png");
         int frame = Math.min(6, (int) (extension * 7));
         float v0 = suffix.equals("activation") ? frame / 7.0F : 0;
         float v1 = suffix.equals("activation") ? (frame + 1) / 7.0F : 1;

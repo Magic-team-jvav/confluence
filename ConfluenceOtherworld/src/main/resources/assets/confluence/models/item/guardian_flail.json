@@ -4,26 +4,26 @@
     "base": {
         "parent": "builtin/entity",
         "textures": {
-            "particle": "confluence:item/flail/guardian_flail_item"
+            "particle": "confluence:item/weapon/melee/guardian_flail_inventory"
         }
     },
     "perspectives": {
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/guardian_flail_item"
+                "layer0": "confluence:item/weapon/melee/guardian_flail_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/guardian_flail_item"
+                "layer0": "confluence:item/weapon/melee/guardian_flail_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/flail/guardian_flail_item"
+                "layer0": "confluence:item/weapon/melee/guardian_flail_inventory"
             }
         }
     }

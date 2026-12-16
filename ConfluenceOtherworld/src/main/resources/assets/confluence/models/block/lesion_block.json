@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-      "all": "confluence:block/crimson/lesion_block"
+      "all": "confluence:block/misc/lesion_block"
   }
 }

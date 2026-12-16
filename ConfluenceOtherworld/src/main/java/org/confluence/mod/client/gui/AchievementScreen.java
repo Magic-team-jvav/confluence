@@ -25,7 +25,7 @@ import java.util.*;
 
 public class AchievementScreen extends Screen {
     public static final WidgetSprites SPRITES = new WidgetSprites(Confluence.asResource("achievement_icon"), Confluence.asResource("achievement_icon_highlighted"));
-    private static final ResourceLocation BACKGROUND = Confluence.asResource("textures/gui/achievement/achievement.png");
+    private static final ResourceLocation BACKGROUND = Confluence.asResource("textures/gui/achievement.png");
     private static final int ENTRY_X = 4;
     private static final int ENTRY_Y = 22;
     private static final int ENTRY_U = 9;

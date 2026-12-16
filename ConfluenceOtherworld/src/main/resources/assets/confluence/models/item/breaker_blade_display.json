@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "confluence:item/sword/breaker_blade_inventory"
+    "layer0": "confluence:item/weapon/melee/breaker_blade_inventory"
   },
   "display": {
     "firstperson_lefthand": {

@@ -98,6 +98,6 @@
     }
   },
     "textures": {
-        "particle": "confluence:item/gun/minishark"
+        "particle": "confluence:item/weapon/ranged/minishark"
   }
 }

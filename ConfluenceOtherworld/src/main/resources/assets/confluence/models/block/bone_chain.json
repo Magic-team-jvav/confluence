@@ -2,7 +2,7 @@
     "parent": "block/chain",
     "render_type": "cutout",
     "textures": {
-        "particle": "confluence:block/chain/bone_chain",
-        "all": "confluence:block/chain/bone_chain"
+        "particle": "confluence:block/decorative/bone_chain",
+        "all": "confluence:block/decorative/bone_chain"
     }
 }

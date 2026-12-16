@@ -1,8 +1,8 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-        "0": "confluence:block/wood/gem/jade_branches",
-        "particle": "confluence:block/wood/gem/jade_branches"
+		"0": "confluence:block/wood/jade_branches",
+		"particle": "confluence:block/wood/jade_branches"
 	},
 	"elements": [
 		{

@@ -219,7 +219,7 @@ public class Dragonfly extends BaseFlyingCritter implements VariantHolder<Dragon
 
         @Override
         public ResourceLocation texturePath() {
-            return IVariant.resource("textures/entity/animal/dragonfly/" + getSerializedName() + "_dragonfly.png");
+            return IVariant.resource("textures/entity/animal/" + getSerializedName() + "_dragonfly.png");
         }
 
         @Override

@@ -20,7 +20,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 /// 小日光：小小的发光立方体，飞行时会朝向移动方向。
 public class LittleSunRenderer extends GeoEntityRenderer<LittleSunEntity> {
     private static final ResourceLocation MODEL = Confluence.asResource("geo/entity/proj/little_sun.geo.json");
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/proj/little_sun.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/little_sun.png");
 
     public LittleSunRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());

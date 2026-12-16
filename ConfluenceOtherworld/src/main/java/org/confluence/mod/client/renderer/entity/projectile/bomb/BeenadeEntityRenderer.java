@@ -8,7 +8,7 @@ import org.confluence.mod.client.model.entity.bomb.BeenadeEntityModel;
 import org.confluence.mod.common.entity.projectile.bomb.BeenadeEntity;
 
 public class BeenadeEntityRenderer extends BombEntityRenderer<BeenadeEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/bomb/beenade_entity.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/beenade_entity.png");
     private final BeenadeEntityModel model;
 
     public BeenadeEntityRenderer(EntityRendererProvider.Context pContext) {

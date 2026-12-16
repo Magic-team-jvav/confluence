@@ -51,7 +51,7 @@ public class MultiHeadGeoArmorItem extends NormalGeoArmorItem {
             public <T extends LivingEntity> HumanoidModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable HumanoidModel<T> original) {
                 if (renderer == null) {
                     MultiHeadGeoArmorItem[] items = headMap.get(name);
-                    if (items == null || Minecraft.getInstance().getResourceManager().getResource(Confluence.asResource("textures/item/" + name + ".png")).isEmpty()) {
+                    if (items == null || Minecraft.getInstance().getResourceManager().getResource(Confluence.asResource("textures/item/armor/model/" + name.substring(name.lastIndexOf('/') + 1) + ".png")).isEmpty()) {
                         this.renderer = new NormalArmorItemRenderer<>("armor/cactus_armor"); // as a fallback
                     } else {
                         this.renderer = new MultiHeadArmorItemRenderer<>(name, items);

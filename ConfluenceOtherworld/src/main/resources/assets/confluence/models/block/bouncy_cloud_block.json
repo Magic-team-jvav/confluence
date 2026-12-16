@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-      "all": "confluence:block/cloud/bouncy_cloud_block"
+      "all": "confluence:block/decorative/bouncy_cloud_block"
   }
 }

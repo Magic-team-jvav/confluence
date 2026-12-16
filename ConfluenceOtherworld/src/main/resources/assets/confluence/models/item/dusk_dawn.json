@@ -2,7 +2,7 @@
   "base": {
     "parent": "confluence:item/dusk_dawn_display",
     "textures": {
-      "layer0": "confluence:item/mana_staff/dusk_dawn"
+      "layer0": "confluence:item/weapon/magic/dusk_dawn"
     }
   },
   "gui_light": "front",
@@ -11,25 +11,25 @@
     "fixed": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/dusk_dawn_inventory"
+        "layer0": "confluence:item/weapon/magic/dusk_dawn_inventory"
       }
     },
     "ground": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/dusk_dawn_inventory"
+        "layer0": "confluence:item/weapon/magic/dusk_dawn_inventory"
       }
     },
     "gui": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/dusk_dawn_inventory"
+        "layer0": "confluence:item/weapon/magic/dusk_dawn_inventory"
       }
     },
     "head": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "confluence:item/mana_staff/dusk_dawn"
+        "layer0": "confluence:item/weapon/magic/dusk_dawn"
       }
     }
   }

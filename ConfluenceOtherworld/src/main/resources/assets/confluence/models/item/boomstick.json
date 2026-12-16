@@ -103,6 +103,6 @@
     }
   },
     "textures": {
-        "particle": "confluence:item/gun/boomstick"
+        "particle": "confluence:item/weapon/ranged/boomstick"
   }
 }

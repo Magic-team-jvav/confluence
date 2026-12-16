@@ -2,7 +2,7 @@
     "loader": "neoforge:separate_transforms",
     "gui_light": "front",
     "textures": {
-        "particle": "confluence:item/phaseblade/white_phaseblade_item"
+        "particle": "confluence:item/weapon/melee/white_phaseblade_item"
     },
     "base": {
         "credit": "Made by Mesdag",

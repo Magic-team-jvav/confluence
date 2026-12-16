@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 /// 落点参考代达罗斯风暴弓的索敌：取「实际命中的部位」的包围盒中心，而不是主体包围盒；
 /// 多部分生物（如蠕虫类 Boss）的主体包围盒常常只覆盖头部，按主体取点会导致每颗星都砸在头上。
 public class HolyArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/holy_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/holy_arrow.png");
     /// 神圣之星伤害占箭矢基础伤害的比例。
     private static final float STAR_DAMAGE_RATIO = 1.0F / 3.0F;
     /// 本次命中实际打到的部位中心（与代达罗斯风暴弓 `angleHitTarget` 的取点方式一致）。

@@ -1,10 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "confluence:block/underworld/underworld_pot_1",
-		"1": "confluence:block/underworld/underworld_pot_top_1",
-		"2": "confluence:block/underworld/underworld_pot_bottom_1",
-		"particle": "confluence:block/underworld/underworld_pot_1"
+		"0": "confluence:block/pot/underworld_pot_1",
+		"1": "confluence:block/pot/underworld_pot_top_1",
+		"2": "confluence:block/pot/underworld_pot_bottom_1",
+		"particle": "confluence:block/pot/underworld_pot_1"
 	},
 	"elements": [
 		{

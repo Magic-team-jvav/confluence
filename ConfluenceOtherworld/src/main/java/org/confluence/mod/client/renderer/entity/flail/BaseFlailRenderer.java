@@ -31,8 +31,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> implements ColoredGeoRenderer<BaseFlailEntity> {
     private static final ResourceLocation DEFAULT_BALL_MODEL = Confluence.asResource("geo/entity/flail/flail.geo.json");
-    private static final ResourceLocation DEFAULT_BALL_TEXTURE = Confluence.asResource("textures/entity/flail/default_ball.png");
-    private static final ResourceLocation DEFAULT_CHAIN_TEXTURE = Confluence.asResource("textures/entity/flail/flail_chain.png");
+    private static final ResourceLocation DEFAULT_BALL_TEXTURE = Confluence.asResource("textures/entity/projectile/default_ball.png");
+    private static final ResourceLocation DEFAULT_CHAIN_TEXTURE = Confluence.asResource("textures/entity/projectile/flail_chain.png");
 
     public BaseFlailRenderer(EntityRendererProvider.Context context) {
         super(context, new FlailGeoModel());

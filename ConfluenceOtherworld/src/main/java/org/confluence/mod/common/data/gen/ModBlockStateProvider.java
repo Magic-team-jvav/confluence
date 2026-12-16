@@ -38,8 +38,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
     protected void registerStatesAndModels() {
         OreBlocks.BLOCKS.getEntries().forEach(entry -> simpleBlockIfAbsent(entry.get(), oreTexture(entry.getId().getPath())));
         DecorativeBlocks.BLOCKS.getEntries().forEach(entry -> simpleBlockIfAbsent(entry.get(), decorationTexture(entry.getId().getPath())));
-        simpleBlockIfAbsent(NatureBlocks.SPIDER_NEST_STONE.get(), Confluence.asResource("block/spider_nest/spider_nest_stone"));
-        simpleBlockIfAbsent(FunctionalBlocks.VOID_VAULT.get(), Confluence.asResource("block/functional/storage/void_vault"));
+        simpleBlockIfAbsent(NatureBlocks.SPIDER_NEST_STONE.get(), Confluence.asResource("block/terrain/spider_nest_stone"));
+        simpleBlockIfAbsent(FunctionalBlocks.VOID_VAULT.get(), Confluence.asResource("block/functional/void_vault"));
 
         for (LogBlockSet blockSet : LogBlockSet.LOG_BLOCK_SETS) {
             registerLogSet(blockSet);
@@ -51,7 +51,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     private void registerLogSet(LogBlockSet blockSet) {
         String id = blockSet.id;
-        String textureFolder = "block/wood/" + id + "/";
+        String textureFolder = "block/wood/";
         ResourceLocation planks = Confluence.asResource(textureFolder + id + "_planks");
         simpleBlockIfAbsent(blockSet.PLANKS.get(), planks);
 
@@ -198,45 +198,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private static ResourceLocation decorationTexture(String path) {
-        if (path.endsWith("_bricks"))
-            return Confluence.asResource("block/decorative/bricks/" + path);
-        if (path.endsWith("pure_glass") || path.equals("soul_glass"))
-            return Confluence.asResource("block/decorative/glass/" + path);
-        if (path.endsWith("_paper_pane") || path.endsWith("_paper_pane_lamp"))
-            return Confluence.asResource("block/decorative/paper/" + path);
-        if (path.equals("sun_plate") || path.equals("moon_plate") || path.equals("disc_block"))
-            return Confluence.asResource("block/decorative/plate/" + path);
-        String folder = switch (path) {
-            case "asphalt_block", "copper_tiles", "tin_tiles" -> "decorative/building/";
-            case "flinx_fur_block", "poo_block", "rainbow_wool" -> "decorative/novelty/";
-            case "mural_block" -> "decorative/art/";
-            case "rainbow_gel_block" -> "decorative/gel/";
-            case "star_cloud_block", "fallen_star_block" -> "cloud/";
-            case "lihzahrd_tiles", "polished_lihzahrd", "lihzahrd_stone", "lihzahrd_cobblestone" ->
-                    "lihzahrd/";
-            default -> "";
-        };
-        return Confluence.asResource("block/" + folder + path);
+        return Confluence.asResource("block/decorative/" + path);
     }
 
     private static ResourceLocation oreTexture(String path) {
-        if (path.startsWith("corruption_"))
-            return Confluence.asResource("block/ore/corruption/" + path);
-        if (path.startsWith("fleshification_"))
-            return Confluence.asResource("block/ore/crimson/" + path);
-        if (path.startsWith("sanctification_"))
-            return Confluence.asResource("block/ore/hallow/" + path);
-        if (path.startsWith("deepslate_") && path.endsWith("_ore"))
-            return Confluence.asResource("block/ore/deepslate/" + path);
-        if (path.endsWith("_ore")) return Confluence.asResource("block/ore/" + path);
-        if (path.startsWith("raw_") && path.endsWith("_block"))
-            return Confluence.asResource("block/ore/raw/" + path);
-        String folder = switch (path) {
-            case "cold_crystal_block", "gelstone_block", "meteorite_block", "opal_block" ->
-                    "ore/storage/";
-            default -> "";
-        };
-        return Confluence.asResource("block/" + folder + path);
+        return Confluence.asResource("block/ore/" + path);
     }
 
     private void simpleBlockIfAbsent(Block block) {

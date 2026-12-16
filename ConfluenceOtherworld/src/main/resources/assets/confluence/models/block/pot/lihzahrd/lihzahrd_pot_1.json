@@ -2,8 +2,8 @@
   "credit": "Made with Blockbench",
   "render_type": "cutout_mipped",
   "textures": {
-    "0": "confluence:block/lihzahrd/lihzahrd_pot_1",
-    "particle": "confluence:block/lihzahrd/lihzahrd_pot_1"
+    "0": "confluence:block/pot/lihzahrd_pot_1",
+    "particle": "confluence:block/pot/lihzahrd_pot_1"
   },
   "elements": [
     {

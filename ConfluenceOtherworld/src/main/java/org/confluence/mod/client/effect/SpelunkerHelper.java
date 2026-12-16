@@ -383,7 +383,7 @@ public class SpelunkerHelper extends AbstractBufferManager {
 
     /// 咱汇流用的，材料部分
     private void putMaterialTarget(Block block, int rgb, boolean always, ShowType showType, DeferredItem<?> item) {
-        targets.put(block, new Entry(rgb, always, showType, ItemStack.EMPTY, getResource(item.get(), "item/materials/"), true));
+        targets.put(block, new Entry(rgb, always, showType, ItemStack.EMPTY, getResource(item.get(), "item/misc/"), true));
     }
 
     private static ResourceLocation getResource(Item item, String prefixAfterTexture) {
@@ -393,7 +393,7 @@ public class SpelunkerHelper extends AbstractBufferManager {
 
     /// 咱的，特殊的图标(因为有方块种的单独要设置), 这里不再直接对应键名!
     private void putWithSpecialIconTarget(Block block, int rgb, boolean always, ShowType showType, String iconName) {
-        targets.put(block, new Entry(rgb, always, showType, ItemStack.EMPTY, ResourceLocation.fromNamespaceAndPath(Confluence.MODID, "textures/item/icon/" + iconName), true));
+        targets.put(block, new Entry(rgb, always, showType, ItemStack.EMPTY, ResourceLocation.fromNamespaceAndPath(Confluence.MODID, "textures/item/misc/" + iconName), true));
     }
 
 

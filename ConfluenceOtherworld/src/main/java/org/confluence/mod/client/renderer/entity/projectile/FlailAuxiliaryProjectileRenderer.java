@@ -19,7 +19,7 @@ import org.confluence.mod.common.entity.projectile.flail.FlaironBubbleProjectile
 /// 泰拉瑞亚原始弹幕是平面像素图，不需要为每一种弹幕额外建立空的 GeckoLib 模型。
 public final class FlailAuxiliaryProjectileRenderer<T extends FlailAuxiliaryProjectile> extends EntityRenderer<T> {
     private static final ResourceLocation FLOWER = Confluence.asResource("textures/entity/projectile/flail/flower_power_petal.png");
-    private static final ResourceLocation DRIPPLER = Confluence.asResource("textures/entity/projectile/flail/drippler_crippler.png");
+    private static final ResourceLocation DRIPPLER = Confluence.asResource("textures/entity/projectile/drippler_crippler.png");
     private static final ResourceLocation FLAIRON = Confluence.asResource("textures/entity/projectile/flail/flairon_bubble.png");
 
     private static final RenderType BUBBLE_RENDER_TYPE = RenderType.entityTranslucent(FLAIRON);

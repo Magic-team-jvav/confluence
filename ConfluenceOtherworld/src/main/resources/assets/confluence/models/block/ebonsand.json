@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-      "all": "confluence:block/corruption/ebonsand"
+      "all": "confluence:block/terrain/ebonsand"
   }
 }

@@ -5,7 +5,7 @@
             "identifier": "confluence:plantera_pollen_cloud_1",
             "basic_render_parameters": {
                 "material": "particles_blend",
-                "texture": "confluence:plantera/plantera_pollen_cloud_1"
+                "texture": "confluence:plantera_pollen_cloud_1"
             }
         },
         "components": {

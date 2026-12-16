@@ -119,7 +119,7 @@ public class Scorpion extends BaseCritter implements VariantHolder<Scorpion.Vari
         @Override
         public ResourceLocation texturePath() {
             String name = this == BLACK ? "black_scorpion" : "scorpion";
-            return IVariant.resource("textures/entity/animal/scorpion/" + name + ".png");
+            return IVariant.resource("textures/entity/animal/" + name + ".png");
         }
 
         @Override

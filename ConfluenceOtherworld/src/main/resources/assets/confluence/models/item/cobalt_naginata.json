@@ -57,7 +57,7 @@
             }
         },
         "textures": {
-            "particle": "confluence:item/spear/cobalt_naginata"
+            "particle": "confluence:item/weapon/melee/cobalt_naginata"
         }
     },
     "gui_light": "front",
@@ -66,25 +66,25 @@
         "fixed": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/cobalt_naginata_inventory"
+                "layer0": "confluence:item/weapon/melee/cobalt_naginata_inventory"
             }
         },
         "ground": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/cobalt_naginata_inventory"
+                "layer0": "confluence:item/weapon/melee/cobalt_naginata_inventory"
             }
         },
         "gui": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/cobalt_naginata_inventory"
+                "layer0": "confluence:item/weapon/melee/cobalt_naginata_inventory"
             }
         },
         "head": {
             "parent": "minecraft:item/generated",
             "textures": {
-                "layer0": "confluence:item/spear/cobalt_naginata_head"
+                "layer0": "confluence:item/weapon/melee/cobalt_naginata_head"
             }
         }
     }

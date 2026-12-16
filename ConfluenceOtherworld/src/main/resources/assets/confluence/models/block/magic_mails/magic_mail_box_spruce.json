@@ -4,7 +4,7 @@
 	"textures": {
 		"0": "block/spruce_log_top",
 		"1": "block/spruce_log",
-		"2": "confluence:block/magic_mail/spruce_leaves",
+		"2": "confluence:block/functional/spruce_leaves",
 		"particle": "block/spruce_planks"
 	},
 	"elements": [

@@ -5,7 +5,7 @@
             "identifier": "confluence:blue_phaseblade",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phaseblade/blue_phaseblade"
+                "texture": "confluence:blue_phaseblade"
             }
         },
         "components": {

@@ -1,7 +1,7 @@
 {
   "textures": {
-      "texture": "confluence:block/mushroom/life/life_mushroom_pileus_block_side",
-      "particle": "confluence:block/mushroom/life/life_mushroom_pileus_block_side"
+      "texture": "confluence:block/plant/life_mushroom_pileus_block_side",
+      "particle": "confluence:block/plant/life_mushroom_pileus_block_side"
   },
   "elements": [
     {

@@ -149,7 +149,7 @@ public class Grasshopper extends BaseCritter implements VariantHolder<Grasshoppe
         @Override
         public ResourceLocation texturePath() {
             String name = this == GOLD ? "gold_grasshopper" : "grasshopper";
-            return IVariant.resource("textures/entity/animal/grasshopper/" + name + ".png");
+            return IVariant.resource("textures/entity/animal/" + name + ".png");
         }
 
         @Override

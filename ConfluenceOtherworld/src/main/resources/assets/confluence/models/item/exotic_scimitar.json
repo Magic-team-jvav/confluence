@@ -1,6 +1,6 @@
 {
   "parent": "confluence:item/template_reverse16x",
   "textures": {
-    "layer0": "confluence:item/sword/exotic_scimitar"
+      "layer0": "confluence:item/weapon/melee/exotic_scimitar"
   }
 }

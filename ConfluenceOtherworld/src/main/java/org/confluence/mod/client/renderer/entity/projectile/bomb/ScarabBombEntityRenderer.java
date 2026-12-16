@@ -8,7 +8,7 @@ import org.confluence.mod.client.model.entity.bomb.ScarabBombEntityModel;
 import org.confluence.mod.common.entity.projectile.bomb.ScarabBombEntity;
 
 public class ScarabBombEntityRenderer extends BombEntityRenderer<ScarabBombEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/bomb/scarab_bomb_entity.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/scarab_bomb_entity.png");
     private final ScarabBombEntityModel model;
 
     public ScarabBombEntityRenderer(EntityRendererProvider.Context pContext) {

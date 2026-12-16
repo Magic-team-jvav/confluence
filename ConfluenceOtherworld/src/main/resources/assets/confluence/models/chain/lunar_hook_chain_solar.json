@@ -1,6 +1,6 @@
 {
     "parent": "confluence:chain/five_size_chain",
     "textures": {
-        "all": "confluence:block/chain/lunar_hook_chain_solar"
+        "all": "confluence:block/decorative/lunar_hook_chain_solar"
     }
 }

@@ -1,10 +1,10 @@
 {
     "textures": [
-        "confluence:spit/spit_0",
-        "confluence:spit/spit_1",
-        "confluence:spit/spit_2",
-        "confluence:spit/spit_3",
-        "confluence:spit/spit_4",
-        "confluence:spit/spit_5"
+        "confluence:spit_0",
+        "confluence:spit_1",
+        "confluence:spit_2",
+        "confluence:spit_3",
+        "confluence:spit_4",
+        "confluence:spit_5"
     ]
 }

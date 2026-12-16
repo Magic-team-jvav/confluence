@@ -15,7 +15,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 /// 使用独眼巨鹿冰刺的专用几何与贴图。
 public final class DeerclopsIcePillarRenderer extends GeoNormalRenderer<DeerclopsIcePillarProjectile> {
     private static final ResourceLocation MODEL = Confluence.asResource("geo/entity/proj/ice_pillar.geo.json");
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/proj/ice_pillar.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/ice_pillar.png");
 
     public DeerclopsIcePillarRenderer(EntityRendererProvider.Context context) {
         super(context, new ExplicitGeoModel<>(MODEL, TEXTURE, null));

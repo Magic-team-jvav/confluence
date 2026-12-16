@@ -22,29 +22,16 @@ final class HouseCameraBounds {
 
     private HouseCameraBounds() {}
 
-    static Vec3 constrain(CollisionGetter level, Vec3 playerEye, Vec3 target) {
-        return sweep(level, playerEye, clampToBounds(playerEye, target));
-    }
-
     static Vec3 move(CollisionGetter level, Vec3 playerEye, @Nullable Vec3 previous, Vec3 target) {
-        if (previous == null) return constrain(level, playerEye, target);
-        Vec3 start = constrain(level, playerEye, previous);
-        Vec3 end = sweep(level, start, clampToBounds(playerEye, target));
-        if (start.distanceToSqr(end) < 1.0E-8 || isVisible(level, playerEye, end)) return end;
+        Vec3 start = previous == null ? playerEye : previous;
+        Vec3 end = clampToBounds(playerEye, target);
+        Vec3 hit = sweep(level, start, end);
+        if (hit.equals(end) || previous == null) return hit;
 
-        // 目标被墙角挡住时，沿本次移动找最后可见的位置。
-        double low = 0.0;
-        double high = 1.0;
-        for (int i = 0; i < 8; i++) {
-            double middle = (low + high) * 0.5;
-            if (isVisible(level, playerEye, start.lerp(end, middle))) low = middle;
-            else high = middle;
-        }
-        return start.lerp(end, low);
-    }
-
-    private static boolean isVisible(CollisionGetter level, Vec3 from, Vec3 to) {
-        return sweep(level, from, to).distanceToSqr(to) < 1.0E-10;
+        // 镜头绕过墙角后只检测自身路径，贴墙时保留沿墙方向的位移。
+        Vec3 vertical = sweep(level, hit, new Vec3(hit.x, end.y, hit.z));
+        Vec3 lateral = sweep(level, vertical, new Vec3(end.x, vertical.y, vertical.z));
+        return sweep(level, lateral, new Vec3(lateral.x, lateral.y, end.z));
     }
 
     private static Vec3 clampToBounds(Vec3 playerEye, Vec3 target) {

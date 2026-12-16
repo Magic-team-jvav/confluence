@@ -1,6 +1,6 @@
 {
     "parent": "confluence:item/chest_variant",
     "textures": {
-        "0": "confluence:item/chest/death_golden"
+        "0": "confluence:item/misc/death_golden"
     }
 }

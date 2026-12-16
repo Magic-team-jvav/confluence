@@ -22,12 +22,12 @@ public final class YoyoRenderer extends GeoEntityRenderer<YoyoEntity> implements
     private static final ResourceLocation MODEL = Confluence.asResource("geo/entity/yoyos.geo.json");
     private static final ResourceLocation COUNTERWEIGHT_MODEL = Confluence.asResource("geo/entity/proj/counterweight.geo.json");
     private static final ResourceLocation[] COUNTERWEIGHT_TEXTURES = {
-            Confluence.asResource("textures/entity/projectile/counterweight/black_counterweight.png"),
-            Confluence.asResource("textures/entity/projectile/counterweight/blue_counterweight.png"),
-            Confluence.asResource("textures/entity/projectile/counterweight/green_counterweight.png"),
-            Confluence.asResource("textures/entity/projectile/counterweight/purple_counterweight.png"),
-            Confluence.asResource("textures/entity/projectile/counterweight/red_counterweight.png"),
-            Confluence.asResource("textures/entity/projectile/counterweight/yellow_counterweight.png")
+            Confluence.asResource("textures/entity/projectile/black_counterweight.png"),
+            Confluence.asResource("textures/entity/projectile/blue_counterweight.png"),
+            Confluence.asResource("textures/entity/projectile/green_counterweight.png"),
+            Confluence.asResource("textures/entity/projectile/purple_counterweight.png"),
+            Confluence.asResource("textures/entity/projectile/red_counterweight.png"),
+            Confluence.asResource("textures/entity/projectile/yellow_counterweight.png")
     };
 
     public YoyoRenderer(EntityRendererProvider.Context context) {
@@ -85,7 +85,7 @@ public final class YoyoRenderer extends GeoEntityRenderer<YoyoEntity> implements
             ResourceLocation id =
                     item == null ? null : BuiltInRegistries.ITEM.getKey(item);
             String name = id == null ? "wooden_yoyo" : id.getPath();
-            return Confluence.asResource("textures/entity/yoyos/" + name + ".png");
+            return Confluence.asResource("textures/entity/projectile/" + name + ".png");
         }
 
         @Override

@@ -1,6 +1,6 @@
 {
     "parent": "confluence:chain/five_size_chain",
     "textures": {
-        "all": "confluence:block/chain/ivy_whip_chain"
+        "all": "confluence:block/decorative/ivy_whip_chain"
     }
 }

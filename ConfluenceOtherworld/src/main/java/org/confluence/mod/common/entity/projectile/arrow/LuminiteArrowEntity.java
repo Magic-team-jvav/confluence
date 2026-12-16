@@ -22,7 +22,7 @@ import java.util.List;
 /// 消失约 0.5 秒后会放出一个「夜明箭尾迹」，尾迹逐刻重放箭矢记录下来的飞行轨迹，
 /// 造成与箭相同的基础伤害、同样 4 次命中上限与每命中 -4% 衰减。
 public class LuminiteArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/luminite_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/luminite_arrow.png");
     /// 命中上限（穿透次数按「命中 - 1」算）。
     private static final int MAX_HITS = 4;
     /// 每次命中后的伤害保留比例。

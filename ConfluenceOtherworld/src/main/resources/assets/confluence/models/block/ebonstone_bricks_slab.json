@@ -1,9 +1,9 @@
 {
   "parent": "block/slab",
   "textures": {
-      "bottom": "confluence:block/decorative/bricks/ebonstone_bricks",
-      "top": "confluence:block/decorative/bricks/ebonstone_bricks",
-      "side": "confluence:block/decorative/bricks/ebonstone_bricks"
+      "bottom": "confluence:block/decorative/ebonstone_bricks",
+      "top": "confluence:block/decorative/ebonstone_bricks",
+      "side": "confluence:block/decorative/ebonstone_bricks"
   },
   "render_type": "solid"
 }

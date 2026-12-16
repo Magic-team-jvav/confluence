@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/decoration/door/traditional_dynasty_door"
+        "layer0": "confluence:item/misc/traditional_dynasty_door"
     }
 }

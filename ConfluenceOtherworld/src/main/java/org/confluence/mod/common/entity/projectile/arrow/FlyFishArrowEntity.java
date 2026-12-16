@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import org.confluence.mod.Confluence;
 
 public class FlyFishArrowEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/fly_fish_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/fly_fish_arrow.png");
 
     public FlyFishArrowEntity(EntityType<? extends AbstractArrow> entityType, Level level) {
         super(entityType, level);

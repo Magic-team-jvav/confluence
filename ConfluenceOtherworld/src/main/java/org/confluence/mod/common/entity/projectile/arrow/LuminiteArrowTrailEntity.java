@@ -22,7 +22,7 @@ import java.util.*;
 /// 生成后先隐藏 0.5 秒，再沿轨迹逐点移动；命中敌怪造成与箭相同的基础伤害，
 /// 每命中一次伤害降低 4%，最多命中 4 个目标，最后一次命中 0.75 秒后消失。
 public class LuminiteArrowTrailEntity extends BaseArrowEntity {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/arrow/luminite_arrow.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/luminite_arrow.png");
     private static final int START_DELAY = 10;
     private static final int MAX_HITS = 4;
     private static final float POWER_AFTER_HIT = 0.96F;

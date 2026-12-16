@@ -5,7 +5,7 @@
             "identifier": "confluence:blue_phasesaber",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phasesaber/blue_phasesaber"
+                "texture": "confluence:blue_phasesaber"
             }
         },
         "components": {

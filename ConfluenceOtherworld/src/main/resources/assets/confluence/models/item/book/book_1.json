@@ -1,6 +1,6 @@
 {
     "parent": "minecraft:item/generated",
     "textures": {
-        "layer0": "confluence:item/book/village_exploration"
+        "layer0": "confluence:item/misc/village_exploration"
     }
 }

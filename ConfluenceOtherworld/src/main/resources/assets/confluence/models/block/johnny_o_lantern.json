@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/orientable",
   "textures": {
-      "front": "confluence:block/crops/johnny_o_lantern",
-      "side": "confluence:block/crops/white_pumpkin_side",
-      "top": "confluence:block/crops/white_pumpkin_top"
+      "front": "confluence:block/plant/johnny_o_lantern",
+      "side": "confluence:block/plant/white_pumpkin_side",
+      "top": "confluence:block/plant/white_pumpkin_top"
   }
 }

@@ -1,8 +1,8 @@
 {
   "parent": "block/cross",
   "textures": {
-      "cross": "confluence:block/herb/waterleaf",
-      "particle": "confluence:block/herb/waterleaf"
+      "cross": "confluence:block/plant/waterleaf",
+      "particle": "confluence:block/plant/waterleaf"
   },
   "render_type": "cutout"
 }

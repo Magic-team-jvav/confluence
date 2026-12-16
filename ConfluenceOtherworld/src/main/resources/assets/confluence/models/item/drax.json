@@ -84,6 +84,6 @@
     }
   },
   "textures": {
-      "particle": "confluence:item/drill/drax"
+    "particle": "confluence:item/digging_tool/drax"
   }
 }

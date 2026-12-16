@@ -5,7 +5,7 @@
             "identifier": "confluence:yellow_phaseblade",
             "basic_render_parameters": {
                 "material": "particles_add",
-                "texture": "confluence:phaseblade/yellow_phaseblade"
+                "texture": "confluence:yellow_phaseblade"
             }
         },
         "components": {

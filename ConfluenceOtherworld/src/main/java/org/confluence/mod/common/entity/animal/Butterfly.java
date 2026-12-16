@@ -122,7 +122,7 @@ public class Butterfly extends BaseFlyingCritter implements VariantHolder<Butter
 
         @Override
         public ResourceLocation texturePath() {
-            return IVariant.resource("textures/entity/animal/butterfly/" + getSerializedName() + "_butterfly.png");
+            return IVariant.resource("textures/entity/animal/" + getSerializedName() + "_butterfly.png");
         }
 
         @Override

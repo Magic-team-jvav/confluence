@@ -2,7 +2,7 @@
     "format_version": "1.9.0",
     "credit": "Made with Blockbench",
     "textures": {
-        "1": "confluence:item/whip_model_tex/spinal_tap"
+        "1": "confluence:item/weapon/summon/model/spinal_tap"
     },
     "elements": [
         {

@@ -4,7 +4,7 @@
 	"textures": {
 		"0": "block/oak_log_top",
 		"1": "block/oak_log",
-		"2": "confluence:block/magic_mail/leaves",
+		"2": "confluence:block/functional/leaves",
 		"particle": "block/oak_planks"
 	},
 	"elements": [

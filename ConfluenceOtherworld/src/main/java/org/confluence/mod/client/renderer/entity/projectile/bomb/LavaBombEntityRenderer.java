@@ -8,7 +8,7 @@ import org.confluence.mod.client.model.entity.bomb.LavaBombEntityModel;
 import org.confluence.mod.common.entity.projectile.bomb.LiquidBombEntity;
 
 public class LavaBombEntityRenderer extends BombEntityRenderer<LiquidBombEntity> {
-    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/bomb/lava_bomb_entity.png");
+    private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/projectile/lava_bomb_entity.png");
     private final LavaBombEntityModel model;
 
     public LavaBombEntityRenderer(EntityRendererProvider.Context pContext) {

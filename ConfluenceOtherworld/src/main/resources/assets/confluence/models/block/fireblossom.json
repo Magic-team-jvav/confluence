@@ -1,8 +1,8 @@
 {
   "parent": "block/cross",
   "textures": {
-      "cross": "confluence:block/herb/fireblossom",
-      "particle": "confluence:block/herb/fireblossom"
+      "cross": "confluence:block/plant/fireblossom",
+      "particle": "confluence:block/plant/fireblossom"
   },
   "render_type": "cutout"
 }

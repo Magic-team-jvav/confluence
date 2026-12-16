@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/pressure_plate_up",
   "textures": {
-      "texture": "confluence:block/cavern/stone"
+      "texture": "confluence:block/terrain/stone"
   }
 }

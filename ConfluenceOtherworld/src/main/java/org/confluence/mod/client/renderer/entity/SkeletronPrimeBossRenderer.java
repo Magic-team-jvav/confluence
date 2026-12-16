@@ -45,11 +45,6 @@ public class SkeletronPrimeBossRenderer extends PrimeGeoRenderer<SkeletronPrime>
     }
 
     @Override
-    protected boolean usesInterpolatedLight(SkeletronPrime boss) {
-        return true;
-    }
-
-    @Override
     protected void applyRotations(SkeletronPrime boss, PoseStack pose, float age, float yaw, float partialTick) {
         super.applyRotations(boss, pose, age, yaw, partialTick);
         float center = boss.getBbHeight() * 0.5F / boss.getScale();

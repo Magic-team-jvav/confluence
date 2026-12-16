@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.boss;
 
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -43,6 +44,7 @@ import org.confluence.mod.client.effect.CameraShake;
 import org.confluence.mod.client.particle.DestroyerDebrisParticle;
 import org.confluence.mod.client.renderer.entity.DestroyerRenderer;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.ai.WormSteering;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
@@ -57,14 +59,12 @@ import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
 import org.confluence.mod.network.s2c.TerraStyleExplosionPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
+import org.jetbrains.annotations.Nullable;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 
-import java.util.BitSet;
-import java.util.Map;
-import java.util.Random;
-import java.util.WeakHashMap;
+import java.util.*;
 import java.util.function.IntFunction;
 
 /// 毁灭者的战斗主体：负责 AI、生命及目标，身体轨迹与碰撞部件交给 DestroyerBody。
@@ -108,9 +108,8 @@ public class TheDestroyer extends MechanicalBoss {
     public static final float BODY_HEIGHT = 25.0F / 16.0F * MODEL_SCALE;
     // 可受击碰撞箱相对身体尺寸的倍率，保留原有接触伤害范围。
     public static final float HITBOX_SCALE = 1.5F;
-    /// 玩家无伤达到此时长后允许触发光束，单位刻。
+    /// 目标无伤达到此时长后允许触发光束，单位刻。
     private static final int BEAM_UNHURT_TICKS = 400;
-    private static final Map<Player, Long> PLAYER_DAMAGE_COUNTS = new WeakHashMap<>();
     // 玩家低于当地地表多少格时进入地下模式。
     private static final double UNDERGROUND_DEPTH = 12.0;
     /// 目标高于地表达到此高度时进入天空模式，单位格。
@@ -123,8 +122,14 @@ public class TheDestroyer extends MechanicalBoss {
     private static final double BURROW_DEPTH = 10.0;
     /// 地下环绕路径的半径，单位格。
     private static final double BURROW_RADIUS = 20.0;
-    // 地面出土前的最短游走时间、出土点与玩家的水平距离，单位 tick/格。
+    // 找不到直接冲撞路线时，最多在地下游走的刻数。
     private static final int BURROW_TICKS = 60;
+    // 分段查询沿途生物，避免盘绕时扫描整个包围区域。
+    private static final int CONTACT_BATCH_SIZE = 8;
+    // 体节重定位超过 16 格时，只检测落点，避免整段传送路径造成伤害。
+    private static final double MAX_SWEEP_DISTANCE_SQR = 256;
+    // 目标在头部正前方约 45 度以内时优先直冲。
+    private static final double DIRECT_APPROACH_DOT = 0.70710678;
     /// 天空巡航速度，单位格/刻。
     private static final double SKY_SPEED = 1.45;
     /// 巡航每刻允许的速度变化，单位格/刻。
@@ -182,6 +187,12 @@ public class TheDestroyer extends MechanicalBoss {
     private static final double RETREAT_SPEED = 0.6;
     /// 直线冲刺前减速瞄准所用时间，单位刻。
     private static final int DASH_WINDUP = 24;
+    /// 目标连续移动一秒且两秒内未被撞中，才考虑包围。
+    private static final int COIL_MOVING_TICKS = 20;
+    private static final int COIL_MISS_TICKS = 40;
+    /// 忽略每刻不足 0.1 格的位移，停下半秒后解除包围。
+    private static final double MOVEMENT_THRESHOLD_SQR = 0.01;
+    private static final int COIL_STOP_TICKS = 10;
     /// 直线冲刺持续时间，单位刻。
     private static final int DASH_DURATION = 28;
     // 围圈初始和最终半径，单位格。
@@ -242,10 +253,11 @@ public class TheDestroyer extends MechanicalBoss {
         TAIL
     }
 
+    private final Set<LivingEntity> contacted = new ReferenceOpenHashSet<>();
     private final Balance balance = bossBalance(Balance.class);
     private final DestroyerBody body;
     private final ProbeRelease probes = new ProbeRelease();
-    private DestroyerPart attackingPart;
+    private @Nullable DestroyerPart attackingPart;
 
     private Mode candidateMode = Mode.GROUND;
     private int candidateTicks, groundTicks, launchTicks, flightTicks, apexTicks;
@@ -257,15 +269,16 @@ public class TheDestroyer extends MechanicalBoss {
     private SpecialAttack specialAttack = SpecialAttack.NONE;
     private int specialTicks, specialCooldown = balance.specialCooldown();
     private Vec3 dashDirection = Vec3.ZERO;
-    private boolean nextCoil;
     private int coilTicksRemaining;
     private double coilAngle;
 
     private int laserTicks, laserCursor = -1;
     private boolean alternateVolley;
     private int beamCooldown = balance.beamBaseCooldown(), beamCount, beamUnhurtTicks;
-    private LivingEntity beamTimerTarget;
-    private long beamTargetDamageCount;
+    private @Nullable LivingEntity attackTarget;
+    private float lastTargetHealth;
+    private Vec3 lastTargetPosition = Vec3.ZERO;
+    private int movingTicks, stationaryTicks, ticksSinceContact;
 
     private int lastSparkTick = -HURT_SPARK_INTERVAL;
     private int lastDebrisTick = -DEBRIS_INTERVAL;
@@ -428,13 +441,13 @@ public class TheDestroyer extends MechanicalBoss {
     }
 
     /// 临时标记实际接触部位，继续走原有接触伤害、附魔和穿甲流程，不改写头部属性表。
-    private boolean hurtByContact(Entity section, Player player) {
+    private boolean hurtByContact(Entity section, LivingEntity victim) {
         DestroyerPart previous = attackingPart;
-        attackingPart = section instanceof DestroyerPart part ? part : null;
+        this.attackingPart = section instanceof DestroyerPart part ? part : null;
         try {
-            return doContactHurtTarget(player);
+            return doContactHurtTarget(victim);
         } finally {
-            attackingPart = previous;
+            this.attackingPart = previous;
         }
     }
 
@@ -537,13 +550,14 @@ public class TheDestroyer extends MechanicalBoss {
             finishSpecialAttack();
             if (getBeamTick() >= 0) beamCooldown = balance.beamBaseCooldown();
             entityData.set(BEAM_TICK, -1);
-            beamTimerTarget = null;
-            beamUnhurtTicks = 0;
+            this.attackTarget = null;
+            this.beamUnhurtTicks = 0;
             velocity = Vec3.ZERO;
             setDeltaMovement(Vec3.ZERO);
             body.update();
             return;
         }
+        trackTarget(target);
         tickBeam(target);
         if (!isAlive()) return;
         if (getBeamTick() < 0 && specialAttack == SpecialAttack.NONE) updateMode(target);
@@ -553,11 +567,11 @@ public class TheDestroyer extends MechanicalBoss {
         boolean specialMovement = getBeamTick() >= 100 && getBeamTick() < 460 ? false : tickSpecialAttack(target);
         if (!specialMovement) switch (getMode()) {
             case UNDERGROUND -> {
-                velocity = steer(velocity, target.getBoundingBox().getCenter().subtract(position()), balance.burrowSpeed());
+                pursue(target, balance.burrowSpeed());
                 entityData.set(ROLL, DestroyerBody.wrapRoll(entityData.get(ROLL) + ROLL_SPEED));
             }
             case SKY -> {
-                velocity = steer(velocity, target.getBoundingBox().getCenter().subtract(position()), SKY_SPEED);
+                pursue(target, SKY_SPEED);
                 float roll = entityData.get(ROLL);
                 int beamTick = getBeamTick();
                 if (beamTick < 100) {
@@ -603,7 +617,7 @@ public class TheDestroyer extends MechanicalBoss {
                 launchRoll = entityData.get(ROLL);
             } else if (airborne && solidNow) {
                 airborne = false;
-                groundTicks = 0;
+                this.groundTicks = 0;
             }
         }
         entityData.set(SHELL_OPEN, getMode() == Mode.SKY || getMode() == Mode.GROUND && airborne || specialMovement);
@@ -614,7 +628,9 @@ public class TheDestroyer extends MechanicalBoss {
         }
         attackContact(previous);
         // 接触伤害可能触发反伤，结算后重新确认能否发射本刻的齐射。
-        if (isAlive()) tickLasers(target);
+        if (isAlive() && target.isAlive() && !target.isRemoved()) {
+            tickLasers(target);
+        }
     }
 
     @Override
@@ -639,13 +655,60 @@ public class TheDestroyer extends MechanicalBoss {
         return LibUtils.switchByDifficulty(level(), 0.5F, 0.5F, 0.5F, 2.0F / 3.0F);
     }
 
+    private void trackTarget(LivingEntity target) {
+        Vec3 position = target.position();
+        if (attackTarget != target) {
+            if (attackTarget != null) {
+                if (specialAttack != SpecialAttack.NONE) finishSpecialAttack();
+                if (getBeamTick() >= 0) {
+                    entityData.set(BEAM_TICK, -1);
+                    this.beamCooldown = balance.beamBaseCooldown();
+                }
+            }
+            this.attackTarget = target;
+            this.beamUnhurtTicks = 0;
+            this.lastTargetHealth = target.getHealth() + target.getAbsorptionAmount();
+            this.movingTicks = 0;
+            this.stationaryTicks = 0;
+            this.ticksSinceContact = 0;
+            this.groundTicks = 0;
+        } else {
+            ticksSinceContact++;
+            if (position.distanceToSqr(lastTargetPosition) >= MOVEMENT_THRESHOLD_SQR) {
+                movingTicks++;
+                this.stationaryTicks = 0;
+            } else {
+                stationaryTicks++;
+                this.movingTicks = 0;
+            }
+        }
+        this.lastTargetPosition = position;
+    }
+
     /// 特殊攻击只接管自己的运动阶段，出土抛物线结束前不会插入新攻击。
     private boolean tickSpecialAttack(LivingEntity target) {
+        if (
+                stationaryTicks >= COIL_STOP_TICKS &&
+                        (specialAttack == SpecialAttack.COIL_APPROACH || specialAttack == SpecialAttack.COIL)
+        ) {
+            finishSpecialAttack();
+            return false;
+        }
         Vec3 coilCenter = target.position();
         if (specialAttack == SpecialAttack.NONE) {
-            if (getBeamTick() >= 0 || airborne || launching || --specialCooldown > 0) return false;
+            if (getBeamTick() >= 0 || airborne || launching) return false;
+            if (specialCooldown > 0 && --specialCooldown > 0) return false;
+            Vec3 offset = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+            double distance = offset.length();
+            if (distance <= balance.breachRange() || distance > balance.dashSpeed() * DASH_DURATION) {
+                return false;
+            }
+            boolean facing = getLookAngle().dot(offset.normalize()) >= DIRECT_APPROACH_DOT;
+            boolean coil = getMode() != Mode.UNDERGROUND && distance <= COIL_START_RADIUS && !facing
+                    && movingTicks >= COIL_MOVING_TICKS && ticksSinceContact >= COIL_MISS_TICKS;
+            if (!coil && distance <= COIL_START_RADIUS) return false;
             specialTicks = 0;
-            if (nextCoil && getMode() != Mode.UNDERGROUND) {
+            if (coil) {
                 coilTicksRemaining = balance.coilDuration();
                 coilAngle = Math.atan2(getZ() - coilCenter.z, getX() - coilCenter.x);
                 specialAttack = SpecialAttack.COIL_APPROACH;
@@ -653,7 +716,6 @@ public class TheDestroyer extends MechanicalBoss {
                 specialAttack = SpecialAttack.DASH_WINDUP;
                 playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 0.6F);
             }
-            nextCoil = !nextCoil;
         }
         specialTicks++;
         switch (specialAttack) {
@@ -680,7 +742,7 @@ public class TheDestroyer extends MechanicalBoss {
                 }
             }
             case COIL -> {
-                // 圆心每 tick 读取玩家当前位置；倒计时持续消耗，追赶过程不会重置。
+                // 圆心跟随目标移动；倒计时持续消耗，追赶过程不会重置。
                 double formationTicks = Math.PI * 2 * COIL_START_RADIUS / balance.coilSpeed();
                 double progress = Mth.clamp((balance.coilDuration() - coilTicksRemaining - formationTicks) / (balance.coilDuration() - formationTicks), 0, 1);
                 double radius = Mth.lerp(progress, COIL_START_RADIUS, COIL_END_RADIUS);
@@ -722,9 +784,22 @@ public class TheDestroyer extends MechanicalBoss {
         if (++candidateTicks < MODE_CONFIRM_TICKS || desired == getMode() || airborne || launching)
             return;
         entityData.set(MODE, desired.ordinal());
-        groundTicks = 0;
+        this.groundTicks = 0;
         laserCursor = -1;
         laserTicks = 0;
+    }
+
+    private void pursue(LivingEntity target, double speed) {
+        Vec3 offset = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+        double diameter = 2 * Math.max(SEGMENT_SPACING * TURN_RADIUS_SEGMENTS, speed / MAX_TURN_RADIANS);
+        // 目标落在转弯圆内时先直行，留出回头冲撞的距离。
+        if (
+                offset.lengthSqr() < diameter * diameter &&
+                        velocity.dot(offset) <= 0 && velocity.lengthSqr() > 0.001
+        ) {
+            offset = velocity;
+        }
+        this.velocity = steer(velocity, offset, speed);
     }
 
     private void tickGround(LivingEntity target, boolean solid) {
@@ -743,8 +818,15 @@ public class TheDestroyer extends MechanicalBoss {
         if (launching) {
             if (++launchTicks > BREACH_TIMEOUT) {
                 launching = false;
-                groundTicks = 0;
+                this.groundTicks = 0;
             }
+            return;
+        }
+        Vec3 offset = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+        boolean aligned = offset.lengthSqr() <= BURROW_RADIUS * BURROW_RADIUS && getLookAngle().dot(offset.normalize()) >= DIRECT_APPROACH_DOT;
+        if (stationaryTicks >= COIL_STOP_TICKS || aligned) {
+            this.groundTicks = 0;
+            pursue(target, balance.breachSpeed());
             return;
         }
         groundTicks++;
@@ -853,45 +935,34 @@ public class TheDestroyer extends MechanicalBoss {
 
     }
 
-    /// 由实际伤害事件记录，不依赖伤害来源或受击动画。
-    public static void recordPlayerDamage(Player player) {
-        PLAYER_DAMAGE_COUNTS.merge(player, 1L, Long::sum);
-    }
-
     private void tickBeam(LivingEntity target) {
         int tick = getBeamTick();
         if (tick < 0) {
-            if (beamTimerTarget != target) {
-                beamTimerTarget = target;
-                beamUnhurtTicks = 0;
-                beamTargetDamageCount = target instanceof Player player ? PLAYER_DAMAGE_COUNTS.getOrDefault(player, 0L) : 0;
-            }
-            long damageCount = target instanceof Player player ? PLAYER_DAMAGE_COUNTS.getOrDefault(player, 0L) : 0;
-            if (damageCount != beamTargetDamageCount) {
-                beamTargetDamageCount = damageCount;
-                beamUnhurtTicks = 0;
-            }
+            // 吸收生命值也能抵消伤害，护盾被打掉时同样打断无伤计时。
+            float health = target.getHealth() + target.getAbsorptionAmount();
+            boolean lostHealth = health < lastTargetHealth;
+            this.lastTargetHealth = health;
             if (beamCooldown > 0) {
                 beamCooldown--;
-                beamUnhurtTicks = 0;
+                this.beamUnhurtTicks = 0;
                 return;
             }
             float threshold = LibUtils.switchByDifficulty(level(),
                     balance.classicSpecialPhaseHealth(), balance.expertSpecialPhaseHealth(),
                     balance.masterSpecialPhaseHealth(), balance.legendarySpecialPhaseHealth());
-            if (target instanceof Player && getHealth() < getMaxHealth() * threshold) {
-                beamUnhurtTicks = Math.min(BEAM_UNHURT_TICKS, beamUnhurtTicks + 1);
+            if (!lostHealth && getHealth() < getMaxHealth() * threshold) {
+                this.beamUnhurtTicks = Math.min(BEAM_UNHURT_TICKS, beamUnhurtTicks + 1);
             } else beamUnhurtTicks = 0;
             if (canStartBeam(target) && (beamUnhurtTicks >= BEAM_UNHURT_TICKS || random.nextInt(200) == 0)) {
-                beamUnhurtTicks = 0;
+                this.beamUnhurtTicks = 0;
                 startBeam();
             }
             return;
         }
         if (tick >= 460 || tick >= 219 && tick < 420 && (getMode() != Mode.SKY || !isBeamAboveGround())) {
             entityData.set(BEAM_TICK, -1);
-            beamCooldown = balance.beamBaseCooldown();
-            beamUnhurtTicks = 0;
+            this.beamCooldown = balance.beamBaseCooldown();
+            this.beamUnhurtTicks = 0;
             return;
         }
         entityData.set(BEAM_TICK, tick + 1);
@@ -1019,26 +1090,56 @@ public class TheDestroyer extends MechanicalBoss {
         level().broadcastEntityEvent(this, DEBRIS_EVENT);
     }
 
-    /// 全链只遍历现场玩家；连续碰撞与原版受伤无敌帧共同避免高速穿过漏判及体节叠伤。
+    /// 按头到尾的顺序检查扫过的路径，每刻只由最先接触的体节结算伤害。
     private void attackContact(Vec3 previousHead) {
-        for (Player player : level().players()) {
-            if (!canAttack(player)) continue;
-            for (int i = 0; i < SEGMENT_COUNT; i++) {
+        for (int first = 0; first < SEGMENT_COUNT && isAlive(); first += CONTACT_BATCH_SIZE) {
+            int end = Math.min(first + CONTACT_BATCH_SIZE, SEGMENT_COUNT);
+            AABB bounds = body.getSection(first).getBoundingBox();
+            for (int i = first; i < end; i++) {
                 Entity section = body.getSection(i);
-                if (section == null || section.isRemoved()) continue;
-                Vec3 before = i == 0 ? previousHead : ((DestroyerPart) section).getContactSweepStart();
-                double halfWidth = section.getBbWidth() / HITBOX_SCALE / 2.0;
-                double halfHeight = section.getBbHeight() / HITBOX_SCALE / 2.0;
-                AABB target = player.getBoundingBox().inflate(halfWidth, halfHeight, halfWidth);
-                Vec3 center = section.position().add(0, halfHeight, 0);
-                Vec3 start = before.add(0, halfHeight, 0);
-                if (target.contains(center) || start.distanceToSqr(center) <= 256 && target.clip(start, center).isPresent()) {
-                    if (hurtByContact(section, player) && getMode() == Mode.SKY)
-                        player.igniteForSeconds(balance.skyBurnSeconds());
+                Vec3 start = i == 0 ? previousHead : ((DestroyerPart) section).getContactSweepStart();
+                AABB box = section.getBoundingBox();
+                if (start.distanceToSqr(section.position()) <= MAX_SWEEP_DISTANCE_SQR) {
+                    box = box.expandTowards(start.subtract(section.position()));
+                }
+                bounds = bounds.minmax(box);
+            }
+            for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, bounds)) {
+                if (contacted.contains(victim) || !canHitByContact(victim)) {
+                    continue;
+                }
+                for (int i = first; i < end; i++) {
+                    Entity section = body.getSection(i);
+                    if (section.isRemoved()) continue;
+                    Vec3 before = i == 0 ? previousHead : ((DestroyerPart) section).getContactSweepStart();
+                    if (!sweptContact(section, before, victim)) continue;
+                    contacted.add(victim);
+                    if (hurtByContact(section, victim)) {
+                        if (victim == attackTarget) this.ticksSinceContact = 0;
+                        if (getMode() == Mode.SKY) {
+                            victim.igniteForSeconds(balance.skyBurnSeconds());
+                        }
+                    }
                     break;
                 }
             }
         }
+        contacted.clear();
+    }
+
+    private static boolean sweptContact(Entity section, Vec3 before, LivingEntity victim) {
+        double halfWidth = section.getBbWidth() / HITBOX_SCALE / 2.0;
+        double halfHeight = section.getBbHeight() / HITBOX_SCALE / 2.0;
+        AABB target = victim.getBoundingBox().inflate(halfWidth, halfHeight, halfWidth);
+        Vec3 center = section.position().add(0, halfHeight, 0);
+        Vec3 start = before.add(0, halfHeight, 0);
+        return target.contains(center) || start.distanceToSqr(center) <= MAX_SWEEP_DISTANCE_SQR && target.clip(start, center).isPresent();
+    }
+
+    // 撞到沿途生物不要求它是当前仇恨目标，仍遵守阵营和被动生物保护设置。
+    private boolean canHitByContact(LivingEntity victim) {
+        if (victim instanceof Player player) return canAttack(player);
+        return !isAlliedTo(victim) && EnemyTargeting.allowsTarget(this, victim);
     }
 
     @Override
@@ -1071,7 +1172,6 @@ public class TheDestroyer extends MechanicalBoss {
         tag.putInt("LaserTicks", laserTicks);
         tag.putInt("LaserCursor", laserCursor);
         tag.putInt("CandidateTicks", candidateTicks);
-        tag.putBoolean("NextCoil", nextCoil);
         tag.putBoolean("AlternateVolley", alternateVolley);
         tag.putDouble("CoilAngle", coilAngle);
         saveVector(tag, "DashDirection", dashDirection);
@@ -1109,7 +1209,6 @@ public class TheDestroyer extends MechanicalBoss {
             laserTicks = tag.getInt("LaserTicks");
             laserCursor = tag.getInt("LaserCursor");
             candidateTicks = tag.getInt("CandidateTicks");
-            nextCoil = tag.getBoolean("NextCoil");
             alternateVolley = tag.getBoolean("AlternateVolley");
             coilAngle = tag.getDouble("CoilAngle");
             dashDirection = loadVector(tag, "DashDirection");
@@ -1119,14 +1218,14 @@ public class TheDestroyer extends MechanicalBoss {
             entityData.set(SIDE_BEAM_SEED, tag.getInt("SideBeamSeed"));
         }
         beamCount = tag.getInt("DestroyerBeamCount");
-        beamCooldown = tag.contains("DestroyerBeamCooldown") ? tag.getInt("DestroyerBeamCooldown") : balance.beamBaseCooldown();
+        this.beamCooldown = tag.contains("DestroyerBeamCooldown") ? tag.getInt("DestroyerBeamCooldown") : balance.beamBaseCooldown();
         entityData.set(METAL, tag.getBoolean("DestroyerMetal"));
         entityData.set(MODE, Mode.fromOrdinal(tag.getInt("DestroyerMode")).ordinal());
         entityData.set(ROLL, tag.getFloat("DestroyerRoll"));
         probes.load(tag);
         airborne = tag.getBoolean("DestroyerAirborne");
         launching = tag.getBoolean("DestroyerLaunching");
-        groundTicks = tag.getInt("DestroyerGroundTicks");
+        this.groundTicks = tag.getInt("DestroyerGroundTicks");
         flightTicks = tag.getInt("DestroyerFlightTicks");
         apexTicks = Math.max(1, tag.getInt("DestroyerApexTicks"));
         launchRoll = tag.getFloat("DestroyerLaunchRoll");
@@ -1233,7 +1332,7 @@ public class TheDestroyer extends MechanicalBoss {
             entityData.set(SHELL_OPEN, false);
             finishSpecialAttack();
             laserCursor = -1;
-            beamTimerTarget = null;
+            this.attackTarget = null;
         }
         if (level() instanceof ServerLevel serverLevel && !isAlive() && shouldShowMessage()) {
             if (serverLevel.getDifficulty() != Difficulty.PEACEFUL && tryBeginDeathRewardSettlement()) {
@@ -1317,7 +1416,7 @@ public class TheDestroyer extends MechanicalBoss {
     /// @param breachSpeed                 出土突袭的水平初速度，单位格/刻。
     /// @param laserCycle                  体节激光齐射周期，单位刻。
     /// @param skyBurnSeconds              天空接触成功命中后的燃烧时间，单位秒。
-    /// @param specialCooldown             特殊攻击之间的巡航时间，单位 tick；直线冲刺与盘绕交替执行。
+    /// @param specialCooldown             两次特殊攻击之间的最短巡航时间，单位为刻。
     /// @param dashSpeed                   直线冲刺速度，单位格/tick；起步后不再追踪目标。
     /// @param coilDuration                包围攻击的总倒计时，包含追赶入场与收圈，单位 tick；240 tick 为 12 秒。
     /// @param coilSpeed                   盘绕沿圆周前进的速度，单位格/tick。

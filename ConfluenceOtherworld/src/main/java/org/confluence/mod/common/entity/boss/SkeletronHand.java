@@ -33,6 +33,8 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
     private static final double RETURN_MOMENTUM = 0.62D;
     /// 手臂回位时目标速度的混合权重。
     private static final double RETURN_TARGET_WEIGHT = 0.38D;
+    /// 追击时手掌最多落后肩部的距离，单位格，按体型缩放。
+    private static final double TRAIL_DISTANCE = 5.5;
     /// PREPARE 是手掌退到目标外侧的距离，PASS 是挥击越过目标后的距离，单位为方块。
     private static final double PREPARE_DISTANCE = 6.0;
     /// 拍击后手臂越过目标的预期距离，单位格。
@@ -169,16 +171,40 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
     }
 
     private void tickStandby(Skeletron master) {
-        slapTick = Math.min(slapInterval, slapTick + 1);
+        this.slapTick = Math.min(slapInterval, slapTick + 1);
+        if (master.isSpinning()) {
+            trailShoulder(master);
+            return;
+        }
         double maximumSpeed = master.isFtw() ? 2.0 : master.isExpert() ? 1.0 : 0.7;
         moveSmoothlyToward(getStandbyPosition(master), maximumSpeed);
+    }
+
+    /// 追击时以肩为支点，沿头部运动的反方向收臂。惯性只作用于相对位移，避免持续追击拉直关节。
+    private void trailShoulder(Skeletron master) {
+        Vec3 shoulder = getRootPosition(master);
+        Vec3 side = shoulder.subtract(master.position()).normalize();
+        Vec3 motion = master.getDeltaMovement();
+        double speed = motion.length();
+        double scale = master.getScale();
+        double drag = Math.min(1.0, speed / 0.45);
+        Vec3 rest = side.scale(2.5 - drag).add(0, -3.5 + drag * 1.5, 0);
+        Vec3 desired = rest.subtract(motion.normalize().scale(TRAIL_DISTANCE * drag)).scale(scale);
+        Vec3 offset = position().subtract(shoulder);
+        Vec3 relative = getDeltaMovement().subtract(motion).scale(0.55).add(desired.subtract(offset).scale(0.14));
+        Vec3 next = offset.add(relative).add(motion);
+        double limit = SkeletronArmPose.maximumReach(scale) * 0.9;
+        if (next.lengthSqr() > limit * limit) next = next.normalize().scale(limit);
+        Vec3 destination = shoulder.add(next);
+        setDeltaMovement(destination.subtract(position()));
+        setPos(destination);
     }
 
     private Vec3 getStandbyPosition(Skeletron master) {
         float yaw = master.getYRot() * Mth.DEG_TO_RAD;
         double side = getHandIndex() == 0 ? 1.0 : -1.0;
         double scale = master.getScale();
-        double vertical = (master.isSpinning() ? 4.0 : -3.5) * scale;
+        double vertical = -3.5 * scale;
         return master.position().add(Mth.cos(yaw) * 5.0 * side * scale, vertical, Mth.sin(yaw) * 5.0 * side * scale);
     }
 

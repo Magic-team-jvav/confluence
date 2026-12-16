@@ -30,11 +30,6 @@ public final class DeerclopsIcePillarRenderer extends GeoNormalRenderer<Deerclop
     }
 
     @Override
-    protected boolean usesInterpolatedLight(DeerclopsIcePillarProjectile entity) {
-        return true;
-    }
-
-    @Override
     protected void applyRotations(DeerclopsIcePillarProjectile entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick) {
         var direction = entity.getWaveDirection();
         float modelYaw = (float) Math.toDegrees(Math.atan2(-direction.x, -direction.z));
@@ -59,5 +54,4 @@ public final class DeerclopsIcePillarRenderer extends GeoNormalRenderer<Deerclop
         float disappearanceTime = 40.0F - appearanceDelay;
         model.getBone(boneName).ifPresent(bone -> bone.setHidden(age < appearanceDelay || age >= disappearanceTime));
     }
-
 }

@@ -53,7 +53,6 @@ import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.boss.BossMultiplayerEnhancement;
 import org.confluence.mod.common.entity.boss.BossOwnedEntity;
-import org.confluence.mod.common.entity.boss.TheDestroyer;
 import org.confluence.mod.common.entity.monster.Decayeder;
 import org.confluence.mod.common.entity.monster.DungeonSpirit;
 import org.confluence.mod.common.entity.monster.TheHungry;
@@ -358,7 +357,6 @@ public final class LivingEntityEvents {
             AchievementUtils.luckyBreak_watchYourStep(player, damageSource, attacker);
             BaseLanceItem.cancelSting(player);
             ModArmorBonus.beAttacked(player, damageSource);
-            TheDestroyer.recordPlayerDamage(player);
         }
         if (attacker instanceof ServerPlayer player) {
             ModArmorBonus.onAttacked(player, damageSource, victim);

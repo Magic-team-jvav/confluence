@@ -11,6 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.entity.PartHitTarget;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.GeoNormalModel;
@@ -71,12 +73,10 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
 
     @Override
     public void render(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        int light = packedLight;
-        if (usesInterpolatedLight(entity)) {
-            light = EntityLightSampler.sample(entity.getLightProbePosition(partialTick),
-                    pos -> getBlockLightLevel(entity, pos), pos -> getSkyLightLevel(entity, pos));
-        }
-        super.render(entity, yaw, partialTick, poseStack, buffers, light);
+        Vec3 center = entity.getPosition(partialTick).add(0, entity.getBbHeight() * 0.5, 0);
+        double width = Math.max(1, entity.getBbWidth());
+        AABB bounds = AABB.ofSize(center, width, Math.max(1, entity.getBbHeight()), width);
+        super.render(entity, yaw, partialTick, poseStack, buffers, sampleLight(entity, bounds));
     }
 
     @Override
@@ -105,9 +105,19 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         return needsFaceCulling;
     }
 
-    /// 仅由跨方块的长模型或分段实体显式启用，普通实体沿用原版单点光照。
-    protected boolean usesInterpolatedLight(T entity) {
-        return false;
+    protected final int sampleLight(T entity, Vec3 center) {
+        return sampleLight(entity, AABB.ofSize(center, 1, 1, 1));
+    }
+
+    protected final int sampleLight(T entity, AABB bounds) {
+        return EntityLightSampler.sample(
+                entity.level(), bounds,
+                pos -> getBlockLightLevel(entity, pos), pos -> getSkyLightLevel(entity, pos)
+        );
+    }
+
+    protected final void renderWithSampledLight(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+        super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
     }
 
     private static boolean needsFaceCulling(GeoBone bone) {

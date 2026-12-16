@@ -2,7 +2,8 @@ package org.confluence.mod.client.renderer.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 import java.util.function.ToIntFunction;
 
@@ -10,24 +11,34 @@ import java.util.function.ToIntFunction;
 public final class EntityLightSampler {
     private EntityLightSampler() {}
 
-    public static int sample(Vec3 position, ToIntFunction<BlockPos> blockLight, ToIntFunction<BlockPos> skyLight) {
-        double x = position.x - 0.5, y = position.y - 0.5, z = position.z - 0.5;
-        int bx = Mth.floor(x), by = Mth.floor(y), bz = Mth.floor(z);
-        double fx = x - bx, fy = y - by, fz = z - bz;
-        double block = 0.0, sky = 0.0;
+    /// 按各方块与模型的重叠体积插值。穿地时只有未被实心方块遮住的区域参与采光。
+    public static int sample(Level level, AABB bounds, ToIntFunction<BlockPos> blockLight, ToIntFunction<BlockPos> skyLight) {
+        double total = 0;
+        double block = 0;
+        double sky = 0;
         BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-        for (int dx = 0; dx < 2; dx++) {
-            for (int dy = 0; dy < 2; dy++) {
-                for (int dz = 0; dz < 2; dz++) {
-                    double weight = (dx == 0 ? 1.0 - fx : fx) * (dy == 0 ? 1.0 - fy : fy) * (dz == 0 ? 1.0 - fz : fz);
-                    if (weight == 0.0) continue;
-                    probe.set(bx + dx, by + dy, bz + dz);
+        for (int y = Mth.floor(bounds.minY); y < bounds.maxY; y++) {
+            double height = overlap(y, bounds.minY, bounds.maxY);
+            for (int x = Mth.floor(bounds.minX); x < bounds.maxX; x++) {
+                double area = height * overlap(x, bounds.minX, bounds.maxX);
+                for (int z = Mth.floor(bounds.minZ); z < bounds.maxZ; z++) {
+                    probe.set(x, y, z);
+                    if (level.getBlockState(probe).isSolidRender(level, probe)) {
+                        continue;
+                    }
+                    double weight = area * overlap(z, bounds.minZ, bounds.maxZ);
+                    total += weight;
                     block += blockLight.applyAsInt(probe) * weight;
                     sky += skyLight.applyAsInt(probe) * weight;
                 }
             }
         }
+        if (total == 0) return 0;
         // UV2 的两路坐标每级占十六单位，先乘再取整才能保留级间过渡。
-        return Mth.clamp((int) Math.round(block * 16.0), 0, 240) | Mth.clamp((int) Math.round(sky * 16.0), 0, 240) << 16;
+        return Mth.clamp((int) Math.round(block * 16.0 / total), 0, 240) | Mth.clamp((int) Math.round(sky * 16.0 / total), 0, 240) << 16;
+    }
+
+    private static double overlap(int cell, double min, double max) {
+        return Math.min(max, cell + 1) - Math.max(min, cell);
     }
 }

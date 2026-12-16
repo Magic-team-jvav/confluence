@@ -5,9 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
@@ -35,12 +33,9 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
     private static final double WRIST_GAP = 0.125;
 
     // 这些值只在模型没有可读顶点时使用；正常渲染会直接从烘焙网格求边界。
-    private static final SurfaceRange FALLBACK_PALM_SURFACE =
-            new SurfaceRange(-18.686 / 16.0, 13.170 / 16.0);
-    private static final SurfaceRange FALLBACK_FOREARM_SURFACE =
-            new SurfaceRange(21.670 / 16.0, 78.080 / 16.0);
-    private static final SurfaceRange FALLBACK_UPPER_ARM_SURFACE =
-            new SurfaceRange(92.670 / 16.0, 149.080 / 16.0);
+    private static final SurfaceRange FALLBACK_PALM_SURFACE = new SurfaceRange(-18.686 / 16.0, 13.170 / 16.0);
+    private static final SurfaceRange FALLBACK_FOREARM_SURFACE = new SurfaceRange(21.670 / 16.0, 78.080 / 16.0);
+    private static final SurfaceRange FALLBACK_UPPER_ARM_SURFACE = new SurfaceRange(92.670 / 16.0, 149.080 / 16.0);
 
     public SkeletronBossHandRenderer(EntityRendererProvider.Context context) {
         super(
@@ -48,47 +43,12 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
                 new ExplicitGeoModel<>(
                         Confluence.asResource("geo/entity/boss/skeletron_hand.geo.json"),
                         Confluence.asResource("textures/entity/boss/skeletron.png"),
-                        null),
-                false,
-                1.0F,
-                0.0F);
+                        null
+                ),
+                false, 1.0F, 0.0F
+        );
         this.shadowRadius = 0.5F;
     }
-
-    @Override
-    protected boolean usesInterpolatedLight(SkeletronHand hand) {
-        return true;
-    }
-
-    /// 各部位已使用世界空间坐标，不能再次叠加实体旋转。
-    @Override
-    protected void applyRotations(
-            SkeletronHand hand,
-            PoseStack poseStack,
-            float ageInTicks,
-            float rotationYaw,
-            float partialTick) {}
-
-    @Override
-    protected int getSkyLightLevel(SkeletronHand hand, BlockPos probe) {
-        int light = super.getSkyLightLevel(hand, probe);
-        int visibleHeight = Math.max(1, Mth.ceil(hand.getBbHeight()));
-        for (int offset = 1; offset <= visibleHeight; offset++) {
-            light = Math.max(light, hand.level().getBrightness(LightLayer.SKY, probe.above(offset)));
-        }
-        return light;
-    }
-
-    @Override
-    protected int getBlockLightLevel(SkeletronHand hand, BlockPos probe) {
-        int light = super.getBlockLightLevel(hand, probe);
-        int visibleHeight = Math.max(1, Mth.ceil(hand.getBbHeight()));
-        for (int offset = 1; offset <= visibleHeight; offset++) {
-            light = Math.max(light, hand.level().getBrightness(LightLayer.BLOCK, probe.above(offset)));
-        }
-        return light;
-    }
-
 
     @Override
     public void renderRecursively(
@@ -190,14 +150,10 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
         double palmForwardExtent = palmSurface.maximumX - palm.getPivotX() / 16.0;
         Vec3 palmSeam = palmPosition.add(distalDirection.scale(Math.max(0.0, palmForwardExtent)));
         Vec3 localPalm = palmPosition.subtract(entityPosition);
-        Vec3 localPalmSeam =
-                palmSeam.add(distalDirection.scale(WRIST_GAP)).subtract(entityPosition);
-        Vec3 localDistalElbow =
-                elbowPosition.add(distalDirection.scale(JOINT_OVERLAP)).subtract(entityPosition);
-        Vec3 localUpperElbow =
-                elbowPosition.subtract(upperDirection.scale(JOINT_OVERLAP)).subtract(entityPosition);
-        Vec3 localShoulder =
-                shoulderPosition.add(upperDirection.scale(JOINT_OVERLAP)).subtract(entityPosition);
+        Vec3 localPalmSeam = palmSeam.add(distalDirection.scale(WRIST_GAP)).subtract(entityPosition);
+        Vec3 localDistalElbow = elbowPosition.add(distalDirection.scale(JOINT_OVERLAP)).subtract(entityPosition);
+        Vec3 localUpperElbow = elbowPosition.subtract(upperDirection.scale(JOINT_OVERLAP)).subtract(entityPosition);
+        Vec3 localShoulder = shoulderPosition.add(upperDirection.scale(JOINT_OVERLAP)).subtract(entityPosition);
 
         // 手掌与前臂共用同一末端坐标系，腕部不会因各自选取“上方向”而发生滚转错位。
         renderBoneAtPivot(
@@ -220,7 +176,7 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
                 localDistalElbow,
                 forearmSurface,
                 distalBasis,
-                packedLight,
+                isReRender ? packedLight : sampleLight(hand, new AABB(armPose.palm(), armPose.elbow()).inflate(0.5)),
                 packedOverlay,
                 red,
                 green,
@@ -234,7 +190,7 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
                 localShoulder,
                 upperArmSurface,
                 upperBasis,
-                packedLight,
+                isReRender ? packedLight : sampleLight(hand, new AABB(armPose.shoulder(), armPose.elbow()).inflate(0.5)),
                 packedOverlay,
                 red,
                 green,
@@ -242,6 +198,10 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
                 alpha,
                 buffer);
     }
+
+    /// 各部位使用世界坐标，不再叠加实体旋转。
+    @Override
+    protected void applyRotations(SkeletronHand hand, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick) {}
 
     private void renderBoneAtPivot(
             PoseStack poseStack,
@@ -378,8 +338,7 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
             double pivotX = cube.pivot().x / 16.0;
             double pivotY = cube.pivot().y / 16.0;
             double pivotZ = cube.pivot().z / 16.0;
-            Quaternionf rotation =
-                    new Quaternionf()
+            Quaternionf rotation = new Quaternionf()
                             .rotationZ((float) cube.rotation().z)
                             .rotateY((float) cube.rotation().y)
                             .rotateX((float) cube.rotation().x);
@@ -388,8 +347,7 @@ public class SkeletronBossHandRenderer extends BossGeoRenderer<SkeletronHand> {
                     continue;
                 }
                 for (var vertex : quad.vertices()) {
-                    Vector3f point =
-                            new Vector3f(vertex.position()).sub((float) pivotX, (float) pivotY, (float) pivotZ);
+                    Vector3f point = new Vector3f(vertex.position()).sub((float) pivotX, (float) pivotY, (float) pivotZ);
                     rotation.transform(point);
                     point.add((float) pivotX, (float) pivotY, (float) pivotZ);
                     minimumX = Math.min(minimumX, point.x);

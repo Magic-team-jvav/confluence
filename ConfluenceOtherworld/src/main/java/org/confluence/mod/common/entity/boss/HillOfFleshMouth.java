@@ -35,9 +35,8 @@ public class HillOfFleshMouth extends HillOfFlesh.Part {
     }
 
     @Override
-    protected void tickPart(HillOfFlesh master) {
-        if (level().isClientSide) return;
-        if (master.isInitializing()) return;
+    protected void tickPart(HillOfFlesh master, @Nullable LivingEntity target) {
+        if (target == null) return;
 
         if (resolveHungry(master) != null) {
             return;
@@ -45,12 +44,12 @@ public class HillOfFleshMouth extends HillOfFlesh.Part {
         summonTimer--;
         if (summonTimer <= 0) {
             summonTimer = (master.isPhase2() ? PHASE_TWO_SUMMON_BASE_TICKS : PHASE_ONE_SUMMON_BASE_TICKS) + random.nextInt(SUMMON_VARIATION_TICKS);
-            spawnHungryIfAbsent(master);
+            spawnHungryIfAbsent(master, target);
         }
     }
 
     @Nullable
-    HillHungry spawnHungryIfAbsent(HillOfFlesh master) {
+    HillHungry spawnHungryIfAbsent(HillOfFlesh master, LivingEntity target) {
         HillHungry existing = resolveHungry(master);
         if (existing != null) {
             return existing;
@@ -63,8 +62,7 @@ public class HillOfFleshMouth extends HillOfFlesh.Part {
         if (hungry != null) {
             hungry.setPos(position());
             hungry.setMaster(master, getRelativeAnchor(master));
-            LivingEntity target = master.getTarget();
-            if (target != null) hungry.setTarget(target);
+            hungry.setTarget(target);
             if (serverLevel.addFreshEntity(hungry)) {
                 hungryUUID = hungry.getUUID();
             } else {

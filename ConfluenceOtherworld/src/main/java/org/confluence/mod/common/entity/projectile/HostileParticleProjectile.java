@@ -60,10 +60,12 @@ public final class HostileParticleProjectile extends StraightMonsterProjectile {
         this.variant = variant;
     }
 
-    /// 使用普通施法怪物的低速、有轻微散布参数瞄准目标。
     public void configure(Mob owner, LivingEntity target, float damage) {
+        configure(owner, owner.getEyePosition(), target, damage);
+    }
+
+    public void configure(Mob owner, Vec3 origin, LivingEntity target, float damage) {
         entityData.set(WATER_BOLT_VISUAL, variant == Variant.WATER_SPHERE && owner instanceof WaterBoltMimic);
-        Vec3 origin = owner.getEyePosition();
         Vec3 aim = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0).subtract(origin);
         configureAimed(owner, origin, aim, damage, VELOCITY, INACCURACY, variant.maximumLifetime());
         if (owner instanceof FireImp imp && imp.isWallServant()) {

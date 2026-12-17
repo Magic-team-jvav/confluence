@@ -27,8 +27,8 @@ public final class BossEntities {
     public static final RegistryObject<EntityType<KingSlime>> KING_SLIME = withAttributes(registerEntity("king_slime", "史莱姆王", EntityType.Builder.of(KingSlime::new, MobCategory.MONSTER).sized(3.0F, 3.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.boss().maxHealth(728).armor(5).armorToughness(2).attackDamage(17).followRange(100).attackKnockback(2.2)
                     .state(KingSlime.CombatPhase.NORMAL, state -> state
-                            .chargeSpeed(byDifficulty(1.1F, 1.35F, 1.55F, 1.8F)).attackCount(belowHealth(0.5F, 2, 1).expertOnly(1).asInt()))
-                    .bossBalance(new KingSlime.Balance(85, 3, 4))
+                            .chargeSpeed(byDifficulty(1.1F, 1.35F, 1.55F, 1.8F)))
+                    .bossBalance(new KingSlime.Balance(60, 24, 10, 3, 4))
                     .build());
     public static final RegistryObject<EntityType<CrownOfKingSlimeModelEntity>> CROWN_OF_KING_SLIME_MODEL = registerEntity("crown_of_king_slime_model", "史莱姆王王冠模型", EntityType.Builder.<CrownOfKingSlimeModelEntity>of(CrownOfKingSlimeModelEntity::new, MobCategory.MISC).sized(0.0F, 0.0F).clientTrackingRange(10));
 
@@ -58,7 +58,7 @@ public final class BossEntities {
                             .multiply(Attributes.ATTACK_DAMAGE, when(mob -> ((EyeOfCthulhu) mob).getCombatStage() == 2, belowHealth(0.04F, 11, 10), value(8)).divide(8))
                             .attribute(Attributes.ARMOR, when(mob -> ((EyeOfCthulhu) mob).getCombatStage() == 2, value(0), value(mob -> mob.getAttribute(Attributes.ARMOR).getBaseValue())))
                             .attribute(Attributes.ARMOR_TOUGHNESS, when(mob -> ((EyeOfCthulhu) mob).getCombatStage() == 2, 0, 2)))
-                    .bossBalance(new EyeOfCthulhu.Balance(100, 20, 10, 14, 20, 3, 20, 1.00, 1.50, 2.25))
+                    .bossBalance(new EyeOfCthulhu.Balance(100, 16, 18, 40, 12, 20, 3, 20, 1.00, 1.50, 2.25))
                     .build());
 
     public static final RegistryObject<EntityType<ServantOfCthulhu>> SERVANT_OF_CTHULHU = withAttributes(registerEntityWithEnglishName("servant_of_cthulhu", "克苏鲁之仆", "Servant of Cthulhu", EntityType.Builder.of(ServantOfCthulhu::new, MobCategory.MONSTER).sized(1.1F, 1.1F).clientTrackingRange(10)),
@@ -70,8 +70,8 @@ public final class BossEntities {
     public static final RegistryObject<EntityType<EaterOfWorlds>> EATER_OF_WORLDS = withAttributes(registerEntityWithEnglishName("eater_of_worlds", "世界吞噬怪", "Eater of Worlds", EntityType.Builder.of(EaterOfWorlds::new, MobCategory.MONSTER).sized(3.0F, 2.0F).clientTrackingRange(24).updateInterval(1)),
             () -> CreatureAttributeBuilder.boss().maxHealth(55).armor(2).armorToughness(0).attackDamage(13).followRange(300)
                     .state(EaterOfWorlds.BodySection.TAIL, state -> state.attackDamage(5).armor(5).attribute(Attributes.ARMOR_TOUGHNESS, 2))
-                    .projectile(ModEntities.VILE_SPIT_PROJECTILE, projectile -> projectile.damage(5))
-                    .bossBalance(new EaterOfWorlds.Balance(0.3F, 100, 120, 0.62, 300.0D))
+                    .projectile(ModEntities.VILE_SPIT_PROJECTILE, projectile -> projectile.damage(5).speed(1.0).inaccuracy(0))
+                    .bossBalance(new EaterOfWorlds.Balance(26, 20, 10, 24, 0.50, 0.25, 1.08, 15.0, 300.0))
                     .build());
     public static final RegistryObject<EntityType<BossWormPart>> EATER_OF_WORLDS_SEGMENT = withAttributes(registerEntity("boss_worm_segment", "世界吞噬者体节", EntityType.Builder.of(BossWormPart::new, MobCategory.MONSTER).sized(2.0F, 2.0F).clientTrackingRange(32).updateInterval(1).noSave()),
             () -> CreatureAttributeBuilder.boss().maxHealth(55).armor(3).armorToughness(1).attackDamage(6).followRange(300).build());
@@ -79,7 +79,7 @@ public final class BossEntities {
     // 猩红地区的克苏鲁之脑及幻象。视神经元见 MonsterEntities.VISUAL_NEURON。
     public static final RegistryObject<EntityType<BrainOfCthulhu>> BRAIN_OF_CTHULHU = withAttributes(registerEntityWithEnglishName("brain_of_cthulhu", "克苏鲁之脑", "Brain of Cthulhu", EntityType.Builder.of(BrainOfCthulhu::new, MobCategory.MONSTER).sized(4.0F, 4.0F).clientTrackingRange(10).updateInterval(1)),
             () -> CreatureAttributeBuilder.boss().maxHealth(553).armor(7).armorToughness(2).attackDamage(15).followRange(300).attackKnockback(2.5)
-                    .bossBalance(new BrainOfCthulhu.Balance(20, 60, 2, 0.3, 30, 10))
+                    .bossBalance(new BrainOfCthulhu.Balance(20, 60, 2, 0.55, 1.0, 0.25, 24, 10))
                     .build());
 
     public static final RegistryObject<EntityType<BrainFake>> BRAIN_FAKE = registerEntity("brain_fake", "克苏鲁之脑幻象", EntityType.Builder.of(BrainFake::new, MobCategory.MISC).sized(4.0F, 4.0F).clientTrackingRange(10).updateInterval(1).noSave());
@@ -87,12 +87,15 @@ public final class BossEntities {
     // 蜂王。召唤的小黄蜂见 MonsterEntities.LITTLE_HORNET。
     public static final RegistryObject<EntityType<QueenBee>> QUEEN_BEE = withAttributes(registerEntity("queen_bee", "蜂王", EntityType.Builder.of(QueenBee::new, MobCategory.MONSTER).sized(2.5F, 3.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.boss().maxHealth(1238).armor(4).armorToughness(1).attackDamage(15).followRange(300).attackKnockback(2)
-                    .state(QueenBee.CombatState.IDLE, state -> state.duration(50))
+                    .state(QueenBee.CombatState.IDLE, state -> state.duration(8))
                     .state(QueenBee.CombatState.SUMMONING_BEES, state -> state.duration(60).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.5).add(1)))
-                    .state(QueenBee.CombatState.SUMMONING_STINGERS, state -> state.duration(belowHealth(0.3F, 50, 60).asInt()))
-                    .state(QueenBee.CombatState.PRE_DASH_IDLE, state -> state.duration(20).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.5).add(1).scale(1.2)))
+                    .state(QueenBee.CombatState.SUMMONING_STINGERS, state -> state.duration(belowHealth(0.3F, 50, 60).asInt()).moveSpeed(1.0))
+                    .state(QueenBee.CombatState.PRE_DASH_IDLE, state -> state.duration(45).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.5).add(1).scale(1.2)))
                     .state(QueenBee.CombatState.PRE_DASH, state -> state.duration(value(15).subtract(value(mob -> ((QueenBee) mob).enrageStrength()).scale(3).floor()).atLeast(5).asInt()))
-                    .state(QueenBee.CombatState.DASHING, state -> state.duration(50).chargeSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.5).add(1).scale(2)).attackCount(mob -> ((QueenBee) mob).getDashCount()))
+                    .state(QueenBee.CombatState.DASHING, state -> state
+                            .duration(24)
+                            .chargeSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.25).add(1).scale(1.65))
+                            .attackCount(mob -> ((QueenBee) mob).getDashCount()))
                     .state(QueenBee.Temperament.CALM, state -> state
                             .armor(4, 9, healthLoss().expertOnly(0))
                             .armorToughness(1, 4, healthLoss().expertOnly(0))
@@ -104,7 +107,7 @@ public final class BossEntities {
                             .attackInterval(value(10).subtract(value(mob -> ((QueenBee) mob).enrageStrength()).scale(2).floor())
                                     .subtract(healthLoss().expertOnly(0).scale(3).floor()).atLeast(2).asInt()))
                     .projectile(ModEntities.HORNET_STINGER, projectile -> projectile.damage(12).speed(1).inaccuracy(5).lifetime(100))
-                    .bossBalance(new QueenBee.Balance(20, 10, 1.0))
+                    .bossBalance(new QueenBee.Balance(11.0, 10.0, 10))
                     .build());
 
     // 独眼巨鹿。这里登记冰刺、冰柱和暗影手的攻击参数。
@@ -114,7 +117,7 @@ public final class BossEntities {
                     .projectile(ModEntities.THROWN_ICE_PROJECTILE, projectile -> projectile.damage(19))
                     .projectile(ModEntities.SHADOW_HAND, projectile -> projectile.damage(11))
                     .projectile(ModEntities.ICE_PILLAR, projectile -> projectile.damage(14))
-                    .bossBalance(new DeerClops.Balance(20, 240, 50.0, 240, 13.333F, 5, 0.3))
+                    .bossBalance(new DeerClops.Balance(12, 240, 50.0, 240, 13.333F, 5, 20, 0.3))
                     .build());
 
     // 地牢的骷髅王、手部和地牢守卫。
@@ -123,7 +126,7 @@ public final class BossEntities {
                     .state(Skeletron.CombatState.FLOATING, state -> state
                             .armor(5, 11, value(mob -> ((Skeletron) mob).getRemainingHandCount()).expertOnly(0))
                             .armorToughness(2, 5, value(mob -> ((Skeletron) mob).getRemainingHandCount()).expertOnly(0))
-                            .duration(267))
+                            .duration(value(mob -> ((Skeletron) mob).getRemainingHandCount()).scale(90).add(87).asInt()))
                     .state(Skeletron.CombatState.SPINNING, state -> state
                             .armor(0, 11.25, value(mob -> ((Skeletron) mob).getRemainingHandCount()).expertOnly(0))
                             .armorToughness(0, 5, value(mob -> ((Skeletron) mob).getRemainingHandCount()).expertOnly(0))
@@ -131,12 +134,12 @@ public final class BossEntities {
                             .duration(133))
                     .state(Skeletron.CombatState.ENRAGED, state -> state.attackDamage(9999).armor(9999))
                     .projectile(ModEntities.SKELETRON_SKULL, projectile -> projectile.damage(18).speed(0.001).lifetime(100))
-                    .bossBalance(new Skeletron.Balance(20, 0.48))
+                    .bossBalance(new Skeletron.Balance(26, 0.27, 0.36, 1.15, 1.4))
                     .build());
 
     public static final RegistryObject<EntityType<SkeletronHand>> SKELETRON_HAND = withAttributes(registerEntity("skeletron_hand", "骷髅王之手", EntityType.Builder.of(SkeletronHand::new, MobCategory.MONSTER).sized(2.0F, 2.0F).clientTrackingRange(10).updateInterval(1).noSave()),
             () -> CreatureAttributeBuilder.boss().maxHealth(406).armor(7).armorToughness(2).attackDamage(12).followRange(300)
-                    .bossBalance(new SkeletronHand.Balance(45, 30, 6, 1.0, 1.2))
+                    .bossBalance(new SkeletronHand.Balance(45, 30, 16, 18.0, 1.0, 1.2))
                     .build());
 
     public static final RegistryObject<EntityType<DungeonGuardian>> DUNGEON_GUARDIAN = withAttributes(registerEntity("dungeon_guardian", "地牢守卫", EntityType.Builder.of(DungeonGuardian::new, MobCategory.MONSTER).sized(2.5F, 2.5F).clientTrackingRange(10).noSave()),

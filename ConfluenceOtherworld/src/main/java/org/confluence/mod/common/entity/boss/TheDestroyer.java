@@ -30,7 +30,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -77,7 +76,6 @@ public class TheDestroyer extends MechanicalBoss {
     private static final int TRANSITION_BAR_TICKS = (TRANSITION_BAR_FRAMES * TRANSITION_BAR_FRAME_MILLIS + 49) / 50;
     private static final EntityDataAccessor<Integer> SIDE_BEAM_SEED = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BEAM_TICK = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<BlockState> DEBRIS_STATE = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.BLOCK_STATE);
     private static final EntityDataAccessor<BlockPos> DEBRIS_ORIGIN = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> METAL = SynchedEntityData.defineId(TheDestroyer.class, EntityDataSerializers.BOOLEAN);
@@ -327,7 +325,6 @@ public class TheDestroyer extends MechanicalBoss {
         entityData.define(BEAM_TICK, -1);
         entityData.define(SIDE_BEAM_SEED, 0);
         entityData.define(MODE, Mode.GROUND.ordinal());
-        entityData.define(DEBRIS_STATE, Blocks.AIR.defaultBlockState());
         entityData.define(DEBRIS_ORIGIN, BlockPos.ZERO);
         entityData.define(METAL, false);
         entityData.define(ROLL, 0.0F);
@@ -1000,9 +997,8 @@ public class TheDestroyer extends MechanicalBoss {
                 BlockPos pos = hit.getBlockPos();
                 ServerLevel level = (ServerLevel) level();
                 if (LibUtils.hasChunkAt(level, pos)) {
-                    BlockState state = level.getBlockState(pos);
                     level.sendParticles(ParticleTypes.LARGE_SMOKE, end.x, end.y, end.z, 12, 1, 0.4, 1, 0.05);
-                    emitDebris(pos, state);
+                    emitDebris(pos);
                 }
             }
         }
@@ -1057,7 +1053,7 @@ public class TheDestroyer extends MechanicalBoss {
             if (LibUtils.hasChunkAt(level(), materialPos)) {
                 BlockState state = level().getBlockState(materialPos);
                 level().playSound(null, blockPosition(), state.getSoundType().getBreakSound(), SoundSource.HOSTILE, 0.25F, 0.8F);
-                if (crossing && !solid && !state.isAir()) emitDebris(materialPos, state);
+                if (crossing && !solid && !state.isAir()) emitDebris(materialPos);
                 if (crossing)
                     ((ServerLevel) level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), getX(), getY() + BODY_HEIGHT / 2, getZ(), 32, 2, 1.5, 2, 0.15);
             }
@@ -1070,7 +1066,7 @@ public class TheDestroyer extends MechanicalBoss {
                 if (!LibUtils.hasChunkAt(level(), surface)) break;
                 BlockState state = level().getBlockState(surface);
                 if (!state.getCollisionShape(level(), surface).isEmpty() && level().getBlockState(surface.above()).isAir()) {
-                    emitDebris(surface, state);
+                    emitDebris(surface);
                     break;
                 }
             }
@@ -1078,15 +1074,14 @@ public class TheDestroyer extends MechanicalBoss {
         wasSolid = solid;
     }
 
-    /// 仅发送表层方块的视觉副本，不破坏方块，也不请求加载区块。
-    private void emitDebris(BlockPos position, BlockState state) {
+    /// 只同步飞溅中心，方块模型由客户端从地形中读取。
+    private void emitDebris(BlockPos position) {
         if (tickCount - lastDebrisTick < DEBRIS_INTERVAL) return;
         lastDebrisTick = tickCount;
-        entityData.set(DEBRIS_STATE, state);
         entityData.set(DEBRIS_ORIGIN, position);
-        // 先同步来源状态和位置，再发事件，避免客户端沿用上一次的材质。
+        // 先同步出土位置，再通知客户端采样周围地形。
         ((ServerLevel) level()).getChunkSource().broadcastAndSend(this,
-                new ClientboundSetEntityDataPacket(getId(), entityData.getNonDefaultValues()));
+                new ClientboundSetEntityDataPacket(getId(), List.of(SynchedEntityData.DataValue.create(DEBRIS_ORIGIN, entityData.get(DEBRIS_ORIGIN)))));
         level().broadcastEntityEvent(this, DEBRIS_EVENT);
     }
 
@@ -1150,7 +1145,7 @@ public class TheDestroyer extends MechanicalBoss {
         } else if (level().isClientSide && event < 0 && -event < SEGMENT_COUNT) {
             body.getParts()[-event - 1].emitHurtSparks();
         } else if (level().isClientSide && event == DEBRIS_EVENT) {
-            DestroyerDebrisParticle.spawn(entityData.get(DEBRIS_ORIGIN), entityData.get(DEBRIS_STATE));
+            DestroyerDebrisParticle.spawn(entityData.get(DEBRIS_ORIGIN), BODY_WIDTH * 0.5);
         } else if (level().isClientSide && event == HURT_SPARK_EVENT) {
             MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level(), getBoundingBox().getCenter(),
                     Confluence.asResource("mechanical_boss_hurt_spark"),

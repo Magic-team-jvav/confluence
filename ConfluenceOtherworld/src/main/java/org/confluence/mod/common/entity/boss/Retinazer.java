@@ -385,19 +385,14 @@ public class Retinazer extends AbstractTwinEye {
                 brake();
                 beamDirection = aimAt(target);
                 updateBeam(beamDirection, true);
-                if (isClose(target)) beginCloseAttack(target);
-                else if (stateTicks >= TRACK_CHARGE_TICKS) enter(State.TRACK);
+                if (stateTicks >= TRACK_CHARGE_TICKS) enter(State.TRACK);
             }
             case TRACK -> {
                 brake();
-                if (isClose(target)) {
-                    beginCloseAttack(target);
-                } else {
-                    // 限制瞄准方向的变化速度，光束不会瞬间追上横移的目标。
-                    beamDirection = turnDirectionToward(beamDirection, aimAt(target), TRACK_TURN_DEGREES);
-                    damageBeam(beamDirection, 1.0F);
-                    if (stateTicks >= balance.trackTicks()) relocate();
-                }
+                // 追踪光束沿预警方向起射，横移躲避时只按限定角速度追踪。
+                beamDirection = turnDirectionToward(beamDirection, aimAt(target), TRACK_TURN_DEGREES);
+                damageBeam(beamDirection, 1.0F);
+                if (stateTicks >= balance.trackTicks()) relocate();
             }
             case SWEEP_CHARGE -> {
                 brake();
@@ -488,9 +483,13 @@ public class Retinazer extends AbstractTwinEye {
 
     // 联动可以跨形态配合，但只能由同组二阶段魔焰眼发起，且不打断正在释放的大招。
     boolean beginFlameCombo(Spazmatism flame) {
-        if (!canCoordinateAttack() || !flame.canCoordinateAttack() || !flame.isTransformed() || getPartner() != flame || !isAlive()
-                || getTarget() == null || isBeamAttack() || isDashCycle() || postDashVolley || distanceToSqr(flame) > COMBO_PARTNER_RANGE_SQUARED)
+        if (
+                !canCoordinateAttack() || !flame.canCoordinateAttack() || !flame.isTransformed() || getPartner() != flame
+                        || getTarget() == null || getTarget() != flame.getTarget() || distanceToSqr(flame) > COMBO_PARTNER_RANGE_SQUARED
+                        || isBeamAttack() || isDashCycle() || postDashVolley
+        ) {
             return false;
+        }
         followupTicks = 0;
         enter(State.COMBO_AIM);
         return true;
@@ -607,9 +606,6 @@ public class Retinazer extends AbstractTwinEye {
 
     private void clearBeam() {entityData.set(BEAM_LENGTH, 0.0F);}
 
-    @Override
-    protected void suspendCombatVisuals() {clearBeam();}
-
     /// 伤害和客户端模型使用同一条被方块截断的射线。
     private Vec3 updateBeam(Vec3 direction, boolean charging) {
         beamDirection = direction;
@@ -690,6 +686,7 @@ public class Retinazer extends AbstractTwinEye {
 
     @Override
     protected void resetCombatCycle() {
+        closeTarget = false;
         shots = 0;
         volleys = 0;
         sweeps = 0;

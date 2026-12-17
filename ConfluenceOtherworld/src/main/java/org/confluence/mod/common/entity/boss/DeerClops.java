@@ -16,14 +16,19 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.Target;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.common.entity.ai.EnemyWalkNodeEvaluator;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
@@ -34,21 +39,13 @@ import org.confluence.mod.common.entity.projectile.DeerclopsThrownIceProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 
 import java.util.function.IntFunction;
 
-/// 独眼巨鹿 Boss。
-///
-/// 战斗流程由服务端状态机统一驱动：首次锁定玩家时依次播放咆哮准备和持续咆哮，
-/// 随后在追击与冰击之间循环。冰击根据目标位置选择抛冰、暗影之手或地面冰柱；
-/// 玩家离得过远时 Boss 会停止攻击并进入无敌状态，避免远距离无风险消耗。
-///
-/// 远距离追击时可穿越障碍，不破坏环境；脱战仍由 {@link BaseBoss} 统一计时。
-/// 所有计时和弹幕生成都只在服务端执行，
-/// 客户端仅根据同步状态选择动画和无敌纹理。
 public class DeerClops extends BaseBoss {
     private static final EntityDataAccessor<Integer> DATA_COMBAT_STATE = SynchedEntityData.defineId(DeerClops.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FAR_INVULNERABLE = SynchedEntityData.defineId(DeerClops.class, EntityDataSerializers.BOOLEAN);
@@ -59,19 +56,17 @@ public class DeerClops extends BaseBoss {
     private static final RawAnimation ROAR = RawAnimation.begin().thenPlay("Roar");
     private static final RawAnimation ROARING = RawAnimation.begin().thenLoop("Roaring");
 
-    /// 首次锁定目标后的咆哮预备与正式咆哮各持续的时间，单位 tick。
+    /// 首次锁定目标后的咆哮预备与正式咆哮各持续的时间，单位为刻。
     private static final int INTRO_STAGE_TICKS = 10;
-    /// 进入冰击动作到生成冰刺、抛冰或暗影之手的等待时间，单位 tick。
+    /// 进入冰击动作到生成冰刺、抛冰或暗影之手的等待时间，单位为刻。
     private static final int ATTACK_WINDUP_TICKS = 12;
-    /// 一次冰击动作的最短总时间，单位 tick；必须不小于蓄力时间。
+    /// 一次冰击动作的最短总时间，单位为刻；必须不小于蓄力时间。
     private static final int ATTACK_TOTAL_TICKS = 15;
-    /// 一次冰击结束到允许再次开始攻击的基础间隔，单位 tick。
+    /// 一次冰击结束到允许再次开始攻击的基础间隔，单位为刻。
     private static final int ATTACK_COOLDOWN_TICKS = 30;
-    /// 冰刺波逐 tick 扩张的轮数；最后一轮向前延伸约 27 格。
-    private static final int ICE_WAVE_STEPS = 16;
     /// 追击时水平位移持续不足阈值多少 tick 后尝试越障跳跃。
     private static final int STUCK_TICKS_BEFORE_JUMP = 8;
-    /// 一次越障跳跃后再次允许跳跃的间隔，单位 tick。
+    /// 一次越障跳跃后再次允许跳跃的间隔，单位为刻。
     private static final int TRAVERSAL_JUMP_COOLDOWN = 12;
     /// 停止向目标靠近、转为原地面向目标的距离，单位格，按三维距离计算。
     private static final double PREFERRED_RANGE = 7.0;
@@ -82,23 +77,23 @@ public class DeerClops extends BaseBoss {
     /// 正常攻击与远距无敌的边界，单位格；超过时停止攻击并进入无敌状态。
     private static final double MAXIMUM_ATTACK_RANGE = 30.0;
     /// 近身冰刺与远程抛冰的水平距离分界，单位格。
-    private static final double THROWN_ICE_RANGE = 14.0;
-    /// 穿墙追击要求的连续水平停滞时间，单位 tick；同时要求视线受阻或目标明显高于巨鹿。
+    private static final double THROWN_ICE_RANGE = 12.0;
+    /// 穿墙追击要求的连续水平停滞时间，单位为刻；同时要求视线受阻或目标明显高于巨鹿。
     private static final int PHASE_STUCK_TICKS = 20;
     /// 近身目标高于巨鹿多少格时改用暗影之手，单位格。
     private static final double SHADOW_HAND_HEIGHT = 5.0;
-    /// 越障跳跃设置的最低竖直初速度，单位格/tick。
+    /// 越障跳跃设置的最低竖直初速度，单位为格/刻。
     private static final double TRAVERSAL_JUMP_SPEED = 0.85;
-    /// 越障跳跃补足的水平前进速度，单位格/tick。
+    /// 越障跳跃补足的水平前进速度，单位为格/刻。
     private static final double TRAVERSAL_FORWARD_SPEED = 0.28;
 
-    /// 持续咆哮开始后施加缓慢的时刻，单位 tick。
+    /// 持续咆哮开始后施加缓慢的时刻，单位为刻。
     private static final int ROAR_SLOW_APPLY_TICK = 10;
-    /// 持续咆哮动作的时长，单位 tick。
+    /// 持续咆哮动作的时长，单位为刻。
     private static final int ROAR_DURATION_TICKS = 20;
     /// 专家模式被动暗影手搜索玩家的距离，单位格。
     private static final double PASSIVE_HAND_TARGET_RANGE = 75.0;
-    /// 被动暗影手按玩家当前速度预测位置的时间，单位 tick。
+    /// 被动暗影手按玩家当前速度预测位置的时间，单位为刻。
     private static final double PASSIVE_HAND_LEAD_TICKS = 10.0;
     /// 主动暗影手第一轮出生点与目标的水平距离，单位格。
     private static final double SHADOW_HAND_FORMATION_RADIUS = 4.5;
@@ -106,10 +101,6 @@ public class DeerClops extends BaseBoss {
     private static final float COMBAT_TURN_DEGREES = 30.0F;
     /// 视线受阻判据之外，目标高于巨鹿多少格也允许穿墙追击。
     private static final double PHASE_TARGET_HEIGHT = 3.0;
-    /// 冰刺近身冲击向水平两侧扩张的碰撞范围，单位格。
-    private static final double FEET_HIT_PADDING = 0.75;
-    /// 冰刺近身冲击的碰撞高度，单位格。
-    private static final double FEET_HIT_HEIGHT = 2.2;
 
     /// 被动暗影手随机使用的外观或攻击变体数量。
     private static final int PASSIVE_HAND_VARIANTS = 3;
@@ -118,10 +109,9 @@ public class DeerClops extends BaseBoss {
     private int stateTicks;
     private int attackCooldown;
     private boolean introComplete;
-    private int iceWaveStep = -1;
+    private int elevatedTicks;
     private int iceAttackCount;
-    private Vec3 iceWaveOrigin = Vec3.ZERO;
-    private Vec3 iceWaveDirection = Vec3.ZERO;
+    private Vec3 throwTarget = Vec3.ZERO;
     private Vec3 attackFacingDirection = new Vec3(0.0, 0.0, 1.0);
     private float attackFacingYaw;
     private Vec3 lastSolidPosition;
@@ -138,6 +128,139 @@ public class DeerClops extends BaseBoss {
         super(type, level);
         this.xpReward = 1500;
         setMaxUpStep(1.0F);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new GroundPathNavigation(this, level) {
+            @Override
+            protected PathFinder createPathFinder(int maxVisitedNodes) {
+                nodeEvaluator = new DeerClopsNodeEvaluator();
+                return new PathFinder(nodeEvaluator, maxVisitedNodes);
+            }
+        };
+    }
+
+    /// 寻路节点表示占地的最小角，移动控制会加回半个占地宽度。起点和终点都按实体中心对齐。
+    private static final class DeerClopsNodeEvaluator extends EnemyWalkNodeEvaluator {
+        @Override
+        protected Node getStartNode(BlockPos pos) {
+            double offset = (entityWidth - 1) * 0.5;
+            BlockPos start = BlockPos.containing(mob.getX() - offset, pos.getY(), mob.getZ() - offset);
+            return super.getStartNode(canStartAt(start) ? start : pos);
+        }
+
+        @Override
+        public Target getGoal(double x, double y, double z) {
+            double offset = (entityWidth - 1) * 0.5;
+            return super.getGoal(x - offset, y, z - offset);
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!isAlive() || level().isClientSide) {
+            return;
+        }
+        if (traversalJumpCooldown > 0) {
+            this.traversalJumpCooldown--;
+        }
+
+        LivingEntity target = getTarget();
+        if (target == null || !target.isAlive()) {
+            tickWithoutCombatTarget();
+            return;
+        }
+
+        if (!introComplete) {
+            tickIntro();
+            return;
+        }
+        tickPassiveShadowHands();
+        tickCombat(target);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("IntroComplete", introComplete);
+        tag.putInt("AttackCooldown", attackCooldown);
+        tag.putInt("ElevatedTicks", elevatedTicks);
+        tag.putInt("IceAttackCount", iceAttackCount);
+        tag.putInt("PassiveHandTicks", passiveHandTicks);
+        tag.putInt("PassiveHandWave", passiveHandWave);
+        tag.putInt("RoarCooldown", roarCooldown);
+        tag.putInt("TraversalJumpCooldown", traversalJumpCooldown);
+        tag.putFloat("AttackFacingYaw", attackFacingYaw);
+        saveVector(tag, "ThrowTarget", throwTarget);
+        saveVector(tag, "AttackFacingDirection", attackFacingDirection);
+        tag.putInt("State", getCombatState().ordinal());
+        tag.putInt("StateTicks", stateTicks);
+        tag.putBoolean("Phasing", noPhysics);
+        if (lastSolidPosition != null) saveVector(tag, "Solid", lastSolidPosition);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("IntroComplete")) {
+            this.introComplete = tag.getBoolean("IntroComplete");
+            this.attackCooldown = tag.getInt("AttackCooldown");
+            this.elevatedTicks = tag.getInt("ElevatedTicks");
+            this.iceAttackCount = tag.getInt("IceAttackCount");
+            this.passiveHandTicks = tag.getInt("PassiveHandTicks");
+            this.passiveHandWave = tag.getInt("PassiveHandWave");
+            this.roarCooldown = tag.getInt("RoarCooldown");
+            this.traversalJumpCooldown = tag.getInt("TraversalJumpCooldown");
+            this.attackFacingYaw = tag.getFloat("AttackFacingYaw");
+            this.throwTarget = loadVector(tag, "ThrowTarget");
+            this.attackFacingDirection = loadVector(tag, "AttackFacingDirection");
+            setCombatState(CombatState.fromOrdinal(tag.getInt("State")));
+            this.stateTicks = tag.getInt("StateTicks");
+            this.noPhysics = tag.getBoolean("Phasing");
+            setNoGravity(noPhysics);
+            if (tag.contains("SolidX")) this.lastSolidPosition = loadVector(tag, "Solid");
+        }
+    }
+
+    public boolean isFarForInvulnerable() {
+        return entityData.get(DATA_FAR_INVULNERABLE);
+    }
+
+    public CombatState getCombatState() {
+        int state = entityData.get(DATA_COMBAT_STATE);
+        return CombatState.fromOrdinal(state);
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return isFarForInvulnerable()
+                && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || super.isInvulnerableTo(source);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "Controller", 5, state -> state.setAndContinue(switch (getCombatState()) {
+            case ROAR, SHADOW_HAND -> ROAR;
+            case ROARING -> ROARING;
+            case ATTACK, THROW -> ICE;
+            case IDLE, CHASE -> state.isMoving() ? WALK : STAND;
+        })));
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel serverLevel && !isAlive() && shouldShowMessage()) {
+            if (serverLevel.getDifficulty() != Difficulty.PEACEFUL && tryBeginDeathRewardSettlement()) {
+                KillBoard.INSTANCE.defeat(getType());
+                for (var player : getOnlineCombatParticipants()) {
+                    TreasureBagItem.createItemEntity(this, player);
+                }
+            }
+        }
     }
 
     @Override
@@ -161,40 +284,30 @@ public class DeerClops extends BaseBoss {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (!isAlive() || level().isClientSide) {
-            return;
-        }
-        if (traversalJumpCooldown > 0) {
-            traversalJumpCooldown--;
-        }
+    protected SoundEvent getAmbientSound() {
+        return ModSoundEvents.DEERCLOPS_SCREAM.get();
+    }
 
-        tickIceWave();
-        LivingEntity target = getTarget();
-        if (target == null || !target.isAlive()) {
-            tickWithoutCombatTarget();
-            return;
-        }
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSoundEvents.DEERCLOPS_HIT.get();
+    }
 
-        if (!introComplete) {
-            tickIntro();
-            return;
-        }
-        tickPassiveShadowHands();
-        tickCombat(target);
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSoundEvents.DEERCLOPS_DEATH.get();
     }
 
     /// 按血量缩短暗影手间隔；多人按轮次分组，避免同一刻向所有玩家堆叠弹幕。
     private void tickPassiveShadowHands() {
         if (!isExpert() || !(level() instanceof ServerLevel serverLevel)) {
-            passiveHandTicks = 0;
+            this.passiveHandTicks = 0;
             return;
         }
         int interval = Math.round(balance.passiveHandBaseInterval() + balance.passiveHandBaseInterval() * getHealth() / getMaxHealth());
-        if (++passiveHandTicks < interval) return;
-        passiveHandTicks = 0;
-        passiveHandWave = (passiveHandWave + 1) % 3;
+        if (++this.passiveHandTicks < interval) return;
+        this.passiveHandTicks = 0;
+        this.passiveHandWave = (passiveHandWave + 1) % 3;
         for (Player player : serverLevel.players()) {
             if (!isValidCurrentCombatPlayer(player) || distanceToSqr(player) > PASSIVE_HAND_TARGET_RANGE * PASSIVE_HAND_TARGET_RANGE
                     || Math.floorMod(player.getId(), 3) != passiveHandWave) continue;
@@ -202,7 +315,8 @@ public class DeerClops extends BaseBoss {
             if (hand == null) continue;
             Vec3 center = player.getBoundingBox().getCenter();
             Vec3 origin = findShadowHandOrigin(center, 0, random.nextDouble() * Math.PI * 2.0, hand);
-            Vec3 predicted = center.add(player.getDeltaMovement().scale(PASSIVE_HAND_LEAD_TICKS));
+            if (origin == null) continue;
+            Vec3 predicted = center.add(player.getKnownMovement().scale(PASSIVE_HAND_LEAD_TICKS));
             hand.configurePassive(this, origin, predicted.subtract(origin),
                     (float) getAttributeValue(Attributes.ATTACK_DAMAGE), random.nextInt(PASSIVE_HAND_VARIANTS) + 1);
             if (!serverLevel.addFreshEntity(hand)) hand.discard();
@@ -218,15 +332,15 @@ public class DeerClops extends BaseBoss {
             setCombatState(CombatState.ROAR);
             return;
         }
-        if (++stateTicks < INTRO_STAGE_TICKS) {
+        if (++this.stateTicks < INTRO_STAGE_TICKS) {
             return;
         }
         if (state == CombatState.ROAR) {
             setCombatState(CombatState.ROARING);
         } else {
-            introComplete = true;
+            this.introComplete = true;
             applyRoarSlow();
-            attackCooldown = ATTACK_COOLDOWN_TICKS;
+            this.attackCooldown = ATTACK_COOLDOWN_TICKS;
             setCombatState(CombatState.CHASE);
         }
     }
@@ -240,31 +354,35 @@ public class DeerClops extends BaseBoss {
     }
 
     private void tickCombat(LivingEntity target) {
-        if (getCombatState() == CombatState.ROARING) {
-            navigation.stop();
-            if (++stateTicks == ROAR_SLOW_APPLY_TICK) applyRoarSlow();
-            if (stateTicks >= ROAR_DURATION_TICKS) setCombatState(CombatState.CHASE);
-            return;
-        }
-        if (--roarCooldown <= 0 && getCombatState() == CombatState.CHASE) {
-            roarCooldown = balance.roarIntervalTicks();
-            setCombatState(CombatState.ROARING);
-            playSound(ModSoundEvents.ROAR.get());
-            return;
-        }
         double distanceSqr = distanceToSqr(target);
         boolean outsideAttackRange = distanceSqr > MAXIMUM_ATTACK_RANGE * MAXIMUM_ATTACK_RANGE;
         setFarInvulnerable(outsideAttackRange);
+        boolean elevated = !outsideAttackRange && target.getY() - getY() > SHADOW_HAND_HEIGHT;
+        this.elevatedTicks = elevated ? elevatedTicks + 1 : 0;
+        if (attackCooldown > 0) this.attackCooldown--;
+        if (roarCooldown > 0) this.roarCooldown--;
+
+        if (getCombatState() == CombatState.ROARING) {
+            navigation.stop();
+            if (++this.stateTicks == ROAR_SLOW_APPLY_TICK) applyRoarSlow();
+            if (stateTicks >= ROAR_DURATION_TICKS) setCombatState(CombatState.CHASE);
+            return;
+        }
+        CombatState state = getCombatState();
+        if (state == CombatState.ATTACK || state == CombatState.THROW || state == CombatState.SHADOW_HAND) {
+            tickAttack(state, target);
+            return;
+        }
         boolean blockedPursuit = stuckTicks >= PHASE_STUCK_TICKS
                 && (!getSensing().hasLineOfSight(target) || target.getY() - getY() > PHASE_TARGET_HEIGHT);
         if (noPhysics || distanceSqr > PHASE_START_RANGE * PHASE_START_RANGE && blockedPursuit) {
-            if (!noPhysics && level().noCollision(this)) lastSolidPosition = position();
+            if (!noPhysics && level().noCollision(this)) this.lastSolidPosition = position();
             if (distanceSqr <= PHASE_END_RANGE * PHASE_END_RANGE && level().noCollision(this)) {
                 finishPhasing();
             } else {
                 navigation.stop();
                 resetTraversalTracking();
-                noPhysics = true;
+                this.noPhysics = true;
                 setNoGravity(true);
                 setCombatState(CombatState.CHASE);
                 Vec3 direction = target.position().subtract(position()).normalize();
@@ -274,40 +392,77 @@ public class DeerClops extends BaseBoss {
             }
         }
 
-        if (getCombatState() == CombatState.ATTACK) {
-            navigation.stop();
-            resetTraversalTracking();
-            applyLockedAttackFacing();
-            var parameters = stateParameters(CombatState.ATTACK);
-            int windup = parameters.behavior().windupTicksOr(ATTACK_WINDUP_TICKS);
-            if (++stateTicks == windup) {
-                performIceAttack(target);
-            }
-            if (stateTicks >= Math.max(windup, parameters.durationOr(ATTACK_TOTAL_TICKS))) {
-                attackCooldown = parameters.attackIntervalOr(ATTACK_COOLDOWN_TICKS);
-                setCombatState(CombatState.CHASE);
-            }
-            return;
-        }
-
         setCombatState(CombatState.CHASE);
         setXRot(0.0F);
         if (distanceSqr > PREFERRED_RANGE * PREFERRED_RANGE) {
             boolean pathStarted = navigation.moveTo(target, 1.0);
-            tryTraversalJump(target, pathStarted);
+            if (tryTraversalJump(target, pathStarted)) return;
         } else {
             navigation.stop();
             resetTraversalTracking();
             faceCombatDirection(target.position().subtract(position()).multiply(1.0, 0.0, 1.0), COMBAT_TURN_DEGREES, 0.0F);
         }
-        if (outsideAttackRange) {
+        if (outsideAttackRange || !onGround()) return;
+        if (roarCooldown == 0) {
+            this.roarCooldown = balance.roarIntervalTicks();
+            this.iceAttackCount = 0;
+            navigation.stop();
+            setCombatState(CombatState.ROARING);
+            playSound(ModSoundEvents.ROAR.get());
             return;
         }
-        if (attackCooldown > 0) {
-            attackCooldown--;
+        if (attackCooldown > 0) return;
+
+        Vec3 offset = target.position().subtract(position());
+        double distance = offset.horizontalDistance();
+        if (elevated && distance < THROWN_ICE_RANGE && elevatedTicks < balance.highTargetTicks())
+            return;
+        navigation.stop();
+        lockAttackFacing(target);
+        if (elevatedTicks >= balance.highTargetTicks()) {
+            setCombatState(CombatState.SHADOW_HAND);
+            playSound(ModSoundEvents.ROAR.get());
+        } else if (distance >= THROWN_ICE_RANGE || offset.y < -SHADOW_HAND_HEIGHT) {
+            this.throwTarget = target.getBoundingBox().getCenter();
+            setCombatState(CombatState.THROW);
         } else {
-            lockAttackFacing(target);
             setCombatState(CombatState.ATTACK);
+        }
+    }
+
+    private void tickAttack(CombatState state, LivingEntity target) {
+        navigation.stop();
+        resetTraversalTracking();
+        applyLockedAttackFacing();
+        var parameters = stateParameters(CombatState.ATTACK);
+        int windup = parameters.behavior().windupTicksOr(ATTACK_WINDUP_TICKS);
+        if (++this.stateTicks == windup) {
+            switch (state) {
+                case ATTACK -> {
+                    if (!onGround()) {
+                        setCombatState(CombatState.CHASE);
+                        return;
+                    }
+                    spawnIceWave(attackFacingDirection);
+                    if (++this.iceAttackCount == 3) {
+                        spawnIceWave(attackFacingDirection.reverse());
+                        this.iceAttackCount = 0;
+                    }
+                }
+                case THROW -> {
+                    this.iceAttackCount = 0;
+                    spawnThrownIce();
+                }
+                case SHADOW_HAND -> {
+                    this.iceAttackCount = 0;
+                    this.elevatedTicks = 0;
+                    spawnShadowHands(target);
+                }
+            }
+        }
+        if (stateTicks >= Math.max(windup, parameters.durationOr(ATTACK_TOTAL_TICKS))) {
+            this.attackCooldown = parameters.attackIntervalOr(ATTACK_COOLDOWN_TICKS);
+            setCombatState(CombatState.CHASE);
         }
     }
 
@@ -317,104 +472,63 @@ public class DeerClops extends BaseBoss {
             direction = getLookAngle().multiply(1.0, 0.0, 1.0);
         }
         if (direction.lengthSqr() >= 1.0E-6) {
-            attackFacingDirection = direction.normalize();
-            attackFacingYaw = (float) Math.toDegrees(Math.atan2(-attackFacingDirection.x, attackFacingDirection.z));
+            this.attackFacingDirection = direction.normalize();
+            this.attackFacingYaw = (float) Math.toDegrees(Math.atan2(-attackFacingDirection.x, attackFacingDirection.z));
         } else {
-            attackFacingYaw = getYRot();
+            this.attackFacingYaw = getYRot();
         }
         applyLockedAttackFacing();
     }
 
     private void applyLockedAttackFacing() {
         LibEntityUtils.setEntityYaw(this, attackFacingYaw);
-        yRotO = attackFacingYaw;
-        yBodyRotO = attackFacingYaw;
-        yHeadRotO = attackFacingYaw;
+        this.yRotO = attackFacingYaw;
+        this.yBodyRotO = attackFacingYaw;
+        this.yHeadRotO = attackFacingYaw;
     }
 
-    private AttackResult performIceAttack(LivingEntity target) {
-        Vec3 horizontalOffset = target.position().subtract(position()).multiply(1.0, 0.0, 1.0);
-        if (horizontalOffset.length() >= THROWN_ICE_RANGE) {
-            return new AttackResult(AttackPattern.THROWN_ICE, spawnThrownIce());
-        } else if (target.getY() - getY() > SHADOW_HAND_HEIGHT) {
-            return new AttackResult(AttackPattern.SHADOW_HAND, spawnShadowHands(target));
-        } else {
-            beginIcePillarWave(attackFacingDirection);
-            return new AttackResult(AttackPattern.ICE_PILLAR, 0);
+    private void spawnThrownIce() {
+        Vec3 origin = position().add(attackFacingDirection.scale(getBbWidth() * 0.5)).add(0, 1.5, 0);
+        for (int i = 0; i < balance.thrownIceCount(); i++) {
+            DeerclopsThrownIceProjectile ice = ModEntities.THROWN_ICE_PROJECTILE.get().create(level());
+            if (ice == null) continue;
+            Vec3 landing = throwTarget.add(random.nextDouble() * 8 - 4, 0, random.nextDouble() * 8 - 4);
+            ice.configure(this, origin, landing, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+            level().addFreshEntity(ice);
         }
     }
 
-    private int spawnThrownIce() {
-        int spawned = 0;
-        for (int index = 0; index < balance.thrownIceCount(); index++) {
-            DeerclopsThrownIceProjectile projectile = ModEntities.THROWN_ICE_PROJECTILE.get().create(level());
-            if (projectile == null) {
-                continue;
-            }
-            Vec3 origin = position().add(random.nextDouble() * 2.0 - 1.0, random.nextDouble() * 2.0 + 1.0, random.nextDouble() * 2.0 - 1.0);
-            projectile.configure(this, origin, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
-            if (level().addFreshEntity(projectile)) {
-                spawned++;
-            }
-        }
-        return spawned;
-    }
-
-    private int spawnShadowHands(LivingEntity target) {
-        Vec3 center = target.position();
+    private void spawnShadowHands(LivingEntity target) {
+        Vec3 center = target.getBoundingBox().getCenter();
         double formationRotation = random.nextDouble() * Math.PI * 2.0;
-        int spawned = 0;
         for (int index = 0; index < balance.shadowHandCount(); index++) {
             DeerclopsShadowHandProjectile projectile = ModEntities.SHADOW_HAND.get().create(level());
             if (projectile == null) {
                 continue;
             }
             Vec3 origin = findShadowHandOrigin(center, index, formationRotation, projectile);
+            if (origin == null) continue;
             Vec3 direction = center.subtract(origin);
             projectile.configure(this, origin, direction, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
-            if (level().addFreshEntity(projectile)) {
-                spawned++;
-            }
+            level().addFreshEntity(projectile);
         }
-        return spawned;
     }
 
-    /// 为暗影之手寻找不会一生成就卡进方块的位置。
-    ///
-    /// 随机球面点靠近洞壁或地面时可能使黑手生成后立刻撞墙消失。
-    /// 因此先尝试球面取点，再退回五个均匀方向并逐格上移，保证一次攻击稳定形成
-    /// 五向包夹，同时仍保持方向在生成时锁定、之后不自动追踪。
-    private Vec3 findShadowHandOrigin(Vec3 center, int handIndex, double formationRotation, DeerclopsShadowHandProjectile projectile) {
-        double formationAngle = formationRotation + handIndex * Math.PI * 0.5;
-        Vec3 formationOrigin = center.add(Math.cos(formationAngle) * SHADOW_HAND_FORMATION_RADIUS, handIndex % 2 == 0 ? 2.0 : -2.0, Math.sin(formationAngle) * SHADOW_HAND_FORMATION_RADIUS);
-        projectile.setPos(formationOrigin);
-        if (isUsableShadowHandOrigin(projectile, formationOrigin)) {
-            return formationOrigin;
-        }
-
-        for (int attempt = 0; attempt < 12; attempt++) {
-            Vec3 origin = center.add(randomSphereOffset(5.0));
+    // 优先按圆周均分方位，洞壁遮挡时再从邻近高度和球面取点。
+    private @Nullable Vec3 findShadowHandOrigin(Vec3 center, int handIndex, double formationRotation, DeerclopsShadowHandProjectile projectile) {
+        double angle = formationRotation + handIndex * Math.PI * 2.0 / balance.shadowHandCount();
+        Vec3 radial = new Vec3(Math.cos(angle), 0, Math.sin(angle)).scale(SHADOW_HAND_FORMATION_RADIUS);
+        for (int attempt = 0; attempt < 5; attempt++) {
+            Vec3 origin = center.add(radial).add(0, (handIndex % 2 == 0 ? 1 : -1) * 2.0 + attempt, 0);
             projectile.setPos(origin);
-            if (isUsableShadowHandOrigin(projectile, origin)) {
-                return origin;
-            }
+            if (isUsableShadowHandOrigin(projectile, origin)) return origin;
         }
-
-        double angle = handIndex * Math.PI * 2.0 / 5.0;
-        Vec3 fallback = center.add(Math.cos(angle) * 5.0, 2.0, Math.sin(angle) * 5.0);
-        for (int upward = 0; upward < 6; upward++) {
-            Vec3 candidate = fallback.add(0.0, upward, 0.0);
-            projectile.setPos(candidate);
-            if (isUsableShadowHandOrigin(projectile, candidate)) {
-                return candidate;
-            }
+        for (int attempt = 0; attempt < 12; attempt++) {
+            Vec3 origin = center.add(randomSphereOffset(SHADOW_HAND_FORMATION_RADIUS));
+            projectile.setPos(origin);
+            if (isUsableShadowHandOrigin(projectile, origin)) return origin;
         }
-
-        /// 测试结构边缘或极窄洞穴中，目标所在区块可能是唯一已加载区块。
-        /// 最终回退必须留在目标正上方，而不能重新返回已经判定为未加载的方位点。
-        Vec3 verticalFallback = center.add((handIndex - 1.5) * 0.35, 3.0 + handIndex * 0.4, 0.0);
-        projectile.setPos(verticalFallback);
-        return verticalFallback;
+        return null;
     }
 
     private boolean isUsableShadowHandOrigin(DeerclopsShadowHandProjectile projectile, Vec3 origin) {
@@ -429,114 +543,21 @@ public class DeerClops extends BaseBoss {
         return new Vec3(Math.cos(azimuth) * horizontal * radius, cosine * radius, Math.sin(azimuth) * horizontal * radius);
     }
 
-    private void beginIcePillarWave(Vec3 horizontalOffset) {
-        iceAttackCount++;
-        Vec3 direction = horizontalOffset.normalize();
-        if (direction.lengthSqr() < 1.0E-4) {
-            direction = getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
-        }
-        if (direction.lengthSqr() < 1.0E-4) {
-            direction = new Vec3(0.0, 0.0, 1.0);
-        }
-        iceWaveOrigin = position();
-        iceWaveDirection = direction;
-        iceWaveStep = 0;
-        DeerclopsIcePillarProjectile waveModel = ModEntities.ICE_PILLAR.get().create(level());
-        if (waveModel != null) {
-            // 模型原点后方仍有约一格长的近端冰刺；放到碰撞箱外，避免整道冰墙从巨鹿体内长出。
-            double visualStart = getBbWidth() * 0.5 + 1.0;
-            waveModel.configureWaveModel(this, position().add(direction.scale(visualStart)), direction);
-            level().addFreshEntity(waveModel);
-        }
-    }
-
-    private void tickIceWave() {
-        if (iceWaveStep < 0) {
-            return;
-        }
-        // 原作每第三次冰刺向两侧展开，近身玩家此时也会受到足下冲击。
-        if (iceWaveStep == 0 && iceAttackCount % 3 == 0) {
-            AABB body = getBoundingBox();
-            AABB feet = new AABB(body.minX - FEET_HIT_PADDING, body.minY - 0.1, body.minZ - FEET_HIT_PADDING,
-                    body.maxX + FEET_HIT_PADDING, body.minY + FEET_HIT_HEIGHT, body.maxZ + FEET_HIT_PADDING);
-            for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, feet, this::canAttack))
-                victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
-        }
-        int rowWidth = iceWaveStep * 2 + 1;
-        for (int column = 0; column < rowWidth; column++) {
-            createIcePillar(column - 3, Math.max(column, 5), iceWaveOrigin, iceWaveDirection);
-        }
-        if (++iceWaveStep >= ICE_WAVE_STEPS) {
-            iceWaveStep = -1;
-        }
-    }
-
-    private void createIcePillar(int forwardOffset, int horizontalRange, Vec3 center, Vec3 direction) {
-        DeerclopsIcePillarProjectile projectile = ModEntities.ICE_PILLAR.get().create(level());
-        if (projectile == null) {
-            return;
-        }
-        Vec3 side = direction.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
-        Vec3 origin = center.add(direction.scale(forwardOffset))
-                .add(random.nextDouble() - 0.5, random.nextDouble() - 0.5, random.nextDouble() - 0.5)
-                .add(side.scale((random.nextDouble() - 0.5) * horizontalRange));
-        projectile.configure(this, origin, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
-        level().addFreshEntity(projectile);
+    private void spawnIceWave(Vec3 direction) {
+        DeerclopsIcePillarProjectile wave = ModEntities.ICE_PILLAR.get().create(level());
+        if (wave == null) return;
+        wave.configure(this, direction, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+        level().addFreshEntity(wave);
     }
 
     private void finishPhasing() {
         if (!noPhysics) return;
         if (!level().noCollision(this) && lastSolidPosition != null && level().noCollision(this, getBoundingBox().move(lastSolidPosition.subtract(position()))))
             setPos(lastSolidPosition);
-        noPhysics = false;
+        this.noPhysics = false;
         setNoGravity(false);
         setDeltaMovement(Vec3.ZERO);
-        lastSolidPosition = null;
-    }
-
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("IntroComplete", introComplete);
-        tag.putInt("AttackCooldown", attackCooldown);
-        tag.putInt("IceWaveStep", iceWaveStep);
-        tag.putInt("IceAttackCount", iceAttackCount);
-        tag.putInt("PassiveHandTicks", passiveHandTicks);
-        tag.putInt("PassiveHandWave", passiveHandWave);
-        tag.putInt("RoarCooldown", roarCooldown);
-        tag.putInt("TraversalJumpCooldown", traversalJumpCooldown);
-        tag.putFloat("AttackFacingYaw", attackFacingYaw);
-        saveVector(tag, "IceWaveOrigin", iceWaveOrigin);
-        saveVector(tag, "IceWaveDirection", iceWaveDirection);
-        saveVector(tag, "AttackFacingDirection", attackFacingDirection);
-        tag.putInt("State", getCombatState().ordinal());
-        tag.putInt("StateTicks", stateTicks);
-        tag.putBoolean("Phasing", noPhysics);
-        if (lastSolidPosition != null) saveVector(tag, "Solid", lastSolidPosition);
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("IntroComplete")) {
-            introComplete = tag.getBoolean("IntroComplete");
-            attackCooldown = tag.getInt("AttackCooldown");
-            iceWaveStep = tag.getInt("IceWaveStep");
-            iceAttackCount = tag.getInt("IceAttackCount");
-            passiveHandTicks = tag.getInt("PassiveHandTicks");
-            passiveHandWave = tag.getInt("PassiveHandWave");
-            roarCooldown = tag.getInt("RoarCooldown");
-            traversalJumpCooldown = tag.getInt("TraversalJumpCooldown");
-            attackFacingYaw = tag.getFloat("AttackFacingYaw");
-            iceWaveOrigin = loadVector(tag, "IceWaveOrigin");
-            iceWaveDirection = loadVector(tag, "IceWaveDirection");
-            attackFacingDirection = loadVector(tag, "AttackFacingDirection");
-            setCombatState(CombatState.fromOrdinal(tag.getInt("State")));
-            stateTicks = tag.getInt("StateTicks");
-            noPhysics = tag.getBoolean("Phasing");
-            setNoGravity(noPhysics);
-            if (tag.contains("SolidX")) lastSolidPosition = loadVector(tag, "Solid");
-        }
+        this.lastSolidPosition = null;
     }
 
     private void tickWithoutCombatTarget() {
@@ -544,7 +565,8 @@ public class DeerClops extends BaseBoss {
         navigation.stop();
         setFarInvulnerable(false);
         resetTraversalTracking();
-        iceWaveStep = -1;
+        this.elevatedTicks = 0;
+        this.iceAttackCount = 0;
         setCombatState(CombatState.IDLE);
     }
 
@@ -556,7 +578,7 @@ public class DeerClops extends BaseBoss {
     /// 持续兔子跳，也不会在低矮洞穴里把 Boss 反复顶向天花板。
     ///
     /// @return 本 tick 是否真正提交了跳跃速度
-    boolean tryTraversalJump(LivingEntity target, boolean pathStarted) {
+    private boolean tryTraversalJump(LivingEntity target, boolean pathStarted) {
         updateTraversalStuckState();
         boolean targetAbove = target.getY() - getY() > 0.75;
         boolean needsRecovery = horizontalCollision
@@ -583,9 +605,9 @@ public class DeerClops extends BaseBoss {
                 + movement.z * direction.z;
         double addedForward = Math.max(0.0, TRAVERSAL_FORWARD_SPEED - currentForward);
         setDeltaMovement(movement.x + direction.x * addedForward, Math.max(movement.y, TRAVERSAL_JUMP_SPEED), movement.z + direction.z * addedForward);
-        hasImpulse = true;
-        traversalJumpCooldown = TRAVERSAL_JUMP_COOLDOWN;
-        stuckTicks = 0;
+        this.hasImpulse = true;
+        this.traversalJumpCooldown = TRAVERSAL_JUMP_COOLDOWN;
+        this.stuckTicks = 0;
         navigation.stop();
         return true;
     }
@@ -593,39 +615,30 @@ public class DeerClops extends BaseBoss {
     /// 只按水平位移判断追击是否停滞，避免正常起跳和落地的垂直运动把计数清零。
     private void updateTraversalStuckState() {
         if (!hasLastChasePosition) {
-            lastChaseX = getX();
-            lastChaseZ = getZ();
-            hasLastChasePosition = true;
-            stuckTicks = 0;
+            this.lastChaseX = getX();
+            this.lastChaseZ = getZ();
+            this.hasLastChasePosition = true;
+            this.stuckTicks = 0;
             return;
         }
         double deltaX = getX() - lastChaseX;
         double deltaZ = getZ() - lastChaseZ;
         if (deltaX * deltaX + deltaZ * deltaZ < 0.0025) {
-            stuckTicks++;
+            this.stuckTicks++;
         } else {
-            stuckTicks = 0;
+            this.stuckTicks = 0;
         }
-        lastChaseX = getX();
-        lastChaseZ = getZ();
+        this.lastChaseX = getX();
+        this.lastChaseZ = getZ();
     }
 
     private void resetTraversalTracking() {
-        stuckTicks = 0;
-        hasLastChasePosition = false;
-    }
-
-    public boolean isFarForInvulnerable() {
-        return entityData.get(DATA_FAR_INVULNERABLE);
+        this.stuckTicks = 0;
+        this.hasLastChasePosition = false;
     }
 
     private void setFarInvulnerable(boolean value) {
         entityData.set(DATA_FAR_INVULNERABLE, value);
-    }
-
-    public CombatState getCombatState() {
-        int state = entityData.get(DATA_COMBAT_STATE);
-        return CombatState.fromOrdinal(state);
     }
 
     private void setCombatState(CombatState state) {
@@ -635,27 +648,9 @@ public class DeerClops extends BaseBoss {
         setSpecialState(getCombatState(), false);
         entityData.set(DATA_COMBAT_STATE, state.ordinal());
         setSpecialState(state, true);
-        stateTicks = 0;
+        this.stateTicks = 0;
     }
 
-    @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return isFarForInvulnerable()
-                && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || super.isInvulnerableTo(source);
-    }
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "Controller", 5, state -> state.setAndContinue(switch (getCombatState()) {
-                    case ROAR -> ROAR;
-                    case ROARING -> ROARING;
-            case ATTACK -> ICE;
-                    case IDLE, CHASE -> state.isMoving() ? WALK : STAND;
-                })));
-    }
-
-    /// 客户端动画和测试共同使用的少量稳定战斗状态。
     public enum CombatState {
         // 等待下一次攻击。
         IDLE,
@@ -665,8 +660,12 @@ public class DeerClops extends BaseBoss {
         ROARING,
         // 追赶玩家，按距离选择攻击。
         CHASE,
-        // 执行本轮冰击或暗影手攻击。
-        ATTACK;
+        // 沿起手方向释放冰刺，连续第三次同时向身后释放。
+        ATTACK,
+        // 锁定远处落点，抛出一组冰块。
+        THROW,
+        // 目标持续居高时咆哮，召唤暗影手包围目标。
+        SHADOW_HAND;
 
         private static final IntFunction<CombatState> BY_ID = ByIdMap.sparse(Enum::ordinal, values(), IDLE);
 
@@ -675,60 +674,17 @@ public class DeerClops extends BaseBoss {
         }
     }
 
-    /// 冰击的位置分支。该类型只描述本次已经选中的攻击方式，不承担状态机推进。
-    enum AttackPattern {
-        // 向远处目标抛射冰块。
-        THROWN_ICE,
-        // 生成暗影手攻击目标。
-        SHADOW_HAND,
-        // 沿地面生成冰柱波。
-        ICE_PILLAR
-    }
-
-    /// 一次冰击的服务端提交结果。
-    ///
-    /// 弹幕实体会先进入世界的待加入队列，因此测试或诊断代码不应依赖同一 tick
-    /// 的实体快照来判断生成是否成功。这里保留实际被 {@code addFreshEntity}
-    /// 接受的数量，使调用方可以观察确定的提交结果；正常战斗逻辑无需使用返回值。
-    record AttackResult(AttackPattern pattern, int spawnedEntities) {}
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return ModSoundEvents.DEERCLOPS_SCREAM.get();
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSoundEvents.DEERCLOPS_HIT.get();
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return ModSoundEvents.DEERCLOPS_DEATH.get();
-    }
-
-    @Override
-    public void die(DamageSource source) {
-        super.die(source);
-        if (level() instanceof ServerLevel serverLevel && !isAlive() && shouldShowMessage()) {
-            if (serverLevel.getDifficulty() != Difficulty.PEACEFUL && tryBeginDeathRewardSettlement()) {
-                KillBoard.INSTANCE.defeat(getType());
-                for (var player : getOnlineCombatParticipants()) {
-                    TreasureBagItem.createItemEntity(this, player);
-                }
-            }
-        }
-    }
-
     /// @param thrownIceCount          目标在抛冰距离外时，一次攻击生成的抛冰实体数量。
-    /// @param roarIntervalTicks       咆哮结束到下次咆哮的间隔，单位 tick。
+    /// @param roarIntervalTicks       两次咆哮起手之间的间隔，单位为刻。
     /// @param roarSlowRange           咆哮可施加缓慢的玩家搜索半径，单位格。
-    /// @param roarSlowTicks           咆哮施加的缓慢持续时间，单位 tick。
-    /// @param passiveHandBaseInterval 专家模式被动暗影手的基础间隔，单位 tick；额外间隔随当前生命比例增加。
+    /// @param roarSlowTicks           咆哮施加的缓慢持续时间，单位为刻。
+    /// @param passiveHandBaseInterval 专家模式被动暗影手的基础间隔，单位为刻；额外间隔随当前生命比例增加。
     /// @param shadowHandCount         一次主动暗影手攻击生成的实体数量。
-    /// @param phaseChaseSpeed         穿墙追击的移动速度，单位格/tick。
+    /// @param highTargetTicks         目标持续位于高处多久后召唤暗影手，单位为刻。
+    /// @param phaseChaseSpeed         穿墙追击的移动速度，单位为格/刻。
     public record Balance(
             int thrownIceCount, int roarIntervalTicks, double roarSlowRange, int roarSlowTicks,
-            float passiveHandBaseInterval, int shadowHandCount, double phaseChaseSpeed
+            float passiveHandBaseInterval, int shadowHandCount, int highTargetTicks,
+            double phaseChaseSpeed
     ) implements CreatureAttributeBuilder.BossBalance {}
 }

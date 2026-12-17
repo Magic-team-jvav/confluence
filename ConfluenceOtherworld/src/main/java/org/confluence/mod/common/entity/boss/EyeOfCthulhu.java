@@ -23,6 +23,7 @@ import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.handler.DeathEffectHandler;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
@@ -31,6 +32,7 @@ import org.confluence.mod.common.entity.monster.DemonEye;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
@@ -40,20 +42,12 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.IntFunction;
 
-/// 克苏鲁之眼 Boss。
-///
-/// 服务端显式状态机复现两阶段战斗：第一阶段在目标上方悬停并召唤仆从，
-/// 每轮完成三次定向冲刺；普通低于 50%、专家及大师低于 65% 生命时
-/// 播放不可跳过的变身阶段并移除护甲，
-/// 再进入按当前生命和难度计算冲刺次数的第二阶段。白天离场优先级最高，会立即
-/// 清除目标并终止正在执行的悬停、变身或冲刺。
-///
-/// 战斗状态和阶段通过实体数据同步，客户端动画不读取本地生命值猜测阶段。
-/// 保存时保留当前循环位置和锁定的冲刺方向，世界重载不会把第二阶段错误恢复成
-/// 第一阶段，也不会在冲刺中途突然改为追踪玩家。
 public class EyeOfCthulhu extends BaseBoss {
     public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("eye_of_cthulhu_transition");
     public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("eye_of_cthulhu_phase2");
+    public static final int AFTERIMAGE_LIFETIME_TICKS = 16;
+    private static final int AFTERIMAGE_INTERVAL_TICKS = 2;
+
     private static final EntityDataAccessor<Integer> DATA_COMBAT_STATE = SynchedEntityData.defineId(EyeOfCthulhu.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_COMBAT_STAGE = SynchedEntityData.defineId(EyeOfCthulhu.class, EntityDataSerializers.INT);
 
@@ -63,110 +57,36 @@ public class EyeOfCthulhu extends BaseBoss {
     private static final RawAnimation PHASE_TWO_IDLE = RawAnimation.begin().thenLoop("type_2");
     private static final RawAnimation PHASE_TWO_DASH = RawAnimation.begin().thenLoop("type_2_run");
 
-    // 经典难度二阶段，目标超过此距离时延长停顿，单位为格。
-    private static final float PHASE_TWO_STARE_FAR_DISTANCE = 8.0F;
-    // 经典难度二阶段，目标在阈值外时的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_CLASSIC_FAR_TICKS = 128;
-    // 经典难度二阶段，目标在阈值内时的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_CLASSIC_TICKS = 108;
-    // 专家及以上难度二阶段的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_EXPERT_AND_ABOVE_TICKS = 88;
-    // FTW种子二阶段，血量至少为 15% 时的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_FTW_TICKS = 70;
-    // FTW种子二阶段，血量低于 15% 时的停顿时长，单位为游戏刻。
-    private static final int PHASE_TWO_STARE_FTW_LOW_HEALTH_TICKS = 40;
-    /// switching 动画资源长度为 1.5 秒，即 30 tick；状态时长必须覆盖完整单次播放。
+    // 与 switching 动画时长一致。
     private static final int TRANSFORM_TICKS = 30;
-    /// 脱离战斗后等待移除实体的时间，单位 tick。
     private static final int LEAVE_DISCARD_TICKS = 100;
-    /// 变形期间召唤仆从的间隔，单位 tick。
     private static final int TRANSFORM_SERVANT_COOLDOWN = 7;
 
-    /// 非冲刺阶段以目标眼睛上方 5 方块为悬停中心；其余速度单位均为方块/tick。
     private static final double HOVER_HEIGHT_ABOVE_TARGET = 5.0;
-    /// 一阶段悬停调整位置的速度上限，单位格/tick。
     private static final double PHASE_ONE_HOVER_SPEED = 0.50;
-    /// 二阶段悬停调整位置的速度上限，单位格/tick。
     private static final double PHASE_TWO_HOVER_SPEED = 0.75;
 
-    /// 准备下一轮攻击时每 tick 保留的水平速度比例。
     private static final double HOVER_MOMENTUM = 0.85;
-    /// 变身期间每 tick 保留的旧速度比例。
     private static final double TRANSFORM_MOMENTUM = 0.72;
-    /// 冲刺结束后的速度衰减比例。
     private static final double DASH_RECOVERY_MOMENTUM = 0.65;
-    /// 冲刺转向时每 tick 保留的旧速度比例。
-    private static final double DASH_STEER_MOMENTUM = 0.90;
 
-    /// 二阶段强化冲刺至少持续的时间，单位 tick。
-    private static final int ERRATIC_DASH_MIN_TICKS = 13;
-    /// 超过最短冲刺时间后每 tick 提前结束强化冲刺的概率。
-    private static final float ERRATIC_DASH_END_CHANCE = 0.2F;
-
+    private final Deque<AfterimageSnapshot> afterimages = new ArrayDeque<>();
     private final Balance balance = bossBalance(Balance.class);
     private int stateTicks;
+    private int dashTicks;
+    private double lockedDashSpeed;
     private CombatState appliedAttributeState;
     private int remainingDashCount = balance.phaseOneDashCount();
     private int servantTimer = balance.phaseOneServantCooldown();
     private int leavingTicks;
     private Vec3 lockedDashDirection = Vec3.ZERO;
-    /// 冲刺残影在客户端保留的时间，单位 tick。
-    public static final int AFTERIMAGE_LIFETIME_TICKS = 16;
-    /// 移动残影生成间隔，单位 tick。
-    private static final int AFTERIMAGE_INTERVAL_TICKS = 2;
-
-    /// 二阶段强化冲刺蓄力每 tick 额外推进一次计时的概率。
-    private static final float ENHANCED_WINDUP_ACCELERATION_CHANCE = 0.3F;
-    /// 二阶段强化冲刺判定目标接近的距离平方，单位格²。
-    private static final double ENHANCED_DASH_CLOSE_RANGE_SQUARED = 20.0;
-    /// 暂不追击时每 tick 保留的旧移动速度比例。
-    private static final double CHASE_IDLE_MOMENTUM = 0.80;
-    private final Deque<AfterimageSnapshot> afterimages = new ArrayDeque<>();
 
     public EyeOfCthulhu(EntityType<? extends Monster> type, Level level) {
         super(type, level);
-        moveControl = new FlyingMoveControl(this, 10, false);
+        this.moveControl = new FlyingMoveControl(this, 10, false);
         setNoGravity(true);
-        noPhysics = true;
-        xpReward = 1000;
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(DATA_COMBAT_STATE, CombatState.IDLE.ordinal());
-        entityData.define(DATA_COMBAT_STAGE, 1);
-    }
-
-    @Override
-    protected ResourceLocation getBossBarStyle() {
-        if (getCombatState() == CombatState.TRANSFORMING) return TRANSITION_BAR;
-        return getCombatStage() == 1 ? super.getBossBarStyle() : PHASE_TWO_BAR;
-    }
-
-    @Override
-    protected BossEvent.BossBarColor getBossBarColor() {
-        return BossEvent.BossBarColor.RED;
-    }
-
-    @Override
-    protected BTRoot createBT() {
-        /// 具体战斗由 tick 状态机推进。保留永远等待的根节点以继续遵守
-        /// BaseMonster 的行为树注册契约，同时避免通用 Goal 改写锁定冲刺方向。
-        return new BTRoot() {
-            @Override
-            protected BTNode createTree() {
-                return new WaitAction(Integer.MAX_VALUE);
-            }
-        };
-    }
-
-    /// 白天升空和主动离场期间不再维持攻击目标。
-    ///
-    /// 该阶段由自身状态机控制运动和销毁时机，公共遭遇层只负责把本体及仆从的目标清空。
-    @Override
-    protected boolean shouldMaintainCombatTarget() {
-        return getCombatState() != CombatState.LEAVING && LibDateUtils.isNight(level());
+        this.noPhysics = true;
+        this.xpReward = 1000;
     }
 
     @Override
@@ -195,7 +115,7 @@ public class EyeOfCthulhu extends BaseBoss {
         if (target == null) {
             setCombatState(CombatState.IDLE);
             setDeltaMovement(getDeltaMovement().scale(HOVER_MOMENTUM));
-            faceAlongMovement(20.0F, 20.0F);
+            faceCombatMovement(20.0F, 20.0F);
             return;
         }
 
@@ -203,284 +123,18 @@ public class EyeOfCthulhu extends BaseBoss {
             case IDLE -> beginStaring();
             case STARING -> tickStaring(target);
             case DASH_WINDUP -> tickDashWindup(target);
-            case DASHING -> tickDashing(target);
+            case DASHING -> tickDashing();
             case LEAVING -> tickLeaving();
         }
     }
 
-    private void beginStaring() {
-        stateTicks = 0;
-        remainingDashCount = getCombatStage() == 1
-                ? balance.phaseOneDashCount()
-                : calculatePhaseTwoDashCount();
-        setCombatState(CombatState.STARING);
-    }
-
-    private void tickStaring(LivingEntity target) {
-        boolean phaseTwo = getCombatStage() == 2;
-        // 冲刺可能在墙内结束，飞离方块后才开始计时。
-        if (phaseTwo && level().getBlockCollisions(this, getBoundingBox()).iterator().hasNext()) {
-            setDeltaMovement(0.0, PHASE_TWO_HOVER_SPEED, 0.0);
-            faceTowards(target.getEyePosition(), 30.0F, 30.0F);
-            return;
-        }
-
-        stateTicks++;
-        if (phaseTwo && isFtw()) {
-            tickServantSummoning(balance.phaseOneServantCooldown());
-            tickServantSummoning(balance.phaseOneServantCooldown());
-        }
-        hoverAboveTarget(target);
-        if (phaseTwo && level().getBlockCollisions(this, getBoundingBox().expandTowards(getDeltaMovement())).iterator().hasNext()) {
-            setDeltaMovement(Vec3.ZERO);
-        }
-        if (getCombatStage() == 1) {
-            tickServantSummoning(balance.phaseOneServantCooldown());
-        }
-
-        int duration = getCombatStage() == 1
-                ? balance.phaseOneStareTicks() : getPhaseTwoStareTicks(target);
-        if (stateTicks >= duration) {
-            beginDashWindup();
-        }
-    }
-
-    private int getPhaseTwoStareTicks(LivingEntity target) {
-        if (isFtw()) {
-            return getHealth() / getMaxHealth() < 0.15F
-                    ? PHASE_TWO_STARE_FTW_LOW_HEALTH_TICKS
-                    : PHASE_TWO_STARE_FTW_TICKS;
-        }
-        if (isExpert()) {
-            return PHASE_TWO_STARE_EXPERT_AND_ABOVE_TICKS;
-        }
-        return distanceToSqr(target) > PHASE_TWO_STARE_FAR_DISTANCE * PHASE_TWO_STARE_FAR_DISTANCE
-                ? PHASE_TWO_STARE_CLASSIC_FAR_TICKS : PHASE_TWO_STARE_CLASSIC_TICKS;
-    }
-
-    private void beginDashWindup() {
-        stateTicks = 0;
-        lockedDashDirection = Vec3.ZERO;
-        setCombatState(CombatState.DASH_WINDUP);
-    }
-
-    private void tickDashWindup(LivingEntity target) {
-        stateTicks++;
-        if (getCombatStage() == 2 && isEnhancedDash() && random.nextFloat() < ENHANCED_WINDUP_ACCELERATION_CHANCE) {
-            stateTicks++;
-        }
-        faceTowards(target.getEyePosition(), 360.0F, 360.0F);
-        setDeltaMovement(getDeltaMovement().scale(TRANSFORM_MOMENTUM).add(0.0, 0.02, 0.0));
-        if (getCombatStage() == 2 && distanceToSqr(target) < ENHANCED_DASH_CLOSE_RANGE_SQUARED) {
-            Vec3 retreatDirection = position().subtract(target.position());
-            if (retreatDirection.lengthSqr() > 1.0E-6) {
-                setDeltaMovement(retreatDirection.normalize());
-            }
-        }
-
-        int duration = getCombatStage() == 1
-                ? balance.phaseOneWindupTicks() : balance.phaseTwoWindupTicks();
-        if (stateTicks < duration) {
-            return;
-        }
-
-        lockedDashDirection = createDashDirection(target);
-        stateTicks = 0;
-        setCombatState(CombatState.DASHING);
-        playSound(isEnhancedDash() ? ModSoundEvents.HURRIED_ROARING.get() : ModSoundEvents.ROAR.get(), 1.0F, 1.0F);
-    }
-
-    private void tickDashing(LivingEntity target) {
-        stateTicks++;
-        double speed = getCombatStage() == 1
-                ? balance.phaseOneDashSpeed()
-                : isEnhancedDash()
-                ? balance.enhancedDashSpeed()
-                : balance.phaseTwoDashSpeed();
-        /// 蓄力结束时已经锁定穿过玩家的方向。冲刺期间保持该方向直到时长结束，
-        /// 命中玩家只结算接触伤害，不能立即掉头或把这一轮冲刺提前截断。
-        setDeltaMovement(lockedDashDirection.scale(speed));
-        /// 直接使用冲刺方向。若构造 position+direction 再交给 faceCombatPosition，
-        /// 该方法会从眼睛位置相减，额外减去眼高并让模型无故向下俯冲。
-        faceCombatDirection(lockedDashDirection, 360.0F, 360.0F);
-        int duration = getCombatStage() == 1
-                ? balance.phaseOneDashTicks() : balance.phaseTwoDashTicks();
-        boolean erraticEarlyEnd = getCombatStage() == 2
-                && isEnhancedDash()
-                && stateTicks > ERRATIC_DASH_MIN_TICKS
-                && random.nextFloat() < ERRATIC_DASH_END_CHANCE;
-        if (stateTicks < duration && !erraticEarlyEnd) {
-            return;
-        }
-        remainingDashCount--;
-        if (remainingDashCount > 0) {
-            beginDashWindup();
-        } else {
-            beginStaring();
-        }
-    }
-
-    @Override
-    protected void updateHealthPhase() {
-        if (getCombatStage() == 1 && getCombatState() != CombatState.LEAVING && LibDateUtils.isNight(level())
-                && getHealth() / getMaxHealth() < getTransformationHealthThreshold(isExpert())) {
-            beginTransformation();
-        }
-    }
-
-    @Override
-    protected void spawnPhaseTransitionParticles() {
-        DeathEffectHandler.spawnBlood(this);
-    }
-
-    private void beginTransformation() {
-        entityData.set(DATA_COMBAT_STAGE, 2);
-        stateTicks = 0;
-        servantTimer = 0;
-        remainingDashCount = calculatePhaseTwoDashCount();
-        lockedDashDirection = Vec3.ZERO;
-        setCombatState(CombatState.TRANSFORMING);
-        broadcastPhaseTransition();
-        playSound(ModSoundEvents.HURRIED_ROARING.get(), 1.0F, 1.0F);
-    }
-
-    private void tickTransformation(LivingEntity target) {
-        stateTicks++;
-        if (target != null) faceTowards(target.getEyePosition(), 360.0F, 360.0F);
-        setDeltaMovement(getDeltaMovement().scale(DASH_RECOVERY_MOMENTUM));
-        if (target != null) tickServantSummoning(TRANSFORM_SERVANT_COOLDOWN);
-        if (stateTicks >= TRANSFORM_TICKS) {
-            if (target == null) setCombatState(CombatState.IDLE);
-            else beginStaring();
-        }
-    }
-
-    private void tickLeaving() {
-        if (getCombatState() != CombatState.LEAVING) {
-            stateTicks = 0;
-            leavingTicks = 0;
-            setCombatState(CombatState.LEAVING);
-        }
-        setTarget(null);
-        navigation.stop();
-        leavingTicks++;
-        /// 白天撤离沿竖直方向快速升空。
-        setDeltaMovement(0.0, 0.8, 0.0);
-        faceSkyward();
-        if (leavingTicks >= LEAVE_DISCARD_TICKS) {
-            discard();
-        }
-    }
-
-    /// 克苏鲁之眼在所有阶段都属于真正的飞行实体。
-    ///
-    /// 不能只在构造器调用一次 #setNoGravity(boolean)：实体加入世界后的通用
-    /// 状态恢复、微光处理以及网络标志同步都可能重新写入该标志，因此覆盖
-    /// 此查询保持永久无重力，避免在水体中或没有合格目标时逐渐沉底。
     @Override
     public boolean isNoGravity() {
         return true;
     }
 
-    /// 把悬停目标设置在玩家上方，并使用惯性收敛避免每 tick 瞬间改向。
-    private void hoverAboveTarget(LivingEntity target) {
-        Vec3 destination = target.position().add(0.0, HOVER_HEIGHT_ABOVE_TARGET, 0.0);
-        Vec3 offset = destination.subtract(position());
-        double speed = getCombatStage() == 1
-                ? PHASE_ONE_HOVER_SPEED : PHASE_TWO_HOVER_SPEED;
-        if (offset.lengthSqr() > 1.0) {
-            Vec3 acceleration = offset.normalize().scale(speed * 0.10);
-            setDeltaMovement(getDeltaMovement().add(acceleration).scale(DASH_STEER_MOMENTUM));
-        } else {
-            setDeltaMovement(getDeltaMovement().scale(CHASE_IDLE_MOMENTUM));
-        }
-        faceTowards(target.getEyePosition(), 30.0F, 30.0F);
-    }
+    // 用额外伤害模拟负护甲。
 
-    /// 冲刺方向只在蓄力结束时计算一次。第二阶段会根据玩家当前速度加入有限预判，
-    /// 低血量专家冲刺再增加随机偏差，保持泰拉瑞亚狂暴阶段“更快但不精确”的特征。
-    /// 将实体真实旋转同步到目标位置。
-    ///
-    /// 克苏鲁之眼的 Geo 模型会读取实体的 YRot/XRot 来决定朝向和俯仰。
-    /// 如果只设置 LookControl，服务端本 tick 计算出的悬停、蓄力和冲刺方向不会稳定写入同步旋转，
-    /// 客户端就可能看到 Boss 贴地滑行、侧脸滑动或不正面朝向玩家。这里不改变速度、阶段时长、
-    /// 召唤物和伤害，只补齐渲染所依赖的朝向数据。
-    private void faceTowards(Vec3 targetPosition, float maxYawChange, float maxPitchChange) {
-        faceCombatPosition(targetPosition, maxYawChange, maxPitchChange);
-    }
-
-    /// 没有明确目标时沿当前速度方向修正朝向，用于脱战离场和短暂失去目标的惯性阶段。
-    private void faceAlongMovement(float maxYawChange, float maxPitchChange) {
-        faceCombatMovement(maxYawChange, maxPitchChange);
-    }
-
-    /// 撤离时保持当前偏航，只把模型正面轴准确转向天空。
-    /// 客户端也重复约束俯仰，避免无目标的 LookControl 在两个移动包之间把姿态拉回水平。
-    private void faceSkyward() {
-        setXRot(-90.0F);
-        LibEntityUtils.setEntityYaw(this, getYRot());
-        getLookControl().setLookAt(getX(), getEyeY() + 1.0, getZ());
-    }
-
-    private Vec3 createDashDirection(LivingEntity target) {
-        Vec3 destination = target.position().add(0.0, 1.0, 0.0);
-        float inaccuracy = getCombatStage() == 1
-                ? 1.0F
-                : (float) target.getDeltaMovement().length() * 10.0F;
-        if (getCombatStage() == 2 && isEnhancedDash()) {
-            inaccuracy *= 6.0F;
-        }
-        destination = destination.offsetRandom(random, inaccuracy);
-
-        Vec3 direction = destination.subtract(position());
-        if (direction.lengthSqr() < 1.0E-6) {
-            direction = getLookAngle();
-        }
-        return direction.normalize();
-    }
-
-    private int calculatePhaseTwoDashCount() {
-        if (!isExpert()) {
-            return balance.phaseOneDashCount();
-        }
-        float healthRatio = Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 0.5F);
-        return Math.max(balance.phaseOneDashCount(), Mth.floor((-2.0F + 10.0F - healthRatio * 10.0F) * 1.5F));
-    }
-
-    private boolean isEnhancedDash() {
-        return isExpert()
-                && getHealth() / getMaxHealth() < 0.30F;
-    }
-
-    private void tickServantSummoning(int cooldown) {
-        if (--servantTimer > 0) {
-            return;
-        }
-        servantTimer = cooldown;
-        spawnServant();
-    }
-
-    void spawnServant() {
-        if (!(level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        ServantOfCthulhu servant = BossEntities.SERVANT_OF_CTHULHU.get().create(level());
-        if (servant == null) {
-            return;
-        }
-        Vec3 backward = getLookAngle();
-        if (backward.lengthSqr() < 1.0E-6) {
-            backward = new Vec3(0.0, 0.0, 1.0);
-        }
-        servant.setPos(position().subtract(backward.normalize()));
-        servant.setMaster(this);
-        if (!serverLevel.addFreshEntity(servant)) {
-            servant.discard();
-        }
-    }
-
-    /// 专家难度下，克苏鲁之眼会在极低生命值时进入负防御区间。原版护甲属性
-    /// 不能表达负数，因此把泰拉瑞亚的负防御换算成每次命中的等效额外伤害。
     /// 低于 12% 和 4% 的补偿分别从注册状态读取，已经过伤害单位换算。
     @Override
     public boolean hurt(DamageSource source, float amount) {
@@ -488,66 +142,21 @@ public class EyeOfCthulhu extends BaseBoss {
         return super.hurt(source, amount);
     }
 
-    /// 专家和大师提前进入第二阶段。
-    static float getTransformationHealthThreshold(boolean expert) {
-        return expert ? 0.65F : 0.5F;
-    }
-
-    /// 计算负防御对应的额外受伤数值。该换算只在专家及大师难度生效。
-    private float getLowHealthDamageBonus(boolean expert, float healthRatio) {
-        if (!expert) {
-            return 0.0F;
-        }
-        return healthRatio < 0.12F ? (float) stateAttributeValue(healthRatio < 0.04F ? DefenseState.CRITICAL : DefenseState.WOUNDED, Attributes.ATTACK_DAMAGE, 0) : 0.0F;
-    }
-
-    private void updateCombatAttributes() {
-        CombatState state = getCombatState();
-        if (appliedAttributeState != null && appliedAttributeState != state)
-            setSpecialState(appliedAttributeState, false);
-        appliedAttributeState = state;
-        setSpecialState(state, true);
-    }
-
     public CombatState getCombatState() {
         int ordinal = entityData.get(DATA_COMBAT_STATE);
         return CombatState.fromOrdinal(ordinal);
-    }
-
-    private void setCombatState(CombatState state) {
-        entityData.set(DATA_COMBAT_STATE, state.ordinal());
-        if (!level().isClientSide) updateCombatAttributes();
     }
 
     public int getCombatStage() {
         return entityData.get(DATA_COMBAT_STAGE);
     }
 
-    int getRemainingDashCount() {
-        return remainingDashCount;
-    }
-
     public List<AfterimageSnapshot> getAfterimageSnapshots() {
         return List.copyOf(afterimages);
     }
 
-    /// 按实际年龄淘汰残影，结束冲刺后继续自然淡出。
-    private void tickAfterimages() {
-        while (!afterimages.isEmpty() && tickCount - afterimages.peekFirst().tick() >= AFTERIMAGE_LIFETIME_TICKS) {
-            afterimages.removeFirst();
-        }
-        boolean enabled = getCombatStage() == 2
-                && getCombatState() == CombatState.DASHING
-                && getHealth() / getMaxHealth() < 0.30F;
-        if (enabled && tickCount % AFTERIMAGE_INTERVAL_TICKS == 0) {
-            afterimages.addLast(new AfterimageSnapshot(position(), getXRot(), yBodyRot, tickCount));
-        }
-    }
-
     @Override
     public boolean canAttack(LivingEntity target) {
-        /// 仆从属于恶魔眼行为族，必须显式排除同阵营实体以免互相伤害。
-        /// 所有权持久化使用独立实体类型，必须同时排除该等价类型。
         return super.canAttack(target)
                 && !(target instanceof DemonEye)
                 && !(target instanceof ServantOfCthulhu);
@@ -560,18 +169,7 @@ public class EyeOfCthulhu extends BaseBoss {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        /// 变身是一段严格的一次性拓扑切换动画，不能用 5 tick 淡入吞掉开头关键帧。
         controllers.add(new AnimationController<>(this, "Controller", 0, state -> state.setAndContinue(animationForCurrentState())));
-    }
-
-    private RawAnimation animationForCurrentState() {
-        return switch (getCombatState()) {
-            case TRANSFORMING -> TRANSFORM;
-            case DASH_WINDUP, DASHING -> getCombatStage() == 1
-                    ? PHASE_ONE_DASH : PHASE_TWO_DASH;
-            case IDLE, STARING, LEAVING -> getCombatStage() == 1
-                    ? PHASE_ONE_IDLE : PHASE_TWO_IDLE;
-        };
     }
 
     @Override
@@ -579,10 +177,12 @@ public class EyeOfCthulhu extends BaseBoss {
         super.addAdditionalSaveData(tag);
         tag.putInt("EyeCombatStage", getCombatStage());
         tag.putInt("EyeCombatState", getCombatState().ordinal());
+        tag.putInt("EyeDashTicks", dashTicks);
         tag.putInt("EyeStateTicks", stateTicks);
         tag.putInt("EyeRemainingDashes", remainingDashCount);
         tag.putInt("EyeServantTimer", servantTimer);
         tag.putInt("EyeLeavingTicks", leavingTicks);
+        tag.putDouble("EyeDashSpeed", lockedDashSpeed);
         tag.putDouble("EyeDashX", lockedDashDirection.x);
         tag.putDouble("EyeDashY", lockedDashDirection.y);
         tag.putDouble("EyeDashZ", lockedDashDirection.z);
@@ -594,47 +194,18 @@ public class EyeOfCthulhu extends BaseBoss {
         int stage = Mth.clamp(tag.getInt("EyeCombatStage"), 1, 2);
         entityData.set(DATA_COMBAT_STAGE, stage);
 
+        this.dashTicks = tag.getInt("EyeDashTicks");
         int stateOrdinal = tag.getInt("EyeCombatState");
         setCombatState(CombatState.fromOrdinal(stateOrdinal));
-        stateTicks = Math.max(0, tag.getInt("EyeStateTicks"));
-        remainingDashCount = Math.max(0, tag.getInt("EyeRemainingDashes"));
-        servantTimer = Math.max(0, tag.getInt("EyeServantTimer"));
-        leavingTicks = Math.max(0, tag.getInt("EyeLeavingTicks"));
-        lockedDashDirection = new Vec3(tag.getDouble("EyeDashX"), tag.getDouble("EyeDashY"), tag.getDouble("EyeDashZ"));
+        this.stateTicks = Math.max(0, tag.getInt("EyeStateTicks"));
+        this.remainingDashCount = Math.max(0, tag.getInt("EyeRemainingDashes"));
+        this.servantTimer = Math.max(0, tag.getInt("EyeServantTimer"));
+        this.leavingTicks = Math.max(0, tag.getInt("EyeLeavingTicks"));
+        this.lockedDashSpeed = tag.getDouble("EyeDashSpeed");
+        this.lockedDashDirection = new Vec3(tag.getDouble("EyeDashX"), tag.getDouble("EyeDashY"), tag.getDouble("EyeDashZ"));
 
         updateCombatAttributes();
     }
-
-    /// 客户端动画、存档和测试共同使用的稳定战斗状态。
-    public enum DefenseState {
-        // 生命值低于 12% 时的伤害加成档位。
-        WOUNDED,
-        // 生命值低于 4% 时的伤害加成档位。
-        CRITICAL
-    }
-
-    public enum CombatState {
-        // 等待下一次攻击。
-        IDLE,
-        // 盯住目标并准备下一轮攻击。
-        STARING,
-        // 冲刺前蓄力并锁定本次方向。
-        DASH_WINDUP,
-        // 执行冲刺攻击。
-        DASHING,
-        // 切换至下一形态的过渡阶段。
-        TRANSFORMING,
-        // 结束战斗并离场。
-        LEAVING;
-
-        private static final IntFunction<CombatState> BY_ID = ByIdMap.sparse(Enum::ordinal, values(), IDLE);
-
-        private static CombatState fromOrdinal(int ordinal) {
-            return BY_ID.apply(ordinal);
-        }
-    }
-
-    public record AfterimageSnapshot(Vec3 position, float xRot, float yRot, int tick) {}
 
     @Override
     public void die(DamageSource source) {
@@ -649,21 +220,317 @@ public class EyeOfCthulhu extends BaseBoss {
         }
     }
 
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(DATA_COMBAT_STATE, CombatState.IDLE.ordinal());
+        entityData.define(DATA_COMBAT_STAGE, 1);
+    }
+
+    @Override
+    protected ResourceLocation getBossBarStyle() {
+        if (getCombatState() == CombatState.TRANSFORMING) return TRANSITION_BAR;
+        return getCombatStage() == 1 ? super.getBossBarStyle() : PHASE_TWO_BAR;
+    }
+
+    @Override
+    protected BossEvent.BossBarColor getBossBarColor() {
+        return BossEvent.BossBarColor.RED;
+    }
+
+    @Override
+    protected BTRoot createBT() {
+        // 战斗由 tick 驱动，行为树不参与移动。
+        return new BTRoot() {
+            @Override
+            protected BTNode createTree() {
+                return new WaitAction(Integer.MAX_VALUE);
+            }
+        };
+    }
+
+    @Override
+    protected boolean shouldMaintainCombatTarget() {
+        return getCombatState() != CombatState.LEAVING && LibDateUtils.isNight(level());
+    }
+
+    @Override
+    protected void updateHealthPhase() {
+        if (
+                getCombatStage() == 1 && getCombatState() != CombatState.LEAVING && LibDateUtils.isNight(level())
+                        && getHealth() / getMaxHealth() < getTransformationHealthThreshold(isExpert())
+        ) {
+            beginTransformation();
+        }
+    }
+
+    @Override
+    protected void spawnPhaseTransitionParticles() {
+        DeathEffectHandler.spawnBlood(this);
+    }
+
+    private void beginStaring() {
+        this.stateTicks = 0;
+        this.remainingDashCount = getCombatStage() == 1
+                ? balance.phaseOneDashCount()
+                : calculatePhaseTwoDashCount();
+        setCombatState(CombatState.STARING);
+    }
+
+    private void tickStaring(LivingEntity target) {
+        this.stateTicks++;
+        hoverAboveTarget(target);
+        if (getCombatStage() == 1) {
+            tickServantSummoning(balance.phaseOneServantCooldown());
+        } else if (isFtw()) {
+            tickServantSummoning(balance.phaseOneServantCooldown() / 2);
+        }
+
+        int duration = getCombatStage() == 1 ? balance.phaseOneStareTicks() : balance.phaseTwoStareTicks();
+        if (isEnhancedDash() || getCombatStage() == 2 && isFtw()) duration /= 2;
+        if (stateTicks >= duration) beginDashWindup();
+    }
+
+    private void beginDashWindup() {
+        this.stateTicks = 0;
+        this.lockedDashDirection = Vec3.ZERO;
+        setCombatState(CombatState.DASH_WINDUP);
+    }
+
+    private void tickDashWindup(LivingEntity target) {
+        this.stateTicks++;
+        int duration = getCombatStage() == 1 ? balance.phaseOneWindupTicks() : balance.phaseTwoWindupTicks();
+        if (isEnhancedDash()) duration /= 2;
+
+        Vec3 offset = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+        double speed = dashSpeed();
+        double distance = offset.length();
+        if (getCombatStage() == 2) {
+            double lead = Math.min(distance / speed, 6.0);
+            Vec3 prediction = BossMinionCoordinator.predict(target, lead, 4.0).subtract(target.getEyePosition());
+            offset = offset.add(prediction);
+        }
+        Vec3 direction = offset.lengthSqr() < 1.0E-6 ? getLookAngle() : offset.normalize();
+        faceCombatDirection(direction, 35.0F, 35.0F);
+        if (stateTicks < duration) {
+            // 保留上一冲的惯性，贴近目标时再沿反方向拉开起冲空间。
+            Vec3 retreat = direction.scale(-Mth.clamp((5.0 - distance) * 0.25, 0.0, 1.0));
+            setDeltaMovement(getDeltaMovement().lerp(retreat, 0.3));
+            return;
+        }
+
+        // 锁定整段冲刺的方向和时长，越过目标后留出转身距离。
+        int limit = getCombatStage() == 1 ? balance.phaseOneDashTicks() : balance.phaseTwoDashTicks();
+        this.dashTicks = Mth.clamp(Mth.ceil((offset.length() + 5.0) / speed), 5, limit);
+        this.lockedDashDirection = direction;
+        this.lockedDashSpeed = speed;
+        faceCombatDirection(direction, 360.0F, 360.0F);
+        this.stateTicks = 0;
+        setCombatState(CombatState.DASHING);
+        playSound(isEnhancedDash() ? ModSoundEvents.HURRIED_ROARING.get() : ModSoundEvents.ROAR.get(), 1.0F, 1.0F);
+        setDeltaMovement(direction.scale(speed));
+    }
+
+    private double dashSpeed() {
+        if (getCombatStage() == 1) return balance.phaseOneDashSpeed();
+        return isEnhancedDash() ? balance.enhancedDashSpeed() : balance.phaseTwoDashSpeed();
+    }
+
+    private void tickDashing() {
+        this.stateTicks++;
+        faceCombatDirection(lockedDashDirection, 360.0F, 360.0F);
+        if (stateTicks < dashTicks) {
+            setDeltaMovement(lockedDashDirection.scale(lockedDashSpeed));
+            return;
+        }
+        setDeltaMovement(getDeltaMovement().scale(DASH_RECOVERY_MOMENTUM));
+        this.remainingDashCount--;
+        if (remainingDashCount > 0) beginDashWindup();
+        else beginStaring();
+    }
+
+    private void beginTransformation() {
+        entityData.set(DATA_COMBAT_STAGE, 2);
+        this.stateTicks = 0;
+        this.servantTimer = 0;
+        this.remainingDashCount = calculatePhaseTwoDashCount();
+        this.lockedDashDirection = Vec3.ZERO;
+        setCombatState(CombatState.TRANSFORMING);
+        broadcastPhaseTransition();
+        playSound(ModSoundEvents.HURRIED_ROARING.get(), 1.0F, 1.0F);
+    }
+
+    private void tickTransformation(@Nullable LivingEntity target) {
+        this.stateTicks++;
+        if (target != null) faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
+        setDeltaMovement(getDeltaMovement().scale(TRANSFORM_MOMENTUM));
+        if (target != null) tickServantSummoning(TRANSFORM_SERVANT_COOLDOWN);
+        if (stateTicks >= TRANSFORM_TICKS) {
+            if (target == null) setCombatState(CombatState.IDLE);
+            else beginDashWindup();
+        }
+    }
+
+    private void tickLeaving() {
+        if (getCombatState() != CombatState.LEAVING) {
+            this.stateTicks = 0;
+            this.leavingTicks = 0;
+            setCombatState(CombatState.LEAVING);
+        }
+        setTarget(null);
+        navigation.stop();
+        this.leavingTicks++;
+        setDeltaMovement(0.0, 0.8, 0.0);
+        faceSkyward();
+        if (leavingTicks >= LEAVE_DISCARD_TICKS) {
+            discard();
+        }
+    }
+
+    private void hoverAboveTarget(LivingEntity target) {
+        Vec3 offset = target.getEyePosition().add(0, HOVER_HEIGHT_ABOVE_TARGET, 0).subtract(position());
+        double speed = getCombatStage() == 1 ? PHASE_ONE_HOVER_SPEED : PHASE_TWO_HOVER_SPEED;
+        // 拉远时提高追赶速度，进入悬停范围后逐渐减速。
+        double distance = offset.length();
+        double limit = speed + Mth.clamp((distance - 8.0) * 0.08, 0.0, 1.5);
+        Vec3 desired = offset.normalize().scale(Math.min(distance * 0.2, limit));
+        setDeltaMovement(getDeltaMovement().lerp(desired, 0.25));
+        faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
+    }
+
+    private void faceSkyward() {
+        setXRot(-90.0F);
+        LibEntityUtils.setEntityYaw(this, getYRot());
+        getLookControl().setLookAt(getX(), getEyeY() + 1.0, getZ());
+    }
+
+    private int calculatePhaseTwoDashCount() {
+        if (!isExpert()) {
+            return balance.phaseOneDashCount();
+        }
+        float healthRatio = Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 0.5F);
+        return Math.max(balance.phaseOneDashCount(), Mth.floor((8.0F - healthRatio * 10.0F) * 1.5F));
+    }
+
+    private boolean isEnhancedDash() {
+        return getCombatStage() == 2 && isExpert() && getHealth() / getMaxHealth() < 0.30F;
+    }
+
+    private void tickServantSummoning(int cooldown) {
+        if (--this.servantTimer > 0) {
+            return;
+        }
+        this.servantTimer = cooldown;
+        spawnServant();
+    }
+
+    private void spawnServant() {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        ServantOfCthulhu servant = BossEntities.SERVANT_OF_CTHULHU.get().create(level());
+        if (servant == null) {
+            return;
+        }
+        servant.setPos(position().subtract(getLookAngle()));
+        servant.setMaster(this);
+        if (!serverLevel.addFreshEntity(servant)) {
+            servant.discard();
+        }
+    }
+
+    private static float getTransformationHealthThreshold(boolean expert) {
+        return expert ? 0.65F : 0.5F;
+    }
+
+    private float getLowHealthDamageBonus(boolean expert, float healthRatio) {
+        if (!expert) {
+            return 0.0F;
+        }
+        return healthRatio < 0.12F ? (float) stateAttributeValue(healthRatio < 0.04F ? DefenseState.CRITICAL : DefenseState.WOUNDED, Attributes.ATTACK_DAMAGE, 0) : 0.0F;
+    }
+
+    private void updateCombatAttributes() {
+        CombatState state = getCombatState();
+        if (appliedAttributeState != null && appliedAttributeState != state)
+            setSpecialState(appliedAttributeState, false);
+        this.appliedAttributeState = state;
+        setSpecialState(state, true);
+    }
+
+    private void setCombatState(CombatState state) {
+        entityData.set(DATA_COMBAT_STATE, state.ordinal());
+        if (!level().isClientSide) updateCombatAttributes();
+    }
+
+    private void tickAfterimages() {
+        while (!afterimages.isEmpty() && tickCount - afterimages.peekFirst().tick() >= AFTERIMAGE_LIFETIME_TICKS) {
+            afterimages.removeFirst();
+        }
+        boolean enabled = getCombatStage() == 2
+                && getCombatState() == CombatState.DASHING
+                && getHealth() / getMaxHealth() < 0.30F;
+        if (enabled && tickCount % AFTERIMAGE_INTERVAL_TICKS == 0) {
+            afterimages.addLast(new AfterimageSnapshot(position(), getXRot(), yBodyRot, tickCount));
+        }
+    }
+
+    private RawAnimation animationForCurrentState() {
+        return switch (getCombatState()) {
+            case TRANSFORMING -> TRANSFORM;
+            case DASH_WINDUP, DASHING -> getCombatStage() == 1
+                    ? PHASE_ONE_DASH : PHASE_TWO_DASH;
+            case IDLE, STARING, LEAVING -> getCombatStage() == 1
+                    ? PHASE_ONE_IDLE : PHASE_TWO_IDLE;
+        };
+    }
+
+    public enum DefenseState {
+        // 生命值低于 12% 时的伤害加成档位。
+        WOUNDED,
+        // 生命值低于 4% 时的伤害加成档位。
+        CRITICAL
+    }
+
+    /// 枚举顺序用于客户端同步和存档。
+    public enum CombatState {
+        // 失去目标后减速，重新索敌后进入悬停。
+        IDLE,
+        // 在目标上方调整位置，一阶段同时召唤仆从，悬停结束后蓄力。
+        STARING,
+        // 转向目标并拉开起冲距离，蓄力结束时锁定冲刺方向和速度。
+        DASH_WINDUP,
+        // 沿锁定方向冲刺，结束后有剩余次数就再次蓄力，否则回到悬停。
+        DASHING,
+        // 生命值降至转阶段阈值后变身，有目标时直接衔接二阶段冲刺蓄力。
+        TRANSFORMING,
+        // 天亮时中断战斗，清空目标并升空，离场期间不再索敌。
+        LEAVING;
+
+        private static final IntFunction<CombatState> BY_ID = ByIdMap.sparse(Enum::ordinal, values(), IDLE);
+
+        private static CombatState fromOrdinal(int ordinal) {
+            return BY_ID.apply(ordinal);
+        }
+    }
+
+    public record AfterimageSnapshot(Vec3 position, float xRot, float yRot, int tick) {}
+
     /// @param phaseOneStareTicks      一阶段悬停注视的时长，单位为游戏刻。
-    /// @param phaseOneWindupTicks     一阶段冲刺前的蓄力时间，单位 tick。
-    /// @param phaseOneDashTicks       一阶段单次冲刺持续时间，单位 tick。
-    /// @param phaseTwoWindupTicks     第二阶段每次冲刺的蓄力时间，单位刻。
-    /// @param phaseTwoDashTicks       二阶段单次冲刺持续时间，单位 tick。
+    /// @param phaseOneWindupTicks     一阶段冲刺前的蓄力时间，单位为刻。
+    /// @param phaseOneDashTicks       一阶段单次冲刺最长持续时间，单位为刻。
+    /// @param phaseTwoStareTicks      二阶段两轮冲刺之间的调整时间，单位为刻。
+    /// @param phaseTwoWindupTicks     第二阶段每次冲刺的蓄力时间，单位为刻。
+    /// @param phaseTwoDashTicks       二阶段单次冲刺最长持续时间，单位为刻。
     /// @param phaseOneDashCount       一阶段每轮连续冲刺次数。
-    /// @param phaseOneServantCooldown 一阶段召唤仆从的基础间隔，单位 tick。
-    /// @param phaseOneDashSpeed       一阶段冲刺速度，单位格/tick。
-    /// @param phaseTwoDashSpeed       二阶段冲刺速度，单位格/tick。
-    /// @param enhancedDashSpeed       强化冲刺时使用的速度，单位格/tick。
+    /// @param phaseOneServantCooldown 一阶段召唤仆从的基础间隔，单位为刻。
+    /// @param phaseOneDashSpeed       一阶段冲刺速度，单位为格/刻。
+    /// @param phaseTwoDashSpeed       二阶段冲刺速度，单位为格/刻。
+    /// @param enhancedDashSpeed       强化冲刺时使用的速度，单位为格/刻。
     public record Balance(
             int phaseOneStareTicks, int phaseOneWindupTicks, int phaseOneDashTicks,
-            int phaseTwoWindupTicks,
-            int phaseTwoDashTicks, int phaseOneDashCount, int phaseOneServantCooldown,
-            double phaseOneDashSpeed,
-            double phaseTwoDashSpeed, double enhancedDashSpeed
+            int phaseTwoStareTicks, int phaseTwoWindupTicks, int phaseTwoDashTicks,
+            int phaseOneDashCount, int phaseOneServantCooldown,
+            double phaseOneDashSpeed, double phaseTwoDashSpeed, double enhancedDashSpeed
     ) implements CreatureAttributeBuilder.BossBalance {}
 }

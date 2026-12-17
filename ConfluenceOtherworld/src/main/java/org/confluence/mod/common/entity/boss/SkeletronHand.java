@@ -26,7 +26,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /// 骷髅王之手。绕头部轨道运行，周期性挥击玩家。
 public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEntity {
-
     /// 手臂回到目标姿态时按位置差计算速度的系数。
     private static final double RETURN_ACCELERATION = 0.18D;
     /// 手臂回位时保留的旧速度比例。
@@ -35,7 +34,7 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
     private static final double RETURN_TARGET_WEIGHT = 0.38D;
     /// 追击时手掌最多落后肩部的距离，单位格，按体型缩放。
     private static final double TRAIL_DISTANCE = 5.5;
-    /// PREPARE 是手掌退到目标外侧的距离，PASS 是挥击越过目标后的距离，单位为方块。
+    /// 拍击前手掌后撤距离，单位为格。
     private static final double PREPARE_DISTANCE = 6.0;
     /// 拍击后手臂越过目标的预期距离，单位格。
     private static final double PASS_DISTANCE = 4.0;
@@ -50,11 +49,8 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
     private final Balance balance = ModEntities.bossBalance(getType(), Balance.class);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private int slapInterval;
-    private double slapSpeed;
-    private int slapTick;
-    /// -1 表示待机，0 表示向后蓄势，1 表示穿过目标。
-    private int slapPhase = -1;
+    private int slapCooldown;
+    private SlapPhase slapPhase = SlapPhase.STANDBY;
     private int slapTargetId = -1;
     private Vec3 phaseTarget = Vec3.ZERO;
     private int clientLerpSteps;
@@ -67,6 +63,7 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
 
     public SkeletronHand(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        this.noPhysics = true;
     }
 
     /// 手掌保留射线选取和受伤判定，但不作为原版实体障碍挤压玩家姿态空间。
@@ -78,16 +75,9 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
 
     public void setMaster(Skeletron master, int index) {
         if (index < 0 || index > 1) throw new IllegalArgumentException("Hand index must be 0 or 1");
-        if (!bindTo(master)) {
-            return;
-        }
+        bindTo(master);
         this.entityData.set(HAND_INDEX, index);
-        this.slapInterval = (master.isExpert()
-                ? balance.expertSlapInterval() : balance.classicSlapInterval())
-                + master.getRandom().nextInt(balance.randomInterval());
-        this.slapSpeed = master.isExpert()
-                ? balance.expertSlapSpeed() : balance.classicSlapSpeed();
-        this.slapTick = slapInterval;
+        this.slapCooldown = index * balance.handDelay();
         Vec3 standbyPosition = getStandbyPosition(master);
         setPos(standbyPosition.x, standbyPosition.y, standbyPosition.z);
         faceRoot(master);
@@ -96,6 +86,76 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
 
     public int getHandIndex() {
         return entityData.get(HAND_INDEX);
+    }
+
+    public SkeletronArmPose getArmPose(float partialTick) {
+        Skeletron master = getOwner();
+        float scale = master == null ? getScale() : master.getScale();
+        Vec3 palm = getPosition(partialTick).add(0.0, 8.0 / 16.0 * scale, 0.0);
+        Vec3 shoulder = getRootPosition(partialTick).add(0.0, 7.0 / 16.0 * scale, 0.0);
+        return SkeletronArmPose.solve(shoulder, palm, master == null ? position() : master.getPosition(partialTick), master == null ? getYRot() : master.getFacingYaw(partialTick), scale);
+    }
+
+    public Vec3 getRootPosition() {
+        Skeletron master = getOwner();
+        return master == null ? position() : getRootPosition(master);
+    }
+
+    public Vec3 getRootPosition(float partialTick) {
+        Skeletron master = getOwner();
+        if (master == null) return getPosition(partialTick);
+        float yaw = master.getFacingYaw(partialTick) * Mth.DEG_TO_RAD;
+        double side = getHandIndex() == 0 ? 1.0 : -1.0;
+        double scale = master.getScale();
+        return master.getPosition(partialTick).add(Mth.cos(yaw) * 2.0 * side * scale, 0.0, Mth.sin(yaw) * 2.0 * side * scale);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        Skeletron owner = getOwner();
+        if (owner == null || !owner.isAlive() || isRemoved() || isInvulnerableTo(source))
+            return false;
+        if (!super.hurt(source, amount)) return false;
+        float remaining = getHealth();
+        indicateHurt();
+        playSound(SoundEvents.SKELETON_HURT, 0.9F, 0.9F + random.nextFloat() * 0.2F);
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
+                    getX(), getY() + getBbHeight() * 0.5F, getZ(), 4,
+                    getBbWidth() * 0.2F, getBbHeight() * 0.2F, getBbWidth() * 0.2F, 0.05D);
+        }
+        onPartHealthChanged(owner, remaining);
+        if (remaining <= 0.0F) {
+            onPartDestroyed(owner);
+        }
+        return true;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {}
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+        if (!level().isClientSide || teleport || steps <= 0 || distanceToSqr(x, y, z) > 4096.0D) {
+            setPos(x, y, z);
+            setRot(yaw, pitch);
+            clientLerpSteps = 0;
+            return;
+        }
+        clientLerpX = x;
+        clientLerpY = y;
+        clientLerpZ = z;
+        clientLerpYaw = yaw;
+        clientLerpPitch = pitch;
+        // 保留服务端位置包给出的插值窗口。强制一刻到位会让手掌在
+        // 相邻网络快照之间跳动，而手臂的两段骨链又以手掌为末端，
+        // 因此整条手臂都会表现为卡顿和抖动。
+        clientLerpSteps = Math.max(1, steps);
     }
 
     @Override
@@ -110,33 +170,58 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
 
         LivingEntity target = master.getTarget();
         boolean hasCombatTarget = target != null && master.canAttack(target);
-        if (slapPhase >= 0 && !hasCombatTarget) {
-            cancelSlapWithoutConsumingCooldown();
+        if (!hasCombatTarget || master.isSpinning()) {
+            if (slapPhase != SlapPhase.STANDBY) resetSlap(0);
+            this.slapCooldown = getHandIndex() * balance.handDelay();
             tickStandby(master);
-        } else if (slapPhase >= 0) {
-            tickSlap(master);
-        } else if (!master.isSpinning() && hasCombatTarget && slapTick >= slapInterval) {
-            beginSlap(master);
-            tickSlap(master);
+        } else if (slapPhase != SlapPhase.STANDBY) {
+            tickSlap(master, target);
+        } else if (slapCooldown > 0 || !canFinishSlap(master, target)) {
+            if (slapCooldown > 0) this.slapCooldown--;
+            tickStandby(master);
         } else {
-            tickStandby(master);
+            beginSlap(master, target);
+            tickSlap(master, target);
         }
         faceRoot(master);
         updateArmBoundingBox(master);
         damageArmContacts(master, hasCombatTarget);
     }
 
+    @Override
+    protected Class<Skeletron> getOwnerType() {
+        return Skeletron.class;
+    }
+
+    @Override
+    protected void onPartDestroyed(Skeletron owner) {
+        owner.onHandDestroyed(getHandIndex(), this);
+    }
+
+    @Override
+    protected void onPartHealthChanged(Skeletron owner, float remainingHealth) {
+        owner.onHandHealthChanged(getHandIndex(), remainingHealth);
+    }
+
+    @Override
+    protected void definePartSynchedData() {
+        entityData.define(HAND_INDEX, 0);
+    }
+
+    @Override
+    protected void readPartSaveData(CompoundTag tag) {
+        entityData.set(HAND_INDEX, tag.getInt(HAND_INDEX_TAG));
+        resetSlap(getHandIndex() * balance.handDelay());
+    }
+
+    @Override
+    protected void addPartSaveData(CompoundTag tag) {
+        tag.putInt(HAND_INDEX_TAG, getHandIndex());
+    }
+
     private void updateArmBoundingBox(Skeletron master) {
         SkeletronArmPose pose = getArmPose(1.0F);
         updateRodBoxes(pose.shoulder(), pose.elbow(), pose.elbow(), pose.palm(), ARM_HITBOX_RADIUS * master.getScale());
-    }
-
-    public SkeletronArmPose getArmPose(float partialTick) {
-        Skeletron master = getOwner();
-        float scale = master == null ? getScale() : master.getScale();
-        Vec3 palm = getPosition(partialTick).add(0.0, 8.0 / 16.0 * scale, 0.0);
-        Vec3 shoulder = getRootPosition(partialTick).add(0.0, 7.0 / 16.0 * scale, 0.0);
-        return SkeletronArmPose.solve(shoulder, palm, master == null ? position() : master.getPosition(partialTick), master == null ? getYRot() : master.getFacingYaw(partialTick), scale);
     }
 
     /// 手掌始终指向头部侧面的连接根点；
@@ -148,21 +233,6 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
         LibEntityUtils.updateEntityRotation(this, direction);
     }
 
-    public Vec3 getRootPosition() {
-        Skeletron master = getOwner();
-        return master == null ? position() : getRootPosition(master);
-    }
-
-    public Vec3 getRootPosition(float partialTick) {
-        Skeletron master = getOwner();
-        if (master == null) return getPosition(partialTick);
-        float yaw = master.getFacingYaw(partialTick) * Mth.DEG_TO_RAD;
-        double side = getHandIndex() == 0 ? 1.0 : -1.0;
-        double scale = master.getScale();
-        return master.getPosition(partialTick).add(
-                Mth.cos(yaw) * 2.0 * side * scale, 0.0, Mth.sin(yaw) * 2.0 * side * scale);
-    }
-
     private Vec3 getRootPosition(Skeletron master) {
         float yaw = master.getYRot() * Mth.DEG_TO_RAD;
         double side = getHandIndex() == 0 ? 1.0 : -1.0;
@@ -171,7 +241,6 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
     }
 
     private void tickStandby(Skeletron master) {
-        this.slapTick = Math.min(slapInterval, slapTick + 1);
         if (master.isSpinning()) {
             trailShoulder(master);
             return;
@@ -208,53 +277,49 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
         return master.position().add(Mth.cos(yaw) * 5.0 * side * scale, vertical, Mth.sin(yaw) * 5.0 * side * scale);
     }
 
-    private void beginSlap(Skeletron master) {
-        LivingEntity target = master.getTarget();
-        if (target == null || !target.isAlive()) {
-            return;
-        }
-        slapTargetId = target.getId();
-        Vec3 away = position().subtract(target.position());
-        if (away.lengthSqr() <= 1.0E-7) {
-            away = new Vec3(0.0, 0.0, 1.0);
-        }
-        phaseTarget = position().add(away.normalize().scale(PREPARE_DISTANCE * master.getScale()));
-        slapPhase = 0;
+    private boolean canFinishSlap(Skeletron master, LivingEntity target) {
+        double distance = position().distanceTo(target.getBoundingBox().getCenter());
+        if (distance > balance.reach()) return false;
+        // 起手后还要走回后撤距离，再穿过目标。
+        double travel = distance + (2 * PREPARE_DISTANCE + PASS_DISTANCE) * master.getScale();
+        double speed = master.isExpert() ? balance.expertSlapSpeed() : balance.classicSlapSpeed();
+        return master.remainingHoverTicks() >= Mth.ceil(travel / speed);
     }
 
-    private void tickSlap(Skeletron master) {
-        LivingEntity target = master.getTarget();
-        if (target == null || !target.isAlive() || !master.canAttack(target)) {
-            cancelSlapWithoutConsumingCooldown();
-            return;
-        }
-        if (master.isSpinning()) {
-            finishSlap();
-            return;
-        }
+    private void beginSlap(Skeletron master, LivingEntity target) {
+        this.slapTargetId = target.getId();
+        Vec3 away = position().subtract(target.getBoundingBox().getCenter());
+        if (away.lengthSqr() <= 1.0E-7) away = new Vec3(0, 1, 0);
+        this.phaseTarget = position().add(away.normalize().scale(PREPARE_DISTANCE * master.getScale()));
+        this.slapPhase = SlapPhase.WINDUP;
+    }
+
+    private void tickSlap(Skeletron master, LivingEntity target) {
         if (target.getId() != slapTargetId) {
-            beginSlap(master);
+            resetSlap(getHandIndex() * balance.handDelay());
+            return;
         }
         if (position().distanceToSqr(phaseTarget) <= ARRIVAL_DISTANCE_SQUARED) {
-            if (slapPhase == 0) {
-                Vec3 through = target.position().subtract(position());
-                if (through.lengthSqr() <= 1.0E-7) {
-                    through = new Vec3(0.0, 0.0, 1.0);
-                }
-                phaseTarget = target.position().add(through.normalize().scale(PASS_DISTANCE * master.getScale()));
-                slapPhase = 1;
-            } else {
-                finishSlap();
+            if (slapPhase == SlapPhase.STRIKE) {
+                resetSlap(master.isExpert() ? balance.expertSlapInterval() : balance.classicSlapInterval());
                 return;
             }
+            Vec3 center = target.getBoundingBox().getCenter();
+            Vec3 through = center.subtract(position());
+            if (through.length() > balance.reach() + PREPARE_DISTANCE * master.getScale()) {
+                resetSlap(getHandIndex() * balance.handDelay());
+                return;
+            }
+            this.phaseTarget = center.add(through.normalize().scale(PASS_DISTANCE * master.getScale()));
+            this.slapPhase = SlapPhase.STRIKE;
         }
-        moveToward(phaseTarget, slapSpeed);
+        moveToward(phaseTarget, master.isExpert() ? balance.expertSlapSpeed() : balance.classicSlapSpeed());
     }
 
     private void damageArmContacts(Skeletron master, boolean hasCombatTarget) {
         SkeletronArmPose current = getArmPose(1.0F);
         SkeletronArmPose previous = previousArmPose == null ? current : previousArmPose;
-        previousArmPose = current;
+        this.previousArmPose = current;
         if (!hasCombatTarget) return;
         double radius = ARM_HITBOX_RADIUS * master.getScale();
         AABB search = current.bounds(radius).minmax(previous.bounds(radius)).inflate(0.125);
@@ -264,20 +329,11 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
         }
     }
 
-    /// 丢失战斗目标时保持挥击就绪，避免目标恢复后重新等待一整轮冷却。
-    private void cancelSlapWithoutConsumingCooldown() {
-        slapPhase = -1;
-        slapTargetId = -1;
-        slapTick = slapInterval;
-        phaseTarget = Vec3.ZERO;
-        setDeltaMovement(Vec3.ZERO);
-    }
-
-    private void finishSlap() {
-        slapPhase = -1;
-        slapTargetId = -1;
-        slapTick = 0;
-        phaseTarget = Vec3.ZERO;
+    private void resetSlap(int cooldown) {
+        this.slapPhase = SlapPhase.STANDBY;
+        this.slapTargetId = -1;
+        this.slapCooldown = cooldown;
+        this.phaseTarget = Vec3.ZERO;
         setDeltaMovement(Vec3.ZERO);
     }
 
@@ -321,82 +377,6 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
         setPos(getX() + velocity.x, getY() + velocity.y, getZ() + velocity.z);
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!super.hurt(source, amount)) {
-            return false;
-        }
-        indicateHurt();
-        playSound(SoundEvents.SKELETON_HURT, 0.9F, 0.9F + random.nextFloat() * 0.2F);
-        if (level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
-                    getX(), getY() + getBbHeight() * 0.5F, getZ(), 4,
-                    getBbWidth() * 0.2F, getBbHeight() * 0.2F, getBbWidth() * 0.2F, 0.05D);
-        }
-        return true;
-    }
-
-    @Override
-    protected Class<Skeletron> getOwnerType() {
-        return Skeletron.class;
-    }
-
-    @Override
-    protected void onPartDestroyed(Skeletron owner) {
-        owner.onHandDestroyed(getHandIndex(), this);
-    }
-
-    @Override
-    protected void onPartHealthChanged(Skeletron owner, float remainingHealth) {
-        owner.onHandHealthChanged(getHandIndex(), remainingHealth);
-    }
-
-    @Override
-    protected void definePartSynchedData() {
-        entityData.define(HAND_INDEX, 0);
-    }
-
-    @Override
-    protected void readPartSaveData(CompoundTag tag) {
-        entityData.set(HAND_INDEX, tag.getInt(HAND_INDEX_TAG));
-        slapPhase = -1;
-        slapTargetId = -1;
-        slapTick = slapInterval;
-        phaseTarget = Vec3.ZERO;
-    }
-
-    @Override
-    protected void addPartSaveData(CompoundTag tag) {
-        tag.putInt(HAND_INDEX_TAG, getHandIndex());
-    }
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {}
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return cache;
-    }
-
-    @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
-        if (!level().isClientSide || teleport || distanceToSqr(x, y, z) > 4096.0D) {
-            setPos(x, y, z);
-            setRot(yaw, pitch);
-            clientLerpSteps = 0;
-            return;
-        }
-        clientLerpX = x;
-        clientLerpY = y;
-        clientLerpZ = z;
-        clientLerpYaw = yaw;
-        clientLerpPitch = pitch;
-        // 保留服务端位置包给出的插值窗口。强制一刻到位会让手掌在
-        // 相邻网络快照之间跳动，而手臂的两段骨链又以手掌为末端，
-        // 因此整条手臂都会表现为卡顿和抖动。
-        clientLerpSteps = Math.max(1, steps);
-    }
-
     private void tickClientInterpolation() {
         if (clientLerpSteps <= 0) return;
         double progress = 1.0D / clientLerpSteps;
@@ -410,14 +390,23 @@ public class SkeletronHand extends SegmentedBossArm<Skeletron> implements GeoEnt
         clientLerpSteps--;
     }
 
-    /// @param classicSlapInterval 两次拍击之间的基础间隔，单位为 tick；专家模式缩短准备时间。
-    /// @param expertSlapInterval  专家难度两次拍击之间的间隔，单位 tick。
-    /// @param randomInterval      给双手加入最多 5 tick 的确定性错峰，避免同一 tick 完全重叠出手。
-    /// @param classicSlapSpeed    拍击阶段的每 tick 速度（方块/tick）。
-    /// @param expertSlapSpeed     专家难度拍击移动速度，单位格/tick。
+    private enum SlapPhase {
+        // 跟随头部，悬浮期间等待拍击冷却。
+        STANDBY,
+        // 抬手后撤，蓄势结束时锁定目标位置。
+        WINDUP,
+        // 沿锁定方向拍过目标，随后收手。
+        STRIKE
+    }
+
+    /// @param classicSlapInterval 经典模式拍击后的冷却时间，单位为刻。
+    /// @param expertSlapInterval  专家及以上难度拍击后的冷却时间，单位为刻。
+    /// @param handDelay           开场和旋转结束后两手首次出击的间隔，单位为刻。
+    /// @param reach               允许开始拍击的最大距离，单位为格。
+    /// @param classicSlapSpeed    经典模式拍击速度，单位为格/刻。
+    /// @param expertSlapSpeed     专家及以上难度拍击速度，单位为格/刻。
     public record Balance(
-            int classicSlapInterval, int expertSlapInterval, int randomInterval,
-            double classicSlapSpeed,
-            double expertSlapSpeed
+            int classicSlapInterval, int expertSlapInterval, int handDelay,
+            double reach, double classicSlapSpeed, double expertSlapSpeed
     ) implements CreatureAttributeBuilder.BossBalance {}
 }

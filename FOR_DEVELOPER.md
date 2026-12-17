@@ -9,6 +9,12 @@
 困难模式用ModUtils.isHardmode判断
 游戏难度用LibUtils
 
+# 注释与文档
+
+- 不能使用 Javadoc（`/** ... */`）。事件说明触发时机、逻辑端、取消后果和可修改的结果。注册与查询接口说明参数含义、返回值和空值约定。
+- 都用 `///`，方法内的局部说明用 `//`。`public` 成员不一定是对外 API。
+- 注释写清单位、条件、用途或这样处理的原因。名称已经表达清楚的内容不用重复写。
+
 # 对于相同事件，在一个逻辑端内不要有重复的事件订阅
 
 - 已经有一个death(LivingDeathEvent event)了，就不许出现deathSoul(LivingDeathEvent event)
@@ -75,6 +81,8 @@ public在protected上，protected在package-private上，package-private在priva
 字段初始化时final在上；
 字段设置值时要用this.field = value，获取值时直接用field；
 对于较短的条件加表达式可写一行，但较长的就必须用花括号且写多行，如果条件较长，则让if的括号也换行；
+方法定义中的方括号不能在一行，如`public BlockPos getPos() {return pos;}`就是非法的；
+枚举类定义也必须让其元素各自占一行，且统一大写；
 内部类只能在类结尾：
 
 ```java
@@ -120,6 +128,11 @@ public class A {
     }
 
     public record B(int value) {}
+
+    public enum Cause {
+        RANDOM_TICK,
+        BONEMEAL
+    }
 }
 ```
 
@@ -137,4 +150,4 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 
 不用Direction.values()而是用LibUtils.DIRECTIONS
 
-不使用/** */而是使用///来写注释
+不允许用new ResourceLocation，而是用其内的静态方法，对于模组内id要用Confluence.asResource

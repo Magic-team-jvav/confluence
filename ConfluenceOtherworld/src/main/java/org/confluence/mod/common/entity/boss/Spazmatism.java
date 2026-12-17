@@ -154,6 +154,8 @@ public class Spazmatism extends AbstractTwinEye {
     private State state = State.APPROACH;
     private int stateTicks;
     private int shotTimer;
+    // 射击受阻后给两轮换位时间，仍无射线就转入冲刺。
+    private int blockedShotTicks;
     private int dashes;
     private Vec3 dashDirection = Vec3.ZERO;
     private Vec3 previousDashPosition;
@@ -285,10 +287,19 @@ public class Spazmatism extends AbstractTwinEye {
             }
             case FIRE -> {
                 approach(target);
-                if (--shotTimer <= 0 && hasFiringLine(getMuzzlePosition(1.0F), target)) {
-                    if (isTransformed()) breatheFire();
-                    else fireFlame(target);
-                    shotTimer = isTransformed() ? STREAM_INTERVAL_TICKS : balance.flameBallIntervalTicks();
+                if (--shotTimer <= 0) {
+                    if (hasFiringLine(getMuzzlePosition(1.0F), target)) {
+                        blockedShotTicks = 0;
+                        if (isTransformed()) breatheFire();
+                        else fireFlame(target);
+                        shotTimer = isTransformed() ? STREAM_INTERVAL_TICKS : balance.flameBallIntervalTicks();
+                    } else {
+                        if (++blockedShotTicks == 1) firingPosition = null;
+                        if (blockedShotTicks >= POSITION_REFRESH_TICKS * 2) {
+                            beginDashChain(target);
+                            return;
+                        }
+                    }
                 }
                 int fireDuration = isTransformed() ? STREAM_TICKS : FIRE_TICKS;
                 AbstractTwinEye partner = getPartner();
@@ -490,6 +501,7 @@ public class Spazmatism extends AbstractTwinEye {
     }
 
     private void enter(State next) {
+        blockedShotTicks = 0;
         previousDashPosition = next == State.DASH ? position() : null;
         state = next;
         stateTicks = 0;
@@ -515,6 +527,7 @@ public class Spazmatism extends AbstractTwinEye {
         tag.putString("Attack", state.name());
         tag.putInt("AttackTicks", stateTicks);
         tag.putInt("ShotTimer", shotTimer);
+        tag.putInt("BlockedShotTicks", blockedShotTicks);
         tag.putInt("Dashes", dashes);
         saveVector(tag, "Dash", dashDirection);
         tag.putInt("OrbitDirection", orbitDirection);
@@ -529,6 +542,7 @@ public class Spazmatism extends AbstractTwinEye {
         try {state = State.valueOf(tag.getString("Attack"));} catch (
                 IllegalArgumentException ignored) {return;}
         stateTicks = Mth.clamp(tag.getInt("AttackTicks"), 0, STREAM_TICKS + MAX_COORDINATION_WAIT_TICKS);
+        blockedShotTicks = tag.getInt("BlockedShotTicks");
         shotTimer = Mth.clamp(tag.getInt("ShotTimer"), 0, balance.flameBallIntervalTicks());
         dashes = Mth.clamp(tag.getInt("Dashes"), 0, PHASE_TWO_DASH_MAX_COUNT);
         dashDirection = loadVector(tag, "Dash").normalize();

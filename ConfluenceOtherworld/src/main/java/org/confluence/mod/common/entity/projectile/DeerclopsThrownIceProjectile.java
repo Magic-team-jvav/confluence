@@ -15,10 +15,6 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.init.ModEffects;
 import org.joml.Vector3f;
 
-/// 独眼巨鹿远距离攻击抛出的冰块。
-///
-/// 冰块保留 1.21 侧的高抛运动：生成时获得向上的随机速度，
-/// 随后持续受重力影响并轻微衰减。伤害与霜冻效果只在服务端命中成功后结算。
 public final class DeerclopsThrownIceProjectile extends StraightMonsterProjectile {
     private static final EntityDataAccessor<Vector3f> DATA_ROTATION_AXIS = SynchedEntityData.defineId(DeerclopsThrownIceProjectile.class, EntityDataSerializers.VECTOR3);
     private static final int LIFETIME = 200;
@@ -43,13 +39,14 @@ public final class DeerclopsThrownIceProjectile extends StraightMonsterProjectil
         builder.define(DATA_ROTATION_AXIS, new Vector3f(0.0F, 1.0F, 0.0F));
     }
 
-    public void configure(Mob owner, Vec3 origin, float damage) {
-        Vec3 randomDirection = new Vec3(random.nextDouble() - 0.5, random.nextDouble() * 0.3, random.nextDouble() - 0.5);
-        if (randomDirection.lengthSqr() < 1.0E-4) {
-            randomDirection = new Vec3(0.0, 0.1, 0.0);
-        }
-        double speed = 0.3 + random.nextDouble() * 0.3;
-        super.configure(owner, origin, randomDirection.normalize().scale(speed).add(0.0, 1.0, 0.0), damage, LIFETIME);
+    public void configure(Mob owner, Vec3 origin, Vec3 landing, float damage) {
+        Vec3 offset = landing.subtract(origin);
+        int ticks = 14 + (int) (offset.horizontalDistance() * 0.3) + random.nextInt(5);
+        // 每刻先施加重力和阻力再移动，按速度衰减的等比和反推初速度。
+        double travel = DRAG * (1.0 - Math.pow(DRAG, ticks)) / (1.0 - DRAG);
+        double drop = GRAVITY * DRAG * (ticks - travel) / (1.0 - DRAG);
+        Vec3 velocity = offset.add(0, drop, 0).scale(1.0 / travel);
+        super.configure(owner, origin, velocity, damage, LIFETIME);
     }
 
     public Vector3f getRotationAxis() {

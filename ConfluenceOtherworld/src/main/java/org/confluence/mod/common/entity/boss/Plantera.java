@@ -149,8 +149,8 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private static final double FIRING_ALIGNMENT = Math.cos(Math.toRadians(12));
     // 每段冲刺锁定方向前的最短准备时间（tick）。
     private static final int DASH_WINDUP_TICKS = 10;
-    // 转向还未对齐时，冲刺蓄力最多等待的总时长，单位为刻。
-    private static final int MAX_DASH_WINDUP_TICKS = 20;
+    // 冲刺蓄力或单次技能累计等待瞄准的上限，单位为刻。
+    private static final int MAX_AIM_TICKS = 20;
     // 每段冲刺持续时间（tick）。
     private static final int DASH_TICKS = 12;
     // 一次扇形撒播的落地种子数量。
@@ -187,6 +187,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private float targetAbsorption;
     private int unhurtTicks;
     private int actionTicks;
+    private int aimWaitTicks;
     private int basicClock;
     private int sunlightCooldown;
     private final Deque<Integer> sunlightHits = new ArrayDeque<>();
@@ -355,18 +356,27 @@ public class Plantera extends BaseBoss implements GeoEntity {
         updateTarget(currentTarget);
         if (sunlightCooldown > 0) sunlightCooldown--;
         pollen.removeIf(cloud -> cloud.tick(level));
-        Vec3 facing = currentTarget == null || combatState == CombatState.SUNLIGHT ? getDeltaMovement()
-                : combatState == CombatState.DASH ? dashVelocity : aim(currentTarget);
+        Vec3 facing = combatTarget == null || combatState == CombatState.SUNLIGHT ? getDeltaMovement()
+                : combatState == CombatState.DASH ? dashVelocity : aim(combatTarget);
         LibEntityUtils.turnEntityTowards(this, facing, TURN_DEGREES, TURN_DEGREES);
-        actionTicks++;
         if (combatState == CombatState.TRANSFORM) {
-            if (actionTicks >= TRANSFORM_TICKS) begin(CombatState.RECOVER);
+            if (++actionTicks >= TRANSFORM_TICKS) begin(CombatState.RECOVER);
             return holdPosition();
         }
-        if (combatTarget == null || !combatTarget.isAlive()) {
-            if (combatState != CombatState.RECOVER) begin(CombatState.RECOVER);
+        if (combatTarget == null) return false;
+
+        // 弹幕只在出手时校准方向，射击间隔照常推进。
+        boolean needsAim = switch (combatState) {
+            case BARRAGE -> actionTicks % BARRAGE_INTERVAL == 0;
+            case PLANT_SEEDS, LEAF -> true;
+            default -> false;
+        };
+        if (needsAim && !alignedForAttack()) {
+            if (++aimWaitTicks < MAX_AIM_TICKS) return holdPosition();
+            begin(CombatState.RECOVER);
             return false;
         }
+        actionTicks++;
         return switch (combatState) {
             case RECOVER -> recover(level);
             case POLLEN -> waitForCombo(true);
@@ -376,7 +386,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
             case DASH_WINDUP -> windUpDash();
             case DASH -> dash();
             case SPLITTING_SEED -> {
-                if (alignedForAttack() || actionTicks >= MAX_DASH_WINDUP_TICKS) {
+                if (alignedForAttack() || actionTicks >= MAX_AIM_TICKS) {
                     fire(Variant.SPLITTING_SEED, aim(combatTarget).scale(balance.seedSpeed() * 0.8));
                     begin(CombatState.RECOVER);
                 }
@@ -389,14 +399,21 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private void updateTarget(LivingEntity current) {
-        if (savedSkillTarget != null) {
-            if (current != null && savedSkillTarget.equals(current.getUUID()))
-                combatTarget = current;
-            savedSkillTarget = null;
+        if (current != null && !current.isAlive()) current = null;
+        boolean changed = savedSkillTarget == null ? current != combatTarget
+                : current == null || !savedSkillTarget.equals(current.getUUID());
+        savedSkillTarget = null;
+        if (changed) {
+            if (combatState == CombatState.DASH || combatState == CombatState.SUNLIGHT)
+                setDeltaMovement(Vec3.ZERO);
+            if (combatState != CombatState.TRANSFORM) begin(CombatState.RECOVER);
+            basicClock = 0;
         }
-        if (current == null || current != combatTarget || current.getHealth() < targetHealth
-                || current.getAbsorptionAmount() < targetAbsorption) unhurtTicks = 0;
-        else unhurtTicks++;
+        if (current == null || changed || current.getHealth() < targetHealth || current.getAbsorptionAmount() < targetAbsorption) {
+            unhurtTicks = 0;
+        } else {
+            unhurtTicks++;
+        }
         combatTarget = current;
         if (current != null) {
             targetHealth = current.getHealth();
@@ -444,7 +461,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
             }
             default -> begin(CombatState.LEAF);
         }
-        return false;
+        return combatState != CombatState.RECOVER && holdPosition();
     }
 
     private void tickBasic() {
@@ -491,6 +508,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
     private boolean waitForCombo(boolean cloud) {
         int miss = cloud ? POLLEN_MISS_TICKS : SPORE_MISS_TICKS;
+        if (actionTicks < miss) return cloud && holdPosition();
         int delay = cloud ? POLLEN_COMBO_TICKS : SPORE_COMBO_TICKS;
         if (actionTicks == miss) {
             boolean hit = cloud ? pollen.stream().anyMatch(p -> p.cast == pollenCast && p.hitVictim) : skillHit;
@@ -504,8 +522,9 @@ public class Plantera extends BaseBoss implements GeoEntity {
             combo = true;
             comboPollenCast = cloud ? pollenCast : 0;
             begin(CombatState.BARRAGE);
+            return holdPosition();
         }
-        return cloud && actionTicks < miss && holdPosition();
+        return false;
     }
 
     private float difficultyChance(float classic, float expert, float master) {
@@ -517,10 +536,6 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private boolean barrage() {
-        if (!alignedForAttack()) {
-            actionTicks--;
-            return holdPosition();
-        }
         int shots = combo && !isLegendary() ? COMBO_SHOTS : balance.barrageShots();
         if ((actionTicks - 1) % BARRAGE_INTERVAL == 0) {
             shootBasic(combatTarget);
@@ -577,7 +592,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
 
     private boolean windUpDash() {
         // 远处目标持续移动时，转向对齐不能无限延长冲刺蓄力。
-        if (actionTicks >= DASH_WINDUP_TICKS && (alignedForAttack() || actionTicks >= MAX_DASH_WINDUP_TICKS)) {
+        if (actionTicks >= DASH_WINDUP_TICKS && (alignedForAttack() || actionTicks >= MAX_AIM_TICKS)) {
             dashVelocity = aim(combatTarget).scale(balance.dashSpeed() * (isEnraged() ? 1.4 : 1));
             begin(CombatState.DASH);
             setDeltaMovement(dashVelocity);
@@ -608,10 +623,6 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private boolean plantSeeds() {
-        if (!alignedForAttack()) {
-            actionTicks--;
-            return holdPosition();
-        }
         for (int index = 0; index < PLANTING_SEEDS; index++) {
             double spread = (index - (PLANTING_SEEDS - 1) * 0.5) * 0.16;
             fire(Variant.PLANTING_SEED, getLookAngle().yRot((float) spread).scale(0.65).add(0, 0.14, 0));
@@ -621,10 +632,6 @@ public class Plantera extends BaseBoss implements GeoEntity {
     }
 
     private boolean throwLeaf() {
-        if (!alignedForAttack()) {
-            actionTicks--;
-            return holdPosition();
-        }
         fire(Variant.LEAF, getLookAngle().yRot(0.65F).scale(0.75));
         begin(CombatState.RECOVER);
         return holdPosition();
@@ -666,6 +673,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
     private void begin(CombatState next) {
         combatState = next;
         actionTicks = 0;
+        aimWaitTicks = 0;
         comboTicks = 0;
         skillHit = false;
     }
@@ -1070,6 +1078,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         super.addAdditionalSaveData(tag);
         tag.putInt("SunlightCooldown", sunlightCooldown);
         tag.putInt("ActionTicks", actionTicks);
+        tag.putInt("AimWaitTicks", aimWaitTicks);
         tag.putInt("BasicClock", basicClock);
         tag.putInt("ComboTicks", comboTicks);
         tag.putInt("PollenCast", pollenCast);
@@ -1111,6 +1120,7 @@ public class Plantera extends BaseBoss implements GeoEntity {
         if (tag.contains("SunlightCooldown")) {
             sunlightCooldown = tag.getInt("SunlightCooldown");
             actionTicks = tag.getInt("ActionTicks");
+            aimWaitTicks = tag.getInt("AimWaitTicks");
             basicClock = tag.getInt("BasicClock");
             comboTicks = tag.getInt("ComboTicks");
             pollenCast = tag.getInt("PollenCast");

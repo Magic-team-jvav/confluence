@@ -98,8 +98,8 @@ public class QueenSlime extends BaseBoss {
     private static final int SLAM_HEIGHT = 12;
     // 重砸开始上升前的等待刻数。
     private static final int RISE_DELAY = 10;
-    // 向目标上方移动的最大刻数。
-    private static final int RISE_TIMEOUT = 30;
+    // 一阶段升空与二阶段对位的最长时长（刻）。
+    private static final int POSITIONING_TIMEOUT = 30;
     // 重砸上升时的最大速度（格/刻）。
     private static final double RISE_SPEED = 1.5;
     // 一阶段重砸开始下落前的等待刻数。
@@ -147,7 +147,9 @@ public class QueenSlime extends BaseBoss {
         // 传送后短暂恢复，再次选择动作。
         RECOVER,
         // 保持落地动作，结束后返回待机。
-        LANDING;
+        LANDING,
+        // 飞到目标正上方再收翼，未能对位时改用齐射。
+        ALIGN;
 
         private static final IntFunction<Action> BY_ID = ByIdMap.sparse(Enum::ordinal, values(), IDLE);
 
@@ -321,7 +323,7 @@ public class QueenSlime extends BaseBoss {
         releaseSlimes();
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive() || !canAttack(target)) {
-            if (action != Action.IDLE) begin(Action.IDLE);
+            if (action != Action.IDLE || ticks > 0) begin(Action.IDLE);
             entityData.set(DATA_DESCENDING_FLIGHT, false);
             setNoGravity(false);
             noPhysics = false;
@@ -341,11 +343,18 @@ public class QueenSlime extends BaseBoss {
         ticks++;
 
         if (teleportCooldown > 0) teleportCooldown--;
-        if (!flying && (offset.lengthSqr() > TELEPORT_DISTANCE * TELEPORT_DISTANCE || !hasLineOfSight(target) || Math.abs(offset.y) > TELEPORT_HEIGHT_GAP))
+        boolean pursuing = !flying && (action == Action.IDLE || action == Action.HOPS);
+        if (!pursuing) {
+            blockedFrames = 0;
+        } else if (
+                offset.lengthSqr() > TELEPORT_DISTANCE * TELEPORT_DISTANCE
+                        || Math.abs(offset.y) > TELEPORT_HEIGHT_GAP || !hasLineOfSight(target)
+        ) {
             blockedFrames++;
-        else blockedFrames = Math.max(0, blockedFrames - 1);
-        if (!flying && teleportCooldown == 0 && blockedFrames >= TELEPORT_BLOCKED_TICKS && onGround()
-                && (action == Action.IDLE || action == Action.HOPS)) {
+        } else {
+            blockedFrames = Math.max(0, blockedFrames - 1);
+        }
+        if (teleportCooldown == 0 && blockedFrames >= TELEPORT_BLOCKED_TICKS && onGround()) {
             blockedFrames = 0;
             for (int i = 0; i < TELEPORT_ATTEMPTS; i++) {
                 if (randomTeleport(target.getX() + random.nextInt(2 * TELEPORT_RADIUS + 1) - TELEPORT_RADIUS, target.getY() + TELEPORT_SEARCH_HEIGHT,
@@ -372,8 +381,8 @@ public class QueenSlime extends BaseBoss {
                 }
                 if (ticks >= (flying ? AIR_ATTACK_DELAY : groundHopsDue ? HOP_START_DELAY : GROUND_ATTACK_DELAY)) {
                     if (flying) {
-                        boolean aboveTarget = offset.y < 0 && offset.horizontalDistanceSqr() < balance.diveRange() * balance.diveRange();
-                        begin(random.nextBoolean() && aboveTarget ? Action.DROP : Action.VOLLEY);
+                        boolean inRange = offset.horizontalDistanceSqr() <= balance.diveRange() * balance.diveRange();
+                        begin(inRange && random.nextBoolean() ? Action.ALIGN : Action.VOLLEY);
                     } else if (groundHopsDue) {
                         hops = 0;
                         begin(Action.HOPS);
@@ -421,11 +430,22 @@ public class QueenSlime extends BaseBoss {
                 Vec3 remaining = destination.subtract(position());
                 if (ticks < RISE_DELAY) {
                     setDeltaMovement(Vec3.ZERO);
-                } else if (remaining.lengthSqr() > 1 && ticks < RISE_TIMEOUT) {
+                } else if (remaining.lengthSqr() > 1 && ticks < POSITIONING_TIMEOUT) {
                     setDeltaMovement(remaining.normalize().scale(Math.min(RISE_SPEED, remaining.length())));
                 } else {
                     setDeltaMovement(Vec3.ZERO);
                     begin(Action.DROP);
+                }
+            }
+            case ALIGN -> {
+                double radius = getBbWidth() * 0.5;
+                if (getY() > target.getBoundingBox().maxY && offset.horizontalDistanceSqr() <= radius * radius && hasLineOfSight(target)) {
+                    setDeltaMovement(Vec3.ZERO);
+                    begin(Action.DROP);
+                } else if (ticks >= POSITIONING_TIMEOUT || offset.horizontalDistanceSqr() > balance.diveRange() * balance.diveRange()) {
+                    begin(Action.VOLLEY);
+                } else {
+                    hover(target);
                 }
             }
             case DROP -> {
@@ -530,6 +550,7 @@ public class QueenSlime extends BaseBoss {
 
     private void begin(Action next) {
         entityData.set(HOP_STAGE, (byte) 0);
+        if (next == Action.DROP) entityData.set(DATA_DESCENDING_FLIGHT, false);
         action = next;
         entityData.set(DATA_ACTION, (byte) next.ordinal());
         entityData.set(DATA_DIVING, false);
@@ -591,7 +612,7 @@ public class QueenSlime extends BaseBoss {
     /// @param airSummonLoss         飞行阶段触发下一次召唤所需的最大生命损失比例。
     /// @param groundSummonLoss      地面阶段触发下一次召唤所需的最大生命损失比例。
     /// @param maxSummonCount        每次受伤触发召唤时的数量上限，最少一只。
-    /// @param diveRange             飞到目标上方时允许下砸的最大水平距离（格）。
+    /// @param diveRange             飞行阶段开始重砸对位的最大水平距离（格）。
     /// @param flightSpeed           飞行追击速度上限（格/刻）。
     /// @param dropSpeed             重砸的最大下落速度（格/刻）。
     /// @param impactDamage          落地冲击传入难度换算的基础伤害。

@@ -3,7 +3,9 @@ package org.confluence.mod.common.entity.boss;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -48,7 +50,6 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
-import org.confluence.mod.common.entity.ai.WormSteering;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
@@ -71,40 +72,24 @@ import java.util.function.IntFunction;
 ///
 /// 体节被摧毁后，剩余链条会重新选举头尾并继续战斗；Boss 栏则由主头部统一汇总。
 public class EaterOfWorlds extends BaseWormBoss {
-    /// 直冲阶段沿锁定方向设置的前方目标距离，单位格。
-    private static final double DASH_AIM_DISTANCE = 32.0;
-
+    public static final int INITIAL_SEGMENT_COUNT = 60;
     /// 失去目标后每 tick 保留的移动速度比例。
     private static final double IDLE_MOMENTUM = 0.8;
-    /// 对齐目标阶段每 tick 允许的最大转向角度，单位度。
-    private static final float ALIGN_TURN_DEGREES = 6.5F;
-    /// 直冲阶段每 tick 允许的最大转向角度，单位度。
+    private static final float ALIGN_TURN_DEGREES = 12.0F;
     private static final float DASH_TURN_DEGREES = 5.5F;
-    /// 游走曲线终点相对目标的水平半径，单位格。
-    private static final double WANDER_RADIUS = 10.0;
-    /// 游走曲线控制点沿当前朝向的延伸距离，单位格。
-    private static final double WANDER_CONTROL_DISTANCE = 8.0D;
 
-    /// 初始生成的世吞体节数量。
-    public static final int INITIAL_SEGMENT_COUNT = 60;
     private static final String ENCOUNTER_TAG = "Encounter";
     private static final String PRIMARY_TAG = "PrimaryHead";
     private static final String SEGMENT_COUNT_TAG = "ActiveSegmentCount";
     private static final String SEGMENT_HEALTHS_TAG = "SegmentHealths";
     private static final String MOVEMENT_PHASE_TAG = "MovementPhase";
     private static final String MOVEMENT_TICKS_TAG = "MovementTicks";
-    private static final String WANDER_TARGET_TAG = "WanderTarget";
-    private static final String WANDER_CURVE_START_TAG = "WanderCurveStart";
-    private static final String WANDER_CURVE_CONTROL_TAG = "WanderCurveControl";
-    private static final String NEXT_WANDER_BELOW_TAG = "NextWanderBelow";
-    /// 每次游走持续的刻数，结束后重新追击目标。
-    private static final int WANDER_TICKS = 60;
+    private static final String DASH_VELOCITY_TAG = "DashVelocity";
     /// 头部最小转弯半径，以实际体节间距为单位。
-    private static final double TURN_RADIUS_SEGMENTS = 4.0;
+    private static final double TURN_RADIUS_SEGMENTS = 2.5;
 
     private static final EntityDataAccessor<Optional<UUID>> ENCOUNTER_UUID = SynchedEntityData.defineId(EaterOfWorlds.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> PRIMARY_HEAD = SynchedEntityData.defineId(EaterOfWorlds.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<BlockState> DEBRIS_STATE = SynchedEntityData.defineId(EaterOfWorlds.class, EntityDataSerializers.BLOCK_STATE);
     private static final EntityDataAccessor<BlockPos> DEBRIS_ORIGIN = SynchedEntityData.defineId(EaterOfWorlds.class, EntityDataSerializers.BLOCK_POS);
     /// 头部出土时通知客户端生成完整方块飞溅的事件编号。
     private static final byte DEBRIS_EVENT = 73;
@@ -119,12 +104,8 @@ public class EaterOfWorlds extends BaseWormBoss {
     private boolean restructuring;
     private boolean headDeathRuleHandled;
     private MovementPhase movementPhase = MovementPhase.ALIGN;
-    private Vec3 dashDirection = Vec3.ZERO;
+    private Vec3 dashVelocity = Vec3.ZERO;
     private int movementTicks;
-    private Vec3 wanderTarget = Vec3.ZERO;
-    private Vec3 wanderCurveStart = Vec3.ZERO;
-    private Vec3 wanderCurveControl = Vec3.ZERO;
-    private boolean nextWanderBelow = true;
     private int lastDebrisTick = -DEBRIS_INTERVAL;
     private int clientLerpSteps;
     private double clientLerpX;
@@ -132,27 +113,6 @@ public class EaterOfWorlds extends BaseWormBoss {
     private double clientLerpZ;
     private float clientLerpYaw;
     private float clientLerpPitch;
-
-    private enum MovementPhase {
-        // 在目标附近游走，准备冲刺路线。
-        WANDER,
-        // 对准目标并调整冲刺方向。
-        ALIGN,
-        // 沿锁定方向直线冲刺。
-        DASH;
-
-        private static final IntFunction<MovementPhase> BY_ID = ByIdMap.continuous(Enum::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-
-        private static MovementPhase fromOrdinal(int ordinal) {
-            return BY_ID.apply(ordinal);
-        }
-    }
-
-    private static final class EncounterState {
-        private final LinkedHashSet<UUID> headIds = new LinkedHashSet<>();
-        private @Nullable UUID primaryHeadId;
-        private @Nullable UUID targetId;
-    }
 
     public EaterOfWorlds(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -166,7 +126,6 @@ public class EaterOfWorlds extends BaseWormBoss {
         super.defineSynchedData(builder);
         builder.define(ENCOUNTER_UUID, Optional.empty());
         builder.define(PRIMARY_HEAD, true);
-        builder.define(DEBRIS_STATE, Blocks.AIR.defaultBlockState());
         builder.define(DEBRIS_ORIGIN, BlockPos.ZERO);
     }
 
@@ -187,11 +146,6 @@ public class EaterOfWorlds extends BaseWormBoss {
     @Override
     protected EntityType<? extends BossWormPart> getSegmentType() {
         return BossEntities.EATER_OF_WORLDS_SEGMENT.get();
-    }
-
-    public enum BodySection {
-        /// 尾部体节，使用尾部参数。
-        TAIL
     }
 
     double segmentCombatAttribute(boolean tail, Holder<Attribute> attribute, double base) {
@@ -423,12 +377,6 @@ public class EaterOfWorlds extends BaseWormBoss {
         BossMultiplayerEnhancement.copyEncounterScaling(this, head);
         head.setHealth(Mth.clamp(headHealth, 0.1F, (float) head.getMaxHealth()));
         head.inheritEncounterState(this);
-        // 断节新链先从自己的接近通道对齐，再冲向玩家。直接进入 DASH 会让所有分裂头
-        // 同时走目标中心线，长链在玩家附近交叉成看似分叉的巨大结团。
-        head.movementPhase = divergeFromSource ? MovementPhase.ALIGN : MovementPhase.DASH;
-        head.movementTicks = 0;
-        head.wanderTarget = Vec3.ZERO;
-        head.nextWanderBelow = !nextWanderBelow;
         Vec3 inheritedVelocity = getDeltaMovement();
         LivingEntity splitTarget = head.getTarget();
         Vec3 initialVelocity = inheritedVelocity;
@@ -699,14 +647,8 @@ public class EaterOfWorlds extends BaseWormBoss {
         tag.put(SEGMENT_HEALTHS_TAG, healths);
         tag.putInt(MOVEMENT_PHASE_TAG, movementPhase.ordinal());
         tag.putInt(MOVEMENT_TICKS_TAG, movementTicks);
-        ListTag target = new ListTag();
-        target.add(FloatTag.valueOf((float) wanderTarget.x));
-        target.add(FloatTag.valueOf((float) wanderTarget.y));
-        target.add(FloatTag.valueOf((float) wanderTarget.z));
-        tag.put(WANDER_TARGET_TAG, target);
-        tag.put(WANDER_CURVE_START_TAG, writeVector(wanderCurveStart));
-        tag.put(WANDER_CURVE_CONTROL_TAG, writeVector(wanderCurveControl));
-        tag.putBoolean(NEXT_WANDER_BELOW_TAG, nextWanderBelow);
+        if (movementPhase == MovementPhase.DASH || movementPhase == MovementPhase.WINDUP)
+            saveVector(tag, DASH_VELOCITY_TAG, dashVelocity);
     }
 
     @Override
@@ -724,20 +666,9 @@ public class EaterOfWorlds extends BaseWormBoss {
             float health = index < healths.size() ? healths.getFloat(index) : maximum;
             segmentHealths.add(Mth.clamp(health, 0.0F, maximum));
         }
-        movementPhase = MovementPhase.fromOrdinal(tag.getInt(MOVEMENT_PHASE_TAG));
-        if (movementPhase == MovementPhase.DASH) movementPhase = MovementPhase.ALIGN;
-        movementTicks = Mth.clamp(tag.getInt(MOVEMENT_TICKS_TAG), 0, phaseDuration(movementPhase));
-        if (tag.contains(WANDER_TARGET_TAG, Tag.TAG_LIST)) {
-            ListTag target = tag.getList(WANDER_TARGET_TAG, FloatTag.TAG_FLOAT);
-            wanderTarget = target.size() == 3
-                    ? new Vec3(target.getFloat(0), target.getFloat(1), target.getFloat(2))
-                    : Vec3.ZERO;
-        } else {
-            wanderTarget = Vec3.ZERO;
-        }
-        wanderCurveStart = readVector(tag, WANDER_CURVE_START_TAG);
-        wanderCurveControl = readVector(tag, WANDER_CURVE_CONTROL_TAG);
-        nextWanderBelow = tag.getBoolean(NEXT_WANDER_BELOW_TAG);
+        this.movementPhase = MovementPhase.fromOrdinal(tag.getInt(MOVEMENT_PHASE_TAG));
+        this.movementTicks = Math.max(0, tag.getInt(MOVEMENT_TICKS_TAG));
+        this.dashVelocity = loadVector(tag, DASH_VELOCITY_TAG);
     }
 
     @Override
@@ -786,7 +717,7 @@ public class EaterOfWorlds extends BaseWormBoss {
         tickWormMovement();
         tickEmergenceDebris(previousPos, previousState);
         tickHeadSpit();
-        refreshSegmentsAfterHeadMovement();
+        updateSegmentChain();
         tickEntityContactAttack();
     }
 
@@ -797,17 +728,16 @@ public class EaterOfWorlds extends BaseWormBoss {
                 || !LibUtils.hasChunkAt(server, blockPosition()) || !level().getBlockState(blockPosition()).isAir())
             return;
         lastDebrisTick = tickCount;
-        entityData.set(DEBRIS_STATE, previousState);
         entityData.set(DEBRIS_ORIGIN, previousPos);
         server.getChunkSource().broadcastAndSend(this,
-                new ClientboundSetEntityDataPacket(getId(), entityData.getNonDefaultValues()));
+                new ClientboundSetEntityDataPacket(getId(), List.of(SynchedEntityData.DataValue.create(DEBRIS_ORIGIN, entityData.get(DEBRIS_ORIGIN)))));
         level().broadcastEntityEvent(this, DEBRIS_EVENT);
     }
 
     @Override
     public void handleEntityEvent(byte event) {
         if (level().isClientSide && event == DEBRIS_EVENT) {
-            DestroyerDebrisParticle.spawn(entityData.get(DEBRIS_ORIGIN), entityData.get(DEBRIS_STATE));
+            DestroyerDebrisParticle.spawn(entityData.get(DEBRIS_ORIGIN), getBbWidth() * 0.5);
         } else super.handleEntityEvent(event);
     }
 
@@ -936,215 +866,99 @@ public class EaterOfWorlds extends BaseWormBoss {
         if (target == null) return;
         HostileParticleProjectile projectile = ModEntities.VILE_SPIT_PROJECTILE.get().create(level());
         if (projectile == null) return;
-        projectile.configure(this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
-        projectile.setPos(origin);
-        Vec3 aim = target.getEyePosition().subtract(origin);
-        projectile.shoot(aim.x, aim.y, aim.z, balance.vileSpitSpeed(), 3.0F);
+        projectile.configure(this, origin, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
         if (!level().addFreshEntity(projectile)) projectile.discard();
     }
 
     private void tickWormMovement() {
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive()) {
+            beginPhase(MovementPhase.ALIGN);
             setDeltaMovement(getDeltaMovement().scale(IDLE_MOMENTUM));
             return;
         }
 
-        if (movementPhase == MovementPhase.WANDER && wanderTarget.equals(Vec3.ZERO)) {
-            chooseWanderTarget(target);
-        }
-        movementTicks++;
-
+        this.movementTicks++;
         switch (movementPhase) {
-            case WANDER -> {
-                // TerraEntity 在这一段由独立 WormRandomWanderGoal 沿等速贝塞尔曲线推进；
-                // 新架构把同一行为收进权威状态机，避免 FSM 显示“停止移动”而 Goal 暗中改速度。
-                ensureWanderCurve(target);
-                double progress = movementTicks / (double) WANDER_TICKS;
-                Vec3 nextPosition = sampleUniformQuadratic(
-                        wanderCurveStart, wanderCurveControl, wanderTarget, progress);
-                moveDirectlyAlongCurve(nextPosition);
-                if (movementTicks >= WANDER_TICKS) {
-                    beginPhase(MovementPhase.ALIGN);
-                }
+            case DIVE -> {
+                Vec3 dive = getLookAngle().scale(3.0).add(0, -6.0, 0);
+                steerAndAdvance(position().add(dive), pursuitSpeed(), ALIGN_TURN_DEGREES);
+                if (movementTicks >= balance.diveTicks()) beginPhase(MovementPhase.ALIGN);
             }
-            case ALIGN -> {
-                Vec3 attackPoint = getEncounterApproachPoint(target);
-                Vec3 toTarget = attackPoint.subtract(position());
-                double angle = angleBetween(getLookAngle(), toTarget);
-                steerAndAdvance(attackPoint, isFtw() ? balance.pursuitSpeed() * (1.5 / 1.1) : balance.pursuitSpeed(), ALIGN_TURN_DEGREES);
-                if (movementTicks >= balance.alignTicks() || angle < Math.PI / 8.0 && toTarget.lengthSqr() < 20.0) {
-                    beginPhase(MovementPhase.DASH);
-                }
+            case ALIGN -> approach(target);
+            case WINDUP -> {
+                steerAndAdvance(position().add(dashVelocity), balance.windupSpeed(), ALIGN_TURN_DEGREES);
+                if (movementTicks >= balance.windupTicks()) beginPhase(MovementPhase.DASH);
             }
             case DASH -> {
-                if (dashDirection.lengthSqr() < 1.0E-7) dashDirection = getLookAngle();
-                steerAndAdvance(position().add(dashDirection.scale(DASH_AIM_DISTANCE)),
-                        isFtw() ? balance.pursuitSpeed() * (1.5 / 1.1) : balance.pursuitSpeed(), DASH_TURN_DEGREES);
-                if (movementTicks >= balance.dashTicks()) {
-                    beginPhase(MovementPhase.WANDER);
-                    chooseWanderTarget(target);
-                }
+                steerAndAdvance(position().add(dashVelocity), dashVelocity.length(), DASH_TURN_DEGREES);
+                if (movementTicks >= balance.dashTicks()) beginPhase(MovementPhase.DIVE);
             }
         }
     }
 
-    /// 为同一遭遇中的每条分裂虫链分配稳定接近通道。
-    /// 单头时仍直接对准玩家；多头时以 UUID 稳定分散到玩家周围，避免链条同步穿过同一点。
-    private Vec3 getEncounterApproachPoint(LivingEntity target) {
-        Vec3 center = target.getBoundingBox().getCenter();
-        if (encounterHeads().size() <= 1) return center;
-        int hash = getUUID().hashCode();
-        int slot = Math.floorMod(hash, 12);
-        double angle = slot * Mth.TWO_PI / 12.0D;
-        double vertical = (Math.floorMod(hash >>> 8, 5) - 2) * 1.5D;
-        return center.add(Math.cos(angle) * 6.0D, vertical, Math.sin(angle) * 6.0D);
+    private void approach(LivingEntity target) {
+        Vec3 center = getBoundingBox().getCenter();
+        Vec3 offset = target.getBoundingBox().getCenter().subtract(center);
+        double distance = offset.length();
+        Vec3 aim = getEncounterApproachPoint(target).subtract(center);
+        // 近身错过目标时先拉开转弯距离，避免绕着目标打转。
+        if (distance < 6.0 && offset.dot(getLookAngle()) < distance * 0.5) {
+            steerAndAdvance(position().add(getLookAngle()), pursuitSpeed(), ALIGN_TURN_DEGREES);
+            return;
+        }
+        double catchUp = Mth.clamp((distance - 8.0) / 10.0, 0.0, 1.0);
+        double speed = Mth.lerp(catchUp, pursuitSpeed(), dashSpeed());
+        steerAndAdvance(position().add(aim), speed, ALIGN_TURN_DEGREES);
+        if (
+                movementTicks >= balance.alignTicks() && distance >= 4.0 && distance <= balance.dashRange()
+                        && angleBetween(getLookAngle(), aim) < Math.PI / 12.0
+        ) {
+            this.dashVelocity = aim.normalize().scale(dashSpeed());
+            beginPhase(MovementPhase.WINDUP);
+        }
     }
 
-    /// 世吞的移动由专用状态机在服务端直接提交，不能把速度留给下一刻的通用生物移动。
-    /// 否则原版控制器会在真正位移前衰减或覆盖速度，表现为有目标却停在原地。
+    private double pursuitSpeed() {
+        return balance.pursuitSpeed() * (isFtw() ? 1.5 / 1.1 : 1.0);
+    }
+
+    private double dashSpeed() {
+        return balance.dashSpeed() * (isFtw() ? 1.5 / 1.1 : 1.0);
+    }
+
+    private Vec3 getEncounterApproachPoint(LivingEntity target) {
+        Vec3 center = target.getBoundingBox().getCenter();
+        double distance = center.distanceTo(getBoundingBox().getCenter());
+        Vec3 velocity = target.getKnownMovement();
+        double leadTicks = Math.min(6.0, distance / dashSpeed());
+        Vec3 lead = velocity.normalize().scale(Math.min(3.0, velocity.length() * leadTicks));
+        Vec3 aim = center.add(lead);
+        // 分裂头从不同方向接近，进入冲刺范围前逐渐收回侧向偏移。
+        double spread = Mth.clamp(distance - balance.dashRange(), 0.0, 6.0);
+        if (spread == 0 || encounterHeads().size() <= 1) return aim;
+        int hash = getUUID().hashCode();
+        double angle = Math.floorMod(hash, 12) * Mth.TWO_PI / 12.0;
+        double vertical = (Math.floorMod(hash >>> 8, 5) - 2) * 0.25;
+        return aim.add(Math.cos(angle) * spread, vertical * spread, Math.sin(angle) * spread);
+    }
+
     private void steerAndAdvance(Vec3 destination, double speed, float maximumTurnDegrees) {
-        float turn = (float) Math.min(maximumTurnDegrees,
-                Math.toDegrees(speed / (getEffectiveSegmentSpacing() * TURN_RADIUS_SEGMENTS)));
+        double radius = getEffectiveSegmentSpacing() * TURN_RADIUS_SEGMENTS;
+        float turn = (float) Math.min(maximumTurnDegrees, Math.toDegrees(speed / radius));
         steerInThreeDimensions(destination, speed, turn);
         Vec3 movement = getDeltaMovement();
         if (movement.lengthSqr() > 1.0E-7) {
             setPos(position().add(movement));
-            hasImpulse = true;
+            this.hasImpulse = true;
         }
+        // 本刻已直接移动头部，避免下一刻原版移动再应用一次速度。
         setDeltaMovement(Vec3.ZERO);
-    }
-
-    /// 头部在本类 tick 的末段直接移动后，同一刻重新收紧体节链。
-    private void refreshSegmentsAfterHeadMovement() {
-        updateSegmentChain();
     }
 
     private void beginPhase(MovementPhase phase) {
-        movementPhase = phase;
-        movementTicks = 0;
-        if (phase == MovementPhase.DASH && getTarget() != null) {
-            dashDirection = BossMinionCoordinator.predict(getTarget(), 4.0D, 4.0D).subtract(position()).normalize();
-        }
-        if (phase != MovementPhase.WANDER) {
-            wanderTarget = Vec3.ZERO;
-            wanderCurveStart = Vec3.ZERO;
-            wanderCurveControl = Vec3.ZERO;
-        }
-    }
-
-    private void chooseWanderTarget(LivingEntity target) {
-        double angle = random.nextDouble() * Mth.TWO_PI;
-        double radius = WANDER_RADIUS;
-        double verticalOffset = nextWanderBelow
-                ? -10.0 - random.nextDouble() * 4.0
-                : 5.0 + random.nextDouble() * 2.0;
-        nextWanderBelow = !nextWanderBelow;
-        wanderTarget = target.getBoundingBox().getCenter()
-                .add(Math.sin(angle) * radius, verticalOffset, Math.cos(angle) * radius);
-        wanderCurveStart = position();
-
-        Vec3 tangent = getLookAngle();
-        if (tangent.lengthSqr() <= 1.0E-7) {
-            tangent = wanderTarget.subtract(wanderCurveStart);
-        }
-        if (tangent.lengthSqr() <= 1.0E-7) {
-            tangent = new Vec3(0.0, 0.0, 1.0);
-        }
-        tangent = tangent.normalize();
-        // 先沿当前头向延伸，再向目标高度的反方向轻微拱起，保留蠕虫钻出/钻入的弧线感。
-        double counterArc = wanderTarget.y < wanderCurveStart.y ? 6.0D : -6.0D;
-        wanderCurveControl = wanderCurveStart.add(tangent.scale(WANDER_CONTROL_DISTANCE)).add(0.0D, counterArc, 0.0D);
-    }
-
-    private void ensureWanderCurve(LivingEntity target) {
-        if (wanderTarget.equals(Vec3.ZERO)) {
-            chooseWanderTarget(target);
-            movementTicks = Math.max(1, movementTicks);
-            return;
-        }
-        if (wanderCurveStart.equals(Vec3.ZERO) || wanderCurveControl.equals(Vec3.ZERO)) {
-            // 兼容旧存档：保留已保存的终点，从当前实际位置重建剩余路径。
-            wanderCurveStart = position();
-            Vec3 direction = wanderTarget.subtract(wanderCurveStart);
-            if (direction.lengthSqr() <= 1.0E-7) direction = getLookAngle();
-            if (direction.lengthSqr() <= 1.0E-7) direction = new Vec3(0.0, 0.0, 1.0);
-            double counterArc = wanderTarget.y < wanderCurveStart.y ? 6.0D : -6.0D;
-            wanderCurveControl = wanderCurveStart.add(direction.normalize().scale(WANDER_CONTROL_DISTANCE))
-                    .add(0.0D, counterArc, 0.0D);
-            movementTicks = 1;
-        }
-    }
-
-    private void moveDirectlyAlongCurve(Vec3 nextPosition) {
-        Vec3 desired = nextPosition.subtract(position());
-        double speed = isFtw() ? balance.pursuitSpeed() * (1.5 / 1.1) : balance.pursuitSpeed();
-        if (desired.lengthSqr() > speed * speed) desired = desired.normalize().scale(speed);
-        Vec3 movement = WormSteering.limit(getLookAngle(), desired, getEffectiveSegmentSpacing() * TURN_RADIUS_SEGMENTS, Math.toRadians(ALIGN_TURN_DEGREES));
-        if (movement.lengthSqr() > 1.0E-7) {
-            setPos(position().add(movement));
-            hasImpulse = true;
-            faceCombatDirection(movement, 180.0F, 180.0F);
-        }
-        setDeltaMovement(Vec3.ZERO);
-    }
-
-    /// 以固定弧长比例采样二次贝塞尔，避免参数曲线在控制点附近忽快忽慢。
-    private static Vec3 sampleUniformQuadratic(Vec3 start, Vec3 control, Vec3 end, double progress) {
-        final int subdivisions = 24;
-        double clampedProgress = Mth.clamp(progress, 0.0D, 1.0D);
-        Vec3 previous = start;
-        double[] cumulativeLengths = new double[subdivisions + 1];
-        Vec3[] samples = new Vec3[subdivisions + 1];
-        samples[0] = start;
-        for (int index = 1; index <= subdivisions; index++) {
-            double t = index / (double) subdivisions;
-            Vec3 sample = quadratic(start, control, end, t);
-            samples[index] = sample;
-            cumulativeLengths[index] = cumulativeLengths[index - 1] + previous.distanceTo(sample);
-            previous = sample;
-        }
-        double totalLength = cumulativeLengths[subdivisions];
-        if (totalLength <= 1.0E-7) return end;
-        double targetLength = totalLength * clampedProgress;
-        for (int index = 1; index <= subdivisions; index++) {
-            if (cumulativeLengths[index] < targetLength) continue;
-            double segmentLength = cumulativeLengths[index] - cumulativeLengths[index - 1];
-            double localProgress = segmentLength <= 1.0E-7 ? 1.0D
-                    : (targetLength - cumulativeLengths[index - 1]) / segmentLength;
-            return samples[index - 1].lerp(samples[index], localProgress);
-        }
-        return end;
-    }
-
-    private static Vec3 quadratic(Vec3 start, Vec3 control, Vec3 end, double progress) {
-        double inverse = 1.0D - progress;
-        return start.scale(inverse * inverse)
-                .add(control.scale(2.0D * inverse * progress))
-                .add(end.scale(progress * progress));
-    }
-
-    private static ListTag writeVector(Vec3 vector) {
-        ListTag result = new ListTag();
-        result.add(DoubleTag.valueOf(vector.x));
-        result.add(DoubleTag.valueOf(vector.y));
-        result.add(DoubleTag.valueOf(vector.z));
-        return result;
-    }
-
-    private static Vec3 readVector(CompoundTag tag, String key) {
-        if (!tag.contains(key, Tag.TAG_LIST)) return Vec3.ZERO;
-        ListTag values = tag.getList(key, Tag.TAG_DOUBLE);
-        if (values.size() != 3) return Vec3.ZERO;
-        return new Vec3(values.getDouble(0), values.getDouble(1), values.getDouble(2));
-    }
-
-    private int phaseDuration(MovementPhase phase) {
-        return switch (phase) {
-            case WANDER -> WANDER_TICKS;
-            case ALIGN -> balance.alignTicks();
-            case DASH -> balance.dashTicks();
-        };
+        this.movementPhase = phase;
+        this.movementTicks = 0;
     }
 
     @Override
@@ -1182,13 +996,46 @@ public class EaterOfWorlds extends BaseWormBoss {
         return !(target instanceof EaterOfWorlds) && super.canAttack(target);
     }
 
-    /// @param vileSpitSpeed     一条完整世界吞噬者的初始体节数，以及难度/多人倍率前的头部与单体节生命。 邪恶唾液弹体初速，单位格/tick。
-    /// @param alignTicks        冲刺前朝目标调整方向的最长时间，单位 tick。
-    /// @param dashTicks         一次冲刺状态持续时间，单位 tick。
-    /// @param pursuitSpeed      常态追击的速度上限（方块/tick）及跨开阔场地重新索敌的半径（方块）。
-    /// @param targetSearchRange 重新搜索玩家目标的最大距离，单位格。
+    public enum BodySection {
+        /// 尾部体节，使用尾部参数。
+        TAIL
+    }
+
+    private enum MovementPhase {
+        // 冲刺结束后减速下潜，完成整段回转再追击。
+        DIVE,
+        // 调整朝向，追击满最短时间且目标进入起冲范围后蓄力。
+        ALIGN,
+        // 沿蓄力时锁定的方向直冲，结束后下潜。
+        DASH,
+        // 减速并保持冲刺方向，给目标留出横向躲避的时间。
+        WINDUP;
+
+        private static final IntFunction<MovementPhase> BY_ID = ByIdMap.continuous(Enum::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
+
+        private static MovementPhase fromOrdinal(int ordinal) {
+            return BY_ID.apply(ordinal);
+        }
+    }
+
+    private static final class EncounterState {
+        private final LinkedHashSet<UUID> headIds = new LinkedHashSet<>();
+        private @Nullable UUID primaryHeadId;
+        private @Nullable UUID targetId;
+    }
+
+    /// @param diveTicks         冲刺后下潜回转的时间，单位为刻。
+    /// @param alignTicks        再次蓄力前的最短追击时间，单位为刻。
+    /// @param windupTicks       锁定方向后的蓄力时间，单位为刻。
+    /// @param dashTicks         每次直冲的持续时间，单位为刻。
+    /// @param pursuitSpeed      下潜和近距离追击速度，单位为格/刻。
+    /// @param windupSpeed       蓄力时的前进速度，单位为格/刻。
+    /// @param dashSpeed         冲刺速度及远距离追击速度上限，单位为格/刻。
+    /// @param dashRange         锁定冲刺的最大距离，单位为格。
+    /// @param targetSearchRange 重新索敌的最大距离，单位为格。
     public record Balance(
-            float vileSpitSpeed, int alignTicks, int dashTicks, double pursuitSpeed,
+            int diveTicks, int alignTicks, int windupTicks, int dashTicks,
+            double pursuitSpeed, double windupSpeed, double dashSpeed, double dashRange,
             double targetSearchRange
     ) implements CreatureAttributeBuilder.BossBalance {}
 }

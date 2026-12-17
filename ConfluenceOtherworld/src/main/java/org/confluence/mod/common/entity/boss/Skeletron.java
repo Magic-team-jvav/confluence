@@ -30,60 +30,40 @@ import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
 import org.confluence.mod.network.s2c.BossBarSyncPacketS2C.Health;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
 
-/// 骷髅王本体。
-///
-/// 服务端以固定战斗周期控制悬浮与旋转追击：夜间前 267 tick 悬浮在目标上方，
-/// 后 134 tick 旋转追击；白天立即进入狂暴旋转。双手各自保有生命值，但和头部共同
-/// 构成同一条首领总血量，双手全部摧毁后头部防御归零。
-///
-/// 手部实体是可重建的临时部件。这里只保存每个槽位是否已摧毁及剩余生命，
-/// 避免区块重载复活已摧毁的手，或复制仍然存活的手。
-
+/// 双手按槽位重建，头部记录每只手的剩余生命和摧毁状态。
 public class Skeletron extends BaseBoss {
-    /// 非旋转阶段相对目标眼睛的悬浮高度，单位格。
+    /// 非旋转阶段相对目标脚部的悬浮高度，单位格。
     private static final double FLOAT_HEIGHT_ABOVE_TARGET = 7.0D;
     /// 悬停站位相对目标的水平偏移，单位格。
     private static final double FLOAT_HORIZONTAL_DISTANCE = 6.0D;
-    /// 按站位误差修正悬停速度时加上的基础值，单位格/刻。
-    private static final double HOVER_BASE_SPEED = 0.16;
-    /// 切换到不规则悬停轨迹的概率。
-    private static final float ERRATIC_FLOAT_CHANCE = 0.3F;
-
     /// 两个低位分别代表左、右手；两位均置一表示双手都已被摧毁。
     private static final int ALL_HANDS_DESTROYED = 0b11;
 
-    /// 追击阶段每 tick 保留的旧速度比例。
+    /// 丢失目标后每刻保留的速度比例。
     private static final double CHASE_MOMENTUM = 0.85D;
-    /// 追击瞄准时目标当前速度的放大系数，单位 tick。
-    private static final double TARGET_VELOCITY_LEAD = 10.0;
-    /// 悬停靠近目标时按位置差计算加速度的系数。
-    private static final double HOVER_ACCELERATION = 0.01;
-    /// 悬停修正的最低速度，单位格/tick。
-    private static final double HOVER_MIN_SPEED = 0.22;
-
     private static final String DESTROYED_HANDS_TAG = "DestroyedHands";
     private static final String PHASE_TWO_TAG = "PhaseTwo";
     private static final String HAND_HEALTH_TAG = "HandHealth";
     private static final String HAND_MAX_HEALTH_TAG = "HandMaxHealth";
-    private static final String COMBAT_CYCLE_TAG = "CombatCycle";
     private static final String INITIAL_ROAR_PLAYED_TAG = "InitialRoarPlayed";
     private static final EntityDataAccessor<Boolean> DATA_SPINNING = SynchedEntityData.defineId(Skeletron.class, EntityDataSerializers.BOOLEAN);
 
     private final Balance balance = bossBalance(Balance.class);
+    private final float[] handHealth = new float[2];
     private CombatState appliedCombatState;
 
     private SkeletronHand leftHand;
     private SkeletronHand rightHand;
     private boolean phase2;
     private int destroyedHands;
-    private int combatCycle;
-    private boolean floatingActive;
-    private boolean floatingCrazy;
+    private int stateTicks;
+    private int skullTicks;
     private float handMaxHealth;
-    private final float[] handHealth = new float[2];
     private boolean initialRoarPlayed;
     private boolean restoringSavedState;
     private int lastRoarTick = Integer.MIN_VALUE;
@@ -92,16 +72,17 @@ public class Skeletron extends BaseBoss {
         super(type, level);
         setDiscardFriction(true);
         setNoGravity(true);
-        noPhysics = true;
-        xpReward = 2000;
-        handMaxHealth = registeredHandMaxHealth();
-        java.util.Arrays.fill(handHealth, handMaxHealth);
+        this.noPhysics = true;
+        this.xpReward = 2000;
+        this.handMaxHealth = registeredHandMaxHealth();
+        Arrays.fill(handHealth, handMaxHealth);
     }
 
     private void updateStateAttributes(CombatState state) {
-        if (appliedCombatState != null && appliedCombatState != state)
+        if (appliedCombatState != null && appliedCombatState != state) {
             setSpecialState(appliedCombatState, false);
-        appliedCombatState = state;
+        }
+        this.appliedCombatState = state;
         setSpecialState(state, true);
     }
 
@@ -138,7 +119,7 @@ public class Skeletron extends BaseBoss {
         }
 
         if (!initialRoarPlayed) {
-            initialRoarPlayed = true;
+            this.initialRoarPlayed = true;
             playRoarOnce();
         }
 
@@ -148,145 +129,70 @@ public class Skeletron extends BaseBoss {
         updatePhaseTwo();
 
         if (target == null || !target.isAlive()) {
-            floatingActive = false;
+            this.stateTicks = 0;
+            this.skullTicks = 0;
             setSpinning(false);
             updateStateAttributes(CombatState.FLOATING);
             setDeltaMovement(getDeltaMovement().scale(CHASE_MOMENTUM));
             LivingEntity observer = findVisualObserver();
-            if (observer != null) faceTarget(observer);
-            advanceCombatCycle();
-            restoringSavedState = false;
+            if (observer != null) faceCombatPosition(observer.getEyePosition(), 30.0F, 30.0F);
+            this.restoringSavedState = false;
             return;
         }
 
         boolean enraged = LibDateUtils.isDay(level());
-        boolean spinning = enraged || combatCycle >= stateParameters(CombatState.FLOATING).duration();
-        setSpinning(spinning);
-        updateStateAttributes(enraged ? CombatState.ENRAGED : spinning ? CombatState.SPINNING : CombatState.FLOATING);
-        if (spinning) {
-            floatingActive = false;
+        CombatState state = isSpinning() ? CombatState.SPINNING : CombatState.FLOATING;
+        if (enraged) {
+            state = CombatState.ENRAGED;
+            this.stateTicks = 0;
+        } else if (stateTicks >= stateParameters(state).duration()) {
+            state = isSpinning() ? CombatState.FLOATING : CombatState.SPINNING;
+            this.stateTicks = 0;
+        }
+        setSpinning(state != CombatState.FLOATING);
+        updateStateAttributes(state);
+        if (isSpinning()) {
+            this.skullTicks = 0;
             updateSpinningMovement(target, enraged);
-            faceMovementDirection(30.0F, 30.0F);
+            faceCombatMovement(30.0F, 30.0F);
         } else {
-            if (!floatingActive) {
-                floatingActive = true;
-                floatingCrazy = random.nextFloat() < ERRATIC_FLOAT_CHANCE;
-            }
-            if (getY() < target.getY()) {
-                setDeltaMovement(getDeltaMovement().add(0.0, 0.02, 0.0));
-            }
             updateFloatingMovement(target);
-            faceTarget(target);
+            faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
             updateSkullAttack(target);
         }
-        advanceCombatCycle();
-        restoringSavedState = false;
+        this.stateTicks++;
+        this.restoringSavedState = false;
     }
 
-    /// 将实体朝向对准目标，并在同一处更新身体和头部角度。
-    ///
-    /// 骷髅王只有这一份权威水平朝向；渲染插值、双手站位与战斗运动都从实体角度读取，
-    /// 不再维护可能与实体旋转脱节的第二份同步状态。
-    private void faceTarget(LivingEntity target) {
-        Vec3 direction = target.getEyePosition().subtract(getEyePosition());
-        faceCombatDirection(direction, 90.0F, 85.0F);
-    }
-
-    private void faceMovementDirection(float maximumYawChange, float maximumPitchChange) {
-        faceCombatDirection(getDeltaMovement(), maximumYawChange, maximumPitchChange);
-    }
-
-    /// 返回实体网络角度的帧间插值，供头部和手臂使用同一朝向来源。
     public float getFacingYaw(float partialTick) {
         return Mth.rotLerp(partialTick, yRotO, getYRot());
     }
 
-    /// 返回头部俯仰的帧间插值。实体朝向仍由服务端统一计算，客户端只在旧值与同步值之间过渡。
-    public float getFacingPitch(float partialTick) {
-        return Mth.lerp(partialTick, xRotO, getXRot());
-    }
-
-
-    private void advanceCombatCycle() {
-        int duration = stateParameters(CombatState.FLOATING).duration()
-                + stateParameters(CombatState.SPINNING).duration();
-        combatCycle = combatCycle >= duration ? 0 : combatCycle + 1;
-    }
-
-    /// 悬浮阶段采用带阻尼的加速度，而不是每 tick 瞬间改向。
-    ///
-    /// 目标点位于玩家上方五格。速度上限按当前世界难度选择，避免近距离抖动，
-    /// 同时让专家及大师难度具有更强的追随压力。
     private void updateFloatingMovement(LivingEntity target) {
-        double acceleration = isFtw() ? 0.16 : isExpert() ? 0.1 : 0.07;
-        double maximumSpeed = isFtw() ? 2.0 : isExpert() ? 1.0 : 0.7;
-        Vec3 horizontalAway = position().subtract(target.position()).multiply(1.0D, 0.0D, 1.0D);
-        if (horizontalAway.lengthSqr() <= 1.0E-7D) {
+        Vec3 away = position().subtract(target.position()).multiply(1, 0, 1);
+        if (away.lengthSqr() < 1.0E-7) {
             float yaw = getYRot() * Mth.DEG_TO_RAD;
-            horizontalAway = new Vec3(Mth.sin(yaw), 0.0D, -Mth.cos(yaw));
+            away = new Vec3(Mth.sin(yaw), 0, -Mth.cos(yaw));
         }
-        Vec3 targetPosition = target.position()
-                .add(horizontalAway.normalize().scale(FLOAT_HORIZONTAL_DISTANCE))
-                .add(0.0D, FLOAT_HEIGHT_ABOVE_TARGET, 0.0D);
-        Vec3 dampedVelocity = getDeltaMovement().scale(TARGET_VELOCITY_LEAD);
-        double targetDistance = target.position().subtract(position()).length();
-        Vec3 correction = targetPosition.subtract(position()).subtract(dampedVelocity);
-        if (correction.lengthSqr() <= 1.0E-7) {
-            return;
-        }
-
-        double strength = Math.max(acceleration * (0.07 * targetDistance - 0.29), 0.01);
-        Vec3 result = getDeltaMovement().add(correction.normalize().scale(strength));
-        if (result.length() > maximumSpeed) {
-            result = result.normalize().scale(maximumSpeed);
-        }
-        if (floatingCrazy) {
-            // 疯狂悬浮只增加水平压迫，不能用玩家脚底的 Y 坐标持续把头部往地面拉。
-            Vec3 horizontalPressure = target.position().subtract(position()).multiply(1.0D, 0.0D, 1.0D);
-            result = result.add(horizontalPressure.scale(HOVER_ACCELERATION));
-            if (result.length() > maximumSpeed) {
-                result = result.normalize().scale(maximumSpeed);
-            }
-        }
-        setDeltaMovement(result);
+        Vec3 anchor = target.position().add(away.normalize().scale(FLOAT_HORIZONTAL_DISTANCE)).add(0, FLOAT_HEIGHT_ABOVE_TARGET, 0);
+        Vec3 offset = anchor.subtract(position());
+        double speed = Math.min(offset.length() * 0.15, isFtw() ? 1.5 : isExpert() ? 1.0 : 0.75);
+        setDeltaMovement(getDeltaMovement().lerp(offset.normalize().scale(speed), 0.22));
     }
 
-    /// 旋转阶段直接朝目标追击。
-    ///
-    /// 白天狂暴固定为最高速度；夜间普通难度保持较慢追击，专家及以上则根据
-    /// 距离和剩余手数提高速度。
     private void updateSpinningMovement(LivingEntity target, boolean enraged) {
-        Vec3 direction = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
-        if (direction.lengthSqr() <= 1.0E-7) {
-            setDeltaMovement(Vec3.ZERO);
-            return;
+        Vec3 offset = target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
+        double distance = offset.length();
+        double speed = balance.enragedSpeed();
+        if (!enraged) {
+            double catchUp = Mth.clamp((distance - 4.0) / 20.0, 0.0, 1.0);
+            double base = isExpert() ? balance.expertSpinSpeed() : balance.classicSpinSpeed();
+            speed = Mth.lerp(catchUp, base, balance.catchUpSpeed());
+            speed *= 1.0 + (2 - getRemainingHandCount()) * 0.05;
+            if (isFtw()) speed *= 1.3;
         }
-
-        double speed;
-        double maximumSpeed;
-        if (enraged) {
-            speed = 1.0;
-            maximumSpeed = 1.0;
-        } else if (isExpert()) {
-            speed = Mth.clamp(HOVER_ACCELERATION * direction.length() + HOVER_BASE_SPEED, HOVER_MIN_SPEED, balance.hoverMaxSpeed());
-            if (isFtw()) {
-                speed *= 1.3;
-            }
-            int remainingHands = getRemainingHandCount();
-            if (remainingHands == 1) {
-                speed *= 1.05;
-            } else if (remainingHands == 0) {
-                speed *= 1.1;
-            }
-            maximumSpeed = isFtw() ? 0.48 * 1.3 : 0.48;
-        } else {
-            speed = 0.2;
-            maximumSpeed = 0.2;
-        }
-        var parameters = stateParameters(enraged ? CombatState.ENRAGED : CombatState.SPINNING);
-        speed = parameters.behavior().chargeSpeedOr(Math.min(speed, maximumSpeed));
-        speed = Math.min(speed, direction.length());
-        setDeltaMovement(direction.normalize().scale(speed));
+        Vec3 desired = offset.normalize().scale(Math.min(speed, distance));
+        setDeltaMovement(getDeltaMovement().lerp(desired, enraged ? 0.65 : 0.35));
     }
 
     private void setSpinning(boolean spinning) {
@@ -304,7 +210,7 @@ public class Skeletron extends BaseBoss {
         if (lastRoarTick == tickCount) {
             return;
         }
-        lastRoarTick = tickCount;
+        this.lastRoarTick = tickCount;
         playSound(ModSoundEvents.ROAR.get());
     }
 
@@ -319,39 +225,18 @@ public class Skeletron extends BaseBoss {
     }
 
     private void updateSkullAttack(LivingEntity target) {
-        if (!shouldShootSkull()) {
+        if (!isExpert() || getRemainingHandCount() == 2 && getHealth() >= getMaxHealth() * 0.75F)
             return;
-        }
-        int interval = getRemainingHandCount() == 0
-                ? balance.baseSkullCooldown() / 2
-                : balance.baseSkullCooldown();
-        if (isFtw()) {
-            interval = Math.max(1, (int) (interval * 0.8F));
-        }
-        interval = stateParameters(CombatState.FLOATING).attackIntervalOr(interval);
-        if (tickCount % interval == 0) {
-            shootSkull(target);
-        }
-    }
+        int interval = phase2 ? balance.baseSkullCooldown() / 2 : balance.baseSkullCooldown();
+        if (isFtw()) interval = Math.round(interval * 0.8F);
+        if (++this.skullTicks < interval || !hasLineOfSight(target)) return;
 
-    private boolean shouldShootSkull() {
-        return isExpert()
-                && (getHealth() / getMaxHealth() < 0.75F || getRemainingHandCount() < 2);
-    }
-
-    /// 生成一枚持续追踪本次目标的敌对骷髅弹。
-    ///
-    /// @return 实体成功创建并加入世界时为 {@code true}
-    boolean shootSkull(LivingEntity target) {
         SkeletronSkullProjectile projectile = ModEntities.SKELETRON_SKULL.get().create(level());
-        if (projectile == null) {
-            return false;
-        }
+        if (projectile == null) return;
         projectile.configure(this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
-        return level().addFreshEntity(projectile);
+        if (level().addFreshEntity(projectile)) this.skullTicks = 0;
     }
 
-    /// 让双手采用与头部相同的生命倍率，同时保留各自独立的当前生命比例。
     private void synchronizeHandStats() {
         float scaledMaximum = calculateScaledHandMaxHealth();
         if (Math.abs(scaledMaximum - handMaxHealth) <= 1.0E-3F) {
@@ -363,7 +248,7 @@ public class Skeletron extends BaseBoss {
         for (int index = 0; index < handHealth.length; index++) {
             healthRatios[index] = Mth.clamp(handHealth[index] / previousMaximum, 0.0F, 1.0F);
         }
-        handMaxHealth = scaledMaximum;
+        this.handMaxHealth = scaledMaximum;
         for (int index = 0; index < handHealth.length; index++) {
             if ((destroyedHands & 1 << index) != 0) {
                 handHealth[index] = 0.0F;
@@ -396,14 +281,14 @@ public class Skeletron extends BaseBoss {
             return;
         }
         if ((destroyedHands & 1) == 0 && (leftHand == null || !leftHand.isAlive())) {
-            leftHand = spawnHand(serverLevel, 0);
+            this.leftHand = spawnHand(serverLevel, 0);
         }
         if ((destroyedHands & 2) == 0 && (rightHand == null || !rightHand.isAlive())) {
-            rightHand = spawnHand(serverLevel, 1);
+            this.rightHand = spawnHand(serverLevel, 1);
         }
     }
 
-    private SkeletronHand spawnHand(ServerLevel serverLevel, int index) {
+    private @Nullable SkeletronHand spawnHand(ServerLevel serverLevel, int index) {
         SkeletronHand hand = BossEntities.SKELETRON_HAND.get().create(level());
         if (hand == null) {
             return null;
@@ -422,6 +307,10 @@ public class Skeletron extends BaseBoss {
         return hand;
     }
 
+    int remainingHoverTicks() {
+        return stateParameters(CombatState.FLOATING).duration() - stateTicks;
+    }
+
     void onHandHealthChanged(int index, float remainingHealth) {
         if (index >= 0 && index < handHealth.length) {
             handHealth[index] = remainingHealth;
@@ -432,20 +321,20 @@ public class Skeletron extends BaseBoss {
         if (index < 0 || index > 1) {
             return;
         }
-        destroyedHands |= 1 << index;
+        this.destroyedHands |= 1 << index;
         handHealth[index] = 0.0F;
         if (index == 0 && leftHand == hand) {
-            leftHand = null;
+            this.leftHand = null;
         }
         if (index == 1 && rightHand == hand) {
-            rightHand = null;
+            this.rightHand = null;
         }
         updatePhaseTwo();
     }
 
     private void updatePhaseTwo() {
         if (!phase2 && destroyedHands == ALL_HANDS_DESTROYED) {
-            phase2 = true;
+            this.phase2 = true;
             broadcastPhaseTransition();
         }
     }
@@ -454,7 +343,7 @@ public class Skeletron extends BaseBoss {
         return 2 - Integer.bitCount(destroyedHands & ALL_HANDS_DESTROYED);
     }
 
-    public SkeletronHand getHand(int index) {
+    public @Nullable SkeletronHand getHand(int index) {
         return index == 0 ? leftHand : index == 1 ? rightHand : null;
     }
 
@@ -513,7 +402,9 @@ public class Skeletron extends BaseBoss {
         super.addAdditionalSaveData(tag);
         tag.putInt(DESTROYED_HANDS_TAG, destroyedHands);
         tag.putBoolean(PHASE_TWO_TAG, phase2);
-        tag.putInt(COMBAT_CYCLE_TAG, combatCycle);
+        tag.putInt("StateTicks", stateTicks);
+        tag.putInt("SkullTicks", skullTicks);
+        tag.putBoolean("Spinning", isSpinning());
         tag.putFloat(HAND_MAX_HEALTH_TAG, handMaxHealth);
         tag.putBoolean(INITIAL_ROAR_PLAYED_TAG, initialRoarPlayed);
         for (int index = 0; index < handHealth.length; index++) {
@@ -524,20 +415,20 @@ public class Skeletron extends BaseBoss {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        destroyedHands = tag.getInt(DESTROYED_HANDS_TAG) & ALL_HANDS_DESTROYED;
-        phase2 = tag.getBoolean(PHASE_TWO_TAG)
+        this.destroyedHands = tag.getInt(DESTROYED_HANDS_TAG) & ALL_HANDS_DESTROYED;
+        this.phase2 = tag.getBoolean(PHASE_TWO_TAG)
                 || destroyedHands == ALL_HANDS_DESTROYED;
-        combatCycle = Mth.clamp(tag.getInt(COMBAT_CYCLE_TAG), 0,
-                stateParameters(CombatState.FLOATING).duration() + stateParameters(CombatState.SPINNING).duration());
-        handMaxHealth = tag.contains(HAND_MAX_HEALTH_TAG)
+        this.stateTicks = tag.getInt("StateTicks");
+        this.skullTicks = tag.getInt("SkullTicks");
+        this.handMaxHealth = tag.contains(HAND_MAX_HEALTH_TAG)
                 ? tag.getFloat(HAND_MAX_HEALTH_TAG) : registeredHandMaxHealth();
         if (handMaxHealth <= 0.0F) {
-            handMaxHealth = registeredHandMaxHealth();
+            this.handMaxHealth = registeredHandMaxHealth();
         }
-        initialRoarPlayed = tag.getBoolean(INITIAL_ROAR_PLAYED_TAG);
-        restoringSavedState = true;
+        this.initialRoarPlayed = tag.getBoolean(INITIAL_ROAR_PLAYED_TAG);
+        this.restoringSavedState = true;
         if (phase2) {
-            destroyedHands = ALL_HANDS_DESTROYED;
+            this.destroyedHands = ALL_HANDS_DESTROYED;
         }
         for (int index = 0; index < handHealth.length; index++) {
             String key = HAND_HEALTH_TAG + index;
@@ -546,23 +437,14 @@ public class Skeletron extends BaseBoss {
                     : tag.contains(key) ? tag.getFloat(key) : handMaxHealth;
             handHealth[index] = Mth.clamp(savedHealth, 0.0F, handMaxHealth);
         }
-        leftHand = null;
-        rightHand = null;
-        setSpinning(false);
+        this.leftHand = null;
+        this.rightHand = null;
+        setSpinning(tag.getBoolean("Spinning"));
     }
 
     @Override
     public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
-    }
-
-    public enum CombatState {
-        // 悬浮追击玩家，等待旋转攻击。
-        FLOATING,
-        // 旋转头部并冲向玩家。
-        SPINNING,
-        // 激怒状态，使用激怒后的战斗参数。
-        ENRAGED
     }
 
     @Override
@@ -588,8 +470,22 @@ public class Skeletron extends BaseBoss {
         }
     }
 
-    /// @param baseSkullCooldown 骷髅弹的基础发射间隔（tick）和单发基础伤害；难度修正另行计算。
-    /// @param hoverMaxSpeed     悬停修正的最高速度，单位格/tick。
-    public record Balance(int baseSkullCooldown, double hoverMaxSpeed)
-            implements CreatureAttributeBuilder.BossBalance {}
+    public enum CombatState {
+        // 在目标上方悬浮，双手独立拍击，断手后缩短悬浮时间。
+        FLOATING,
+        // 收臂并旋转追击，结束后重新升至目标上方。
+        SPINNING,
+        // 白天持续旋转追击，停止拍击和发射骷髅弹。
+        ENRAGED
+    }
+
+    /// @param baseSkullCooldown 悬浮期间两发骷髅弹的间隔，单位为刻，双手摧毁后减半。
+    /// @param classicSpinSpeed  经典模式近身旋转速度，单位为格/刻。
+    /// @param expertSpinSpeed   专家及以上难度的近身旋转速度，单位为格/刻。
+    /// @param catchUpSpeed      远距离追击的基础速度上限，单位为格/刻。
+    /// @param enragedSpeed      白天狂暴追击速度，单位为格/刻。
+    public record Balance(
+            int baseSkullCooldown, double classicSpinSpeed, double expertSpinSpeed,
+            double catchUpSpeed, double enragedSpeed
+    ) implements CreatureAttributeBuilder.BossBalance {}
 }

@@ -48,7 +48,9 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /// 肉山——静止的地狱 Boss，拥有环形伤害区域、5 只眼睛 + 5 张嘴巴。
 /// Phase2 (HP<50%) 时外圈扩大、攻击加速。
@@ -66,7 +68,7 @@ public class HillOfFlesh extends BaseBoss {
             refreshDimensions();
         }
 
-        protected abstract void tickPart(HillOfFlesh parent);
+        protected abstract void tickPart(HillOfFlesh parent, @Nullable LivingEntity target);
 
         @Override
         protected Component getTypeName() {return Component.translatable(translationKey);}
@@ -185,7 +187,6 @@ public class HillOfFlesh extends BaseBoss {
     private final Balance balance = bossBalance(Balance.class);
     private final Part[] parts = new Part[PART_COUNT];
     private final Set<LivingEntity> encounterEntities = new HashSet<>();
-    private List<LivingEntity> nearbyLivingEntities = List.of();
     private int encounterTicks;
     private int expandingTicks;
     private boolean phase2;
@@ -277,36 +278,6 @@ public class HillOfFlesh extends BaseBoss {
                 && super.canAttack(target);
     }
 
-    @Nullable
-    public LivingEntity findTargetForPart(Vec3 partPosition) {
-        if (isInitializing()) {
-            return null;
-        }
-        float radius = getOuterRadius();
-        /// 部件优先跟随主体当前锁定的目标，避免多人战斗或相邻测试场景中的其他玩家
-        /// 仅因离某个部件更近就抢走仇恨。当前目标离开战斗区域后，才由部件独立寻找
-        /// 区域内仍然有效的候选者。
-        LivingEntity primaryTarget = getTarget();
-        if (isValidPartTarget(primaryTarget, radius)) {
-            return primaryTarget;
-        }
-        List<LivingEntity> candidates = level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(position(), radius * 2.0, ARENA_HEIGHT, radius * 2.0), entity -> isValidPartTarget(entity, radius));
-        return candidates.stream()
-                .min(Comparator.<LivingEntity>comparingInt(
-                                entity -> entity instanceof Player ? 0 : 1)
-                        .thenComparingDouble(
-                                entity -> entity.distanceToSqr(partPosition))).orElse(null);
-    }
-
-    /// 判断生物是否仍处于血肉山的圆形战斗区域内，并且可以成为攻击目标。
-    private boolean isValidPartTarget(@Nullable LivingEntity entity, float radius) {
-        return entity != null
-                && entity.isAlive()
-                && (!(entity instanceof Player player) || isValidCurrentCombatPlayer(player))
-                && canAttack(entity)
-                && entity.position().subtract(position()).horizontalDistanceSqr() <= radius * radius;
-    }
-
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
@@ -349,15 +320,15 @@ public class HillOfFlesh extends BaseBoss {
         }
         entityData.set(DATA_INNER_RADIUS, calculateInnerRadius());
         updateArenaDestruction();
-        for (Part part : parts) part.tickPart(this);
-
         if (isInitializing()) {
             return;
         }
         trackNearbyEntities();
         applyStormPull();
         updateArenaDamage();
-        updateSummons();
+        LivingEntity target = getTarget();
+        for (Part part : parts) part.tickPart(this, target);
+        if (target != null) updateSummons(target);
     }
 
     private void updateInitialization() {
@@ -416,28 +387,17 @@ public class HillOfFlesh extends BaseBoss {
         if (tickCount % TRACK_INTERVAL != 0) {
             return;
         }
-        float outerRadius = getOuterRadius();
-        float outerSquared = outerRadius * outerRadius;
-        nearbyLivingEntities = new ArrayList<>(
-                level().getEntitiesOfClass(
-                        LivingEntity.class,
-                        getBoundingBox().inflate(
-                                outerRadius * 1.2F,
-                                ARENA_HEIGHT / 2.0,
-                                outerRadius * 1.2F),
-                        entity -> {
-                            if (!entity.isAlive()
-                                    || !canAttack(entity)) {
-                                return false;
-                            }
-                            double horizontalDistance = entity.position().subtract(position()).horizontalDistanceSqr();
-                            boolean insideArena = horizontalDistance <= outerSquared;
-                            if (insideArena) {
-                                markEncounterEntity(entity);
-                            }
-                            return insideArena;
-                        }));
-        nearbyLivingEntities.sort(Comparator.comparingDouble(this::distanceToSqr));
+        double radius = getOuterRadius();
+        for (LivingEntity entity : arenaTargets(getBoundingBox().inflate(radius, ARENA_HEIGHT / 2.0, radius))) {
+            markEncounterEntity(entity);
+        }
+    }
+
+    private List<LivingEntity> arenaTargets(AABB bounds) {
+        double radius = getOuterRadius();
+        return level().getEntitiesOfClass(LivingEntity.class, bounds, entity ->
+                entity.isAlive() && canAttack(entity)
+                        && entity.position().subtract(position()).horizontalDistanceSqr() <= radius * radius);
     }
 
     void markEncounterEntity(LivingEntity entity) {
@@ -518,12 +478,7 @@ public class HillOfFlesh extends BaseBoss {
         }
     }
 
-    private void updateSummons() {
-        LivingEntity target = getTarget();
-        if (target == null || !target.isAlive()) {
-            return;
-        }
-
+    private void updateSummons(LivingEntity target) {
         fleshSlimeTimer--;
         if (fleshSlimeTimer <= 0) {
             fleshSlimeTimer = getSummonInterval(balance.fleshSlimeInterval());
@@ -610,7 +565,8 @@ public class HillOfFlesh extends BaseBoss {
         if (!(level() instanceof ServerLevel)) {
             return 0;
         }
-        List<LivingEntity> candidates = new ArrayList<>(nearbyLivingEntities);
+        double diameter = getOuterRadius() * 2.0;
+        List<LivingEntity> candidates = arenaTargets(AABB.ofSize(position(), diameter, LAVA_PILLAR_TARGET_HEIGHT * 2, diameter));
         candidates.removeIf(entity -> Math.abs(entity.getY() - getY()) >= LAVA_PILLAR_TARGET_HEIGHT);
         if (candidates.isEmpty()) {
             return 0;
@@ -709,7 +665,6 @@ public class HillOfFlesh extends BaseBoss {
         lavaPillarTimer = restoreTimer(tag, LAVA_PILLAR_TIMER_TAG, balance.lavaPillarInterval());
         entityData.set(DATA_INITIALIZING, encounterTicks < INITIALIZATION_TICKS);
         destructionTask = null;
-        nearbyLivingEntities = List.of();
         encounterEntities.clear();
     }
 

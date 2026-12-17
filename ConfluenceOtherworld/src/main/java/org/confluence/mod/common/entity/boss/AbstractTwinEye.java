@@ -376,7 +376,6 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
         }
         if (getTarget() == null || !getTarget().isAlive()) {
             resetCombatCycle();
-            suspendCombatVisuals();
             setDeltaMovement(getDeltaMovement().scale(SUSPENDED_DRAG));
             entityData.set(DATA_DASHING, false);
             entityData.set(DATA_BANK, 0.0F);
@@ -460,8 +459,6 @@ public abstract class AbstractTwinEye extends MechanicalBoss implements MoneyDro
     }
 
     protected abstract void tickTwinCombat();
-
-    protected void suspendCombatVisuals() {}
 
     protected int transformationDuration() {return TRANSITION_DURATION_TICKS;}
 

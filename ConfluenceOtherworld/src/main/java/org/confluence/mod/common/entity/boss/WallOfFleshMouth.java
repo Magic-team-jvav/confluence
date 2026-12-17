@@ -5,12 +5,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.confluence.mod.common.entity.monster.SimpleWormMonster;
 import org.confluence.mod.common.init.entity.MonsterEntities;
-import org.jetbrains.annotations.Nullable;
 
 /// 血肉墙的嘴；每张嘴独立分批吐出水蛭。
 public final class WallOfFleshMouth extends WallOfFleshPart {
-    /// 肉墙嘴巴召唤水蛭时搜索目标的最远距离，单位格。
-    private static final double MAX_TARGET_DISTANCE = 120.0;
     /// 两轮水蛭召唤的随机间隔宽度，单位 tick。
     private static final int SUMMON_INTERVAL_VARIATION = 200;
     /// 二阶段低血量可额外召唤的最大水蛭数量。
@@ -33,14 +30,13 @@ public final class WallOfFleshMouth extends WallOfFleshPart {
     }
 
     @Override
-    protected void tickAttack(WallOfFlesh master, @Nullable LivingEntity target) {
-        if (target == null || !master.isValidFrontTarget(target)) {
-            return;
-        }
-        if (distanceToSqr(target) > MAX_TARGET_DISTANCE * MAX_TARGET_DISTANCE * 1.2) {
-            return;
-        }
+    protected void interruptAttack() {
+        pendingSpawns = 0;
+        spawnTimer = 0;
+    }
 
+    @Override
+    protected void tickAttack(WallOfFlesh master, LivingEntity target) {
         if (pendingSpawns > 0 && --spawnTimer <= 0) {
             spawnLeech(master, target);
             pendingSpawns--;

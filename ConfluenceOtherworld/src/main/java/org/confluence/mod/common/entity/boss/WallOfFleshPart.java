@@ -19,6 +19,8 @@ import org.jetbrains.annotations.Nullable;
 
 /// 眼嘴由肉墙本体创建、定位和驱动，不独立追踪、存档或发送位置包。
 public abstract class WallOfFleshPart extends PartEntity<WallOfFlesh> implements Boss.BossPart, PartHitTarget {
+    private static final double ATTACK_RANGE_SQR = 120.0 * 120.0 * 1.2;
+    private @Nullable LivingEntity attackTarget;
     private final float width;
     private final float height;
     private final int index;
@@ -68,7 +70,15 @@ public abstract class WallOfFleshPart extends PartEntity<WallOfFlesh> implements
     final void tickPart() {
         WallOfFlesh master = getParent();
         if (level().isClientSide || !master.isAlive()) return;
-        tickAttack(master, master.getAssignedTarget(this));
+        LivingEntity target = master.getAssignedTarget(this);
+        if (target != null && (!master.isValidFrontTarget(target) || distanceToSqr(target) > ATTACK_RANGE_SQR)) {
+            target = null;
+        }
+        if (attackTarget != target) {
+            if (attackTarget != null) interruptAttack();
+            attackTarget = target;
+        }
+        if (target != null) tickAttack(master, target);
     }
 
     /// 供本体合并查询范围；传送时只检测落点，避免跨越整段路径造成误伤。
@@ -92,7 +102,10 @@ public abstract class WallOfFleshPart extends PartEntity<WallOfFlesh> implements
         return expanded.contains(start) || expanded.contains(end) || expanded.clip(start, end).isPresent();
     }
 
-    protected abstract void tickAttack(WallOfFlesh master, @Nullable LivingEntity target);
+    /// 失去目标或重新分配时中断本轮攻击，保留轮次之间的冷却。
+    protected abstract void interruptAttack();
+
+    protected abstract void tickAttack(WallOfFlesh master, LivingEntity target);
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {

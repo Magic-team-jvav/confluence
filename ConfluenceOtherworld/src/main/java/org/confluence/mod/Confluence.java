@@ -73,6 +73,7 @@ public final class Confluence {
         ModItems.register(eventBus);
         SoulItems.register(eventBus);
         ModVillagers.register(eventBus);
+        ModMapDecorationTypes.register(eventBus);
         ModRecipes.register(eventBus);
         ModFeatures.register(eventBus);
         ModEnchantments.register(eventBus);

@@ -86,6 +86,7 @@ import org.confluence.mod.client.model.entity.fishing.HotlineFishingHookModel;
 import org.confluence.mod.client.model.entity.hook.BaseHookModel;
 import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
+import org.confluence.mod.client.model.item.SparklingExplorerMapModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 import org.confluence.mod.client.renderer.block.*;
@@ -1255,6 +1256,8 @@ public final class ModClientEvents {
         event.register(EnchantedThrowingKnivesRenderer.MODEL);
         event.register(Zenith.PowerSource.LIGHTS_BANE.getTexture());
         event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
+        // 闪耀探险家地图的独立物品模型，供 filled_map 的物品模型覆写使用。
+        event.register(ModelResourceLocation.standalone(Confluence.asResource("sparkling_explorer_map")));
     }
 
     @SubscribeEvent
@@ -1283,6 +1286,14 @@ public final class ModClientEvents {
 
         ModConnectives.MODEL_SWAPPER.onModelBake(modelRegistry);
         ModelSwapper.swapModels(modelRegistry, ModelSwapper.getAllBlockStateModelLocations(DecorativeBlocks.MURAL_BLOCK.getId(), DecorativeBlocks.MURAL_BLOCK.get()), MuralBlockModel::new);
+        // 只替换带闪耀探险家标记的 filled_map，其他地图继续使用原版模型。
+        ModelResourceLocation vanillaMap = ModelResourceLocation.inventory(ResourceLocation.withDefaultNamespace("filled_map"));
+        ModelResourceLocation sparklingExplorerMap = ModelResourceLocation.standalone(Confluence.asResource("sparkling_explorer_map"));
+        BakedModel vanillaMapModel = modelRegistry.get(vanillaMap);
+        BakedModel sparklingExplorerMapModel = modelRegistry.get(sparklingExplorerMap);
+        if (vanillaMapModel != null && sparklingExplorerMapModel != null) {
+            modelRegistry.put(vanillaMap, new SparklingExplorerMapModel(vanillaMapModel, sparklingExplorerMapModel));
+        }
 
         if (ModClientSetups.SHOULD_NOT_GENERATE_BLOCK_GRAY_TEXTURE || !ModStartupConfigs.paintsReplaceTexture())
             return;

@@ -185,6 +185,11 @@ public class ShimmerTransmutationRecipeProvider extends AbstractRecipeProvider {
         item(recipeOutput, ArmorItems.NINJA_LEGGINGS, ArmorItems.NINJA_BOOTS);
         item(recipeOutput, ArmorItems.NINJA_BOOTS, ArmorItems.NINJA_HELMET);
 
+        item(recipeOutput, ArmorItems.GLADIATOR_HELMET, ArmorItems.GLADIATOR_CHESTPLATE);
+        item(recipeOutput, ArmorItems.GLADIATOR_CHESTPLATE, ArmorItems.GLADIATOR_LEGGINGS);
+        item(recipeOutput, ArmorItems.GLADIATOR_LEGGINGS, ArmorItems.GLADIATOR_BOOTS);
+        item(recipeOutput, ArmorItems.GLADIATOR_BOOTS, ArmorItems.GLADIATOR_HELMET);
+
         item(recipeOutput, ArmorItems.MINING_CHESTPLATE, ArmorItems.MINING_LEGGINGS);
         item(recipeOutput, ArmorItems.MINING_LEGGINGS, ArmorItems.MINING_BOOTS);
         item(recipeOutput, ArmorItems.MINING_BOOTS, ArmorItems.MINING_CHESTPLATE);

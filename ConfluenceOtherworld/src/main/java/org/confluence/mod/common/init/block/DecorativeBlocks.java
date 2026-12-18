@@ -104,7 +104,7 @@ public class DecorativeBlocks {
         language.add(set.STAIRS.get(), "雪砖楼梯");
         language.add(set.WALL.get(), "雪砖墙");
     });
-    public static final DecoBlockSet AETHERIUM_BRICKS = DecoBlockSet.builder("aetherium_bricks", () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.TERRACOTTA_WHITE)).stonecutting().build((set, language) -> {
+    public static final DecoBlockSet AETHERIUM_BRICKS = DecoBlockSet.builder("aetherium_bricks", () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.TERRACOTTA_WHITE).lightLevel(state -> 2)).stonecutting().build((set, language) -> {
         language.add(set.FULL.get(), "以太砖");
         language.add(set.SLAB.get(), "以太台阶");
         language.add(set.STAIRS.get(), "以太楼梯");

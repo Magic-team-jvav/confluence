@@ -121,10 +121,12 @@ public final class ModOpalDataProvider extends OpalDataProvider {
     }
 
     /// 墙挂形态与直立形态本就是同一根火把，注册名只差 `_torch` / `_wall_torch`，一并登记成同色。
+    /// 物品形态手持时发光，颜色和光照等级都取方块形态的值。
     private void addTorch(DeferredBlock<?> torch, int color) {
         add(torch.get(), color);
         ResourceLocation wallId = Confluence.asResource(torch.getId().getPath().replace("_torch", "_wall_torch"));
         add(BuiltInRegistries.BLOCK.get(wallId), color);
+        add(torch.get().asItem(), OpalColor.of(color), torch.get().defaultBlockState().getLightEmission());
     }
 
     /// 装饰性方块（南瓜灯、纸灯）。
@@ -154,6 +156,11 @@ public final class ModOpalDataProvider extends OpalDataProvider {
     /// 自然方块（水晶、苔藓、珊瑚、咒火）。
     private void naturalBlocks() {
         block("aetherium_block", 0.76078431F, 0.54117647F, 1.0F);
+        /// 以太砖系列与以太块同色；方块自身的微弱光照在注册处设为 2。
+        block("aetherium_bricks", 0.76078431F, 0.54117647F, 1.0F);
+        block("aetherium_bricks_slab", 0.76078431F, 0.54117647F, 1.0F);
+        block("aetherium_bricks_stairs", 0.76078431F, 0.54117647F, 1.0F);
+        block("aetherium_bricks_wall", 0.76078431F, 0.54117647F, 1.0F);
         block("life_crystal_block", 1.0F, 0.36078431F, 0.47058824F);
         block("crystal_shards", 0.93333333F, 0.6F, 1.0F);
         block("gelatin_crystal", 0.93333333F, 0.6F, 1.0F);
@@ -185,6 +192,12 @@ public final class ModOpalDataProvider extends OpalDataProvider {
         item("soul_of_voight", 0.66666667F, 0.53333333F, 0.9372549F, 3);
         /// 原版岩浆桶也带光，等级比无底桶低。
         add(Items.LAVA_BUCKET, OpalColor.of(1.0F, 0.52941176F, 0.21960784F), 6);
+        /// 以太砖系列与以太块：手持时与方块同色，微弱发光（等级 2）。
+        item("aetherium_block", 0.76078431F, 0.54117647F, 1.0F, 2);
+        item("aetherium_bricks", 0.76078431F, 0.54117647F, 1.0F, 2);
+        item("aetherium_bricks_slab", 0.76078431F, 0.54117647F, 1.0F, 2);
+        item("aetherium_bricks_stairs", 0.76078431F, 0.54117647F, 1.0F, 2);
+        item("aetherium_bricks_wall", 0.76078431F, 0.54117647F, 1.0F, 2);
     }
 
     // ── 生物 ────────────────────────────────────────────────────────────────

@@ -21,6 +21,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.confluence.lib.util.range.IntegerRange;
 import org.confluence.mod.common.entity.npc.RandomItemListing;
 import org.confluence.mod.common.entity.npc.SkyVillagerItemListing;
+import org.confluence.mod.common.entity.npc.SkyVillagerTreasureMapListing;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.NatureBlocks;
@@ -114,7 +115,10 @@ public final class ModVillagers {
             tier3.add(new SkyVillagerItemListing(Items.CHICKEN, 10, Items.EMERALD, 2, 10, 25, 0.05F));
             tier5.add(new SkyVillagerItemListing(ModItems.EMERALD_COIN.get(), 120, TCItems.SEXTANT.get(), 10, 25, 0.05F));
         } else if (type == VillagerProfession.CARTOGRAPHER) {
-            //TODO 邪恶群系指南针，微光定位地图
+            // 闪耀探险家地图：只在空岛村制图师处出售，目标为最近的微光湖结构。
+            tier3.add(new SkyVillagerTreasureMapListing(14, ModTags.Structures.ON_SHIMMER_LAKE_MAPS,
+                    "filled_map.shimmer_lake", ModMapDecorationTypes.SPARKLING_EXPLORER, 12, 10));
+            //TODO 邪恶群系指南针
         } else if (type == VillagerProfession.CLERIC) {
             // 这个有待思考，暂时没东西
         } else if (type == VillagerProfession.FISHERMAN) {

@@ -125,6 +125,7 @@ public class ModRenderTypes extends RenderStateShard {
                     .setLightmapState(LIGHTMAP)
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
+    public static final RenderType MAP_DECORATION_SPARKLING_EXPLORER = RenderType.text(Confluence.asResource("textures/map/decorations/sparkling_explorer.png"));
 
     private static ShaderInstance primeVortexShader;
 

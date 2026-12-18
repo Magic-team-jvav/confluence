@@ -75,11 +75,12 @@ import org.confluence.mod.client.model.entity.fishing.HotlineFishingHookModel;
 import org.confluence.mod.client.model.entity.hook.BaseHookModel;
 import org.confluence.mod.client.model.entity.projectile.*;
 import org.confluence.mod.client.model.entity.summon.TerraprismaModel;
+import org.confluence.mod.client.model.item.SparklingExplorerMapModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 import org.confluence.mod.client.renderer.block.*;
-import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.BatRenderer;
+import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.bestiary.BestiaryEntryDisplayRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.SlimeZombieRenderer;
 import org.confluence.mod.client.renderer.entity.bullet.BulletRenderer;
@@ -218,13 +219,15 @@ public final class ModClientEvents {
     }
 
     @PortSubscribeEvent
-    private static void model$registerAdditional(ModelEvent.RegisterAdditional event) {
+    private static void model$RegisterAdditional(ModelEvent.RegisterAdditional event) {
         event.register(TongueRenderer.SEGMENT_MODEL);
         WhipModelRegister.register(event);
         ChainModelRegister.register(event);
         event.register(EnchantedThrowingKnivesRenderer.MODEL);
         event.register(Zenith.PowerSource.LIGHTS_BANE.getTexture());
         event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
+        // 闪耀探险家地图的独立物品模型，供 filled_map 的物品模型覆写使用。
+        event.register(Confluence.asResource("sparkling_explorer_map"));
     }
 
     @PortSubscribeEvent
@@ -1245,6 +1248,14 @@ public final class ModClientEvents {
         ModClientSetups.asCustomModel(modelRegistry, TreasureBagItems.ITEMS.getEntries().toArray(PortRegistryEntry[]::new));
 
         ModConnectives.MODEL_SWAPPER.onModelBake(modelRegistry);
+        // 只替换带闪耀探险家标记的 filled_map，其他地图继续使用原版模型。
+        ModelResourceLocation vanillaMap = new ModelResourceLocation(ResourceLocation.withDefaultNamespace("filled_map"), "inventory");
+        ResourceLocation sparklingExplorerMap = Confluence.asResource("sparkling_explorer_map");
+        BakedModel vanillaMapModel = modelRegistry.get(vanillaMap);
+        BakedModel sparklingExplorerMapModel = modelRegistry.get(sparklingExplorerMap);
+        if (vanillaMapModel != null && sparklingExplorerMapModel != null) {
+            modelRegistry.put(vanillaMap, new SparklingExplorerMapModel(vanillaMapModel, sparklingExplorerMapModel));
+        }
 
         if (ModClientSetups.SHOULD_NOT_GENERATE_BLOCK_GRAY_TEXTURE || !ModStartupConfigs.paintsReplaceTexture())
             return;

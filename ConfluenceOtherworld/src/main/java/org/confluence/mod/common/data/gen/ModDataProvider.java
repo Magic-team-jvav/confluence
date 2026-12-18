@@ -2339,12 +2339,13 @@ public class ModDataProvider {
                     worldSurfaceWg,
                     116
             ));
+            // 洞穴类结构统一早于地牢生成，地牢（TOP_LAYER_MODIFICATION）随后覆盖重叠区域，避免地牢内出现洞穴。
             context.register(ModStructures.Keys.SPIDER_NEST, new SpiderNestStructure(new Structure.StructureSettings(overworld, Map.of(
                     MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
                             new MobSpawnSettings.SpawnerData(MonsterEntities.WALL_CREEPER.get(), 70, 1, 2),
                             new MobSpawnSettings.SpawnerData(MonsterEntities.BLACK_RECLUSE.get(), 70, 1, 2)
                     ))
-            ), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, TerrainAdjustment.NONE)));
+            ), GenerationStep.Decoration.LOCAL_MODIFICATIONS, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.GRANITE_CAVE, new GraniteCaveStructure(new Structure.StructureSettings(overworld, Map.of(
                     MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
                             new MobSpawnSettings.SpawnerData(MonsterEntities.GRANITE_ELEMENTAL.get(), 30, 1, 1),

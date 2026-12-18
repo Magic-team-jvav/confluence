@@ -760,17 +760,17 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
                 "b b"
         )));
         // 基站：地牢魔骨 x30、铁锭/铅锭 x5、光明之魂 x3、暗影之魂 x3
-        // hardmodeAnvil(writer, FunctionalBlocks.PHANTOM_BASE_STATION.toStack(), PortShapedRecipePattern.of(Map.of(
-                // 'a', AmountIngredient.of(3, ConsumableItems.DUNGEON_DEMON_BONE),
-                // 'b', AmountIngredient.of(5, Items.IRON_INGOT, MaterialItems.LEAD_INGOT),
-                // 'c', AmountIngredient.of(3, MaterialItems.SOUL_OF_LIGHT),
-                // 'd', AmountIngredient.of(3, MaterialItems.SOUL_OF_NIGHT)
-        // ), List.of(
-                // "   b",
-                // "aaaa",
-                // "acda",
-                // "aaaa"
-        // )));
+        hardmodeAnvil(writer, FunctionalBlocks.PHANTOM_BASE_STATION.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(3, ConsumableItems.DUNGEON_DEMON_BONE),
+                'b', AmountIngredient.of(5, Items.IRON_INGOT, MaterialItems.LEAD_INGOT),
+                'c', AmountIngredient.of(3, MaterialItems.SOUL_OF_LIGHT),
+                'd', AmountIngredient.of(3, MaterialItems.SOUL_OF_NIGHT)
+        ), List.of(
+                "   b",
+                "aaaa",
+                "acda",
+                "aaaa"
+        )));
         // 禁戒面具：精金/钛金锭 x2 × 5 + 禁戒碎片
         hardmodeAnvil(writer, ArmorItems.FORBIDDEN_MASK.toStack(), PortShapedRecipePattern.of(Map.of(
                 'a', AmountIngredient.of(2, ModDataGenerator.INGOTS_ADAMANTITE_AND_TITANIUM),

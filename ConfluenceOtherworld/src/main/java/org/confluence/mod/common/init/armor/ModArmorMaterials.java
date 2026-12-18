@@ -202,9 +202,9 @@ public final class ModArmorMaterials {
             "obsidian", 1.0F, 0.0F
     );
     public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> GLADIATOR_ARMOR_MATERIALS = registerArmorMaterial("gladiator_armor_materials",
-            3, 6, 6, 3,
+            3, 6, 6, 4,
             13, SoundEvents.ARMOR_EQUIP_LEATHER, Items.GOLD_INGOT,
-            "gladiator", 1.0F, 0.0F
+            "gladiator", 2.0F, 0.0F
     );
     public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> WHITE_PUMPKIN_ARMOR_MATERIALS = registerArmorMaterial("white_pumpkin_armor_materials",
             3, 5, 5, 3,

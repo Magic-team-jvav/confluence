@@ -77,6 +77,7 @@ public final class WorldLanguageSubProvider {
         language.add("event.confluence.traveling_merchant.departed", "%s the Traveling Merchant has departed!", "旅商%s已离去！");
         language.add("fluid_type.confluence.honey", "Honey", "蜂蜜");
         language.add("fluid_type.confluence.shimmer", "Shimmer", "微光");
+        language.add("filled_map.shimmer_lake", "Sparkling Explorer Map", "闪耀探险家地图");
         language.add("worldgen.confluence.generating_bees", "Generating bees", "正在生成蜜蜂");
         language.add("worldgen.confluence.generating_wavy_caves", "Generating wavy caves", "正在生成皱曲洞穴");
         language.add("worldgen.confluence.not_placing_traps", "Not placing traps", "不在放置机关");

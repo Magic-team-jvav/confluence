@@ -20,8 +20,8 @@ import org.confluence.lib.common.block.SupStemBlock;
 import org.confluence.lib.common.block.TransparentLeavesBlock;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.common.PooBlock;
-import org.confluence.mod.common.block.natural.*;
 import org.confluence.mod.common.block.natural.MushroomBlock;
+import org.confluence.mod.common.block.natural.*;
 import org.confluence.mod.common.block.natural.herbs.*;
 import org.confluence.mod.common.block.natural.sapling.BaseSaplingBlock;
 import org.confluence.mod.common.block.natural.sapling.PineSaplingBlock;
@@ -59,7 +59,7 @@ public class NatureBlocks {
     // 流体接触块
     public static final PortDeferredBlock<ThinHoneyBlock> THIN_HONEY_BLOCK = registerWithItem("thin_honey_block", "稀薄蜂蜜块", () -> new ThinHoneyBlock(BlockBehaviour.Properties.copy(HONEY_BLOCK).isSuffocating((blockState, blockGetter, blockPos) -> false).mapColor(MapColor.COLOR_ORANGE).isViewBlocking((state, level, pos) -> false)));
     public static final PortDeferredBlock<Block> LOOSE_HONEY_BLOCK = registerWithItem("loose_honey_block", "松散蜂蜜块", () -> new Block(BlockBehaviour.Properties.copy(HONEY_BLOCK).mapColor(MapColor.COLOR_ORANGE)));
-    public static final PortDeferredBlock<AetheriumBlock> AETHERIUM_BLOCK = registerWithItem("aetherium_block", "以太块", () -> new AetheriumBlock(BlockBehaviour.Properties.copy(AMETHYST_BLOCK).mapColor(MapColor.COLOR_PINK).lightLevel(blockState -> 10)));
+    public static final PortDeferredBlock<AetheriumBlock> AETHERIUM_BLOCK = registerWithItem("aetherium_block", "以太块", () -> new AetheriumBlock(BlockBehaviour.Properties.copy(AMETHYST_BLOCK).mapColor(MapColor.COLOR_PINK).lightLevel(blockState -> 2)));
     public static final PortDeferredBlock<Block> DARK_AETHERIUM_BLOCK = registerWithItem("dark_aetherium_block", "黯淡以太块", () -> new Block(BlockBehaviour.Properties.copy(AMETHYST_BLOCK).mapColor(MapColor.COLOR_GRAY)));
 
     // 香蒲

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraftforge.common.BasicItemListing;
 import net.minecraftforge.event.village.VillagerTradesEvent;
 import org.confluence.lib.util.range.IntegerRange;
@@ -19,12 +20,14 @@ import org.confluence.mod.common.data.AnglerQuestLoader;
 import org.confluence.mod.common.entity.npc.NPCNames;
 import org.confluence.mod.common.entity.npc.RandomItemListing;
 import org.confluence.mod.common.entity.npc.SkyVillagerItemListing;
+import org.confluence.mod.common.entity.npc.SkyVillagerTreasureMapListing;
 import org.confluence.mod.common.entity.npc.chat.ChatManager;
 import org.confluence.mod.common.entity.npc.dialog.NPCDialogLoader;
 import org.confluence.mod.common.entity.npc.mood.MoodData;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeList;
 import org.confluence.mod.common.init.ModCommands;
 import org.confluence.mod.common.init.ModRecipes;
+import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.ModVillagers;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
@@ -161,7 +164,10 @@ public final class GameEvents {
             tier3.add(new SkyVillagerItemListing(Items.CHICKEN, 10, Items.EMERALD, 2, 10, 25, 0.05F));
             tier5.add(new SkyVillagerItemListing(ModItems.EMERALD_COIN.get(), 120, TCItems.SEXTANT.get(), 10, 25, 0.05F));
         } else if (type == VillagerProfession.CARTOGRAPHER) {
-            //TODO 邪恶群系指南针，微光定位地图
+            // 闪耀探险家地图：只在空岛村制图师处出售，目标为最近的微光湖结构。
+            tier3.add(new SkyVillagerTreasureMapListing(14, ModTags.Structures.ON_SHIMMER_LAKE_MAPS,
+                    "filled_map.shimmer_lake", MapDecoration.Type.TARGET_X, 12, 10));
+            //TODO 邪恶群系指南针
         } else if (type == VillagerProfession.CLERIC) {
             // 这个有待思考，暂时没东西
         } else if (type == VillagerProfession.FISHERMAN) {

@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.Fluid;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.soulcerer.skill.SoulSkill;
@@ -552,6 +553,15 @@ public final class ModTags {
 
         private static TagKey<EntityType<?>> register(String id) {
             return Confluence.asTagKey(Registries.ENTITY_TYPE, id);
+        }
+    }
+
+    public static class Structures {
+        /// 空岛村制图师出售的闪耀探险家地图会搜索此标签下的结构。
+        public static final TagKey<Structure> ON_SHIMMER_LAKE_MAPS = register("on_shimmer_lake_maps");
+
+        private static TagKey<Structure> register(String id) {
+            return Confluence.asTagKey(Registries.STRUCTURE, id);
         }
     }
 

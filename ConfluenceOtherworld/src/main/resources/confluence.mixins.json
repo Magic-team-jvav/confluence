@@ -116,6 +116,7 @@
         "client.renderer.ItemInHandRendererMixin",
         "client.renderer.LevelRendererMixin",
         "client.renderer.LightTextureMixin",
+        "client.renderer.MapRenderer$MapInstanceMixin",
         "client.renderer.RenderTypeAccessor",
         "client.renderer.SceneCameraMixin",
         "client.renderer.block.BlockModelShaperMixin",

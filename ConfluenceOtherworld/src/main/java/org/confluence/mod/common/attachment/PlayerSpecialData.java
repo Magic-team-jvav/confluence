@@ -46,13 +46,11 @@ import java.util.*;
 public class PlayerSpecialData extends PrimitiveValueHolder {
     private @NotNull ArmorSetBonusKey armorSetBonusKey = ArmorSetBonusKey.NONE;
 
-
     private long completedAnglerQuestDay = -1;
     private int anglerQuestCount;
 
     private boolean couldHurtCritters;
     private boolean couldDamageEnvironment;
-    //    private boolean fallenSoulCoreActive = false;
     private final transient Map<String, Set<BlockPos>> enemyBannerEntries = new HashMap<>();
     private transient boolean dirty;
     private Team team;
@@ -64,13 +62,8 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
         super.setToDefaultValue();
         this.armorSetBonusKey = ArmorSetBonusKey.NONE;
 
-
-        this.completedAnglerQuestDay = -1;
-        this.anglerQuestCount = 0;
-
         this.couldHurtCritters = true;
         this.couldDamageEnvironment = true;
-//        this.fallenSoulCoreActive = false;
         this.team = Team.WHITE;
     }
 
@@ -106,14 +99,6 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
     public boolean isCouldDamageEnvironment() {
         return couldDamageEnvironment;
     }
-
-//    public boolean isFallenSoulCoreActive() {
-//        return fallenSoulCoreActive;
-//    }
-//
-//    public void setFallenSoulCoreActive(boolean active) {
-//        this.fallenSoulCoreActive = active;
-//    }
 
     public void updateEnemyBannerEntries(String key, BlockPos pos, boolean add) {
         Set<BlockPos> blockPos = enemyBannerEntries.computeIfAbsent(key, s -> new HashSet<>());
@@ -263,7 +248,7 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
         tag.putLong("CompletedAnglerQuestDay", completedAnglerQuestDay);
         tag.putInt("AnglerQuestCount", anglerQuestCount);
         tag.putBoolean("CouldHurtCritters", couldHurtCritters);
-//        tag.putBoolean("FallenSoulCoreActive", fallenSoulCoreActive);
+        tag.putBoolean("CouldDamageEnvironment", couldDamageEnvironment);
         Team.CODEC.encodeStart(ops, team).ifSuccess(nbt -> tag.put("Team", nbt));
         tag.putBoolean("PVP", pvp);
         return tag;
@@ -274,17 +259,14 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
         RegistryOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
         super.deserializeNBT(provider, nbt);
 
-        if (nbt.contains("ArmorBonusKey")) {
-            this.armorSetBonusKey = ArmorSetBonusKey.CODEC.parse(ops, nbt.get("ArmorBonusKey")).result().orElse(ArmorSetBonusKey.NONE);
-        }
-        if (nbt.contains("CompletedAnglerQuestDay")) {
-            this.completedAnglerQuestDay = Math.max(-1L, nbt.getLong("CompletedAnglerQuestDay"));
-        }
-        if (nbt.contains("AnglerQuestCount")) {
-            this.anglerQuestCount = Math.max(0, nbt.getInt("AnglerQuestCount"));
-        }
+        this.armorSetBonusKey = ArmorSetBonusKey.CODEC.parse(ops, nbt.get("ArmorBonusKey")).result().orElse(ArmorSetBonusKey.NONE);
+
+        this.completedAnglerQuestDay = Math.max(-1L, nbt.getLong("CompletedAnglerQuestDay"));
+        this.anglerQuestCount = Math.max(0, nbt.getInt("AnglerQuestCount"));
+
         this.couldHurtCritters = nbt.getBoolean("CouldHurtCritters");
-//        this.fallenSoulCoreActive = nbt.getBoolean("FallenSoulCoreActive");
+        this.couldDamageEnvironment = nbt.getBoolean("CouldDamageEnvironment");
+
         this.team = Team.CODEC.parse(ops, nbt.get("Team")).result().orElse(Team.WHITE);
         this.pvp = nbt.getBoolean("PVP");
     }

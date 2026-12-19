@@ -62,13 +62,9 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
         super.setToDefaultValue();
         this.armorSetBonusKey = ArmorSetBonusKey.NONE;
 
-        this.completedAnglerQuestDay = -1;
-        this.anglerQuestCount = 0;
-
         this.couldHurtCritters = true;
         this.couldDamageEnvironment = true;
         this.team = Team.WHITE;
-        this.pvp = false;
     }
 
     public ArmorSetBonusKey getArmorSetBonusKey() {
@@ -212,7 +208,6 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
         }
 
         super.setToDefaultValue();
-        this.armorSetBonusKey = ArmorSetBonusKey.NONE;
         ArmorSetBonusData data = ModArmorBonus.getArmorSetBonusData(player, key);
         if (data == null) {
             this.armorSetBonusKey = ArmorSetBonusKey.NONE;
@@ -261,28 +256,17 @@ public class PlayerSpecialData extends PrimitiveValueHolder {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         RegistryOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
-        setToDefaultValue();
         super.deserializeNBT(provider, nbt);
 
-        if (nbt.contains("ArmorBonusKey")) {
-            this.armorSetBonusKey = ArmorSetBonusKey.CODEC.parse(ops, nbt.get("ArmorBonusKey")).result().orElse(ArmorSetBonusKey.NONE);
-        }
-        if (nbt.contains("CompletedAnglerQuestDay")) {
-            this.completedAnglerQuestDay = Math.max(-1L, nbt.getLong("CompletedAnglerQuestDay"));
-        }
-        if (nbt.contains("AnglerQuestCount")) {
-            this.anglerQuestCount = Math.max(0, nbt.getInt("AnglerQuestCount"));
-        }
-        if (nbt.contains("CouldHurtCritters")) {
-            this.couldHurtCritters = nbt.getBoolean("CouldHurtCritters");
-        }
-        if (nbt.contains("CouldDamageEnvironment")) {
-            this.couldDamageEnvironment = nbt.getBoolean("CouldDamageEnvironment");
-        }
-        Tag teamTag = nbt.get("Team");
-        if (teamTag != null) {
-            this.team = Team.CODEC.parse(ops, teamTag).result().orElse(Team.WHITE);
-        }
+        this.armorSetBonusKey = ArmorSetBonusKey.CODEC.parse(ops, nbt.get("ArmorBonusKey")).result().orElse(ArmorSetBonusKey.NONE);
+
+        this.completedAnglerQuestDay = nbt.getLong("CompletedAnglerQuestDay");
+        this.anglerQuestCount = nbt.getInt("AnglerQuestCount");
+
+        this.couldHurtCritters = nbt.getBoolean("CouldHurtCritters");
+        this.couldDamageEnvironment = nbt.getBoolean("CouldDamageEnvironment");
+
+        this.team = Team.CODEC.parse(ops, nbt.get("Team")).result().orElse(Team.WHITE);
         this.pvp = nbt.getBoolean("PVP");
     }
 

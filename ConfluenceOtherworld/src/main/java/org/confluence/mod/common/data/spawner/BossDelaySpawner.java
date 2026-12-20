@@ -179,7 +179,7 @@ public enum BossDelaySpawner {
         if (KillBoard.INSTANCE.isAllMechBossDefeated()) return;
         if (LanternNightGameEvent.INSTANCE.started()) return;
         if (INSTANCE.hasSameTypeInQueue(MECH_SPAWN_ID)) return;
-        if (ConfluenceData.get(level).getRevealStep() <= 0) return;
+        if (ConfluenceData.get(level).getRevealStep() < 0) return;
         List<Tuple<Consumer<ServerPlayer>, String>> list = new ArrayList<>();
         if (!KillBoard.INSTANCE.isTwinsDefeated()) {
             list.add(new Tuple<>(

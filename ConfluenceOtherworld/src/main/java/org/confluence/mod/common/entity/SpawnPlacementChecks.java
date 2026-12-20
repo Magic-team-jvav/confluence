@@ -19,6 +19,7 @@ import net.minecraft.world.phys.AABB;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.ModCommonConfigs;
+import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
 import org.confluence.mod.common.data.GamePhase;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
@@ -316,6 +317,34 @@ public final class SpawnPlacementChecks {
         if (BloodMoonGameEvent.INSTANCE.started() && checkGroundSpawn(type, level, spawnType, pos, random))
             return true;
         return random.nextInt(5) == 0 && checkGhostSpawn(type, level, spawnType, pos, random);
+    }
+
+    public static boolean checkTorturedSoulSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        EntityType<?> collector = NpcEntities.TAX_COLLECTOR.get();
+        return !NPCSpawner.INSTANCE.isNPCUnlocked(collector) && !NPCSpawner.INSTANCE.isNpcAliveAnywhere(collector)
+                && checkNetherMonsterSpawn(type, level, spawnType, pos, random);
+    }
+
+    public static boolean checkMothSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return level.getBlockState(pos.below()).is(NatureBlocks.JUNGLE_GRASS_BLOCK.get())
+                && checkUndergroundMonsterSpawn(type, level, spawnType, pos, random);
+    }
+
+    public static boolean checkUmbrellaSlimeSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return ModUtils.isRainingAt(level.getLevel(), pos) && checkSurfaceDaySlimeSpawn(type, level, spawnType, pos, random);
+    }
+
+    public static boolean checkRainbowSlimeSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return level.getBlockState(pos.below()).getBlock() instanceof ISpreadable ground && ground.getSpreadType() == ISpreadable.Type.HALLOW
+                && ModUtils.isRainingAt(level.getLevel(), pos) && checkSurfaceMobSpawn(type, level, spawnType, pos, random);
+    }
+
+    public static boolean checkClownSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return BloodMoonGameEvent.INSTANCE.started() && checkSurfaceNightMonsterSpawn(type, level, spawnType, pos, random);
+    }
+
+    public static boolean checkGiantSkullSpawn(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return KillBoard.INSTANCE.isPlanteraDefeated() && checkDungeonMonsterSpawn(type, level, spawnType, pos, random);
     }
 
     /// 飞鱼只在雨天的地表生成。

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.ModCommonConfigs;
+import org.confluence.mod.common.entity.monster.SnowCreeper;
 
 // 通过配置控制敌怪阵营不互伤、敌怪不伤害被动生物；
 // 玩家、玩家召唤物和无攻击者的环境伤害不受这些规则影响。
@@ -45,6 +46,7 @@ public final class EnemyDamageRules {
     }
 
     public static boolean isEnemy(Entity entity) {
+        if (entity instanceof SnowCreeper snow) return !snow.isFriendly();
         return LibEntityUtils.isEnemyFaction(entity);
     }
 }

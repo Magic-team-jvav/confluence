@@ -22,6 +22,7 @@ import org.confluence.terra_curio.api.primitive.AttributeModifiersValue;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.*;
 
@@ -38,6 +39,15 @@ public final class CreatureAttributeBuilder {
     private boolean enemy, boss;
     private Double armorPenetration;
     private @Nullable BossBalance bossBalance;
+    private boolean townNpc;
+    private double attackRange = 10;
+    private double retreatRange = 4;
+    private int windupTicks = 10;
+    private int attackInterval = 30;
+    private double projectileSpeed = 1;
+    private double healthRegeneration = 1.0 / 3.0;
+    private List<Integer> followUpTicks = List.of();
+    private @Nullable NpcBalance npcBalance;
 
     /// 以已有属性模板创建构建器，保存所用攻击属性；后续登记不会修改传入的模板。
     private CreatureAttributeBuilder(AttributeSupplier attributes, Holder<Attribute> attackDamageAttribute) {
@@ -98,7 +108,9 @@ public final class CreatureAttributeBuilder {
         AttributeSupplier supplier = attributes.build();
         Map<GamePhase, AttributeModifiersValue> phaseModifiers = new LinkedHashMap<>();
         phases.forEach((phase, builder) -> phaseModifiers.put(phase, builder.build(supplier)));
-        return new Definition(supplier, Map.copyOf(states), Map.copyOf(projectiles), enemy, boss, Map.copyOf(phaseModifiers), bossBalance);
+        NpcStats npc = townNpc ? new NpcStats(attackRange, retreatRange, windupTicks, attackInterval, projectileSpeed,
+                healthRegeneration, followUpTicks, npcBalance) : null;
+        return new Definition(supplier, Map.copyOf(states), Map.copyOf(projectiles), enemy, boss, Map.copyOf(phaseModifiers), bossBalance, npc);
     }
 
     /// 阶段成长也在实体注册处声明；各阶段均相对初始模板，不逐阶段累乘。
@@ -290,7 +302,7 @@ public final class CreatureAttributeBuilder {
 
     /// 创建城镇 NPC 属性模板。
     public static CreatureAttributeBuilder npc() {
-        return new CreatureAttributeBuilder(Mob.createMobAttributes()
+        var builder = new CreatureAttributeBuilder(Mob.createMobAttributes()
                 .add(Attributes.ATTACK_DAMAGE)
                 .add(Attributes.MAX_HEALTH, 250.0)
                 .add(Attributes.ARMOR, 15.0)
@@ -299,6 +311,89 @@ public final class CreatureAttributeBuilder {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5)
                 .build(), Attributes.ATTACK_DAMAGE)
                 .attackDamage(10.0);
+        builder.townNpc = true;
+        return builder;
+    }
+
+    /// NPC 武器基础伤害，单位为点。进度与难度加成在出手时结算。
+    public CreatureAttributeBuilder weaponDamage(double value) {
+        if (value < 0) throw new IllegalArgumentException("Negative weapon damage");
+        return attackDamage(value);
+    }
+
+    /// NPC 基础防御力，单位为点。
+    public CreatureAttributeBuilder defense(double value) {
+        return armor(value);
+    }
+
+    /// 自卫射程，单位为格。0 表示不攻击。
+    public CreatureAttributeBuilder attackRange(double value) {
+        attackRange = value;
+        return this;
+    }
+
+    /// 敌人进入此距离后尝试后撤，单位为格。
+    public CreatureAttributeBuilder retreatRange(double value) {
+        retreatRange = value;
+        return this;
+    }
+
+    /// 开始瞄准到首次出手的准备时间，单位为刻。
+    public CreatureAttributeBuilder windupTicks(int ticks) {
+        windupTicks = ticks;
+        return this;
+    }
+
+    /// 本轮最后一次出手到下一轮首次出手的最短间隔，单位为刻。
+    public CreatureAttributeBuilder attackInterval(int ticks) {
+        attackInterval = ticks;
+        return this;
+    }
+
+    /// 相对于起手的后续出手时间，单位为刻，必须严格递增。
+    public CreatureAttributeBuilder followUpTicks(Integer... ticks) {
+        followUpTicks = List.of(ticks);
+        return this;
+    }
+
+    /// 弹幕初速度，单位为格/刻。
+    public CreatureAttributeBuilder projectileSpeed(double value) {
+        projectileSpeed = value;
+        return this;
+    }
+
+    /// 脱战后每秒恢复的生命值，0 表示不自然恢复。
+    public CreatureAttributeBuilder healthRegeneration(double value) {
+        healthRegeneration = value;
+        return this;
+    }
+
+    /// 只登记该职业需要的特殊攻击参数。
+    public CreatureAttributeBuilder npcBalance(NpcBalance balance) {
+        if (npcBalance != null) throw new IllegalStateException("Duplicate NPC balance");
+        npcBalance = balance;
+        return this;
+    }
+
+    /// 职业专属的数值参数，由对应 NPC 的 Balance 记录实现。
+    public interface NpcBalance {}
+
+    /// 城镇 NPC 注册的自卫参数。距离以格计，时间以刻计，恢复量以点/秒计。
+    public record NpcStats(double attackRange, double retreatRange, int windupTicks,
+                           int attackInterval, double projectileSpeed,
+                           double healthRegeneration, List<Integer> followUpTicks,
+                           @Nullable NpcBalance balance) {
+        public NpcStats {
+            if (attackRange < 0 || retreatRange < 0 || windupTicks < 0 || attackInterval <= 0 || projectileSpeed <= 0 || healthRegeneration < 0)
+                throw new IllegalArgumentException("Invalid NPC combat parameters");
+            followUpTicks = List.copyOf(followUpTicks);
+            int previous = 0;
+            for (int tick : followUpTicks) {
+                if (tick <= previous)
+                    throw new IllegalArgumentException("Invalid follow-up timing");
+                previous = tick;
+            }
+        }
     }
 
     /// 设置最大生命值，2 点生命值对应一颗心。
@@ -418,11 +513,11 @@ public final class CreatureAttributeBuilder {
     public record Definition(AttributeSupplier attributes, Map<Enum<?>, State> states,
                              Map<EntityType<?>, Projectile> projectiles, boolean enemy,
                              boolean boss, Map<GamePhase, AttributeModifiersValue> phases,
-                             @Nullable BossBalance bossBalance) {
+                             @Nullable BossBalance bossBalance, @Nullable NpcStats npc) {
         public Definition(AttributeSupplier attributes, Map<Enum<?>, State> states,
                           Map<EntityType<?>, Projectile> projectiles, boolean enemy,
                           boolean boss, Map<GamePhase, AttributeModifiersValue> phases) {
-            this(attributes, states, projectiles, enemy, boss, phases, null);
+            this(attributes, states, projectiles, enemy, boss, phases, null, null);
         }
     }
 

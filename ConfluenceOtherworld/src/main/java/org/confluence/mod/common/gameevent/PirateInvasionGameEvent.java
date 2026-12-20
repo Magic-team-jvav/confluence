@@ -53,6 +53,7 @@ public enum PirateInvasionGameEvent implements GameEvent {
                 new MobSpawnSettings.SpawnerData(MonsterEntities.PIRATE_DECKHAND.get(), 30, 1, 2),
                 new MobSpawnSettings.SpawnerData(MonsterEntities.PIRATE_CORSAIR.get(), 20, 1, 2),
                 new MobSpawnSettings.SpawnerData(MonsterEntities.PIRATE_DEADEYE.get(), 20, 1, 1),
+                new MobSpawnSettings.SpawnerData(MonsterEntities.USURPER.get(), 10, 1, 1),
                 new MobSpawnSettings.SpawnerData(MonsterEntities.PIRATE_CROSSBOWER.get(), 20, 1, 1),
                 new MobSpawnSettings.SpawnerData(MonsterEntities.PIRATE_PARROT.get(), 10, 1, 1),
                 new MobSpawnSettings.SpawnerData(MonsterEntities.PIRATE_CAPTAIN.get(), 3, 1, 1));

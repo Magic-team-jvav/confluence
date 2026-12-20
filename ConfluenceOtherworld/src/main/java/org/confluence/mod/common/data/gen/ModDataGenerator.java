@@ -80,6 +80,7 @@ public final class ModDataGenerator {
                 SawmillRecipeProvider::new,
                 HardmodeAnvilRecipeProvider::new
         ));
+        generator.addProvider(server, new EliteRaidProvider(output));
         generator.addProvider(server, new NPCShopProvider(output));
         generator.addProvider(server, new NPCMoodProvider(output));
         generator.addProvider(server, new NPCNameProvider(output));

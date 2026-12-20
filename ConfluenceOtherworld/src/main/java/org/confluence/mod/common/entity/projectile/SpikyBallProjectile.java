@@ -122,4 +122,5 @@ public class SpikyBallProjectile extends Projectile implements Immunity, IAxisZR
     public int confluence$getImmunityDuration(DamageSource damageSource) {
         return 15;
     }
+
 }

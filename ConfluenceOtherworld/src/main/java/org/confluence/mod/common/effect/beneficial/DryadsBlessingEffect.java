@@ -30,7 +30,7 @@ public final class DryadsBlessingEffect extends MobEffect {
     public boolean applyEffectTick(LivingEntity living, int amplifier) {
         if (living.level().isClientSide || !living.isAlive() || living.getHealth() >= living.getMaxHealth())
             return true;
-        if (living instanceof BaseNPC npc && npc.getCombatProfile().healthRegeneration(npc) <= 0)
+        if (living instanceof BaseNPC npc && npc.healthRegeneration() <= 0)
             return true;
         float regeneration = living instanceof BaseNPC ? 10.0F / 3.0F : 3.0F;
         living.setHealth(Math.min(living.getMaxHealth(), living.getHealth() + regeneration / 20.0F));

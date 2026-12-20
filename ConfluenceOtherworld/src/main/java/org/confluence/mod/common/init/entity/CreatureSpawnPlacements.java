@@ -50,6 +50,16 @@ public final class CreatureSpawnPlacements {
     }
 
     private static void registerPreHardmodeMonsters(RegisterSpawnPlacementsEvent event) {
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSurfaceDayMobSpawn, MonsterEntities.VULTURE);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkUmbrellaSlimeSpawn, MonsterEntities.UMBRELLA_SLIME);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkRainbowSlimeSpawn), MonsterEntities.RAINBOW_SLIME);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkClownSpawn), MonsterEntities.CLOWN);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkCaveMonsterSpawn), MonsterEntities.SKELETON_ARCHER);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkUndergroundMonsterSpawn),
+                MonsterEntities.FLOATY_GROSS, MonsterEntities.ICHOR_STICKER);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkMothSpawn), MonsterEntities.MOTH);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkTorturedSoulSpawn), MonsterEntities.TORTURED_SOUL);
+        group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkGiantSkullSpawn, MonsterEntities.GIANT_CURSED_SKULL);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkAngryDandelionSpawn, MonsterEntities.ANGRY_DANDELION, MonsterEntities.WINDY_BALLOON);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkGnomeSpawn, MonsterEntities.GNOME);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkMysticFrogSpawn, CritterEntities.MYSTIC_FROG);
@@ -163,7 +173,7 @@ public final class CreatureSpawnPlacements {
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkGroundSpawn),
                 MonsterEntities.GOBLIN_WARLOCK);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkGroundSpawn),
-                MonsterEntities.PIRATE_DECKHAND, MonsterEntities.PIRATE_CORSAIR, MonsterEntities.PIRATE_DEADEYE, MonsterEntities.PIRATE_CROSSBOWER, MonsterEntities.PIRATE_CAPTAIN);
+                MonsterEntities.PIRATE_DECKHAND, MonsterEntities.PIRATE_CORSAIR, MonsterEntities.PIRATE_DEADEYE, MonsterEntities.PIRATE_CROSSBOWER, MonsterEntities.PIRATE_CAPTAIN, MonsterEntities.USURPER);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSandstormSpawn,
                 MonsterEntities.ANGRY_TUMBLER);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkPlainSandSharkSpawn),
@@ -175,7 +185,7 @@ public final class CreatureSpawnPlacements {
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkHallowSandSharkSpawn),
                 MonsterEntities.CRYSTAL_THRESHER);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkFungiBulbSpawn,
-                MonsterEntities.FUNGI_BULB);
+                MonsterEntities.FUNGI_BULB, MonsterEntities.ANOMURA_FUNGUS);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkFungiBulbSpawn),
                 MonsterEntities.GIANT_FUNGI_BULB);
         group(event, SpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkClingerSpawn),

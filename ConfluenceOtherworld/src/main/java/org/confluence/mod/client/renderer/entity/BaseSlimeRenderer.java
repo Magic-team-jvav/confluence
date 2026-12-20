@@ -14,7 +14,7 @@ import org.confluence.mod.common.entity.monster.slime.BaseSlime;
 ///
 /// 内核、面部和半透明外壳共用同一套缩放与挤压数据；具体实体可以声明自发光，
 /// 渲染器不根据注册名猜测变体。这里只读取客户端视觉状态，不参与移动、碰撞或伤害结算。
-public final class BaseSlimeRenderer<T extends BaseSlime> extends MobRenderer<T, BaseSlimeModel<T>> {
+public class BaseSlimeRenderer<T extends BaseSlime> extends MobRenderer<T, BaseSlimeModel<T>> {
     private final ResourceLocation texture;
 
     public BaseSlimeRenderer(EntityRendererProvider.Context context, String textureName) {

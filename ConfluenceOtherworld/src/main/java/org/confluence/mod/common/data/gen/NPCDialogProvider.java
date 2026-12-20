@@ -351,6 +351,20 @@ public final class NPCDialogProvider implements DataProvider {
                 .when("storm", "I didn't summon that thunder. I'd be billing someone if I had.", "这雷可不是我召来的。要真是我召的，早找人收费了。")
                 .priority("rescued", "At last, my hands are free. Remind me to learn a spell for knots.", "手总算自由了。提醒我下次学个专门解绳结的咒语。")
                 .build());
+        consumer.accept(NpcEntities.PIRATE, npc()
+                .dialog("The crew voted me off the ship. I kept the cannon.", "船员们投票把我赶下了船。还好，炮归我了。")
+                .dialog("Aye, I miss the sea. I don't miss the leaks.", "没错，我想念大海。至于漏水的船舱，还是算了。")
+                .dialog("Tell the little angler there's room for a first mate.", "告诉那小渔夫，我还缺个大副。")
+                .build());
+        consumer.accept(NpcEntities.LIAISON, npc()
+                .dialog("He covets the power of this world, too.", "他也在觊觎着世界之力")
+                .dialog("What happened to our world? We still have to find the answer ourselves. So do they.", "我们的世界是怎么了？这还需要我们自己去寻找答案，他们也一样")
+                .dialog("Take back our world! I’ll provide intelligence and a little extra help.", "从他们手中夺回我们的世界！我会为你提供情报和其它一点小帮助")
+                .build());
+        consumer.accept(NpcEntities.SANTA_CLAUS, npc()
+                .dialog("Ho ho ho! Merry Christmas!", "嚯嚯嚯！圣诞快乐！")
+                .dialog("Do you have a chimney? It makes my job a lot easier.", "你家有烟囱吗？有的话我就省事多了。")
+                .build());
         consumer.accept(NpcEntities.TAX_COLLECTOR, npc()
                 .dialog("Taxes are due. I assure you, every coin is accounted for.", "该交税了。我向你保证，每一枚钱币都记得清清楚楚。")
                 .dialog("Running a town is expensive. Fortunately, everyone else pays for it.", "维持城镇可不便宜。幸运的是，账单由其他人来付。")

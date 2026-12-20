@@ -3,13 +3,13 @@ package org.confluence.mod.client.model.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
-import org.confluence.mod.common.entity.monster.slime.VariantSlime;
+import org.confluence.mod.common.entity.monster.slime.BaseSlime;
 
 /// 变体史莱姆使用同一张灰度纹理，并在渲染时乘上实体同步的颜色。
 ///
 /// `setupAnim` 每帧先于 `renderToBuffer` 执行，因此这里缓存当前实体的颜色；
 /// 受伤时原版会传入红色覆盖，仍优先使用原版颜色。
-public final class VariantSlimeModel extends BaseSlimeModel<VariantSlime> {
+public final class VariantSlimeModel<T extends BaseSlime> extends BaseSlimeModel<T> {
     private final ModelPart right_eye;
     private final ModelPart left_eye;
     private final ModelPart mouth;
@@ -23,7 +23,7 @@ public final class VariantSlimeModel extends BaseSlimeModel<VariantSlime> {
     }
 
     @Override
-    public void setupAnim(VariantSlime entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         this.tint = entity.getTintColor();
     }

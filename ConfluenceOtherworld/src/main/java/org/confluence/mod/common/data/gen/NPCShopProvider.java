@@ -57,6 +57,10 @@ public final class NPCShopProvider implements DataProvider {
         TradeCondition hallow = new BiomeCondition(List.of(ModBiomes.THE_HALLOW, ModBiomes.THE_HALLOW_DESERT, ModBiomes.THE_HALLOW_TUNDRA), List.of());
         TradeCondition moonLord = new SecretFlagCondition(IWorldOptions.GRADUATED);
 
+        // TODO 海盗的大炮、炮弹、海盗时装、帆、鹦鹉饼干、兔兔炮和水母块尚未注册。
+        shops.put(Confluence.asResource("pirate"), List.of());
+        // TODO 联络员正式商品清单待补，当前一枚绿宝石币兑换三枚金币。
+        shops.put(Confluence.asResource("liaison"), List.of(exchange(ModItems.GOLD_COIN.toStack(3), ModItems.EMERALD_COIN.toStack())));
         shops.put(Confluence.asResource("merchant"), List.of(
                 offer(ToolItems.BUG_NET.toStack()),
                 offer(ArmorItems.MINING_HELMET.toStack()),

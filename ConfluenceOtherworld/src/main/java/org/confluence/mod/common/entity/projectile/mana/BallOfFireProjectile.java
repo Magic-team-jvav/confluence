@@ -54,4 +54,5 @@ public class BallOfFireProjectile extends AbstractManaProjectile {
         float damage = super.getCalculatedDamage();
         return ModSecretSeeds.DONT_DIG_UP.match() ? damage * 1.5F : damage;
     }
+
 }

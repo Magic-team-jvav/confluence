@@ -36,7 +36,7 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
 
     protected enum Posture {HUMANOID, ZOMBIE, SKELETON}
 
-    private enum Bones {PREFIXED, ARMOR, STANDALONE}
+    private enum Bones {PREFIXED, ARMOR, STANDALONE, RANGED}
 
     private final Bones bones;
     private final Posture posture;
@@ -73,6 +73,11 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
         return new VanillaHumanoidGeoModel<>(context, model, texture, Bones.STANDALONE, Posture.HUMANOID, true);
     }
 
+    /// 远程单位保留模型自带的移动和飞行动画，瞄准时由原版人形模型驱动双臂。
+    public static <T extends Mob & GeoEntity> VanillaHumanoidGeoModel<T> ranged(EntityRendererProvider.Context context, ResourceLocation id) {
+        return new VanillaHumanoidGeoModel<>(context, id, null, Bones.RANGED, Posture.HUMANOID, true);
+    }
+
     public static <T extends Mob & GeoEntity> VanillaHumanoidGeoModel<T> skeleton(EntityRendererProvider.Context context, ResourceLocation id) {
         return new VanillaHumanoidGeoModel<>(context, id, Posture.SKELETON);
     }
@@ -89,6 +94,8 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
 
     @Override
     public ResourceLocation getTextureResource(T entity) {
+        if (bones == Bones.RANGED)
+            return path.withPath("textures/entity/monster/" + path.getPath() + ".png");
         return explicitTexture == null ? super.getTextureResource(entity) : explicitTexture;
     }
 
@@ -140,6 +147,19 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
                 bone.setRotX(-stride * COAT_WALK_SWING);
                 continue;
             }
+            if (bones == Bones.RANGED) {
+                switch (bone.getName()) {
+                    case "arms" -> bone.setHidden(true);
+                    case "head", "Head" -> RenderUtil.matchModelPartRot(vanillaModel.head, bone);
+                    case "RightArm", "LeftArm" -> {
+                        bone.setHidden(false);
+                        if (vanillaModel.rightArmPose.isTwoHanded() || vanillaModel.leftArmPose.isTwoHanded()) {
+                            RenderUtil.matchModelPartRot(bone.getName().equals("RightArm") ? vanillaModel.rightArm : vanillaModel.leftArm, bone);
+                        }
+                    }
+                }
+                continue;
+            }
             ModelPart source = sourcePart(bone.getName());
             if (source != null) {
                 RenderUtil.matchModelPartRot(source, bone);
@@ -178,7 +198,8 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
     }
 
     private static <T extends Mob> void prepareBowPose(HumanoidModel<T> model, T entity) {
-        if (entity.isAggressive() && (entity.getMainHandItem().getItem() instanceof CrossbowItem
+        boolean aiming = entity.isAggressive();
+        if (aiming && (entity.getMainHandItem().getItem() instanceof CrossbowItem
                 || entity.getMainHandItem().getItem() instanceof PirateWeaponItem)) {
             HumanoidModel.ArmPose pose = entity.isUsingItem() ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : HumanoidModel.ArmPose.CROSSBOW_HOLD;
             if (entity.getMainArm() == HumanoidArm.RIGHT) model.rightArmPose = pose;

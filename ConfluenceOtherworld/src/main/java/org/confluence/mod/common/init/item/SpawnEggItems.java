@@ -309,6 +309,39 @@ public final class SpawnEggItems {
     public static final DeferredItem<DeferredSpawnEggItem> GRAY_GRUNT_SPAWN_EGG = register(MonsterEntities.GRAY_GRUNT, "灰咕噜刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> GIGAZAPPER_SPAWN_EGG = register(MonsterEntities.GIGAZAPPER, "电击怪刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> GIGAZAPPER_AF2_SPAWN_EGG = register(MonsterEntities.GIGAZAPPER_AF2, "电击怪 - AF2刷怪蛋");
+    public static final DeferredItem<DeferredSpawnEggItem> VULTURE_SPAWN_EGG = register(MonsterEntities.VULTURE, "秃鹫刷怪蛋", 0x554232, 0xE5CF91);
+    public static final DeferredItem<DeferredSpawnEggItem> CLOWN_SPAWN_EGG = register(MonsterEntities.CLOWN, "小丑刷怪蛋", 0xE4DAC5, 0xB93230);
+    public static final DeferredItem<DeferredSpawnEggItem> SKELETON_ARCHER_SPAWN_EGG = register(MonsterEntities.SKELETON_ARCHER, "骷髅弓箭手刷怪蛋", 0xBDB8A8, 0x674728);
+    public static final DeferredItem<DeferredSpawnEggItem> FLOATY_GROSS_SPAWN_EGG = register(MonsterEntities.FLOATY_GROSS, "恶心浮游怪刷怪蛋", 0x8D313C, 0xEDA99F);
+    public static final DeferredItem<DeferredSpawnEggItem> MOTH_SPAWN_EGG = register(MonsterEntities.MOTH, "飞蛾刷怪蛋", 0x60498F, 0xE6A6F3);
+    public static final DeferredItem<DeferredSpawnEggItem> ANOMURA_FUNGUS_SPAWN_EGG = register(MonsterEntities.ANOMURA_FUNGUS, "歪尾真菌刷怪蛋", 0x244B9F, 0x8EDBFF);
+    public static final DeferredItem<DeferredSpawnEggItem> ICHOR_STICKER_SPAWN_EGG = register(MonsterEntities.ICHOR_STICKER, "灵液黏黏怪刷怪蛋", 0x962F28, 0xFFCA32);
+    public static final DeferredItem<DeferredSpawnEggItem> GIANT_CURSED_SKULL_SPAWN_EGG = register(MonsterEntities.GIANT_CURSED_SKULL, "巨型诅咒骷髅头刷怪蛋", 0xD7D0B2, 0x583579);
+    public static final DeferredItem<DeferredSpawnEggItem> TORTURED_SOUL_SPAWN_EGG = register(MonsterEntities.TORTURED_SOUL, "痛苦亡魂刷怪蛋", 0x605862, 0xC6BAB0);
+    public static final DeferredItem<DeferredSpawnEggItem> GLIDER_SPAWN_EGG = register(MonsterEntities.GLIDER, "滑行怪刷怪蛋", 0x5F7669, 0xDBC597);
+    public static final DeferredItem<DeferredSpawnEggItem> NIGHTMARE_SPAWN_EGG = register(MonsterEntities.NIGHTMARE, "梦魇刷怪蛋", 0x27213E, 0x9481EB);
+    public static final DeferredItem<DeferredSpawnEggItem> ARCH_ILLAGER_SPAWN_EGG = register(MonsterEntities.ARCH_ILLAGER, "奇厄教主刷怪蛋", 0x5C285B, 0xEABF56);
+    public static final DeferredItem<DeferredSpawnEggItem> ICEOLOGER_SPAWN_EGG = register(MonsterEntities.ICEOLOGER, "冰术士刷怪蛋", 0x325692, 0x91EEFF);
+    public static final DeferredItem<DeferredSpawnEggItem> GEOMANCER_SPAWN_EGG = register(MonsterEntities.GEOMANCER, "地卜师刷怪蛋", 0x765641, 0xAFACA0);
+    public static final DeferredItem<DeferredSpawnEggItem> RAID_ILLUSIONER_SPAWN_EGG = register(MonsterEntities.RAID_ILLUSIONER, "幻术师刷怪蛋", 0x373F6E, 0x879ECC);
+    public static final DeferredItem<DeferredSpawnEggItem> USURPER_SPAWN_EGG = register(MonsterEntities.USURPER, "强夺者刷怪蛋", 0x585345, 0xB18A51);
+    public static final DeferredItem<DeferredSpawnEggItem> MOUNTAINEER_SPAWN_EGG = register(MonsterEntities.MOUNTAINEER, "登山者刷怪蛋", 0x6C655E, 0xD9D0BD);
+    public static final DeferredItem<DeferredSpawnEggItem> MOUNTAINEER_GOLDEN_SPAWN_EGG = register(MonsterEntities.MOUNTAINEER_GOLDEN, "金甲登山者刷怪蛋", 0x6C655E, 0xF4C041);
+    public static final DeferredItem<DeferredSpawnEggItem> MOUNTAINEER_DIAMOND_SPAWN_EGG = register(MonsterEntities.MOUNTAINEER_DIAMOND, "钻甲登山者刷怪蛋", 0x6C655E, 0x40DEDA);
+    public static final DeferredItem<DeferredSpawnEggItem> ROYAL_GUARD_SPAWN_EGG = register(MonsterEntities.ROYAL_GUARD, "皇家护卫刷怪蛋", 0x3D3649, 0xD1A354);
+    public static final DeferredItem<DeferredSpawnEggItem> AIR_RAIDER_SPAWN_EGG = register(MonsterEntities.AIR_RAIDER, "空中劫掠者刷怪蛋", 0x596275, 0xC74139);
+    public static final DeferredItem<DeferredSpawnEggItem> VINDICATOR_DIAMOND_SPAWN_EGG = register(MonsterEntities.VINDICATOR_DIAMOND, "钻甲卫道士刷怪蛋", 0x344340, 0x40DEDA);
+    public static final DeferredItem<DeferredSpawnEggItem> VINDICATOR_GOLDEN_SPAWN_EGG = register(MonsterEntities.VINDICATOR_GOLDEN, "金甲卫道士刷怪蛋", 0x344340, 0xF4C041);
+    public static final DeferredItem<DeferredSpawnEggItem> PILLAGER_DIAMOND_SPAWN_EGG = register(MonsterEntities.PILLAGER_DIAMOND, "钻甲掠夺者刷怪蛋", 0x682F37, 0x40DEDA);
+    public static final DeferredItem<DeferredSpawnEggItem> PILLAGER_GOLDEN_SPAWN_EGG = register(MonsterEntities.PILLAGER_GOLDEN, "金甲掠夺者刷怪蛋", 0x682F37, 0xF4C041);
+    public static final DeferredItem<DeferredSpawnEggItem> ENCHANTER_SPAWN_EGG = register(MonsterEntities.ENCHANTER, "附魔师刷怪蛋", 0x713884, 0xF6C653);
+    public static final DeferredItem<DeferredSpawnEggItem> NAVIGATOR_SPAWN_EGG = register(MonsterEntities.NAVIGATOR, "领航者刷怪蛋", 0x313749, 0xB18960);
+    public static final DeferredItem<DeferredSpawnEggItem> RAINBOW_SLIME_SPAWN_EGG = register(MonsterEntities.RAINBOW_SLIME, "彩虹史莱姆刷怪蛋", 0xD65CB0, 0x60EAD8);
+    public static final DeferredItem<DeferredSpawnEggItem> UMBRELLA_SLIME_SPAWN_EGG = register(MonsterEntities.UMBRELLA_SLIME, "雨伞史莱姆刷怪蛋", 0x4C92DB, 0xF2D05E);
+    public static final DeferredItem<DeferredSpawnEggItem> WINDY_BALLOON_SPAWN_EGG = register(MonsterEntities.WINDY_BALLOON, "大风气球怪刷怪蛋", 0xD84D44, 0x5488CE);
+    public static final DeferredItem<DeferredSpawnEggItem> PIRATE_SPAWN_EGG = register(NpcEntities.PIRATE, "海盗刷怪蛋", 0x422A22, 0xB53E34);
+    public static final DeferredItem<DeferredSpawnEggItem> LIAISON_SPAWN_EGG = register(NpcEntities.LIAISON, "联络员刷怪蛋", 0x38546E, 0xE3BD78);
+    public static final DeferredItem<DeferredSpawnEggItem> SANTA_CLAUS_SPAWN_EGG = register(NpcEntities.SANTA_CLAUS, "圣诞老人刷怪蛋", 0xBD2028, 0xFFF5E4);
 
     public static void init() {}
 

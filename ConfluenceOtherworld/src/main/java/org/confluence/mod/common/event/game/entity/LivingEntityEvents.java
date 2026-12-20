@@ -119,7 +119,6 @@ public final class LivingEntityEvents {
         DamageSource damageSource = event.getSource();
 
         if (victim.level() instanceof ServerLevel level) {
-            GameEventSystem.INSTANCE.countKilled(victim);
             if (victim instanceof Enemy && !(victim instanceof OwnedSummon)
                     && !(victim instanceof TheHungry hungry && hungry.isLootSuppressed())
                     && level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
@@ -164,6 +163,7 @@ public final class LivingEntityEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void death$Lowest(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
+        if (victim.level() instanceof ServerLevel) GameEventSystem.INSTANCE.countKilled(victim);
         if (victim instanceof ServerPlayer player) {
             // 在未取消的死亡结算后保留玩家灵魂，并处理击杀收魂。
             SoulStorage.of(player).onDeath();
@@ -214,6 +214,9 @@ public final class LivingEntityEvents {
     @SubscribeEvent
     public static void incomingDamage(LivingIncomingDamageEvent event) {
         DamageSource damageSource = event.getSource();
+        if (event.getEntity().hasEffect(ModEffects.RAID_ENCHANTMENT) && !damageSource.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
+            event.setAmount(event.getAmount() * 0.5F);
+        }
         if (damageSource.is(LibTags.DamageTypes.SOUL_OVERDRAFT)) {
             if (event.getEntity() instanceof ServerPlayer player) {
                 SoulOverdraftEvent overdraftEvent = NeoForge.EVENT_BUS.post(new SoulOverdraftEvent(player, event.getAmount()));
@@ -491,13 +494,16 @@ public final class LivingEntityEvents {
             drops.add(entity);
         }
         boolean isEnemy = living instanceof Enemy;
-        if (ModUtils.isHardmode() &&
-                isEnemy &&
-                !(living instanceof OwnedSummon) &&
+        boolean nonSummonedEnemy = isEnemy && !(living instanceof OwnedSummon);
+        if (nonSummonedEnemy && !(living instanceof Boss) &&
+                DateUtils.isHalloween(DateUtils.getCalendar()) &&
+                living.getRandom().nextInt(2000) == 0 && ModUtils.canDropHalloweenWeapon(living)) {
+            drops.add(new ItemEntity(level, x, y, z, SwordItems.BLADED_GLOVE.toStack()));
+        }
+        if (nonSummonedEnemy && ModUtils.isHardmode() &&
                 !living.getType().is(ModTags.EntityTypes.DO_NOT_DROPS_EVIL_SOUL) &&
                 (OverworldUtils.inCave(living.getY()) || ModSecretSeeds.DONT_DIG_UP.match(level) || ModSecretSeeds.GET_FIXED_BOI.match(level)) &&
-                living.getRandom().nextFloat() < (LibUtils.isAtLeastExpert(level) ? 0.36F : 0.2F)
-        ) { // 掉落光明或暗影之魂
+                living.getRandom().nextFloat() < (LibUtils.isAtLeastExpert(level) ? 0.36F : 0.2F)) {
             Holder<Biome> biome = level.getBiome(living.blockPosition());
             ItemStack soul = ItemStack.EMPTY;
             if (OverworldUtils.isHallow(biome)) {
@@ -505,7 +511,7 @@ public final class LivingEntityEvents {
             } else if (OverworldUtils.isEvil(biome)) {
                 soul = MaterialItems.SOUL_OF_NIGHT.toStack();
             }
-            if (soul != ItemStack.EMPTY) {
+            if (!soul.isEmpty()) {
                 drops.add(new ItemEntity(level, x, y, z, soul, 0, 0.02, 0));
             }
         }

@@ -204,6 +204,12 @@ public final class ModUtils {
         }
     }
 
+    public static boolean canDropHalloweenWeapon(LivingEntity living) {
+        double coins = getLivingBaseMoneyDrops(living, living.level());
+        AttributeInstance attack = living.getAttribute(LibAttributes.getAttackDamage());
+        return coins > 0 && coins < 500 && living.getArmorValue() < 20 && (attack == null || attack.getValue() < 40);
+    }
+
     public static double getLivingBaseMoneyDrops(LivingEntity living, Level level) {
         if (living instanceof MoneyDropSource source && !source.allowsMoneyDrops()) return 0.0;
         AttributeInstance attack = living.getAttribute(LibAttributes.getAttackDamage());
@@ -403,11 +409,14 @@ public final class ModUtils {
         return replacement;
     }
 
-    /// 按天气、群系与秘密种子决定自然生成的僵尸/骷髅要替换成哪种独立类型。
+    /// 按游戏阶段、天气、群系和秘密种子选择替换生物。
     ///
     /// 返回 null 表示不替换，调用方继续使用原生物。
     public static @Nullable EntityType<? extends Mob> replacementType(ServerLevel level, Mob mob, MobSpawnType reason) {
         BlockPos pos = mob.blockPosition();
+        if (mob.getType() == EntityType.PHANTOM && (reason == MobSpawnType.NATURAL || reason == MobSpawnType.EVENT)
+                && (isHardmode() || ModSecretSeeds.NEVER_SLEEP.match(level)))
+            return MonsterEntities.NIGHTMARE.get();
         if (mob.getType() == EntityType.ZOMBIE) {
             if (OverworldUtils.isSnowy(level.getBiome(pos))) {
                 return mob.getRandom().nextFloat() < 0.01F ? MonsterEntities.PINK_FROZEN_ZOMBIE.get() : MonsterEntities.FROZEN_ZOMBIE.get();

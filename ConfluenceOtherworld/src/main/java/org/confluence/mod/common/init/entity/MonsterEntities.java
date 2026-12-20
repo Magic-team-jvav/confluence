@@ -44,7 +44,7 @@ public final class MonsterEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Werewolf>> WEREWOLF = withAttributes(registerEntity("werewolf", "狼人", EntityType.Builder.of(Werewolf::new, MobCategory.MONSTER).sized(0.9F, 2.2F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(182).armor(18).armorToughness(7).attackDamage(37).followRange(32).attackKnockback(1).knockbackResistance(0.64).movementSpeed(0.3).build());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<WindyBalloon>> WINDY_BALLOON = withAttributes(registerEntity("windy_balloon", "大风气球怪", EntityType.Builder.<WindyBalloon>of(WindyBalloon::new, MobCategory.MONSTER).sized(0.8F, 1.0F).clientTrackingRange(10)),
+    public static final DeferredHolder<EntityType<?>, EntityType<WindyBalloon>> WINDY_BALLOON = withAttributes(registerEntity("windy_balloon", "大风气球怪", EntityType.Builder.of(WindyBalloon::new, MobCategory.MONSTER).sized(0.8F, 1.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(1).armor(0).attackDamage(0).knockbackResistance(0.7).followRange(16).build());
 
     public static final DeferredHolder<EntityType<?>, EntityType<AngryDandelion>> ANGRY_DANDELION = withAttributes(registerEntity("angry_dandelion", "愤怒蒲公英", EntityType.Builder.of(AngryDandelion::new, MobCategory.MONSTER).sized(1.0F, 1.2F).clientTrackingRange(10)),
@@ -1450,6 +1450,164 @@ public final class MonsterEntities {
 
     /// ------------------------------------------------------------------
     /// ------------------------------------------------------------------
+
+    // TODO 补齐对应战利品及物品解封图鉴的条件。
+    public static final DeferredHolder<EntityType<?>, EntityType<Vulture>> VULTURE = withAttributes(
+            registerEntity("vulture", "秃鹫", EntityType.Builder.of(Vulture::new, MobCategory.MONSTER).sized(1.1F, .9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(21).armor(2).armorToughness(0).attackDamage(8).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Clown>> CLOWN = withAttributes(
+            registerEntity("clown", "小丑", EntityType.Builder.of(Clown::new, MobCategory.MONSTER).sized(.9F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(416).armor(12).armorToughness(4).attackDamage(32).followRange(40).movementSpeed(0.25).knockbackResistance(0.3)
+                    .state(Clown.AttackType.HAPPY_BOMB, state -> state.attackDamage(63)).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ChatteringTeethBomb>> CHATTERING_TEETH_BOMB = withAttributes(
+            registerEntity("chattering_teeth_bomb", "咔咔牙齿炸弹", EntityType.Builder.of(ChatteringTeethBomb::new, MobCategory.MONSTER).sized(.65F, .85F).clientTrackingRange(10).updateInterval(1).noSave()),
+            () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(14).armorToughness(5).attackDamage(63).followRange(40).movementSpeed(0.25).knockbackResistance(0.5).build());
+    public static final DeferredHolder<EntityType<?>, EntityType<SkeletonArcher>> SKELETON_ARCHER = withAttributes(
+            registerEntity("skeleton_archer", "骷髅弓箭手", EntityType.Builder.of(SkeletonArcher::new, MobCategory.MONSTER).sized(.65F, 1.99F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(110).armor(7).armorToughness(2).attackDamage(24).followRange(44).movementSpeed(0.25).knockbackResistance(0.3)
+                    .state(SkeletonArcher.AttackType.FLAMING_ARROW, state -> state.attackDamage(37)).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FloatyGross>> FLOATY_GROSS = withAttributes(
+            registerEntity("floaty_gross", "恶心浮游怪", EntityType.Builder.of(FloatyGross::new, MobCategory.MONSTER).sized(.9F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(125).armor(9).armorToughness(3).attackDamage(34).followRange(40).movementSpeed(0.25).knockbackResistance(0.37).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Moth>> MOTH = withAttributes(
+            registerEntity("moth", "飞蛾", EntityType.Builder.of(Moth::new, MobCategory.MONSTER).sized(1.4F, 1.1F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(520).armor(13).armorToughness(4).attackDamage(37).followRange(40).movementSpeed(0.25).knockbackResistance(0.64).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> ANOMURA_FUNGUS = withAttributes(
+            registerLand("anomura_fungus", "歪尾真菌", 1.6F, 1.2F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.1, true),
+            () -> CreatureAttributeBuilder.creature().maxHealth(120).armor(11).armorToughness(3).attackDamage(20).followRange(40).movementSpeed(0.25).knockbackResistance(0.73).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<IchorSticker>> ICHOR_STICKER = withAttributes(
+            registerEntity("ichor_sticker", "灵液黏黏怪", EntityType.Builder.of(IchorSticker::new, MobCategory.MONSTER).sized(1.1F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(177).armor(9).armorToughness(3).attackDamage(29).followRange(40).movementSpeed(0.25).knockbackResistance(0.46)
+                    .state(IchorSticker.AttackType.GOLDEN_SHOWER, state -> state.attackDamage(42)).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GiantCursedSkull>> GIANT_CURSED_SKULL = withAttributes(
+            registerEntity("giant_cursed_skull", "巨型诅咒骷髅头", EntityType.Builder.of(GiantCursedSkull::new, MobCategory.MONSTER).sized(1.5F, 1.5F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(9).armorToughness(3).attackDamage(32).followRange(40).movementSpeed(0.25).knockbackResistance(0.82)
+                    .state(GiantCursedSkull.AttackType.SHADOWFLAME, state -> state.attackDamage(26)).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> TORTURED_SOUL = withAttributes(
+            registerLand("tortured_soul", "痛苦亡魂", .6F, 1.9F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.0, true),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(9).armorToughness(3).attackDamage(8).followRange(40).movementSpeed(0.25).knockbackResistance(0.73).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BaseWarriorMonster>> GLIDER = withAttributes(
+            registerLand("glider", "滑行怪", 1.5F, 1F, BaseWarriorMonster.LandSoundProfile.ROUTINE, BaseWarriorMonster.LandAnimationProfile.WALK_IDLE, 1.2, true),
+            () -> CreatureAttributeBuilder.creature().maxHealth(130).armor(10).armorToughness(3).attackDamage(25).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Nightmare>> NIGHTMARE = withAttributes(
+            registerEntity("nightmare", "梦魇", EntityType.Builder.of(Nightmare::new, MobCategory.MONSTER).sized(1.4F, .5F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(40).armor(3).armorToughness(1).attackDamage(8).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowCreeper>> SNOWPER = withAttributes(
+            registerEntity("snowper", "雪力怕", EntityType.Builder.of(SnowCreeper::new, MobCategory.MONSTER).sized(.6F, 1.6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(60).armor(4).armorToughness(1).attackDamage(15).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowCreeper>> SNOW_CREEPER_GOLEM = withAttributes(
+            registerEntity("snow_creeper_golem", "雪力怕傀儡", EntityType.Builder.of(SnowCreeper::new, MobCategory.CREATURE).sized(.6F, 1.6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(80).armor(6).armorToughness(2).attackDamage(15).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    // TODO 女巫支线与雪力怕的生成条件待定，暂时只允许命令召唤。
+    public static final DeferredHolder<EntityType<?>, EntityType<CovenMonster>> SENIOR_WITCH = withAttributes(
+            registerEntity("senior_witch", "高阶女巫", EntityType.Builder.of(CovenMonster::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(95).armor(7).armorToughness(2).attackDamage(16).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CovenMonster>> SHAPESHIFT_WITCH = withAttributes(
+            registerEntity("shapeshift_witch", "变形女巫", EntityType.Builder.of(CovenMonster::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(110).armor(8).armorToughness(2).attackDamage(16).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CovenMonster>> DEMONIZED_WITCH = withAttributes(
+            registerEntity("demonized_witch", "魔化女巫", EntityType.Builder.of(CovenMonster::new, MobCategory.MONSTER).sized(1.2F, 2.1F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(180).armor(9).armorToughness(3).attackDamage(25).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FlyingBroom>> FLYING_BROOM = withAttributes(
+            registerEntity("flying_broom", "魔扫帚", EntityType.Builder.of(FlyingBroom::new, MobCategory.MONSTER).sized(1F, .6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(45).armor(3).armorToughness(1).attackDamage(12).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BouncyWitch>> BOUNCY_WITCH = withAttributes(
+            registerEntity("bouncy_witch", "弹弹女巫", EntityType.Builder.of(BouncyWitch::new, MobCategory.MONSTER).sized(.9F, .9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(30).armor(2).armorToughness(0).attackDamage(8).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BerserkCauldron>> BERSERK_CAULDRON = withAttributes(
+            registerEntity("berserk_cauldron", "狂暴锅釜", EntityType.Builder.of(BerserkCauldron::new, MobCategory.MONSTER).sized(1.5F, 1.6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(160).armor(14).armorToughness(4).attackDamage(22).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    // TODO 精锐劫掠波次与各兵种出场规则待定。
+    public static final DeferredHolder<EntityType<?>, EntityType<ArchIllager>> ARCH_ILLAGER = withAttributes(
+            registerEntity("arch_illager", "奇厄教主", EntityType.Builder.of(ArchIllager::new, MobCategory.MONSTER).sized(.7F, 1.8F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(120).armor(8).armorToughness(2).attackDamage(0).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidCaster>> ICEOLOGER = withAttributes(
+            registerEntity("iceologer", "冰术士", EntityType.Builder.of(RaidCaster::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(96).armor(6).armorToughness(2).attackDamage(16).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidCaster>> GEOMANCER = withAttributes(
+            registerEntity("geomancer", "地卜师", EntityType.Builder.of(RaidCaster::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(105).armor(7).armorToughness(2).attackDamage(18).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidIllusioner>> RAID_ILLUSIONER = withAttributes(
+            registerEntity("raid_illusioner", "幻术师", EntityType.Builder.of(RaidIllusioner::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(120).armor(6).armorToughness(2).attackDamage(16).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Usurper>> USURPER = withAttributes(
+            registerEntity("usurper", "强夺者", EntityType.Builder.of(Usurper::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(88).armor(5).armorToughness(1).attackDamage(14).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidIllager>> MOUNTAINEER = withAttributes(
+            registerEntity("mountaineer", "登山者", EntityType.Builder.of(RaidIllager::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(110).armor(8).armorToughness(2).attackDamage(14).followRange(40).movementSpeed(0.25).knockbackResistance(1).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidIllager>> MOUNTAINEER_GOLDEN = withAttributes(
+            registerEntity("mountaineer_golden", "金甲登山者", EntityType.Builder.of(RaidIllager::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(165).armor(11).armorToughness(3).attackDamage(20).followRange(40).movementSpeed(0.25).knockbackResistance(1).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidIllager>> MOUNTAINEER_DIAMOND = withAttributes(
+            registerEntity("mountaineer_diamond", "钻甲登山者", EntityType.Builder.of(RaidIllager::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(230).armor(15).armorToughness(5).attackDamage(26).followRange(40).movementSpeed(0.25).knockbackResistance(1).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidIllager>> ROYAL_GUARD = withAttributes(
+            registerEntity("royal_guard", "皇家护卫", EntityType.Builder.of(RaidIllager::new, MobCategory.MONSTER).sized(.9F, 2.3F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(20).armorToughness(6).attackDamage(32).followRange(40).movementSpeed(0.25).knockbackResistance(0.8).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<AirRaider>> AIR_RAIDER = withAttributes(
+            registerEntity("air_raider", "空中劫掠者", EntityType.Builder.of(AirRaider::new, MobCategory.MONSTER).sized(.8F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(95).armor(6).armorToughness(2).attackDamage(18).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidIllager>> VINDICATOR_DIAMOND = withAttributes(
+            registerEntity("vindicator_diamond", "钻甲卫道士", EntityType.Builder.of(RaidIllager::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(210).armor(15).armorToughness(5).attackDamage(29).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidIllager>> VINDICATOR_GOLDEN = withAttributes(
+            registerEntity("vindicator_golden", "金甲卫道士", EntityType.Builder.of(RaidIllager::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(155).armor(11).armorToughness(3).attackDamage(23).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidMarksman>> PILLAGER_DIAMOND = withAttributes(
+            registerEntity("pillager_diamond", "钻甲掠夺者", EntityType.Builder.of(RaidMarksman::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(180).armor(13).armorToughness(4).attackDamage(20).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidMarksman>> PILLAGER_GOLDEN = withAttributes(
+            registerEntity("pillager_golden", "金甲掠夺者", EntityType.Builder.of(RaidMarksman::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(140).armor(9).armorToughness(3).attackDamage(16).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidEnchanter>> ENCHANTER = withAttributes(
+            registerEntity("enchanter", "附魔师", EntityType.Builder.of(RaidEnchanter::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(100).armor(5).armorToughness(1).attackDamage(12).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RaidMarksman>> NAVIGATOR = withAttributes(
+            registerEntity("navigator", "领航者", EntityType.Builder.of(RaidMarksman::new, MobCategory.MONSTER).sized(.7F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(185).armor(12).armorToughness(4).attackDamage(24).followRange(40).movementSpeed(0.25).knockbackResistance(0.3).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WeatherSlime>> RAINBOW_SLIME = withAttributes(
+            registerEntity("rainbow_slime", "彩虹史莱姆", EntityType.Builder.of(WeatherSlime::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.slime().maxHealth(208).armor(12).attackDamage(45).knockbackResistance(0.73).build());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WeatherSlime>> UMBRELLA_SLIME = withAttributes(
+            registerEntity("umbrella_slime", "雨伞史莱姆", EntityType.Builder.of(WeatherSlime::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.slime().maxHealth(19).armor(3).attackDamage(6).knockbackResistance(0.33).build());
 
     private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> registerEntity(String name, EntityType.Builder<T> builder) {
         return ENTITIES.register(name, id -> builder.build(id.toString()));

@@ -1,0 +1,283 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.nightmare",
+                "texture_width": 80,
+                "texture_height": 80,
+                "visible_bounds_width": 6,
+                "visible_bounds_height": 6,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "body",
+                    "pivot": [
+                        -0.0,
+                        24.0,
+                        0.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -3,
+                                23,
+                                -8
+                            ],
+                            "size": [
+                                5,
+                                3,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                34
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "wing0",
+                    "pivot": [
+                        2.0,
+                        26.0,
+                        -8.0
+                    ],
+                    "parent": "body",
+                    "rotation": [
+                        -0.0,
+                        -0.0,
+                        5.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                2,
+                                24,
+                                -8
+                            ],
+                            "size": [
+                                6,
+                                2,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                22
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "wingtip0",
+                    "pivot": [
+                        8.0,
+                        26.0,
+                        -8.0
+                    ],
+                    "parent": "wing0",
+                    "rotation": [
+                        -0.0,
+                        -0.0,
+                        10.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                8,
+                                25,
+                                -8
+                            ],
+                            "size": [
+                                13,
+                                1,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "wing1",
+                    "pivot": [
+                        -3.0,
+                        26.0,
+                        -8.0
+                    ],
+                    "parent": "body",
+                    "rotation": [
+                        -0.0,
+                        -0.0,
+                        -5.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -9,
+                                24,
+                                -8
+                            ],
+                            "size": [
+                                6,
+                                2,
+                                9
+                            ],
+                            "uv": [
+                                31,
+                                22
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "wingtip1",
+                    "pivot": [
+                        -9.0,
+                        26.0,
+                        -8.0
+                    ],
+                    "parent": "wing1",
+                    "rotation": [
+                        -0.0,
+                        -0.0,
+                        -10.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -22,
+                                25,
+                                -8
+                            ],
+                            "size": [
+                                13,
+                                1,
+                                9
+                            ],
+                            "uv": [
+                                0,
+                                11
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "head",
+                    "pivot": [
+                        -0.0,
+                        23.0,
+                        -7.0
+                    ],
+                    "parent": "body",
+                    "cubes": [
+                        {
+                            "origin": [
+                                -4,
+                                22,
+                                -12
+                            ],
+                            "size": [
+                                7,
+                                3,
+                                5
+                            ],
+                            "uv": [
+                                45,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                20,
+                                -12
+                            ],
+                            "size": [
+                                7,
+                                5,
+                                5
+                            ],
+                            "inflate": 0.1,
+                            "uv": [
+                                29,
+                                34
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "tail",
+                    "pivot": [
+                        -0.0,
+                        26.0,
+                        1.0
+                    ],
+                    "parent": "body",
+                    "rotation": [
+                        -5.0,
+                        -0.0,
+                        0.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -2,
+                                24,
+                                1
+                            ],
+                            "size": [
+                                3,
+                                2,
+                                6
+                            ],
+                            "uv": [
+                                45,
+                                9
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "tailtip",
+                    "pivot": [
+                        -0.0,
+                        25.5,
+                        7.0
+                    ],
+                    "parent": "tail",
+                    "rotation": [
+                        -5.0,
+                        -0.0,
+                        0.0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1,
+                                24.5,
+                                7
+                            ],
+                            "size": [
+                                1,
+                                1.0,
+                                6
+                            ],
+                            "uv": [
+                                29,
+                                45
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

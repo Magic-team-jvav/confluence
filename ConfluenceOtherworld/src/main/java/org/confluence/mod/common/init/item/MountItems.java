@@ -24,6 +24,10 @@ public final class MountItems {
     public static final DeferredItem<Item> BLESSED_APPLE = registerItem("blessed_apple", "恩赐苹果", () -> new MountItem<>(ModEntities.RIDEABLE_UNICORN));
     public static final DeferredItem<Item> SUPERHEATED_BLOOD = registerItem("superheated_blood", "过热的血", () -> new MountItem<>(ModEntities.RIDEABLE_LAVA_SHARK));
 
+    // TODO 等待坐骑获取清单后补充掉落或配方。
+    public static final DeferredItem<Item> ANCIENT_HORN = registerItem("ancient_horn", "远古号角", () -> new MountItem<>(ModEntities.RIDEABLE_BASILISK));
+    public static final DeferredItem<Item> GLIDER_SADDLE = registerItem("glider_saddle", "滑行怪鞍", () -> new MountItem<>(ModEntities.RIDEABLE_GLIDER));
+
     private static <T extends Item> DeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {
         DeferredItem<T> entry = ITEMS.register(registryId, factory);
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));

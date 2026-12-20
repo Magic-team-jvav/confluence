@@ -80,6 +80,7 @@ public final class ModLootTables {
     /// 咯菇的棕色 NBT 变种使用独立战利品表，以便换取棕色蘑菇。
     public static final ResourceKey<LootTable> CLUCKSHROOM_BROWN = register("entities/cluckshroom_brown");
 
+    public static final ResourceKey<LootTable> WINDY_BALLOON = register("chests/windy_balloon");
     public static final ResourceKey<LootTable> CAVE_CHESTS = register("chests/cave_chests");
 
     public static final ResourceKey<LootTable> LIVING_MAHOGANY_CARRY = register("gameplay/living_mahogany_carry");

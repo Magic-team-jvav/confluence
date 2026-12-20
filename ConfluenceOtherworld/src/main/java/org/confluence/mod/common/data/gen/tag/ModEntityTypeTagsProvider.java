@@ -303,6 +303,7 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 MonsterEntities.ARAPAIMA.get(),
                 MonsterEntities.CRAWDAD.get()).addTag(ModTags.EntityTypes.JELLY_FISH);
         tag(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(
+                MonsterEntities.VULTURE.get(),
                 MonsterEntities.GIANT_SHELLY.get(),
                 MonsterEntities.POSSESSED_ARMOR.get(),
                 MonsterEntities.DERPLING.get(),

@@ -70,18 +70,15 @@ public class BoomerangProjectile extends Projectile {
             attack.getModifiers().forEach(preview::addTransientModifier);
             damage = (float) preview.getValue();
         }
-        initialize(owner, weapon, damage, settings.flySpeed(), settings.backSpeed(), settings.forwardTicks(), settings.penetration());
+        configure(owner, weapon, damage, settings.backSpeed(), settings.forwardTicks(), settings.penetration());
         this.fire = settings.fire();
         /// 1.21 差异：`Entity#setSecondsOnFire(int)` 已改名成 `igniteForSeconds(float)`
         /// （既有同名写法：`CultistProjectile.java:44`、`TwinEyeProjectile.java:41`、`PirateShot.java:35`）。
         if (fire) igniteForSeconds(4);
     }
 
-    public void configure(LivingEntity owner, ItemStack weapon, float damage, float flySpeed, float backSpeed, int forwardTicks, int penetration) {
-        initialize(owner, weapon, damage * (float) owner.getAttributeValue(LibAttributes.getAttackDamage()), flySpeed, backSpeed, forwardTicks, penetration);
-    }
-
-    private void initialize(LivingEntity owner, ItemStack weapon, float damage, float flySpeed, float backSpeed, int forwardTicks, int penetration) {
+    /// 使用攻击方已结算的伤害，去程速度由发射时的初速度决定。
+    public void configure(LivingEntity owner, ItemStack weapon, float damage, float backSpeed, int forwardTicks, int penetration) {
         setOwner(owner);
         setPos(owner.getX(), owner.getEyeY() - 0.15, owner.getZ());
         entityData.set(DATA_WEAPON, weapon.copyWithCount(1));

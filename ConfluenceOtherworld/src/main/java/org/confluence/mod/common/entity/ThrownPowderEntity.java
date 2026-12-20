@@ -11,11 +11,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
+import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.animal.Bunny;
 import org.confluence.mod.common.entity.animal.Goldfish;
 import org.confluence.mod.common.entity.animal.MysticFrog;
 import org.confluence.mod.common.entity.animal.Penguin;
 import org.confluence.mod.common.init.entity.ModEntities;
+import org.confluence.mod.common.init.entity.MonsterEntities;
+import org.confluence.mod.common.init.entity.NpcEntities;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -90,6 +93,15 @@ public class ThrownPowderEntity extends Entity {
             setDeltaMovement(motion.scale(0.96));
             if (!level().isClientSide) {
                 if (type == ISpreadable.Type.PURE) {
+                    var collector = NpcEntities.TAX_COLLECTOR.get();
+                    if (!NPCSpawner.INSTANCE.isNPCUnlocked(collector) && !NPCSpawner.INSTANCE.isNpcAliveAnywhere(collector)) {
+                        for (var soul : level().getEntities(MonsterEntities.TORTURED_SOUL.get(), getBoundingBox().inflate(1.0), Entity::isAlive)) {
+                            var npc = soul.convertTo(collector, false);
+                            if (npc == null || !npc.isAddedToLevel()) continue;
+                            NPCSpawner.INSTANCE.addSpawned(collector);
+                            break;
+                        }
+                    }
                     for (MysticFrog frog : level().getEntitiesOfClass(MysticFrog.class, getBoundingBox().inflate(1.0)))
                         frog.purify();
                 }

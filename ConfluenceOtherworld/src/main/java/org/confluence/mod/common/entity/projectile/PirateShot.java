@@ -27,6 +27,14 @@ public class PirateShot extends StraightMonsterProjectile implements ItemSupplie
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (kind == Kind.ARROW && level().isClientSide && !isRemoved()) {
+            level().addParticle(ParticleTypes.FLAME, getX(), getY(), getZ(), 0, 0, 0);
+        }
+    }
+
+    @Override
     protected Vec3 modifyVelocity(Vec3 velocity) {
         return kind == Kind.BULLET ? velocity : velocity.add(0, -0.025, 0);
     }

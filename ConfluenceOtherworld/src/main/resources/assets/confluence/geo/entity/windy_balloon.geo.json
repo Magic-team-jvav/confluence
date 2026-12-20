@@ -6,11 +6,11 @@
                 "identifier": "geometry.windy_balloon",
                 "texture_width": 33,
                 "texture_height": 33,
-                "visible_bounds_width": 1,
-                "visible_bounds_height": 2,
+                "visible_bounds_width": 6,
+                "visible_bounds_height": 6,
                 "visible_bounds_offset": [
                     0,
-                    0,
+                    1,
                     0
                 ]
             },
@@ -18,9 +18,9 @@
                 {
                     "name": "balloon",
                     "pivot": [
-                        0,
-                        -2,
-                        0
+                        -0.0,
+                        -2.0,
+                        0.0
                     ],
                     "cubes": [
                         {

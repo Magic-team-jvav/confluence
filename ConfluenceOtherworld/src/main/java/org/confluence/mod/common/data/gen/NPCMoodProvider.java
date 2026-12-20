@@ -39,6 +39,8 @@ public final class NPCMoodProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         Map<ResourceLocation, List<MoodData.Entry>> moods = new LinkedHashMap<>();
         Map<ResourceLocation, List<MoodData.BiomeEntry>> biomeMoods = new LinkedHashMap<>();
+        put(moods, NpcEntities.PIRATE, entry(Mood.LOVER, NpcEntities.ANGLER), entry(Mood.LOVER, NpcEntities.FEMALE_ANGLER), entry(Mood.DISLIKE, NpcEntities.STYLIST), entry(Mood.HATE, NpcEntities.GUIDE));
+        put(moods, NpcEntities.LIAISON, entry(Mood.LOVER, NpcEntities.MERCHANT), entry(Mood.LIKE, NpcEntities.GUIDE), entry(Mood.LIKE, NpcEntities.GOBLIN_TINKERER), entry(Mood.DISLIKE, NpcEntities.TAX_COLLECTOR), entry(Mood.DISLIKE, NpcEntities.WITCH_DOCTOR), entry(Mood.HATE, NpcEntities.PIRATE));
         put(moods, NpcEntities.GOBLIN_TINKERER, entry(Mood.LIKE, NpcEntities.DYE_TRADER), entry(Mood.LOVER, NpcEntities.MECHANIC), entry(Mood.DISLIKE, NpcEntities.CLOTHIER));
         put(moods, NpcEntities.GUIDE, entry(Mood.HATE, NpcEntities.PAINTER), entry(Mood.LIKE, NpcEntities.CLOTHIER), entry(Mood.LIKE, NpcEntities.ZOOLOGIST));
         put(moods, NpcEntities.ARMS_DEALER, entry(Mood.HATE, NpcEntities.DEMOLITIONIST), entry(Mood.LOVER, NpcEntities.NURSE));
@@ -64,6 +66,7 @@ public final class NPCMoodProvider implements DataProvider {
         put(moods, NpcEntities.WIZARD, entry(Mood.LIKE, NpcEntities.MERCHANT), entry(Mood.DISLIKE, NpcEntities.DYE_TRADER));
         put(moods, NpcEntities.STEAMPUNKER, entry(Mood.LOVER, NpcEntities.CYBORG), entry(Mood.LIKE, NpcEntities.PAINTER), entry(Mood.DISLIKE, NpcEntities.PARTY_GIRL), entry(Mood.DISLIKE, NpcEntities.WIZARD), entry(Mood.DISLIKE, NpcEntities.DRYAD));
 
+        putBiome(biomeMoods, NpcEntities.PIRATE, biome(Mood.LIKE, Tags.Biomes.IS_OCEAN), biome(Mood.LIKE, Tags.Biomes.IS_BEACH), biome(Mood.DISLIKE, Tags.Biomes.IS_UNDERGROUND));
         putBiome(biomeMoods, NpcEntities.GUIDE, biome(Mood.LIKE, Tags.Biomes.IS_FOREST), biome(Mood.DISLIKE, Tags.Biomes.IS_OCEAN));
         putBiome(biomeMoods, NpcEntities.MERCHANT, biome(Mood.LIKE, Tags.Biomes.IS_FOREST), biome(Mood.DISLIKE, Tags.Biomes.IS_DESERT));
         putBiome(biomeMoods, NpcEntities.NURSE, biome(Mood.LIKE, ModTags.Biomes.THE_HALLOW), biome(Mood.DISLIKE, Tags.Biomes.IS_SNOWY));

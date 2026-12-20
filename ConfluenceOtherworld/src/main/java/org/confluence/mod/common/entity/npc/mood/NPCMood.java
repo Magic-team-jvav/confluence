@@ -122,7 +122,9 @@ public final class NPCMood {
             Mood mood = moods.getOrDefault(npc.getType(), Mood.NEUTRAL);
             total += points(mood);
             if (mood != Mood.NEUTRAL) {
-                factors.add(Component.translatable("gui.confluence.mood.neighbor." + mood.getSerializedName(), npc.getName()));
+                Component reason = Component.translatable("gui.confluence.mood.neighbor." + mood.getSerializedName(), npc.getName());
+                String key = ownerType.getDescriptionId() + ".mood." + mood.getSerializedName() + "." + npc.getType().getDescriptionId();
+                factors.add(Component.translatableWithFallback(key, "%s", reason));
             }
         }
         return total;

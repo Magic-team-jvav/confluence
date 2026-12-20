@@ -711,6 +711,65 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         );
         add(MonsterEntities.ANGRY_TUMBLER.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.NACHOS).when(lootingScaledChance(registries, 0.03333333333333333F)))));
+        add(MonsterEntities.VULTURE.get(), LootTable.lootTable());
+        add(MonsterEntities.CHATTERING_TEETH_BOMB.get(), LootTable.lootTable());
+        // TODO 香蕉回旋镖注册后补充小丑的 10% 掉落。
+        LootItemCondition.Builder remixWorld = () -> new SecretFlagLootItemCondition(ModSecretSeeds.DONT_DIG_UP.getFlag() | ModSecretSeeds.GET_FIXED_BOI.getFlag(), false);
+        add(MonsterEntities.CLOWN.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FlailItems.CHAIN_KNIFE).when(remixWorld))
+                        .add(LootItem.lootTableItem(FlailItems.KO_CANNON).when(remixWorld.invert())).when(lootingScaledChance(registries, 0.2F)))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ConsumableItems.BLOOD_TEAR).when(lootingScaledChance(registries, 0.1F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.TRIFOLD_MAP).when(difficultyLootChance(registries, 1, 1.99F)))));
+        // TODO 骨髓弓注册后补充骷髅弓箭手的 0.5% 掉落。
+        add(MonsterEntities.SKELETON_ARCHER.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.MAGIC_QUIVER).when(lootingScaledChance(registries, 0.025F)))));
+        // TODO 恶心浮游怪与灵液黏黏怪共用的怪物肉和生命吞噬者掉落。
+        add(MonsterEntities.FLOATY_GROSS.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.VERTEBRA).when(lootingScaledChance(registries, 1 / 3F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FunctionalBlocks.MEAT_GRINDER).when(lootingScaledChance(registries, 0.005F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.VITAMINS).when(difficultyLootChance(registries, 1, 1.99F)))));
+        // TODO 击败任意机械 Boss 后，飞蛾有 50% 概率掉落蝴蝶尘。
+        add(MonsterEntities.MOTH.get(), LootTable.lootTable());
+        add(MonsterEntities.ANOMURA_FUNGUS.get(), LootTable.lootTable());
+        add(MonsterEntities.ICHOR_STICKER.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.ICHOR).apply(count2To5))));
+        add(MonsterEntities.GIANT_CURSED_SKULL.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.NAZAR).when(difficultyLootChance(registries, 1, 1.99F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(LanceItems.SHADOW_JOUSTING_LANCE).when(difficultyLootChance(registries, 4, 7.84F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.CREAM_SODA).when(lootingScaledChance(registries, 1 / 35F)))));
+        add(MonsterEntities.TORTURED_SOUL.get(), LootTable.lootTable());
+        add(MonsterEntities.GLIDER.get(), LootTable.lootTable());
+        add(MonsterEntities.NIGHTMARE.get(), LootTable.lootTable());
+        add(MonsterEntities.SNOWPER.get(), LootTable.lootTable());
+        add(MonsterEntities.SNOW_CREEPER_GOLEM.get(), LootTable.lootTable());
+        add(MonsterEntities.SENIOR_WITCH.get(), LootTable.lootTable());
+        add(MonsterEntities.SHAPESHIFT_WITCH.get(), LootTable.lootTable());
+        add(MonsterEntities.DEMONIZED_WITCH.get(), LootTable.lootTable());
+        add(MonsterEntities.FLYING_BROOM.get(), LootTable.lootTable());
+        add(MonsterEntities.BOUNCY_WITCH.get(), LootTable.lootTable());
+        add(MonsterEntities.BERSERK_CAULDRON.get(), LootTable.lootTable());
+        add(MonsterEntities.ARCH_ILLAGER.get(), LootTable.lootTable());
+        add(MonsterEntities.ICEOLOGER.get(), LootTable.lootTable());
+        add(MonsterEntities.GEOMANCER.get(), LootTable.lootTable());
+        add(MonsterEntities.RAID_ILLUSIONER.get(), LootTable.lootTable());
+        add(MonsterEntities.USURPER.get(), LootTable.lootTable());
+        add(MonsterEntities.MOUNTAINEER.get(), LootTable.lootTable());
+        add(MonsterEntities.MOUNTAINEER_GOLDEN.get(), LootTable.lootTable());
+        add(MonsterEntities.MOUNTAINEER_DIAMOND.get(), LootTable.lootTable());
+        add(MonsterEntities.ROYAL_GUARD.get(), LootTable.lootTable());
+        add(MonsterEntities.AIR_RAIDER.get(), LootTable.lootTable());
+        add(MonsterEntities.VINDICATOR_DIAMOND.get(), LootTable.lootTable());
+        add(MonsterEntities.VINDICATOR_GOLDEN.get(), LootTable.lootTable());
+        add(MonsterEntities.PILLAGER_DIAMOND.get(), LootTable.lootTable());
+        add(MonsterEntities.PILLAGER_GOLDEN.get(), LootTable.lootTable());
+        add(MonsterEntities.ENCHANTER.get(), LootTable.lootTable());
+        add(MonsterEntities.NAVIGATOR.get(), LootTable.lootTable());
+        add(MonsterEntities.RAINBOW_SLIME.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.GEL).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 20)))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(DecorativeBlocks.RAINBOW_GEL_BRICKS.FULL).apply(SetItemCountFunction.setCount(UniformGenerator.between(30, 60))))));
+        // TODO 雨伞帽注册后先判定 1/45 概率，未掉落时再掉落凝胶。
+        add(MonsterEntities.UMBRELLA_SLIME.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.GEL).apply(count2To6))));
         add(MonsterEntities.WINDY_BALLOON.get(), LootTable.lootTable());
         add(MonsterEntities.OLD_SHAKING_CHEST.get(), LootTable.lootTable());
         add(MonsterEntities.CLUMSY_BALLOON_SLIME.get(), LootTable.lootTable());
@@ -1355,9 +1414,9 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                 .withPool(LootPool.lootPool()
                         /// 夺命杖
                         /// 飞镖手枪
-                        /// 臭虎爪
                         .add(PercentageLootEntry.exclusive(false,
                                 PercentageLootEntry.rule(20, LootItem.lootTableItem(HookItems.TENDON_HOOK)),
+                                PercentageLootEntry.rule(20, LootItem.lootTableItem(SwordItems.FETID_BAGHNAKHS)),
                                 PercentageLootEntry.rule(20, LootItem.lootTableItem(TCItems.FLESH_KNUCKLES))
                         ))
                 )

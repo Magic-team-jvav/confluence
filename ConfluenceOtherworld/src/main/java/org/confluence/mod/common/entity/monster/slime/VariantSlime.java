@@ -131,6 +131,7 @@ public class VariantSlime extends BaseSlime {
     }
 
     /// 渲染颜色，始终带不透明 alpha。
+    @Override
     public int getTintColor() {
         return 0xFF000000 | entityData.get(DATA_TINT);
     }

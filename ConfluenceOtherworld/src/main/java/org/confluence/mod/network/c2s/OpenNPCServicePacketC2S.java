@@ -10,10 +10,15 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.NurseNPC;
 
+import org.confluence.mod.common.gameevent.EliteRaidGameEvent;
+import org.confluence.mod.common.init.entity.NpcEntities;
+
 public record OpenNPCServicePacketC2S(int entityId, byte service) implements IPacketC2S {
     public static final byte TRADE = 0;
     public static final byte REFORGE = 1;
     public static final byte HEAL = 2;
+    public static final byte START_RAID = 3;
+    public static final byte PLACE_BANNER = 4;
     public static final Type<OpenNPCServicePacketC2S> TYPE = Confluence.createType("open_npc_service");
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenNPCServicePacketC2S> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, OpenNPCServicePacketC2S::entityId,
@@ -23,6 +28,12 @@ public record OpenNPCServicePacketC2S(int entityId, byte service) implements IPa
     public void work(ServerPlayer player) {
         if (!(player.level().getEntity(entityId) instanceof BaseNPC npc)) return;
         switch (service) {
+            case START_RAID, PLACE_BANNER -> {
+                if (npc.getType() != NpcEntities.LIAISON.get() || npc.getInteractingPlayer() != player || !npc.canStartInteraction(player))
+                    return;
+                if (service == PLACE_BANNER) EliteRaidGameEvent.INSTANCE.toggleBanner(player);
+                else EliteRaidGameEvent.INSTANCE.request(player, npc.blockPosition());
+            }
             case TRADE -> npc.openTradeMenu(player);
             case REFORGE -> npc.openReforgeMenu(player);
             case HEAL -> {

@@ -148,10 +148,11 @@ public enum MeteoriteTracker implements IGlobalData {
         long chunk = ChunkPos.asLong(x, z);
         long region = NPCSpawner.Region.convertChunk2Region(chunk);
         if (unavailableRegions.contains(region)) {
-            ChunkHolder chunkHolder = chunkMap.getVisibleChunkIfPresent(chunk);
-            if (chunkHolder != null) {
-                return chunkHolder.getTicketLevel() >= ChunkLevel.byStatus(ChunkStatus.FEATURES);
-            }
+            return true;
+        }
+        ChunkHolder chunkHolder = chunkMap.getVisibleChunkIfPresent(chunk);
+        if (chunkHolder != null) {
+            return chunkHolder.getTicketLevel() >= ChunkLevel.byStatus(ChunkStatus.FEATURES);
         }
         return false;
     }

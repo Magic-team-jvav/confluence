@@ -60,7 +60,9 @@ public final class TickEvents {
         /// 否则同一 tick 里血月先判定（此时 EoC 队列还是空的），随后 EoC 才入队，
         /// 而事件系统的计数又漏掉「本 tick 刚启动的事件」，导致同一夜既血月又刷 EoC。
         if (dayTime == LibDateUtils._19$30) {
-            BossDelaySpawner.spawnEyeOfCthulhu(level);
+            if (!BossDelaySpawner.spawnEyeOfCthulhu(level)) {
+                BossDelaySpawner.spawnMech(level);
+            }
         }
         GameEventSystem.INSTANCE.tick(); // 最高优先级，其会影响BossDelaySpawner、NPCSpawner等内容
         FallingStarItemEntity.summon(level);

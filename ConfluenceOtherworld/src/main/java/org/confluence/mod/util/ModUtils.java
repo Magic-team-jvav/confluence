@@ -133,13 +133,14 @@ public final class ModUtils {
         return new Vec3(x, y, z);
     }
 
-    public static void summonBoss(ServerLevel level, BlockPos pos, BaseBoss boss, boolean onSurface) {
-        boss.setPos(getBossSpawnPosition(level, pos, onSurface));
+    public static void summonBoss(ServerLevel level, BlockPos basePos, @Nullable BaseBoss boss, boolean onSurface) {
+        if (boss == null) return;
+        boss.setPos(getBossSpawnPosition(level, basePos, onSurface));
         BossSummons.summon(level, boss, MobSpawnType.EVENT, null);
     }
 
-    public static void summonBoss(ServerLevel level, BlockPos pos, BaseBoss boss) {
-        summonBoss(level, pos, boss, true);
+    public static void summonBoss(ServerLevel level, BlockPos basePos, @Nullable BaseBoss boss) {
+        summonBoss(level, basePos, boss, true);
     }
 
     /// 该维度里是否已经存在这种 Boss。用于避免暗影珠 / 猩红之心重复召唤同一个 Boss。

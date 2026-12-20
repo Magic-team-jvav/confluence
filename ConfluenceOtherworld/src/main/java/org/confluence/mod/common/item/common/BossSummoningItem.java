@@ -1,7 +1,6 @@
 package org.confluence.mod.common.item.common;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Mob;
@@ -35,17 +34,21 @@ public class BossSummoningItem extends CustomRarityItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack itemStack = player.getItemInHand(usedHand);
-        if (!(level instanceof ServerLevel serverLevel))
+        if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResultHolder.success(itemStack);
+        }
         var check = new BossSummonCheckEvent(player, usedHand, itemStack, condition.test(player));
-        if (!PortEventHandler.postEventWithReturn(check).isAllowed())
+        if (!PortEventHandler.postEventWithReturn(check).isAllowed()) {
             return InteractionResultHolder.fail(itemStack);
+        }
         Mob mob = factory.apply(level);
-        if (mob == null || ModUtils.hasBossPresent(serverLevel, mob.getType()))
+        if (mob == null || ModUtils.hasBossPresent(serverLevel, mob.getType())) {
             return InteractionResultHolder.fail(itemStack);
+        }
         mob.setPos(getSpawnPosition(serverLevel, player));
-        if (!BossSummons.summon(serverLevel, mob, MobSpawnType.SPAWN_EGG, player))
+        if (!BossSummons.summon(serverLevel, mob, MobSpawnType.SPAWN_EGG, player)) {
             return InteractionResultHolder.fail(itemStack);
+        }
         if (!player.hasInfiniteMaterials() && !PortEventHandler.postEventWithReturn(new BossSummonConsumeEvent(player, usedHand, itemStack, mob)).isCanceled()) {
             itemStack.shrink(1);
         }
@@ -56,11 +59,7 @@ public class BossSummoningItem extends CustomRarityItem {
 
     /// 返回生成检查使用的世界坐标。
     protected Vec3 getSpawnPosition(ServerLevel level, Player player) {
-        return new Vec3(
-                player.getX() + Mth.randomBetweenInclusive(level.random, -50, 50),
-                player.getY(),
-                player.getZ() + Mth.randomBetweenInclusive(level.random, -50, 50)
-        );
+        return ModUtils.getBossSpawnPosition(level, player.blockPosition(), false);
     }
 
     /// 召唤成功后调用。免消耗时也会触发。

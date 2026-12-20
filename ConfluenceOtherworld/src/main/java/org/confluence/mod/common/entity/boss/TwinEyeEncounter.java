@@ -9,6 +9,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.data.saved.IGlobalData;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.gameevent.LanternNightGameEvent;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.jetbrains.annotations.Nullable;
 
@@ -94,6 +95,7 @@ public final class TwinEyeEncounter implements IGlobalData {
             laser.initializeSummonedCombat(summoner);
             flame.initializeSummonedCombat(summoner);
         }
+        LanternNightGameEvent.INSTANCE.forceEnd();
         return true;
     }
 

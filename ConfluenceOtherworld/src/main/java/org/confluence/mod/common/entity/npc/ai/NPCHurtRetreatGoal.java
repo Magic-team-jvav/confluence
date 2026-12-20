@@ -52,7 +52,7 @@ public final class NPCHurtRetreatGoal extends Goal {
             if (!isWithin(candidate, START_DISTANCE_SQR)) return false;
         } else {
             if (!recentAttack || timestamp == handledHurtTimestamp) return false;
-            if (npc.canDefendSelf() && npc.getCombatProfile().values(npc).attackRange() > 0 && npc.canAttack(attacker)) {
+            if (npc.canDefendSelf() && npc.combatValues().attackRange() > 0 && npc.canAttack(attacker)) {
                 handledHurtTimestamp = timestamp;
                 return false;
             }

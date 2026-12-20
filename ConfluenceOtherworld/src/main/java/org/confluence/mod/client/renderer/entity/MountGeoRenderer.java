@@ -7,8 +7,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
 import org.confluence.mod.common.entity.mount.AbstractMountEntity;
+import org.confluence.mod.common.entity.mount.ChargingMountEntity;
 import org.confluence.mod.common.entity.mount.RideableSlimeMountEntity;
-import org.confluence.mod.common.entity.mount.RideableUnicornMountEntity;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.cache.object.GeoBone;
 
@@ -30,8 +30,8 @@ public final class MountGeoRenderer<T extends AbstractMountEntity & GeoEntity> e
 
     @Override
     protected float getRenderYaw(T mount, float partialTick) {
-        if (mount instanceof RideableUnicornMountEntity unicorn)
-            return unicorn.getRenderBodyYaw(partialTick);
+        if (mount instanceof ChargingMountEntity chargingMount)
+            return chargingMount.getRenderBodyYaw(partialTick);
         return mount.getFirstPassenger() instanceof Player player ? player.getViewYRot(partialTick)
                 : Mth.rotLerp(partialTick, mount.yRotO, mount.getYRot());
     }
@@ -42,8 +42,8 @@ public final class MountGeoRenderer<T extends AbstractMountEntity & GeoEntity> e
         if (mount.tiltsWithMovement()) {
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.rotLerp(partialTick, mount.xRotO, mount.getXRot())));
         }
-        if (mount instanceof RideableUnicornMountEntity unicorn) {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(unicorn.getRenderBank(partialTick)));
+        if (mount instanceof ChargingMountEntity chargingMount) {
+            poseStack.mulPose(Axis.ZP.rotationDegrees(chargingMount.getRenderBank(partialTick)));
         }
     }
 

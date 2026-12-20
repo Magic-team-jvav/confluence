@@ -19,7 +19,7 @@ public final class VariantSlimeRenderer extends MobRenderer<VariantSlime, BaseSl
     private static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/slime/slime_tinted.png");
 
     public VariantSlimeRenderer(EntityRendererProvider.Context context) {
-        super(context, new VariantSlimeModel(context.bakeLayer(BaseSlimeModel.INNER_LAYER)), 0.25F);
+        super(context, new VariantSlimeModel<>(context.bakeLayer(BaseSlimeModel.INNER_LAYER)), 0.25F);
         addLayer(new VariantSlimeItemLayer(this, context.getItemRenderer()));
         addLayer(new BaseSlimeOuterLayer<>(this, context.getModelSet()));
     }

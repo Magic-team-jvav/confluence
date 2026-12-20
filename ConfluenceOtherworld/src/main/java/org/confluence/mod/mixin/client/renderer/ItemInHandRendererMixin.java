@@ -51,7 +51,7 @@ public abstract class ItemInHandRendererMixin {
             @Local(argsOnly = true) int combinedLight,
             @Local HumanoidArm humanoidarm
     ) {
-        if (stack.is(SwordItems.ZOMBIE_ARM)) {
+        if (stack.is(SwordItems.ZOMBIE_ARM) || stack.is(SwordItems.BLADED_GLOVE) || stack.is(SwordItems.FETID_BAGHNAKHS)) {
             if (!player.isInvisible()) {
                 renderPlayerArm(poseStack, buffer, combinedLight, equippedProgress, swingProgress, humanoidarm);
             }

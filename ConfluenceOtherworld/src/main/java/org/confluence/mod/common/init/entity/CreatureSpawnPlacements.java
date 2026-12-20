@@ -64,6 +64,16 @@ public final class CreatureSpawnPlacements {
     }
 
     private static void registerSlimes(PortRegisterSpawnPlacementsEvent event) {
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSurfaceDayMobSpawn, MonsterEntities.VULTURE);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkUmbrellaSlimeSpawn, MonsterEntities.UMBRELLA_SLIME);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkRainbowSlimeSpawn), MonsterEntities.RAINBOW_SLIME);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkClownSpawn), MonsterEntities.CLOWN);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkCaveMonsterSpawn), MonsterEntities.SKELETON_ARCHER);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkUndergroundMonsterSpawn),
+                MonsterEntities.FLOATY_GROSS, MonsterEntities.ICHOR_STICKER);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkMothSpawn), MonsterEntities.MOTH);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkTorturedSoulSpawn), MonsterEntities.TORTURED_SOUL);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkGiantSkullSpawn, MonsterEntities.GIANT_CURSED_SKULL);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSurfaceDaySlimeSpawn,
                 MonsterEntities.BLUE_SLIME, MonsterEntities.GREEN_SLIME, MonsterEntities.PURPLE_SLIME,
                 MonsterEntities.PINK_SLIME, MonsterEntities.SWAMP_SLIME, MonsterEntities.TROPIC_SLIME);
@@ -117,13 +127,13 @@ public final class CreatureSpawnPlacements {
         group(event, PortSpawnPlacementTypes.NO_RESTRICTIONS, SpawnPlacementChecks::checkClumsyBalloonSlimeSpawn, MonsterEntities.CLUMSY_BALLOON_SLIME);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkGroundSpawn), MonsterEntities.GOBLIN_WARLOCK);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkGroundSpawn),
-                MonsterEntities.PIRATE_DECKHAND, MonsterEntities.PIRATE_CORSAIR, MonsterEntities.PIRATE_DEADEYE, MonsterEntities.PIRATE_CROSSBOWER, MonsterEntities.PIRATE_CAPTAIN);
+                MonsterEntities.PIRATE_DECKHAND, MonsterEntities.PIRATE_CORSAIR, MonsterEntities.PIRATE_DEADEYE, MonsterEntities.PIRATE_CROSSBOWER, MonsterEntities.PIRATE_CAPTAIN, MonsterEntities.USURPER);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkSandstormSpawn, MonsterEntities.ANGRY_TUMBLER);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkPlainSandSharkSpawn), MonsterEntities.SAND_SHARK);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkCorruptSandSharkSpawn), MonsterEntities.BONE_BITER);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkCrimsonSandSharkSpawn), MonsterEntities.FLESH_REAVER);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkHallowSandSharkSpawn), MonsterEntities.CRYSTAL_THRESHER);
-        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkFungiBulbSpawn, MonsterEntities.FUNGI_BULB);
+        group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkFungiBulbSpawn, MonsterEntities.FUNGI_BULB, MonsterEntities.ANOMURA_FUNGUS);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkFungiBulbSpawn), MonsterEntities.GIANT_FUNGI_BULB);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks.hardmode(SpawnPlacementChecks::checkClingerSpawn), MonsterEntities.CLINGER);
         group(event, PortSpawnPlacementTypes.ON_GROUND, SpawnPlacementChecks::checkGroundSpawn,

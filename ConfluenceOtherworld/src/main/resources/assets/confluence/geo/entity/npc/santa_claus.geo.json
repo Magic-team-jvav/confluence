@@ -3,11 +3,11 @@
     "minecraft:geometry": [
         {
             "description": {
-                "identifier": "geometry.npc.santa_claus",
+                "identifier": "geometry.santa_claus",
                 "texture_width": 80,
                 "texture_height": 80,
-                "visible_bounds_width": 3,
-                "visible_bounds_height": 4,
+                "visible_bounds_width": 6,
+                "visible_bounds_height": 6,
                 "visible_bounds_offset": [
                     0,
                     1,
@@ -18,19 +18,19 @@
                 {
                     "name": "all",
                     "pivot": [
-                        0,
-                        0,
-                        0
+                        -0.0,
+                        0.0,
+                        0.0
                     ]
                 },
                 {
                     "name": "Head",
-                    "parent": "all",
                     "pivot": [
-                        0,
-                        24,
-                        0
+                        -0.0,
+                        24.0,
+                        0.0
                     ],
+                    "parent": "all",
                     "cubes": [
                         {
                             "origin": [
@@ -46,6 +46,22 @@
                             "uv": [
                                 0,
                                 0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                16,
+                                -4
+                            ],
+                            "size": [
+                                8,
+                                8,
+                                1
+                            ],
+                            "uv": [
+                                0,
+                                68
                             ]
                         },
                         {
@@ -69,12 +85,12 @@
                 },
                 {
                     "name": "Hat",
-                    "parent": "Head",
                     "pivot": [
-                        0,
+                        -0.0,
                         31.75,
-                        6
+                        6.0
                     ],
+                    "parent": "Head",
                     "cubes": [
                         {
                             "origin": [
@@ -84,18 +100,18 @@
                             ],
                             "size": [
                                 0,
-                                4,
+                                4.0,
                                 9
                             ],
                             "pivot": [
-                                0,
+                                -0.0,
                                 31.75,
-                                6
+                                6.0
                             ],
                             "rotation": [
-                                -25,
-                                0,
-                                0
+                                -25.0,
+                                -0.0,
+                                0.0
                             ],
                             "uv": [
                                 59,
@@ -110,18 +126,18 @@
                             ],
                             "size": [
                                 2,
-                                2,
-                                2
+                                2.0,
+                                2.0
                             ],
                             "pivot": [
-                                0,
+                                -0.0,
                                 27.25,
                                 8.25
                             ],
                             "rotation": [
-                                -25,
-                                0,
-                                0
+                                -25.0,
+                                -0.0,
+                                0.0
                             ],
                             "uv": [
                                 0,
@@ -136,18 +152,18 @@
                             ],
                             "size": [
                                 6,
-                                4,
+                                4.0,
                                 6
                             ],
                             "pivot": [
-                                0,
+                                -0.0,
                                 31.75,
-                                0
+                                0.0
                             ],
                             "rotation": [
-                                -25,
-                                0,
-                                0
+                                -25.0,
+                                -0.0,
+                                0.0
                             ],
                             "uv": [
                                 0,
@@ -158,12 +174,12 @@
                 },
                 {
                     "name": "Body",
-                    "parent": "all",
                     "pivot": [
-                        0,
-                        24,
-                        0
+                        -0.0,
+                        24.0,
+                        0.0
                     ],
+                    "parent": "all",
                     "cubes": [
                         {
                             "origin": [
@@ -202,12 +218,12 @@
                 },
                 {
                     "name": "RightArm",
-                    "parent": "all",
                     "pivot": [
-                        -5,
-                        22,
-                        0
+                        -5.0,
+                        22.0,
+                        0.0
                     ],
+                    "parent": "all",
                     "cubes": [
                         {
                             "origin": [
@@ -246,12 +262,12 @@
                 },
                 {
                     "name": "LeftArm",
-                    "parent": "all",
                     "pivot": [
-                        5,
-                        22,
-                        0
+                        5.0,
+                        22.0,
+                        0.0
                     ],
+                    "parent": "all",
                     "cubes": [
                         {
                             "origin": [
@@ -290,12 +306,12 @@
                 },
                 {
                     "name": "RightLeg",
-                    "parent": "all",
                     "pivot": [
                         -1.9,
-                        12,
-                        0
+                        12.0,
+                        0.0
                     ],
+                    "parent": "all",
                     "cubes": [
                         {
                             "origin": [
@@ -304,7 +320,7 @@
                                 -2
                             ],
                             "size": [
-                                4,
+                                4.0,
                                 12,
                                 4
                             ],
@@ -320,7 +336,7 @@
                                 -2
                             ],
                             "size": [
-                                4,
+                                4.0,
                                 12,
                                 4
                             ],
@@ -334,12 +350,12 @@
                 },
                 {
                     "name": "LeftLeg",
-                    "parent": "all",
                     "pivot": [
                         1.9,
-                        12,
-                        0
+                        12.0,
+                        0.0
                     ],
+                    "parent": "all",
                     "cubes": [
                         {
                             "origin": [
@@ -348,7 +364,7 @@
                                 -2
                             ],
                             "size": [
-                                4,
+                                4.0,
                                 12,
                                 4
                             ],
@@ -364,7 +380,7 @@
                                 -2
                             ],
                             "size": [
-                                4,
+                                4.0,
                                 12,
                                 4
                             ],

@@ -51,10 +51,14 @@ public class CursedSkull extends BaseFlyingMonster {
     public boolean doHurtTarget(Entity target) {
         pursuit.resetCycle();
         boolean damaged = super.doHurtTarget(target);
-        if (damaged && target instanceof LivingEntity living && getRandom1211().nextFloat() < 0.33F) {
-            living.addEffect(new MobEffectInstance(ModEffects.CURSED.get(), 80));
+        if (damaged && target instanceof LivingEntity living && getRandom().nextInt(3) == 0) {
+            living.addEffect(new MobEffectInstance(ModEffects.CURSED.get(), curseDuration()));
         }
         return damaged;
+    }
+
+    protected int curseDuration() {
+        return 80;
     }
 
     @Override

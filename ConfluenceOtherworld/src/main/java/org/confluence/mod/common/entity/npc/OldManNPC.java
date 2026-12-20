@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.boss.BossSummons;
 import org.confluence.mod.common.entity.boss.Skeletron;
-import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
 import org.confluence.mod.common.entity.npc.house.House;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.network.s2c.OpenNPCDialogPacketS2C;
@@ -30,8 +29,8 @@ public class OldManNPC extends BaseNPC {
     @Nullable
     private GlobalPos dungeonEntrance;
 
-    public OldManNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
-        super(type, level, combatProfile);
+    public OldManNPC(EntityType<? extends BaseNPC> type, Level level) {
+        super(type, level);
     }
 
     @Override

@@ -89,7 +89,7 @@ public enum GameEventSystem implements IGlobalData {
 
             // 监听器在回调中查询数量时，应看到本次变更后的状态。
             getStartedEventAmount(false, true);
-            if (running) KillBoard.INSTANCE.defeat(event.key());
+            if (running && event.completedSuccessfully()) KillBoard.INSTANCE.defeat(event.key());
             GameEventSyncPacketS2C.sendToAll(!running, event.key());
             PortEventHandler.postEvent(new GameEventStateChangedEvent(event, !running));
         }
@@ -276,6 +276,8 @@ public enum GameEventSystem implements IGlobalData {
         map.put(MeteorShowerGameEvent.KEY, MeteorShowerGameEvent.INSTANCE);
         map.put(LanternNightGameEvent.KEY, LanternNightGameEvent.INSTANCE);
         map.put(SpecificMoonGameEvent.KEY, SpecificMoonGameEvent.INSTANCE);
+        map.put(EliteRaidGameEvent.KEY, EliteRaidGameEvent.INSTANCE);
+        map.put(FrostLegionGameEvent.KEY, FrostLegionGameEvent.INSTANCE);
         map.put(FrostMoonGameEvent.KEY, FrostMoonGameEvent.INSTANCE);
         map.put(PumpkinMoonGameEvent.KEY, PumpkinMoonGameEvent.INSTANCE);
         map.put(SolarEclipseGameEvent.KEY, SolarEclipseGameEvent.INSTANCE);

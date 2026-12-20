@@ -4,11 +4,16 @@ import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
-import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeOffer;
+import org.confluence.mod.common.init.item.GunItems;
+import org.confluence.mod.util.ModUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +30,8 @@ public class TravelingMerchantNPC extends BaseNPC {
     private boolean tradeStockInitialized;
     private final List<NPCTradeOffer> tradeStock = new ArrayList<>();
 
-    public TravelingMerchantNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
-        super(type, level, combatProfile);
+    public TravelingMerchantNPC(EntityType<? extends BaseNPC> type, Level level) {
+        super(type, level);
         if (!level.isClientSide) {
             this.spawnDayTime = level.getDayTime();
         }
@@ -89,5 +94,16 @@ public class TravelingMerchantNPC extends BaseNPC {
         tag.putLong("SpawnDayTime", spawnDayTime);
         tag.putBoolean(STOCK_INITIALIZED_TAG, tradeStockInitialized);
         STOCK_CODEC.encodeStart(NbtOps.INSTANCE, tradeStock).result().ifPresent(stock -> tag.put(STOCK_TAG, stock));
+    }
+
+    @Override
+    protected Item defenseWeapon() {
+        return ModUtils.isHardmode() ? Items.BOW : GunItems.FLINTLOCK_PISTOL.get();
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        if (ModUtils.isHardmode()) this.shootArrow(target, values, false);
+        else this.shootBullet(target, values.damage(), values.projectileSpeed());
     }
 }

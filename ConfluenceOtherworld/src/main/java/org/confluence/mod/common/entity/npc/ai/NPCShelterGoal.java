@@ -119,8 +119,7 @@ public final class NPCShelterGoal extends Goal {
         }
         return level.dimension() == OverworldUtils.dimension()
                 && (GoblinArmyGameEvent.INSTANCE.started() || PirateInvasionGameEvent.INSTANCE.started())
-                && (!npc.canDefendSelf() || !npc.getCombatProfile().reactsToEnemies(npc)
-                || npc.getCombatProfile().values(npc).attackRange() <= 0);
+                && (!npc.canDefendSelf() || npc.combatValues().attackRange() <= 0);
     }
 
     public enum Trigger {RAIN, INVASION}

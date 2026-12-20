@@ -4,12 +4,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.api.event.npc.NurseTreatmentEvent;
 import org.confluence.mod.common.data.saved.KillBoard;
-import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.npc.ai.NPCHealGoal;
+import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.ModUtils;
@@ -21,8 +26,8 @@ import java.util.List;
 /// 护士 —— 向 5 格范围内的低生命 NPC 投掷治疗药水，并为玩家提供付费治疗。
 public class NurseNPC extends BaseNPC {
 
-    public NurseNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
-        super(type, level, combatProfile);
+    public NurseNPC(EntityType<? extends BaseNPC> type, Level level) {
+        super(type, level);
     }
 
     @Override
@@ -67,5 +72,15 @@ public class NurseNPC extends BaseNPC {
         }
         player.containerMenu.broadcastChanges();
         AchievementUtils.theFrequentFlyer(player, cost);
+    }
+
+    @Override
+    protected Item defenseWeapon() {
+        return Items.SPLASH_POTION;
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        throwWeapon(target, values, new ItemStack(Items.SPLASH_POTION), NPCProjectileEffects.POISON);
     }
 }

@@ -16,8 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatProgression;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.item.FoodItems;
 import org.confluence.mod.util.AchievementUtils;
@@ -29,8 +30,8 @@ public final class DryadNPC extends BaseNPC {
     private static final int EFFECT_DURATION = 40;
     private int wardTicks = -1;
 
-    public DryadNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
-        super(type, level, combatProfile);
+    public DryadNPC(EntityType<? extends BaseNPC> type, Level level) {
+        super(type, level);
     }
 
     /// 若当前没有结界则开始一次完整施法，重复攻击请求不会重置进度。
@@ -126,5 +127,10 @@ public final class DryadNPC extends BaseNPC {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         wardTicks = tag.contains("DryadWardTicks", Tag.TAG_INT) ? Mth.clamp(tag.getInt("DryadWardTicks"), -1, WARD_DURATION - 1) : -1;
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        startWard();
     }
 }

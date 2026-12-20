@@ -120,6 +120,8 @@ public class SwordItems {
             .tooltipImage());
     public static final PortDeferredItem<BaseSwordItem> FALCON_BLADE = register("falcon_blade", "猎鹰刃", () -> new MomentumSwordItem(ModTiers.UNBREAKABLE, ModRarity.BLUE, 6, 1.8F,
             SwordDefinition.builder().specialSweep(0.5F)));
+    public static final PortDeferredItem<BaseSwordItem> BLADED_GLOVE = register("bladed_glove", "利刃手套", ModTiers.UNBREAKABLE, 6, 5.0F, ModRarity.GREEN, SwordItems::claws);
+    public static final PortDeferredItem<BaseSwordItem> FETID_BAGHNAKHS = registerWithEnglishName("fetid_baghnakhs", "臭虎爪", "Fetid Baghnakhs", ModTiers.UNBREAKABLE, 24, 5.0F, ModRarity.PINK, SwordItems::claws);
     public static final PortDeferredItem<BaseSwordItem> ZOMBIE_ARM = register("zombie_arm", "僵尸臂", ModTiers.UNBREAKABLE, 5, 2.4F, () -> SwordDefinition.builder().specialSweep(0.5F));
     public static final PortDeferredItem<BaseSwordItem> MANDIBLE_BLADE = register("mandible_blade", "颌骨剑", ModTiers.UNBREAKABLE, 6, 2.4F, () -> SwordDefinition.builder().specialSweep(0.8F));
     public static final PortDeferredItem<BaseSwordItem> BONE_SWORD = register("bone_sword", "骨剑", ModTiers.UNBREAKABLE, 7, 2.4F, ModRarity.ORANGE, () -> SwordDefinition.builder()
@@ -301,6 +303,10 @@ public class SwordItems {
             if (weapon.getItem() instanceof VolcanoItem volcano)
                 volcano.afterSuccessfulDamage(living, victim);
         }
+    }
+
+    private static SwordDefinition.Builder claws() {
+        return SwordDefinition.builder().withoutSweep().attribute(Attributes.ENTITY_INTERACTION_RANGE, -1, PortAttributeModifier.Operation.ADD_VALUE);
     }
 
     private static PortDeferredItem<BaseSwordItem> register(String registryId, String chineseName, Supplier<BaseSwordItem> supplier) {

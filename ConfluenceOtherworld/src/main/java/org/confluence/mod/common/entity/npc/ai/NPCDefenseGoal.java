@@ -42,7 +42,7 @@ public final class NPCDefenseGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!npc.canDefendSelf()) return false;
-        NPCCombatProfile.Values values = npc.getCombatProfile().values(npc);
+        NPCCombatValues values = npc.combatValues();
         if (detectionRange(values) <= 0) return false;
         this.target = findTarget(values);
         return target != null;
@@ -57,11 +57,11 @@ public final class NPCDefenseGoal extends Goal {
         ) {
             return false;
         }
-        double range = detectionRange(npc.getCombatProfile().values(npc));
+        double range = detectionRange(npc.combatValues());
         if (target.distanceSqr(npc) <= range * range && LibEntityUtils.canHit(npc, target.hitbox())) {
             return true;
         }
-        return retarget(npc.getCombatProfile().values(npc));
+        return retarget(npc.combatValues());
     }
 
     /// 记录本轮敌人并进入注册项指定的攻击准备阶段。
@@ -78,6 +78,7 @@ public final class NPCDefenseGoal extends Goal {
         if (target != null && npc.getTarget() == target.owner()) {
             npc.setTarget(null);
         }
+        npc.setAggressive(false);
         this.target = null;
         attackCycle.interruptPreparation();
         this.retreatRepath = 0;
@@ -90,41 +91,40 @@ public final class NPCDefenseGoal extends Goal {
         return true;
     }
 
-    /// 面向敌人、在贴身时后撤，并仅在射程和视线均满足时执行配置动作。
+    /// 每刻跟踪受击部位，首发和连射共用同一套出手条件。
     @Override
     public void tick() {
         if (target == null) return;
-        NPCCombatProfile profile = npc.getCombatProfile();
-        NPCCombatProfile.Values values = profile.values(npc);
+        NPCCombatValues values = npc.combatValues();
         boolean visible = target.visible(npc);
         if (!visible && lostSightTicks % RETARGET_INTERVAL == 0) {
             visible = retarget(values);
         }
         this.lostSightTicks = visible ? 0 : lostSightTicks + 1;
-        Vec3 aim = target.aim(npc);
-        npc.getLookControl().setLookAt(aim.x, aim.y, aim.z, 30, 30);
+        boolean aimed = npc.aimAt(target.aim(npc));
         double distanceSqr = target.distanceSqr(npc);
         boolean inRange = distanceSqr <= values.attackRange() * values.attackRange();
-        NPCAttackCycle.Phase phase = attackCycle.advance(npc.tickCount, visible && inRange,
-                values.prepareTime(), values.attackInterval());
-        boolean preparingMelee = profile.attack().holdsGround() && phase != NPCAttackCycle.Phase.WAIT;
-        if (
-                !preparingMelee && npc.getInteractingPlayer() == null &&
-                        distanceSqr < values.retreatRange() * values.retreatRange()
-        ) {
+        boolean canAttack = visible && inRange && aimed && npc.getTarget() == target.owner() && target.owner().isAlive() && LibEntityUtils.canMobHit(npc, target.hitbox());
+        NPCAttackCycle.Phase phase = attackCycle.advance(npc.tickCount, canAttack, values, npc.npcStats().followUpTicks());
+        npc.setAggressive(phase != NPCAttackCycle.Phase.WAIT);
+        boolean preparingMelee = npc.holdsGround() && phase != NPCAttackCycle.Phase.WAIT;
+        if (!preparingMelee && npc.getInteractingPlayer() == null && distanceSqr < values.retreatRange() * values.retreatRange()) {
             retreatFromTarget();
         } else {
             npc.getNavigation().stop();
         }
 
-        if (phase == NPCAttackCycle.Phase.PREPARE) {
+        if (phase == NPCAttackCycle.Phase.BEGIN) npc.beginAttack();
+        if (phase == NPCAttackCycle.Phase.BEGIN || phase == NPCAttackCycle.Phase.PREPARE) {
             if (npc.getMainHandItem().getItem() instanceof BowItem && !npc.isUsingItem()) {
                 npc.startUsingItem(InteractionHand.MAIN_HAND);
             }
         } else {
             npc.stopUsingItem();
             if (phase == NPCAttackCycle.Phase.STRIKE) {
-                profile.attack().perform(npc, target, values);
+                npc.performAttack(target, values);
+            } else if (phase == NPCAttackCycle.Phase.FOLLOW_UP) {
+                npc.performFollowUp(target, values);
             }
         }
     }
@@ -140,7 +140,7 @@ public final class NPCDefenseGoal extends Goal {
         attackCycle.interruptPreparation();
     }
 
-    private boolean retarget(NPCCombatProfile.Values values) {
+    private boolean retarget(NPCCombatValues values) {
         NPCCombatTarget next = findTarget(values);
         if (next == null) return false;
         // 相邻体节经过时延续同一次攻击。
@@ -152,7 +152,7 @@ public final class NPCDefenseGoal extends Goal {
         return true;
     }
 
-    private @Nullable NPCCombatTarget findTarget(NPCCombatProfile.Values values) {
+    private @Nullable NPCCombatTarget findTarget(NPCCombatValues values) {
         double range = detectionRange(values);
         AABB area = npc.getBoundingBox().inflate(range);
         LivingEntity attacker = npc.tickCount - npc.getLastHurtByMobTimestamp() < RECENT_ATTACKER_TICKS ? npc.getLastHurtByMob() : null;
@@ -183,7 +183,7 @@ public final class NPCDefenseGoal extends Goal {
     }
 
     /// 自卫时不会追击，射程外的敌人不应占用攻击目标。
-    private double detectionRange(NPCCombatProfile.Values values) {
+    private double detectionRange(NPCCombatValues values) {
         double range = values.attackRange() > 0 ? values.attackRange() : values.retreatRange();
         return Math.min(npc.getAttributeValue(Attributes.FOLLOW_RANGE), range);
     }

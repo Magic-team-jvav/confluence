@@ -32,6 +32,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
@@ -79,10 +80,7 @@ import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
 import org.confluence.mod.client.info.InfoRenderDispatcher;
 import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.bullet.BulletVfxManager;
-import org.confluence.mod.client.renderer.item.DungeonCompassRenderer;
-import org.confluence.mod.client.renderer.item.HomingBeeRenderer;
-import org.confluence.mod.client.renderer.item.LucyTheAxeDialogRenderer;
-import org.confluence.mod.client.renderer.item.ZombieArmRenderer;
+import org.confluence.mod.client.renderer.item.*;
 import org.confluence.mod.client.renderer.tooltip.WeaponTooltip;
 import org.confluence.mod.client.summoner.AfterimageManager;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
@@ -132,6 +130,7 @@ import java.util.Optional;
 
 @PortEventBusSubscriber(value = PortEnvironment.CLIENT)
 public final class GameClientEvents {
+    private static Silverfish silverfishForm;
     @PortSubscribeEvent
     private static void customizeGuiOverlay$BossEventProgress(CustomizeGuiOverlayEvent.BossEventProgress event) {
         CustomBossBarRenderer.render(event);
@@ -238,6 +237,7 @@ public final class GameClientEvents {
     @PortSubscribeEvent
     private static void level$Unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
+        silverfishForm = null;
         ClientUtils.clearClientWorldReferences();
     }
 
@@ -396,7 +396,7 @@ public final class GameClientEvents {
     private static void movementInputUpdate(MovementInputUpdateEvent event) {
         Input input = event.getInput();
         LocalPlayer player = (LocalPlayer) event.getEntity();
-        boolean cannotMove = player.hasEffect(ModEffects.TEMPLE_PETRIFICATION.get()) || player.hasEffect(ModEffects.STONED.get()) || player.hasEffect(ModEffects.FROZEN.get()) || player.hasEffect(ModEffects.WEBBED.get()) || ScryingOrbHandler.spectatingPlayer != null;
+        boolean cannotMove = player.hasEffect(ModEffects.TEMPLE_PETRIFICATION) || player.hasEffect(ModEffects.STONED) || player.hasEffect(ModEffects.FROZEN) || player.hasEffect(ModEffects.STUN.get()) || player.hasEffect(ModEffects.WEBBED) || ScryingOrbHandler.spectatingPlayer != null;
         ILocalPlayer.of(player).confluence$setCanMove(!cannotMove);
         if (!player.hasInfiniteMaterials()) {
             if (cannotMove || player.hasEffect(ModEffects.SHIMMER.get()) || player.getInBlockState().is(NatureBlocks.CRIMSON_VENUS_FLYTRAP_BLOCK.get())) {
@@ -518,6 +518,21 @@ public final class GameClientEvents {
 
     @PortSubscribeEvent
     private static void renderPlayer$Pre(RenderPlayerEvent.Pre event) {
+        var player = event.getEntity();
+        if (player.hasEffect(ModEffects.SILVERFISH_FORM.get())) {
+            if (silverfishForm == null || silverfishForm.level() != player.level())
+                silverfishForm = net.minecraft.world.entity.EntityType.SILVERFISH.create(player.level());
+            Silverfish fish = silverfishForm;
+            if (fish == null) return;
+            fish.copyPosition(player);
+            fish.yBodyRotO = fish.yBodyRot = player.yBodyRot;
+            fish.yHeadRotO = fish.yHeadRot = player.yHeadRot;
+            fish.tickCount = player.tickCount;
+
+            Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(fish).render(fish, player.getYRot(), event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+            event.setCanceled(true);
+            return;
+        }
         ZombieArmRenderer.getInstance().render(event.getRenderer(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getEntity(), event.getPartialTick());
         AfterimageHelper.render(event);
     }
@@ -525,6 +540,11 @@ public final class GameClientEvents {
     @PortSubscribeEvent
     private static void renderArm(RenderArmEvent event) {
         AbstractClientPlayer player = event.getPlayer();
+        if (player.hasEffect(ModEffects.SILVERFISH_FORM.get())) {
+            event.setCanceled(true);
+            return;
+        }
+        ClawWeaponLayer.renderHand(event);
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         if (ZombieArmRenderer.getInstance().renderHand(renderer, event.getPoseStack(), event.getMultiBufferSource(),
                 event.getPackedLight(), player, event.getArm())) event.setCanceled(true);

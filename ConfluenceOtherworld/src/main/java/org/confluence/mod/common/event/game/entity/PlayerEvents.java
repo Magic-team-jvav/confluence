@@ -339,7 +339,7 @@ public final class PlayerEvents {
         if (ElixirEffects.isPetrified(player) || (stack.is(ModTags.Items.MANA_WEAPON) && player.hasEffect(ModEffects.SILENCED))) {
             event.setCanceled(true);
         } else if (!stack.isEmpty()) {
-            if (player.hasEffect(ModEffects.STONED) || player.hasEffect(ModEffects.FROZEN) || player.hasEffect(ModEffects.CURSED)) {
+            if (player.hasEffect(ModEffects.STONED) || player.hasEffect(ModEffects.FROZEN) || player.hasEffect(ModEffects.STUN.get()) || player.hasEffect(ModEffects.CURSED.get())) {
                 event.setCanceled(true);
             }
         }
@@ -370,7 +370,7 @@ public final class PlayerEvents {
 
     @PortSubscribeEvent
     private static void attackEntity(AttackEntityEvent event) {
-        if (ElixirEffects.isPetrified(event.getEntity())) {
+        if (ElixirEffects.isPetrified(event.getEntity()) || event.getEntity().hasEffect(ModEffects.STUN.get())) {
             event.setCanceled(true);
             return;
         }

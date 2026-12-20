@@ -275,6 +275,7 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
         tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(MonsterEntities.SNOW_FLINX.get(), MonsterEntities.ICE_MIMIC.get(), MonsterEntities.UNDEAD_VIKING.get());
         tag(PortTags.EntityTypes.CAN_BREATHE_UNDER_WATER).add(MonsterEntities.PIRANHA.get(), MonsterEntities.ARAPAIMA.get(), MonsterEntities.CRAWDAD.get()).addTag(ModTags.EntityTypes.JELLY_FISH);
         tag(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(
+                MonsterEntities.VULTURE.get(),
                 MonsterEntities.GIANT_SHELLY.get(),
                 MonsterEntities.POSSESSED_ARMOR.get(),
                 MonsterEntities.DERPLING.get(),

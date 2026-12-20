@@ -706,6 +706,30 @@ public final class ModEntities {
     }
 
     // 属性与实体一起声明，延迟到 Forge 创建属性时构建，避免提前访问注册表。
+    public static final RegistryObject<EntityType<RideableGliderMountEntity>> RIDEABLE_GLIDER = register("rideable_glider", "滑行怪坐骑", id -> EntityType.Builder.<RideableGliderMountEntity>of(
+                    AbstractMountEntity.factory(RideableGliderMountEntity::new, new AbstractMountEntity.Motion(0.7, 0.035, 0.08, 0.2F)), MobCategory.MISC)
+            .sized(1.5F, 1.2F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<RideableBasiliskMountEntity>> RIDEABLE_BASILISK = register("rideable_basilisk", "蛇蜥怪坐骑", id -> EntityType.Builder.<RideableBasiliskMountEntity>of(
+                    AbstractMountEntity.factory(RideableBasiliskMountEntity::new, new ChargingMountEntity.Balance(
+                            new AbstractMountEntity.Motion(0.8, 0.025, 0.08, 0.2F), 0.9, 1.1, 0.4, 90F,
+                            0.4F, 18F, 45F, 0.3F, 0.3F
+                    )), MobCategory.MISC)
+            .sized(1.5F, 1.2F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<GeomancerPillar>> GEOMANCER_PILLAR = register("geomancer_pillar", "地卜师石柱", id -> EntityType.Builder.of(GeomancerPillar::new, MobCategory.MISC)
+            .sized(14 / 16F, 50 / 16F).clientTrackingRange(8).noSummon().noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<MonsterStreamProjectile>> HOSTILE_ICHOR_STREAM = register("hostile_ichor_stream", "敌怪灵液流", id -> EntityType.Builder.of(MonsterStreamProjectile::new, MobCategory.MISC)
+            .sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<MonsterStreamProjectile>> GIANT_SKULL_SHADOWFLAME = register("giant_skull_shadowflame", "巨型骷髅暗影焰", id -> EntityType.Builder.of(MonsterStreamProjectile::new, MobCategory.MISC)
+            .sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<WitchSpell>> WITCH_CURSE = register("witch_curse", "女巫咒弹", id -> EntityType.Builder.of(WitchSpell::new, MobCategory.MISC)
+            .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().build(id.toString()));
+    public static final RegistryObject<EntityType<WitchSpell>> DEMON_RAY = register("demon_ray", "魔化射线", id -> EntityType.Builder.of(WitchSpell::new, MobCategory.MISC)
+            .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().build(id.toString()));
+    public static final RegistryObject<EntityType<WitchSpell>> POLYMORPH_RAY = register("polymorph_ray", "变形射线", id -> EntityType.Builder.of(WitchSpell::new, MobCategory.MISC)
+            .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().build(id.toString()));
+    public static final RegistryObject<EntityType<ClownBomb>> HAPPY_BOMB = register("happy_bomb", "快乐炸弹", id -> EntityType.Builder.of(ClownBomb::new, MobCategory.MISC)
+            .sized(0.55F, 0.55F).clientTrackingRange(8).updateInterval(1).noSave().build(id.toString()));
+
     public static <T extends LivingEntity> RegistryObject<EntityType<T>> withAttributes(RegistryObject<EntityType<T>> type, Supplier<CreatureAttributeBuilder.Definition> attributes) {
         ATTRIBUTES.put(type, attributes);
         return type;

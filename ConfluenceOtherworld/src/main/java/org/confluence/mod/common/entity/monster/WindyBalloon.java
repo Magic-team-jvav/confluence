@@ -1,27 +1,88 @@
 package org.confluence.mod.common.entity.monster;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.projectile.boulder.BoulderEntity;
+import org.confluence.mod.common.init.ModLootTables;
+import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModSoundEvents;
+import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.wind.WindField;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
 
 public final class WindyBalloon extends BaseFlyingMonster {
+    private static final EntityDataAccessor<Integer> CARGO = SynchedEntityData.defineId(WindyBalloon.class, EntityDataSerializers.INT);
+    private static final SimpleWeightedRandomList<Cargo> NORMAL = weights(95, 3, 2);
+    private static final SimpleWeightedRandomList<Cargo> TRAPS = weights(80, 5, 15);
+    private static final SimpleWeightedRandomList<Cargo> SKYBLOCK = weights(90, 8, 2);
+
+    /// 史莱姆作为乘客随气球移动，箱子与巨石在气球破裂时才生成实体。
+    public enum Cargo {
+        SLIME, CHEST, BOULDER;
+
+        private static final Cargo[] VALUES = values();
+    }
+
+    private static SimpleWeightedRandomList<Cargo> weights(int slime, int chest, int boulder) {
+        return SimpleWeightedRandomList.<Cargo>builder().add(Cargo.SLIME, slime).add(Cargo.CHEST, chest).add(Cargo.BOULDER, boulder).build();
+    }
+
+    private static SimpleWeightedRandomList<Cargo> cargoPool(ServerLevel level) {
+        if (ModSecretSeeds.SKYBLOCK.match(level)) return SKYBLOCK;
+        if (ModSecretSeeds.BOULDER_WORLD.match(level) || ModSecretSeeds.NO_TRAPS.match(level))
+            return TRAPS;
+        return NORMAL;
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(CARGO, Cargo.SLIME.ordinal());
+    }
+
+    public Cargo cargo() {
+        return Cargo.VALUES[entityData.get(CARGO)];
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString("Cargo", cargo().name());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        String name = tag.getString("Cargo");
+        for (Cargo cargo : Cargo.VALUES) {
+            if (cargo.name().equals(name)) entityData.set(CARGO, cargo.ordinal());
+        }
+    }
+
     public WindyBalloon(EntityType<? extends WindyBalloon> type, Level level) {
         super(type, level);
     }
@@ -36,13 +97,22 @@ public final class WindyBalloon extends BaseFlyingMonster {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, group, tag);
         if (reason == MobSpawnType.NATURAL && level.getLevel().noCollision(this, getBoundingBox().move(0.0, 6.0, 0.0)))
             setPos(getX(), getY() + 6.0, getZ());
+        Cargo cargo = cargoPool(level.getLevel()).getRandomValue(random).orElseThrow();
+        entityData.set(CARGO, cargo.ordinal());
+        if (cargo != Cargo.SLIME) return result;
         var slime = MonsterEntities.BLUE_SLIME.get().create(level.getLevel());
         if (slime != null) {
             slime.moveTo(getX(), getY() - 1.5, getZ(), getYRot(), 0.0F);
             slime.finalizeSpawn(level, difficulty, MobSpawnType.JOCKEY, null, null);
-            if (level.getLevel().addFreshEntity(slime)) slime.startRiding(this, true);
+            slime.startRiding(this, true);
         }
         return result;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        RawAnimation fly = RawAnimation.begin().thenLoop("move.fly");
+        controllers.add(new AnimationController<>(this, state -> state.setAndContinue(fly)));
     }
 
     @Override
@@ -53,18 +123,25 @@ public final class WindyBalloon extends BaseFlyingMonster {
                 return new BTNode() {
                     @Override
                     public BTStatus execute() {
-                        // AI 主动读风（不是风在推实体）：取**自己位置**的风向量，单位是方块/tick
                         Vec3 wind = WindField.windAt((ServerLevel) level(), position()).scale(0.27);
                         setDeltaMovement(wind.x, -0.025, wind.z);
-                        boolean slimeTouchingGround = getPassengers().stream().anyMatch(passenger -> passenger.isInWaterOrBubble() || passenger.isInLava()
-                                || !level().noCollision(passenger, passenger.getBoundingBox().move(0.0, -0.05, 0.0)));
-                        if (onGround() || slimeTouchingGround || isInWaterOrBubble() || isInLava() || level().getNearestPlayer(WindyBalloon.this, 4.0) != null)
+                        if (onGround() || cargoTouchesGround() || isInWaterOrBubble() || isInLava() || level().getNearestPlayer(WindyBalloon.this, 4.0) != null)
                             pop();
                         return BTStatus.RUNNING;
                     }
                 };
             }
         };
+    }
+
+    private boolean cargoTouchesGround() {
+        Entity passenger = getFirstPassenger();
+        if (cargo() == Cargo.SLIME) {
+            return passenger == null || passenger.isInWaterOrBubble() || passenger.isInLava()
+                    || !level().noCollision(passenger, passenger.getBoundingBox().move(0.0, -0.05, 0.0));
+        }
+        AABB box = AABB.ofSize(position().add(0, -1, 0), 1, 1, 1).move(0, -0.05, 0);
+        return !level().noCollision(this, box) || level().containsAnyLiquid(box);
     }
 
     @Override
@@ -87,7 +164,18 @@ public final class WindyBalloon extends BaseFlyingMonster {
             passenger.setPos(location);
             passenger.setDeltaMovement(getDeltaMovement());
         }
-        playSound(SoundEvents.SLIME_SQUISH_SMALL, 1.0F, 1.7F);
+        if (cargo() == Cargo.CHEST) {
+            ItemStack chest = new ItemStack(Items.CHEST);
+            var data = chest.getOrCreateTagElement("BlockEntityTag");
+            data.putString("LootTable", ModLootTables.WINDY_BALLOON.toString());
+            data.putLong("LootTableSeed", random.nextLong());
+            spawnAtLocation(chest, -1.0F);
+        } else if (cargo() == Cargo.BOULDER) {
+            BoulderEntity boulder = new BoulderEntity(level(), position().add(0, -1.5, 0), FunctionalBlocks.NORMAL_BOULDER.get().defaultBlockState());
+            boulder.setDeltaMovement(getDeltaMovement());
+            level().addFreshEntity(boulder);
+        }
+        playSound(getDeathSound(), 1.0F, 1.0F);
         discard();
     }
 

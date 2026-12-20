@@ -96,6 +96,7 @@ public final class ModDataGenerator {
                 SawmillRecipeProvider::new,
                 HardmodeAnvilRecipeProvider::new
         ));
+        generator.addProvider(server, new EliteRaidProvider(output));
         generator.addProvider(server, new ModDataMapProvider(output, lookup));
         generator.addProvider(server, new ModLootTableProvider(output));
         generator.addProvider(server, new ModRecipeSerializerTagsProvider(output, lookup, helper));

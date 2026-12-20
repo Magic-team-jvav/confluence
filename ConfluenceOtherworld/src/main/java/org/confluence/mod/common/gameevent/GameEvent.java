@@ -44,6 +44,11 @@ public interface GameEvent {
 
     void onEnd();
 
+    /// 事件结束后是否计入世界击败记录。存在失败结局的事件应返回本次结算结果。
+    default boolean completedSuccessfully() {
+        return true;
+    }
+
     boolean started();
 
     boolean forceStart();

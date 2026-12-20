@@ -11,7 +11,6 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.monster.slime.BaseSlime;
-import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.init.item.ArmorItems;
@@ -19,8 +18,8 @@ import org.confluence.mod.common.init.item.SwordItems;
 import org.jetbrains.annotations.Nullable;
 
 public class TownSlimeNPC extends BaseNPC {
-    public TownSlimeNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile profile) {
-        super(type, level, profile);
+    public TownSlimeNPC(EntityType<? extends BaseNPC> type, Level level) {
+        super(type, level);
         moveControl = new HopMoveControl(this);
     }
 

@@ -79,8 +79,8 @@ import org.confluence.mod.client.model.item.SparklingExplorerMapModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 import org.confluence.mod.client.renderer.block.*;
-import org.confluence.mod.client.renderer.entity.BatRenderer;
 import org.confluence.mod.client.renderer.entity.*;
+import org.confluence.mod.client.renderer.entity.BatRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.BestiaryEntryDisplayRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.SlimeZombieRenderer;
 import org.confluence.mod.client.renderer.entity.bullet.BulletRenderer;
@@ -369,6 +369,59 @@ public final class ModClientEvents {
         event.registerEntityRenderer(FLYING_PIGGY_BANK.get(), context -> new GeoNormalRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/summon/piggy_bank.geo.json"), Confluence.asResource("textures/entity/summon/piggy_bank.png"), Confluence.asResource("animations/entity/summon/piggy_bank.animation.json"))));
         event.registerEntityRenderer(RIDEABLE_SLIME.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_slime.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_slime.png"), Confluence.asResource("animations/entity/rideable/rideable_slime.animation.json"))).withScale(2.4F).setShadowRadius(0.35F));
         event.registerEntityRenderer(RIDEABLE_BEE.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_bee.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_bee.png"), Confluence.asResource("animations/entity/rideable/rideable_bee.animation.json"))).withScale(1.15F).setShadowRadius(0.35F));
+        event.registerEntityRenderer(MonsterEntities.VULTURE.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.VULTURE.getId())));
+        event.registerEntityRenderer(MonsterEntities.CLOWN.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.CLOWN.getId())));
+        event.registerEntityRenderer(MonsterEntities.SKELETON_ARCHER.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.ranged(c, MonsterEntities.SKELETON_ARCHER.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.FLOATY_GROSS.get(), FloatyGrossRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.MOTH.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.MOTH.getId())));
+        event.registerEntityRenderer(MonsterEntities.ANOMURA_FUNGUS.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.ANOMURA_FUNGUS.getId())));
+        event.registerEntityRenderer(MonsterEntities.ICHOR_STICKER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.ICHOR_STICKER.getId())));
+        event.registerEntityRenderer(MonsterEntities.GIANT_CURSED_SKULL.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.GIANT_CURSED_SKULL.getId())));
+        event.registerEntityRenderer(MonsterEntities.TORTURED_SOUL.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.TORTURED_SOUL.getId())));
+        event.registerEntityRenderer(MonsterEntities.GLIDER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.GLIDER.getId())));
+        event.registerEntityRenderer(MonsterEntities.NIGHTMARE.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.NIGHTMARE.getId())));
+        event.registerEntityRenderer(MonsterEntities.SNOWPER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.SNOWPER.getId())));
+        event.registerEntityRenderer(MonsterEntities.SNOW_CREEPER_GOLEM.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.SNOW_CREEPER_GOLEM.getId())));
+        event.registerEntityRenderer(MonsterEntities.SENIOR_WITCH.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.SENIOR_WITCH.getId())));
+        event.registerEntityRenderer(MonsterEntities.SHAPESHIFT_WITCH.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.SHAPESHIFT_WITCH.getId())));
+        event.registerEntityRenderer(MonsterEntities.DEMONIZED_WITCH.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.DEMONIZED_WITCH.getId())));
+        event.registerEntityRenderer(MonsterEntities.FLYING_BROOM.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.FLYING_BROOM.getId())));
+        event.registerEntityRenderer(MonsterEntities.BOUNCY_WITCH.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.BOUNCY_WITCH.getId())));
+        event.registerEntityRenderer(MonsterEntities.BERSERK_CAULDRON.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.BERSERK_CAULDRON.getId())));
+        event.registerEntityRenderer(MonsterEntities.ARCH_ILLAGER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.ARCH_ILLAGER.getId())));
+        event.registerEntityRenderer(MonsterEntities.ICEOLOGER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.ICEOLOGER.getId())));
+        event.registerEntityRenderer(MonsterEntities.GEOMANCER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.GEOMANCER.getId())));
+        event.registerEntityRenderer(MonsterEntities.RAID_ILLUSIONER.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.ranged(c, MonsterEntities.RAID_ILLUSIONER.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.USURPER.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.ranged(c, MonsterEntities.USURPER.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.MOUNTAINEER.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.MOUNTAINEER.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.MOUNTAINEER_GOLDEN.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.MOUNTAINEER_GOLDEN.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.MOUNTAINEER_DIAMOND.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.MOUNTAINEER_DIAMOND.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.ROYAL_GUARD.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.ROYAL_GUARD.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.AIR_RAIDER.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.ranged(c, MonsterEntities.AIR_RAIDER.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.VINDICATOR_DIAMOND.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.VINDICATOR_DIAMOND.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.VINDICATOR_GOLDEN.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.VINDICATOR_GOLDEN.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.PILLAGER_DIAMOND.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.ranged(c, MonsterEntities.PILLAGER_DIAMOND.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.PILLAGER_GOLDEN.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.ranged(c, MonsterEntities.PILLAGER_GOLDEN.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.ENCHANTER.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.ENCHANTER.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.NAVIGATOR.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.NAVIGATOR.getId()), "LeftArm", "RightArm"));
+        event.registerEntityRenderer(MonsterEntities.RAINBOW_SLIME.get(), c -> new WeatherSlimeRenderer(c, true));
+        event.registerEntityRenderer(MonsterEntities.UMBRELLA_SLIME.get(), c -> new WeatherSlimeRenderer(c, false));
+        event.registerEntityRenderer(NpcEntities.LIAISON.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/liaison")));
+        event.registerEntityRenderer(NpcEntities.SANTA_CLAUS.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/santa_claus")));
+        event.registerEntityRenderer(RIDEABLE_GLIDER.get(), c -> new MountGeoRenderer<>(c, new ExplicitGeoModel<>(
+                Confluence.asResource("geo/entity/rideable/glider.geo.json"), Confluence.asResource("textures/entity/rideable/glider.png"),
+                Confluence.asResource("animations/entity/rideable/glider.animation.json"))));
+        event.registerEntityRenderer(RIDEABLE_BASILISK.get(), c -> new MountGeoRenderer<>(c, new ExplicitGeoModel<>(
+                Confluence.asResource("geo/entity/rideable/rideable_basilisk.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_basilisk.png"),
+                Confluence.asResource("animations/entity/rideable/rideable_basilisk.animation.json"))));
+        event.registerEntityRenderer(GEOMANCER_PILLAR.get(), GeomancerPillarRenderer::new);
+        event.registerEntityRenderer(HOSTILE_ICHOR_STREAM.get(), NoopRenderer::new);
+        event.registerEntityRenderer(GIANT_SKULL_SHADOWFLAME.get(), NoopRenderer::new);
+        event.registerEntityRenderer(WITCH_CURSE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(DEMON_RAY.get(), NoopRenderer::new);
+        event.registerEntityRenderer(POLYMORPH_RAY.get(), NoopRenderer::new);
+        event.registerEntityRenderer(HAPPY_BOMB.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(HAPPY_BOMB.getId())));
+        event.registerEntityRenderer(MonsterEntities.CHATTERING_TEETH_BOMB.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.CHATTERING_TEETH_BOMB.getId())));
         event.registerEntityRenderer(RIDEABLE_UNICORN.get(), context -> new MountGeoRenderer<>(context, new UnicornMountModel()));
         event.registerEntityRenderer(RIDEABLE_LAVA_SHARK.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/lava_shark.geo.json"), Confluence.asResource("textures/entity/rideable/lava_shark.png"), Confluence.asResource("animations/entity/rideable/lava_shark.animation.json"))));
         event.registerEntityRenderer(BOMB_ENTITY.get(), BaseBombEntityRenderer::new);
@@ -953,6 +1006,9 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.GRANITE_GOLEM.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.GRANITE_GOLEM.getId(), false, 1.3F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.HOPLITE.get(), c -> new GeoNormalRenderer<>(c, new HopliteModel(c)));
         event.registerEntityRenderer(MonsterEntities.DESERT_SPIRIT.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.DESERT_SPIRIT.getId(), false, 1.0F, 0.0F));
+        event.registerEntityRenderer(NpcEntities.PIRATE.get(), c -> new VanillaHumanoidRenderer<>(c,
+                VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/npc/pirate.geo.json"),
+                        Confluence.asResource("textures/entity/npc/pirate.png")), "Left Arm", "Right Arm"));
         event.registerEntityRenderer(MonsterEntities.WALL_CREEPER.get(), c -> ModClientConfigs.ENABLE_NON_SPIDER_MODEL.get()
                 ? new ReplacedSpiderRenderer<>(c, "spider", MonsterEntities.WALL_CREEPER.get())
                 : new ClimbingSpiderRenderer(c, "wall_creeper"));
@@ -973,7 +1029,7 @@ public final class ModClientEvents {
                 VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/gnome.geo.json"), Confluence.asResource("textures/entity/monster/gnome.png"))));
         event.registerEntityRenderer(MonsterEntities.ANGRY_NIMBUS.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANGRY_NIMBUS.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.RED_DEVIL.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.RED_DEVIL.getId(), false, 1.0F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.WINDY_BALLOON.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.WINDY_BALLOON.getId(), false, 1.0F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.WINDY_BALLOON.get(), WindyBalloonRenderer::new);
         event.registerEntityRenderer(MonsterEntities.OLD_SHAKING_CHEST.get(), OldShakingChestRenderer::new);
         event.registerEntityRenderer(MonsterEntities.CLUMSY_BALLOON_SLIME.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.ANGRY_TUMBLER.get(), c -> new GeoNormalRenderer<>(c, new AngryTumblerModel(), false, 1.0F, 0.0F));
@@ -1105,6 +1161,7 @@ public final class ModClientEvents {
             PlayerRenderer playerRenderer = event.getSkin(skin);
             if (playerRenderer != null) {
                 playerRenderer.addLayer(new BirdNestLayer(playerRenderer));
+                playerRenderer.addLayer(new ClawWeaponLayer(playerRenderer));
                 boolean slim = skin == PortEntityRenderersEvent.AddLayers.Model.SLIM;
                 playerRenderer.addLayer(new PetrifiedPlayerLayer(playerRenderer,
                         event.getEntityModels().bakeLayer(slim ? PetrifiedPlayerLayer.SLIM : PetrifiedPlayerLayer.WIDE), slim));

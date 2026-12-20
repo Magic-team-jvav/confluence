@@ -27,6 +27,7 @@ import org.confluence.mod.common.entity.npc.chat.ChatManager;
 import org.confluence.mod.common.entity.npc.dialog.NPCDialogLoader;
 import org.confluence.mod.common.entity.npc.mood.MoodData;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeList;
+import org.confluence.mod.common.gameevent.EliteRaidRules;
 import org.confluence.mod.common.init.ModCommands;
 import org.confluence.mod.common.init.ModRecipes;
 import org.confluence.mod.common.init.ModTags;
@@ -97,6 +98,7 @@ public final class GameEvents {
     @PortSubscribeEvent
     private static void addReloadListener(AddReloadListenerEvent event) {
         event.addListener(AchievementOffset.Loader.getInstance());
+        event.addListener(new EliteRaidRules.Loader());
         event.addListener(NPCDialogLoader.getInstance());
         event.addListener(NPCNames.Loader.getInstance());
         event.addListener(ChatManager.getLoader());

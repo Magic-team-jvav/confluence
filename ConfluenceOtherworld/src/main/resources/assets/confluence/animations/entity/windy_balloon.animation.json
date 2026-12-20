@@ -1,10 +1,30 @@
 {
     "format_version": "1.8.0",
     "animations": {
-        "idle": {
+        "move.fly": {
             "loop": true,
-            "animation_length": 1,
-            "bones": {}
+            "animation_length": 1.4,
+            "bones": {
+                "balloon": {
+                    "position": {
+                        "0.0": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "0.7": [
+                            0,
+                            1,
+                            0
+                        ],
+                        "1.4": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            }
         }
     }
 }

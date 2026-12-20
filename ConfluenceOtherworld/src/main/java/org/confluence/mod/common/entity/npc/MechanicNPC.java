@@ -3,13 +3,20 @@ package org.confluence.mod.common.entity.npc;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.boss.DestroyerPart;
 import org.confluence.mod.common.entity.boss.MechanicalBoss;
 import org.confluence.mod.common.entity.boss.SkeletronPrimeArm;
-import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
+import org.confluence.mod.common.entity.projectile.BoomerangProjectile;
 import org.confluence.mod.common.init.ModEffects;
+import org.confluence.mod.common.init.entity.ModEntities;
+import org.confluence.mod.common.init.item.BoomerangItems;
 import org.confluence.mod.network.s2c.EmpPulsePacketS2C;
 import org.mesdag.portlib.network.PortPacketDistributor;
 
@@ -45,8 +52,8 @@ public class MechanicNPC extends BaseNPC {
         }
     }
 
-    public MechanicNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
-        super(type, level, combatProfile);
+    public MechanicNPC(EntityType<? extends BaseNPC> type, Level level) {
+        super(type, level);
     }
 
     @Override
@@ -60,5 +67,27 @@ public class MechanicNPC extends BaseNPC {
         if (isRemoved()) {
             NPCSpawner.INSTANCE.forgetNPC(this);
         }
+    }
+
+    @Override
+    protected Item defenseWeapon() {
+        return BoomerangItems.COMBAT_WRENCH.get();
+    }
+
+    /// @param returnSpeed  回程速度（格/刻）
+    /// @param forwardTicks 去程时间（刻）
+    /// @param penetration  穿透次数
+    /// @param spread       投射散布系数
+    public record Balance(float returnSpeed, int forwardTicks, int penetration,
+                          float spread) implements CreatureAttributeBuilder.NpcBalance {}
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        Balance balance = npcBalance(Balance.class);
+        BoomerangProjectile projectile = new BoomerangProjectile(ModEntities.BOOMERANG_PROJECTILE.get(), this.level());
+        projectile.configure(this, BoomerangItems.COMBAT_WRENCH.toStack(), values.damage(), balance.returnSpeed(), balance.forwardTicks(), balance.penetration());
+        Vec3 direction = target.aim(this).subtract(projectile.position());
+        projectile.shoot(direction.x, direction.y, direction.z, (float) values.projectileSpeed(), balance.spread());
+        this.level().addFreshEntity(projectile);
     }
 }

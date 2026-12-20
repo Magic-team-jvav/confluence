@@ -29,13 +29,15 @@ import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.data.AnglerQuestLoader;
 import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
-import org.confluence.mod.common.entity.npc.ai.NPCCombatProfile;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
+import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
+import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
+import org.confluence.mod.common.init.item.ConsumableItems;
 import org.confluence.mod.network.s2c.OpenAnglerDialogPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
 import org.mesdag.portlib.network.PortPacketDistributor;
 
 import java.util.EnumSet;
-
 /// 渔夫 NPC —— 每日钓鱼任务。
 /// 自然生成于海洋时处于躺下（睡眠）状态，玩家交互后唤醒。
 public class AnglerNPC extends BaseNPC implements IEntityAdditionalSpawnData {
@@ -44,8 +46,8 @@ public class AnglerNPC extends BaseNPC implements IEntityAdditionalSpawnData {
 
     private Vec3 driftDir = Vec3.ZERO;
 
-    public AnglerNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
-        super(type, level, combatProfile);
+    public AnglerNPC(EntityType<? extends BaseNPC> type, Level level) {
+        super(type, level);
     }
 
     @Override
@@ -260,5 +262,15 @@ public class AnglerNPC extends BaseNPC implements IEntityAdditionalSpawnData {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean(WAKE_UP_KEY, isWakeUp());
+    }
+
+    @Override
+    protected Item defenseWeapon() {
+        return ConsumableItems.FROST_DAGGERFISH.get();
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        throwWeapon(target, values, ConsumableItems.FROST_DAGGERFISH.toStack(), NPCProjectileEffects.NONE);
     }
 }

@@ -225,6 +225,12 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> DIMENSIONAL_OVERLAP = register("dimensional_overlap", "维度重叠", id -> new DimensionalOverlapEffect()
             .addAttributeModifier(ConfluenceMagicLib.VOID_EROSION_DELTA, id, ADD_VALUE, i -> i <= 0 ? -128.0f : -220.0f));
 
+    public static final RegistryObject<MobEffect> SILVERFISH_FORM = register("silverfish_form", "蠹虫形态", id -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x919191)
+            .addAttributeModifier(Attributes.SCALE, id, -0.8, ADD_MULTIPLIED_TOTAL));
+    public static final RegistryObject<MobEffect> RAID_ENCHANTMENT = register("raid_enchantment", "劫掠附魔", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xAB57D5)
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, id, 0.5, ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(Attributes.ATTACK_DAMAGE, id, 0.5, ADD_MULTIPLIED_TOTAL));
+
     private static double exquisitelyStuffed(int v, double v0, double v1, double v2) {
         if (v == 1) return v1;
         if (v == 2) return v2;

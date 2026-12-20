@@ -49,6 +49,8 @@ public final class ChestSubProvider implements LootTableSubProvider {
         LootPoolSingletonContainer.Builder<?> manaEnchantedBookBuilder = LootItem.lootTableItem(Items.BOOK)
                 .apply(manaEnchantment());
 
+        // TODO 按奖励清单补充大风气球怪的宝箱内容。
+        output.accept(ModLootTables.WINDY_BALLOON, LootTable.lootTable());
         output.accept(Confluence.asResource("chests/surface_chests"), initialWorldSurfaceCommon()
                 .withPool(LootPool.lootPool()
                         .add(LootItem.lootTableItem(SwordItems.UMBRELLA))

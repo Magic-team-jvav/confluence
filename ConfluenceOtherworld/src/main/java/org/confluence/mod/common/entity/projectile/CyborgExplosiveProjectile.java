@@ -93,4 +93,5 @@ public class CyborgExplosiveProjectile extends NPCWeaponProjectile {
         entityData.set(MODE, tag.getInt("Mode"));
         settled = tag.getBoolean("Settled");
     }
+
 }

@@ -142,6 +142,18 @@ public class NPCDialogScreen extends Screen {
                 onClose();
             }).build());
             addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+        } else if (npc.getType() == NpcEntities.LIAISON.get()) {
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+            if (canTrade)
+                addRenderableWidget(Button.builder(Component.translatable("gui.confluence.shop"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.TRADE)).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.elite_raid.banner"), button -> {
+                OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.PLACE_BANNER);
+                onClose();
+            }).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.elite_raid.start"), button -> {
+                OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.START_RAID);
+                onClose();
+            }).build());
         } else if (npc instanceof NurseNPC) {
             addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
             addRenderableWidget(Button.builder(Component.translatable("gui.confluence.heal"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.HEAL)).build());

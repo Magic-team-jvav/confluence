@@ -16,6 +16,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -53,14 +54,8 @@ import org.confluence.mod.common.data.saved.Bestiary;
 import org.confluence.mod.common.data.saved.HouseHandler;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.boss.Skeletron;
-import org.confluence.mod.common.entity.npc.AnglerNPC;
-import org.confluence.mod.common.entity.npc.BaseNPC;
-import org.confluence.mod.common.entity.npc.OldManNPC;
-import org.confluence.mod.common.entity.npc.TravelingMerchantNPC;
-import org.confluence.mod.common.gameevent.GameEventSystem;
-import org.confluence.mod.common.gameevent.GoblinArmyGameEvent;
-import org.confluence.mod.common.gameevent.PartyGameEvent;
-import org.confluence.mod.common.gameevent.SolarEclipseGameEvent;
+import org.confluence.mod.common.entity.npc.*;
+import org.confluence.mod.common.gameevent.*;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -103,6 +98,7 @@ public enum NPCSpawner implements IGlobalData {
     private final Map<GlobalPos, DungeonResident> dungeonResidents = new Object2ObjectOpenHashMap<>();
     private Map<Region, Reference2BooleanMap<EntityType<?>>> deceasedResidents = new Object2ObjectOpenHashMap<>();
     /// 已解锁职业回归时无需再次满足首次到访条件。
+    private boolean raidWon;
     private Set<EntityType<?>> npcSpawned = new ReferenceOpenHashSet<>();
     private boolean isAdvancedCombatTechniquesUsed = false; // 先进战斗技术
     private boolean isAdvancedCombatTechniquesVolumeTwoUsed = false; // 先进战斗技术：卷二
@@ -325,6 +321,7 @@ public enum NPCSpawner implements IGlobalData {
         }
         if (tag.contains("DeceasedResidents"))
             PortDataResultExtension.ifSuccess(DECEASED_RESIDENTS_CODEC.parse(NbtOps.INSTANCE, tag.get("DeceasedResidents")), result -> this.deceasedResidents = new Object2ObjectOpenHashMap<>(result));
+        raidWon = tag.getBoolean("RaidWon");
         PortDataResultExtension.ifSuccess(NPC_SPAWNED_CODEC.parse(NbtOps.INSTANCE, tag.get("NpcSpawned")), result -> this.npcSpawned = new ReferenceOpenHashSet<>(result));
         this.isAdvancedCombatTechniquesUsed = tag.getBoolean("AdvancedCombatTechniquesUsed");
         this.isAdvancedCombatTechniquesVolumeTwoUsed = tag.getBoolean("AdvancedCombatTechniquesVolumeTwoUsed");
@@ -349,6 +346,7 @@ public enum NPCSpawner implements IGlobalData {
         // 旧的职业标记没有居民 UUID，不能据此判断死亡或搬迁。
         tag.remove("NpcAlive");
         PortDataResultExtension.ifSuccess(DECEASED_RESIDENTS_CODEC.encodeStart(NbtOps.INSTANCE, deceasedResidents), nbt -> tag.put("DeceasedResidents", nbt));
+        tag.putBoolean("RaidWon", raidWon);
         PortDataResultExtension.ifSuccess(NPC_SPAWNED_CODEC.encodeStart(NbtOps.INSTANCE, npcSpawned), nbt -> tag.put("NpcSpawned", nbt));
         tag.putBoolean("AdvancedCombatTechniquesUsed", isAdvancedCombatTechniquesUsed);
         tag.putBoolean("AdvancedCombatTechniquesVolumeTwoUsed", isAdvancedCombatTechniquesVolumeTwoUsed);
@@ -366,6 +364,7 @@ public enum NPCSpawner implements IGlobalData {
         deceasedResidents.clear();
         removalNotified.clear();
         dungeonResidents.clear();
+        raidWon = false;
         npcSpawned.clear();
         lastHomelessArrivalDay = Long.MIN_VALUE;
         this.isAdvancedCombatTechniquesUsed = false;
@@ -392,6 +391,8 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     public void checkNpcRespawn(ServerLevel level) {
+        if (!raidWon)
+            raidWon = level.getServer().getPlayerList().getPlayers().stream().anyMatch(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.RAID_WIN)) > 0);
         if (ModUtils.shouldDenyNatureSpawn()) return;
         Set<Region> processedRegions = new ObjectOpenHashSet<>();
         List<ServerPlayer> players = level.players();
@@ -510,11 +511,16 @@ public enum NPCSpawner implements IGlobalData {
     public boolean spawnAtPos(ServerLevel level, BlockPos pos, EntityType<?> entityType) {
         if (!DevelopmentSpawnPolicy.allowsAutomaticSpawn(entityType) || !canAutomaticallyReturn(new Region(pos), entityType))
             return false;
+        if (entityType == NpcEntities.PIRATE.get() && !KillBoard.INSTANCE.isDefeated(PirateInvasionGameEvent.KEY))
+            return false;
+        if (entityType == NpcEntities.LIAISON.get() && !raidWon) return false;
+        if (entityType == NpcEntities.SANTA_CLAUS.get() && !SantaClausNPC.canMoveIn()) return false;
         if (isNpcAlreadyPresent(level, pos, entityType)) return false;
         if (!(entityType.create(level) instanceof BaseNPC npc)) return false;
         // 普通城镇刷新使用醒姿尺寸定位，不能在加入世界后才改变碰撞箱。
         if (npc instanceof AnglerNPC angler) angler.setWakeUp(true);
         Optional<HouseArrival> arrival = NpcEntities.isVisitor(entityType) ? Optional.empty() : HouseArrival.find(level, pos, npc);
+        if (arrival.isEmpty() && NpcEntities.requiresVacantHouse(entityType)) return false;
         Optional<BlockPos> safePos = arrival.map(HouseArrival::position);
         boolean starter = entityType == NpcEntities.GUIDE.get()
                 || (entityType == NpcEntities.PARTY_GIRL.get() && ModSecretSeeds.DRUNK_WORLD.match(level.getServer()));
@@ -693,6 +699,10 @@ public enum NPCSpawner implements IGlobalData {
         } else if (player.getRandom1211().nextInt(40) == 0 && residents.count(region, type -> !NpcEntities.isVisitor(type), true) >= 20) {
             candidates.add(NpcEntities.PARTY_GIRL.get());
         }
+        if (KillBoard.INSTANCE.isDefeated(PirateInvasionGameEvent.KEY))
+            candidates.add(NpcEntities.PIRATE.get());
+        if (raidWon) candidates.add(NpcEntities.LIAISON.get());
+        if (SantaClausNPC.canMoveIn()) candidates.add(NpcEntities.SANTA_CLAUS.get());
         if (ModUtils.isHardmode()) candidates.add(NpcEntities.TRUFFLE.get());
         if (KillBoard.INSTANCE.isAnyMechBossDefeated())
             candidates.add(NpcEntities.STEAMPUNKER.get());

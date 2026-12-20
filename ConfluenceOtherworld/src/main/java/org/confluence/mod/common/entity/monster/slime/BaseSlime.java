@@ -59,6 +59,11 @@ public class BaseSlime extends BaseMonster implements BossOwnedEntity {
     private float squish;
     private float targetSquish;
 
+    /// 模型与外壳共用的 ARGB 乘色，白色保留贴图原色。
+    public int getTintColor() {
+        return -1;
+    }
+
     public boolean isFullBright() {
         return false;
     }

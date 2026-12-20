@@ -158,6 +158,7 @@ public final class ItemGroupLanguageSubProvider {
         language.add("itemGroup.confluence.loot_gifts", "Loot & Gifts", "战利品与礼物");
         language.add("itemGroup.confluence.magic_robes", "Magic Robes", "魔法长袍");
         language.add("itemGroup.confluence.marble_bricks", "Marble Bricks", "大理石砖");
+        language.add("itemGroup.confluence.elite_raid_entity", "Elite Raid", "精锐劫掠");
         language.add("itemGroup.confluence.martian_entity", "Martian", "火星暴乱");
         language.add("itemGroup.confluence.mercenary_armor", "Mercenary Armor", "雇佣兵盔甲");
         language.add("itemGroup.confluence.metal_materials", "Metal Materials", "金属材料");

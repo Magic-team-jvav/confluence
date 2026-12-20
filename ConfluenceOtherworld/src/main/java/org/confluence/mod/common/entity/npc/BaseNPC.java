@@ -11,10 +11,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -37,7 +40,10 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
@@ -52,6 +58,7 @@ import org.confluence.mod.common.data.saved.Bestiary;
 import org.confluence.mod.common.data.saved.HouseHandler;
 import org.confluence.mod.common.data.spawner.HouseArrival;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.npc.ai.*;
 import org.confluence.mod.common.entity.npc.chat.ChatLine;
 import org.confluence.mod.common.entity.npc.chat.ChatManager;
@@ -63,9 +70,15 @@ import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeList;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeMenu;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeOffer;
+import org.confluence.mod.common.entity.projectile.BaseBulletEntity;
+import org.confluence.mod.common.entity.projectile.NPCWeaponProjectile;
+import org.confluence.mod.common.entity.projectile.arrow.BaseArrowEntity;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSecretSeeds;
+import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.entity.NpcEntities;
+import org.confluence.mod.common.init.gun.GunSounds;
+import org.confluence.mod.common.init.item.GunItems;
 import org.confluence.mod.common.menu.NPCReforgeMenu;
 import org.confluence.mod.common.menu.NPCServiceMenu;
 import org.confluence.mod.network.s2c.OpenNPCDialogPacketS2C;
@@ -94,7 +107,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     private static final UUID SKYBLOCK_ATTACK_MODIFIER = PortAttributeModifier.rl2uuid(Confluence.asResource("skyblock_town_attack"));
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
-    private static final RawAnimation TAX_COLLECTOR_ATTACK = RawAnimation.begin().thenPlay("attack");
     /// 心情值达到该值时购买价格已触底，对应“尽可能快乐”。
     private static final int HAPPIEST_MOOD = 134;
 
@@ -132,17 +144,19 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     @Nullable
     private Player interactingPlayer;
     private int dialogExpiresAt;
-    private final NPCCombatProfile combatProfile;
+    private final CreatureAttributeBuilder.Definition registration;
     // 停止战斗或受击后，延迟五秒才开始自然回血。
     private static final int HEALTH_REGEN_COMBAT_DELAY = 100;
     private double healthRegenerationProgress;
     private int healthRegenerationDelay;
 
-    public BaseNPC(EntityType<? extends BaseNPC> type, Level level, NPCCombatProfile combatProfile) {
+    public BaseNPC(EntityType<? extends BaseNPC> type, Level level) {
         super(type, level);
         this.mood = new NPCMood(type);
-        this.combatProfile = combatProfile;
-        applyProfileAttributes();
+        registration = ModEntities.creatureAttributes(type);
+        if (registration == null || registration.npc() == null)
+            throw new IllegalStateException("Missing NPC attributes for " + type);
+        applySkyblockModifier();
         setHealth(getMaxHealth());
         ensureFixedWeapon();
         setPathfindingMalus(BlockPathTypes.DANGER_FIRE, -1.0F);
@@ -537,9 +551,81 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return isAlive() && entityData.get(DATA_HAS_COMBAT_TARGET);
     }
 
-    /// 返回注册项为该 NPC 固定的自卫方式和默认数值。
-    public NPCCombatProfile getCombatProfile() {
-        return combatProfile;
+    /// 每刻最大转向角度，与原版弓箭攻击目标的转向速度一致。
+    private static final float COMBAT_TURN_SPEED = 30.0F;
+    private int aimTick = -1;
+    private float combatYaw;
+    private float combatPitch;
+
+    /// 后撤时仍朝向受击部位。只有本刻能完成水平和俯仰转向时才允许出手。
+    public boolean aimAt(Vec3 point) {
+        Vec3 delta = point.subtract(getEyePosition());
+        float yaw = delta.horizontalDistanceSqr() < 1.0E-6 ? yBodyRot : (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance()));
+        float yawStep = Mth.wrapDegrees(yaw - yBodyRot);
+        float pitchStep = pitch - getXRot();
+        combatYaw = yBodyRot + Mth.clamp(yawStep, -COMBAT_TURN_SPEED, COMBAT_TURN_SPEED);
+        combatPitch = getXRot() + Mth.clamp(pitchStep, -COMBAT_TURN_SPEED, COMBAT_TURN_SPEED);
+        aimTick = tickCount;
+        applyCombatRotation();
+        return Math.abs(yawStep) <= COMBAT_TURN_SPEED && Math.abs(pitchStep) <= COMBAT_TURN_SPEED;
+    }
+
+    private void applyCombatRotation() {
+        setYHeadRot(combatYaw);
+        setYBodyRot(combatYaw);
+        setXRot(combatPitch);
+    }
+
+    /// 同一职业的不同实体类型可以配置不同的自卫数值。
+    public final CreatureAttributeBuilder.NpcStats npcStats() {
+        return registration.npc();
+    }
+
+    protected final <T extends CreatureAttributeBuilder.NpcBalance> T npcBalance(Class<T> type) {
+        if (!type.isInstance(npcStats().balance()))
+            throw new IllegalStateException("Missing " + type.getName() + " for " + getType());
+        return type.cast(npcStats().balance());
+    }
+
+    public final NPCCombatValues combatValues() {
+        return NPCCombatValues.resolve(this);
+    }
+
+    /// 每秒自然回复量，数据包优先。
+    public final double healthRegeneration() {
+        return creatureDefinition().behavior().healthRegenerationOr(npcStats().healthRegeneration());
+    }
+
+    /// 自卫时展示的武器，可随世界进度切换。
+    protected Item defenseWeapon() {
+        return Items.AIR;
+    }
+
+    /// 近战职业在准备攻击时停止后撤。
+    public boolean holdsGround() {
+        return false;
+    }
+
+    /// 每轮进入前摇时调用一次，供职业同步起手动作。
+    public void beginAttack() {}
+
+    /// 由自卫目标在完成瞄准和前摇后调用，非战斗居民没有出手动作。
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {}
+
+    /// 连射默认重复首发动作，混合弹种的职业可单独实现后续出手。
+    public void performFollowUp(NPCCombatTarget target, NPCCombatValues values) {
+        performAttack(target, values);
+    }
+
+    protected final void throwWeapon(NPCCombatTarget target, NPCCombatValues values, ItemStack item, ResourceLocation effect) {
+        throwWeapon(target, values, item, effect, NPCWeaponProjectile.DEFAULT_LIFETIME_TICKS);
+    }
+
+    /// 投掷虚拟弹药，寿命以刻计。
+    protected final void throwWeapon(NPCCombatTarget target, NPCCombatValues values, ItemStack item, ResourceLocation effect, int lifetime) {
+        var projectile = new NPCWeaponProjectile(this, item, values.damage(), effect, lifetime);
+        target.shoot(this, projectile, values.projectileSpeed(), 1);
     }
 
     /// 按注册默认值或数据包覆盖累计自然恢复，支持低于每秒 1 点的精确速率。
@@ -558,7 +644,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             healthRegenerationProgress = 0;
             return;
         }
-        healthRegenerationProgress += combatProfile.healthRegeneration(this) / 20.0;
+        healthRegenerationProgress += healthRegeneration() / 20.0;
         int amount = (int) healthRegenerationProgress;
         if (amount <= 0) return;
         heal(Math.min(getMaxHealth() - getHealth(), amount));
@@ -570,9 +656,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return CreatureDefinition.get(getType());
     }
 
-    /// 恢复注册项规定的固有武器，并处理困难模式武器切换。
+    /// 恢复职业固有武器，并处理困难模式武器切换。
     private void ensureFixedWeapon() {
-        net.minecraft.world.item.Item weapon = combatProfile.weapon().apply(this);
+        Item weapon = defenseWeapon();
         if (getMainHandItem().is(weapon)) return;
         setItemSlot(EquipmentSlot.MAINHAND, weapon == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(weapon));
         setDropChance(EquipmentSlot.MAINHAND, 0);
@@ -583,28 +669,33 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         float oldHealth = getHealth();
         float oldMaxHealth = getMaxHealth();
         boolean wasFullHealth = Math.abs(oldHealth - oldMaxHealth) < 0.001F;
-        applyProfileAttributes();
+        restoreRegisteredAttributes();
         CreatureDefinition.applyAttributes(this);
         setHealth(wasFullHealth ? getMaxHealth() : Math.min(oldHealth, getMaxHealth()));
     }
 
     /// 将注册 profile 中的全部实体属性默认值写入属性实例。
-    private void applyProfileAttributes() {
+    private void restoreRegisteredAttributes() {
         UUID obsoleteModifier = PortAttributeModifier.rl2uuid(Confluence.asResource("game_phase_modifier"));
         removeAttributeModifier(Attributes.MAX_HEALTH, obsoleteModifier);
-        NPCCombatProfile.AttributesDefaults defaults = combatProfile.attributes();
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(defaults.maxHealth());
+        var defaults = registration.attributes();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(defaults.getBaseValue(Attributes.MAX_HEALTH));
         AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
-        attack.setBaseValue(defaults.attackDamage());
+        attack.setBaseValue(defaults.getBaseValue(Attributes.ATTACK_DAMAGE));
+        getAttribute(Attributes.ARMOR).setBaseValue(defaults.getBaseValue(Attributes.ARMOR));
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(defaults.getBaseValue(Attributes.MOVEMENT_SPEED));
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(defaults.getBaseValue(Attributes.FOLLOW_RANGE));
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(defaults.getBaseValue(Attributes.KNOCKBACK_RESISTANCE));
+        applySkyblockModifier();
+    }
+
+    private void applySkyblockModifier() {
+        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
         // 天空之岛：城镇 NPC 攻击力 +50%（wiki 另有的攻速加成暂未建模）。
         attack.removeModifier(SKYBLOCK_ATTACK_MODIFIER);
         if (level() instanceof ServerLevel serverLevel && ModSecretSeeds.SKYBLOCK.match(serverLevel)) {
             attack.addPermanentModifier(new AttributeModifier(SKYBLOCK_ATTACK_MODIFIER, "Skyblock town attack", 0.5, AttributeModifier.Operation.MULTIPLY_BASE));
         }
-        getAttribute(Attributes.ARMOR).setBaseValue(defaults.armor());
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(defaults.movementSpeed());
-        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(defaults.followRange());
-        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(defaults.knockbackResistance());
     }
 
     /// 移除旧版 NPC 阶段属性修饰器；属性不存在时安全跳过。
@@ -790,7 +881,11 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         super.tick();
         if (!level().isClientSide) {
             LivingEntity target = getTarget();
-            entityData.set(DATA_HAS_COMBAT_TARGET, isAlive() && target != null && target.isAlive() && !target.isRemoved());
+            boolean aiming = aimTick == tickCount && isAlive() && target != null && target.isAlive() && !target.isRemoved();
+            if (aiming) applyCombatRotation();
+            entityData.set(DATA_HAS_COMBAT_TARGET, aiming);
+        } else if (hasCombatTarget()) {
+            setYBodyRot(getYHeadRot());
         }
         if (!level().isClientSide && tickCount % 100 == 0) NPCSpawner.INSTANCE.trackNPC(this);
         if (chatDisplayTicks > 0 && --chatDisplayTicks == 0) setCurrentChat(null);
@@ -833,8 +928,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "movement", 5, state -> {
-            if (getType() == NpcEntities.TAX_COLLECTOR.get() && hasCombatTarget() && swinging)
-                return state.setAndContinue(TAX_COLLECTOR_ATTACK);
             return state.setAndContinue(state.isMoving() && !isSleeping() && !isSittingInChair() ? WALK : IDLE);
         }));
     }
@@ -950,5 +1043,38 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             }
         }
         super.remove(reason);
+    }
+
+    /// 执行不叠加手持物品属性的固定伤害近战，避免固有武器重复计算伤害。
+    public void melee(NPCCombatTarget target, NPCCombatValues values) {
+        if (target.hitbox().hurt(damageSources().mobAttack(this), values.damage())) {
+            target.owner().knockback(0.3, getX() - target.hitbox().getX(), getZ() - target.hitbox().getZ());
+        }
+        swing(InteractionHand.MAIN_HAND);
+    }
+
+    /// 发射不消耗物品的基础枪弹，并沿用枪弹轨迹、伤害类型和客户端表现。
+    public void shootBullet(NPCCombatTarget target, NPCCombatValues values) {
+        shootBullet(target, values.damage(), values.projectileSpeed());
+    }
+
+    /// 使用给定伤害和速度创建一枚不消耗物品的基础枪弹。
+    public void shootBullet(NPCCombatTarget target, float damage, double speed) {
+        BaseBulletEntity bullet = new BaseBulletEntity(this, GunItems.MUSKET_BULLET.toStack());
+        bullet.setDamage(damage);
+        bullet.setPenetrate(0);
+        Vec3 velocity = target.aim(this).subtract(bullet.position()).normalize().scale(speed);
+        bullet.setInitialVelocity(velocity);
+        if (level().addFreshEntity(bullet))
+            playSound(GunSounds.getSound(getMainHandItem()), 1, 1);
+    }
+
+    /// 发射使用公共泰拉箭实体的箭矢；向导在困难模式下可将其点燃。
+    public void shootArrow(NPCCombatTarget target, NPCCombatValues values, boolean flaming) {
+        AbstractArrow arrow = new BaseArrowEntity(ModEntities.BASE_ARROW.get(), this, new ItemStack(Items.ARROW), getMainHandItem());
+        arrow.setBaseDamage(values.damage() / values.projectileSpeed());
+        if (flaming) arrow.igniteForSeconds(5);
+        target.shoot(this, arrow, values.projectileSpeed(), 1);
+        playSound(SoundEvents.ARROW_SHOOT, 1, 1);
     }
 }

@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.EventHooks;
+import org.confluence.mod.common.gameevent.LanternNightGameEvent;
 import org.jetbrains.annotations.Nullable;
 
 /// 处理 Boss 的生成检查和参战登记。调用前由召唤来源确定落点和使用条件。
@@ -21,9 +22,11 @@ public final class BossSummons {
             boss.discard();
             return false;
         }
-        if (summoner != null && boss instanceof BaseBoss baseBoss)
+        if (summoner != null && boss instanceof BaseBoss baseBoss) {
             baseBoss.initializeSummonedCombat(summoner);
+        }
         boss.getIndirectPassengers().forEach(level::addFreshEntity);
+        LanternNightGameEvent.INSTANCE.forceEnd();
         return true;
     }
 

@@ -90,6 +90,7 @@ public final class ModCommonConfigs {
 
     public static BooleanValue EYE_OF_CTHULHU_NATURE_SPAWNING;
     public static BooleanValue DEERCLOPS_NATURE_SPAWNING;
+    public static BooleanValue MECH_NATURE_SPAWNING;
 
     public static BooleanValue DO_METEORITE_SPAWNING;
 
@@ -361,6 +362,7 @@ public final class ModCommonConfigs {
                 builder.push("Spawning");
                 EYE_OF_CTHULHU_NATURE_SPAWNING = builder.define("eyeOfCthulhuNatureSpawning", true);
                 DEERCLOPS_NATURE_SPAWNING = builder.define("deerclopsNatureSpawning", true);
+                MECH_NATURE_SPAWNING = builder.define("mechNatureSpawning", true);
                 builder.pop();
             }
             builder.pop();

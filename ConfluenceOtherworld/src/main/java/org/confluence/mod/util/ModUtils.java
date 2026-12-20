@@ -141,12 +141,13 @@ public final class ModUtils {
         return new Vec3(x, y, z);
     }
 
-    public static void summonBoss(ServerLevel level, BlockPos pos, BaseBoss boss, boolean onSurface) {
+    public static void summonBoss(ServerLevel level, BlockPos pos, @Nullable BaseBoss boss, boolean onSurface) {
+        if (boss == null) return;
         boss.setPos(getBossSpawnPosition(level, pos, onSurface));
         BossSummons.summon(level, boss, MobSpawnType.EVENT, null);
     }
 
-    public static void summonBoss(ServerLevel level, BlockPos pos, BaseBoss boss) {
+    public static void summonBoss(ServerLevel level, BlockPos pos, @Nullable BaseBoss boss) {
         summonBoss(level, pos, boss, true);
     }
 

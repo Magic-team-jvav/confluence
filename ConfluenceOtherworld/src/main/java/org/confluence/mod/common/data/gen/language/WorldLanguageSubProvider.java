@@ -39,6 +39,9 @@ public final class WorldLanguageSubProvider {
         language.add("event.confluence.crimson_heart_broken.0", "A horrible chill goes down your spine...", "不寒而栗，毛骨悚然……！");
         language.add("event.confluence.crimson_heart_broken.1", "Screams echo around you...", "四面回荡着尖叫声……");
         language.add("event.confluence.eye_of_cthulhu", "You feel an evil presence watching you...", "你感到有个邪恶的东西在看着你……");
+        language.add("event.confluence.the_twins", "This is going to be a terrible night...", "这将是一个可怕的夜晚……");
+        language.add("event.confluence.the_destroyer", "You feel vibrations from deep below...", "你感受到地下深处的震动……");
+        language.add("event.confluence.skeletron_prime", "The air is getting colder around you...", "周围的空气越来越冷……");
         language.add("event.confluence.hardmode_conversion.finished", "\"The ancient spirits of light and dark have been released.\"", "“古老的光明与黑暗之魂已经释放。”");
         language.add("event.confluence.hardmode_conversion.generate_data.sanctification", "Sanctification data: %s entries, estimated to take %s seconds", "神圣化数据：%s条，预计耗时%s秒");
         language.add("event.confluence.hardmode_conversion.hardmode", "The world type has been changed to Hardmode", "世界类型已转换为困难模式");

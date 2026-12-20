@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -68,7 +69,10 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
 import org.mesdag.portlib.network.PortPacketDistributor;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Hashtable;
+import java.util.Locale;
+import java.util.Map;
 
 public final class ModCommands {
     public static final DeferredRegister<ArgumentTypeInfo<?, ?>> ARGUMENT_TYPE_INFOS = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, Confluence.MODID);
@@ -79,26 +83,31 @@ public final class ModCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("confluence").requires(sourceStack -> sourceStack.hasPermission(2))
-                .then(Commands.literal("gamePhase").then(Commands.literal("get").executes(context -> {
+        dispatcher.register(Commands.literal("confluence").requires(sourceStack -> sourceStack.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("gamePhase").executes(context -> {
                     String gamePhase = KillBoard.INSTANCE.getGamePhase().getSerializedName();
                     context.getSource().sendSystemMessage(Component.literal("GamePhase: " + gamePhase));
                     return 1;
-                })))
+                }))
                 .then(Commands.literal("wind")
-                        .then(Commands.literal("get").executes(ModCommands::windGet))
-                        .then(Commands.literal("set")
-                                .then(Commands.argument("x", FloatArgumentType.floatArg(-MAX_WIND_SPEED, MAX_WIND_SPEED))
-                                        .then(Commands.argument("z", FloatArgumentType.floatArg(-MAX_WIND_SPEED, MAX_WIND_SPEED))
-                                                .executes(context -> windSet(context, Integer.MAX_VALUE))
-                                                .then(Commands.argument("durationTicks", IntegerArgumentType.integer(1))
-                                                        .executes(context -> windSet(context, IntegerArgumentType.getInteger(context, "durationTicks")))))))
+                        .executes(
+                                ModCommands::windGet
+                        )
+                        .then(Commands.literal("set").then(Commands.argument("x", FloatArgumentType.floatArg(-MAX_WIND_SPEED, MAX_WIND_SPEED)).then(Commands.argument("z", FloatArgumentType.floatArg(-MAX_WIND_SPEED, MAX_WIND_SPEED))
+                                .executes(context ->
+                                        windSet(context, Integer.MAX_VALUE)
+                                )
+                                .then(Commands.argument("durationTicks", IntegerArgumentType.integer(1)).executes(context ->
+                                        windSet(context, IntegerArgumentType.getInteger(context, "durationTicks"))
+                                )))))
                         .then(Commands.literal("stop").executes(context -> {
                             WindState.INSTANCE.clearOverride();
                             context.getSource().sendSuccess(() -> Component.literal("Wind override cleared"), true);
                             return 1;
                         }))
-                        .then(Commands.literal("debug").executes(ModCommands::windDebug)))
+                        .then(Commands.literal("debug").executes(
+                                ModCommands::windDebug
+                        )))
                 .then(Commands.literal("meteorite")
                         .then(Commands.literal("random").then(Commands.argument("tickUntilLanding", IntegerArgumentType.integer(0)).executes(context -> {
                             int tickUntilLanding = IntegerArgumentType.getInteger(context, "tickUntilLanding");
@@ -135,7 +144,9 @@ public final class ModCommands {
                                             list[face.get3DDataValue()] = BrushData.CLEAR_COLOR;
                                             return fillPaints(context, list);
                                         }))
-                                        .executes(context -> fillPaints(context, BrushingColorPacketS2C.CLEAR_COLORS))
+                                        .executes(context ->
+                                                fillPaints(context, BrushingColorPacketS2C.CLEAR_COLORS)
+                                        )
                                 )
                         ))
                         .then(Commands.literal("item").then(Commands.argument("color", IntegerArgumentType.integer()).executes(context -> {
@@ -168,41 +179,30 @@ public final class ModCommands {
                     context.getSource().sendSuccess(() -> {
                         if (result == null) {
                             return Component.literal(pos + " pure");
-                        } else {
-                            return Component.literal(pos + " " + result);
                         }
+                        return Component.literal(pos + " " + result);
                     }, true);
                     return 0;
                 }))
                 .then(Commands.literal("judgeMiniBiome").executes(context -> {
-                    Level level;
-                    BlockPos pos;
-                    if (context.getSource().source instanceof Entity entity) {
-                        level = entity.level();
-                        pos = entity.blockPosition();
-                    } else if (context.getSource().source instanceof BaseCommandBlock commandBlock) {
-                        level = commandBlock.getLevel();
-                        Vec3 position = commandBlock.getPosition();
-                        pos = new BlockPos((int) position.x, (int) position.y, (int) position.z);
-                    } else {
-                        return 1;
-                    }
-                    BlockPos finalPos = pos;
-                    List<MiniBiome.Marker> markers = MiniBiome.markersAt(level, pos);
-                    context.getSource().sendSuccess(() -> {
-                        if (markers.isEmpty())
-                            return Component.literal(finalPos + " no mini biome");
-                        StringBuilder builder = new StringBuilder(finalPos + " mini biomes:");
+                    CommandSourceStack source = context.getSource();
+                    BlockPos pos = BlockPos.containing(source.getPosition());
+                    var markers = MiniBiome.markersAt(source.getLevel(), pos);
+                    source.sendSuccess(() -> {
+                        if (markers.isEmpty()) {
+                            return Component.literal(pos + " no mini biome");
+                        }
+                        StringBuilder builder = new StringBuilder(pos + " mini biomes:");
                         for (MiniBiome.Marker marker : markers) {
                             builder.append("\n  ").append(marker.id())
                                     .append(" count=").append(marker.count())
                                     .append(" threshold=").append(marker.threshold())
                                     .append(" priority=").append(marker.priority())
-                                    .append(" influence=").append(String.format("%.2f", marker.influence()));
+                                    .append(" influence=").append(String.format(Locale.ROOT, "%.2f", marker.influence()));
                         }
                         return Component.literal(builder.toString());
                     }, false);
-                    return 0;
+                    return 1;
                 }))
                 .then(Commands.literal("mana")
                         .then(Commands.literal("receive").then(Commands.argument("value", FloatArgumentType.floatArg(0.0F, Float.MAX_VALUE)).executes(context -> {
@@ -299,22 +299,35 @@ public final class ModCommands {
                             context.getSource().sendSuccess(() -> Component.literal("Soul skill equipment has been reset"), true);
                             return 1;
                         }))
-                        .then(Commands.literal("slots")
-                                .then(Commands.argument("count", IntegerArgumentType.integer(3, 6)).executes(context -> {
-                                    ServerPlayer player = context.getSource().getPlayerOrException();
-                                    int count = IntegerArgumentType.getInteger(context, "count");
-                                    SoulcererUtils.setSoulSkillSlotCount(player, count);
-                                    context.getSource().sendSuccess(() -> Component.literal("Soul skill slots set to " + count), true);
-                                    return 1;
-                                })))
-                        .then(Commands.literal("ritual")
-                                .then(Commands.argument("count", IntegerArgumentType.integer(0, SoulSkillParameters.MAX_RITUAL_COUNT)).executes(context -> {
-                                    ServerPlayer player = context.getSource().getPlayerOrException();
-                                    int count = IntegerArgumentType.getInteger(context, "count");
-                                    SoulcererUtils.setSoulRitualCount(player, count);
-                                    context.getSource().sendSuccess(() -> Component.literal("Soul ritual count set to " + count), true);
-                                    return 1;
-                                })))
+                        .then(Commands.literal("slots").then(Commands.argument("count", IntegerArgumentType.integer(3, 6)).executes(context -> {
+                            ServerPlayer player = context.getSource().getPlayerOrException();
+                            int count = IntegerArgumentType.getInteger(context, "count");
+                            SoulcererUtils.setSoulSkillSlotCount(player, count);
+                            context.getSource().sendSuccess(() -> Component.literal("Soul skill slots set to " + count), true);
+                            return 1;
+                        })))
+                        .then(Commands.literal("ritual").then(Commands.argument("count", IntegerArgumentType.integer(0, SoulSkillParameters.MAX_RITUAL_COUNT)).executes(context -> {
+                            ServerPlayer player = context.getSource().getPlayerOrException();
+                            int count = IntegerArgumentType.getInteger(context, "count");
+                            SoulcererUtils.setSoulRitualCount(player, count);
+                            context.getSource().sendSuccess(() -> Component.literal("Soul ritual count set to " + count), true);
+                            return 1;
+                        })))
+                )
+                .then(Commands.literal("spreadableChance")
+                        .executes(context -> {
+                            CommandSourceStack source = context.getSource();
+                            GameRules.IntegerValue value = source.getServer().getGameRules().getRule(Confluence.SPREADABLE_CHANCE);
+                            source.sendSuccess(() -> Component.translatable("commands.gamerule.query", Confluence.SPREADABLE_CHANCE.getId(), value.toString()), false);
+                            return value.getCommandResult();
+                        })
+                        .then(Commands.argument("chance", IntegerArgumentType.integer(0, 100)).executes(context -> {
+                            CommandSourceStack source = context.getSource();
+                            GameRules.IntegerValue value = source.getServer().getGameRules().getRule(Confluence.SPREADABLE_CHANCE);
+                            value.setFromArgument(context, "chance");
+                            source.sendSuccess(() -> Component.translatable("commands.gamerule.set", Confluence.SPREADABLE_CHANCE.getId(), value.toString()), true);
+                            return value.getCommandResult();
+                        }))
                 )
         );
     }
@@ -395,7 +408,8 @@ public final class ModCommands {
                         Component.translatable(WindMath.compassKey(state.angle())).getString(),
                         Component.translatable("info.confluence.wind.tier." + state.tier().name().toLowerCase(Locale.ROOT)).getString(),
                         WindMath.gust(level.getGameTime(), state.gustPhase()),
-                        state.isOverridden() ? " [overridden]" : ""));
+                        state.isOverridden() ? " [overridden]" : "")
+        );
         context.getSource().sendSuccess(() -> message, false);
         return 1;
     }
@@ -406,7 +420,7 @@ public final class ModCommands {
     /// （负值天然合法，不必再约定"负风速 = 反向"）。`set 0 0` 就是强制静风。
     ///
     /// @param ticks 强制风持续的 **tick** 数（20 tick = 1 秒）。传 {@link Integer#MAX_VALUE} 表示本局一直有效，
-    ///                                        由 `/confluence wind stop` 解除。参数名带 `Ticks` 是为了让 Brigadier 的用法提示自己说明单位。
+    ///                                                                                                                                   由 `/confluence wind stop` 解除。参数名带 `Ticks` 是为了让 Brigadier 的用法提示自己说明单位。
     private static int windSet(CommandContext<CommandSourceStack> context, int ticks) {
         float x = FloatArgumentType.getFloat(context, "x");
         float z = FloatArgumentType.getFloat(context, "z");
@@ -416,13 +430,10 @@ public final class ModCommands {
         float angle = speed < 1.0E-4F ? 0.0F : (float) Mth.atan2(z, x);
         WindState.INSTANCE.override(speed, angle, ticks);
 
-        String duration = ticks == Integer.MAX_VALUE
-                ? "until /confluence wind stop"
-                : "%d ticks (%.1f s)".formatted(ticks, ticks / 20.0F);
+        String duration = ticks == Integer.MAX_VALUE ? "until /confluence wind stop" : "%d ticks (%.1f s)".formatted(ticks, ticks / 20.0F);
         // 这里刻意不给方位名：`<x> <z>` 是"吹向"的分量，而气象台显示的是"来向"（相差 180°），
         // 两个方向词并排出现只会让人怀疑哪个是哪个。分量本身就是方向。
-        context.getSource().sendSuccess(() -> Component.literal(
-                "Wind set to (x=%.2f, z=%.2f) = %.2f m/s, holding for %s".formatted(x, z, speed, duration)), true);
+        context.getSource().sendSuccess(() -> Component.literal("Wind set to (x=%.2f, z=%.2f) = %.2f m/s, holding for %s".formatted(x, z, speed, duration)), true);
         return 1;
     }
 
@@ -442,7 +453,8 @@ public final class ModCommands {
                         ((float) Mth.atan2(dir.y, dir.x) - state.angle()) * Mth.RAD_TO_DEG,
                         Mth.floor(pos.x / WindField.CELL), Mth.floor(pos.z / WindField.CELL))
                         + "exposure=%.2f windyDay=%s".formatted(
-                        WindMath.exposure(level, blockPos), state.isWindyDay())), false);
+                        WindMath.exposure(level, blockPos), state.isWindyDay())
+        ), false);
         return 1;
     }
 }

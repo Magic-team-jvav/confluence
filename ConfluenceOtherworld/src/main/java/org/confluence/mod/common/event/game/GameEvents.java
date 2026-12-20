@@ -11,6 +11,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraftforge.common.BasicItemListing;
+import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.village.VillagerTradesEvent;
 import org.confluence.lib.util.range.IntegerRange;
 import org.confluence.mod.ModStartupConfigs;
@@ -44,9 +46,7 @@ import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortEventPriority;
 import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.brewing.PortRegisterBrewingRecipesEvent;
-import org.mesdag.portlib.event.other.PortAddReloadListenerEvent;
 import org.mesdag.portlib.event.other.PortOnDatapackSyncEvent;
-import org.mesdag.portlib.event.other.PortRegisterCommandsEvent;
 import top.theillusivec4.curios.api.event.CurioAttributeModifierEvent;
 
 import java.util.Collection;
@@ -56,7 +56,7 @@ import java.util.Map;
 @PortEventBusSubscriber
 public final class GameEvents {
     @PortSubscribeEvent
-    private static void command(PortRegisterCommandsEvent event) {
+    private static void registerCommand(RegisterCommandsEvent event) {
         ModCommands.register(event.getDispatcher());
     }
 
@@ -95,7 +95,7 @@ public final class GameEvents {
     }
 
     @PortSubscribeEvent
-    private static void addReloadListener(PortAddReloadListenerEvent event) {
+    private static void addReloadListener(AddReloadListenerEvent event) {
         event.addListener(AchievementOffset.Loader.getInstance());
         event.addListener(NPCDialogLoader.getInstance());
         event.addListener(NPCNames.Loader.getInstance());

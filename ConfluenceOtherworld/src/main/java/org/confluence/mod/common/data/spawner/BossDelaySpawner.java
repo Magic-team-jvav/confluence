@@ -201,6 +201,7 @@ public enum BossDelaySpawner {
             ));
         }
         if (list.isEmpty()) return;
+        if (level.random.nextInt(10) != 0) return;
         for (ServerPlayer player : level.players()) {
             if (OverworldUtils.belowSurface(player.getY())) continue;
             int delay = LibDateUtils.getDayTime(20, 51) - LibDateUtils._19$30;

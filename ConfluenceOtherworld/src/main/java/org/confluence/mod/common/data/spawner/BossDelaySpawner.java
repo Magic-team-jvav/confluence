@@ -176,11 +176,10 @@ public enum BossDelaySpawner {
 
     public static void spawnMech(ServerLevel level) {
         if (!ModCommonConfigs.MECH_NATURE_SPAWNING.get()) return;
-        if (!ModUtils.isHardmode()) return;
+        if (KillBoard.INSTANCE.isAllMechBossDefeated()) return;
         if (LanternNightGameEvent.INSTANCE.started()) return;
         if (INSTANCE.hasSameTypeInQueue(MECH_SPAWN_ID)) return;
-        if (!Boss.noBossInWorld(level)) return;
-        if (ConfluenceData.get(level).getEvilBrokenCount() <= 0) return;
+        if (ConfluenceData.get(level).getRevealStep() <= 0) return;
         List<Tuple<Consumer<ServerPlayer>, String>> list = new ArrayList<>();
         if (!KillBoard.INSTANCE.isTwinsDefeated()) {
             list.add(new Tuple<>(
@@ -204,9 +203,8 @@ public enum BossDelaySpawner {
         if (level.random.nextInt(10) != 0) return;
         for (ServerPlayer player : level.players()) {
             if (OverworldUtils.belowSurface(player.getY())) continue;
-            int delay = LibDateUtils.getDayTime(20, 51) - LibDateUtils._19$30;
             Tuple<Consumer<ServerPlayer>, String> tuple = Util.getRandom(list, level.random);
-            INSTANCE.push(MECH_SPAWN_ID, new Delayed(delay, player1 -> {
+            INSTANCE.push(MECH_SPAWN_ID, new Delayed(1350, player1 -> {
                 if (LibDateUtils.isDay(player1.level()) || OverworldUtils.belowSurface(player1.getY())) {
                     return CANCEL;
                 }

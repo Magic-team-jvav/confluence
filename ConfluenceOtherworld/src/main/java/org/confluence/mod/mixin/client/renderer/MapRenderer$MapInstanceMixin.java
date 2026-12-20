@@ -1,17 +1,17 @@
 package org.confluence.mod.mixin.client.renderer;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
-import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.confluence.mod.client.effect.ModRenderTypes;
+import org.confluence.mod.client.handler.ClientPacketHandler;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,25 +19,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /// 1.20.1 的标识贴图来自一张共用图集，这里用 TARGET_X 作为闪耀探险家地图的专用标记类型。
 @Mixin(targets = "net.minecraft.client.gui.MapRenderer$MapInstance")
 public abstract class MapRenderer$MapInstanceMixin {
-    @Shadow
-    private MapItemSavedData data;
+    @Unique
+    private int confluence$id;
 
-    @WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/saveddata/maps/MapDecoration;render(I)Z"))
-    private boolean confluence$skipVanillaSparklingExplorerMarker(MapDecoration decoration, int index, Operation<Boolean> original) {
-        return decoration.getType() == MapDecoration.Type.TARGET_X || original.call(decoration, index);
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void saveMapId(CallbackInfo ci, @Local(argsOnly = true) int id) {
+        this.confluence$id = id;
     }
 
-    @Inject(method = "draw", at = @At("TAIL"))
-    private void confluence$renderSparklingExplorerMarker(PoseStack poseStack, MultiBufferSource bufferSource, boolean active, int packedLight, CallbackInfo ci) {
-        int index = 0;
-        for (MapDecoration decoration : data.getDecorations()) {
-            if ((!active || decoration.renderOnFrame()) && decoration.getType() == MapDecoration.Type.TARGET_X) {
-                confluence$renderMarker(poseStack, bufferSource, decoration, packedLight, index);
-                index++;
-            }
+    @ModifyExpressionValue(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/saveddata/maps/MapDecoration;render(I)Z", remap = false))
+    private boolean confluence$skipVanillaSparklingExplorerMarker(
+            boolean original,
+            @Local(argsOnly = true) PoseStack poseStack,
+            @Local(argsOnly = true) MultiBufferSource bufferSource,
+            @Local(argsOnly = true) int packedLight,
+            @Local(ordinal = 3) int k,
+            @Local MapDecoration mapdecoration
+    ) {
+        if (mapdecoration.getType() == MapDecoration.Type.TARGET_X && ClientPacketHandler.isShimmerLakeMap(confluence$id)) {
+            confluence$renderMarker(poseStack, bufferSource, mapdecoration, packedLight, k);
+            return true;
         }
+        return original;
     }
 
+    @Unique
     private void confluence$renderMarker(PoseStack poseStack, MultiBufferSource bufferSource, MapDecoration decoration, int packedLight, int index) {
         poseStack.pushPose();
         poseStack.translate((float) decoration.getX() / 2.0F + 64.0F, (float) decoration.getY() / 2.0F + 64.0F, -0.02F);

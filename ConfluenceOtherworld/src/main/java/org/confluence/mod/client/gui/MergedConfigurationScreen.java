@@ -1,6 +1,5 @@
 package org.confluence.mod.client.gui;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import nowebsite.makertechno.the_trackers.TheTrackers;
 import org.confluence.mod.Confluence;
 import org.confluence.terra_curio.TerraCurio;
@@ -85,13 +85,14 @@ public class MergedConfigurationScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    public static Screen factory(Minecraft minecraft, Screen parent) {
-        return new MergedConfigurationScreen(parent,
+    public static void registerExtensionPoint(FMLJavaModLoadingContext context) {
+        context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft1, parent) -> new MergedConfigurationScreen(parent,
                 Confluence.MODID,
                 TerraCurio.MODID,
                 TheTrackers.MOD_ID,
                 ParticleStorm.MODID,
-                OpalLight.MODID
-        );
+                OpalLight.MODID,
+                "confluence_music"
+        )));
     }
 }

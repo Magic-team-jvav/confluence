@@ -33,6 +33,7 @@ import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.item.*;
+import org.confluence.mod.common.item.common.SparklingExplorerMap;
 import org.confluence.mod.common.item.soulcerer.SoulBooks;
 import org.confluence.mod.network.s2c.AchievementOffsetSyncPacketS2C;
 import org.confluence.mod.network.s2c.ExtraInventorySyncPacketS2C;
@@ -166,7 +167,7 @@ public final class GameEvents {
         } else if (type == VillagerProfession.CARTOGRAPHER) {
             // 闪耀探险家地图：只在空岛村制图师处出售，目标为最近的微光湖结构。
             tier3.add(new SkyVillagerTreasureMapListing(14, ModTags.Structures.ON_SHIMMER_LAKE_MAPS,
-                    "filled_map.shimmer_lake", MapDecoration.Type.TARGET_X, 12, 10));
+                    SparklingExplorerMap.DISPLAY_NAME, MapDecoration.Type.TARGET_X, 12, 10));
             //TODO 邪恶群系指南针
         } else if (type == VillagerProfession.CLERIC) {
             // 这个有待思考，暂时没东西

@@ -2,6 +2,8 @@ package org.confluence.mod.client.handler;
 
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.IntArraySet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -17,35 +19,26 @@ import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.mixed.IDeathScreen;
 import org.confluence.mod.mixed.ILevelRenderer;
 import org.confluence.mod.mixed.IWorldOptions;
-import org.confluence.mod.network.s2c.*;
+import org.confluence.mod.network.s2c.FishingPowerInfoPacketS2C;
+import org.confluence.mod.network.s2c.PlayerDeathInfoPacketS2C;
+import org.confluence.mod.network.s2c.SecretFlagSyncPacketS2C;
+import org.confluence.mod.network.s2c.VisibilityPacketS2C;
 import org.confluence.mod.util.ClientUtils;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.jetbrains.annotations.Nullable;
 
 public final class ClientPacketHandler {
-    //    private static int maxSoul = 10;
-//    private static float currentSoul = 10;
     private static float fishingPower = 0.0F;
     private static boolean echoVisible = false;
     private static long secretFlag = 0L;
     private static boolean showSignal = false;
     private static boolean sunglasses = false;
-//    private static boolean fallenSoulCoreActive = false;
 
     public static @Nullable ResourceLocation sunTexture;
 
     private static int luminance = 0;
     private static final Int2IntMap remoteLuminance = new Int2IntArrayMap();
-
-//    public static float getCurrentSoul() {
-//        return currentSoul;
-//    }
-//
-//    public static int getMaxSoul() {
-//        return maxSoul;
-//    }
-//
-//    public static boolean isFallenSoulCoreActive() {return fallenSoulCoreActive;}
+    private static final IntSet shimmerLakeMap = new IntArraySet();
 
     public static float getFishingPower() {
         return fishingPower;
@@ -76,25 +69,13 @@ public final class ClientPacketHandler {
     }
 
     public static void reset() {
-//        maxSoul = 10;
-//        currentSoul = 10;
         fishingPower = 0.0F;
         echoVisible = false;
         secretFlag = 0L;
         showSignal = false;
         luminance = 0;
         remoteLuminance.clear();
-//        fallenSoulCoreActive = false;
-    }
-
-    public static void handleSoul(SoulPacketS2C packet, Player player) {
-//        maxSoul = packet.maxSoul();
-//        currentSoul = packet.currentSoul();
-//        fallenSoulCoreActive = packet.fallenSoulCoreActive();
-//        EverBeneficial beneficial = EverBeneficial.of(player);
-//        beneficial.setFallenSoulCore(fallenSoulCoreActive);
-//        PlayerSpecialData data = PlayerSpecialData.of(player);
-//        data.setFallenSoulCoreActive(beneficial.getFallenSoulCore());
+        shimmerLakeMap.clear();
     }
 
     public static void handleFishingPower(FishingPowerInfoPacketS2C packet) {
@@ -179,5 +160,16 @@ public final class ClientPacketHandler {
         } else {
             sunTexture = null;
         }
+    }
+
+    public static void handleShimmerLakeMap(int[] ids) {
+        shimmerLakeMap.clear();
+        for (int id : ids) {
+            shimmerLakeMap.add(id);
+        }
+    }
+
+    public static boolean isShimmerLakeMap(@Nullable Integer mapId) {
+        return mapId != null && shimmerLakeMap.contains(mapId.intValue());
     }
 }

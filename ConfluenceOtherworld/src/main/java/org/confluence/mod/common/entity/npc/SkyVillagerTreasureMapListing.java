@@ -19,8 +19,6 @@ import org.confluence.mod.common.init.ModVillagers;
 import org.confluence.mod.common.item.common.SparklingExplorerMap;
 import org.jetbrains.annotations.Nullable;
 
-/// 空岛村制图师出售的闪耀探险家地图。找结构与生成地图的流程同原版 [VillagerTrades.TreasureMapForEmeralds]，
-/// 但只在村民类型为天域村民时返回报价，避免普通村庄的制图师也出售这张地图。
 public class SkyVillagerTreasureMapListing implements VillagerTrades.ItemListing {
     private static final int SEARCH_RADIUS = 100;
 
@@ -52,17 +50,17 @@ public class SkyVillagerTreasureMapListing implements VillagerTrades.ItemListing
         if (!(trader instanceof VillagerDataHolder holder) || holder.getVillagerData().getType() != ModVillagers.SKY_TYPE.get()) {
             return null;
         }
-        if (!(trader.level() instanceof ServerLevel serverLevel)) {
+        if (!(trader.level() instanceof ServerLevel level)) {
             return null;
         }
-        BlockPos target = serverLevel.findNearestMapStructure(destination, trader.blockPosition(), SEARCH_RADIUS, true);
+        BlockPos target = level.findNearestMapStructure(destination, trader.blockPosition(), SEARCH_RADIUS, true);
         if (target == null) {
             return null;
         }
-        ItemStack map = MapItem.create(serverLevel, target.getX(), target.getZ(), (byte) 2, true, true);
-        MapItem.renderBiomePreviewMap(serverLevel, map);
+        ItemStack map = MapItem.create(level, target.getX(), target.getZ(), (byte) 2, true, true);
+        MapItem.renderBiomePreviewMap(level, map);
         MapItemSavedData.addTargetDecoration(map, target, "+", destinationType);
-        SparklingExplorerMap.mark(map);
+        SparklingExplorerMap.mark(map, level);
         map.setHoverName(Component.translatable(displayName));
         return new MerchantOffer(
                 new ItemStack(Items.EMERALD, emeraldCost),

@@ -1,5 +1,7 @@
 package org.confluence.mod.common.data.saved;
 
+import it.unimi.dsi.fastutil.ints.IntArraySet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -8,13 +10,16 @@ import net.minecraft.world.level.saveddata.SavedData;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.world.EvilOrbBrokenEvent;
 import org.confluence.mod.common.block.natural.StepRevealingBlock;
+import org.confluence.mod.network.s2c.MarkShimmerLakeMapPacketS2C;
 import org.confluence.mod.util.OverworldUtils;
 import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.network.PortPacketDistributor;
 
 public final class ConfluenceData extends SavedData {
     private int revealStep = -1;
     private int evilBrokenCount = 0;
     private boolean stopAskForSoftcore = false;
+    private final IntSet shimmerLakeMaps = new IntArraySet();
 
     ConfluenceData() {}
 
@@ -22,6 +27,9 @@ public final class ConfluenceData extends SavedData {
         this.revealStep = nbt.getInt("revealStep");
         this.evilBrokenCount = nbt.getInt("evilBrokenCount");
         this.stopAskForSoftcore = nbt.getBoolean("stopAskForSoftcore");
+        for (int id : nbt.getIntArray("shimmerLakeMaps")) {
+            shimmerLakeMaps.add(id);
+        }
     }
 
     public static ConfluenceData get(ServerLevel serverLevel) {
@@ -33,6 +41,7 @@ public final class ConfluenceData extends SavedData {
         nbt.putInt("revealStep", revealStep);
         nbt.putInt("evilBrokenCount", evilBrokenCount);
         nbt.putBoolean("stopAskForSoftcore", stopAskForSoftcore);
+        nbt.putIntArray("shimmerLakeMaps", shimmerLakeMaps.toIntArray());
         return nbt;
     }
 
@@ -73,5 +82,11 @@ public final class ConfluenceData extends SavedData {
 
     public boolean isStopAskForSoftcore() {
         return stopAskForSoftcore;
+    }
+
+    public void markShimmerLakeMapId(int id) {
+        shimmerLakeMaps.add(id);
+        setDirty();
+        PortPacketDistributor.sendToAllPlayers(new MarkShimmerLakeMapPacketS2C(shimmerLakeMaps.toIntArray()));
     }
 }

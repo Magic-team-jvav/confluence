@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.GameRules;
-import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.data.loading.DatagenModLoader;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -68,10 +67,7 @@ public final class Confluence {
         if (LibUtils.isPhysicalClient()) {
             ModClientConfigs.register(context);
             ClientWeaponInputManager.init();
-            context.registerExtensionPoint(
-                    ConfigScreenHandler.ConfigScreenFactory.class,
-                    () -> new ConfigScreenHandler.ConfigScreenFactory(MergedConfigurationScreen::factory)
-            );
+            MergedConfigurationScreen.registerExtensionPoint(context);
         }
 
         ModBlocks.register(eventBus);

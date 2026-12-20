@@ -97,6 +97,7 @@ public final class NetworkEvents {
         handler.registerInGameS2C(SummonerBatchedParticlesS2C.class, SummonerBatchedParticlesS2C.ID, SummonerBatchedParticlesS2C.STREAM_CODEC);
         handler.registerInGameS2C(SummonerBatchedInfoS2C.class, SummonerBatchedInfoS2C.ID, SummonerBatchedInfoS2C.STREAM_CODEC);
         handler.registerInGameS2C(TeamPacketS2C.class, TeamPacketS2C.ID, TeamPacketS2C.STREAM_CODEC);
+        handler.registerInGameS2C(MarkShimmerLakeMapPacketS2C.class, MarkShimmerLakeMapPacketS2C.ID, MarkShimmerLakeMapPacketS2C.STREAM_CODEC);
 
         // Bidirectional
         handler.registerInGameBidirectional(AskForSoftcorePacket.class, AskForSoftcorePacket.ID, AskForSoftcorePacket.STREAM_CODEC);

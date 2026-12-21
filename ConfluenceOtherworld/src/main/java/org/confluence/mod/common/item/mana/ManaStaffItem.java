@@ -26,7 +26,9 @@ import org.confluence.lib.common.item.CustomRarityItem;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.entity.projectile.DamageSettableProjectile;
+import org.confluence.mod.common.entity.projectile.mana.BaseManaStaffProjectileEntity;
 import org.confluence.mod.common.init.ModSoundEvents;
+import org.confluence.mod.common.item.mana.gem.GemStaffSystem;
 import org.confluence.mod.util.PlayerUtils;
 import org.confluence.mod.util.PrefixUtils;
 import org.jetbrains.annotations.Nullable;
@@ -89,10 +91,16 @@ public class ManaStaffItem<E extends DamageSettableProjectile> extends CustomRar
         if (player instanceof ServerPlayer serverPlayer && couldShoot(serverPlayer, stack)) {
             serverPlayer.awardStat(Stats.ITEM_USED.get(this));
             E projectile = factory.create(serverPlayer);
-            beforeShoot(serverPlayer, stack, projectile);
-            level.addFreshEntity(projectile);
-            afterShoot(serverPlayer, stack, projectile);
-            rayTrace(serverPlayer, stack, projectile);
+            if (projectile instanceof BaseManaStaffProjectileEntity staffProjectile && GemStaffSystem.isGemStaffCast(this, staffProjectile)) {
+                int useTicks = cooldown > 0 ? PrefixUtils.calculateUseTime(serverPlayer, cooldown) : 0;
+                GemStaffSystem.shoot(this, serverPlayer, stack, staffProjectile, damage, velocity, cooldown, useTicks, getShootSound());
+                afterShoot(serverPlayer, stack, projectile);
+            } else {
+                beforeShoot(serverPlayer, stack, projectile);
+                level.addFreshEntity(projectile);
+                afterShoot(serverPlayer, stack, projectile);
+                rayTrace(serverPlayer, stack, projectile);
+            }
         }
         return InteractionResultHolder.success(stack);
     }

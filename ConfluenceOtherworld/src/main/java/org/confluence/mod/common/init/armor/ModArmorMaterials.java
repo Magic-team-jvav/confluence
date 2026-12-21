@@ -318,9 +318,9 @@ public final class ModArmorMaterials {
     public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> TITANIUM_ARMOR_MATERIALS = registerArmorMaterial("titanium_armor_materials", 4, 7, 7, 6, 18, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.TITANIUM_INGOT), "titanium", 2.0F, 0);
 
     public static final PortRegistryEntry<ArmorMaterial, PortArmorMaterial> CRYSTAL_ASSASSIN_ARMOR_MATERIALS = registerArmorMaterial("crystal_assassin_armor_materials",
-            6, 7, 7, 6,
+            7, 7, 6, 6,
             16, SoundEvents.ARMOR_EQUIP_LEATHER, Items.BONE,
-            "crystal_assassin", 0.0F, 0.0F);
+            "crystal_assassin", 2.0F, 0.0F);
 
     /// 神圣套：防御按项目内钛金套拟合——原作里神圣头部件比钛金头部件各高 1 点，
     /// 胸甲与护腿则完全持平，这里按同样的压缩比例套到本项目的钛金套数值上。

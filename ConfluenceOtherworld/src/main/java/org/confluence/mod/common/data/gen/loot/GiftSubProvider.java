@@ -845,6 +845,7 @@ public record GiftSubProvider() implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(FoodItems.GINGERBREAD_COOKIE).setWeight(360))
                         .add(LootItem.lootTableItem(FoodItems.CHRISTMAS_PUDDING).setWeight(360))
                         .add(LootItem.lootTableItem(TCItems.HAND_WARMER).setWeight(63))
+                        .add(LootItem.lootTableItem(BoomerangItems.FRUITCAKE_CHAKRAM).setWeight(63))
                         .add(LootItem.lootTableItem(TCItems.TOOLBOX).setWeight(31))
                         .add(LootItem.lootTableItem(SwordItems.CANDY_CANE_SWORD).setWeight(63))
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(333).setQuality(-2))
@@ -1323,6 +1324,15 @@ public record GiftSubProvider() implements LootTableSubProvider {
                                 PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.NINJA_BOOTS))
                         ))
                 )
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(4))
+                        .add(PercentageLootEntry.exclusive(false,
+                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
+                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
+                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS)),
+                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_BOOTS))
+                        ))
+                )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.GOLD_COIN)))
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
@@ -1338,6 +1348,15 @@ public record GiftSubProvider() implements LootTableSubProvider {
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_CHESTPLATE)),
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_LEGGINGS)),
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_BOOTS))
+                        ))
+                )
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(4))
+                        .add(PercentageLootEntry.exclusive(false,
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS)),
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_BOOTS))
                         ))
                 )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.ROYAL_GEL)))
@@ -1361,6 +1380,15 @@ public record GiftSubProvider() implements LootTableSubProvider {
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_CHESTPLATE)),
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_LEGGINGS)),
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_BOOTS))
+                        ))
+                )
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(4))
+                        .add(PercentageLootEntry.exclusive(false,
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS)),
+                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_BOOTS))
                         ))
                 )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.ROYAL_GEL)))

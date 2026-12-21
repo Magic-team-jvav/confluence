@@ -305,7 +305,8 @@ public final class NPCShopProvider implements DataProvider {
                 offer(FoodItems.PAD_THAI.toStack()),
                 offer(YoyoItems.CODE_1.toStack()),
                 offer(NatureBlocks.DYNASTY_LOG_BLOCKS.LOG.toStack()),
-                offer(FishingPoleItems.SITTING_DUCKS_FISHING_POLE.toStack())
+                offer(FishingPoleItems.SITTING_DUCKS_FISHING_POLE.toStack()),
+                offer(BoomerangItems.SERGEANT_UNITED_SHIELD.toStack())
         ));
         shops.put(Confluence.asResource("truffle"), List.of(
                 offer(MaterialItems.DARK_BLUE_SOLUTION.toStack(), solutionSales),

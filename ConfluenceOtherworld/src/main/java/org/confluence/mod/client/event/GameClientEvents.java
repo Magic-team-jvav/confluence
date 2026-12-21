@@ -245,6 +245,7 @@ public final class GameClientEvents {
     private static void clientPlayerNetwork$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientUtils.clearClientWorldReferences();
         FlailHandler.reset();
+        CrystalAssassinDashHandler.reset();
         LeftClickItemHandler.reset();
         ClientNPCDialogs.clear();
         ClientWeaponInputManager.reset();
@@ -405,6 +406,7 @@ public final class GameClientEvents {
                 input.leftImpulse = 0.0F;
             }
         }
+        CrystalAssassinDashHandler.handle(player, input);
     }
 
     @PortSubscribeEvent

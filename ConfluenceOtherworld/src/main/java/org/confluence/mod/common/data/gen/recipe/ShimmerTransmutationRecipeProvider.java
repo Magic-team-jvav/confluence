@@ -190,6 +190,14 @@ public class ShimmerTransmutationRecipeProvider extends AbstractRecipeProvider {
         item(writer, ArmorItems.GLADIATOR_LEGGINGS, ArmorItems.GLADIATOR_BOOTS);
         item(writer, ArmorItems.GLADIATOR_BOOTS, ArmorItems.GLADIATOR_HELMET);
 
+        item(writer, ArmorItems.CRYSTAL_ASSASSIN_HELMET, ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE);
+        item(writer, ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE, ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS);
+        item(writer, ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS, ArmorItems.CRYSTAL_ASSASSIN_BOOTS);
+        item(writer, ArmorItems.CRYSTAL_ASSASSIN_BOOTS, ArmorItems.CRYSTAL_ASSASSIN_HELMET);
+        // 武器转化
+        item(writer, AxeItems.AXE_OF_REGROWTH, BoomerangItems.AXEARANG);
+        item(writer, BoomerangItems.AXEARANG, AxeItems.AXE_OF_REGROWTH);
+
         item(writer, ArmorItems.MINING_CHESTPLATE, ArmorItems.MINING_LEGGINGS);
         item(writer, ArmorItems.MINING_LEGGINGS, ArmorItems.MINING_BOOTS);
         item(writer, ArmorItems.MINING_BOOTS, ArmorItems.MINING_CHESTPLATE);

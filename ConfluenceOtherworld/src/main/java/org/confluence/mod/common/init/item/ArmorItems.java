@@ -955,18 +955,24 @@ public class ArmorItems {
             .rarity(ModRarity.LIGHT_RED)
             .attribute(Attributes.MOVEMENT_SPEED, 0.06, PortAttributeModifier.Operation.wrap(AttributeModifier.Operation.MULTIPLY_TOTAL)));
 
-    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_HELMET = register("crystal_assassin_helmet", "水晶刺客头盔", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.HELMET, builder -> builder
+    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_HELMET = registerWithEnglishName("crystal_assassin_helmet", "水晶刺客兜帽", "Crystal Assassin Hood", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.HELMET, builder -> builder
             .geo("armor/crystal_assassin_armor")
-            .rarity(ModRarity.PINK));
-    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_CHESTPLATE = register("crystal_assassin_chestplate", "水晶刺客胸甲", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.CHESTPLATE, builder -> builder
+            .rarity(ModRarity.PINK)
+            .criticalChance(0.05)
+            .armorBonus(PrimitiveValueComponent.of(AccessoryItems.MANA$USE$REDUCE, 0.10F)));
+    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_CHESTPLATE = registerWithEnglishName("crystal_assassin_chestplate", "水晶刺客上衣", "Crystal Assassin Shirt", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.CHESTPLATE, builder -> builder
             .geo("armor/crystal_assassin_armor")
-            .rarity(ModRarity.PINK));
-    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_LEGGINGS = register("crystal_assassin_leggings", "水晶刺客护腿", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.LEGGINGS, builder -> builder
+            .rarity(ModRarity.PINK)
+            .fiveClassesDamage(0.05)
+            .armorBonus(PrimitiveValueComponent.of(ModArmorBonus.SKIP$CONSUME$AMMO$CHANCE, 0.10F)));
+    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_LEGGINGS = registerWithEnglishName("crystal_assassin_leggings", "水晶刺客裤", "Crystal Assassin Pants", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.LEGGINGS, builder -> builder
             .geo("armor/crystal_assassin_armor")
-            .rarity(ModRarity.PINK));
-    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_BOOTS = register("crystal_assassin_boots", "水晶刺客靴子", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.BOOTS, builder -> builder
+            .rarity(ModRarity.PINK)
+            .attribute(Attributes.ATTACK_SPEED, 0.10, PortAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    public static final PortDeferredItem<BaseArmorItem> CRYSTAL_ASSASSIN_BOOTS = registerWithEnglishName("crystal_assassin_boots", "水晶刺客鞋", "Crystal Assassin Boots", ModArmorMaterials.CRYSTAL_ASSASSIN_ARMOR_MATERIALS, ArmorItem.Type.BOOTS, builder -> builder
             .geo("armor/crystal_assassin_armor")
-            .rarity(ModRarity.PINK));
+            .rarity(ModRarity.PINK)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.20, PortAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
     /// 神圣盔甲：四个头部件分别对应近战、远程、魔法、召唤。
     public static final PortDeferredItem<BaseArmorItem> HALLOWED_MASK = register("hallowed_mask", "神圣面具", ModArmorMaterials.HALLOWED_MASK_MATERIAL, ArmorItem.Type.HELMET, builder -> builder

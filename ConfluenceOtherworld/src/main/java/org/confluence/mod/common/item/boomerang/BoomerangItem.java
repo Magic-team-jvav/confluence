@@ -114,6 +114,11 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
         return false;
     }
 
+    /// 投掷物命中方块时是否允许破坏原木标签的方块。
+    public boolean breaksLogs(ItemStack stack) {
+        return false;
+    }
+
     protected int capActiveProjectiles(int maximumActive) {
         return maximumActive;
     }

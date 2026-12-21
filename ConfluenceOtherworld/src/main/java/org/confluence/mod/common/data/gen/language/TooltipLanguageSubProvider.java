@@ -172,6 +172,9 @@ public final class TooltipLanguageSubProvider {
         language.add("tooltip.confluence.boomerang.fly_speed", "Fly Speed", "飞行速度");
         language.add("tooltip.confluence.boomerang.max_count", "Max Count", "分身数量");
         language.add("tooltip.confluence.boomerang.penetration", "Penetrates Count", "穿透数量");
+        language.add("message.confluence.boomerang.log_breaking.enabled", "Log breaking enabled", "已开启破坏原木");
+        language.add("message.confluence.boomerang.log_breaking.disabled", "Log breaking disabled", "已关闭破坏原木");
+        language.add("tooltip.confluence.boomerang.log_breaking", "Sneak + Use: toggle breaking logs", "潜行 + 右键：切换是否破坏原木");
         language.add("tooltip.confluence.boss_target_selector", "In Creative mode, right-click a BOSS or its parts to toggle its aggro toward you.", "创造模式下，右键指定BOSS或其部件，开启或关闭它对你的仇恨。");
         language.add("tooltip.confluence.soulcerer_skill_book.invalid", "The bound soul skill is unavailable", "绑定的灵魂技能不存在");
         language.add("tooltip.confluence.soulcerer_skill_book.psychopomp", "Soul lure skills deal 2 more damage and their projectiles bounce once more", "引魂系列技能伤害+2，且引魂弹幕额外弹射一次");

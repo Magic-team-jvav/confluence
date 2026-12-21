@@ -509,8 +509,12 @@ public final class LivingEntityEvents {
         boolean nonSummonedEnemy = isEnemy && !(living instanceof OwnedSummon);
         if (nonSummonedEnemy && !(living instanceof Boss) &&
                 DateUtils.isHalloween(DateUtils.getCalendar()) &&
-                living.getRandom().nextInt(2000) == 0 && ModUtils.canDropHalloweenWeapon(living)) {
-            drops.add(new ItemEntity(level, x, y, z, SwordItems.BLADED_GLOVE.toStack()));
+                ModUtils.canDropHalloweenWeapon(living)) {
+            if (living.getRandom().nextInt(2000) == 0) {
+                drops.add(new ItemEntity(level, x, y, z, BoomerangItems.BLOODY_MACHETE.toStack()));
+            } else if (living.getRandom().nextInt(2000) == 0) {
+                drops.add(new ItemEntity(level, x, y, z, SwordItems.BLADED_GLOVE.toStack()));
+            }
         }
         if (nonSummonedEnemy && ModUtils.isHardmode() &&
                 !living.getType().is(ModTags.EntityTypes.DO_NOT_DROPS_EVIL_SOUL) &&

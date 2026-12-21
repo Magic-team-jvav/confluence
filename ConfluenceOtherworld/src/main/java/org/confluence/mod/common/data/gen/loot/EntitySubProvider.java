@@ -719,13 +719,14 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.NACHOS).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.03333333333333333F)))));
         add(MonsterEntities.VULTURE.get(), LootTable.lootTable());
         add(MonsterEntities.CHATTERING_TEETH_BOMB.get(), LootTable.lootTable());
-        // TODO 香蕉回旋镖注册后补充小丑的 10% 掉落。
         LootItemCondition.Builder remixWorld = () -> new SecretFlagLootItemCondition(ModSecretSeeds.DONT_DIG_UP.getFlag() | ModSecretSeeds.GET_FIXED_BOI.getFlag(), false);
         add(MonsterEntities.CLOWN.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FlailItems.CHAIN_KNIFE).when(remixWorld))
                         .add(LootItem.lootTableItem(FlailItems.KO_CANNON).when(remixWorld.invert())).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.2F)))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ConsumableItems.BLOOD_TEAR).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.1F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(BoomerangItems.BANANARANG).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.1F))))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.TRIFOLD_MAP).when(difficultyLootChance(1, 1.99F)))));
+        // TODO 石巨人尚未实现；实现后补充疯狂飞斧在非专家直掉与宝藏袋中的 1/7 掉落。
         // TODO 骨髓弓注册后补充骷髅弓箭手的 0.5% 掉落。
         add(MonsterEntities.SKELETON_ARCHER.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.MAGIC_QUIVER).when(LootingScaledChanceLootItemCondition.lootingScaledChance(0.025F)))));

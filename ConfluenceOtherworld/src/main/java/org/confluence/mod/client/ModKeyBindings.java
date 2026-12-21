@@ -152,6 +152,15 @@ public final class ModKeyBindings {
             KEY_BINDINGS_CATEGORY
     ));
 
+    /// 水晶刺客套装猛冲：默认左 Ctrl，单次按下触发（见 `CrystalAssassinDashHandler`）。
+    public static final Lazy<KeyMapping> CRYSTAL_ASSASSIN_DASH = register(() -> new KeyMapping(
+            "key.confluence.crystal_assassin_dash",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_LEFT_CONTROL,
+            KEY_BINDINGS_CATEGORY
+    ));
+
     private static Lazy<KeyMapping> register(Supplier<KeyMapping> supplier) {
         Lazy<KeyMapping> lazy = Lazy.of(supplier);
         keyMappings.add(lazy);

@@ -361,6 +361,12 @@ public final class ValueSubProvider {
                 .add(BoomerangItems.WOOD_BOOMERANG, silver20)
                 .add(BoomerangItems.THORN_CHAKRAM, gold1)
                 .add(BoomerangItems.LIGHT_DISC, gold10 + gold5)
+                .add(BoomerangItems.AXEARANG, gold1 + silver50)
+                .add(BoomerangItems.BANANARANG, gold10 + gold2)
+                .add(BoomerangItems.BLOODY_MACHETE, gold1)
+                .add(BoomerangItems.FRUITCAKE_CHAKRAM, gold1)
+                .add(BoomerangItems.POSSESSED_HATCHET, gold5 + gold2)
+                .add(BoomerangItems.SERGEANT_UNITED_SHIELD, gold5 + gold2)
                 .add(SwordItems.BREAKER_BLADE, gold1 + gold2);
         builder
                 .add(FlailItems.MACE, gold2)

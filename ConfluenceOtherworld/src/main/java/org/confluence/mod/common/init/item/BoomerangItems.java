@@ -4,11 +4,16 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.item.boomerang.AxearangItem;
 import org.confluence.mod.common.item.boomerang.BeiDouBoomerangItem;
+import org.confluence.mod.common.item.boomerang.BloodyMacheteItem;
 import org.confluence.mod.common.item.boomerang.BoomerangItem;
 import org.confluence.mod.common.item.boomerang.LightDiscItem;
+import org.confluence.mod.common.item.boomerang.PossessedHatchetItem;
+import org.confluence.mod.common.item.boomerang.SergeantUnitedShieldItem;
 import org.confluence.mod.common.item.boomerang.ThornChakramItem;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,6 +38,13 @@ public class BoomerangItems {
     public static final DeferredItem<BoomerangItem> BEIDOU_BOOMERANG = registerItem("bei_dou_boomerang", "北斗飞镖", BeiDouBoomerangItem::new);
     public static final DeferredItem<BoomerangItem> DEVELOPER_BOOMERANG = register("developer_boomerang", "开发者回旋镖", 9999.0F, 2.0F, 2.0F, 50, 0, 10, 8, false, 0);
 
+    public static final DeferredItem<AxearangItem> AXEARANG = registerItem("axearang", "斧头回旋镖", () -> new AxearangItem(ModRarity.LIGHT_RED));
+    public static final DeferredItem<BoomerangItem> BANANARANG = register("bananarang", "香蕉回旋镖", ModRarity.PINK, 18.6F, 1.93F, 1.93F, 9, 5, 10, 1, false, 1000);
+    public static final DeferredItem<BloodyMacheteItem> BLOODY_MACHETE = registerItem("bloody_machete", "血腥砍刀", () -> new BloodyMacheteItem(ModRarity.GREEN));
+    public static final DeferredItem<BoomerangItem> FRUITCAKE_CHAKRAM = register("fruitcake_chakram", "水果蛋糕旋刃", ModRarity.BLUE, 7.5F, 1.66F, 1.66F, 12, 10, 1, 1, false, 500);
+    public static final DeferredItem<PossessedHatchetItem> POSSESSED_HATCHET = registerItem("possessed_hatchet", "疯狂飞斧", () -> new PossessedHatchetItem(ModRarity.LIME));
+    public static final DeferredItem<SergeantUnitedShieldItem> SERGEANT_UNITED_SHIELD = registerItem("sergeant_united_shield", "中士联盾", () -> new SergeantUnitedShieldItem(ModRarity.PINK));
+
     private static DeferredItem<BoomerangItem> register(String registryId, String chineseName, float damage, float flySpeed, float backSpeed, int forwardTicks, int cooldown, int maxCount, int penetration, boolean fire, int durability) {
         return register(registryId, chineseName, damage, flySpeed, backSpeed, forwardTicks, cooldown, maxCount, penetration, fire, durability, null);
     }
@@ -46,6 +58,18 @@ public class BoomerangItems {
             if (durability > 0) properties.durability(durability);
             return new BoomerangItem(new BoomerangItem.Settings(damage, flySpeed, backSpeed, forwardTicks,
                     cooldown, maxCount, penetration, fire, projectileDimensions, properties));
+        });
+    }
+
+    private static DeferredItem<BoomerangItem> register(String registryId, String chineseName, ModRarity rarity,
+                                                        float damage, float flySpeed, float backSpeed, int forwardTicks,
+                                                        int cooldown, int maxCount, int penetration, boolean fire,
+                                                        int durability) {
+        return registerItem(registryId, chineseName, () -> {
+            Item.Properties properties = new Item.Properties().stacksTo(1).component(ConfluenceMagicLib.MOD_RARITY, rarity);
+            if (durability > 0) properties.durability(durability);
+            return new BoomerangItem(new BoomerangItem.Settings(damage, flySpeed, backSpeed, forwardTicks,
+                    cooldown, maxCount, penetration, fire, properties));
         });
     }
 

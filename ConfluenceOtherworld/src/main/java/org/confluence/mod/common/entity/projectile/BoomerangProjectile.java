@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -163,6 +164,12 @@ public class BoomerangProjectile extends Projectile {
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
+        if (!isReturning() && getWeapon().getItem() instanceof BoomerangItem boomerang && boomerang.breaksLogs(getWeapon())) {
+            BlockPos pos = result.getBlockPos();
+            if (level().getBlockState(pos).is(BlockTags.LOGS) && !level().isClientSide) {
+                level().destroyBlock(pos, true, getOwner());
+            }
+        }
         if (!isReturning()) {
             playSound(SoundEvents.WOOD_HIT, 0.5F, 1.35F);
         }

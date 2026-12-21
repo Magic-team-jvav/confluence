@@ -116,6 +116,7 @@ public final class ModArmorBonus {
     public static ArmorSetBonusKey FORBIDDEN_SET;
     public static ArmorSetBonusKey BLUE_HERMIT_SET;
     public static ArmorSetBonusKey NINJA_SET;
+    public static ArmorSetBonusKey CRYSTAL_ASSASSIN_SET;
     public static ArmorSetBonusKey COLD_CRYSTAL_SET;
     public static ArmorSetBonusKey HEIM_SET;
     public static ArmorSetBonusKey EMBER_ROBE_SET;
@@ -335,6 +336,17 @@ public final class ModArmorBonus {
         register("hallowed_hood_set", 2, HALLOWED_HOOD, HALLOWED_CHESTPLATE, HALLOWED_LEGGINGS, HALLOWED_BOOTS, key -> {
             key.unit(HALLOWED$PROTECTION);
             key.entry(TCItems.ATTRIBUTES, AttributeModifiersValue.simple(ConfluenceMagicLib.MINION_CAPACITY, key.id, 2, AttributeModifier.Operation.ADD_VALUE));
+        });
+        CRYSTAL_ASSASSIN_SET = register("crystal_assassin_set", 2, CRYSTAL_ASSASSIN_HELMET, CRYSTAL_ASSASSIN_CHESTPLATE, CRYSTAL_ASSASSIN_LEGGINGS, CRYSTAL_ASSASSIN_BOOTS, key -> {
+            key.entry(TCItems.ATTRIBUTES, AttributeModifiersValue.builder()
+                    .add(LibAttributes.getAttackDamage(), key.id, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .add(LibAttributes.getRangedDamage(), key.id, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .add(LibAttributes.getMagicDamage(), key.id, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .add(LibAttributes.getSummonDamage(), key.id, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .add(LibAttributes.getSoulDamage(), key.id, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .add(LibAttributes.getCriticalChance(), key.id, 0.1, AttributeModifier.Operation.ADD_VALUE)
+                    .build());
+            // 猛冲能力由客户端的 CrystalAssassinDashHandler 处理
         });
 
         register("diamond_set", 1, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, key -> {

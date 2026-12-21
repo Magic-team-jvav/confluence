@@ -8,7 +8,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
@@ -18,8 +21,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.init.ModSoundEvents;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -122,12 +127,14 @@ public class BloodCrawler extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        new VanillaGoalAction(new LeapAtTargetGoal(BloodCrawler.this, 0.4F)),
-                        new VanillaGoalAction(new MeleeAttackGoal(BloodCrawler.this, 1.0, true)),
-                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(BloodCrawler.this, 0.8)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(BloodCrawler.this, Player.class, 8.0F)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(BloodCrawler.this)));
+                return ConditionalSwitchNode.forTarget(BloodCrawler.this,
+                        SelectorNode.of(
+                                new VanillaGoalAction(new LeapAtTargetGoal(BloodCrawler.this, 0.4F)),
+                                new VanillaGoalAction(new MeleePursuitGoal(BloodCrawler.this, 1.0, true))),
+                        SelectorNode.of(
+                                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(BloodCrawler.this, 0.8)),
+                                new VanillaGoalAction(new LookAtPlayerGoal(BloodCrawler.this, Player.class, 8.0F)),
+                                new VanillaGoalAction(new RandomLookAroundGoal(BloodCrawler.this))));
             }
         };
     }

@@ -79,7 +79,7 @@ public final class CasterCycleAction extends BTNode {
         }
 
         addBattleRange();
-        faceTarget(target);
+        caster.aimAt(target, 180, 180);
         caster.getNavigation().stop();
         if (hurtPauseTicks > 0) {
             if (--hurtPauseTicks == 0) {
@@ -96,6 +96,8 @@ public final class CasterCycleAction extends BTNode {
             needsInitialTeleport = false;
         }
 
+        // 瞬移后先从新的位置重新瞄准，保留齐射间隔。
+        if (releaseDelay == 1 && !caster.isAimingAt(target)) return BTStatus.RUNNING;
         if (releaseDelay > 0 && --releaseDelay == 0) {
             Projectile projectile = projectileFactory.apply(target);
             if (projectile == null || !caster.level().addFreshEntity(projectile)) {
@@ -120,10 +122,6 @@ public final class CasterCycleAction extends BTNode {
             teleportAction.execute();
         }
         return BTStatus.RUNNING;
-    }
-
-    private void faceTarget(LivingEntity target) {
-        caster.faceCombatPosition(target.getEyePosition(), 180.0F, 180.0F);
     }
 
     @Override

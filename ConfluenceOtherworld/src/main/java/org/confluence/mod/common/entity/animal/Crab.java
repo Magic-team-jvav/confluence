@@ -10,7 +10,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
@@ -23,8 +22,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.entity.monster.BaseMonster;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.constant.DefaultAnimations;
@@ -42,11 +43,12 @@ public class Crab extends BaseMonster implements CritterVisual {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        new VanillaGoalAction(new MeleeAttackGoal(Crab.this, 1.0, true)),
-                        new VanillaGoalAction(new RandomStrollGoal(Crab.this, 1.0)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(Crab.this, Player.class, 6.0F)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(Crab.this)));
+                return ConditionalSwitchNode.forTarget(Crab.this,
+                        new VanillaGoalAction(new MeleePursuitGoal(Crab.this, 1.0, true)),
+                        SelectorNode.of(
+                                new VanillaGoalAction(new RandomStrollGoal(Crab.this, 1.0)),
+                                new VanillaGoalAction(new LookAtPlayerGoal(Crab.this, Player.class, 6.0F)),
+                                new VanillaGoalAction(new RandomLookAroundGoal(Crab.this))));
             }
         };
     }

@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
@@ -22,7 +22,6 @@ import org.confluence.mod.client.renderer.entity.ChainRenderHelper;
 import org.confluence.mod.common.entity.flail.BaseFlailEntity;
 import org.confluence.mod.common.entity.flail.GuardianFlailEntity;
 import org.confluence.mod.common.item.flail.BaseFlailItem.Parameters;
-import org.confluence.mod.util.HandPositionUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -44,10 +43,10 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> implem
             return true;
         }
         Entity owner = entity.getOwner();
-        if (!(owner instanceof Player player)) {
+        if (!(owner instanceof LivingEntity wielder)) {
             return false;
         }
-        Vec3 handPos = HandPositionUtils.getPalmPosition(player, 1.0F);
+        Vec3 handPos = entity.handPosition(wielder, 1.0F, null);
         Vec3 ballPos = entity.getBoundingBox().getCenter();
         return frustum.isVisible(new AABB(ballPos.x, ballPos.y, ballPos.z, handPos.x, handPos.y, handPos.z));
     }
@@ -60,7 +59,7 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> implem
 
     @Override
     public void render(BaseFlailEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        if (!(entity.getOwner() instanceof Player owner)) {
+        if (!(entity.getOwner() instanceof LivingEntity owner)) {
             return;
         }
         Parameters parameters = entity.parameters();
@@ -139,13 +138,13 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> implem
                 .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private void renderChain(BaseFlailEntity entity, Player owner, Parameters parameters, PoseStack poseStack, MultiBufferSource buffers, int packedLight, float partialTick) {
+    private void renderChain(BaseFlailEntity entity, LivingEntity owner, Parameters parameters, PoseStack poseStack, MultiBufferSource buffers, int packedLight, float partialTick) {
         Vec3 renderPos = entity.getPosition(partialTick);
-        Vec3 ballPos = entity.getBoundingBox().getCenter();
+        Vec3 ballPos = renderPos.add(0, entity.getBbHeight() * 0.5, 0);
         Vec3 chainOffset = entity.getPhase() == BaseFlailEntity.PHASE_SPIN
                 ? new Vec3(0.25, 0.25, -0.2)
                 : new Vec3(0.0, 0.25, -0.2);
-        Vec3 handPos = HandPositionUtils.getPalmPosition(owner, partialTick, chainOffset);
+        Vec3 handPos = entity.handPosition(owner, partialTick, chainOffset);
         Vec3 diff = ballPos.subtract(handPos);
         double distance = diff.length();
         if (distance < 0.2) {
@@ -153,11 +152,6 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> implem
         }
 
         Vec3 direction = diff.normalize();
-        if (entity.smoothedChainDir != null) {
-            direction = entity.smoothedChainDir.lerp(direction, 0.35);
-        }
-        entity.smoothedChainDir = direction;
-
         ResourceLocation chainTexture = parameters.chainTexture() == null
                 ? DEFAULT_CHAIN_TEXTURE
                 : parameters.chainTexture();

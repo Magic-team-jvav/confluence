@@ -1629,18 +1629,46 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                 )
         );
         add(MonsterEntities.ENCHANTED_SWORD.get(), LootTable.lootTable());
+        // TODO 圣骑士锤、狙击步枪、特警头盔和火箭发射器待物品注册后补入。
         add(MonsterEntities.PALADIN.get(), LootTable.lootTable()
-                .withPool(LootPool.lootPool()
-                        .add(LootItem.lootTableItem(TCItems.PALADINS_SHIELD).apply(LootingBonusCountFunction.lootingBonusCount(registries)))
-                        .when(() -> new DifficultyChanceLootItemCondition(1F / 10, 1F - (1F - 1F / 10) * (1F - 1F / 10)))));
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.BBQ_RIBS).when(lootingScaledChance(registries, 1F / 7))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.PALADINS_SHIELD).when(difficultyLootChance(registries, 10, 19)))));
         add(MonsterEntities.BONE_LEE.get(), LootTable.lootTable()
-                .withPool(LootPool.lootPool()
-                        .add(LootItem.lootTableItem(TCItems.BLACK_BELT).apply(LootingBonusCountFunction.lootingBonusCount(registries)))
-                        .when(() -> new DifficultyChanceLootItemCondition(1F / 12, 1F - (1F - 1F / 12) * (1F - 1F / 12)))));
-        /// 死灵法师 缺少未加入物品：暗影束法杖(Shadowbeam Staff, 9.75%)
-        add(MonsterEntities.NECROMANCER.get(), LootTable.lootTable());
-        add(MonsterEntities.DIABOLIST.get(), LootTable.lootTable());
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.COFFEE).when(lootingScaledChance(registries, 0.1F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.TABI).when(difficultyLootChance(registries, 100F / 12, 2300F / 144))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.BLACK_BELT).when(difficultyLootChance(registries, 100F / 12, 2300F / 144)))));
+        add(MonsterEntities.SKELETON_SNIPER.get(), dungeonGunnerLoot()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.RIFLE_SCOPE).when(difficultyLootChance(registries, 100F / 12, 2300F / 144)))));
+        add(MonsterEntities.TACTICAL_SKELETON.get(), dungeonGunnerLoot()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(GunItems.TACTICAL_SHOTGUN).when(difficultyLootChance(registries, 100F / 12, 2300F / 144)))));
+        add(MonsterEntities.SKELETON_COMMANDO.get(), dungeonGunnerLoot());
+        // TODO 三系法师的暗影束法杖、狱火叉和幽魂法杖。
         add(MonsterEntities.RAGGED_CASTER.get(), LootTable.lootTable());
+        add(MonsterEntities.RAGGED_CASTER_OPEN_COAT.get(), LootTable.lootTable());
+        add(MonsterEntities.NECROMANCER.get(), LootTable.lootTable());
+        add(MonsterEntities.NECROMANCER_ARMORED.get(), LootTable.lootTable());
+        add(MonsterEntities.DIABOLIST.get(), LootTable.lootTable());
+        add(MonsterEntities.DIABOLIST_WHITE.get(), LootTable.lootTable());
+        // TODO 装甲骷髅共用的骨羽、瓶中精灵、磁球、钥匙剑和晨星。
+        add(MonsterEntities.RUSTY_ARMORED_BONES_AXE.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.RUSTY_ARMORED_BONES_FLAIL.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.RUSTY_ARMORED_BONES_SWORD.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.RUSTY_ARMORED_BONES_SWORD_NO_ARMOR.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.BLUE_ARMORED_BONES.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.BLUE_ARMORED_BONES_MACE.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.BLUE_ARMORED_BONES_NO_PANTS.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.BLUE_ARMORED_BONES_SWORD.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
+        add(MonsterEntities.HELL_ARMORED_BONES.get(), LootTable.lootTable());
+        add(MonsterEntities.HELL_ARMORED_BONES_SPIKE_SHIELD.get(), LootTable.lootTable());
+        add(MonsterEntities.HELL_ARMORED_BONES_MACE.get(), LootTable.lootTable());
+        add(MonsterEntities.HELL_ARMORED_BONES_SWORD.get(), LootTable.lootTable());
+        // TODO 远古死灵头盔与骨棒。
+        add(MonsterEntities.LIBRARIAN_SKELETON.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .add(LootItem.lootTableItem(ConsumableItems.DUNGEON_DEMON_BONE).apply(count2To6).setWeight(193))
+                        .add(LootItem.lootTableItem(ToolItems.GOLDEN_DUNGEON_KEY).setWeight(3))
+                        .add(LootItem.lootTableItem(TCItems.TALLY_COUNTER).setWeight(2)))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.CLOTHIER_VOODOO_DOLL).when(lootingScaledChance(registries, 1F / 300)))));
         add(MonsterEntities.ARCH_WYVERN.get(), LootTable.lootTable());
         LootPool.Builder rainbowSheep = LootPool.lootPool()
                 .add(LootItem.lootTableItem(Items.MUTTON)
@@ -1803,6 +1831,10 @@ public final class EntitySubProvider extends EntityLootSubProvider {
     }
 
     /// 按难度选择百分比概率，并保留原有抢夺倍率；1、1.99 分别表示普通 1% 和专家 1.99%。
+    private LootTable.Builder dungeonGunnerLoot() {
+        return LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.BBQ_RIBS).when(lootingScaledChance(registries, 1F / 21))));
+    }
+
     private static LootItemCondition.Builder difficultyLootChance(HolderLookup.Provider registries, float normalPercent, float expertPercent) {
         return AnyOfCondition.anyOf(
                 AllOfCondition.allOf(() -> new DifficultyChanceLootItemCondition(1, 0),

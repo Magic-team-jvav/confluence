@@ -25,6 +25,7 @@ import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.projectile.MonsterLaser;
@@ -384,30 +385,35 @@ public final class MartianWalker extends BaseMonster {
                 WaterAvoidingRandomStrollGoal stroll = new WaterAvoidingRandomStrollGoal(MartianWalker.this, 0.65);
                 stroll.setInterval(40);
                 stroll.trigger();
-                return SelectorNode.of(flightBehavior(), new BTNode() {
-                            @Override
-                            public boolean canStart() {
-                                LivingEntity target = getTarget();
-                                return target != null && target.isAlive() && canAttack(target);
-                            }
+                return SelectorNode.of(
+                        flightBehavior(),
+                        ConditionalSwitchNode.forTarget(MartianWalker.this,
+                                new BTNode() {
+                                    @Override
+                                    public boolean canStart() {
+                                        LivingEntity target = getTarget();
+                                        return target != null && target.isAlive() && canAttack(target);
+                                    }
 
-                            @Override
-                            public BTStatus execute() {
-                                if (!canStart()) return BTStatus.FAILURE;
-                                LivingEntity target = getTarget();
-                                if (target == null) return BTStatus.FAILURE;
-                                getLookControl().setLookAt(target, 30, 30);
-                                tickCombatNavigation(target);
-                                return BTStatus.RUNNING;
-                            }
+                                    @Override
+                                    public BTStatus execute() {
+                                        if (!canStart()) return BTStatus.FAILURE;
+                                        LivingEntity target = getTarget();
+                                        if (target == null) return BTStatus.FAILURE;
+                                        getLookControl().setLookAt(target, 30, 30);
+                                        tickCombatNavigation(target);
+                                        return BTStatus.RUNNING;
+                                    }
 
-                            @Override
-                            public void stop() {
-                                retreating = false;
-                                getNavigation().stop();
-                            }
-                        }, new VanillaGoalAction(stroll),
-                        new VanillaGoalAction(new RandomLookAroundGoal(MartianWalker.this)));
+                                    @Override
+                                    public void stop() {
+                                        retreating = false;
+                                        getNavigation().stop();
+                                    }
+                                },
+                                SelectorNode.of(
+                                        new VanillaGoalAction(stroll),
+                                        new VanillaGoalAction(new RandomLookAroundGoal(MartianWalker.this)))));
             }
         };
     }

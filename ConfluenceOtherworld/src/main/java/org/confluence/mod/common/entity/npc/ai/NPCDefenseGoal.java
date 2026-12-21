@@ -5,12 +5,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.common.entity.ai.CombatLookControl;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,8 +28,10 @@ public final class NPCDefenseGoal extends Goal {
 
     private final BaseNPC npc;
     private final NPCAttackCycle attackCycle = new NPCAttackCycle();
-    private @Nullable NPCCombatTarget target;
-    private int retreatRepath;
+    /// 只保留命中部位。攻击对象以 Mob.getTarget() 为准。
+    private @Nullable Entity hitbox;
+    private int lastHurtTimestamp;
+    private int nextRetreatCheck;
     private int lostSightTicks;
 
     /// 创建同时占用移动和视线控制的自卫目标，防止闲逛目标覆盖后撤路径。
@@ -44,45 +46,37 @@ public final class NPCDefenseGoal extends Goal {
         if (!npc.canDefendSelf()) return false;
         NPCCombatValues values = npc.combatValues();
         if (detectionRange(values) <= 0) return false;
-        this.target = findTarget(values);
-        return target != null;
+        NPCCombatTarget candidate = findTarget(values);
+        hitbox = candidate == null ? null : candidate.hitbox();
+        return hitbox != null;
     }
 
-    /// 目标仍有效、未长期失去视线时持续执行。
     @Override
     public boolean canContinueToUse() {
-        if (
-                !npc.canDefendSelf() || target == null ||
-                        !isValid(target.owner()) || lostSightTicks >= LOST_SIGHT_TICKS
-        ) {
-            return false;
-        }
-        double range = detectionRange(npc.combatValues());
-        if (target.distanceSqr(npc) <= range * range && LibEntityUtils.canHit(npc, target.hitbox())) {
-            return true;
-        }
-        return retarget(npc.combatValues());
+        return hitbox != null && npc.canDefendSelf() && isValid(npc.getTarget()) && lostSightTicks < LOST_SIGHT_TICKS;
     }
 
-    /// 记录本轮敌人并进入注册项指定的攻击准备阶段。
     @Override
     public void start() {
-        if (target != null) engage(target);
+        if (hitbox != null) engage(LibEntityUtils.logicalLivingTarget(hitbox));
     }
 
-    /// 清理本目标拥有的路径和战斗目标，不影响其他系统后来设置的新目标。
     @Override
     public void stop() {
+        if (hitbox != null) disengage();
+    }
+
+    private void disengage() {
         npc.getNavigation().stop();
         npc.stopUsingItem();
-        if (target != null && npc.getTarget() == target.owner()) {
+        if (hitbox != null && npc.getTarget() == LibEntityUtils.logicalLivingTarget(hitbox))
             npc.setTarget(null);
-        }
         npc.setAggressive(false);
-        this.target = null;
+        npc.setDefending(false);
+        hitbox = null;
         attackCycle.interruptPreparation();
-        this.retreatRepath = 0;
-        this.lostSightTicks = 0;
+        nextRetreatCheck = 0;
+        lostSightTicks = 0;
     }
 
     /// 后撤、朝向和攻击冷却均需要逐 tick 更新。
@@ -94,26 +88,30 @@ public final class NPCDefenseGoal extends Goal {
     /// 每刻跟踪受击部位，首发和连射共用同一套出手条件。
     @Override
     public void tick() {
-        if (target == null) return;
         NPCCombatValues values = npc.combatValues();
-        boolean visible = target.visible(npc);
-        if (!visible && lostSightTicks % RETARGET_INTERVAL == 0) {
-            visible = retarget(values);
+        NPCCombatTarget target = resolveTarget(values);
+        if (target == null) {
+            disengage();
+            return;
         }
-        this.lostSightTicks = visible ? 0 : lostSightTicks + 1;
-        boolean aimed = npc.aimAt(target.aim(npc));
-        double distanceSqr = target.distanceSqr(npc);
-        boolean inRange = distanceSqr <= values.attackRange() * values.attackRange();
-        boolean canAttack = visible && inRange && aimed && npc.getTarget() == target.owner() && target.owner().isAlive() && LibEntityUtils.canMobHit(npc, target.hitbox());
-        NPCAttackCycle.Phase phase = attackCycle.advance(npc.tickCount, canAttack, values, npc.npcStats().followUpTicks());
-        npc.setAggressive(phase != NPCAttackCycle.Phase.WAIT);
-        boolean preparingMelee = npc.holdsGround() && phase != NPCAttackCycle.Phase.WAIT;
-        if (!preparingMelee && npc.getInteractingPlayer() == null && distanceSqr < values.retreatRange() * values.retreatRange()) {
-            retreatFromTarget();
+        if ((!npc.holdsGround() || attackCycle.isCoolingDown(npc.tickCount, values))
+                && target.distanceSqr(npc) < values.retreatRange() * values.retreatRange()) {
+            retreatFromTarget(target);
         } else {
             npc.getNavigation().stop();
         }
+        npc.getLookControl().aimAt(target.aim(npc), 30, () -> attackAfterTurn(target, values));
+    }
 
+    /// 目标在本刻移动后仍须可见且处于实际视线内。换目标时不把前一个目标的动作转给新目标。
+    private void attackAfterTurn(NPCCombatTarget target, NPCCombatValues values) {
+        if (npc.getTarget() != target.owner() || hitbox != target.hitbox()) return;
+        boolean visible = target.visible(npc);
+        lostSightTicks = visible ? 0 : lostSightTicks + 1;
+        boolean canAttack = visible && target.distanceSqr(npc) <= values.attackRange() * values.attackRange()
+                && CombatLookControl.faces(npc, target.hitbox().getBoundingBox());
+        NPCAttackCycle.Phase phase = attackCycle.advance(npc.tickCount, canAttack, values, npc.npcStats().followUpTicks());
+        npc.setAggressive(phase != NPCAttackCycle.Phase.WAIT);
         if (phase == NPCAttackCycle.Phase.BEGIN) npc.beginAttack();
         if (phase == NPCAttackCycle.Phase.BEGIN || phase == NPCAttackCycle.Phase.PREPARE) {
             if (npc.getMainHandItem().getItem() instanceof BowItem && !npc.isUsingItem()) {
@@ -129,27 +127,39 @@ public final class NPCDefenseGoal extends Goal {
         }
     }
 
-    /// 换目标时重新瞄准，上一击的冷却仍然有效。
-    private void engage(NPCCombatTarget enemy) {
-        this.target = enemy;
-        this.lostSightTicks = 0;
-        this.retreatRepath = 0;
+    /// 更换本体才取消前摇与连射，原有冷却继续计算。
+    private void engage(@Nullable LivingEntity owner) {
         npc.getNavigation().stop();
         npc.stopUsingItem();
-        npc.setTarget(enemy.owner());
+        npc.setAggressive(false);
         attackCycle.interruptPreparation();
+        lostSightTicks = 0;
+        nextRetreatCheck = 0;
+        lastHurtTimestamp = npc.getLastHurtByMobTimestamp();
+        if (npc.getTarget() != owner) npc.setTarget(owner);
+        npc.setDefending(owner != null && npc.getTarget() == owner);
     }
 
-    private boolean retarget(NPCCombatValues values) {
-        NPCCombatTarget next = findTarget(values);
-        if (next == null) return false;
-        // 相邻体节经过时延续同一次攻击。
-        if (target != null && next.owner() == target.owner()) {
-            this.target = next;
-        } else {
-            engage(next);
+    /// 每刻核对实体目标与部位归属。仅在受击、部位失效、离开范围或视线中断时重新搜索。
+    private @Nullable NPCCombatTarget resolveTarget(NPCCombatValues values) {
+        LivingEntity owner = npc.getTarget();
+        if (!isValid(owner) || hitbox == null) return null;
+        boolean switched = LibEntityUtils.logicalLivingTarget(hitbox) != owner;
+        NPCCombatTarget current = switched ? null : new NPCCombatTarget(owner, hitbox);
+        double range = detectionRange(values);
+        if (current != null && (!LibEntityUtils.canHit(npc, hitbox) || current.distanceSqr(npc) > range * range)) {
+            current = null;
         }
-        return true;
+        int hurtTimestamp = npc.getLastHurtByMobTimestamp();
+        if (current != null && lastHurtTimestamp == hurtTimestamp
+                && (lostSightTicks == 0 || lostSightTicks % RETARGET_INTERVAL != 0)) return current;
+        lastHurtTimestamp = hurtTimestamp;
+        NPCCombatTarget next = findTarget(values);
+        if (next == null) return current;
+        if (switched || next.owner() != owner) engage(next.owner());
+        if (npc.getTarget() != next.owner()) return null;
+        hitbox = next.hitbox();
+        return next;
     }
 
     private @Nullable NPCCombatTarget findTarget(NPCCombatValues values) {
@@ -179,7 +189,7 @@ public final class NPCDefenseGoal extends Goal {
 
     /// NPC 只把仍存活的敌对生物作为自卫目标，不攻击玩家或其他城镇 NPC。
     private boolean isValid(@Nullable LivingEntity candidate) {
-        return candidate != null && candidate.isAlive() && candidate instanceof Enemy && npc.canAttack(candidate);
+        return candidate != null && candidate.level() == npc.level() && candidate.isAlive() && candidate instanceof Enemy && npc.canAttack(candidate);
     }
 
     /// 自卫时不会追击，射程外的敌人不应占用攻击目标。
@@ -189,13 +199,13 @@ public final class NPCDefenseGoal extends Goal {
     }
 
     /// 每十 tick 重新寻找一次远离目标的可达位置，不主动计算接近敌人的路径。
-    private void retreatFromTarget() {
-        if (--retreatRepath > 0 || target == null) return;
-        this.retreatRepath = RETREAT_REPATH_TICKS;
-        if (!npc.getNavigation().isDone()) return;
-        Vec3 destination = DefaultRandomPos.getPosAway(npc, 8, 4, target.aim(npc));
-        if (destination != null) {
-            npc.getNavigation().moveTo(destination.x, destination.y, destination.z, 1.1);
-        }
+    private void retreatFromTarget(NPCCombatTarget target) {
+        if (npc.tickCount < nextRetreatCheck) return;
+        nextRetreatCheck = npc.tickCount + RETREAT_REPATH_TICKS;
+        Vec3 threat = target.aim(npc);
+        if (npc.isRetreatingFrom(threat)) return;
+        npc.getNavigation().stop();
+        var path = npc.findRetreatPath(threat);
+        if (path != null) npc.getNavigation().moveTo(path, 1.1);
     }
 }

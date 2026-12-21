@@ -4,92 +4,42 @@ import net.minecraft.world.entity.PathfinderMob;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 
-public class MoveToTargetAction extends BTNode {
-    protected final TargetNavigation navigation;
-    protected final double speed;
-    protected final double closeEnough;
-    private boolean moveStarted;
-    private int repathTicks;
+/// 保持追击直至进入射程且可见。路径重算与直线移动由实体的导航器处理。
+public final class MoveToTargetAction extends BTNode {
+    private final PathfinderMob mob;
+    private final double speed;
+    private final double rangeSquared;
 
+    /// @param mob         执行追击的生物
+    /// @param speed       导航速度倍率
+    /// @param closeEnough 可停止追击的距离，单位为格
     public MoveToTargetAction(PathfinderMob mob, double speed, double closeEnough) {
-        this(new PathfinderMobNavigation(mob), speed, closeEnough);
-    }
-
-    MoveToTargetAction(TargetNavigation navigation, double speed, double closeEnough) {
-        if (speed <= 0.0 || closeEnough < 0.0) {
-            throw new IllegalArgumentException("Target movement speed must be positive and stopping distance must be non-negative");
-        }
-        this.navigation = navigation;
+        if (speed <= 0 || closeEnough < 0)
+            throw new IllegalArgumentException("Invalid pursuit speed or range");
+        this.mob = mob;
         this.speed = speed;
-        this.closeEnough = closeEnough;
+        rangeSquared = closeEnough * closeEnough;
     }
 
     @Override
     public boolean canStart() {
-        return navigation.hasTarget();
-    }
-
-    @Override
-    public void start() {
-        moveStarted = false;
-        repathTicks = 0;
+        var target = mob.getTarget();
+        return target != null && target.isAlive() && mob.canAttack(target);
     }
 
     @Override
     public BTStatus execute() {
-        if (!navigation.hasTarget()) return BTStatus.FAILURE;
-        if (navigation.distanceToTargetSqr() <= closeEnough * closeEnough && navigation.canSeeTarget())
+        if (!canStart()) return BTStatus.FAILURE;
+        var target = mob.getTarget();
+        mob.getLookControl().setLookAt(target);
+        if (mob.distanceToSqr(target) <= rangeSquared && mob.getSensing().hasLineOfSight(target))
             return BTStatus.SUCCESS;
-        if (repathTicks-- <= 0) {
-            moveStarted |= navigation.moveToTarget(speed);
-            repathTicks = 9;
-        }
+        mob.getNavigation().moveTo(target, speed);
         return BTStatus.RUNNING;
     }
 
     @Override
     public void stop() {
-        if (moveStarted) navigation.stop();
-        moveStarted = false;
-        repathTicks = 0;
-    }
-
-    interface TargetNavigation {
-        boolean hasTarget();
-
-        double distanceToTargetSqr();
-
-        boolean canSeeTarget();
-
-        boolean moveToTarget(double speed);
-
-        void stop();
-    }
-
-    private record PathfinderMobNavigation(PathfinderMob mob) implements TargetNavigation {
-        @Override
-        public boolean hasTarget() {
-            return mob.getTarget() != null && mob.getTarget().isAlive() && mob.canAttack(mob.getTarget());
-        }
-
-        @Override
-        public double distanceToTargetSqr() {
-            return mob.distanceToSqr(mob.getTarget());
-        }
-
-        @Override
-        public boolean canSeeTarget() {
-            return mob.getSensing().hasLineOfSight(mob.getTarget());
-        }
-
-        @Override
-        public boolean moveToTarget(double speed) {
-            return mob.getNavigation().moveTo(mob.getTarget(), speed);
-        }
-
-        @Override
-        public void stop() {
-            mob.getNavigation().stop();
-        }
+        mob.getNavigation().stop();
     }
 }

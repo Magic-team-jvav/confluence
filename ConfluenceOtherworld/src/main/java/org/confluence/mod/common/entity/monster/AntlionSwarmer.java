@@ -7,9 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.DirectFloatingPursuitAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -34,8 +32,8 @@ public class AntlionSwarmer extends ReboundingFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(new HasTargetCondition(AntlionSwarmer.this), new DirectFloatingPursuitAction(AntlionSwarmer.this)),
+                return ConditionalSwitchNode.forTarget(AntlionSwarmer.this,
+                        new DirectFloatingPursuitAction(AntlionSwarmer.this),
                         new LookForwardWanderFlyAction(AntlionSwarmer.this, 0.2, 0.0F));
             }
         };

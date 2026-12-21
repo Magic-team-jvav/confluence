@@ -28,7 +28,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 public abstract class CombatMonster extends BaseMonster {
     /// 按模型已有的片段选择移动控制器；只有步行动画的模型在静止时恢复默认姿势。
     protected enum Movement {
-        WALK_IDLE, WALK, FLY
+        WALK_IDLE, WALK, FLY, NONE
     }
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
@@ -53,27 +53,49 @@ public abstract class CombatMonster extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return new BTNode() {
-                    @Override
-                    public BTStatus execute() {
-                        if (cooldown > 0) cooldown--;
-                        LivingEntity target = getTarget();
-                        if (target == null || !target.isAlive()) {
-                            idle();
-                        } else {
-                            getLookControl().setLookAt(target, 30, 30);
-                            fight(target);
-                        }
-                        return BTStatus.RUNNING;
-                    }
-                };
+                return new CombatCycle();
             }
         };
     }
 
+    /// 每刻只读取一次目标，观察和攻击共用通过校验的同一实体。
+    private final class CombatCycle extends BTNode {
+        private LivingEntity activeTarget;
+
+        @Override
+        public BTStatus execute() {
+            if (cooldown > 0) cooldown--;
+            LivingEntity target = getTarget();
+            if (target == null || target.isRemoved() || !target.isAlive() || target.level() != level() || !canAttack(target)) {
+                stop();
+                idle();
+                return BTStatus.RUNNING;
+            }
+            if (target != activeTarget) {
+                stop();
+                activeTarget = target;
+            }
+            getLookControl().setLookAt(target, 30, 30);
+            fight(target);
+            return BTStatus.RUNNING;
+        }
+
+        @Override
+        public void stop() {
+            if (activeTarget == null) return;
+            activeTarget = null;
+            stopCombat();
+        }
+    }
+
+    /// 失去目标、切换目标或行为被抢占时终止本轮动作，保留已经产生的冷却。
+    protected void stopCombat() {
+        getNavigation().stop();
+        lowerWeapon();
+    }
+
     protected void idle() {
         getNavigation().stop();
-        if (isAggressive()) lowerWeapon();
     }
 
     protected abstract void fight(LivingEntity target);
@@ -86,13 +108,14 @@ public abstract class CombatMonster extends BaseMonster {
         }
         setAggressive(true);
         int duration = getMainHandItem().is(Items.CROSSBOW) ? CrossbowItem.getChargeDuration(getMainHandItem(), this) : 20;
+        aimAt(target, 30, 30);
         if (cooldown > duration) return false;
         if (!isUsingItem()) {
             startUsingItem(InteractionHand.MAIN_HAND);
             cooldown = duration;
             return false;
         }
-        if (cooldown > 0) return false;
+        if (cooldown > 0 || !isAimingAt(target)) return false;
         stopUsingItem();
         return true;
     }
@@ -104,12 +127,13 @@ public abstract class CombatMonster extends BaseMonster {
 
     protected void approach(LivingEntity target, double range) {
         if (distanceToSqr(target) > range * range || !hasLineOfSight(target)) {
-            if (getNavigation().isDone() || tickCount % 10 == 0) getNavigation().moveTo(target, 1);
+            getNavigation().moveTo(target, 1);
         } else getNavigation().stop();
     }
 
     /// 远程施法者在射程内停步，敌人逼近时沿可通行路径后撤。
     protected void keepDistance(LivingEntity target, double minimum, double maximum) {
+        aimAt(target, 30, 30);
         if (distanceToSqr(target) >= minimum * minimum) {
             approach(target, maximum);
             return;
@@ -122,12 +146,15 @@ public abstract class CombatMonster extends BaseMonster {
     protected void flyTo(Vec3 point, double speed) {
         Vec3 delta = point.subtract(position());
         setDeltaMovement(getDeltaMovement().lerp(delta.normalize().scale(Math.min(speed, delta.length())), 0.18));
-        faceCombatMovement(20, 0);
     }
 
     protected void melee(LivingEntity target) {
-        approach(target, 1);
-        if (cooldown == 0 && isWithinMeleeAttackRange(target) && hasLineOfSight(target)) {
+        if (!isWithinMeleeAttackRange(target) || !hasLineOfSight(target)) {
+            getNavigation().moveTo(target, 1);
+            return;
+        }
+        getNavigation().stop();
+        if (cooldown == 0) {
             swing(getUsedItemHand());
             doHurtTarget(target);
             cooldown = 20;
@@ -161,6 +188,7 @@ public abstract class CombatMonster extends BaseMonster {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        if (movement == Movement.NONE) return;
         controllers.add(new AnimationController<>(this, "movement", 3, state -> {
             if (movement == Movement.FLY) return state.setAndContinue(FLY);
             if (state.isMoving()) return state.setAndContinue(WALK);

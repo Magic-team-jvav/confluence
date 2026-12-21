@@ -52,6 +52,12 @@ public final class WorldLanguageSubProvider {
         language.add("event.confluence.hardmode_conversion.welcome", "Welcome to Terraria", "欢迎来到泰拉瑞亚");
         language.add("event.confluence.meteorite", "A meteorite has landed!", "有一颗陨石落地了！");
         language.add("event.confluence.meteorite.ready", "A meteorite is falling!", "陨石即将落下！");
+        language.add("event.confluence.npc.rescue.distant", "You faintly hear a cry for help…", "你隐约听到了远处传来的呼救声……");
+        language.add("event.confluence.npc.rescue.nearby", "Someone nearby is calling for help!", "附近有人在呼救！");
+        language.add("event.confluence.npc.rescue.goblin_tinkerer", "Hey! Anyone there? These blasted ropes…", "嘿！有人吗？这些该死的绳子……");
+        language.add("event.confluence.npc.rescue.mechanic", "Help! Can someone untie me?", "救命！有人能帮我解开这些绳子吗？");
+        language.add("event.confluence.npc.rescue.wizard", "If I could move my hands, these ropes would be long gone!", "要是我的双手能自由活动，这些绳子早就消失了！");
+        language.add("event.confluence.npc.rescue.golfer", "Hello? I swear I'll never come down here looking for a ball again!", "有人吗？我发誓再也不来这里找球了！");
         language.add("event.confluence.npc.arrived", "%2$s the %1$s has arrived!", "%1$s%2$s已到达！");
         language.add("event.confluence.npc.homeless_arrived.0", "%2$s the %1$s has arrived, searching for a place to rest.", "%1$s%2$s已抵达，正在寻找一处歇脚的地方。");
         language.add("event.confluence.npc.homeless_arrived.1", "%2$s the %1$s has arrived, looking for a home!", "%1$s%2$s已抵达，正在寻找住处！");

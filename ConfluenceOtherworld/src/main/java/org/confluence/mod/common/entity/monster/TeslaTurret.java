@@ -104,13 +104,13 @@ public final class TeslaTurret extends BaseWarriorMonster {
         getNavigation().stop();
         if (fireCooldown > 0) fireCooldown--;
         LivingEntity target = getTarget();
-        if (target != null) faceCombatDirection(target.getEyePosition().subtract(getEyePosition()), 18.0F, 18.0F);
+        if (target != null) aimAt(target, 18.0F, 18.0F);
         if (buildTicks < BUILD_TICKS) {
             entityData.set(DATA_BUILD_TICKS, ++buildTicks);
             return;
         }
         if (target != null && target.isAlive() && canAttack(target) && distanceToSqr(target) <= SHOT_RANGE_SQUARED
-                && fireCooldown == 0 && hasLineOfSight(target)) {
+                && fireCooldown == 0 && hasLineOfSight(target) && isAimingAt(target)) {
             fire(serverLevel, target);
             fireCooldown = FIRE_INTERVAL;
         }

@@ -379,6 +379,30 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.ANOMURA_FUNGUS.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.ANOMURA_FUNGUS.getId())));
         event.registerEntityRenderer(MonsterEntities.ICHOR_STICKER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.ICHOR_STICKER.getId())));
         event.registerEntityRenderer(MonsterEntities.GIANT_CURSED_SKULL.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.GIANT_CURSED_SKULL.getId())));
+        event.registerEntityRenderer(MonsterEntities.RUSTY_ARMORED_BONES_AXE.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.RUSTY_ARMORED_BONES_AXE.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.RUSTY_ARMORED_BONES_AXE.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.RUSTY_ARMORED_BONES_FLAIL.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.RUSTY_ARMORED_BONES_FLAIL.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.RUSTY_ARMORED_BONES_FLAIL.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.RUSTY_ARMORED_BONES_SWORD.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.RUSTY_ARMORED_BONES_SWORD.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.RUSTY_ARMORED_BONES_SWORD.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.RUSTY_ARMORED_BONES_SWORD_NO_ARMOR.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.RUSTY_ARMORED_BONES_SWORD_NO_ARMOR.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.RUSTY_ARMORED_BONES_SWORD_NO_ARMOR.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.BLUE_ARMORED_BONES.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.BLUE_ARMORED_BONES.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.BLUE_ARMORED_BONES.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.BLUE_ARMORED_BONES_MACE.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.BLUE_ARMORED_BONES_MACE.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.BLUE_ARMORED_BONES_MACE.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.BLUE_ARMORED_BONES_NO_PANTS.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.BLUE_ARMORED_BONES_NO_PANTS.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.BLUE_ARMORED_BONES_NO_PANTS.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.BLUE_ARMORED_BONES_SWORD.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.BLUE_ARMORED_BONES_SWORD.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.BLUE_ARMORED_BONES_SWORD.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.HELL_ARMORED_BONES.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.HELL_ARMORED_BONES.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.HELL_ARMORED_BONES.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.HELL_ARMORED_BONES_SPIKE_SHIELD.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.HELL_ARMORED_BONES_SPIKE_SHIELD.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.HELL_ARMORED_BONES_SPIKE_SHIELD.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.HELL_ARMORED_BONES_MACE.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.HELL_ARMORED_BONES_MACE.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.HELL_ARMORED_BONES_MACE.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.HELL_ARMORED_BONES_SWORD.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.HELL_ARMORED_BONES_SWORD.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.HELL_ARMORED_BONES_SWORD.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.RAGGED_CASTER.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.RAGGED_CASTER.getId())));
+        event.registerEntityRenderer(MonsterEntities.RAGGED_CASTER_OPEN_COAT.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.RAGGED_CASTER_OPEN_COAT.getId())));
+        event.registerEntityRenderer(MonsterEntities.NECROMANCER.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.NECROMANCER.getId())));
+        event.registerEntityRenderer(MonsterEntities.NECROMANCER_ARMORED.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.NECROMANCER_ARMORED.getId())));
+        event.registerEntityRenderer(MonsterEntities.DIABOLIST.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.DIABOLIST.getId())));
+        event.registerEntityRenderer(MonsterEntities.DIABOLIST_WHITE.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.DIABOLIST_WHITE.getId())));
+        event.registerEntityRenderer(MonsterEntities.BONE_LEE.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.BONE_LEE.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.BONE_LEE.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.PALADIN.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, MonsterEntities.PALADIN.getId().withPrefix("geo/entity/").withSuffix(".geo.json"), MonsterEntities.PALADIN.getId().withPrefix("textures/entity/monster/").withSuffix(".png"))));
+        event.registerEntityRenderer(MonsterEntities.SKELETON_SNIPER.get(), c -> new GeoNormalRenderer<>(c, new DungeonGunnerModel(c, MonsterEntities.SKELETON_SNIPER.getId())));
+        event.registerEntityRenderer(MonsterEntities.TACTICAL_SKELETON.get(), c -> new GeoNormalRenderer<>(c, new DungeonGunnerModel(c, MonsterEntities.TACTICAL_SKELETON.getId())));
+        event.registerEntityRenderer(MonsterEntities.SKELETON_COMMANDO.get(), c -> new GeoNormalRenderer<>(c, new DungeonGunnerModel(c, MonsterEntities.SKELETON_COMMANDO.getId())));
+        event.registerEntityRenderer(MonsterEntities.LIBRARIAN_SKELETON.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.LIBRARIAN_SKELETON.getId())));
         event.registerEntityRenderer(MonsterEntities.TORTURED_SOUL.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.TORTURED_SOUL.getId())));
         event.registerEntityRenderer(MonsterEntities.GLIDER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.GLIDER.getId())));
         event.registerEntityRenderer(MonsterEntities.NIGHTMARE.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.NIGHTMARE.getId())));
@@ -631,6 +655,9 @@ public final class ModClientEvents {
         event.registerEntityRenderer(HORNET_STINGER.get(), HornetStingerProjectileRenderer::new);
         event.registerEntityRenderer(UNHOLY_TRIDENT.get(), UnholyTridentRenderer::new);
         event.registerEntityRenderer(PALADIN_HAMMER_PROJECTILE.get(), PaladinHammerProjectileRenderer::new);
+        event.registerEntityRenderer(LIBRARIAN_BOOK.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(DUNGEON_BULLET.get(), c -> new ThrownItemRenderer<>(c, 0.35F, false));
+        event.registerEntityRenderer(DUNGEON_ROCKET.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(THROWN_ICE_PROJECTILE.get(), DeerclopsThrownIceRenderer::new);
         event.registerEntityRenderer(ICE_PILLAR.get(), DeerclopsIcePillarRenderer::new);
         event.registerEntityRenderer(DANDELION_SEED.get(), c -> new GeoNormalRenderer<>(c, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/proj/angry_dandelion.geo.json"), Confluence.asResource("textures/entity/projectile/angry_dandelion.png"), Confluence.asResource("animations/entity/proj/angry_dandelion.animation.json")), false, 1.0F, 0.0F));
@@ -659,6 +686,7 @@ public final class ModClientEvents {
         /* todo 静止钩 */
 
         event.registerEntityRenderer(FLAIL_ENTITY.get(), BaseFlailRenderer::new);
+        event.registerEntityRenderer(SKELETON_FLAIL.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(GUARDIAN_FLAIL_ENTITY.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(ANCIENT_GUARDIAN_FLAIL_ENTITY.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(FLOWER_POWER_FLAIL.get(), BaseFlailRenderer::new);
@@ -923,7 +951,6 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.BLOOD_TUMORS.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BLOOD_TUMORS.getId()));
         event.registerEntityRenderer(MonsterEntities.BLUE_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("blue")));
         event.registerEntityRenderer(MonsterEntities.BONE_BITER.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.BONE_BITER.getId(), true, 1.0F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.BONE_LEE.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.CHAOS_ELEMENTAL.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.CHAOS_ELEMENTAL.getId()));
         event.registerEntityRenderer(MonsterEntities.CLINGER.get(), c -> new TetheredPlantRenderer(c, MonsterEntities.CLINGER.get()));
         event.registerEntityRenderer(MonsterEntities.CORRUPTOR.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.CORRUPTOR.getId(), true, 1.15F, 0.0F));
@@ -935,7 +962,6 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.DEMON.get(), c -> new DemonRenderer(c, MonsterEntities.DEMON.getId(), 1.0F));
         event.registerEntityRenderer(MonsterEntities.DEMON_EYE.get(), DemonEyeRenderer::new);
         event.registerEntityRenderer(MonsterEntities.DESERT_SPIRIT.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.DESERT_SPIRIT.getId(), false, 1.0F, 0.0F));
-        event.registerEntityRenderer(MonsterEntities.DIABOLIST.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.EATER_OF_SOULS.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.EATER_OF_SOULS.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ENCHANTED_SWORD.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.FACE_MONSTER.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.FACE_MONSTER.getId(), "RightArm", "LeftArm")));
@@ -998,10 +1024,8 @@ public final class ModClientEvents {
                         Confluence.asResource("textures/entity/monster/scutlix.png"),
                         Confluence.asResource("animations/entity/scutlix.animation.json"))));
         event.registerEntityRenderer(MonsterEntities.MOSS_HORNET.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.MOSS_HORNET.getId(), false), true, 1.0F, -0.085108F));
-        event.registerEntityRenderer(MonsterEntities.NECROMANCER.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.NYMPH.get(), c -> new GeoNormalRenderer<>(c, new NymphModel(MonsterEntities.NYMPH.getId())));
         event.registerEntityRenderer(MonsterEntities.OLD_SHAKING_CHEST.get(), OldShakingChestRenderer::new);
-        event.registerEntityRenderer(MonsterEntities.PALADIN.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.PINK_JELLYFISH.get(), c -> new JellyFishRenderer(c, ModClientSetups.jellyfishModel("pink")));
         event.registerEntityRenderer(MonsterEntities.PIRANHA.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRANHA.getId(), true, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.PIRATES_CURSE.get(), c -> new FullbrightGeoRenderer<PirateFlyingMonster>(c, MonsterEntities.PIRATES_CURSE.getId(), -0.75F));
@@ -1026,7 +1050,6 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.PIRATE_PARROT.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.PIRATE_PARROT.getId()));
         event.registerEntityRenderer(MonsterEntities.PIXIE.get(), c -> new FullbrightGeoRenderer<>(c, MonsterEntities.PIXIE.getId()).setBoneToGlow(List.of("Outline", "Outline2", "Outline3"), List.of("bone", "bone2", "bone3")));
         event.registerEntityRenderer(MonsterEntities.POSSESSED_ARMOR.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.standalone(c, Confluence.asResource("geo/entity/possessed_armor.geo.json"), Confluence.asResource("textures/entity/monster/possessed_armor.png"))));
-        event.registerEntityRenderer(MonsterEntities.RAGGED_CASTER.get(), MissingModelRenderer::new); // todo 专用模型
         event.registerEntityRenderer(MonsterEntities.RED_DEVIL.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.RED_DEVIL.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.ROCK_GOLEM.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.ROCK_GOLEM.getId(), false), false, 1.3F, -0.05F));
         event.registerEntityRenderer(MonsterEntities.RUNE_WIZARD.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.RUNE_WIZARD.getId(), false, 1.0F, 0.0F));

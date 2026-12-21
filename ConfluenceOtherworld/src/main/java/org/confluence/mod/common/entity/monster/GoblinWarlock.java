@@ -88,7 +88,6 @@ public class GoblinWarlock extends BaseMonster {
             @Override
             protected BTNode createTree() {
                 return new BTNode() {
-                    private int pathDelay;
 
                     @Override
                     public BTStatus execute() {
@@ -102,7 +101,7 @@ public class GoblinWarlock extends BaseMonster {
                             setNoGravity(true);
                             Vec3 offset = flightDestination.subtract(position());
                             setDeltaMovement(getDeltaMovement().lerp(offset.normalize().scale(Math.min(0.55, offset.length() * 0.1)), 0.12));
-                            faceCombatPosition(target.getEyePosition(), 10, 10);
+                            aimAt(target, 10, 10);
                             if (flying % 20 == 0) {
                                 HostileParticleProjectile ball = ModEntities.CHAOS_BALL_PROJECTILE.get().create(level());
                                 if (ball != null) {
@@ -116,7 +115,7 @@ public class GoblinWarlock extends BaseMonster {
                             if (--flying == 0) setNoGravity(false);
                         } else if (onGround() && distanceToSqr(target) < 144 && hasLineOfSight(target)) {
                             getNavigation().stop();
-                            faceCombatPosition(target.getEyePosition(), 10, 10);
+                            aimAt(target, 10, 10);
                             if (++casting % 12 == 0) {
                                 ShadowflameApparition apparition = MonsterEntities.SHADOWFLAME_APPARITION.get().create(level());
                                 if (apparition != null) {
@@ -134,10 +133,7 @@ public class GoblinWarlock extends BaseMonster {
                             }
                         } else {
                             casting = 0;
-                            if (--pathDelay <= 0) {
-                                pathDelay = 10;
-                                getNavigation().moveTo(target, 1.2);
-                            }
+                            getNavigation().moveTo(target, 1.2);
                         }
                         return BTStatus.RUNNING;
                     }
@@ -146,7 +142,7 @@ public class GoblinWarlock extends BaseMonster {
                     public void stop() {
                         getNavigation().stop();
                         setNoGravity(false);
-                        casting = flying = pathDelay = 0;
+                        casting = flying = 0;
                     }
                 };
             }

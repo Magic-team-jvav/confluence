@@ -8,15 +8,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.entity.projectile.ThrownRockProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
@@ -40,8 +41,10 @@ public final class RockGolem extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(new ThrowAction(),
-                        new VanillaGoalAction(new MeleeAttackGoal(RockGolem.this, 1.0, true)),
+                return ConditionalSwitchNode.forTarget(RockGolem.this,
+                        SelectorNode.of(
+                                new ThrowAction(),
+                                new VanillaGoalAction(new MeleePursuitGoal(RockGolem.this, 1.0, true))),
                         new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(RockGolem.this, 0.7)));
             }
         };
@@ -76,11 +79,7 @@ public final class RockGolem extends BaseMonster {
         @Override
         public void start() {
             elapsed = 0;
-            navigation.stop();
-            moveControl.setWantedPosition(getX(), getY(), getZ(), 0.0);
-            setSpeed(0.0F);
-            setXxa(0.0F);
-            setZza(0.0F);
+            stopInPlace();
             triggerAnim("Action", "throw");
         }
 
@@ -88,9 +87,9 @@ public final class RockGolem extends BaseMonster {
         public BTStatus execute() {
             LivingEntity target = getTarget();
             if (target == null || !target.isAlive()) return BTStatus.FAILURE;
-            faceCombatPosition(target.getEyePosition(), 15.0F, 60.0F);
+            aimAt(target, 15.0F, 60.0F);
             // 手臂在约 0.42 秒越过投掷点；完整动作约 0.79 秒。
-            if (++elapsed == 9 && getSensing().hasLineOfSight(target)) {
+            if (++elapsed == 9 && getSensing().hasLineOfSight(target) && isAimingAt(target)) {
                 Vec3 origin = getEyePosition();
                 Vec3 delta = target.getEyePosition().subtract(origin);
                 double ticks = Mth.clamp(Math.ceil(delta.horizontalDistance() / 0.75), 8.0, 35.0);

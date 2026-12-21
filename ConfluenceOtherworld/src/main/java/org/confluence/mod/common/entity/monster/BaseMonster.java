@@ -19,13 +19,11 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibEntityUtils;
@@ -35,7 +33,9 @@ import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.data.map.GamePhase2AttributeModifiers;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.EnemyTargeting;
-import org.confluence.mod.common.entity.ai.EnemyWalkNodeEvaluator;
+import org.confluence.mod.common.entity.ai.CombatLookControl;
+import org.confluence.mod.common.entity.ai.CombatMoveControl;
+import org.confluence.mod.common.entity.ai.EnemyGroundNavigation;
 import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
@@ -81,6 +81,8 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
 
     public BaseMonster(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        moveControl = new CombatMoveControl(this);
+        lookControl = new CombatLookControl(this);
     }
 
     protected final void setSpecialState(Enum<?> state, boolean enabled) {
@@ -215,13 +217,7 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        return new GroundPathNavigation(this, level) {
-            @Override
-            protected PathFinder createPathFinder(int maxVisitedNodes) {
-                nodeEvaluator = new EnemyWalkNodeEvaluator();
-                return new PathFinder(nodeEvaluator, maxVisitedNodes);
-            }
-        };
+        return new EnemyGroundNavigation(this, level);
     }
 
     @Override
@@ -272,7 +268,7 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
                 return;
             }
         }
-        super.setTarget(usesSharedTargeting() && EnemyTargeting.applies(this) ? EnemyTargeting.select(this, target) : target);
+        super.setTarget(target != null && usesSharedTargeting() && EnemyTargeting.applies(this) ? EnemyTargeting.select(this, target) : target);
     }
 
     protected boolean mustSeePlayerTarget() {
@@ -353,7 +349,7 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
         if (!level().isClientSide) clearInvalidCombatTarget();
         if (getTarget() != null && usesSharedTargeting() && EnemyTargeting.applies(this)) {
             LivingEntity selected = EnemyTargeting.select(this, getTarget());
-            if (selected != getTarget()) setTarget(selected);
+            if (selected != getTarget()) super.setTarget(selected);
         }
         super.tick();
         if (!level().isClientSide) clearInvalidCombatTarget();
@@ -456,14 +452,30 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
         return living == getTarget() || living instanceof Player;
     }
 
-    /// 以实际战斗方向为唯一权威，同时更新实体、身体和头部朝向。
-    /// 飞行怪、冲刺怪与 Boss 共用这一入口，避免各自只写一半旋转状态。
+    /// 提交持械瞄准请求，攻击判定读取已经完成的朝向。
+    ///
+    /// @param target     当前瞄准的生物
+    /// @param yawSpeed   每刻最大水平转角，单位为度
+    /// @param pitchSpeed 每刻最大俯仰转角，单位为度
+    public final void aimAt(LivingEntity target, float yawSpeed, float pitchSpeed) {
+        if (lookControl instanceof CombatLookControl control)
+            control.aimAt(target, yawSpeed, pitchSpeed);
+        else lookControl.setLookAt(target, yawSpeed, pitchSpeed);
+    }
+
+    /// 仅用于运动本身决定整个身体朝向的动作，例如冲锋、飞行和翻滚。
     public final void faceCombatDirection(Vec3 direction, float maximumYawChange, float maximumPitchChange) {
+        if (lookControl instanceof CombatLookControl control) control.followMotion();
         LibEntityUtils.turnEntityTowards(this, direction, maximumYawChange, maximumPitchChange);
     }
 
     public final void faceCombatPosition(Vec3 targetPosition, float maximumYawChange, float maximumPitchChange) {
         faceCombatDirection(targetPosition.subtract(getEyePosition()), maximumYawChange, maximumPitchChange);
+    }
+
+    /// 瞄准线须穿过目标的实际判定箱，避免转身尚未完成时开火。
+    public final boolean isAimingAt(LivingEntity target) {
+        return CombatLookControl.faces(this, target.getBoundingBox());
     }
 
     public final void faceCombatMovement(float maximumYawChange, float maximumPitchChange) {

@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -39,6 +38,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
@@ -46,6 +46,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -59,6 +60,8 @@ import org.confluence.mod.common.data.saved.Bestiary;
 import org.confluence.mod.common.data.saved.HouseHandler;
 import org.confluence.mod.common.data.spawner.HouseArrival;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.entity.ai.CombatLookControl;
+import org.confluence.mod.common.entity.ai.CombatMoveControl;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.npc.ai.*;
 import org.confluence.mod.common.entity.npc.chat.ChatLine;
@@ -103,6 +106,7 @@ import java.util.Optional;
 public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<CompoundTag> DATA_CHAT = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<CompoundTag> DATA_MOOD = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Boolean> DATA_AWAITING_INTERACTION = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SHIMMERED = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation SKYBLOCK_ATTACK_MODIFIER = Confluence.asResource("skyblock_town_attack");
     private static final EntityDataAccessor<Boolean> DATA_HAS_COMBAT_TARGET = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
@@ -130,7 +134,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     protected NPCChat currentChat;
     protected NPCSpawner.Region region = NPCSpawner.Region.ZERO;
     private boolean regionInitialized;
-    protected boolean shouldInteract;
+    private RescueEncounter encounter;
     protected BlockPos spawnAtPos = BlockPos.ZERO;
     private boolean spawnAtPosInitialized;
     private long homelessDeparture = Long.MAX_VALUE;
@@ -153,6 +157,8 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     public BaseNPC(EntityType<? extends BaseNPC> type, Level level) {
         super(type, level);
+        moveControl = new CombatMoveControl(this);
+        lookControl = new CombatLookControl(this);
         this.mood = new NPCMood(type);
         registration = ModEntities.creatureAttributes(type);
         if (registration == null || registration.npc() == null)
@@ -173,6 +179,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         builder.define(DATA_CHAT, new CompoundTag());
         builder.define(DATA_MOOD, new CompoundTag());
         builder.define(DATA_SHIMMERED, false);
+        builder.define(DATA_AWAITING_INTERACTION, false);
         builder.define(DATA_HAS_COMBAT_TARGET, false);
     }
 
@@ -183,17 +190,18 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new NPCTradeGoal(this));
         this.goalSelector.addGoal(2, new NPCHurtRetreatGoal(this));
+        // 护士在优先级 3 治疗。让路可以抢占日常路径，但不能打断自卫和紧急撤离。
         this.goalSelector.addGoal(4, new NPCDefenseGoal(this));
-        this.goalSelector.addGoal(5, new NPCReturnHomeGoal(this));
-        this.goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 1.0));
-        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
-        this.goalSelector.addGoal(5, new NPCNightRestGoal(this));
-        this.goalSelector.addGoal(4, new NPCShelterGoal(this, NPCShelterGoal.Trigger.INVASION));
-        this.goalSelector.addGoal(6, new NPCShelterGoal(this, NPCShelterGoal.Trigger.RAIN));
-        this.goalSelector.addGoal(7, new NPCChairRestGoal(this));
-        this.goalSelector.addGoal(4, new NPCYieldGoal(this));
-        this.goalSelector.addGoal(9, new NPCObserveSurroundingsGoal(this));
+        this.goalSelector.addGoal(5, new NPCShelterGoal(this, NPCShelterGoal.Trigger.INVASION));
+        this.goalSelector.addGoal(6, new NPCYieldGoal(this));
+        this.goalSelector.addGoal(7, new NPCReturnHomeGoal(this));
+        this.goalSelector.addGoal(7, new NPCNightRestGoal(this));
+        this.goalSelector.addGoal(8, new NPCShelterGoal(this, NPCShelterGoal.Trigger.RAIN));
+        this.goalSelector.addGoal(9, new NPCChairRestGoal(this));
+        this.goalSelector.addGoal(10, new NPCObserveSurroundingsGoal(this));
+        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
         registerDoorGoal();
     }
 
@@ -447,12 +455,26 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         regionInitialized = true;
     }
 
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event == RescueEncounter.CALL) {
+            if (encounter == null) encounter = new RescueEncounter(this);
+            encounter.highlight();
+        } else super.handleEntityEvent(event);
+    }
+
+    /// 仅收到近距离呼救的客户端显示短暂轮廓。
+    public boolean showsRescueOutline(Player player) {
+        return shouldInteract() && isAlive() && encounter != null && encounter.isHighlighted(player);
+    }
+
     public boolean shouldInteract() {
-        return shouldInteract;
+        return entityData.get(DATA_AWAITING_INTERACTION);
     }
 
     public void setShouldInteract(boolean should) {
-        this.shouldInteract = should;
+        entityData.set(DATA_AWAITING_INTERACTION, should);
+        if (!should) encounter = null;
     }
 
     /// 尚未完成首次救援的实体不能自行入住或因迁移获得永久解锁。
@@ -542,6 +564,27 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return armor;
     }
 
+    /// 自卫和紧急撤离都只接受能到达且远离威胁的落点。
+    ///
+    /// @param threat 威胁所在的世界坐标
+    public @Nullable Path findRetreatPath(Vec3 threat) {
+        Vec3 destination = DefaultRandomPos.getPosAway(this, 8, 4, threat);
+        if (destination == null) return null;
+        BlockPos end = BlockPos.containing(destination);
+        if (Vec3.atBottomCenterOf(end).distanceToSqr(threat) <= position().distanceToSqr(threat))
+            return null;
+        Path path = getNavigation().createPath(end, 0);
+        return path != null && path.canReach() ? path : null;
+    }
+
+    /// 威胁绕到身后时，原来的后撤路线可能已经指向敌人。
+    public boolean isRetreatingFrom(Vec3 threat) {
+        BlockPos end = getNavigation().getTargetPos();
+        if (getNavigation().isDone() || end == null) return false;
+        Vec3 route = Vec3.atBottomCenterOf(end).subtract(position());
+        return route.x * (getX() - threat.x) + route.z * (getZ() - threat.z) > 0;
+    }
+
     /// 子类可在睡眠、被束缚等状态下临时关闭自卫目标。
     public boolean canDefendSelf() {
         return !requiresRescue();
@@ -552,30 +595,14 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return isAlive() && entityData.get(DATA_HAS_COMBAT_TARGET);
     }
 
-    /// 每刻最大转向角度，与原版弓箭攻击目标的转向速度一致。
-    private static final float COMBAT_TURN_SPEED = 30.0F;
-    private int aimTick = -1;
-    private float combatYaw;
-    private float combatPitch;
-
-    /// 后撤时仍朝向受击部位。只有本刻能完成水平和俯仰转向时才允许出手。
-    public boolean aimAt(Vec3 point) {
-        Vec3 delta = point.subtract(getEyePosition());
-        float yaw = delta.horizontalDistanceSqr() < 1.0E-6 ? yBodyRot : (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
-        float pitch = (float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance()));
-        float yawStep = Mth.wrapDegrees(yaw - yBodyRot);
-        float pitchStep = pitch - getXRot();
-        combatYaw = yBodyRot + Mth.clamp(yawStep, -COMBAT_TURN_SPEED, COMBAT_TURN_SPEED);
-        combatPitch = getXRot() + Mth.clamp(pitchStep, -COMBAT_TURN_SPEED, COMBAT_TURN_SPEED);
-        aimTick = tickCount;
-        applyCombatRotation();
-        return Math.abs(yawStep) <= COMBAT_TURN_SPEED && Math.abs(pitchStep) <= COMBAT_TURN_SPEED;
+    @Override
+    public CombatLookControl getLookControl() {
+        return (CombatLookControl) lookControl;
     }
 
-    private void applyCombatRotation() {
-        setYHeadRot(combatYaw);
-        setYBodyRot(combatYaw);
-        setXRot(combatPitch);
+    /// 客户端只同步自卫状态，实际目标始终由 Mob 管理。
+    public void setDefending(boolean defending) {
+        entityData.set(DATA_HAS_COMBAT_TARGET, defending);
     }
 
     /// 同一职业的不同实体类型可以配置不同的自卫数值。
@@ -627,6 +654,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     protected final void throwWeapon(NPCCombatTarget target, NPCCombatValues values, ItemStack item, ResourceLocation effect, int lifetime) {
         var projectile = new NPCWeaponProjectile(this, item, values.damage(), effect, lifetime);
         target.shoot(this, projectile, values.projectileSpeed(), 1);
+        swing(InteractionHand.MAIN_HAND);
     }
 
     /// 按注册默认值或数据包覆盖累计自然恢复，支持低于每秒 1 点的精确速率。
@@ -858,6 +886,18 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     // === 杂项 ===
 
+    /// 区块卸载直接调用 setRemoved，普通 remove 回调无法释放待救职业的占用。
+    @Override
+    public void onRemovedFromLevel() {
+        if (!level().isClientSide && isTemporaryRescue() && getRemovalReason() == RemovalReason.UNLOADED_TO_CHUNK)
+            NPCSpawner.INSTANCE.forgetNPC(this);
+        super.onRemovedFromLevel();
+    }
+
+    private boolean isTemporaryRescue() {
+        return requiresRescue() && RescueEncounter.isUndergroundVisitor(getType());
+    }
+
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
@@ -878,13 +918,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             stopSleeping();
         }
         super.tick();
-        if (!level().isClientSide) {
-            LivingEntity target = getTarget();
-            boolean aiming = aimTick == tickCount && isAlive() && target != null && target.isAlive() && !target.isRemoved();
-            if (aiming) applyCombatRotation();
-            entityData.set(DATA_HAS_COMBAT_TARGET, aiming);
-        } else if (hasCombatTarget()) {
-            setYBodyRot(getYHeadRot());
+        if (level() instanceof ServerLevel server && isAlive() && shouldInteract() && tickCount % 20 == 0) {
+            if (encounter == null) encounter = new RescueEncounter(this);
+            encounter.tick(server);
         }
         if (!level().isClientSide && tickCount % 100 == 0) NPCSpawner.INSTANCE.trackNPC(this);
         if (chatDisplayTicks > 0 && --chatDisplayTicks == 0) setCurrentChat(null);
@@ -942,7 +978,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         NPCSpawner.Region.CODEC.encodeStart(NbtOps.INSTANCE, region).ifSuccess(t -> tag.put("Region", t));
         if (homelessDeparture != Long.MAX_VALUE)
             tag.putLong("HomelessDeparture", homelessDeparture);
-        tag.putBoolean("ShouldInteract", shouldInteract);
+        tag.putBoolean("ShouldInteract", shouldInteract());
         tag.putBoolean("Shimmered", isShimmered());
         tag.putString("HomeDimension", level().dimension().location().toString());
         if (rescueDestination != null) tag.putLong("RescueDestination", rescueDestination.asLong());
@@ -953,7 +989,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         homelessDeparture = tag.contains("HomelessDeparture") ? tag.getLong("HomelessDeparture") : Long.MAX_VALUE;
-        this.shouldInteract = tag.getBoolean("ShouldInteract");
+        setShouldInteract(tag.getBoolean("ShouldInteract"));
         setShimmered(tag.getBoolean("Shimmered"));
         house = House.EMPTY;
         relocatedFromAnotherDimension = tag.contains("HomeDimension") && !tag.getString("HomeDimension").equals(level().dimension().location().toString());
@@ -997,6 +1033,11 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
+        // 旧区块重新加载时，已经获救或在别处重新遇到的同职业不再重复出现。
+        if (!level().isClientSide && isTemporaryRescue() && NPCSpawner.INSTANCE.isSupersededRescue(this)) {
+            discard();
+            return;
+        }
         if (house.isValid()) setRegion(new NPCSpawner.Region(house.center()));
         else if (!regionInitialized) setRegion(new NPCSpawner.Region(blockPosition()));
         if (!level().isClientSide) {
@@ -1064,8 +1105,10 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         bullet.setPenetrate(0);
         Vec3 velocity = target.aim(this).subtract(bullet.position()).normalize().scale(speed);
         bullet.setInitialVelocity(velocity);
-        if (level().addFreshEntity(bullet))
+        if (level().addFreshEntity(bullet)) {
+            swing(InteractionHand.MAIN_HAND);
             playSound(GunSounds.getSound(getMainHandItem()), 1, 1);
+        }
     }
 
     /// 发射使用公共泰拉箭实体的箭矢；向导在困难模式下可将其点燃。

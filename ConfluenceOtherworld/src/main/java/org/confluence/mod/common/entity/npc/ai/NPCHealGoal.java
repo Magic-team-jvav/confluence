@@ -1,9 +1,9 @@
 package org.confluence.mod.common.entity.npc.ai;
 
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.AABB;
+import org.confluence.mod.common.entity.ai.CombatLookControl;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
 import org.confluence.mod.common.entity.projectile.NPCWeaponProjectile;
@@ -20,8 +20,7 @@ public class NPCHealGoal extends Goal {
     private final BaseNPC npc;
     private final double attackRange;
     private final double searchRange;
-    private int cooldown;
-    private int searchDelay;
+    private int nextSearch;
     private int prepareTicks;
     private int repathDelay;
     private BaseNPC healTarget;
@@ -38,15 +37,8 @@ public class NPCHealGoal extends Goal {
     @Override
     public boolean canUse() {
         if (npc.getInteractingPlayer() != null) return false;
-        if (cooldown > 0) {
-            cooldown--;
-            return false;
-        }
-        if (searchDelay > 0) {
-            searchDelay--;
-            return false;
-        }
-        searchDelay = SEARCH_INTERVAL_TICKS - 1;
+        if (npc.tickCount < nextSearch) return false;
+        nextSearch = npc.tickCount + SEARCH_INTERVAL_TICKS;
         float healthRatio = npc.getHealth() / npc.getMaxHealth();
         if (healthRatio <= 0.5F) {
             healTarget = npc;
@@ -92,28 +84,27 @@ public class NPCHealGoal extends Goal {
     public void tick() {
         if (healTarget == null) return;
         if (healTarget == npc) {
-            npc.getLookControl().setLookAt(npc.position());
-            npc.lookAt(EntityAnchorArgument.Anchor.EYES, npc.position());
-        } else {
-            npc.getLookControl().setLookAt(healTarget, 10.0F, 10.0F);
-            npc.lookAt(healTarget, 10.0F, 10.0F);
+            npc.getNavigation().stop();
+            healAfterTurn();
+            return;
         }
-        boolean inRange = npc.distanceToSqr(healTarget) <= attackRange * attackRange;
-        if (healTarget != npc && !inRange) {
+        if (npc.distanceToSqr(healTarget) > attackRange * attackRange) {
             if (--repathDelay <= 0) {
                 repathDelay = REPATH_INTERVAL_TICKS;
                 npc.getNavigation().moveTo(healTarget, 1.0);
             }
-        } else {
-            npc.getNavigation().stop();
-        }
-        if (!inRange) {
-            prepareTicks = 10 + npc.getRandom().nextInt(10);
+            prepareTicks = -1;
             return;
         }
-        if (--prepareTicks > 0) return;
-
         npc.getNavigation().stop();
+        if (prepareTicks < 0) prepareTicks = 10 + npc.getRandom().nextInt(10);
+        npc.getLookControl().aimAt(healTarget.getEyePosition(), 10, this::healAfterTurn);
+    }
+
+    /// 自疗没有朝向要求，投掷治疗弹则必须对准仍可见的盟友。
+    private void healAfterTurn() {
+        if (!canContinueToUse() || (prepareTicks > 0 && --prepareTicks > 0)) return;
+        if (healTarget != npc && !CombatLookControl.faces(npc, healTarget.getBoundingBox())) return;
         if (healTarget == npc) {
             npc.setHealth(Math.min(npc.getMaxHealth(), npc.getHealth() + 20));
         } else {
@@ -125,7 +116,7 @@ public class NPCHealGoal extends Goal {
             npc.level().addFreshEntity(syringe);
         }
         npc.swing(InteractionHand.MAIN_HAND, true);
-        cooldown = 5 + npc.getRandom().nextInt(10);
+        nextSearch = npc.tickCount + 5 + npc.getRandom().nextInt(10);
         healTarget = null;
     }
 

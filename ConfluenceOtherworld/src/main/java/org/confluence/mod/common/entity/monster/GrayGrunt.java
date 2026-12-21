@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -56,9 +57,11 @@ public final class GrayGrunt extends MartianHumanoidMonster {
                 getNavigation().stop();
             }
         };
-        return SelectorNode.of(combatBehavior,
-                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8)),
-                new VanillaGoalAction(new RandomLookAroundGoal(this)));
+        return ConditionalSwitchNode.forTarget(GrayGrunt.this,
+                combatBehavior,
+                SelectorNode.of(
+                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8)),
+                        new VanillaGoalAction(new RandomLookAroundGoal(this))));
     }
 
     @Override

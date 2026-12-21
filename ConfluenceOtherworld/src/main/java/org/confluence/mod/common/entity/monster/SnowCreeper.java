@@ -66,8 +66,8 @@ public class SnowCreeper extends CombatMonster {
     }
 
     @Override
-    protected void idle() {
-        super.idle();
+    protected void stopCombat() {
+        super.stopCombat();
         fuse = 0;
     }
 

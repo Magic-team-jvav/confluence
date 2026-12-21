@@ -18,6 +18,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import org.confluence.mod.common.entity.MoneyDropSource;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.ai.goal.AquaticRandomSwimmingGoal;
@@ -57,10 +58,12 @@ public class Piranha extends BaseAquaticMonster implements MoneyDropSource {
             protected BTNode createTree() {
                 return SelectorNode.of(
                         new VanillaGoalAction(new TryFindWaterGoal(Piranha.this)),
-                        new VanillaGoalAction(new MeleeAttackGoal(Piranha.this, 1.2, true)),
-                        new VanillaGoalAction(new AquaticRandomSwimmingGoal(Piranha.this, 1.0, 10)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(Piranha.this)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(Piranha.this, Player.class, 6.0F)));
+                        ConditionalSwitchNode.forTarget(Piranha.this,
+                                new VanillaGoalAction(new MeleeAttackGoal(Piranha.this, 1.2, true)),
+                                SelectorNode.of(
+                                        new VanillaGoalAction(new AquaticRandomSwimmingGoal(Piranha.this, 1.0, 10)),
+                                        new VanillaGoalAction(new RandomLookAroundGoal(Piranha.this)),
+                                        new VanillaGoalAction(new LookAtPlayerGoal(Piranha.this, Player.class, 6.0F)))));
             }
         };
     }

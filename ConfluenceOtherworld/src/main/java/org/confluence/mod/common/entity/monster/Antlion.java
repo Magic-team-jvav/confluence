@@ -65,9 +65,10 @@ public final class Antlion extends BaseMonster {
                         LivingEntity target = getTarget();
                         if (cooldown > 0) cooldown--;
                         boolean visible = target != null && target.isAlive() && getSensing().hasLineOfSight(target);
-                        if (visible) faceCombatPosition(target.getEyePosition(), 8.0F, 8.0F);
+                        if (visible) aimAt(target, 8.0F, 8.0F);
                         if (attackTick > 0) {
-                            if (++attackTick == 17 && visible) shootSand(target);
+                            if (++attackTick == 17 && visible && isAimingAt(target))
+                                shootSand(target);
                             if (attackTick >= 24) attackTick = 0;
                         } else if (cooldown == 0 && visible && target.getEyeY() >= getEyeY() && distanceToSqr(target) <= 400.0) {
                             cooldown = 67;

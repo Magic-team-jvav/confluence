@@ -6,9 +6,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.StraightFlyingPursuitAction;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -47,15 +45,13 @@ public final class FlyingFishMonster extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(
-                                new HasTargetCondition(FlyingFishMonster.this),
-                                new StraightFlyingPursuitAction(
-                                        FlyingFishMonster.this,
-                                        profile.friction(),
-                                        profile.maxSpeed(),
-                                        profile.acceleration(),
-                                        profile.turnSpeedDegrees())),
+                return ConditionalSwitchNode.forTarget(FlyingFishMonster.this,
+                        new StraightFlyingPursuitAction(
+                                FlyingFishMonster.this,
+                                profile.friction(),
+                                profile.maxSpeed(),
+                                profile.acceleration(),
+                                profile.turnSpeedDegrees()),
                         new LookForwardWanderFlyAction(FlyingFishMonster.this, behavior.wanderSpeedOr(wanderSpeed), 0.0F));
             }
         };

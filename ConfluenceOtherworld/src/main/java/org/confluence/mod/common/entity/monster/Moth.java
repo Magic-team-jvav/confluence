@@ -7,9 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -30,8 +28,8 @@ public final class Moth extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(new HasTargetCondition(Moth.this), new BTNode() {
+                return ConditionalSwitchNode.forTarget(Moth.this,
+                        new BTNode() {
                             @Override
                             public BTStatus execute() {
                                 LivingEntity target = getTarget();
@@ -48,9 +46,8 @@ public final class Moth extends BaseFlyingMonster {
                                 faceCombatMovement(12, 10);
                                 return BTStatus.RUNNING;
                             }
-                        }),
-                        new LookForwardWanderFlyAction(Moth.this, 0.12, 0.0F)
-                );
+                        },
+                        new LookForwardWanderFlyAction(Moth.this, 0.12, 0.0F));
             }
         };
     }

@@ -8,7 +8,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -16,8 +15,10 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.LibEffects;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
@@ -132,8 +133,8 @@ public final class Nymph extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        new VanillaGoalAction(new MeleeAttackGoal(Nymph.this, 0.6, true) {
+                return ConditionalSwitchNode.forTarget(Nymph.this,
+                        new VanillaGoalAction(new MeleePursuitGoal(Nymph.this, 0.6, true) {
                             @Override
                             public boolean canUse() {
                                 return isTriggered() && super.canUse();
@@ -144,18 +145,19 @@ public final class Nymph extends BaseMonster {
                                 return isTriggered() && super.canContinueToUse();
                             }
                         }),
-                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(Nymph.this, 0.6) {
-                            @Override
-                            public boolean canUse() {
-                                return isTriggered() && getTarget() == null && super.canUse();
-                            }
+                        SelectorNode.of(
+                                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(Nymph.this, 0.6) {
+                                    @Override
+                                    public boolean canUse() {
+                                        return isTriggered() && getTarget() == null && super.canUse();
+                                    }
 
-                            @Override
-                            public boolean canContinueToUse() {
-                                return isTriggered() && getTarget() == null && super.canContinueToUse();
-                            }
-                        }),
-                        new VanillaGoalAction(new LookAtPlayerGoal(Nymph.this, Player.class, 10.0F, 1.0F)));
+                                    @Override
+                                    public boolean canContinueToUse() {
+                                        return isTriggered() && getTarget() == null && super.canContinueToUse();
+                                    }
+                                }),
+                                new VanillaGoalAction(new LookAtPlayerGoal(Nymph.this, Player.class, 10.0F, 1.0F))));
             }
         };
     }

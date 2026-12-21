@@ -61,7 +61,7 @@ public final class JumpAttackAction extends BTNode {
 
         elapsedTicks++;
         mob.getNavigation().stop();
-        mob.faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
+        mob.aimAt(target, 30.0F, 30.0F);
         if (elapsedTicks > windupTicks) {
             launchAt(target);
             return BTStatus.SUCCESS;

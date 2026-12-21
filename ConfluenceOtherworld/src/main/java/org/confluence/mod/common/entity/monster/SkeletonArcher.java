@@ -22,7 +22,7 @@ public final class SkeletonArcher extends CombatMonster {
     /// 以三分之一刻计时。首次拉弓 35 个单位，随后每 70 个单位射击。
     private int drawFrames;
     private int recoveryFrames;
-    private LivingEntity aim;
+    private boolean drawing;
 
     public SkeletonArcher(EntityType<? extends SkeletonArcher> type, Level level) {
         super(type, level);
@@ -30,7 +30,7 @@ public final class SkeletonArcher extends CombatMonster {
     }
 
     private void cancelDraw() {
-        aim = null;
+        drawing = false;
         lowerWeapon();
     }
 
@@ -43,9 +43,14 @@ public final class SkeletonArcher extends CombatMonster {
     }
 
     @Override
+    protected void stopCombat() {
+        super.stopCombat();
+        cancelDraw();
+    }
+
+    @Override
     protected void idle() {
         super.idle();
-        cancelDraw();
         recoveryFrames = Math.max(0, recoveryFrames - 3);
     }
 
@@ -58,19 +63,20 @@ public final class SkeletonArcher extends CombatMonster {
             return;
         }
         getNavigation().stop();
+        aimAt(target, 30, 30);
         if (recoveryFrames > 0) return;
-        if (aim != target) {
+        if (!drawing) {
             lowerWeapon();
-            aim = target;
-            drawFrames = 35;
+            drawing = true;
+            drawFrames = Math.max(drawFrames, 35);
         }
         // 每轮最后 35 个计时单位拉弓，松弦与生成烈焰箭在同一刻完成。
         if (drawFrames <= 35 && !isUsingItem()) {
             setAggressive(true);
             startUsingItem(InteractionHand.MAIN_HAND);
         }
-        drawFrames -= 3;
-        if (drawFrames > 0) return;
+        if (drawFrames > 0) drawFrames -= 3;
+        if (drawFrames > 0 || !isAimingAt(target)) return;
         lowerWeapon();
         drawFrames += 70;
         Vec3 origin = getEyePosition();

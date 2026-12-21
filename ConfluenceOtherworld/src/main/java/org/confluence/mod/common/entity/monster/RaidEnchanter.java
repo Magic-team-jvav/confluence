@@ -34,8 +34,8 @@ public final class RaidEnchanter extends CombatMonster {
     }
 
     @Override
-    protected void idle() {
-        super.idle();
+    protected void stopCombat() {
+        super.stopCombat();
         links.clear();
         pending.clear();
         windup = 0;

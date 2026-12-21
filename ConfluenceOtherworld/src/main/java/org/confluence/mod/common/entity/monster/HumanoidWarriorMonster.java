@@ -5,7 +5,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -16,8 +15,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 
 /// 使用通用陆行行为的人形怪物。
 ///
@@ -64,11 +65,12 @@ public class HumanoidWarriorMonster extends BaseWarriorMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        new VanillaGoalAction(new MeleeAttackGoal(HumanoidWarriorMonster.this, 1.2, false)),
-                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(HumanoidWarriorMonster.this, 1.0)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(HumanoidWarriorMonster.this, Player.class, 8.0F)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(HumanoidWarriorMonster.this)));
+                return ConditionalSwitchNode.forTarget(HumanoidWarriorMonster.this,
+                        new VanillaGoalAction(new MeleePursuitGoal(HumanoidWarriorMonster.this, 1.2, false)),
+                        SelectorNode.of(
+                                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(HumanoidWarriorMonster.this, 1.0)),
+                                new VanillaGoalAction(new LookAtPlayerGoal(HumanoidWarriorMonster.this, Player.class, 8.0F)),
+                                new VanillaGoalAction(new RandomLookAroundGoal(HumanoidWarriorMonster.this))));
             }
         };
     }

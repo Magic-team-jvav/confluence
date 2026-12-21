@@ -59,13 +59,11 @@ public final class Hoplite extends BaseWarriorMonster {
             public BTStatus execute() {
                 LivingEntity target = getTarget();
                 if (target == null) return BTStatus.FAILURE;
-                getNavigation().stop();
-                getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
-                setSpeed(0.0F);
-                faceCombatDirection(target.getEyePosition().subtract(getEyePosition()), 20.0F, 20.0F);
+                stopInPlace();
+                aimAt(target, 20.0F, 20.0F);
                 if (cooldown > 0) {
                     cooldown--;
-                } else if (++windup < 12) {
+                } else if (++windup < 12 || !isAimingAt(target)) {
                     entityData.set(THROWING, true);
                 } else {
                     entityData.set(THROWING, false);

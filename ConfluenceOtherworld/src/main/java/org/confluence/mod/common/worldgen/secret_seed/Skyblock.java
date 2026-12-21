@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -187,7 +186,6 @@ public class Skyblock extends SecretSeed {
 
         private final Holder<Biome> theVoid;
         private final Holder<Biome> plains;
-        private final transient Reference2ObjectMap<ResourceKey<Biome>, WeightedRandomList<MobSpawnSettings.SpawnerData>> spawnDataCache = new Reference2ObjectOpenHashMap<>();
         private transient Long2ObjectMap<ObjectBooleanPair<Object2ReferenceMap<BlockPos, BlockState>>> dirtyChunks;
 
         public Generator(Holder<Biome> theVoid, Holder<Biome> plains) {
@@ -211,17 +209,6 @@ public class Skyblock extends SecretSeed {
 
         @Override
         public WeightedRandomList<MobSpawnSettings.SpawnerData> getMobsAt(Holder<Biome> biome, StructureManager structureManager, MobCategory category, BlockPos pos) {
-            if (category == MobCategory.MONSTER) {
-                return spawnDataCache.computeIfAbsent(biome.getKey(), key -> {
-                    List<MobSpawnSettings.SpawnerData> list = new ArrayList<>(getMobs(biome, category).unwrap());
-                    list.add(new MobSpawnSettings.SpawnerData(MonsterEntities.VARIANT_SLIME.get(), 2, 1, 1));
-                    return WeightedRandomList.create(list);
-                });
-            }
-            return getMobs(biome, category);
-        }
-
-        private WeightedRandomList<MobSpawnSettings.SpawnerData> getMobs(Holder<Biome> biome, MobCategory category) {
             return (biome.is(Biomes.THE_VOID) ? plains : biome).value().getMobSettings().getMobs(category);
         }
 

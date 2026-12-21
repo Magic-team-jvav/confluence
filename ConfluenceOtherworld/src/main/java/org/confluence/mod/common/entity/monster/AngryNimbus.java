@@ -36,7 +36,7 @@ public final class AngryNimbus extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return new ConditionalSwitchNode(() -> getTarget() != null && getTarget().isAlive(), new BTNode() {
+                return ConditionalSwitchNode.forTarget(AngryNimbus.this, new BTNode() {
                     private int pathTicks;
                     private int rainTicks;
 

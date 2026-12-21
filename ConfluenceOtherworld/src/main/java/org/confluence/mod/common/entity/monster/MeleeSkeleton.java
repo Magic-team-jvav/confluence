@@ -9,7 +9,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -19,9 +22,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.ai.goal.EnemyOpenDoorGoal;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.entity.monster.humanoid.BaseHumanoidMonster;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -129,19 +134,14 @@ public class MeleeSkeleton extends BaseHumanoidMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                if (behaviorProfile.leapsAtTarget) {
-                    return SelectorNode.of(
-                            new VanillaGoalAction(new LeapAtTargetGoal(MeleeSkeleton.this, 0.4F)),
-                            new VanillaGoalAction(new MeleeAttackGoal(MeleeSkeleton.this, 1.2, false)),
-                            new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(MeleeSkeleton.this, 1.0)),
-                            new VanillaGoalAction(new LookAtPlayerGoal(MeleeSkeleton.this, Player.class, 8.0F)),
-                            new VanillaGoalAction(new RandomLookAroundGoal(MeleeSkeleton.this)));
-                }
-                return SelectorNode.of(
-                        new VanillaGoalAction(new MeleeAttackGoal(MeleeSkeleton.this, 1.2, false)),
+                BTNode melee = new VanillaGoalAction(new MeleePursuitGoal(MeleeSkeleton.this, 1.2, false));
+                BTNode combat = behaviorProfile.leapsAtTarget
+                        ? SelectorNode.of(new VanillaGoalAction(new LeapAtTargetGoal(MeleeSkeleton.this, 0.4F)), melee)
+                        : melee;
+                return ConditionalSwitchNode.forTarget(MeleeSkeleton.this, combat, SelectorNode.of(
                         new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(MeleeSkeleton.this, 1.0)),
                         new VanillaGoalAction(new LookAtPlayerGoal(MeleeSkeleton.this, Player.class, 8.0F)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(MeleeSkeleton.this)));
+                        new VanillaGoalAction(new RandomLookAroundGoal(MeleeSkeleton.this))));
             }
         };
     }

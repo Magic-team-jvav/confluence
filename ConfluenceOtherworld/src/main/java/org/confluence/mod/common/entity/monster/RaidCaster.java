@@ -36,8 +36,8 @@ public final class RaidCaster extends CombatMonster {
     }
 
     @Override
-    protected void idle() {
-        super.idle();
+    protected void stopCombat() {
+        super.stopCombat();
         cast = Cast.READY;
     }
 

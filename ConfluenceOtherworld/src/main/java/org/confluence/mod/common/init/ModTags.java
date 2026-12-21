@@ -463,6 +463,7 @@ public final class ModTags {
         public static final TagKey<Item> EXPLOSIVE = register("explosive"); // 爆炸物，用于爆破专家入住
         public static final TagKey<Item> SHOW_SIGNAL = register("show_signal"); // 手持可以显示信号连线
         public static final TagKey<Item> ROBE = register("robe"); // 用于巫师套装
+        public static final TagKey<Item> GEM_ROBES = register("gem_robes");
         public static final TagKey<Item> MIMIC_SUMMON_KEY = register("mimic_summon_key"); // 宝箱怪召唤钥匙，用于计数
         public static final TagKey<Item> AUTOMATIC_GUN = register("automatic_gun");
         public static final TagKey<Item> GUN = register("gun");

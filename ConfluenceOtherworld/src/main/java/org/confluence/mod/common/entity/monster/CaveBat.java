@@ -10,9 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.SteeringDashAction;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -40,10 +38,9 @@ public class CaveBat extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(new HasTargetCondition(CaveBat.this),
-                                new SteeringDashAction(CaveBat.this, 1.0, 0.5, 0.02,
-                                        20.0, 20.0, 45.0, 30)),
+                return ConditionalSwitchNode.forTarget(CaveBat.this,
+                        new SteeringDashAction(CaveBat.this, 1.0, 0.5, 0.02,
+                                20.0, 20.0, 45.0, 30),
                         new LookForwardWanderFlyAction(CaveBat.this, 0.2, 0.0F));
             }
         };

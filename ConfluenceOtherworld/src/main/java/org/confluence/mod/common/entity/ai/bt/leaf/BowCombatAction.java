@@ -20,8 +20,6 @@ import org.confluence.mod.common.entity.monster.BaseMonster;
 /// 节点只在目标有效且实体仍持有弓时运行。失去弓后返回失败，由实体行为树切换到近战分支。
 public final class BowCombatAction extends BTNode {
     private static final int REQUIRED_VISIBLE_TICKS = 5;
-    private static final double LOOK_WHILE_MOVING_ANGLE = 0.85;
-    private static final double FIRE_ANGLE = 0.1;
 
     private final BaseMonster mob;
     private final double movementSpeed;
@@ -33,8 +31,7 @@ public final class BowCombatAction extends BTNode {
 
     private int visibleTicks;
     private int lostSightTicks;
-    private int attackCooldown;
-    private int repathTicks;
+    private final GameTickCooldown cooldown = new GameTickCooldown();
     private int repositionTicks;
     private boolean active;
 
@@ -62,8 +59,6 @@ public final class BowCombatAction extends BTNode {
         active = hasCombatTarget();
         visibleTicks = 0;
         lostSightTicks = 0;
-        attackCooldown = -1;
-        repathTicks = 0;
         repositionTicks = 0;
     }
 
@@ -84,38 +79,29 @@ public final class BowCombatAction extends BTNode {
             lostSightTicks++;
         }
         double distanceSqr = mob.distanceToSqr(target);
-        double angle = angleBetween(Vec3.directionFromRotation(mob.getXRot(), mob.yHeadRot), target.getEyePosition().subtract(mob.getEyePosition()));
 
         if (distanceSqr > attackRadiusSqr || visibleTicks < REQUIRED_VISIBLE_TICKS) {
             repositionTicks = 0;
-            if (--repathTicks <= 0) {
-                mob.getNavigation().moveTo(target, movementSpeed);
-                repathTicks = 10;
-            }
+            mob.getNavigation().moveTo(target, movementSpeed);
         } else if (repositionTicks > 0) {
             repositionTicks--;
         } else if (!mob.getNavigation().isDone()) {
             mob.getNavigation().stop();
         }
-        if (mob.isUsingItem() || mob.getNavigation().isDone() || angle < LOOK_WHILE_MOVING_ANGLE) {
-            mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        }
+        if (canSee) mob.aimAt(target, 30, 30);
 
         if (mob.isUsingItem()) {
             if (!canSee && lostSightTicks > 60) {
                 mob.stopUsingItem();
-                attackCooldown = 10;
+                cooldown.restart(mob.level().getGameTime(), 10);
                 return BTStatus.RUNNING;
             }
-            if (canSee) {
-                if (mob.getTicksUsingItem() >= drawDuration && angle < FIRE_ANGLE) {
-                    fire(target, distanceSqr);
-                }
-            }
+            if (canSee && mob.getTicksUsingItem() >= drawDuration && mob.isAimingAt(target))
+                fire(target, distanceSqr);
             return BTStatus.RUNNING;
         }
 
-        if (--attackCooldown <= 0 && canSee) {
+        if (cooldown.isReady(mob.level().getGameTime()) && canSee) {
             InteractionHand bowHand = ProjectileUtil.getWeaponHoldingHand(mob, item -> item instanceof BowItem);
             mob.startUsingItem(bowHand);
         }
@@ -145,10 +131,10 @@ public final class BowCombatAction extends BTNode {
         SpawnArrowAction shot = SpawnArrowAction.mobBowShot(mob, BowItem.getPowerForTime(chargeTicks), arrowVelocity);
         shot.start();
         if (shot.execute() == BTStatus.SUCCESS) {
-            attackCooldown = LibUtils.isMaster(mob.level()) ? hardAttackInterval : normalAttackInterval;
+            cooldown.restart(mob.level().getGameTime(), LibUtils.isMaster(mob.level()) ? hardAttackInterval : normalAttackInterval);
             choosePostShotMovement(target, distanceSqr);
         } else {
-            attackCooldown = 1;
+            cooldown.restart(mob.level().getGameTime(), 1);
         }
     }
 
@@ -178,17 +164,6 @@ public final class BowCombatAction extends BTNode {
         mob.setAggressive(false);
         visibleTicks = 0;
         lostSightTicks = 0;
-        attackCooldown = -1;
-        repathTicks = 0;
         repositionTicks = 0;
-    }
-
-    private static double angleBetween(Vec3 first, Vec3 second) {
-        double denominator = first.length() * second.length();
-        if (denominator < 1.0E-7) {
-            return 0.0;
-        }
-        double cosine = first.dot(second) / denominator;
-        return Math.acos(Math.max(-1.0, Math.min(1.0, cosine)));
     }
 }

@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.monster;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -106,6 +107,11 @@ public abstract class BaseCasterMonster extends BaseMonster {
         }
         projectile.configure(this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
         return projectile;
+    }
+
+    /// 返回优先传送的落脚点，空值表示沿用目标周围的随机采样。
+    public @Nullable BlockPos preferredTeleportPosition(LivingEntity target) {
+        return null;
     }
 
     public void beginCastAnimation() {

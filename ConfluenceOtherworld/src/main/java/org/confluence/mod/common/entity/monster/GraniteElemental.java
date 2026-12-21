@@ -17,9 +17,6 @@ import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.FlyingPursuitAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -61,10 +58,8 @@ public class GraniteElemental extends BaseFlyingMonster {
                 return BTStatus.RUNNING;
             }
         };
-        BTNode active = SelectorNode.of(
-                SequenceNode.of(
-                        new HasTargetCondition(GraniteElemental.this),
-                        new FlyingPursuitAction(GraniteElemental.this, 1.0)),
+        BTNode active = ConditionalSwitchNode.forTarget(GraniteElemental.this,
+                new FlyingPursuitAction(GraniteElemental.this, 1.0),
                 new LookForwardWanderFlyAction(GraniteElemental.this, 0.18, 0.0F));
         BTNode root = new ConditionalSwitchNode(GraniteElemental.this::isInDefenseSequence, defense, active);
 

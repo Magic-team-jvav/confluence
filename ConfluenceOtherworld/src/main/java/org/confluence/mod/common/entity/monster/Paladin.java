@@ -1,6 +1,7 @@
 package org.confluence.mod.common.entity.monster;
 
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +31,7 @@ public final class Paladin extends RangedMonster {
             return null;
         }
         projectile.configure(this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+        swing(InteractionHand.MAIN_HAND);
         return projectile;
     }
 

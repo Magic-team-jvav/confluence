@@ -17,6 +17,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.projectile.MonsterLaser;
@@ -91,52 +92,57 @@ public final class RayGunner extends MartianHumanoidMonster {
 
     @Override
     protected BTNode createLandBehavior() {
-        return SelectorNode.of(new VanillaGoalAction(new MountScutlixGoal()), new BTNode() {
-            private int pathDelay;
+        return SelectorNode.of(
+                new VanillaGoalAction(new MountScutlixGoal()),
+                ConditionalSwitchNode.forTarget(RayGunner.this,
+                        new BTNode() {
+                            private int pathDelay;
 
-            @Override
-            public boolean canStart() {
-                return (!isPassenger() || isMountedOnLivingScutlix()) && usableTarget(getTarget());
-            }
+                            @Override
+                            public boolean canStart() {
+                                return (!isPassenger() || isMountedOnLivingScutlix()) && usableTarget(getTarget());
+                            }
 
-            @Override
-            public BTStatus execute() {
-                LivingEntity target = getTarget();
-                if (!canStart()) {
-                    getNavigation().stop();
-                    return BTStatus.FAILURE;
-                }
+                            @Override
+                            public BTStatus execute() {
+                                LivingEntity target = getTarget();
+                                if (!canStart()) {
+                                    getNavigation().stop();
+                                    return BTStatus.FAILURE;
+                                }
 
-                if (isMountedOnLivingScutlix()) {
-                    getNavigation().stop();
-                } else if (--pathDelay <= 0) {
-                    pathDelay = 5;
-                    double distance = distanceToSqr(target);
-                    if (distance < MINIMUM_RANGE_SQUARED) {
-                        Vec3 away = position().subtract(target.position()).multiply(1.0D, 0.0D, 1.0D);
-                        if (away.lengthSqr() > 1.0E-6D) {
-                            away = away.normalize().scale(7.0D);
-                            getNavigation().moveTo(getX() + away.x, getY(), getZ() + away.z, 1.1D);
-                        }
-                    } else if (distance > PREFERRED_RANGE_SQUARED || !hasLineOfSight(target)) {
-                        getNavigation().moveTo(target, 1.0D);
-                    } else {
-                        getNavigation().stop();
-                    }
-                }
-                tickShooting((ServerLevel) level(), target);
-                return BTStatus.RUNNING;
-            }
+                                if (isMountedOnLivingScutlix()) {
+                                    getNavigation().stop();
+                                } else if (--pathDelay <= 0) {
+                                    pathDelay = 5;
+                                    double distance = distanceToSqr(target);
+                                    if (distance < MINIMUM_RANGE_SQUARED) {
+                                        Vec3 away = position().subtract(target.position()).multiply(1.0D, 0.0D, 1.0D);
+                                        if (away.lengthSqr() > 1.0E-6D) {
+                                            away = away.normalize().scale(7.0D);
+                                            getNavigation().moveTo(getX() + away.x, getY(), getZ() + away.z, 1.1D);
+                                        }
+                                    } else if (distance > PREFERRED_RANGE_SQUARED || !hasLineOfSight(target)) {
+                                        getNavigation().moveTo(target, 1.0D);
+                                    } else {
+                                        getNavigation().stop();
+                                    }
+                                }
+                                tickShooting((ServerLevel) level(), target);
+                                return BTStatus.RUNNING;
+                            }
 
-            @Override
-            public void stop() {
-                pathDelay = 0;
-                getNavigation().stop();
-                aimTicks = 0;
-                entityData.set(DATA_AIMING, false);
-            }
-        }, new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8D)),
-                new VanillaGoalAction(new RandomLookAroundGoal(this)));
+                            @Override
+                            public void stop() {
+                                pathDelay = 0;
+                                getNavigation().stop();
+                                aimTicks = 0;
+                                entityData.set(DATA_AIMING, false);
+                            }
+                        },
+                        SelectorNode.of(
+                                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8D)),
+                                new VanillaGoalAction(new RandomLookAroundGoal(this)))));
     }
 
     @Override
@@ -158,8 +164,8 @@ public final class RayGunner extends MartianHumanoidMonster {
         entityData.set(DATA_AIMING, aiming);
         if (aiming) {
             aimTicks = Math.min(AIM_WINDUP_TICKS, aimTicks + 1);
-            faceCombatPosition(target.getEyePosition(), 25.0F, 25.0F);
-            if (aimTicks >= AIM_WINDUP_TICKS && shotCooldown == 0 && shoot(serverLevel, target)) {
+            aimAt(target, 25.0F, 25.0F);
+            if (aimTicks >= AIM_WINDUP_TICKS && shotCooldown == 0 && isAimingAt(target) && shoot(serverLevel, target)) {
                 shotCooldown = SHOT_INTERVAL;
             }
         } else {

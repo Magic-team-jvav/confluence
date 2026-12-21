@@ -1,10 +1,9 @@
 package org.confluence.mod.common.entity.ai.goal;
 
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
 /// 在寻路速度上逐步加速，不改写实体属性或绕过地形碰撞。
-public final class AcceleratingMeleeAttackGoal extends MeleeAttackGoal {
+public final class AcceleratingMeleeAttackGoal extends MeleePursuitGoal {
     private final double initialSpeed;
     private final double maximumSpeed;
     private final int accelerationTicks;
@@ -33,7 +32,12 @@ public final class AcceleratingMeleeAttackGoal extends MeleeAttackGoal {
         } else if (mob.onGround() && !mob.getNavigation().isDone()) {
             progress = Math.min(accelerationTicks, progress + 1);
         }
-        mob.getNavigation().setSpeedModifier(initialSpeed + (maximumSpeed - initialSpeed) * progress / accelerationTicks);
+        mob.getNavigation().setSpeedModifier(pursuitSpeed());
+    }
+
+    @Override
+    protected double pursuitSpeed() {
+        return initialSpeed + (maximumSpeed - initialSpeed) * progress / accelerationTicks;
     }
 
     @Override

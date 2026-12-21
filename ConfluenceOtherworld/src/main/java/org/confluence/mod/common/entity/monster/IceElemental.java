@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.entity.projectile.FrostMonsterProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -36,7 +36,9 @@ public final class IceElemental extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(new HoverAttack(), new LookForwardWanderFlyAction(IceElemental.this, 0.12, 0.0F));
+                return ConditionalSwitchNode.forTarget(IceElemental.this,
+                        new HoverAttack(),
+                        new LookForwardWanderFlyAction(IceElemental.this, 0.12, 0.0F));
             }
         };
     }
@@ -68,9 +70,9 @@ public final class IceElemental extends BaseFlyingMonster {
             Vec3 velocity = new Vec3(horizontal.x, Mth.clamp((desiredY - getY()) * 0.1, -0.18, 0.18), horizontal.z);
             if (horizontalCollision) velocity = velocity.add(0, 0.12, 0);
             setDeltaMovement(getDeltaMovement().lerp(velocity, 0.12));
-            faceCombatPosition(target.getEyePosition(), 12.0F, 15.0F);
+            aimAt(target, 12.0F, 15.0F);
             if (shotCooldown > 0) shotCooldown--;
-            if (shotCooldown == 0 && hasLineOfSight(target)) {
+            if (shotCooldown == 0 && hasLineOfSight(target) && isAimingAt(target)) {
                 FrostMonsterProjectile projectile = ModEntities.FROST_BLAST.get().create(level());
                 if (projectile != null) {
                     projectile.configure(IceElemental.this, target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), 0.6F, 0.0F, 120);

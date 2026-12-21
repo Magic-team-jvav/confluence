@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.projectile.FrostMonsterProjectile;
 import org.confluence.mod.common.init.ModEffects;
@@ -46,7 +46,9 @@ public final class FrostFighter extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(new CombatAction(), new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(FrostFighter.this, 0.7)));
+                return ConditionalSwitchNode.forTarget(FrostFighter.this,
+                        new CombatAction(),
+                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(FrostFighter.this, 0.7)));
             }
         };
     }
@@ -81,8 +83,6 @@ public final class FrostFighter extends BaseMonster {
     public enum CombatState {SHOOTING, WOUNDED}
 
     private final class CombatAction extends BTNode {
-        private int pathCooldown;
-
         @Override
         public boolean canStart() {
             LivingEntity target = getTarget();
@@ -96,20 +96,16 @@ public final class FrostFighter extends BaseMonster {
             boolean visible = hasLineOfSight(target);
             double healthRatio = getHealth() / getMaxHealth();
             if (kind == Kind.MERMAN && visible) {
-                getNavigation().stop();
-                getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
-                setSpeed(0.0F);
-                setXxa(0.0F);
-                setZza(0.0F);
-                getLookControl().setLookAt(target, 30.0F, 30.0F);
-            } else if (--pathCooldown <= 0) {
+                stopInPlace();
+            } else {
                 double normalSpeed = stateParameters(CombatState.SHOOTING).behavior().moveSpeed();
                 double woundedSpeed = stateParameters(CombatState.WOUNDED).behavior().moveSpeed();
                 getNavigation().moveTo(target, kind == Kind.GOLEM
                         ? normalSpeed + Math.pow(1.0 - healthRatio, 2.0) * (woundedSpeed - normalSpeed) : normalSpeed);
-                pathCooldown = 10;
             }
-            if (--shotCooldown <= 0) {
+            if (visible) aimAt(target, 30, 30);
+            if (shotCooldown > 0) shotCooldown--;
+            if (shotCooldown == 0 && isAimingAt(target)) {
                 boolean canFire = visible && (kind != Kind.GOLEM || onGround() && !target.hasEffect(ModEffects.FROZEN));
                 if (canFire) {
                     FrostMonsterProjectile projectile = (kind == Kind.GOLEM ? ModEntities.FROST_BEAM : ModEntities.ICEWATER_SPIT).get().create(level());
@@ -129,7 +125,6 @@ public final class FrostFighter extends BaseMonster {
         @Override
         public void stop() {
             getNavigation().stop();
-            pathCooldown = 0;
         }
     }
 

@@ -8,15 +8,20 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.init.ModSoundEvents;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -84,12 +89,14 @@ public class SandPoacher extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        new VanillaGoalAction(new LeapAtTargetGoal(SandPoacher.this, 0.4F)),
-                        new VanillaGoalAction(new MeleeAttackGoal(SandPoacher.this, 1.0, true)),
-                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(SandPoacher.this, 0.8)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(SandPoacher.this, Player.class, 8.0F)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(SandPoacher.this)));
+                return ConditionalSwitchNode.forTarget(SandPoacher.this,
+                        SelectorNode.of(
+                                new VanillaGoalAction(new LeapAtTargetGoal(SandPoacher.this, 0.4F)),
+                                new VanillaGoalAction(new MeleePursuitGoal(SandPoacher.this, 1.0, true))),
+                        SelectorNode.of(
+                                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(SandPoacher.this, 0.8)),
+                                new VanillaGoalAction(new LookAtPlayerGoal(SandPoacher.this, Player.class, 8.0F)),
+                                new VanillaGoalAction(new RandomLookAroundGoal(SandPoacher.this))));
             }
         };
     }

@@ -1,0 +1,129 @@
+{
+    "format_version": "1.10.0",
+    "particle_effect": {
+        "description": {
+            "identifier": "confluence:duke_fishron_storm_flash_1",
+            "basic_render_parameters": {
+                "material": "particles_add",
+                "texture": "confluence:duke_fishron_flash"
+            }
+        },
+        "curves": {
+            "variable.grow": {
+                "type": "linear",
+                "input": "math.sin(math.min(90,15*v.emitter_age))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.life": {
+                "type": "linear",
+                "input": "(v.particle_age/v.particle_lifetime)",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.fade": {
+                "type": "linear",
+                "input": "math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.09,(1-(v.particle_age/v.particle_lifetime))/0.16))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.turn": {
+                "type": "linear",
+                "input": "math.mod(180*math.floor(1.999*v.particle_random_1)+120*v.emitter_age+540*(0.94*v.particle_random_2+0.06*(v.particle_age/v.particle_lifetime))+24*(v.particle_age/v.particle_lifetime)+12*v.particle_random_3,360)",
+                "horizontal_range": 361,
+                "nodes": [
+                    0,
+                    361
+                ]
+            },
+            "variable.radius": {
+                "type": "linear",
+                "input": "9.6+0.8*v.particle_random_3",
+                "horizontal_range": 16,
+                "nodes": [
+                    0,
+                    16
+                ]
+            },
+            "variable.height": {
+                "type": "linear",
+                "input": "28.2*v.particle_random_2+1.8*(v.particle_age/v.particle_lifetime)",
+                "horizontal_range": 32,
+                "nodes": [
+                    0,
+                    32
+                ]
+            },
+            "variable.detail": {
+                "type": "linear",
+                "input": "v.particle_random_4",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            }
+        },
+        "components": {
+            "minecraft:emitter_local_space": {
+                "position": true
+            },
+            "minecraft:emitter_rate_steady": {
+                "spawn_rate": 36,
+                "max_particles": 21
+            },
+            "minecraft:emitter_shape_point": {},
+            "minecraft:particle_lifetime_expression": {
+                "max_lifetime": 0.5
+            },
+            "minecraft:particle_motion_parametric": {
+                "relative_position": [
+                    "v.grow*v.radius*math.cos(v.turn)",
+                    "variable.height_scale * (v.grow*v.height)",
+                    "v.grow*v.radius*math.sin(v.turn)"
+                ]
+            },
+            "minecraft:particle_appearance_billboard": {
+                "size": [
+                    "v.grow*((0.31+0.57*v.detail)*math.sin(180*v.life))",
+                    "v.grow*((0.31+0.57*v.detail)*math.sin(180*v.life))"
+                ],
+                "facing_camera_mode": "rotate_xyz",
+                "uv": {
+                    "texture_width": 16,
+                    "texture_height": 16,
+                    "uv": [
+                        0,
+                        0
+                    ],
+                    "uv_size": [
+                        16,
+                        16
+                    ]
+                }
+            },
+            "minecraft:particle_appearance_tinting": {
+                "color": [
+                    0.81,
+                    1,
+                    1,
+                    "v.fade*math.min(1,3*v.grow)*(math.sin(180*v.life))"
+                ]
+            },
+            "minecraft:emitter_lifetime_expression": {
+                "activation_expression": 1,
+                "expiration_expression": 0
+            },
+            "minecraft:particle_appearance_lighting": {}
+        }
+    }
+}

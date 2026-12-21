@@ -6,9 +6,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.ChargeAttackAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.CircleAroundTargetAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
@@ -31,9 +30,8 @@ public class EaterOfSouls extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(new HasTargetCondition(EaterOfSouls.this),
-                                new CircleAroundTargetAction(EaterOfSouls.this, 0.35, 6.0),
+                return ConditionalSwitchNode.forTarget(EaterOfSouls.this,
+                        SequenceNode.of(new CircleAroundTargetAction(EaterOfSouls.this, 0.35, 6.0),
                                 new ChargeAttackAction(EaterOfSouls.this, 0.5, 5)),
                         new LookForwardWanderFlyAction(EaterOfSouls.this, 0.2, 0.0F));
             }

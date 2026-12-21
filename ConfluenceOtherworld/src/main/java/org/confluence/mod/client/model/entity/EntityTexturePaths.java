@@ -28,6 +28,8 @@ public final class EntityTexturePaths {
                  "corrupt_mimic", "corrupt_penguin",
                  "corruptor", "crimera", "crimson_mimic", "crystal_thresher", "cursed_skull",
                  "dark_caster", "dark_lamia",
+                 "ragged_caster", "ragged_caster_open_coat", "necromancer", "necromancer_armored",
+                 "diabolist", "diabolist_white", "librarian_skeleton",
                  "dark_mummy", "decayeder", "demon", "derpling", "desert_spirit", "devourer",
                  "devourer_segment",
                  "devourer_tail", "digger", "digger_segment", "digger_tail", "doctor_bones",

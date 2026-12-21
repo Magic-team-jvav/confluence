@@ -12,6 +12,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import org.confluence.mod.common.entity.monster.ArmoredBones;
 import org.confluence.mod.common.item.gun.PirateWeaponItem;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -113,7 +114,8 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
         float limbSwingAmount = walks ? state.getLimbSwingAmount() : 0.0F;
         vanillaModel.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
         if (walks && posture != Posture.ZOMBIE) prepareBowPose(vanillaModel, entity);
-        vanillaModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, look.netHeadYaw(), look.headPitch());
+        // GeckoLib 的模型数据已转换到骨骼坐标。原版模型需要原始角度，matchModelPartRot 会在输出时转换。
+        vanillaModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, -look.netHeadYaw(), -look.headPitch());
         if (posture == Posture.ZOMBIE) {
             AnimationUtils.animateZombieArms(vanillaModel.leftArm, vanillaModel.rightArm, entity.isAggressive() || entity.isSprinting(), vanillaModel.attackTime, entity.tickCount + partialTick);
         }
@@ -128,7 +130,7 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
             vanillaModel.leftArm.xRot = vanillaModel.rightArm.xRot;
             AnimationUtils.bobArms(vanillaModel.rightArm, vanillaModel.leftArm, entity.tickCount + partialTick);
         }
-        copyRegisteredBones();
+        copyRegisteredBones(entity, partialTick);
     }
 
     private void prepareModel(T entity, float partialTick) {
@@ -140,7 +142,7 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
         vanillaModel.rightArmPose = HumanoidModel.ArmPose.EMPTY;
     }
 
-    private void copyRegisteredBones() {
+    private void copyRegisteredBones(T entity, float partialTick) {
         for (GeoBone bone : getAnimationProcessor().getRegisteredBones()) {
             if (bones == Bones.STANDALONE && bone.getName().equals("CoatTail")) {
                 float stride = Math.abs(vanillaModel.rightLeg.xRot - vanillaModel.leftLeg.xRot) * 0.5F;
@@ -158,6 +160,12 @@ public class VanillaHumanoidGeoModel<T extends Mob & GeoEntity> extends GeoNorma
                         }
                     }
                 }
+                continue;
+            }
+            if (entity instanceof ArmoredBones skeleton && skeleton.carriesFlail() && bone.getName().equals("RightArm")) {
+                bone.setRotX(skeleton.flailArmAngle(partialTick));
+                bone.setRotY(0);
+                bone.setRotZ(0);
                 continue;
             }
             ModelPart source = sourcePart(bone.getName());

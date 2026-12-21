@@ -46,6 +46,12 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
             " a  ",
             "a   "
     );
+    private final List<String> gemStaffPattern = List.of(
+            "  b#",
+            "  ab",
+            " a  ",
+            "a   "
+    );
     private final List<String> basePhasebladePattern = List.of(
             "   #",
             "  # ",
@@ -118,13 +124,13 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
         baseWhip(recipeOutput, AmountIngredient.of(4, MaterialItems.SPORE_ROOT), Ingredient.of(ModTags.Items.RAW_MATERIALS_GELSTONE), WhipItems.SWAMP_WHIP.toStack());
 
         // 基础法杖
-        baseStaff(recipeOutput, AmountIngredient.of(5, Tags.Items.GEMS_DIAMOND), AmountIngredient.of(2, ModTags.Items.INGOTS_PLATINUM), ManaWeaponItems.DIAMOND_STAFF.toStack());
-        baseStaff(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_RUBY), AmountIngredient.of(2, Tags.Items.INGOTS_GOLD), ManaWeaponItems.RUBY_STAFF.toStack());
-        baseStaff(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_AMBER), AmountIngredient.of(2, MaterialItems.STURDY_FOSSIL), ManaWeaponItems.AMBER_STAFF.toStack());
-        baseStaff(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_TOPAZ), AmountIngredient.of(2, ModTags.Items.INGOTS_TIN), ManaWeaponItems.TOPAZ_STAFF.toStack());
-        baseStaff(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_JADE), AmountIngredient.of(2, ModTags.Items.INGOTS_TUNGSTEN), ManaWeaponItems.JADE_STAFF.toStack());
-        baseStaff(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_SAPPHIRE), AmountIngredient.of(2, ModTags.Items.INGOTS_SILVER), ManaWeaponItems.SAPPHIRE_STAFF.toStack());
-        baseStaff(recipeOutput, AmountIngredient.of(5, ModTags.Items.GEMS_AMETHYST), AmountIngredient.of(2, Tags.Items.INGOTS_COPPER), ManaWeaponItems.AMETHYST_STAFF.toStack());
+        gemStaff(recipeOutput, AmountIngredient.of(8, Tags.Items.GEMS_DIAMOND), AmountIngredient.of(2, ModTags.Items.INGOTS_PLATINUM), Ingredient.of(ModTags.Items.INGOTS_PLATINUM), ManaWeaponItems.DIAMOND_STAFF.toStack());
+        gemStaff(recipeOutput, AmountIngredient.of(8, ModTags.Items.GEMS_RUBY), AmountIngredient.of(2, Tags.Items.INGOTS_GOLD), Ingredient.of(Tags.Items.INGOTS_GOLD), ManaWeaponItems.RUBY_STAFF.toStack());
+        baseStaff(recipeOutput, AmountIngredient.of(8, ModTags.Items.GEMS_AMBER), AmountIngredient.of(2, MaterialItems.STURDY_FOSSIL), ManaWeaponItems.AMBER_STAFF.toStack());
+        gemStaff(recipeOutput, AmountIngredient.of(8, ModTags.Items.GEMS_TOPAZ), AmountIngredient.of(2, ModTags.Items.INGOTS_TIN), Ingredient.of(ModTags.Items.INGOTS_TIN), ManaWeaponItems.TOPAZ_STAFF.toStack());
+        gemStaff(recipeOutput, AmountIngredient.of(8, ModTags.Items.GEMS_JADE), AmountIngredient.of(2, ModTags.Items.INGOTS_TUNGSTEN), Ingredient.of(ModTags.Items.INGOTS_TUNGSTEN), ManaWeaponItems.JADE_STAFF.toStack());
+        gemStaff(recipeOutput, AmountIngredient.of(8, ModTags.Items.GEMS_SAPPHIRE), AmountIngredient.of(2, ModTags.Items.INGOTS_SILVER), Ingredient.of(ModTags.Items.INGOTS_SILVER), ManaWeaponItems.SAPPHIRE_STAFF.toStack());
+        gemStaff(recipeOutput, AmountIngredient.of(8, ModTags.Items.GEMS_AMETHYST), AmountIngredient.of(2, Tags.Items.INGOTS_COPPER), Ingredient.of(Tags.Items.INGOTS_COPPER), ManaWeaponItems.AMETHYST_STAFF.toStack());
 
         // 海床崩裂者：欧泊×2 + 海沫×2
         shaped(recipeOutput, ShapedRecipePattern.of(Map.of(
@@ -1670,6 +1676,15 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
                 '#', handle,
                 'a', strip
         ), baseWhipPattern), EnvironmentLevelAccess.Matcher.EMPTY), null);
+    }
+
+    protected void gemStaff(RecipeOutput recipeOutput, Ingredient gem, Ingredient handleHead, Ingredient handleShaft, ItemStack result) {
+        ResourceLocation id = Confluence.asResource("heavy_work_bench/" + getItemName(result.getItem()));
+        recipeOutput.accept(id, new HeavyWorkBenchRecipe(result, ShapedRecipePattern.of(Map.of(
+                '#', gem,
+                'b', handleHead,
+                'a', handleShaft
+        ), gemStaffPattern), EnvironmentLevelAccess.Matcher.EMPTY), null);
     }
 
     protected void baseStaff(RecipeOutput recipeOutput, Ingredient gem, Ingredient handle, ItemStack result) {

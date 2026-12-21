@@ -30,6 +30,7 @@ import org.confluence.lib.common.item.CustomRarityItem;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.entity.projectile.DamageSettableProjectile;
+import org.confluence.mod.common.entity.projectile.mana.BaseManaStaffProjectileEntity;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.util.PlayerUtils;
 import org.confluence.mod.util.PrefixUtils;
@@ -90,10 +91,25 @@ public class ManaStaffItem<E extends DamageSettableProjectile> extends CustomRar
         if (player instanceof ServerPlayer serverPlayer && couldShoot(serverPlayer, stack)) {
             serverPlayer.awardStat(Stats.ITEM_USED.get(this));
             E projectile = factory.create(serverPlayer);
-            beforeShoot(serverPlayer, stack, projectile);
-            level.addFreshEntity(projectile);
-            afterShoot(serverPlayer, stack, projectile);
-            rayTrace(serverPlayer, stack, projectile);
+            if (projectile instanceof BaseManaStaffProjectileEntity gemProjectile && gemProjectile.isGemProjectile()) {
+                int useCooldown = cooldown > 0 ? PrefixUtils.calculateUseTime(serverPlayer, cooldown) : 0;
+                GemStaffCastHandler.castGemStaff(
+                        serverPlayer,
+                        gemProjectile,
+                        damage,
+                        velocity * 8.0F,
+                        cooldown,
+                        useCooldown,
+                        () -> (BaseManaStaffProjectileEntity) factory.create(serverPlayer),
+                        () -> serverPlayer.level().playSound(null, serverPlayer.getX(), serverPlayer.getEyeY(), serverPlayer.getZ(), getShootSound(), SoundSource.PLAYERS, 1.0F, 1.0F)
+                );
+                afterShoot(serverPlayer, stack, projectile);
+            } else {
+                beforeShoot(serverPlayer, stack, projectile);
+                level.addFreshEntity(projectile);
+                afterShoot(serverPlayer, stack, projectile);
+                rayTrace(serverPlayer, stack, projectile);
+            }
         }
         return InteractionResultHolder.success(stack);
     }

@@ -100,6 +100,14 @@ public class ModItemModelProvider extends ItemModelProvider {
         /// 裂天剑：物品栏用 16x 的 sky_fracture_inventory，手持/预览用 24x 的 sky_fracture；
         /// 整套模型（含毁灭刃同款手持参数）由手写 JSON 持有（models/item/sky_fracture*.json）。
         skip.add(ManaWeaponItems.SKY_FRACTURE.get());
+        skip.add(ManaWeaponItems.AMETHYST_STAFF.get());
+        skip.add(ManaWeaponItems.TOPAZ_STAFF.get());
+        skip.add(ManaWeaponItems.SAPPHIRE_STAFF.get());
+        skip.add(ManaWeaponItems.JADE_STAFF.get());
+        skip.add(ManaWeaponItems.RUBY_STAFF.get());
+        skip.add(ManaWeaponItems.DIAMOND_STAFF.get());
+        skip.add(ManaWeaponItems.AMBER_STAFF.get());
+        skip.add(ManaWeaponItems.BEJEWELED_STAFF.get());
 
         separateModel(SwordItems.BEE_KEEPER, templateReverse24x, "weapon/melee/");
         separateModel(SwordItems.ICE_BLADE, templateReverse24x, "weapon/melee/");

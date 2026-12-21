@@ -1,0 +1,6 @@
+{
+  "parent": "confluence:item/gem_staff_core",
+  "textures": {
+    "atlas": "confluence:item/weapon/magic/bejeweled_staff_atlas"
+  }
+}

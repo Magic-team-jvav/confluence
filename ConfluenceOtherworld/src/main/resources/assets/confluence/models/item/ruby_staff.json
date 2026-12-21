@@ -1,0 +1,36 @@
+{
+  "base": {
+    "parent": "confluence:item/gem_staff_core",
+    "textures": {
+      "atlas": "confluence:item/weapon/magic/ruby_staff_atlas"
+    }
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "confluence:item/weapon/magic/ruby_staff"
+      }
+    },
+    "ground": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "confluence:item/weapon/magic/ruby_staff"
+      }
+    },
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "confluence:item/weapon/magic/ruby_staff"
+      }
+    },
+    "head": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "confluence:item/weapon/magic/ruby_staff"
+      }
+    }
+  }
+}

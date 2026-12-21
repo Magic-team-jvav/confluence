@@ -1,16 +1,15 @@
 package org.confluence.mod.common.item.mana.gem;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.projectile.mana.BaseManaStaffProjectileEntity.Variant;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * 七种宝石法杖与对应功能长袍的基础数据表。
- */
+/// 七种宝石法杖与对应功能长袍的基础数据表。
 public enum GemType {
-    AMETHYST(1 << 0, Variant.AMETHYST, 15, 37, 6.0F, 3.25F, "amethyst_robe", null),
+    AMETHYST(1, Variant.AMETHYST, 15, 37, 6.0F, 3.25F, "amethyst_robe", null),
     TOPAZ(1 << 1, Variant.TOPAZ, 16, 36, 6.5F, 3.5F, "topaz_robe", null),
     SAPPHIRE(1 << 2, Variant.SAPPHIRE, 18, 34, 7.5F, 4.0F, "sapphire_robe", null),
     JADE(1 << 3, Variant.JADE, 19, 32, 8.0F, 4.25F, "jade_robe", "emerald_robe"),
@@ -49,11 +48,11 @@ public enum GemType {
 
     public static @Nullable GemType fromRobeItem(ItemStack chestStack) {
         if (!chestStack.isEmpty()) {
-            ResourceLocation key = BuiltInRegistries.ITEM.getKey(chestStack.getItem());
-            if ("confluence".equals(key.getNamespace())) {
+            ResourceLocation key = ForgeRegistries.ITEMS.getKey(chestStack.getItem());
+            if (key != null && Confluence.MODID.equals(key.getNamespace())) {
                 String path = key.getPath();
                 for (GemType gem : values()) {
-                    if (path.equals(gem.robePath) || (gem.altRobePath != null && path.equals(gem.altRobePath))) {
+                    if (path.equals(gem.robePath) || path.equals(gem.altRobePath)) {
                         return gem;
                     }
                 }

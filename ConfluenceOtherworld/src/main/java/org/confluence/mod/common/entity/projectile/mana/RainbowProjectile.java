@@ -10,11 +10,11 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.item.ManaWeaponItems;
 import org.confluence.mod.common.item.mana.BaseDraggingStaffItem;
-import org.confluence.mod.common.item.mana.RainbowRodItem;
 
 public class RainbowProjectile extends BaseDraggingProjectile {
     public static final double RANGE = 8.0 * 2 / 3;
     public static final double KNOCKBACK = 0.75;
+    public static final int COOLDOWN = 2;
 
     public RainbowProjectile(EntityType<? extends BaseDraggingProjectile> entityType, Level level) {
         super(entityType, level);
@@ -26,7 +26,7 @@ public class RainbowProjectile extends BaseDraggingProjectile {
 
     @Override
     protected int getCooldown() {
-        return RainbowRodItem.COOLDOWN;
+        return COOLDOWN;
     }
 
     @Override

@@ -13,12 +13,12 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.item.ManaWeaponItems;
 import org.confluence.mod.common.item.mana.BaseDraggingStaffItem;
-import org.confluence.mod.common.item.mana.FlamelashItem;
 import org.mesdag.portlib.wrapper.common.PortTags;
 
 public class FlamelashProjectile extends BaseDraggingProjectile {
     public static final double RANGE = 6.0 * 2 / 3;
     public static final double KNOCKBACK = 0.65;
+    public static final int COOLDOWN = 2;
 
     private boolean penetrated;
 
@@ -37,7 +37,7 @@ public class FlamelashProjectile extends BaseDraggingProjectile {
 
     @Override
     protected int getCooldown() {
-        return FlamelashItem.COOLDOWN;
+        return COOLDOWN;
     }
 
     @Override

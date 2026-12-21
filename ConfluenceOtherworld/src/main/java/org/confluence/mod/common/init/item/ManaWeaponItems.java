@@ -43,10 +43,10 @@ public class ManaWeaponItems {
     public static final PortDeferredItem<ManaStaffItem<SkullProjectile>> BOOK_OF_SKULLS = registerItem("book_of_skulls", "骷髅头法书", "Book of Skulls", () -> new ManaStaffItem<>(ModRarity.GREEN, SkullProjectile::new, 18.2F, 18, 3.5F, 2, 0.04));
     public static final PortDeferredItem<ManaStaffItem<WaterBoltProjectile>> WATER_BOLT = registerItem("water_bolt", "水矢", () -> new ManaStaffItem<>(ModRarity.GREEN, WaterBoltProjectile::new, 19.5F, 10, 4.5F, 7, 0.04));
     public static final PortDeferredItem<AquaScepterItem> AQUA_SCEPTER = registerItem("aqua_scepter", "海蓝权杖", AquaScepterItem::new);
-    public static final PortDeferredItem<MagicMissileItem> MAGIC_MISSILE = registerItem("magic_missile", "魔法飞弹", MagicMissileItem::new);
+    public static final PortDeferredItem<BaseDraggingStaffItem<MagicMissileProjectile>> MAGIC_MISSILE = registerItem("magic_missile", "魔法飞弹", () -> new BaseDraggingStaffItem<>(ModRarity.GREEN, MagicMissileProjectile::new, 22, 14, 12, MagicMissileProjectile.COOLDOWN, 0.04));
     public static final PortDeferredItem<ManaStaffItem<DemonScytheProjectile>> DEMON_SCYTHE = registerItem("demon_scythe", "恶魔之镰", () -> new ManaStaffItem<>(ModRarity.ORANGE, DemonScytheProjectile::new, 25.8f, 14, 0.2F, 3, 0.04));
     public static final PortDeferredItem<ManaStaffItem<BallOfFireProjectile>> FLOWER_OF_FIRE = registerItem("flower_of_fire", "火之花", "Flower of Fire", () -> new ManaStaffItem<>(ModRarity.ORANGE, BallOfFireProjectile::new, 29F, 12, 7.5F, 7, 0.04));
-    public static final PortDeferredItem<FlamelashItem> FLAMELASH = registerItem("flamelash", "烈焰火鞭", FlamelashItem::new);
+    public static final PortDeferredItem<BaseDraggingStaffItem<FlamelashProjectile>> FLAMELASH = registerItem("flamelash", "烈焰火鞭", () -> new BaseDraggingStaffItem<>(ModRarity.ORANGE, FlamelashProjectile::new, 21, 21, 12, FlamelashProjectile.COOLDOWN, 0.04));
     public static final PortDeferredItem<CloudRodItem> NIMBUS_ROD = registerItem("nimbus_rod", "雨云魔杖", () -> new CloudRodItem(ModRarity.LIGHT_PURPLE, player -> new CloudProjectile(ModEntities.RAIN_CLOUD.get(), ModEntities.RAIN.get(), player, 2, 5), 15, 30, 16, 3, 0.04).setMaxCloud(2));
     public static final PortDeferredItem<ManaStaffItem<BallOfFrostProjectile>> FLOWER_OF_FROST = registerItem("flower_of_frost", "寒霜之花", "Flower of Frost", () -> new ManaStaffItem<>(ModRarity.PINK, BallOfFrostProjectile::new, 35, 11, 12, 4, 0.04));
     public static final PortDeferredItem<ManaStaffItem<MagicDaggerProjectile>> MAGIC_DAGGER = registerItem("magic_dagger", "魔法飞刀", MagicDaggerItem::new);
@@ -54,7 +54,7 @@ public class ManaWeaponItems {
     public static final PortDeferredItem<ManaStaffItem<CursedFlamesProjectile>> CURSED_FLAMES = registerItem("cursed_flames", "诅咒焰", () -> new ManaStaffItem<>(ModRarity.LIGHT_RED, CursedFlamesProjectile::new, 32, 9, 13, 5, 0.04));
     public static final PortDeferredItem<GoldenShowerItem> GOLDEN_SHOWER = registerItem("golden_shower", "黄金雨", GoldenShowerItem::new);
     public static final PortDeferredItem<ManaStaffItem<CrystalVileShardProjectile>> CRYSTAL_VILE_SHARD = registerItem("crystal_vile_shard", "魔晶碎块", CrystalVileShardItem::new);
-    public static final PortDeferredItem<RainbowRodItem> RAINBOW_ROD = registerItem("rainbow_rod", "彩虹魔杖", RainbowRodItem::new);
+    public static final PortDeferredItem<BaseDraggingStaffItem<RainbowProjectile>> RAINBOW_ROD = registerItem("rainbow_rod", "彩虹魔杖", () -> new BaseDraggingStaffItem<>(ModRarity.PINK, RainbowProjectile::new, 30, 21, 18, RainbowProjectile.COOLDOWN, 0.04));
     public static final PortDeferredItem<SkyFractureItem> SKY_FRACTURE = registerItem("sky_fracture", "裂天剑", SkyFractureItem::new);
     public static final PortDeferredItem<ManaStaffItem<CrystalChargeProjectile>> CRYSTAL_SERPENT = registerItem("crystal_serpent", "水晶蛇", () -> new ManaStaffItem<>(ModRarity.PINK, CrystalChargeProjectile::new, 25, 9, 8, 10, 0.04));
     public static final PortDeferredItem<ThunderstrikeItem> THUNDERSTRIKE = registerItem("thunderstrike", "闪电之击", ThunderstrikeItem::new);

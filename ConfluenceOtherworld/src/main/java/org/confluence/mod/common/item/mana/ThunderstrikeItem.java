@@ -10,7 +10,7 @@ import net.minecraftforge.common.ForgeMod;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.common.entity.projectile.mana.ThunderstrikeProjectile;
 
-/** The server resolves the aim from its own player rotation and bounded scroll distance. */
+/// The server resolves the aim from its own player rotation and bounded scroll distance.
 public final class ThunderstrikeItem extends ManaStaffItem<ThunderstrikeProjectile> {
     public static final String RANGE_KEY = "confluence.thunderstrike_range";
     public static final double DEFAULT_RANGE = 16;
@@ -42,12 +42,14 @@ public final class ThunderstrikeItem extends ManaStaffItem<ThunderstrikeProjecti
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
     }
 
-    @Override protected void beforeShoot(ServerPlayer player, ItemStack stack, ThunderstrikeProjectile projectile) {
+    @Override
+    protected void beforeShoot(ServerPlayer player, ItemStack stack, ThunderstrikeProjectile projectile) {
         super.beforeShoot(player, stack, projectile);
         projectile.aimAt(target(player));
     }
 
-    @Override protected void rayTrace(ServerPlayer player, ItemStack stack, ThunderstrikeProjectile projectile) {
+    @Override
+    protected void rayTrace(ServerPlayer player, ItemStack stack, ThunderstrikeProjectile projectile) {
         // The spark performs swept collision over its actual ten-tick journey.
     }
 }

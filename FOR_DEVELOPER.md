@@ -145,3 +145,5 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 不使用/** */而是使用///来写注释
 
 不允许用new ResourceLocation，而是用其内的静态方法，对于模组内id要用Confluence.asResource
+
+mixin注解不允许多行

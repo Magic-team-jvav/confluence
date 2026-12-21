@@ -85,7 +85,7 @@ public class BaseArrowEntity extends PortAbstractArrow {
     }
 
     public void initializeProjectile(ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
-        setup(pickupItemStack, firedFromWeapon);
+        setupIfNeeded(pickupItemStack, firedFromWeapon);
     }
 
     @Override

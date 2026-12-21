@@ -25,7 +25,7 @@ public class SuperDartTrapBlock extends DartTrapBlock {
         double y = pos.getY() + 0.5 + 0.7 * direction.getStepY();
         double z = pos.getZ() + 0.5 + 0.7 * direction.getStepZ();
         Arrow arrow = new Arrow(level, x, y, z);
-        arrow.setup(PICKUP_ITEM_STACK, null);
+        arrow.setupIfNeeded(PICKUP_ITEM_STACK, null);
         arrow.setCustomName(NAME);
         arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
         arrow.addEffect(new MobEffectInstance(MobEffects.POISON, LibUtils.switchByDifficulty(level, 300, 600, 750), 2));

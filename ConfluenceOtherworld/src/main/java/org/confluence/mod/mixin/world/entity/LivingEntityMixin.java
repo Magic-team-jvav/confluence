@@ -32,6 +32,7 @@ import org.confluence.mod.api.summon.OwnedSummon;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.block.natural.ThinIceBlock;
 import org.confluence.mod.common.component.prefix.ModPrefix;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.effect.flask.FlaskEffect;
 import org.confluence.mod.common.effect.neutral.ShimmerEffect;
 import org.confluence.mod.common.init.ModEffects;
@@ -54,6 +55,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Collection;
@@ -254,6 +256,30 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity 
             return original * (confluence$self().isSwimming() ? SWIMMING_SPEED : MOVEMENT_SPEED);
         }
         return original;
+    }
+
+    // 走陆地移动分支，保留脚下方块摩擦、移动属性和空中控制。
+    @ModifyExpressionValue(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isAffectedByFluids()Z", ordinal = 0))
+    private boolean confluence$useFluidTravel(boolean original) {
+        return original && !ElixirEffects.usesUnderwaterFooting(confluence$self());
+    }
+
+    // 站稳时允许从水底起跳，离地后不再连续蹬水。
+    @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isAffectedByFluids()Z"))
+    private boolean confluence$canJumpInWater(boolean original) {
+        return original && (onGround() || !ElixirEffects.usesUnderwaterFooting(confluence$self()));
+    }
+
+    @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getFluidTypeHeight(Lnet/neoforged/neoforge/fluids/FluidType;)D"))
+    private double confluence$jumpFluidDepth(double original) {
+        return ElixirEffects.usesUnderwaterFooting(confluence$self()) ? 0.0 : original;
+    }
+
+    @ModifyArg(method = "travel", index = 1,
+            slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;handleRelativeFrictionAndCalculateMovement(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;")),
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setDeltaMovement(DDD)V"))
+    private double confluence$underwaterFall(double vertical) {
+        return ElixirEffects.underwaterFallSpeed(confluence$self(), vertical);
     }
 
     @Unique

@@ -1,0 +1,154 @@
+{
+    "format_version": "1.10.0",
+    "particle_effect": {
+        "description": {
+            "identifier": "confluence:duke_fishron_tornado_funnel_1",
+            "basic_render_parameters": {
+                "material": "particles_blend",
+                "texture": "confluence:duke_fishron_tornado_vortex"
+            }
+        },
+        "curves": {
+            "variable.grow": {
+                "type": "linear",
+                "input": "math.sin(math.min(90,15*v.emitter_age))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.life": {
+                "type": "linear",
+                "input": "(v.particle_age/v.particle_lifetime)",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.fade": {
+                "type": "linear",
+                "input": "math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.09,(1-(v.particle_age/v.particle_lifetime))/0.16))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.turn": {
+                "type": "linear",
+                "input": "math.mod(360*v.particle_random_1+172*(v.particle_age/v.particle_lifetime)-96*math.ln((1-0.86*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))),360)",
+                "horizontal_range": 360,
+                "nodes": [
+                    0,
+                    360
+                ]
+            },
+            "variable.ring": {
+                "type": "linear",
+                "input": "(3.16+0.85*v.particle_random_3-2.05*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))/4.1",
+                "horizontal_range": 1,
+                "nodes": [
+                    0,
+                    4.1
+                ]
+            },
+            "variable.growth_rate": {
+                "type": "linear",
+                "input": "math.cos(math.min(90,15*v.emitter_age))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    0.26179939
+                ]
+            },
+            "variable.radial": {
+                "type": "linear",
+                "input": "16+(-4.1*(v.particle_age/v.particle_lifetime))/1.12",
+                "horizontal_range": 32,
+                "nodes": [
+                    -16,
+                    16
+                ]
+            },
+            "variable.lift": {
+                "type": "linear",
+                "input": "16+((1.6+2.24*v.particle_random_2)*(v.particle_age/v.particle_lifetime))/1.12",
+                "horizontal_range": 32,
+                "nodes": [
+                    -16,
+                    16
+                ]
+            },
+            "variable.omega": {
+                "type": "linear",
+                "input": "(172+165.120000*(v.particle_age/v.particle_lifetime)/(1-0.86*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime)))*math.pi/(180*1.12)",
+                "horizontal_range": 32,
+                "nodes": [
+                    0,
+                    32
+                ]
+            }
+        },
+        "components": {
+            "minecraft:emitter_local_space": {
+                "position": true
+            },
+            "minecraft:emitter_rate_steady": {
+                "spawn_rate": 60,
+                "max_particles": 37
+            },
+            "minecraft:emitter_shape_point": {},
+            "minecraft:particle_lifetime_expression": {
+                "max_lifetime": 0.56
+            },
+            "minecraft:particle_motion_parametric": {
+                "relative_position": [
+                    "v.grow*(v.ring)*math.cos(v.turn)",
+                    "v.grow*(0.09+0.22*v.particle_random_2+(0.8+1.12*v.particle_random_2)*v.life*v.life)",
+                    "v.grow*(v.ring)*math.sin(v.turn)"
+                ]
+            },
+            "minecraft:particle_appearance_billboard": {
+                "size": [
+                    "(0.46+0.34*v.particle_random_4)*(0.1935*v.grow+0.07998*math.sqrt(math.pow((v.grow*v.radial+v.growth_rate*(v.ring)),2)+math.pow((v.grow*v.lift+v.growth_rate*(0.09+0.22*v.particle_random_2+(0.8+1.12*v.particle_random_2)*v.life*v.life)),2)+math.pow((v.grow*v.omega*(v.ring)),2)))*(0.63+0.37*v.fade)*math.min(1,8*v.grow)",
+                    "1.5*v.grow*(0.084+0.117*v.particle_random_4)"
+                ],
+                "facing_camera_mode": "direction_x",
+                "direction": {
+                    "mode": "custom",
+                    "custom_direction": [
+                        "2*((v.grow*v.radial+v.growth_rate*(v.ring))*math.cos(v.turn)-(v.grow*v.omega*(v.ring))*math.sin(v.turn))",
+                        "2*((v.grow*v.lift+v.growth_rate*(0.09+0.22*v.particle_random_2+(0.8+1.12*v.particle_random_2)*v.life*v.life)))",
+                        "2*((v.grow*v.radial+v.growth_rate*(v.ring))*math.sin(v.turn)+(v.grow*v.omega*(v.ring))*math.cos(v.turn))"
+                    ]
+                },
+                "uv": {
+                    "texture_width": 64,
+                    "texture_height": 64,
+                    "uv": [
+                        0,
+                        24
+                    ],
+                    "uv_size": [
+                        64,
+                        16
+                    ]
+                }
+            },
+            "minecraft:particle_appearance_tinting": {
+                "color": [
+                    "0.65-0.62*v.life",
+                    "0.96-0.64*v.life",
+                    1,
+                    "v.fade*math.min(1,3*v.grow)*(0.94)"
+                ]
+            },
+            "minecraft:emitter_lifetime_expression": {
+                "activation_expression": 1,
+                "expiration_expression": 0
+            }
+        }
+    }
+}

@@ -1,14 +1,17 @@
 package org.confluence.mod.mixin.client.player;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.fluids.FluidType;
 import org.confluence.mod.client.ModKeyBindings;
 import org.confluence.mod.client.handler.ScryingOrbHandler;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.mount.AbstractMountEntity;
 import org.confluence.mod.mixed.ILocalPlayer;
 import org.confluence.mod.network.c2s.MountInputPacketC2S;
@@ -26,6 +29,7 @@ import static org.confluence.mod.util.VoidSeaConstants.*;
 
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMixin implements ILocalPlayer {
+
     @Shadow
     @Final
     protected Minecraft minecraft;
@@ -70,6 +74,12 @@ public abstract class LocalPlayerMixin implements ILocalPlayer {
     @Inject(method = "hurt", at = @At("HEAD"))
     private void hurt(CallbackInfoReturnable<Boolean> cir) {
         ScryingOrbHandler.stopSpectating();
+    }
+
+    // 陆地重力已接管下落，潜行时不再叠加下潜推力。
+    @WrapWithCondition(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;sinkInFluid(Lnet/neoforged/neoforge/fluids/FluidType;)V"))
+    private boolean confluence$applySinkInput(LocalPlayer player, FluidType fluid) {
+        return !ElixirEffects.usesUnderwaterFooting(player);
     }
 
     @Inject(method = "aiStep", at = @At("TAIL"))

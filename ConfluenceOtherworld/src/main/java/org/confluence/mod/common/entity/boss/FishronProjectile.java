@@ -77,8 +77,8 @@ public class FishronProjectile extends Projectile implements GeoEntity {
     /// 风暴内射弹每刻向追踪方向转向的插值系数。
     private static final double STORM_HOMING = 0.13;
     // 鲨鱼龙初次飞出后受重力影响，接触地面或水面后按此速度再次跃起。
-    private static final ResourceLocation SMALL_TORNADO_PARTICLE = Confluence.asResource("duke_fishron_tornado_vortex_1");
-    private static final ResourceLocation TORNADO_PARTICLE = Confluence.asResource("duke_fishron_storm_vortex_1");
+    private static final ResourceLocation TORNADO_PARTICLE = Confluence.asResource("duke_fishron_tornado_vortex_1");
+    private static final ResourceLocation STORM_PARTICLE = Confluence.asResource("duke_fishron_storm_vortex_1");
     private static final ResourceLocation FLOOD_TRAIL_PARTICLE = Confluence.asResource("duke_fishron_flood_trail_1");
     private static final EntityDataAccessor<Float> WIND_HEIGHT = SynchedEntityData.defineId(FishronProjectile.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> LARGE_TORNADO = SynchedEntityData.defineId(FishronProjectile.class, EntityDataSerializers.BOOLEAN);
@@ -253,16 +253,17 @@ public class FishronProjectile extends Projectile implements GeoEntity {
         if (getType() == BossEntities.FISHRON_FLOOD.get()) {
             // 水浪跟随实际射弹，撞到玩家或障碍后停止生成尾迹。
             particleEmitter = new ParticleEmitter(level(), position(), FLOOD_TRAIL_PARTICLE);
-        } else if (kind() == Kind.TORNADO || kind() == Kind.STORM) {
-            boolean storm = kind() == Kind.STORM;
-            String prefix = storm ? "duke_fishron_storm_" : "duke_fishron_tornado_";
+        } else if (kind() == Kind.TORNADO) {
+            double heightScale = entityData.get(WIND_HEIGHT) / TORNADO_HEIGHT;
+            particleEmitter = new ParticleEmitter(level(), position(), TORNADO_PARTICLE,
+                    new MolangExp(Map.of("variable.height_scale", Double.toString(heightScale), "variable.width", Double.toString(tornadoWidth()))));
+        } else if (kind() == Kind.STORM) {
             double height = entityData.get(WIND_HEIGHT);
-            double width = storm ? 1 : tornadoWidth();
-            startWindLayer(prefix + "mist_1", height, width, 0, 0, 0);
-            startWindLayer(prefix + "stream_1", height, width, 5, 0.48, 0.86);
-            startWindLayer(prefix + "stream_1", height, width, 180, 0.76, 0.96);
-            particleEmitter = new ParticleEmitter(level(), position(), storm ? TORNADO_PARTICLE : SMALL_TORNADO_PARTICLE,
-                    new MolangExp(Map.of("variable.height", Double.toString(height), "variable.width", Double.toString(width))));
+            startStormLayer("duke_fishron_storm_mist_1", height, 0, 0, 0);
+            startStormLayer("duke_fishron_storm_stream_1", height, 5, 0.48, 0.86);
+            startStormLayer("duke_fishron_storm_stream_1", height, 180, 0.76, 0.96);
+            particleEmitter = new ParticleEmitter(level(), position(), STORM_PARTICLE,
+                    new MolangExp(Map.of("variable.height", Double.toString(height), "variable.width", "1")));
         } else {
             return;
         }
@@ -270,9 +271,9 @@ public class FishronProjectile extends Projectile implements GeoEntity {
         MolangParticleEngine.INSTANCE.addEmitter(particleEmitter);
     }
 
-    private void startWindLayer(String layer, double height, double width, int phase, double red, double green) {
+    private void startStormLayer(String layer, double height, int phase, double red, double green) {
         ParticleEmitter emitter = new ParticleEmitter(level(), position(), Confluence.asResource(layer),
-                new MolangExp(Map.of("variable.height", Double.toString(height), "variable.width", Double.toString(width),
+                new MolangExp(Map.of("variable.height", Double.toString(height), "variable.width", "1",
                         "variable.phase", Integer.toString(phase), "variable.red", Double.toString(red), "variable.green", Double.toString(green))));
         emitter.attachEntity(this);
         MolangParticleEngine.INSTANCE.addEmitter(emitter);

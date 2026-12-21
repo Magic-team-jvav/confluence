@@ -1,14 +1,17 @@
 package org.confluence.mod.mixin.client.player;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.fluids.FluidType;
 import org.confluence.mod.client.ModKeyBindings;
 import org.confluence.mod.client.handler.ScryingOrbHandler;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.mount.AbstractMountEntity;
 import org.confluence.mod.mixed.ILocalPlayer;
 import org.confluence.mod.network.c2s.MountInputPacketC2S;
@@ -73,6 +76,12 @@ public abstract class LocalPlayerMixin implements ILocalPlayer {
     }
 
     /// 虚空海中使用跳跃、潜行控制升降，并按仰角施加跃出海面的加速度。
+    // 陆地重力已接管下落，潜行时不再叠加下潜推力。
+    @WrapWithCondition(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;sinkInFluid(Lnet/minecraftforge/fluids/FluidType;)V", remap = false))
+    private boolean confluence$applySinkInput(LocalPlayer player, FluidType fluid) {
+        return !ElixirEffects.usesUnderwaterFooting(player);
+    }
+
     @Inject(method = "aiStep", at = @At("TAIL"))
     private void confluence$voidSeaVerticalMovement(CallbackInfo ci) {
         LocalPlayer self = (LocalPlayer) (Object) this;

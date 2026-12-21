@@ -465,6 +465,7 @@ language.add("tooltip.item.confluence.polar_day.1", "Hits upgrade it to level 2 
         language.addTooltip(ModEffects.DOWNY_SKIN.get(), 0, "Flight duration +20%, bottle double-jump strength +50%, and damage taken +20%. Removing all flight accessories restores Scaly Skin.", "飞行时间+20%，瓶子二段跳力度+50%，但受到伤害增加20%；卸下所有飞行饰品后恢复鳞甲皮肤。");
         language.addTooltip(ModEffects.TEMPLE_ROCK.get(), 0, "Hold sneak on the ground to petrify for at least 3 seconds. You cannot move or act, take 90% less damage, and are immune to knockback. Monsters are less likely to target you when other players are nearby.", "在地面按住下蹲石化，单次至少3秒；无法移动和操作，受到伤害减少90%，免疫击退；附近有其他玩家时更不容易成为怪物的目标。");
         language.addTooltip(ModEffects.PHOTOSYNTHETIC_BLESSING.get(), 0, "Damage varies with Overworld time: 125% at noon, 75% at midnight, and 100% at dawn and dusk. Remaining at or above 124.7% for over 75 seconds sets you on fire.", "伤害随主世界时间平滑变化：正午125%，午夜75%，朝阳与夕阳100%。达到124.7%并持续超过75秒会燃烧。");
+        language.addTooltip(ModEffects.RIPPLE_BREATH.get(), 0, "Swim at triple speed. Walk and jump underwater as on land. Hold Sneak to fall without water resistance.", "游泳速度变为原来的3倍。水下行走和跳跃如同在陆地上，按住潜行键可消除下落水阻。");
         language.add("message.confluence.solar_elixir.sunburn", "You feel your skin burning. This is the price of tampering with time.", "你感到皮肤在燃烧，这是玩弄时间的代价");
     }
 }

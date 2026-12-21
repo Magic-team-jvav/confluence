@@ -4,50 +4,186 @@
         "description": {
             "identifier": "confluence:duke_fishron_tornado_vortex_1",
             "basic_render_parameters": {
-                "material": "particles_add",
-                "texture": "minecraft:generic_6"
+                "material": "particles_blend",
+                "texture": "confluence:duke_fishron_tornado_atlas"
+            }
+        },
+        "curves": {
+            "variable.grow": {
+                "type": "linear",
+                "input": "math.sin(math.min(90,15*v.emitter_age))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.life": {
+                "type": "linear",
+                "input": "(v.particle_age/v.particle_lifetime)",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.growth_rate": {
+                "type": "linear",
+                "input": "math.cos(math.min(90,15*v.emitter_age))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    0.26179939
+                ]
+            },
+            "variable.fade": {
+                "type": "linear",
+                "input": "(v.particle_random_4<0.6?(math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.09,(1-(v.particle_age/v.particle_lifetime))/0.16))):(v.particle_random_4<0.75?(math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.04,(1-(v.particle_age/v.particle_lifetime))/0.065))):(v.particle_random_4<0.9?(math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.14,(1-(v.particle_age/v.particle_lifetime))/0.26))):(v.particle_random_4<0.95?(math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.14,(1-(v.particle_age/v.particle_lifetime))/0.2))):math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.09,(1-(v.particle_age/v.particle_lifetime))/0.16))))))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.turn": {
+                "type": "linear",
+                "input": "(v.particle_random_4<0.45?(math.mod(360*v.particle_random_1+342*(v.particle_age/v.particle_lifetime)-135*math.ln((1-0.82*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))),360)):(v.particle_random_4<0.6?(math.mod(360*v.particle_random_1+172*(v.particle_age/v.particle_lifetime)-96*math.ln((1-0.86*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))),360)):(v.particle_random_4<0.675?(math.mod(0+144*v.emitter_age+540*(v.particle_age/v.particle_lifetime)+7*v.particle_random_1,360)):(v.particle_random_4<0.75?(math.mod(180+144*v.emitter_age+540*(v.particle_age/v.particle_lifetime)+7*v.particle_random_1,360)):(v.particle_random_4<0.9?(math.mod(360*v.particle_random_1+365*(v.particle_age/v.particle_lifetime)-139*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime),360)):(v.particle_random_4<0.95?(math.mod(360*v.particle_random_1+440*(v.particle_age/v.particle_lifetime)-76*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime),360)):math.mod(180*math.floor(1.999*v.particle_random_1)+144*v.emitter_age+540*(0.91*v.particle_random_2+0.09*(v.particle_age/v.particle_lifetime))+40*(v.particle_age/v.particle_lifetime)+18*v.particle_random_3,360)))))))",
+                "horizontal_range": 361,
+                "nodes": [
+                    0,
+                    361
+                ]
+            },
+            "variable.level": {
+                "type": "linear",
+                "input": "(v.particle_random_4<0.6?(0.78*v.particle_random_2+0.22*(v.particle_age/v.particle_lifetime)):(v.particle_random_4<0.9?((v.particle_age/v.particle_lifetime)):(v.particle_random_4<0.95?(0.68*v.particle_random_2+0.32*(v.particle_age/v.particle_lifetime)):0.91*v.particle_random_2+0.09*(v.particle_age/v.particle_lifetime))))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.radius": {
+                "type": "linear",
+                "input": "(v.particle_random_4<0.6?(1.1+8.65*((0.78*v.particle_random_2+0.22*(v.particle_age/v.particle_lifetime)-0.424)*(0.78*v.particle_random_2+0.22*(v.particle_age/v.particle_lifetime)-0.424))):(v.particle_random_4<0.9?(1.1+8.65*(((v.particle_age/v.particle_lifetime)-0.424)*((v.particle_age/v.particle_lifetime)-0.424))):(v.particle_random_4<0.95?(1.1+8.65*((0.68*v.particle_random_2+0.32*(v.particle_age/v.particle_lifetime)-0.424)*(0.68*v.particle_random_2+0.32*(v.particle_age/v.particle_lifetime)-0.424))):1.1+8.65*((0.91*v.particle_random_2+0.09*(v.particle_age/v.particle_lifetime)-0.424)*(0.91*v.particle_random_2+0.09*(v.particle_age/v.particle_lifetime)-0.424)))))",
+                "horizontal_range": 5,
+                "nodes": [
+                    0,
+                    5
+                ]
+            },
+            "variable.depth": {
+                "type": "linear",
+                "input": "(0.79+0.29*v.particle_random_3-0.31*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.ring": {
+                "type": "linear",
+                "input": "4.1*((3.16+0.85*v.particle_random_3-2.05*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))/4.1)",
+                "horizontal_range": 5,
+                "nodes": [
+                    0,
+                    5
+                ]
+            },
+            "variable.rim": {
+                "type": "linear",
+                "input": "4.6*((2.36+0.91*v.particle_random_3+2.54*(v.particle_age/v.particle_lifetime)-1.27*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))/4.6)",
+                "horizontal_range": 5,
+                "nodes": [
+                    0,
+                    5
+                ]
+            },
+            "variable.omega": {
+                "type": "linear",
+                "input": "(v.particle_random_4<0.45?((342+221.400000*(v.particle_age/v.particle_lifetime)/(1-0.82*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime)))*math.pi/(180*1.8)):(v.particle_random_4<0.6?((172+165.120000*(v.particle_age/v.particle_lifetime)/(1-0.86*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime)))*math.pi/(180*1.12)):(v.particle_random_4<0.75?(4.88155166):(v.particle_random_4<0.9?((365-278*(v.particle_age/v.particle_lifetime))*math.pi/(180*1.24)):0))))",
+                "horizontal_range": 32,
+                "nodes": [
+                    0,
+                    32
+                ]
+            },
+            "variable.radial": {
+                "type": "linear",
+                "input": "16+((v.particle_random_4<0.45?((17.3*(0.78*v.particle_random_2+0.22*(v.particle_age/v.particle_lifetime)-0.424)*0.22000000*(0.79+0.29*v.particle_random_3-0.31*(v.particle_age/v.particle_lifetime)*(v.particle_age/v.particle_lifetime))-0.62*(v.particle_age/v.particle_lifetime)*(1.1+8.65*((0.78*v.particle_random_2+0.22*(v.particle_age/v.particle_lifetime)-0.424)*(0.78*v.particle_random_2+0.22*(v.particle_age/v.particle_lifetime)-0.424))))/1.8):(v.particle_random_4<0.6?((-4.1*(v.particle_age/v.particle_lifetime))/1.12):(v.particle_random_4<0.75?((17.3*((v.particle_age/v.particle_lifetime)-0.424)*1.00000000)/2.6):(v.particle_random_4<0.9?((2.54*(1-(v.particle_age/v.particle_lifetime)))/1.24):0)))))",
+                "horizontal_range": 32,
+                "nodes": [
+                    -16,
+                    16
+                ]
+            },
+            "variable.lift": {
+                "type": "linear",
+                "input": "16+((v.particle_random_4<0.45?(1.45933333):(v.particle_random_4<0.6?(((1.6+2.24*v.particle_random_2)*(v.particle_age/v.particle_lifetime))/1.12):(v.particle_random_4<0.75?(4.58846154):(v.particle_random_4<0.9?((3.84-6.1*(v.particle_age/v.particle_lifetime))/1.24):0)))))",
+                "horizontal_range": 32,
+                "nodes": [
+                    -16,
+                    16
+                ]
             }
         },
         "components": {
-            "minecraft:emitter_initialization": {
-                "creation_expression": "variable.spin_speed = 400;"
+            "minecraft:emitter_local_space": {
+                "position": true
             },
             "minecraft:emitter_rate_steady": {
-                "spawn_rate": "100 * math.max(1, variable.height / 12)",
-                "max_particles": "1260 * math.max(1, variable.height / 12)"
-            },
-            "minecraft:emitter_lifetime_looping": {
-                "active_time": 3600
+                "spawn_rate": 420,
+                "max_particles": 350
             },
             "minecraft:emitter_shape_point": {},
             "minecraft:particle_lifetime_expression": {
-                "max_lifetime": 3
-            },
-            "minecraft:particle_initial_spin": {
-                "rotation": "math.random(0, 360)",
-                "rotation_rate": "math.random(-180, 180)"
+                "max_lifetime": "(v.particle_random_4<0.45?(0.9):(v.particle_random_4<0.6?(0.56):(v.particle_random_4<0.75?(1.3):(v.particle_random_4<0.9?(0.62):(v.particle_random_4<0.95?(1.05):0.385)))))"
             },
             "minecraft:particle_motion_parametric": {
                 "relative_position": [
-                    "math.min(1.0, variable.emitter_age / 6.0) * ((variable.width * (1.15 + 2.825 * variable.particle_random_2 * variable.particle_random_2) + 0.12 * math.sin(variable.particle_random_3 * 360.0)) * math.cos(variable.particle_random_1 * 360.0 + variable.emitter_age * variable.spin_speed - variable.particle_random_2 * 110.0) + 0.12 * math.cos(variable.particle_random_4 * 360.0))",
-                    "math.min(1.0, variable.emitter_age / 6.0) * (variable.particle_random_2 * variable.height + 0.08 * math.sin(variable.particle_random_3 * 360.0))",
-                    "math.min(1.0, variable.emitter_age / 6.0) * ((variable.width * (1.15 + 2.825 * variable.particle_random_2 * variable.particle_random_2) + 0.12 * math.sin(variable.particle_random_3 * 360.0)) * math.sin(variable.particle_random_1 * 360.0 + variable.emitter_age * variable.spin_speed - variable.particle_random_2 * 110.0) + 0.12 * math.sin(variable.particle_random_4 * 360.0))"
+                    "variable.width * (v.particle_random_4<0.45?(v.grow*(v.radius*v.depth)*math.cos(v.turn)):(v.particle_random_4<0.6?(v.grow*(v.ring)*math.cos(v.turn)):(v.particle_random_4<0.75?(v.grow*(v.radius+0.065+0.17*v.particle_random_2)*math.cos(v.turn)):(v.particle_random_4<0.9?(v.grow*(v.rim)*math.cos(v.turn)):(v.particle_random_4<0.95?(v.grow*(v.radius+0.08+0.67*v.particle_random_3+0.29*v.life*v.life)*math.cos(v.turn)):v.grow*(v.radius+0.22+0.25*v.particle_random_3)*math.cos(v.turn))))))",
+                    "variable.height_scale * (v.particle_random_4<0.45?(v.grow*(0.06+11.94*v.level)):(v.particle_random_4<0.6?(v.grow*(0.09+0.22*v.particle_random_2+(0.8+1.12*v.particle_random_2)*v.life*v.life)):(v.particle_random_4<0.675?(v.grow*(0.035+11.93*v.life+0.095*((v.particle_random_4-0.6)/0.075))):(v.particle_random_4<0.75?(v.grow*(0.035+11.93*v.life+0.095*((v.particle_random_4-0.675)/0.075))):(v.particle_random_4<0.9?(v.grow*(10.69+0.39*v.particle_random_2+3.84*v.life-3.05*v.life*v.life)):(v.particle_random_4<0.95?(v.grow*(12.85*v.level)):v.grow*(0.08+12.03*v.level)))))))",
+                    "variable.width * (v.particle_random_4<0.45?(v.grow*(v.radius*v.depth)*math.sin(v.turn)):(v.particle_random_4<0.6?(v.grow*(v.ring)*math.sin(v.turn)):(v.particle_random_4<0.75?(v.grow*(v.radius+0.065+0.17*v.particle_random_2)*math.sin(v.turn)):(v.particle_random_4<0.9?(v.grow*(v.rim)*math.sin(v.turn)):(v.particle_random_4<0.95?(v.grow*(v.radius+0.08+0.67*v.particle_random_3+0.29*v.life*v.life)*math.sin(v.turn)):v.grow*(v.radius+0.22+0.25*v.particle_random_3)*math.sin(v.turn))))))"
                 ]
             },
             "minecraft:particle_appearance_billboard": {
                 "size": [
-                    "0.3 + 0.1 * variable.particle_random_3",
-                    "0.3 + 0.1 * variable.particle_random_3"
+                    "(v.particle_random_4<0.45?((1.06+0.72*((v.particle_random_4-0)/0.45))*(0.1935*v.grow+0.07998*math.sqrt(math.pow((v.grow*v.radial+v.growth_rate*(v.radius*v.depth)),2)+math.pow((v.grow*1.45933333+v.growth_rate*(0.06+11.94*v.level)),2)+math.pow((v.grow*v.omega*(v.radius*v.depth)),2)))*(0.63+0.37*v.fade)*math.min(1,8*v.grow)):(v.particle_random_4<0.6?((0.46+0.34*((v.particle_random_4-0.45)/0.15))*(0.1935*v.grow+0.07998*math.sqrt(math.pow((v.grow*v.radial+v.growth_rate*(v.ring)),2)+math.pow((v.grow*v.lift+v.growth_rate*(0.09+0.22*v.particle_random_2+(0.8+1.12*v.particle_random_2)*v.life*v.life)),2)+math.pow((v.grow*v.omega*(v.ring)),2)))*(0.63+0.37*v.fade)*math.min(1,8*v.grow)):(v.particle_random_4<0.675?((1.18+0.35*v.particle_random_3)*(0.165*v.grow+0.0682*math.sqrt(math.pow((v.grow*v.radial+v.growth_rate*(v.radius+0.065+0.17*v.particle_random_2)),2)+math.pow((v.grow*4.58846154+v.growth_rate*(0.035+11.93*v.life+0.095*((v.particle_random_4-0.6)/0.075))),2)+math.pow((v.grow*4.88155166*(v.radius+0.065+0.17*v.particle_random_2)),2)))*(0.63+0.37*v.fade)*math.min(1,8*v.grow)):(v.particle_random_4<0.75?((1.18+0.35*v.particle_random_3)*(0.165*v.grow+0.0682*math.sqrt(math.pow((v.grow*v.radial+v.growth_rate*(v.radius+0.065+0.17*v.particle_random_2)),2)+math.pow((v.grow*4.58846154+v.growth_rate*(0.035+11.93*v.life+0.095*((v.particle_random_4-0.675)/0.075))),2)+math.pow((v.grow*4.88155166*(v.radius+0.065+0.17*v.particle_random_2)),2)))*(0.63+0.37*v.fade)*math.min(1,8*v.grow)):(v.particle_random_4<0.9?((0.78+0.54*((v.particle_random_4-0.75)/0.15))*(0.1935*v.grow+0.07998*math.sqrt(math.pow((v.grow*v.radial+v.growth_rate*(v.rim)),2)+math.pow((v.grow*v.lift+v.growth_rate*(10.69+0.39*v.particle_random_2+3.84*v.life-3.05*v.life*v.life)),2)+math.pow((v.grow*v.omega*(v.rim)),2)))*(0.63+0.37*v.fade)*math.min(1,8*v.grow)):(v.particle_random_4<0.95?(1.1*v.grow*((0.049+0.124*((v.particle_random_4-0.9)/0.05)*((v.particle_random_4-0.9)/0.05))*(0.78+0.36*v.life))):1.1*v.grow*((0.13+0.24*((v.particle_random_4-0.95)/0.05))*math.sin(180*v.life))))))))",
+                    "(v.particle_random_4<0.45?(1.52*v.grow*(0.105+0.123*((v.particle_random_4-0)/0.45)+0.022*v.radius)):(v.particle_random_4<0.6?(1.5*v.grow*(0.084+0.117*((v.particle_random_4-0.45)/0.15))):(v.particle_random_4<0.75?(1.34*v.grow*(0.115+0.094*v.particle_random_2)):(v.particle_random_4<0.9?(1.5*v.grow*(0.11+0.145*((v.particle_random_4-0.75)/0.15))):(v.particle_random_4<0.95?(1.1*v.grow*((0.049+0.124*((v.particle_random_4-0.9)/0.05)*((v.particle_random_4-0.9)/0.05))*(0.78+0.36*v.life))):1.1*v.grow*((0.13+0.24*((v.particle_random_4-0.95)/0.05))*math.sin(180*v.life)))))))"
                 ],
-                "facing_camera_mode": "rotate_xyz"
+                "facing_camera_mode": "direction_x",
+                "direction": {
+                    "mode": "custom",
+                    "custom_direction": [
+                        "variable.width * (v.particle_random_4<0.45?(2*((v.grow*v.radial+v.growth_rate*(v.radius*v.depth))*math.cos(v.turn)-(v.grow*v.omega*(v.radius*v.depth))*math.sin(v.turn))):(v.particle_random_4<0.6?(2*((v.grow*v.radial+v.growth_rate*(v.ring))*math.cos(v.turn)-(v.grow*v.omega*(v.ring))*math.sin(v.turn))):(v.particle_random_4<0.75?(2*((v.grow*v.radial+v.growth_rate*(v.radius+0.065+0.17*v.particle_random_2))*math.cos(v.turn)-(v.grow*4.88155166*(v.radius+0.065+0.17*v.particle_random_2))*math.sin(v.turn))):(v.particle_random_4<0.9?(2*((v.grow*v.radial+v.growth_rate*(v.rim))*math.cos(v.turn)-(v.grow*v.omega*(v.rim))*math.sin(v.turn))):1))))",
+                        "variable.height_scale * (v.particle_random_4<0.45?(2*((v.grow*1.45933333+v.growth_rate*(0.06+11.94*v.level)))):(v.particle_random_4<0.6?(2*((v.grow*v.lift+v.growth_rate*(0.09+0.22*v.particle_random_2+(0.8+1.12*v.particle_random_2)*v.life*v.life)))):(v.particle_random_4<0.675?(2*((v.grow*4.58846154+v.growth_rate*(0.035+11.93*v.life+0.095*((v.particle_random_4-0.6)/0.075))))):(v.particle_random_4<0.75?(2*((v.grow*4.58846154+v.growth_rate*(0.035+11.93*v.life+0.095*((v.particle_random_4-0.675)/0.075))))):(v.particle_random_4<0.9?(2*((v.grow*v.lift+v.growth_rate*(10.69+0.39*v.particle_random_2+3.84*v.life-3.05*v.life*v.life)))):0)))))",
+                        "variable.width * (v.particle_random_4<0.45?(2*((v.grow*v.radial+v.growth_rate*(v.radius*v.depth))*math.sin(v.turn)+(v.grow*v.omega*(v.radius*v.depth))*math.cos(v.turn))):(v.particle_random_4<0.6?(2*((v.grow*v.radial+v.growth_rate*(v.ring))*math.sin(v.turn)+(v.grow*v.omega*(v.ring))*math.cos(v.turn))):(v.particle_random_4<0.75?(2*((v.grow*v.radial+v.growth_rate*(v.radius+0.065+0.17*v.particle_random_2))*math.sin(v.turn)+(v.grow*4.88155166*(v.radius+0.065+0.17*v.particle_random_2))*math.cos(v.turn))):(v.particle_random_4<0.9?(2*((v.grow*v.radial+v.growth_rate*(v.rim))*math.sin(v.turn)+(v.grow*v.omega*(v.rim))*math.cos(v.turn))):0))))"
+                    ]
+                },
+                "uv": {
+                    "texture_width": 64,
+                    "texture_height": 64,
+                    "uv": [
+                        "v.particle_random_4<0.95?0:16",
+                        "v.particle_random_4<0.9?24:0"
+                    ],
+                    "uv_size": [
+                        "v.particle_random_4<0.9?64:16",
+                        16
+                    ]
+                }
             },
             "minecraft:particle_appearance_tinting": {
                 "color": [
-                    "0.2 + 0.12 * variable.particle_random_4",
-                    "0.6 + 0.12 * variable.particle_random_4",
-                    1,
-                    "math.min(1.0, variable.emitter_age / 6.0) * (1.0 - 0.30 * variable.particle_random_2) * (1.0 - math.pow(variable.particle_age / variable.particle_lifetime, 2.0))"
+                    "(v.particle_random_4<0.45?(0.58-0.56*math.sin(90*v.life)):(v.particle_random_4<0.6?(0.65-0.62*v.life):(v.particle_random_4<0.675?(0.55+0.28*v.particle_random_3):(v.particle_random_4<0.75?(0.18+0.33*v.particle_random_3):(v.particle_random_4<0.9?(0.13+0.70*v.life):0.81)))))",
+                    "(v.particle_random_4<0.45?(0.94-0.81*v.life*math.sin(90*v.life)):(v.particle_random_4<0.6?(0.96-0.64*v.life):(v.particle_random_4<0.675?(0.96):(v.particle_random_4<0.75?(0.69+0.2*v.particle_random_3):(v.particle_random_4<0.9?(0.58+0.41*v.life):(v.particle_random_4<0.95?(0.97):1))))))",
+                    "(v.particle_random_4<0.45?(1-0.45*v.life*v.life):1)",
+                    "(v.particle_random_4<0.45?(v.fade*math.min(1,3*v.grow)*(0.97)):(v.particle_random_4<0.6?(v.fade*math.min(1,3*v.grow)*(0.94)):(v.particle_random_4<0.675?(v.fade*math.min(1,3*v.grow)*(0.98)):(v.particle_random_4<0.75?(v.fade*math.min(1,3*v.grow)*(0.99)):(v.particle_random_4<0.9?(v.fade*math.min(1,3*v.grow)*(0.92)):(v.particle_random_4<0.95?(v.fade*math.min(1,3*v.grow)*(0.76)):v.fade*math.min(1,3*v.grow)*(math.sin(180*v.life))))))))"
                 ]
+            },
+            "minecraft:emitter_lifetime_expression": {
+                "activation_expression": 1,
+                "expiration_expression": 0
             }
         }
     }

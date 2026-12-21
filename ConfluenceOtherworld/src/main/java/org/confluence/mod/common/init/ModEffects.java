@@ -217,6 +217,7 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> TEMPLE_PETRIFICATION = registerWithEnglishName("temple_petrification", "石化", "Petrified", id -> new PublicMobEffect(MobEffectCategory.NEUTRAL, 0x84583C).addAttributeModifier(Attributes.MOVEMENT_SPEED, id, -1, ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(ConfluenceMagicLib.AGGRO, id, -400, ADD_VALUE));
     public static final RegistryObject<MobEffect> PHOTOSYNTHETIC_BLESSING = registerEffectWithEnglishName("photosynthetic_blessing", "光合祝福", "Photosynthetic Blessing", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xF4B333));
+    public static final RegistryObject<MobEffect> RIPPLE_BREATH = registerEffect("ripple_breath", "波纹之息", RippleBreathEffect::new);
 
     public static final RegistryObject<FlaskEffect> WEAPON_IMBUE_FIRE = registerEffectWithEnglishName("weapon_imbue_fire", "武器灌注：火焰", "Weapon Imbue: Fire", FlaskOfFireEffect::new);
     public static final RegistryObject<FlaskEffect> WEAPON_IMBUE_GOLD = registerEffectWithEnglishName("weapon_imbue_gold", "武器灌注：金", "Weapon Imbue: Gold", FlaskOfGoldEffect::new);

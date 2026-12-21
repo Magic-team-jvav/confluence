@@ -8,7 +8,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeMod;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
@@ -47,6 +50,20 @@ public final class ElixirEffects {
         if (startedBurning || player.tickCount % 5 == 0) {
             player.displayClientMessage(Component.translatable("message.confluence.solar_elixir.sunburn").withColor(0xFFAA00), true);
         }
+    }
+
+    public static boolean usesUnderwaterFooting(LivingEntity entity) {
+        return entity instanceof Player player && player.isInWater() && !player.isSwimming() && !player.getAbilities().flying
+                && !player.isPassenger() && player.hasEffect(ModEffects.RIPPLE_BREATH.get());
+    }
+
+    /// 只在自由下落时恢复水阻，起跳和主动下潜沿用陆地重力。
+    public static double underwaterFallSpeed(LivingEntity entity, double vertical) {
+        if (vertical >= 0 || entity.isShiftKeyDown() || !usesUnderwaterFooting(entity))
+            return vertical;
+        Vec3 motion = entity.getDeltaMovement();
+        if (motion.y > 0) return vertical;
+        return entity.getFluidFallingAdjustedMovement(entity.getAttributeValue(ForgeMod.ENTITY_GRAVITY.get()), true, motion.multiply(1, 0.8F, 1)).y;
     }
 
     private static void updateSkin(ServerPlayer player) {

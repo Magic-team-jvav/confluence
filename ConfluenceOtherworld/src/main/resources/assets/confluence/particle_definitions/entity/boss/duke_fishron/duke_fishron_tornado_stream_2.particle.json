@@ -1,0 +1,136 @@
+{
+    "format_version": "1.10.0",
+    "particle_effect": {
+        "description": {
+            "identifier": "confluence:duke_fishron_tornado_stream_2",
+            "basic_render_parameters": {
+                "material": "particles_blend",
+                "texture": "confluence:duke_fishron_tornado_vortex"
+            }
+        },
+        "curves": {
+            "variable.grow": {
+                "type": "linear",
+                "input": "math.sin(math.min(90,15*v.emitter_age))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.life": {
+                "type": "linear",
+                "input": "(v.particle_age/v.particle_lifetime)",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.fade": {
+                "type": "linear",
+                "input": "math.min(1,math.min((v.particle_age/v.particle_lifetime)/0.04,(1-(v.particle_age/v.particle_lifetime))/0.065))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    2
+                ]
+            },
+            "variable.radius": {
+                "type": "linear",
+                "input": "1.1+8.65*(((v.particle_age/v.particle_lifetime)-0.424)*((v.particle_age/v.particle_lifetime)-0.424))",
+                "horizontal_range": 5,
+                "nodes": [
+                    0,
+                    5
+                ]
+            },
+            "variable.turn": {
+                "type": "linear",
+                "input": "math.mod(180+144*v.emitter_age+540*(v.particle_age/v.particle_lifetime)+7*v.particle_random_1,360)",
+                "horizontal_range": 360,
+                "nodes": [
+                    0,
+                    360
+                ]
+            },
+            "variable.growth_rate": {
+                "type": "linear",
+                "input": "math.cos(math.min(90,15*v.emitter_age))",
+                "horizontal_range": 2,
+                "nodes": [
+                    0,
+                    0.26179939
+                ]
+            },
+            "variable.radial": {
+                "type": "linear",
+                "input": "16+(17.3*((v.particle_age/v.particle_lifetime)-0.424)*1.00000000)/2.6",
+                "horizontal_range": 32,
+                "nodes": [
+                    -16,
+                    16
+                ]
+            }
+        },
+        "components": {
+            "minecraft:emitter_local_space": {
+                "position": true
+            },
+            "minecraft:emitter_rate_steady": {
+                "spawn_rate": 30,
+                "max_particles": 41
+            },
+            "minecraft:emitter_shape_point": {},
+            "minecraft:particle_lifetime_expression": {
+                "max_lifetime": 1.3
+            },
+            "minecraft:particle_motion_parametric": {
+                "relative_position": [
+                    "v.grow*(v.radius+0.065+0.17*v.particle_random_2)*math.cos(v.turn)",
+                    "v.grow*(0.035+11.93*v.life+0.095*v.particle_random_4)",
+                    "v.grow*(v.radius+0.065+0.17*v.particle_random_2)*math.sin(v.turn)"
+                ]
+            },
+            "minecraft:particle_appearance_billboard": {
+                "size": [
+                    "(1.18+0.35*v.particle_random_3)*(0.165*v.grow+0.0682*math.sqrt(math.pow((v.grow*v.radial+v.growth_rate*(v.radius+0.065+0.17*v.particle_random_2)),2)+math.pow((v.grow*4.58846154+v.growth_rate*(0.035+11.93*v.life+0.095*v.particle_random_4)),2)+math.pow((v.grow*4.88155166*(v.radius+0.065+0.17*v.particle_random_2)),2)))*(0.63+0.37*v.fade)*math.min(1,8*v.grow)",
+                    "1.34*v.grow*(0.115+0.094*v.particle_random_2)"
+                ],
+                "facing_camera_mode": "direction_x",
+                "direction": {
+                    "mode": "custom",
+                    "custom_direction": [
+                        "2*((v.grow*v.radial+v.growth_rate*(v.radius+0.065+0.17*v.particle_random_2))*math.cos(v.turn)-(v.grow*4.88155166*(v.radius+0.065+0.17*v.particle_random_2))*math.sin(v.turn))",
+                        "2*((v.grow*4.58846154+v.growth_rate*(0.035+11.93*v.life+0.095*v.particle_random_4)))",
+                        "2*((v.grow*v.radial+v.growth_rate*(v.radius+0.065+0.17*v.particle_random_2))*math.sin(v.turn)+(v.grow*4.88155166*(v.radius+0.065+0.17*v.particle_random_2))*math.cos(v.turn))"
+                    ]
+                },
+                "uv": {
+                    "texture_width": 64,
+                    "texture_height": 64,
+                    "uv": [
+                        0,
+                        24
+                    ],
+                    "uv_size": [
+                        64,
+                        16
+                    ]
+                }
+            },
+            "minecraft:particle_appearance_tinting": {
+                "color": [
+                    "0.18+0.33*v.particle_random_3",
+                    "0.69+0.2*v.particle_random_3",
+                    1,
+                    "v.fade*math.min(1,3*v.grow)*(0.99)"
+                ]
+            },
+            "minecraft:emitter_lifetime_expression": {
+                "activation_expression": 1,
+                "expiration_expression": 0
+            }
+        }
+    }
+}

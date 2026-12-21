@@ -46,12 +46,6 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
             " a  ",
             "a   "
     );
-    private final List<String> gemStaffPattern = List.of(
-            "  b#",
-            "  ab",
-            " a  ",
-            "a   "
-    );
     private final List<String> basePhasebladePattern = List.of(
             "   #",
             "  # ",
@@ -123,13 +117,13 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
         baseWhip(writer, AmountIngredient.of(4, MaterialItems.SPORE_ROOT), Ingredient.of(ModTags.Items.RAW_MATERIALS_GELSTONE), WhipItems.SWAMP_WHIP.toStack());
 
         // 基础法杖
-        gemStaff(writer, AmountIngredient.of(8, Tags.Items.GEMS_DIAMOND), AmountIngredient.of(2, ModTags.Items.INGOTS_PLATINUM), Ingredient.of(ModTags.Items.INGOTS_PLATINUM), ManaWeaponItems.DIAMOND_STAFF.toStack());
-        gemStaff(writer, AmountIngredient.of(8, ModTags.Items.GEMS_RUBY), AmountIngredient.of(2, Tags.Items.INGOTS_GOLD), Ingredient.of(Tags.Items.INGOTS_GOLD), ManaWeaponItems.RUBY_STAFF.toStack());
-        baseStaff(writer, AmountIngredient.of(8, ModTags.Items.GEMS_AMBER), AmountIngredient.of(2, MaterialItems.STURDY_FOSSIL), ManaWeaponItems.AMBER_STAFF.toStack());
-        gemStaff(writer, AmountIngredient.of(8, ModTags.Items.GEMS_TOPAZ), AmountIngredient.of(2, ModTags.Items.INGOTS_TIN), Ingredient.of(ModTags.Items.INGOTS_TIN), ManaWeaponItems.TOPAZ_STAFF.toStack());
-        gemStaff(writer, AmountIngredient.of(8, ModTags.Items.GEMS_JADE), AmountIngredient.of(2, ModTags.Items.INGOTS_TUNGSTEN), Ingredient.of(ModTags.Items.INGOTS_TUNGSTEN), ManaWeaponItems.JADE_STAFF.toStack());
-        gemStaff(writer, AmountIngredient.of(8, ModTags.Items.GEMS_SAPPHIRE), AmountIngredient.of(2, ModTags.Items.INGOTS_SILVER), Ingredient.of(ModTags.Items.INGOTS_SILVER), ManaWeaponItems.SAPPHIRE_STAFF.toStack());
-        gemStaff(writer, AmountIngredient.of(8, ModTags.Items.GEMS_AMETHYST), AmountIngredient.of(2, Tags.Items.INGOTS_COPPER), Ingredient.of(Tags.Items.INGOTS_COPPER), ManaWeaponItems.AMETHYST_STAFF.toStack());
+        baseStaff(writer, AmountIngredient.of(5, Tags.Items.GEMS_DIAMOND), AmountIngredient.of(2, ModTags.Items.INGOTS_PLATINUM), ManaWeaponItems.DIAMOND_STAFF.toStack());
+        baseStaff(writer, AmountIngredient.of(5, ModTags.Items.GEMS_RUBY), AmountIngredient.of(2, Tags.Items.INGOTS_GOLD), ManaWeaponItems.RUBY_STAFF.toStack());
+        baseStaff(writer, AmountIngredient.of(5, ModTags.Items.GEMS_AMBER), AmountIngredient.of(2, MaterialItems.STURDY_FOSSIL), ManaWeaponItems.AMBER_STAFF.toStack());
+        baseStaff(writer, AmountIngredient.of(5, ModTags.Items.GEMS_TOPAZ), AmountIngredient.of(2, ModTags.Items.INGOTS_TIN), ManaWeaponItems.TOPAZ_STAFF.toStack());
+        baseStaff(writer, AmountIngredient.of(5, ModTags.Items.GEMS_JADE), AmountIngredient.of(2, ModTags.Items.INGOTS_TUNGSTEN), ManaWeaponItems.JADE_STAFF.toStack());
+        baseStaff(writer, AmountIngredient.of(5, ModTags.Items.GEMS_SAPPHIRE), AmountIngredient.of(2, ModTags.Items.INGOTS_SILVER), ManaWeaponItems.SAPPHIRE_STAFF.toStack());
+        baseStaff(writer, AmountIngredient.of(5, ModTags.Items.GEMS_AMETHYST), AmountIngredient.of(2, Tags.Items.INGOTS_COPPER), ManaWeaponItems.AMETHYST_STAFF.toStack());
 
         // 海床崩裂者：欧泊×2 + 海沫×2
         shaped(writer, PortShapedRecipePattern.of(Map.of(
@@ -1663,14 +1657,6 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
                 '#', gem,
                 'a', handle
         ), baseStaffPattern), result);
-    }
-
-    protected void gemStaff(Consumer<FinishedRecipe> writer, Ingredient gem, Ingredient doubleHandle, Ingredient singleHandle, ItemStack result) {
-        shaped(writer, PortShapedRecipePattern.of(Map.of(
-                '#', gem,
-                'b', doubleHandle,
-                'a', singleHandle
-        ), gemStaffPattern), result);
     }
 
     /// 粉陨石光剑：粉珍珠 + 陨石锭标签，图案独立于通用光剑（`basePhasebladePattern`）。

@@ -29,6 +29,11 @@ final class NPCAttackCycle {
         followUp = -1;
     }
 
+    /// 近战职业仅在下一次前摇尚不能开始时后撤。
+    boolean isCoolingDown(long now, NPCCombatValues values) {
+        return followUp < 0 && now + values.windupTicks() < nextAttack;
+    }
+
     Phase advance(long now, boolean canAim, NPCCombatValues values, List<Integer> offsets) {
         if (!canAim) {
             interruptPreparation();
@@ -40,7 +45,7 @@ final class NPCAttackCycle {
             nextAttack = now + values.attackInterval();
             return Phase.FOLLOW_UP;
         }
-        if (now + values.windupTicks() < nextAttack) return Phase.WAIT;
+        if (isCoolingDown(now, values)) return Phase.WAIT;
         if (preparedAt < 0 && values.windupTicks() > 0) {
             preparedAt = now + values.windupTicks();
             return Phase.BEGIN;

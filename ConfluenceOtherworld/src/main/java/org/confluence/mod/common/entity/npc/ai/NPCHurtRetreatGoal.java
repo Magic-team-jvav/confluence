@@ -1,12 +1,9 @@
 package org.confluence.mod.common.entity.npc.ai;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.jetbrains.annotations.Nullable;
 
@@ -59,7 +56,8 @@ public final class NPCHurtRetreatGoal extends Goal {
             candidate = attacker;
         }
 
-        Path path = findRetreatPath(candidate);
+        nextPathSearch = npc.tickCount + PATH_RETRY_TICKS;
+        Path path = npc.findRetreatPath(candidate.position());
         // 有可走的路线才抢占自卫。寻路失败后留出时间让自卫继续执行。
         if (path == null) return false;
 
@@ -94,8 +92,11 @@ public final class NPCHurtRetreatGoal extends Goal {
         lowHealthRetreat |= isLowHealth();
         if (!lowHealthRetreat) npc.getLookControl().setLookAt(threat, 30, 30);
 
-        if (npc.tickCount >= nextPathSearch && npc.getNavigation().isDone()) {
-            retreatPath = findRetreatPath(threat);
+        if (npc.tickCount >= nextPathSearch) {
+            nextPathSearch = npc.tickCount + PATH_RETRY_TICKS;
+            if (npc.isRetreatingFrom(threat.position())) return;
+            npc.getNavigation().stop();
+            retreatPath = npc.findRetreatPath(threat.position());
             followRetreatPath();
         }
     }
@@ -120,20 +121,6 @@ public final class NPCHurtRetreatGoal extends Goal {
     private boolean isWithin(@Nullable LivingEntity entity, double distanceSqr) {
         return entity instanceof Enemy && entity.isAlive() && entity.canBeSeenAsEnemy()
                 && npc.distanceToSqr(entity) < distanceSqr;
-    }
-
-    private @Nullable Path findRetreatPath(LivingEntity entity) {
-        nextPathSearch = npc.tickCount + PATH_RETRY_TICKS;
-        Vec3 from = entity.position();
-        Vec3 destination = DefaultRandomPos.getPosAway(npc, 8, 4, from);
-        if (destination == null) return null;
-
-        BlockPos destinationBlock = BlockPos.containing(destination);
-        if (Vec3.atBottomCenterOf(destinationBlock).distanceToSqr(from) <= npc.distanceToSqr(entity))
-            return null;
-
-        Path path = npc.getNavigation().createPath(destinationBlock, 0);
-        return path != null && path.canReach() ? path : null;
     }
 
     private void followRetreatPath() {

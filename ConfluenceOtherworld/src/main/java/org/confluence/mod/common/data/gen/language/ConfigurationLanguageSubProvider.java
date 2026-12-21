@@ -295,7 +295,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.forceAllowWipItemsDisplayInCreativeModeTab.tooltip", "Enable to force allow wip items to be displayed in the creative mode tab.", "开启后强制允许未完成物品显示于创造模式标签页");
         language.add("confluence.configuration.ftbChunksWormholePotion", "Enable wormhole potion functionality", "启用虫洞药水功能");
         language.add("confluence.configuration.goblinArmyDefeatedEventInvertChance", "Event Trigger Chance After Defeat (Denominator)", "被击败后事件触发概率（分母）");
-        language.add("confluence.configuration.goblinArmyEventHardmodeDefeatedInvertChance", "Hardmode Post-Defeat Event Trigger Chance (Denominator)", "困难模式下被击败后被击败后事件触发概率（分母）");
+        language.add("confluence.configuration.goblinArmyEventHardmodeDefeatedInvertChance", "Hardmode Post-Defeat Event Trigger Chance (Denominator)", "困难模式下被击败后事件触发概率（分母）");
         language.add("confluence.configuration.goblinArmyEventInvertChance", "Event Trigger Chance (Denominator)", "事件触发概率（分母）");
         language.add("confluence.configuration.goblinArmyEventMaxEnemiesBase", "Maximum Enemies (Base Value)", "最大敌人数量");
         language.add("confluence.configuration.goblinArmyEventMaxEnemiesPerPlayer", "Maximum Enemies Increase Per Player", "每位玩家提升最大敌人数量");
@@ -654,7 +654,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.GameEvent.GoblinArmy.button", "Goblin Army", "哥布林军队");
         language.add("confluence.configuration.GameEvent.GoblinArmy.goblinArmyDefeatedEventInvertChance", "Event Trigger Chance After Defeat (Denominator)", "被击败后事件触发概率（分母）");
         language.add("confluence.configuration.GameEvent.GoblinArmy.goblinArmyDefeatedEventInvertChance.tooltip", "Goblin Army Defeated Event Invert Chance", "击败哥布林军队后再次触发概率的分母。");
-        language.add("confluence.configuration.GameEvent.GoblinArmy.goblinArmyEventHardmodeDefeatedInvertChance", "Hardmode Post-Defeat Event Trigger Chance (Denominator)", "困难模式下被击败后被击败后事件触发概率（分母）");
+        language.add("confluence.configuration.GameEvent.GoblinArmy.goblinArmyEventHardmodeDefeatedInvertChance", "Hardmode Post-Defeat Event Trigger Chance (Denominator)", "困难模式下被击败后事件触发概率（分母）");
         language.add("confluence.configuration.GameEvent.GoblinArmy.goblinArmyEventHardmodeDefeatedInvertChance.tooltip", "Goblin Army Event Hardmode Defeated Invert Chance", "困难模式下击败后再触发概率的分母。");
         language.add("confluence.configuration.GameEvent.GoblinArmy.goblinArmyEventInvertChance", "Event Trigger Chance (Denominator)", "事件触发概率（分母）");
         language.add("confluence.configuration.GameEvent.GoblinArmy.goblinArmyEventInvertChance.tooltip", "Goblin Army Event Invert Chance", "哥布林军队事件触发概率的分母，数值越大越难触发。");

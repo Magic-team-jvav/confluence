@@ -110,12 +110,7 @@ public final class GiantTortoise extends BaseMonster {
         phaseTicks = 0;
         repathTicks = 0;
         if (phase != Phase.WALK) {
-            getNavigation().stop();
-            getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
-            setSpeed(0.0F);
-            setXxa(0.0F);
-            setYya(0.0F);
-            setZza(0.0F);
+            stopInPlace();
         }
         boolean spinning = phase == Phase.SPINNING || phase == Phase.DECELERATING;
         setSpecialState(Phase.SPINNING, spinning);
@@ -214,10 +209,7 @@ public final class GiantTortoise extends BaseMonster {
                 }
                 return;
             }
-            if (--repathTicks <= 0) {
-                getNavigation().moveTo(target, 0.45);
-                repathTicks = 10;
-            }
+            getNavigation().moveTo(target, 0.45);
             double distance = distanceTo(target);
             if (meleeCooldown == 0 && getBoundingBox().inflate(0.3).intersects(target.getBoundingBox()) && canAttack(target) && hasLineOfSight(target)) {
                 doHurtTarget(target);

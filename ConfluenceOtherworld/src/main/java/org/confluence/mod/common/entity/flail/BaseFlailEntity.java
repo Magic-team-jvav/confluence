@@ -90,12 +90,6 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
     private int previousPhase = -1;
     @Nullable
     private Parameters cachedParameters;
-    /// 客户端渲染链条时使用的平滑方向。
-    ///
-    /// 连枷阶段切换或服务端同步位置时，弹球位置可能在相邻帧内出现小幅跳变。如果链条
-    /// 直接使用瞬时方向，会表现为手部端点弹动；该字段只参与客户端渲染，不保存到实体数据。
-    @Nullable
-    public Vec3 smoothedChainDir;
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     @Nullable
     private ParticleEmitter flameEmitter;
@@ -180,6 +174,10 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
     public void setPhase(int phase) {
         int previous = entityData.get(DATA_PHASE);
         entityData.set(DATA_PHASE, phase);
+        if (phase == PHASE_THROWN) {
+            bounceCount = 0;
+            playerDropped = false;
+        }
         if (!level().isClientSide() && previous == PHASE_THROWN && phase == PHASE_RETRACT && getOwner() instanceof Player player) {
             Parameters parameters = parameters();
             if (parameters != null) {
@@ -244,8 +242,7 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
 
         if (!level().isClientSide()) {
             if (owner == null || owner.isRemoved()
-                    || !(owner instanceof Player player)
-                    || !isHoldingFlail(player)
+                    || !validOwner(owner)
                     || position().distanceToSqr(owner.position()) > 40 * 40) {
                 discard();
                 return;
@@ -262,23 +259,18 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         }
         previousPhase = phase;
 
-        if (!(owner instanceof Player player)) return;
+        if (!(owner instanceof LivingEntity wielder)) return;
 
         Parameters parameters = parameters();
         if (parameters == null) return;
 
-        tickItemBehavior(player);
+        if (wielder instanceof Player player) tickItemBehavior(player);
         if (windBurstCooldown > 0) windBurstCooldown--;
 
         this.noPhysics = false;
-        switch (phase) {
-            case PHASE_SPIN -> tickSpin(player, parameters);
-            case PHASE_THROWN -> tickThrown(player, parameters);
-            case PHASE_STAY -> tickStay(player, parameters);
-            case PHASE_RETRACT -> tickRetract(player, parameters);
-        }
-        tickSpecialBehavior(player, parameters, phase);
-        tickItemBehavior(player);
+        tickMotion(wielder, parameters, phase);
+        if (wielder instanceof Player player) tickSpecialBehavior(player, parameters, phase);
+        if (wielder instanceof Player player) tickItemBehavior(player);
         if (level().isClientSide()) {
             tickBurningParticles();
         }
@@ -286,16 +278,26 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         if (!level().isClientSide()) {
             /// 移动阶段可能因方块命中而切换为收回。碰撞伤害必须读取切换后的阶段，
             /// 否则直接发射型链锤撞墙后仍会在同一 tick 以投出伤害命中附近实体。
-            doCollisionCheck(player, getPhase(), parameters);
+            if (wielder instanceof Player player) doCollisionCheck(player, getPhase(), parameters);
+            else if (wielder instanceof Mob mob) checkMobHit(mob);
         }
 
-        /// 所有阶段：玩家超出最大距离时自动收回（仅服务端判断）
+        // 超过最大链长时由服务端收回。
         if (!level().isClientSide() && phase != PHASE_RETRACT
-                && position().distanceToSqr(player.position()) > parameters.maxDistance() * parameters.maxDistance()) {
+                && position().distanceToSqr(wielder.position()) > parameters.maxDistance() * parameters.maxDistance()) {
             setPhase(PHASE_RETRACT);
         }
 
         entityData.set(DATA_SPIN_ANGLE, spinAngle);
+    }
+
+    protected void tickMotion(LivingEntity wielder, Parameters parameters, int phase) {
+        switch (phase) {
+            case PHASE_SPIN -> tickSpin(wielder, parameters);
+            case PHASE_THROWN -> tickThrown(wielder, parameters);
+            case PHASE_STAY -> tickStay(parameters);
+            case PHASE_RETRACT -> tickRetract(wielder, parameters);
+        }
     }
 
     private void tickBurningParticles() {
@@ -364,19 +366,34 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         super.remove(reason);
     }
 
-    private void tickSpin(Player player, Parameters parameters) {
+    protected boolean validOwner(Entity owner) {
+        return owner instanceof Player player && isHoldingFlail(player);
+    }
+
+    /// 旋转中心、回收终点和链条渲染共用持握点。
+    public Vec3 handPosition(LivingEntity wielder, float partialTick, @Nullable Vec3 offset) {
+        return wielder instanceof Player player ? HandPositionUtils.getPalmPosition(player, partialTick, offset) : wielder.getEyePosition(partialTick);
+    }
+
+    protected void checkMobHit(Mob owner) {}
+
+    protected double spinRadius(Parameters parameters) {
+        return parameters.spinRadius();
+    }
+
+    private void tickSpin(LivingEntity wielder, Parameters parameters) {
         this.noPhysics = true;
         setNoGravity(true);
         /// 默认 SPIN：绕玩家肩部，在玩家面朝方向的竖直平面内圆周运动
         spinTickCounter++;
         /// 涡轮附魔：按旋转时长提升挥舞速度
-        float turbineBonus = TurbineEnchantment.getBonus(player, spinTickCounter);
-        spinAngle += parameters.getSpinSpeed(player) * (1.0F + turbineBonus);
-        Vec3 pivot = HandPositionUtils.getPalmPosition(player, 1.0F, new Vec3(0.25, 0.25, -0.2));
-        float yawRad = (float) Math.toRadians(player.yBodyRot);
+        float turbineBonus = wielder instanceof Player user ? TurbineEnchantment.getBonus(user, spinTickCounter) : 0;
+        spinAngle += parameters.getSpinSpeed(wielder) * (1.0F + turbineBonus);
+        Vec3 pivot = handPosition(wielder, 1.0F, new Vec3(0.25, 0.25, -0.2));
+        float yawRad = (float) Math.toRadians(wielder.yBodyRot);
         float cosYaw = (float) Math.cos(yawRad);
         float sinYaw = (float) Math.sin(yawRad);
-        double r = parameters.spinRadius();
+        double r = spinRadius(parameters);
         double localY = r * Math.sin(spinAngle);
         double localZ = r * Math.cos(spinAngle);
         /// MC 坐标系：forward = (-sin(yaw), 0, cos(yaw))
@@ -387,7 +404,7 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         Vec3 toTarget = targetPos.subtract(position());
         double distance = toTarget.length();
         if (distance > 1.0E-7) {
-            double maxOrbitalSpeed = r * parameters.getSpinSpeed(player) * 1.5;
+            double maxOrbitalSpeed = r * parameters.getSpinSpeed(wielder) * 1.5;
             double speed = Math.min(distance * 0.8, maxOrbitalSpeed + 0.5);
             setDeltaMovement(toTarget.normalize().scale(speed));
             move(MoverType.SELF, getDeltaMovement());
@@ -406,7 +423,7 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         return hit.getType() == HitResult.Type.BLOCK ? (BlockHitResult) hit : null;
     }
 
-    private void tickThrown(Player player, Parameters parameters) {
+    private void tickThrown(LivingEntity wielder, Parameters parameters) {
         Vec3 motion = getDeltaMovement().add(0.0, -getThrownGravity(), 0.0);
 
         /// 速度过低直接收回（仅服务端判断）
@@ -424,7 +441,8 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
 
             if (startsLaunched()) {
                 if (!level().isClientSide()) {
-                    onLaunchedBlockImpact(player, parameters, blockHit);
+                    if (wielder instanceof Player user)
+                        onLaunchedBlockImpact(user, parameters, blockHit);
                     setPhase(PHASE_RETRACT);
                 }
                 return;
@@ -460,13 +478,14 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         }
         if (isLaunchMode() && (horizontalCollision || verticalCollision)) {
             if (!level().isClientSide()) {
-                onLaunchedBlockImpact(player, parameters, BlockHitResult.miss(position(), net.minecraft.core.Direction.UP, blockPosition()));
+                if (wielder instanceof Player user)
+                    onLaunchedBlockImpact(user, parameters, BlockHitResult.miss(position(), net.minecraft.core.Direction.UP, blockPosition()));
                 setPhase(PHASE_RETRACT);
             }
         }
     }
 
-    private void tickStay(Player player, Parameters parameters) {
+    private void tickStay(Parameters parameters) {
         setNoGravity(true);
         /// 手动施加重力并使用 move() 进行碰撞位移
         Vec3 motion = getDeltaMovement().add(0, -parameters.gravity(), 0);
@@ -493,14 +512,18 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         stayDuration++;
     }
 
-    private void tickRetract(Player player, Parameters parameters) {
+    protected void finishRetraction(LivingEntity wielder) {
+        discard();
+    }
+
+    private void tickRetract(LivingEntity wielder, Parameters parameters) {
         setNoGravity(true);
-        Vec3 target = HandPositionUtils.getPalmPosition(player, 1.0F);
+        Vec3 target = handPosition(wielder, 1.0F, null);
         Vec3 toOwner = target.subtract(position());
         double distance = toOwner.length();
         if (distance < 1.0) {
             if (!level().isClientSide()) {
-                discard();
+                finishRetraction(wielder);
             }
             return;
         }
@@ -597,7 +620,7 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
     ///
     /// 渲染器会根据实体朝向决定球体姿态。旋转、投出和收回阶段都维护朝向后，
     /// 连枷不会再因为服务端位置变化而出现球体横躺、正反面乱跳或链条接到模型侧面的错觉。
-    private void faceDirection(Vec3 direction) {
+    protected final void faceDirection(Vec3 direction) {
         if (direction.lengthSqr() < 1.0E-7) {
             return;
         }
@@ -667,8 +690,6 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         if (parameters == null) return;
 
         setPhase(PHASE_THROWN);
-        bounceCount = 0;
-        playerDropped = false;
 
         Vec3 look = player.getViewVector(1.0F);
         Vec3 palm = HandPositionUtils.getPalmPosition(player, 1.0F);

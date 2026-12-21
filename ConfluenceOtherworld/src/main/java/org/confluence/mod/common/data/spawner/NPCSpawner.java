@@ -32,9 +32,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
@@ -198,6 +202,12 @@ public enum NPCSpawner implements IGlobalData {
     /// 同一职业在不同区域可分别入住，区块卸载不释放名额。
     public boolean hasNPCAlive(Region region, EntityType<?> entityType) {
         return residents.contains(OverworldUtils.dimension(), region, entityType);
+    }
+
+    /// @param npc 正在加载的地下待救实体
+    /// @return 同职业已获救或已有其他实例占用时返回 true
+    public boolean isSupersededRescue(BaseNPC npc) {
+        return isNPCUnlocked(npc.getType()) || residents.type(npc.getUUID()) == null && isNpcAliveAnywhere(npc.getType());
     }
 
     public boolean isNpcAliveAnywhere(EntityType<?> entityType) {
@@ -400,7 +410,8 @@ public enum NPCSpawner implements IGlobalData {
         for (int index = 0; index < players.size(); index++) {
             ServerPlayer player = players.get((start + index) % players.size());
             if (player.isSpectator()) continue;
-            trySpawnUndergroundVisitor(player);
+            if (isUndergroundVisitorArea(player))
+                trySpawnUndergroundNPC(player, NpcEntities.SKELETON_MERCHANT.get());
             if (!LibDateUtils.isDay(LibDateUtils.getDayTime(level))) continue;
             BlockPos pos = getNpcSpawnPos(player);
             Region region = new Region(pos);
@@ -609,10 +620,18 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     public static void respawnNPC(ServerLevel level) {
-        if (ModCommonConfigs.DO_NPC_SPAWNING.get() &&
-                level.getGameTime() % ModCommonConfigs.NPC_SPAWN_INTERVAL.get() == 0 &&
-                level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
-        ) NPCSpawner.INSTANCE.checkNpcRespawn(level);
+        long time = level.getGameTime();
+        boolean rescue = time % (30 * 20) == 0;
+        boolean town = time % ModCommonConfigs.NPC_SPAWN_INTERVAL.get() == 0;
+        if ((!rescue && !town) || !ModCommonConfigs.DO_NPC_SPAWNING.get()
+                || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
+        if (rescue && !ModUtils.shouldDenyNatureSpawn()) {
+            for (ServerPlayer player : level.players()) {
+                if (player.isAlive() && !player.isSpectator() && isUndergroundVisitorArea(player))
+                    INSTANCE.trySpawnRescue(player);
+            }
+        }
+        if (town) INSTANCE.checkNpcRespawn(level);
     }
 
     static boolean isSafeSpawnLocation(ServerLevel level, BlockPos pos, BaseNPC npc) {
@@ -742,43 +761,81 @@ public enum NPCSpawner implements IGlobalData {
         return PartyGameEvent.INSTANCE.isNatural() && spawnAtPos(level, pos, NpcEntities.COOL_SLIME.get());
     }
 
-    private void trySpawnUndergroundVisitor(ServerPlayer player) {
+    private static boolean isUndergroundVisitorArea(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        if (level.canSeeSky(player.blockPosition()) || player.getY() >= level.getSeaLevel() - 8)
-            return;
-        if (OverworldUtils.isDesert(level.getBiome(player.blockPosition())) && trySpawnUndergroundNPC(player, NpcEntities.GOLFER.get(), true))
-            return;
-        if (OverworldUtils.inCave(player.blockPosition().getY())) {
-            if (KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY) && trySpawnUndergroundNPC(player, NpcEntities.GOBLIN_TINKERER.get(), true))
-                return;
-            if (ModUtils.isHardmode() && trySpawnUndergroundNPC(player, NpcEntities.WIZARD.get(), true))
-                return;
-        }
-        trySpawnUndergroundNPC(player, NpcEntities.SKELETON_MERCHANT.get(), false);
+        return player.getY() < level.getSeaLevel() - 8 && !level.canSeeSky(player.blockPosition());
     }
 
-    private boolean trySpawnUndergroundNPC(ServerPlayer player, EntityType<? extends BaseNPC> type, boolean rescue) {
-        if (!DevelopmentSpawnPolicy.allowsAutomaticSpawn(type)) return false;
-        if (rescue && (isNPCUnlocked(type) || isNpcAliveAnywhere(type))) return false;
+    private void trySpawnRescue(ServerPlayer player) {
+        // 每名玩家每轮只掷一次，避免解锁更多职业后叠加生成概率。
+        if (player.getRandom().nextInt(5) != 0) return;
+        List<EntityType<? extends BaseNPC>> candidates = new ArrayList<>(3);
+        if (OverworldUtils.isDesert(player.level().getBiome(player.blockPosition())))
+            candidates.add(NpcEntities.GOLFER.get());
+        if (OverworldUtils.inCave(player.blockPosition().getY())) {
+            if (KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY))
+                candidates.add(NpcEntities.GOBLIN_TINKERER.get());
+            if (ModUtils.isHardmode()) candidates.add(NpcEntities.WIZARD.get());
+        }
+        candidates.removeIf(type -> !DevelopmentSpawnPolicy.allowsAutomaticSpawn(type) || isNPCUnlocked(type) || isNpcAliveAnywhere(type));
+        if (!candidates.isEmpty())
+            trySpawnUndergroundNPC(player, candidates.get(player.getRandom().nextInt(candidates.size())));
+    }
+
+    private void trySpawnUndergroundNPC(ServerPlayer player, EntityType<? extends BaseNPC> type) {
         ServerLevel level = player.serverLevel();
-        Region region = new Region(player.blockPosition());
-        if (isNpcAlreadyPresent(level, player.blockPosition(), type) || player.getRandom().nextInt(8) != 0)
-            return false;
+        boolean rescue = RescueEncounter.isUndergroundVisitor(type);
+        if (!rescue && (!DevelopmentSpawnPolicy.allowsAutomaticSpawn(type)
+                || isNpcAlreadyPresent(level, player.blockPosition(), type) || player.getRandom().nextInt(8) != 0))
+            return;
         BaseNPC npc = type.create(level);
-        if (npc == null) return false;
+        if (npc == null) return;
+        boolean placed = rescue ? placeRescue(player, npc) : placeSkeletonMerchant(player, npc);
+        if (!placed) return;
+        npc.setShouldInteract(rescue);
+        npc.setRegion(new Region(player.blockPosition()));
+        level.addFreshEntity(npc);
+    }
+
+    /// 在水平 12～32 格、上下 8 格内按列寻找安全落脚点，要求存在通往玩家身边的步行路径。
+    private static boolean placeRescue(ServerPlayer player, BaseNPC npc) {
+        ServerLevel level = player.serverLevel();
+        BlockPos origin = player.blockPosition();
+        PathFinder finder = new PathFinder(new WalkNodeEvaluator(), 512);
+        PathNavigationRegion area = new PathNavigationRegion(level, origin.offset(-48, -16, -48), origin.offset(48, 16, 48));
+        var random = player.getRandom();
         for (int attempt = 0; attempt < 32; attempt++) {
-            BlockPos candidate = player.blockPosition().offset(player.getRandom().nextInt(41) - 20, player.getRandom().nextInt(13) - 6, player.getRandom().nextInt(41) - 20);
-            if (!level.isLoaded(candidate) || candidate.distSqr(player.blockPosition()) < 64 || level.canSeeSky(candidate)
+            int x = random.nextInt(-32, 33);
+            int z = random.nextInt(-32, 33);
+            if (x * x + z * z < 12 * 12 || x * x + z * z > 32 * 32) continue;
+            if (!level.isLoaded(origin.offset(x, 0, z))) continue;
+            for (int y = 8; y >= -8; y--) {
+                BlockPos candidate = origin.offset(x, y, z);
+                if (level.canSeeSky(candidate) || !isSafeSpawnLocation(level, candidate, npc)
+                        || level.getBlockState(candidate.below()).is(Blocks.MAGMA_BLOCK)) continue;
+                if (npc.getType() == NpcEntities.GOLFER.get() ? !OverworldUtils.isDesert(level.getBiome(candidate))
+                        : !OverworldUtils.inCave(candidate.getY())) continue;
+                npc.setPos(candidate.getBottomCenter());
+                npc.setOnGround(true);
+                var path = finder.findPath(area, npc, Set.of(origin), 48, 1, 1);
+                if (path != null && path.canReach()) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean placeSkeletonMerchant(ServerPlayer player, BaseNPC npc) {
+        ServerLevel level = player.serverLevel();
+        BlockPos origin = player.blockPosition();
+        var random = player.getRandom();
+        for (int attempt = 0; attempt < 32; attempt++) {
+            BlockPos candidate = origin.offset(random.nextInt(-20, 21), random.nextInt(-6, 7), random.nextInt(-20, 21));
+            if (!level.isLoaded(candidate) || candidate.distSqr(origin) < 64 || level.canSeeSky(candidate)
                     || !level.getFluidState(candidate).isEmpty()
-                    || !level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), Direction.UP)
-                    || type == NpcEntities.GOLFER.get() && !OverworldUtils.isDesert(level.getBiome(candidate)))
+                    || !level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), Direction.UP))
                 continue;
             npc.setPos(candidate.getBottomCenter());
-            if (!level.noCollision(npc)) continue;
-            npc.setShouldInteract(rescue);
-            npc.setRegion(region);
-            if (!level.addFreshEntity(npc)) return false;
-            return true;
+            if (level.noCollision(npc)) return true;
         }
         return false;
     }

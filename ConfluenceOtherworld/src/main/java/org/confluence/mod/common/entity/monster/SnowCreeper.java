@@ -16,7 +16,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.init.ModEffects;
 
-import static org.confluence.mod.common.init.entity.MonsterEntities.*;
+import static org.confluence.mod.common.init.entity.MonsterEntities.SNOW_CREEPER_GOLEM;
 
 public class SnowCreeper extends CombatMonster {
     public SnowCreeper(EntityType<? extends SnowCreeper> type, Level level) {
@@ -66,8 +66,8 @@ public class SnowCreeper extends CombatMonster {
     }
 
     @Override
-    protected void idle() {
-        super.idle();
+    protected void stopCombat() {
+        super.stopCombat();
         fuse = 0;
     }
 

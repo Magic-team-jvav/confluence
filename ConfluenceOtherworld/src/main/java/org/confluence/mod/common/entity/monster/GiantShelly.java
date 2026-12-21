@@ -120,10 +120,7 @@ public final class GiantShelly extends BaseMonster {
     private void updateWalking() {
         LivingEntity target = getTarget();
         if (target != null && target.isAlive()) {
-            if (--repathTicks <= 0 || getNavigation().isDone()) {
-                getNavigation().moveTo(target, 1.0);
-                repathTicks = 10;
-            }
+            getNavigation().moveTo(target, 1.0);
             return;
         }
         if (wanderTarget != null && (--repathTicks <= 0 || getNavigation().isDone())) {
@@ -200,12 +197,7 @@ public final class GiantShelly extends BaseMonster {
         phaseTicks = 0;
         repathTicks = 0;
         if (phase != Phase.WALK) {
-            getNavigation().stop();
-            getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
-            setSpeed(0.0F);
-            setXxa(0.0F);
-            setYya(0.0F);
-            setZza(0.0F);
+            stopInPlace();
         }
         wanderTarget = phase == Phase.WALK ? LandRandomPos.getPos(this, 15, 7) : null;
         setSpinModifiers(phase == Phase.ENTERING_SHELL || phase == Phase.ROLLING || phase == Phase.DECELERATING,

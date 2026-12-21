@@ -6,9 +6,7 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.SteeringDashAction;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -56,18 +54,16 @@ public class SimpleFlyMonster extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(
-                                new HasTargetCondition(self),
-                                new SteeringDashAction(
-                                        self,
-                                        profile.friction(),
-                                        profile.maxSpeed(),
-                                        profile.acceleration(),
-                                        profile.turnSpeedDegrees(),
-                                        profile.triggerAngleDegrees(),
-                                        profile.steeringAngleDegrees(),
-                                        profile.coastTicks())),
+                return ConditionalSwitchNode.forTarget(SimpleFlyMonster.this,
+                        new SteeringDashAction(
+                                self,
+                                profile.friction(),
+                                profile.maxSpeed(),
+                                profile.acceleration(),
+                                profile.turnSpeedDegrees(),
+                                profile.triggerAngleDegrees(),
+                                profile.steeringAngleDegrees(),
+                                profile.coastTicks()),
                         new LookForwardWanderFlyAction(self, behavior.wanderSpeedOr(wanderSpeed), 0.0F));
             }
         };

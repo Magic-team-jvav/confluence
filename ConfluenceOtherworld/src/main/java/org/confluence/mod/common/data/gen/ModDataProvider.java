@@ -14,7 +14,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.util.valueproviders.*;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.*;
 import net.minecraft.world.level.block.Block;
@@ -75,8 +74,8 @@ import org.confluence.mod.common.block.natural.StepRevealingBlock;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.block.*;
+import org.confluence.mod.common.init.entity.CreatureSpawnPlacements;
 import org.confluence.mod.common.init.entity.CritterEntities;
-import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.worldgen.BannedBiomeNoiseBasedChunkGenerator;
 import org.confluence.mod.common.worldgen.carver.DemonicCaveCarver;
 import org.confluence.mod.common.worldgen.feature.*;
@@ -1358,7 +1357,6 @@ public class ModDataProvider {
             HolderSet<Biome> overworld = biome.getOrThrow(PortTags.Biomes.IS_OVERWORLD);
             HolderSet<Biome> jungle = biome.getOrThrow(PortTags.Biomes.IS_JUNGLE);
             HolderSet<Biome> jungleLike = new OrHolderSet<>(List.of(jungle, biome.getOrThrow(PortTags.Biomes.IS_LUSH)));
-            HolderSet<Biome> jungleAndLush = new OrHolderSet<>(List.of(biome.getOrThrow(PortTags.Biomes.IS_JUNGLE), biome.getOrThrow(PortTags.Biomes.IS_LUSH)));
 
 
             HolderGetter<PlacedFeature> placedFeature = context.lookup(Registries.PLACED_FEATURE);
@@ -1487,250 +1485,7 @@ public class ModDataProvider {
             addCarvers(context, "jungle_air", jungle, HolderSet.direct(configuredWorldCarver.getOrThrow(ConfiguredWorldCarvers.JUNGLE_CAVE_CARVER)), GenerationStep.Carving.AIR);
             addCarvers(context, "overworld_air", overworld, HolderSet.direct(configuredWorldCarver.getOrThrow(ConfiguredWorldCarvers.WAVY_CAVE_CARVER)), GenerationStep.Carving.AIR);
 
-            register(context, createModifierKey("common_beach"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(PortTags.Biomes.IS_BEACH),
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(CritterEntities.CRAB.get(), 7, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.TROPIC_SLIME.get(), 7, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GOBLIN_SCOUT.get(), 15, 1, 1)
-                    )
-            ));
-            register(context, createModifierKey("common_desert"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    desertBadlands,
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(CritterEntities.SCORPION.get(), 15, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.DRAGONFLY.get(), 5, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DESERT_SLIME.get(), 23, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.TOMB_CRAWLER.get(), 270, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANTLION_SWARMER.get(), 750, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_ANTLION_SWARMER.get(), 300, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WOODEN_MIMIC.get(), 3, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GOLDEN_MIMIC.get(), 3, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.MUMMY.get(), 53, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.LIGHT_LAMIA.get(), 68, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GHOUL.get(), 53, 2, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.VULTURE.get(), 25, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BASILISK.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANTLION_CHARGER.get(), 70, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANTLION.get(), 60, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_TUMBLER.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SAND_SHARK.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_BITER.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.FLESH_REAVER.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CRYSTAL_THRESHER.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DESERT_SPIRIT.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SAND_POACHER.get(), 68, 1, 1)
-                    )
-            ));
-            register(context, createModifierKey("common_icy"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    snowyIcy,
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_BAT.get(), 210, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.PENGUIN.get(), 10, 1, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.UNDEAD_VIKING.get(), 210, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_TORTOISE.get(), 25, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ARMORED_VIKING.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_ELEMENTAL.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICY_MERMAN.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_GOLEM.get(), 15, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SNOW_FLINX.get(), 195, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SPIKED_ICE_SLIME.get(), 195, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_SLIME.get(), 23, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WOODEN_MIMIC.get(), 3, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ICE_MIMIC.get(), 9, 1, 1)
-                    )
-            ));
-            register(context, createModifierKey("common_jungle"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    jungleAndLush,
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(CritterEntities.MYSTIC_FROG.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.HORNET.get(), 255, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.MOSS_HORNET.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.JUNGLE_CREEPER.get(), 60, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.JUNGLE_BAT.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_FLYING_FOX.get(), 60, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_TORTOISE.get(), 60, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.JUNGLE_SLIME.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SPIKED_JUNGLE_SLIME.get(), 150, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.MAN_EATER.get(), 225, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SNATCHER.get(), 75, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.PIRANHA.get(), 40, 2, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ARAPAIMA.get(), 40, 2, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DERPLING.get(), 120, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.MOTH.get(), 2, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WOODEN_MIMIC.get(), 3, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GOLDEN_MIMIC.get(), 3, 1, 1)
-                            // todo 仅 Celebrationmk10 和 Get fixed boi 世界生成 new MobSpawnSettings.SpawnerData(MonsterEntities.JUNGLE_MIMIC.get(), 3, 1, 1)
-
-                    )
-            ));
-            register(context, createModifierKey("common_overworld"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    overworld,
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.NYMPH.get(), 3, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ARMORED_SKELETON.get(), 40, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ROCK_GOLEM.get(), 3, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_BAT.get(), 40, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WEREWOLF.get(), 40, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANGLER_FISH.get(), 20, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPT_GOLDFISH.get(), 20, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.VICIOUS_GOLDFISH.get(), 20, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_JELLY.get(), 20, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.FUNGO_FISH.get(), 20, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.FUNGI_BULB.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANOMURA_FUNGUS.get(), 8, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_FUNGI_BULB.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CLINGER.get(), 15, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GHOST.get(), 5, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.FAIRY.get(), 3, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.OLD_SHAKING_CHEST.get(), 1, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.GOLDFISH.get(), 10, 1, 3),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.BUNNY.get(), 2, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.SQUIRREL.get(), 2, 1, 1)
-                    )
-            ));
-            register(context, createModifierKey("common_highlevel"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    overworld,
-                    List.of(new MobSpawnSettings.SpawnerData(MonsterEntities.HARPY.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CLUMSY_BALLOON_SLIME.get(), 1, 1, 1))
-            ));
-            register(context, createModifierKey("common_swamp"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(PortTags.Biomes.IS_SWAMP),
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SWAMP_SLIME.get(), 90, 1, 3)
-                    )
-            ));
-            register(context, createModifierKey("only_forest"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(PortTags.Biomes.IS_FOREST),
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(CritterEntities.BUNNY.get(), 10, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.SQUIRREL.get(), 20, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.DUCK.get(), 10, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.BIRD.get(), 10, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.BLUE_JAY.get(), 10, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.CARDINAL.get(), 10, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.BUTTERFLY.get(), 5, 1, 3),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.STINKBUG.get(), 5, 1, 3),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.DRAGONFLY.get(), 5, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.LADYBUG.get(), 4, 1, 2)
-                    )
-            ));
-            register(context, createModifierKey("common_forest"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(ModTags.Biomes.IS_FOREST),
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLACK_SLIME.get(), 60, 1, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.MOTHER_SLIME.get(), 36, 1, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLUE_SLIME.get(), 30, 2, 4),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CAVE_BAT.get(), 145, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_SHELLY.get(), 90, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CRAWDAD.get(), 90, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_WORM.get(), 60, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DIGGER.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.TIM.get(), 5, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.RUNE_WIZARD.get(), 1, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DOCTOR_BONES.get(), 1, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.THE_GROOM.get(), 2, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.THE_BRIDE.get(), 2, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_DANDELION.get(), 10, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.UMBRELLA_SLIME.get(), 20, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CLOWN.get(), 8, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SKELETON_ARCHER.get(), 25, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WINDY_BALLOON.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANGRY_NIMBUS.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GREEN_DUMPLING_SLIME.get(), 30, 1, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GREEN_SLIME.get(), 45, 3, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.PINK_SLIME.get(), 2, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.PURPLE_SLIME.get(), 15, 1, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.RED_SLIME.get(), 45, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.YELLOW_SLIME.get(), 45, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DEMON_EYE.get(), 65, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.POSSESSED_ARMOR.get(), 65, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WRAITH.get(), 65, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GNOME.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.FLYING_FISH.get(), 60, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WOODEN_MIMIC.get(), 2, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GOLDEN_MIMIC.get(), 2, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.SNAIL.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.WORM.get(), 15, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLUE_JELLYFISH.get(), 5, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GREEN_JELLYFISH.get(), 5, 1, 1)
-                    )
-            ));
-            register(context, createModifierKey("common_nether_wastes"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(PortTags.Biomes.IS_NETHER),
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.LAVA_SLIME.get(), 25, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.HELL_BAT.get(), 20, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.LAVA_BAT.get(), 20, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.TORTURED_SOUL.get(), 8, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.RED_DEVIL.get(), 10, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.FIRE_IMP.get(), 13, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_SERPENT.get(), 1, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SHADOW_MIMIC.get(), 1, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DEMON.get(), 7, 1, 1),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.HELL_BUTTERFLY.get(), 4, 1, 2),
-                            new MobSpawnSettings.SpawnerData(CritterEntities.MAGMA_SNAIL.get(), 4, 1, 2)
-                    )
-            ));
-            register(context, createModifierKey("hallow_critters"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(ModTags.Biomes.THE_HALLOW),
-                    List.of(new MobSpawnSettings.SpawnerData(CritterEntities.PRISMATIC_LACEWING.get(), 2, 1, 1))
-            ));
-            register(context, createModifierKey("hallow_monsters"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(ModTags.Biomes.THE_HALLOW),
-                    List.of(new MobSpawnSettings.SpawnerData(MonsterEntities.RAINBOW_SLIME.get(), 2, 1, 1), new MobSpawnSettings.SpawnerData(MonsterEntities.CHAOS_ELEMENTAL.get(), 20, 1, 1), new MobSpawnSettings.SpawnerData(MonsterEntities.ILLUMINANT_BAT.get(), 30, 1, 2))
-            ));
-            register(context, createModifierKey("night_glow_bugs"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    overworld, List.of(new MobSpawnSettings.SpawnerData(CritterEntities.FIREFLY.get(), 5, 1, 5), new MobSpawnSettings.SpawnerData(CritterEntities.LIGHTNING_BUG.get(), 5, 1, 5))));
-            /// 金鱼的下雨陆地途径（放置判定里限定雨天露天，权重按该途径给到 30）。
-            register(context, createModifierKey("rain_goldfish"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    overworld, List.of(new MobSpawnSettings.SpawnerData(CritterEntities.GOLDFISH.get(), 30, 1, 2))));
-            register(context, createModifierKey("truffle_worm"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    HolderSet.direct(biome.getOrThrow(ModBiomes.GLOWING_MUSHROOM)), List.of(new MobSpawnSettings.SpawnerData(CritterEntities.TRUFFLE_WORM.get(), 2, 1, 1))));
-            register(context, createModifierKey("mushroom_animals"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    HolderSet.direct(biome.getOrThrow(ModBiomes.GLOWING_MUSHROOM)), List.of(new MobSpawnSettings.SpawnerData(CritterEntities.GLOWING_MOOSHROOM.get(), 5, 2, 3), new MobSpawnSettings.SpawnerData(CritterEntities.GLOWING_CLUCKSHROOM.get(), 5, 2, 4))));
-            register(context, createModifierKey("cluckshroom"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    HolderSet.direct(biome.getOrThrow(net.minecraft.world.level.biome.Biomes.MUSHROOM_FIELDS)), List.of(new MobSpawnSettings.SpawnerData(CritterEntities.CLUCKSHROOM.get(), 8, 2, 4))));
-            // 三种下界原版群系拥有各自的额外生成表，资源 ID 保持旧手写文件不变。
-            register(context,
-                    Confluence.asResourceKey(ForgeRegistries.Keys.BIOME_MODIFIERS, "common_basalt_deltas_spawns"),
-                    new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                            HolderSet.direct(biome.getOrThrow(net.minecraft.world.level.biome.Biomes.BASALT_DELTAS)),
-                            List.of(
-                                    new MobSpawnSettings.SpawnerData(MonsterEntities.LAVA_SLIME.get(), 10, 1, 1),
-                                    new MobSpawnSettings.SpawnerData(MonsterEntities.HELL_BAT.get(), 10, 1, 1),
-                                    new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_SERPENT.get(), 1, 1, 1),
-                                    new MobSpawnSettings.SpawnerData(MonsterEntities.DEMON.get(), 5, 1, 1)
-                            )
-                    ));
-            register(context,
-                    Confluence.asResourceKey(ForgeRegistries.Keys.BIOME_MODIFIERS, "common_soul_sand_valley_spawns"),
-                    new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                            HolderSet.direct(biome.getOrThrow(net.minecraft.world.level.biome.Biomes.SOUL_SAND_VALLEY)),
-                            List.of(
-                                    new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_SERPENT.get(), 1, 1, 1),
-                                    new MobSpawnSettings.SpawnerData(MonsterEntities.WITHER_BONE_SERPENT.get(), 1, 1, 1)
-                            )
-                    ));
-            register(context,
-                    Confluence.asResourceKey(ForgeRegistries.Keys.BIOME_MODIFIERS, "common_warped_forest_spawns"),
-                    new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                            HolderSet.direct(biome.getOrThrow(net.minecraft.world.level.biome.Biomes.WARPED_FOREST)),
-                            List.of(new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 180, 1, 1))
-                    ));
-            register(context, createModifierKey("common_ocean"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(PortTags.Biomes.IS_OCEAN),
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.PINK_JELLYFISH.get(), 1, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SHARK.get(), 1, 1, 1)
-                    )
-            ));
-            register(context, createModifierKey("flower_forest"), new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
-                    biome.getOrThrow(PortTags.Biomes.IS_FLOWER_FOREST),
-                    List.of(
-                            new MobSpawnSettings.SpawnerData(CritterEntities.BUTTERFLY.get(), 30, 1, 3)
-                    )
-            ));
+            CreatureSpawnPlacements.INSTANCE.biomeModifiers(context);
         }
 
         private static void addFeatures(BootstapContext<BiomeModifier> context, String path, HolderSet<Biome> biomes, HolderSet<PlacedFeature> features, GenerationStep.Decoration step) {
@@ -1741,33 +1496,18 @@ public class ModDataProvider {
             context.register(Confluence.asResourceKey(ForgeRegistries.Keys.BIOME_MODIFIERS, path), new PortAddCarversBiomeModifier(biomes, carvers, step));
         }
 
-        private static ResourceKey<BiomeModifier> createModifierKey(String name) {
-            return ResourceKey.create(ForgeRegistries.Keys.BIOME_MODIFIERS, Confluence.asResource("mob_spawner/" + name));
-        }
-
-        private static Holder.Reference<BiomeModifier> register(BootstapContext<BiomeModifier> context, ResourceKey<BiomeModifier> key, BiomeModifier value) {
-            return context.register(key, value, Lifecycle.stable());
-        }
 
     }
 
     private static class Biomez {
         private static void boostrap(BootstapContext<Biome> context) {
+            CreatureSpawnPlacements spawns = CreatureSpawnPlacements.INSTANCE;
             HolderGetter<ConfiguredWorldCarver<?>> worldCarvers = context.lookup(Registries.CONFIGURED_CARVER);
             HolderGetter<PlacedFeature> placedFeatures = context.lookup(Registries.PLACED_FEATURE);
 
             context.register(ModBiomes.THE_CORRUPTION, new Biome.BiomeBuilder().hasPrecipitation(true).temperature(1).downfall(0)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-9030507).grassColorOverride(-9351806).skyColor(-10726554).fogColor(-10726554).waterColor(-12837542).waterFogColor(-11055776).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DECAYEDER.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DEVOURER.get(), 3, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.WORLD_FEEDER.get(), 9, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.EATER_OF_SOULS.get(), 75, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPTOR.get(), 65, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPT_SLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SLIMER.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPT_MIMIC.get(), 1, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_CORRUPTION))
                     .generationSettings(biomeGenerationSettings(placedFeatures, worldCarvers, builder -> {
                         addDefaultGenerations(builder);
                         builder.addCarver(GenerationStep.Carving.AIR, ConfiguredWorldCarvers.DEMONIC_CAVE_CARVER);
@@ -1784,51 +1524,19 @@ public class ModDataProvider {
                     })).build());
             context.register(ModBiomes.THE_CORRUPTION_DESERT, new Biome.BiomeBuilder().temperature(2).downfall(0).hasPrecipitation(false)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-9030507).grassColorOverride(-9351806).skyColor(-10726554).fogColor(-10726554).waterColor(-12837542).waterFogColor(-11055776).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DECAYEDER.get(), 22, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DEVOURER.get(), 3, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.WORLD_FEEDER.get(), 9, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.EATER_OF_SOULS.get(), 75, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPTOR.get(), 65, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPT_SLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SLIMER.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPT_MIMIC.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DARK_MUMMY.get(), 35, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DARK_LAMIA.get(), 45, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.VILE_GHOUL.get(), 35, 2, 3))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_CORRUPTION_DESERT))
                     .generationSettings(BiomeGenerationSettings.EMPTY)
                     .build()
             );
             context.register(ModBiomes.THE_CORRUPTION_TUNDRA, new Biome.BiomeBuilder().temperature(0).downfall(0.5f)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-9030507).grassColorOverride(-9351806).skyColor(-10726554).fogColor(-10726554).waterColor(-12837542).waterFogColor(-11055776).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DECAYEDER.get(), 22, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DEVOURER.get(), 3, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.WORLD_FEEDER.get(), 9, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.EATER_OF_SOULS.get(), 75, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPTOR.get(), 65, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPT_SLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SLIMER.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CORRUPT_MIMIC.get(), 1, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_CORRUPTION_TUNDRA))
                     .generationSettings(BiomeGenerationSettings.EMPTY)
                     .build()
             );
             context.register(ModBiomes.THE_CRIMSON, new Biome.BiomeBuilder().hasPrecipitation(true).temperature(0.5F).downfall(0.5F)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-2282195).grassColorOverride(-4436402).skyColor(-8827314).fogColor(-8827314).waterColor(-7069664).waterFogColor(-7451572).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_CRAWLER.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOODY_SPORE.get(), 30, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMERA.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FACE_MONSTER.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMSLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMSON_MIMIC.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HERPLING.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_FEEDER.get(), 30, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FLOATY_GROSS.get(), 18, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.ICHOR_STICKER.get(), 18, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_CRIMSON))
                     .generationSettings(biomeGenerationSettings(placedFeatures, worldCarvers, builder -> {
                         addDefaultGenerations(builder);
                         builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PlacedFeatures.CRIMSON_EYEBALL_EMBEDDED);
@@ -1847,94 +1555,37 @@ public class ModDataProvider {
             );
             context.register(ModBiomes.THE_CRIMSON_DESERT, new Biome.BiomeBuilder().temperature(2).downfall(0).hasPrecipitation(false)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-2282195).grassColorOverride(-4436402).skyColor(-8827314).fogColor(-8827314).waterColor(-7069664).waterFogColor(-7451572).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_CRAWLER.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOODY_SPORE.get(), 30, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMERA.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FACE_MONSTER.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMSLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMSON_MIMIC.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_MUMMY.get(), 35, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DARK_LAMIA.get(), 45, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FLOATY_GROSS.get(), 18, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.ICHOR_STICKER.get(), 18, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HERPLING.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.TAINTED_GHOUL.get(), 35, 2, 3))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_FEEDER.get(), 30, 1, 2))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_CRIMSON_DESERT))
                     .generationSettings(BiomeGenerationSettings.EMPTY)
                     .build()
             );
             context.register(ModBiomes.THE_CRIMSON_TUNDRA, new Biome.BiomeBuilder().temperature(0).downfall(0.5f)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-2282195).grassColorOverride(-4436402).skyColor(-8827314).fogColor(-8827314).waterColor(-7069664).waterFogColor(-7451572).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_CRAWLER.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOODY_SPORE.get(), 30, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMERA.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FACE_MONSTER.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMSLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CRIMSON_MIMIC.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HERPLING.get(), 60, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BLOOD_FEEDER.get(), 30, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FLOATY_GROSS.get(), 18, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.ICHOR_STICKER.get(), 18, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_CRIMSON_TUNDRA))
                     .generationSettings(BiomeGenerationSettings.EMPTY)
                     .build()
             );
             context.register(ModBiomes.THE_HALLOW, new Biome.BiomeBuilder().temperature(0.5f).downfall(0.5f)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-16711703).grassColorOverride(-3999757).fogColor(-3346188).waterColor(-1554953).waterFogColor(-3345167).skyColor(-3346188).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.PIXIE.get(), 60, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.UNICORN.get(), 35, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.GASTROPOD.get(), 15, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CHAOS_ELEMENTAL.get(), 45, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.LUMINOUS_SLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HALLOWED_MIMIC.get(), 1, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_HALLOW))
                     .generationSettings(BiomeGenerationSettings.EMPTY)
                     .build()
             );
             context.register(ModBiomes.THE_HALLOW_DESERT, new Biome.BiomeBuilder().temperature(2).downfall(0)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-16711703).grassColorOverride(-3999757).fogColor(-3347468).waterColor(-1554953).waterFogColor(-3345167).skyColor(-3346188).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.PIXIE.get(), 60, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.UNICORN.get(), 35, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.GASTROPOD.get(), 15, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CHAOS_ELEMENTAL.get(), 45, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.LUMINOUS_SLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HALLOWED_MIMIC.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.LIGHT_MUMMY.get(), 35, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.LIGHT_LAMIA.get(), 45, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DREAMER_GHOUL.get(), 35, 2, 3))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_HALLOW_DESERT))
                     .generationSettings(BiomeGenerationSettings.EMPTY)
                     .build()
             );
             context.register(ModBiomes.THE_HALLOW_TUNDRA, new Biome.BiomeBuilder().temperature(0f).downfall(0.5f)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(-16711703).grassColorOverride(-3999757).fogColor(-3347468).waterColor(-1554953).waterFogColor(-3345167).skyColor(-3346188).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.PIXIE.get(), 60, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.UNICORN.get(), 35, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.GASTROPOD.get(), 15, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.CHAOS_ELEMENTAL.get(), 45, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.LUMINOUS_SLIME.get(), 35, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HALLOWED_MIMIC.get(), 1, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.THE_HALLOW_TUNDRA))
                     .generationSettings(BiomeGenerationSettings.EMPTY)
                     .build()
             );
             context.register(ModBiomes.ASH_FOREST, new Biome.BiomeBuilder().hasPrecipitation(false).temperature(2).downfall(0)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(10387789).grassColorOverride(9470285).fogColor(-10541025).waterColor(-10541025).waterFogColor(4159204).skyColor(-4592650).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DEMON.get(), 10, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.VOODOO_DEMON.get(), 4, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FIRE_IMP.get(), 25, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_SERPENT.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HELL_BAT.get(), 60, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.LAVA_SLIME.get(), 80, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SHADOW_MIMIC.get(), 1, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.ASH_FOREST))
                     .generationSettings(biomeGenerationSettings(placedFeatures, worldCarvers, builder -> {
                         builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PlacedFeatures.FIREBLOSSOM);
                         builder.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PlacedFeatures.ASH_HELLSTONE);
@@ -1944,15 +1595,7 @@ public class ModDataProvider {
             );
             context.register(ModBiomes.ASH_WASTELAND, new Biome.BiomeBuilder().hasPrecipitation(false).temperature(2).downfall(0)
                     .specialEffects(new BiomeSpecialEffects.Builder().foliageColorOverride(10387789).grassColorOverride(9470285).fogColor(-10541025).waterColor(-10541025).waterFogColor(4159204).skyColor(-4592650).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.DEMON.get(), 15, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.VOODOO_DEMON.get(), 5, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.FIRE_IMP.get(), 20, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_SERPENT.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HELL_BAT.get(), 40, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.LAVA_SLIME.get(), 40, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SHADOW_MIMIC.get(), 1, 1, 1))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.ASH_WASTELAND))
                     .generationSettings(biomeGenerationSettings(placedFeatures, worldCarvers, builder -> {
                         builder.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, PlacedFeatures.ASH_HELLSTONE);
                         builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PlacedFeatures.FIREBLOSSOM);
@@ -1960,15 +1603,7 @@ public class ModDataProvider {
             );
             context.register(ModBiomes.GLOWING_MUSHROOM, new Biome.BiomeBuilder().temperature(0.5f).downfall(0.5f)
                     .specialEffects(new BiomeSpecialEffects.Builder().fogColor(12638463).waterColor(4159204).waterFogColor(329011).skyColor(12638463).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder()
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SPORE_BAT.get(), 60, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SPORE_SKELETON.get(), 60, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.SPORE_ZOMBIE.get(), 45, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.HAT_SPORE_ZOMBIE.get(), 15, 1, 2))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.WOODEN_MIMIC.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(MonsterEntities.GOLDEN_MIMIC.get(), 1, 1, 1))
-                            .addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(CritterEntities.GLOWING_SNAIL.get(), 10, 1, 2))
-                            .build())
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.GLOWING_MUSHROOM))
                     .generationSettings(biomeGenerationSettings(placedFeatures, worldCarvers, builder -> {
                         addDefaultGenerations(builder);
                         builder.addCarver(GenerationStep.Carving.AIR, ConfiguredWorldCarvers.GLOWING_MUSHROOM_CAVE_CARVER);
@@ -2011,9 +1646,7 @@ public class ModDataProvider {
             );
             context.register(ModBiomes.INVERSE_FOREST, new Biome.BiomeBuilder().temperature(0.5f).downfall(0.5f).hasPrecipitation(false)
                             .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0x000000).waterColor(0x000000).waterFogColor(0x000000).skyColor(0x000000).build())
-                            .mobSpawnSettings(mobSpawnSettings(builder -> {
-//                        builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.INVERSE_ENDERMAN.get(), 10, 4, 4));
-                            }))
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.INVERSE_FOREST))
                             .generationSettings(biomeGenerationSettings(placedFeatures, worldCarvers, builder -> {
                                 builder.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, PlacedFeatures.DRAGONSAL_ORE);
                                 builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PlacedFeatures.INVERSE_GRASS);
@@ -2022,9 +1655,7 @@ public class ModDataProvider {
             );
             context.register(ModBiomes.INVERSE_PLAINS, new Biome.BiomeBuilder().temperature(0.5f).downfall(0.5f).hasPrecipitation(false)
                             .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0x000000).waterColor(0x000000).waterFogColor(0x000000).skyColor(0x000000).build())
-                            .mobSpawnSettings(mobSpawnSettings(builder -> {
-//                        builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.INVERSE_ENDERMAN.get(), 10, 4, 4));
-                            }))
+                    .mobSpawnSettings(spawns.biomeSpawns(ModBiomes.INVERSE_PLAINS))
                             .generationSettings(biomeGenerationSettings(placedFeatures, worldCarvers, builder -> {
                                 builder.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, PlacedFeatures.DRAGONSAL_ORE);
                                 builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, PlacedFeatures.INVERSE_GRASS);
@@ -2322,6 +1953,7 @@ public class ModDataProvider {
 
     public static class Structures {
         private static void boostrap(BootstapContext<Structure> context) {
+            CreatureSpawnPlacements spawns = CreatureSpawnPlacements.INSTANCE;
             HolderGetter<Biome> biome = context.lookup(Registries.BIOME);
             HolderLookup.RegistryLookup<Biome> biomeLookup = registryLookup(Registries.BIOME, biome);
             HolderGetter<StructureTemplatePool> templatePool = context.lookup(Registries.TEMPLATE_POOL);
@@ -2354,21 +1986,13 @@ public class ModDataProvider {
             ));
             // 洞穴类结构统一早于地牢生成，地牢（TOP_LAYER_MODIFICATION）随后覆盖重叠区域，避免地牢内出现洞穴。
             context.register(ModStructures.Keys.SPIDER_NEST, new SpiderNestStructure(new Structure.StructureSettings(overworld, Map.of(
-                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WALL_CREEPER.get(), 70, 1, 2),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BLACK_RECLUSE.get(), 70, 1, 2)
-                    ))
+                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(spawns.structureSpawns(ModStructures.Keys.SPIDER_NEST)))
             ), GenerationStep.Decoration.LOCAL_MODIFICATIONS, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.GRANITE_CAVE, new GraniteCaveStructure(new Structure.StructureSettings(overworld, Map.of(
-                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GRANITE_ELEMENTAL.get(), 30, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GRANITE_GOLEM.get(), 60, 1, 1)
-                    ))
+                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(spawns.structureSpawns(ModStructures.Keys.GRANITE_CAVE)))
             ), GenerationStep.Decoration.LOCAL_MODIFICATIONS, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.MARBLE_CAVE, new MarbleCaveStructure(new Structure.StructureSettings(overworld, Map.of(
-                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.HOPLITE.get(), 60, 1, 2)
-                    ))
+                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(spawns.structureSpawns(ModStructures.Keys.MARBLE_CAVE)))
             ), GenerationStep.Decoration.LOCAL_MODIFICATIONS, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.DESERT_UNDERGROUND_CABINS, new JigsawStructure(
                     new Structure.StructureSettings(desertBadlands, Map.of(), GenerationStep.Decoration.UNDERGROUND_STRUCTURES, TerrainAdjustment.BEARD_THIN),
@@ -2381,25 +2005,7 @@ public class ModDataProvider {
                     116
             ));
             context.register(ModStructures.Keys.DUNGEON, new DungeonStructure(new Structure.StructureSettings(notAquatic, Map.of(
-                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.ANGER_BONES.get(), 240, 8, 9),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BIG_ANGER_BONES.get(), 240, 8, 9),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BIG_BONES.get(), 240, 8, 9),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BIG_HELMET_ANGER_BONES.get(), 240, 8, 9),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.BIG_MUSCLE_ANGER_BONES.get(), 240, 8, 9),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.SHORT_BONES.get(), 240, 8, 9),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DARK_CASTER.get(), 240, 2, 3),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.WATER_BOLT_MIMIC.get(), 15, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.GIANT_CURSED_SKULL.get(), 8, 1, 1),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.CURSED_SKULL.get(), 200, 3, 4),
-                            new MobSpawnSettings.SpawnerData(MonsterEntities.DUNGEON_SLIME.get(), 120, 1, 2)
-                            // 困难模式后的地牢敌怪暂不启用，等实现完善后再放开
-                            // new MobSpawnSettings.SpawnerData(MonsterEntities.PALADIN.get(), 30, 1, 1),
-                            // new MobSpawnSettings.SpawnerData(MonsterEntities.BONE_LEE.get(), 80, 1, 1),
-                            // new MobSpawnSettings.SpawnerData(MonsterEntities.NECROMANCER.get(), 80, 1, 1),
-                            // new MobSpawnSettings.SpawnerData(MonsterEntities.DIABOLIST.get(), 80, 1, 1),
-                            // new MobSpawnSettings.SpawnerData(MonsterEntities.RAGGED_CASTER.get(), 80, 1, 1)
-                    ))
+                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(spawns.structureSpawns(ModStructures.Keys.DUNGEON)))
             ), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, TerrainAdjustment.NONE)));
             context.register(ModStructures.Keys.DUNGEON_ALTAR, new JigsawStructure(
                     new Structure.StructureSettings(notAquatic, Map.of(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, TerrainAdjustment.BEARD_THIN),
@@ -2447,9 +2053,7 @@ public class ModDataProvider {
             context.register(ModStructures.Keys.QUEEN_BEE_HIVE, new QueenBeeHiveStructure(settings(HolderSet.direct(biome.getOrThrow(net.minecraft.world.level.biome.Biomes.JUNGLE)), GenerationStep.Decoration.VEGETAL_DECORATION)));
             context.register(ModStructures.Keys.SMALL_LIVING_MAHOGANY_TREE, new SmallLivingMahoganyTreeStructure(settings(biome.getOrThrow(PortTags.Biomes.IS_SWAMP), GenerationStep.Decoration.VEGETAL_DECORATION)));
             context.register(ModStructures.Keys.SHIMMER_LAKE, new ShimmerLakeStructure(new Structure.StructureSettings(overworld, Map.of(
-                    MobCategory.CREATURE, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(
-                            new MobSpawnSettings.SpawnerData(CritterEntities.FEALING.get(), 30, 2, 5)
-                    ))
+                    MobCategory.MONSTER, new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create(spawns.structureSpawns(ModStructures.Keys.SHIMMER_LAKE)))
             ), GenerationStep.Decoration.VEGETAL_DECORATION, TerrainAdjustment.NONE)));
         }
 

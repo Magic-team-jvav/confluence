@@ -10,9 +10,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.FlyingVolleyCombatAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.ScarecrowFleeAction;
@@ -59,8 +58,9 @@ public class Harpy extends ReboundingFlyingMonster {
                 return SelectorNode.of(
                         /// 玩家手持稻草人弓时最优先：停止攻击并主动飞离。
                         new ScarecrowFleeAction(Harpy.this),
-                        SequenceNode.of(new HasTargetCondition(Harpy.this), combat),
-                        new LookForwardWanderFlyAction(Harpy.this, 0.2, 0.0F));
+                        ConditionalSwitchNode.forTarget(Harpy.this,
+                                combat,
+                                new LookForwardWanderFlyAction(Harpy.this, 0.2, 0.0F)));
             }
         };
     }

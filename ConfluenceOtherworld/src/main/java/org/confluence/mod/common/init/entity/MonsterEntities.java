@@ -952,11 +952,11 @@ public class MonsterEntities {
                     .projectile(ModEntities.SHADOW_BEAM_PROJECTILE, projectile -> projectile.damage(25))
                     .build());
     public static final RegistryObject<EntityType<DarkCaster>> DIABOLIST = withAttributes(registerCaster("diabolist", "魔教徒", 0.7F, 1.9F, DarkCaster.Profile.DIABOLIST),
-            () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(6).armorToughness(2).attackDamage(26).followRange(48).attackKnockback(1).knockbackResistance(0.73)
+            () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(6).armorToughness(2).attackDamage(26).followRange(48).attackKnockback(1).knockbackResistance(0.37)
                     .projectile(ModEntities.INFERNO_BOLT_PROJECTILE, projectile -> projectile.damage(34))
                     .build());
     public static final RegistryObject<EntityType<DarkCaster>> RAGGED_CASTER = withAttributes(registerCaster("ragged_caster", "褴褛邪教徒法师", 0.7F, 1.9F, DarkCaster.Profile.RAGGED_CASTER),
-            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(9).armorToughness(4).attackDamage(21).followRange(48).attackKnockback(1).knockbackResistance(0.73)
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(9).armorToughness(4).attackDamage(21).followRange(48).attackKnockback(1).knockbackResistance(0.46)
                     .projectile(ModEntities.LOST_SOUL_PROJECTILE, projectile -> projectile.damage(34))
                     .build());
 
@@ -975,7 +975,104 @@ public class MonsterEntities {
                     .projectile(ModEntities.PALADIN_HAMMER_PROJECTILE, projectile -> projectile.damage(47))
                     .build());
     public static final RegistryObject<EntityType<ChargingMonster>> BONE_LEE = withAttributes(registerCharger("bone_lee", "骷髅李", 0.7F, 1.9F, 0.82, 6),
-            () -> CreatureAttributeBuilder.creature().maxHealth(520).armor(19).armorToughness(8).attackDamage(47).followRange(48).attackKnockback(1).knockbackResistance(0.95).movementSpeed(0.38).build());
+            () -> CreatureAttributeBuilder.creature().maxHealth(520).armor(19).armorToughness(8).attackDamage(47).followRange(48).attackKnockback(1).knockbackResistance(0.73).movementSpeed(0.38).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> RUSTY_ARMORED_BONES_AXE = withAttributes(
+            registerArmoredBones("rusty_armored_bones_axe", "持斧生锈装甲骷髅", ArmoredBones.Armor.RUSTY),
+            () -> CreatureAttributeBuilder.creature().maxHealth(286).armor(16).armorToughness(6).attackDamage(37).followRange(40)
+                    .movementSpeed(0.25).attackKnockback(1).knockbackResistance(0.73).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> RUSTY_ARMORED_BONES_FLAIL = withAttributes(
+            registerArmoredBones("rusty_armored_bones_flail", "连枷生锈装甲骷髅", ArmoredBones.Armor.RUSTY_FLAIL),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(23).armorToughness(8).attackDamage(29).followRange(40)
+                    .movementSpeed(0.19).attackKnockback(1).knockbackResistance(0.82).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> RUSTY_ARMORED_BONES_SWORD = withAttributes(
+            registerArmoredBones("rusty_armored_bones_sword", "持剑生锈装甲骷髅", ArmoredBones.Armor.RUSTY),
+            () -> CreatureAttributeBuilder.creature().maxHealth(234).armor(18).armorToughness(8).attackDamage(37).followRange(40)
+                    .movementSpeed(0.22).attackKnockback(1).knockbackResistance(0.78).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> RUSTY_ARMORED_BONES_SWORD_NO_ARMOR = withAttributes(
+            registerArmoredBones("rusty_armored_bones_sword_no_armor", "无甲持剑生锈装甲骷髅", ArmoredBones.Armor.RUSTY),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(13).armorToughness(5).attackDamage(39).followRange(40)
+                    .movementSpeed(0.31).attackKnockback(1).knockbackResistance(0.69).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> BLUE_ARMORED_BONES = withAttributes(
+            registerArmoredBones("blue_armored_bones", "蓝装甲骷髅", ArmoredBones.Armor.BLUE),
+            () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(23).armorToughness(8).attackDamage(24).followRange(40)
+                    .movementSpeed(0.205).attackKnockback(1).knockbackResistance(0.87).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> BLUE_ARMORED_BONES_MACE = withAttributes(
+            registerArmoredBones("blue_armored_bones_mace", "锤矛蓝装甲骷髅", ArmoredBones.Armor.BLUE),
+            () -> CreatureAttributeBuilder.creature().maxHealth(182).armor(16).armorToughness(6).attackDamage(34).followRange(40)
+                    .movementSpeed(0.31).attackKnockback(1).knockbackResistance(0.64).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> BLUE_ARMORED_BONES_NO_PANTS = withAttributes(
+            registerArmoredBones("blue_armored_bones_no_pants", "无裤蓝装甲骷髅", ArmoredBones.Armor.BLUE),
+            () -> CreatureAttributeBuilder.creature().maxHealth(286).armor(23).armorToughness(8).attackDamage(24).followRange(40)
+                    .movementSpeed(0.325).attackKnockback(1).knockbackResistance(0.87).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> BLUE_ARMORED_BONES_SWORD = withAttributes(
+            registerArmoredBones("blue_armored_bones_sword", "持剑蓝装甲骷髅", ArmoredBones.Armor.BLUE),
+            () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(25).armorToughness(8).attackDamage(45).followRange(40)
+                    .movementSpeed(0.25).attackKnockback(1).knockbackResistance(0.82).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> HELL_ARMORED_BONES = withAttributes(
+            registerArmoredBones("hell_armored_bones", "地狱装甲骷髅", ArmoredBones.Armor.HELL),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(15).armorToughness(6).attackDamage(37).followRange(40)
+                    .movementSpeed(0.295).attackKnockback(1).knockbackResistance(0.64).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> HELL_ARMORED_BONES_SPIKE_SHIELD = withAttributes(
+            registerArmoredBones("hell_armored_bones_spike_shield", "尖刺盾地狱装甲骷髅", ArmoredBones.Armor.HELL),
+            () -> CreatureAttributeBuilder.creature().maxHealth(234).armor(22).armorToughness(8).attackDamage(34).followRange(40)
+                    .movementSpeed(0.238).attackKnockback(1).knockbackResistance(0.73).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> HELL_ARMORED_BONES_MACE = withAttributes(
+            registerArmoredBones("hell_armored_bones_mace", "锤矛地狱装甲骷髅", ArmoredBones.Armor.HELL),
+            () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(25).armorToughness(8).attackDamage(21).followRange(40)
+                    .movementSpeed(0.208).attackKnockback(1).knockbackResistance(0.82).build());
+
+    public static final RegistryObject<EntityType<ArmoredBones>> HELL_ARMORED_BONES_SWORD = withAttributes(
+            registerArmoredBones("hell_armored_bones_sword", "持剑地狱装甲骷髅", ArmoredBones.Armor.HELL),
+            () -> CreatureAttributeBuilder.creature().maxHealth(260).armor(16).armorToughness(6).attackDamage(39).followRange(40)
+                    .movementSpeed(0.28).attackKnockback(1).knockbackResistance(0.64).build());
+
+    public static final RegistryObject<EntityType<DarkCaster>> RAGGED_CASTER_OPEN_COAT = withAttributes(
+            registerCaster("ragged_caster_open_coat", "敞开外衣邪教徒法师", 0.7F, 1.9F, DarkCaster.Profile.RAGGED_CASTER),
+            () -> CreatureAttributeBuilder.creature().maxHealth(234).armor(13).armorToughness(5).attackDamage(19).followRange(48).attackKnockback(1).knockbackResistance(0.55)
+                    .projectile(ModEntities.LOST_SOUL_PROJECTILE, projectile -> projectile.damage(34)).build());
+
+    public static final RegistryObject<EntityType<DarkCaster>> NECROMANCER_ARMORED = withAttributes(
+            registerCaster("necromancer_armored", "装甲死灵法师", 0.7F, 1.9F, DarkCaster.Profile.NECROMANCER),
+            () -> CreatureAttributeBuilder.creature().maxHealth(234).armor(11).armorToughness(4).attackDamage(19).followRange(48).attackKnockback(1).knockbackResistance(0.55)
+                    .projectile(ModEntities.SHADOW_BEAM_PROJECTILE, projectile -> projectile.damage(25)).build());
+
+    public static final RegistryObject<EntityType<DarkCaster>> DIABOLIST_WHITE = withAttributes(
+            registerCaster("diabolist_white", "白魔教徒", 0.7F, 1.9F, DarkCaster.Profile.DIABOLIST),
+            () -> CreatureAttributeBuilder.creature().maxHealth(130).armor(5).armorToughness(2).attackDamage(32).followRange(48).attackKnockback(1).knockbackResistance(0.42)
+                    .projectile(ModEntities.INFERNO_BOLT_PROJECTILE, projectile -> projectile.damage(34)).build());
+
+    public static final RegistryObject<EntityType<DungeonGunner>> SKELETON_SNIPER = withAttributes(
+            registerEntity("skeleton_sniper", "骷髅狙击手", EntityType.Builder.<DungeonGunner>of((type, level) -> new DungeonGunner(type, level, DungeonGunner.Weapon.SNIPER), MobCategory.MONSTER).sized(0.7F, 1.9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(13).armorToughness(5).attackDamage(32).followRange(64).movementSpeed(0.23).knockbackResistance(0.64)
+                    .projectile(ModEntities.DUNGEON_BULLET, projectile -> projectile.damage(104)).build());
+
+    public static final RegistryObject<EntityType<DungeonGunner>> TACTICAL_SKELETON = withAttributes(
+            registerEntity("tactical_skeleton", "骷髅特警", EntityType.Builder.<DungeonGunner>of((type, level) -> new DungeonGunner(type, level, DungeonGunner.Weapon.TACTICAL), MobCategory.MONSTER).sized(0.7F, 1.9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(13).armorToughness(5).attackDamage(32).followRange(40).movementSpeed(0.23).knockbackResistance(0.64)
+                    .projectile(ModEntities.DUNGEON_BULLET, projectile -> projectile.damage(52)).build());
+
+    public static final RegistryObject<EntityType<DungeonGunner>> SKELETON_COMMANDO = withAttributes(
+            registerEntity("skeleton_commando", "骷髅突击手", EntityType.Builder.<DungeonGunner>of((type, level) -> new DungeonGunner(type, level, DungeonGunner.Weapon.COMMANDO), MobCategory.MONSTER).sized(0.7F, 1.9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(13).armorToughness(5).attackDamage(32).followRange(48).movementSpeed(0.23).knockbackResistance(0.64)
+                    .projectile(ModEntities.DUNGEON_ROCKET, projectile -> projectile.damage(63)).build());
+
+    public static final RegistryObject<EntityType<LibrarianSkeleton>> LIBRARIAN_SKELETON = withAttributes(
+            registerEntity("librarian_skeleton", "图书管理员骷髅", EntityType.Builder.of(LibrarianSkeleton::new, MobCategory.MONSTER).sized(0.65F, 1.9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(37).armor(1).attackDamage(10).followRange(32).knockbackResistance(0.46)
+                    .projectile(ModEntities.LIBRARIAN_BOOK, projectile -> projectile.damage(14))
+                    .phase(GamePhase.WALL_OF_FLESH, phase -> phase.maxHealth(81).armor(2).attackDamage(17))
+                    .phase(GamePhase.PLANTERA, phase -> phase.maxHealth(81).armor(2).attackDamage(17)).build());
 
     // 地牢：史莱姆与水矢怪
     public static final RegistryObject<EntityType<BaseSlime>> DUNGEON_SLIME = withAttributes(registerSlime("dungeon_slime", "地牢史莱姆", false, 3),
@@ -1376,7 +1473,7 @@ public class MonsterEntities {
 
     public static final RegistryObject<EntityType<GiantCursedSkull>> GIANT_CURSED_SKULL = withAttributes(
             registerEntity("giant_cursed_skull", "巨型诅咒骷髅头", EntityType.Builder.of(GiantCursedSkull::new, MobCategory.MONSTER).sized(1.5F, 1.5F).clientTrackingRange(10)),
-            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(9).armorToughness(3).attackDamage(32).followRange(40).movementSpeed(0.25).knockbackResistance(0.82)
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(9).armorToughness(4).attackDamage(32).followRange(40).movementSpeed(0.25).knockbackResistance(0.82)
                     .state(GiantCursedSkull.AttackType.SHADOWFLAME, state -> state.attackDamage(26)).build());
 
     public static final RegistryObject<EntityType<BaseWarriorMonster>> TORTURED_SOUL = withAttributes(
@@ -1752,6 +1849,11 @@ public class MonsterEntities {
         RegistryObject<EntityType<JumpingWarriorMonster>> entry = registerEntity(registryId, EntityType.Builder.<JumpingWarriorMonster>of((type, level) -> new JumpingWarriorMonster(type, level, profile, animationProfile, soundProfile, meleeSpeed, mummy), MobCategory.MONSTER).sized(width, height).clientTrackingRange(10));
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));
         return entry;
+    }
+
+    private static RegistryObject<EntityType<ArmoredBones>> registerArmoredBones(String id, String name, ArmoredBones.Armor armor) {
+        return registerEntity(id, name, EntityType.Builder.<ArmoredBones>of((type, level) -> new ArmoredBones(type, level, armor), MobCategory.MONSTER)
+                .sized(0.7F, 1.9F).clientTrackingRange(10));
     }
 
     private static RegistryObject<EntityType<BaseSlime>> registerSlime(String registryId, String chineseName, boolean passiveByDay, int size) {

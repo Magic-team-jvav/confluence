@@ -16,6 +16,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.effect.GlowingHelper;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
+import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.mixed.ILevelLoadingScreen;
@@ -63,6 +64,10 @@ public abstract class MinecraftMixin {
     @Inject(method = "shouldEntityAppearGlowing", at = @At(value = "HEAD"), cancellable = true)
     public void changeGlowOutline(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (player == null) return;
+        if (entity instanceof BaseNPC npc && npc.showsRescueOutline(player)) {
+            cir.setReturnValue(true);
+            return;
+        }
         GlowingHelper helper = GlowingHelper.INSTANCE;
         // 狩猎药水
         if (player.hasEffect(ModEffects.HUNTER.get())) {

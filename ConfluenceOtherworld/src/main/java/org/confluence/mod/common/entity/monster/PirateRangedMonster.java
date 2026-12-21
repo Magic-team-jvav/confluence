@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.projectile.BaseBulletEntity;
 import org.confluence.mod.common.entity.projectile.PirateShot;
@@ -123,60 +123,53 @@ public class PirateRangedMonster extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(new BTNode() {
-                    private int pathDelay;
-
-                    @Override
-                    public boolean canStart() {
-                        LivingEntity target = getTarget();
-                        return target != null && target.isAlive() && canAttack(target);
-                    }
-
-                    @Override
-                    public BTStatus execute() {
-                        LivingEntity target = getTarget();
-                        if (!canStart()) {
-                            getNavigation().stop();
-                            return BTStatus.FAILURE;
-                        }
-                        if (interruption > 0 || distanceToSqr(target) > 900 || !hasLineOfSight(target)) {
-                            stopUsingItem();
-                            setAggressive(false);
-                            if (interruption > 0) interruption--;
-                            if (--pathDelay <= 0) {
-                                pathDelay = 10;
-                                getNavigation().moveTo(target, 1);
+                return ConditionalSwitchNode.forTarget(PirateRangedMonster.this,
+                        new BTNode() {
+                            @Override
+                            public boolean canStart() {
+                                LivingEntity target = getTarget();
+                                return target != null && target.isAlive() && canAttack(target);
                             }
-                            return BTStatus.RUNNING;
-                        }
-                        getNavigation().stop();
-                        getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
-                        setSpeed(0);
-                        setXxa(0);
-                        setZza(0);
-                        faceCombatPosition(target.getEyePosition(), 10, 10);
-                        Weapon weapon = currentWeapon();
-                        if (equipWeapon(weapon) || !isAggressive())
-                            animateWeapon(PirateWeaponItem.Action.RAISE);
-                        setAggressive(true);
-                        if (weapon == Weapon.CROSSBOW && cooldown <= 25 && !isUsingItem())
-                            startUsingItem(InteractionHand.MAIN_HAND);
-                        if (--cooldown <= 0) {
-                            stopUsingItem();
-                            fire(weapon, target);
-                            finishShot(weapon);
-                        }
-                        return BTStatus.RUNNING;
-                    }
 
-                    @Override
-                    public void stop() {
-                        getNavigation().stop();
-                        pathDelay = 0;
-                        stopUsingItem();
-                        setAggressive(false);
-                    }
-                }, new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(PirateRangedMonster.this, 0.7)));
+                            @Override
+                            public BTStatus execute() {
+                                LivingEntity target = getTarget();
+                                if (!canStart()) {
+                                    getNavigation().stop();
+                                    return BTStatus.FAILURE;
+                                }
+                                if (interruption > 0 || distanceToSqr(target) > 900 || !hasLineOfSight(target)) {
+                                    stopUsingItem();
+                                    setAggressive(false);
+                                    if (interruption > 0) interruption--;
+                                    getNavigation().moveTo(target, 1);
+                                    return BTStatus.RUNNING;
+                                }
+                                stopInPlace();
+                                aimAt(target, 10, 10);
+                                Weapon weapon = currentWeapon();
+                                if (equipWeapon(weapon) || !isAggressive())
+                                    animateWeapon(PirateWeaponItem.Action.RAISE);
+                                setAggressive(true);
+                                if (weapon == Weapon.CROSSBOW && cooldown <= 25 && !isUsingItem())
+                                    startUsingItem(InteractionHand.MAIN_HAND);
+                                if (cooldown > 0) cooldown--;
+                                if (cooldown == 0 && isAimingAt(target)) {
+                                    stopUsingItem();
+                                    fire(weapon, target);
+                                    finishShot(weapon);
+                                }
+                                return BTStatus.RUNNING;
+                            }
+
+                            @Override
+                            public void stop() {
+                                getNavigation().stop();
+                                stopUsingItem();
+                                setAggressive(false);
+                            }
+                        },
+                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(PirateRangedMonster.this, 0.7)));
             }
         };
     }

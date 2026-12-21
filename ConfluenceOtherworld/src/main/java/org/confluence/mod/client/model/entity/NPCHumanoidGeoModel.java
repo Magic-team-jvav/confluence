@@ -7,6 +7,7 @@ import net.minecraft.world.item.BowItem;
 import org.confluence.mod.client.gui.container.npc_screen.NPCReforgeScreen;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.init.entity.NpcEntities;
+import org.confluence.mod.common.item.gun.BaseGun;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animation.AnimationState;
 
@@ -83,7 +84,7 @@ public final class NPCHumanoidGeoModel<T extends BaseNPC> extends GeoNormalModel
         if (npc.isUsingItem() && npc.getUseItem().getItem() instanceof BowItem) {
             float progress = Mth.clamp((npc.getTicksUsingItem() + partialTick) / 5.0F, 0.0F, 1.0F);
             float pitch = Mth.lerp(partialTick, npc.xRotO, npc.getXRot()) * Mth.DEG_TO_RAD;
-            float yaw = Mth.lerp(partialTick, npc.yBodyRotO - npc.yHeadRotO,
+            float yaw = Mth.rotLerp(partialTick, npc.yBodyRotO - npc.yHeadRotO,
                     npc.yBodyRot - npc.yHeadRot) * Mth.DEG_TO_RAD;
             right.setRotX(Mth.lerp(progress, right.getRotX(), 1.5F - pitch));
             right.setRotY(Mth.lerp(progress, right.getRotY(), yaw));
@@ -93,7 +94,15 @@ public final class NPCHumanoidGeoModel<T extends BaseNPC> extends GeoNormalModel
         }
 
         float attack = npc.getAttackAnim(partialTick);
-        if (attack > 0.0F) {
+        // 持枪前摇跟随视线，实际发射时由服务端挥手事件驱动后坐。
+        if (npc.getMainHandItem().getItem() instanceof BaseGun && (npc.isAggressive() || attack > 0)) {
+            float pitch = Mth.lerp(partialTick, npc.xRotO, npc.getXRot()) * Mth.DEG_TO_RAD;
+            float yaw = Mth.rotLerp(partialTick, npc.yBodyRotO - npc.yHeadRotO,
+                    npc.yBodyRot - npc.yHeadRot) * Mth.DEG_TO_RAD;
+            right.setRotX(Mth.HALF_PI - pitch + 0.2F * Mth.sin(attack * Mth.PI));
+            right.setRotY(yaw);
+            right.setRotZ(0);
+        } else if (attack > 0.0F) {
             float strike = Mth.sin(Mth.sqrt(attack) * Mth.PI);
             right.setRotX(right.getRotX() - strike * 1.2F);
             right.setRotY(right.getRotY() + strike * 0.25F);

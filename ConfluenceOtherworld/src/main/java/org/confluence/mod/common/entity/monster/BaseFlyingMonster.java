@@ -3,19 +3,19 @@ package org.confluence.mod.common.entity.monster;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.common.entity.ai.CombatLookControl;
 
 public abstract class BaseFlyingMonster extends BaseMonster {
     public BaseFlyingMonster(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.moveControl = new FlyingMoveControl(this, 10, false);
-        this.lookControl = new LookControl(this) {
+        this.lookControl = new CombatLookControl(this) {
             @Override
             protected boolean resetXRotOnTick() {
                 return false;

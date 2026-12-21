@@ -29,8 +29,8 @@ public final class BerserkCauldron extends CombatMonster {
     }
 
     @Override
-    protected void idle() {
-        super.idle();
+    protected void stopCombat() {
+        super.stopCombat();
         phase = Phase.APPROACH;
     }
 

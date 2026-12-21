@@ -257,25 +257,15 @@ public class FishronProjectile extends Projectile implements GeoEntity {
             particleEmitter = new ParticleEmitter(level(), position(), TORNADO_PARTICLE,
                     new MolangExp(Map.of("variable.height_scale", Double.toString(heightScale), "variable.width", Double.toString(tornadoWidth()))));
         } else if (kind() == Kind.STORM) {
-            double height = entityData.get(WIND_HEIGHT);
-            startStormLayer("duke_fishron_storm_mist_1", height, 0, 0, 0);
-            startStormLayer("duke_fishron_storm_stream_1", height, 5, 0.48, 0.86);
-            startStormLayer("duke_fishron_storm_stream_1", height, 180, 0.76, 0.96);
+            // 原始水流轨迹高 30 格，按水面至风暴顶端的实际距离缩放。
+            double heightScale = entityData.get(WIND_HEIGHT) / 30.0;
             particleEmitter = new ParticleEmitter(level(), position(), STORM_PARTICLE,
-                    new MolangExp(Map.of("variable.height", Double.toString(height), "variable.width", "1")));
+                    new MolangExp(Map.of("variable.height_scale", Double.toString(heightScale))));
         } else {
             return;
         }
         particleEmitter.attachEntity(this);
         MolangParticleEngine.INSTANCE.addEmitter(particleEmitter);
-    }
-
-    private void startStormLayer(String layer, double height, int phase, double red, double green) {
-        ParticleEmitter emitter = new ParticleEmitter(level(), position(), Confluence.asResource(layer),
-                new MolangExp(Map.of("variable.height", Double.toString(height), "variable.width", "1",
-                        "variable.phase", Integer.toString(phase), "variable.red", Double.toString(red), "variable.green", Double.toString(green))));
-        emitter.attachEntity(this);
-        MolangParticleEngine.INSTANCE.addEmitter(emitter);
     }
 
     private double tornadoWidth() {

@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.monster.BaseCasterMonster;
 
 import javax.annotation.Nullable;
 
@@ -46,6 +47,14 @@ public class TeleportNearTargetAction extends BTNode {
 
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive()) return BTStatus.FAILURE;
+
+        BlockPos preferred = mob instanceof BaseCasterMonster caster ? caster.preferredTeleportPosition(target) : null;
+        if (preferred != null && !preferred.equals(mob.blockPosition()) && mob.level().noCollision(mob, mob.getBoundingBox().move(Vec3.atBottomCenterOf(preferred).subtract(mob.position())))) {
+            mob.getNavigation().stop();
+            mob.teleportTo(preferred.getX() + 0.5, preferred.getY(), preferred.getZ() + 0.5);
+            done = true;
+            return BTStatus.SUCCESS;
+        }
 
         for (int attempt = 0; attempt < attempts; attempt++) {
             int xOffset = mob.getRandom1211().nextIntBetweenInclusive(-horizontalRange, horizontalRange);

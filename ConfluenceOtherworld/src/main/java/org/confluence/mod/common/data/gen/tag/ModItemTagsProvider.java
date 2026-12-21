@@ -1335,7 +1335,6 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ArmorItems.GREEN_CAP.get(),
                 ArmorItems.WIZARD_HAT.get(),
                 ArmorItems.MAGIC_HAT.get(),
-                ArmorItems.MYSTIC_ROBE.get(),
                 ArmorItems.SPIDER_HELMET.get(),
                 ArmorItems.SPIDER_CHESTPLATE.get(),
                 ArmorItems.SPIDER_LEGGINGS.get(),
@@ -1660,13 +1659,13 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ToolItems.WIRE_CUTTER.get()
         );
 
-        tag(ModTags.Items.ROBE).add(
+        tag(ModTags.Items.ROBE).addTag(ModTags.Items.GEM_ROBES).add(ArmorItems.MYSTIC_ROBE.get());
+        tag(ModTags.Items.GEM_ROBES).add(
                 ArmorItems.AMETHYST_ROBE.get(),
                 ArmorItems.TOPAZ_ROBE.get(),
                 ArmorItems.SAPPHIRE_ROBE.get(),
                 ArmorItems.JADE_ROBE.get(),
                 ArmorItems.RUBY_ROBE.get(),
-                ArmorItems.MYSTIC_ROBE.get(),
                 ArmorItems.DIAMOND_ROBE.get(),
                 ArmorItems.AMBER_ROBE.get()
         );

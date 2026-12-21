@@ -267,7 +267,7 @@ public final class ModEvents {
 
     @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void registerSpawnReplacements(PortRegisterSpawnPlacementsEvent event) {
-        CreatureSpawnPlacements.register(event);
+        CreatureSpawnPlacements.INSTANCE.register(event);
 //        event.register(ModEntities.INVERSE_ENDERMAN.get(), InverseEntityType.ON_CEIL, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, InverseEnderMan::checkInverseEnderManSpawnRules, PortRegisterSpawnPlacementsEvent.Operation.REPLACE);
 
         // 此时实体类型已经完成注册，可以安全建立实体变种与图鉴条目键的对应关系。

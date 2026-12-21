@@ -83,6 +83,7 @@
                     "v.grow*(v.radius+0.08+0.67*v.particle_random_3+0.29*v.life*v.life)*math.sin(v.turn)"
                 ]
             },
+            "minecraft:particle_appearance_lighting": {},
             "minecraft:particle_appearance_billboard": {
                 "size": [
                     "1.1*v.grow*((0.049+0.124*v.particle_random_4*v.particle_random_4)*(0.78+0.36*v.life))",

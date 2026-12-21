@@ -5,9 +5,8 @@ import net.minecraft.world.level.Level;
 import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.*;
 
 /// 需要停步蓄力、锁定方向并冲出的地面敌怪通用循环。
@@ -40,9 +39,8 @@ public class ChargingMonster extends BaseWarriorMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(new HasTargetCondition(ChargingMonster.this),
-                                new MoveToTargetAction(ChargingMonster.this,
+                return ConditionalSwitchNode.forTarget(ChargingMonster.this,
+                        SequenceNode.of(new MoveToTargetAction(ChargingMonster.this,
                                         behavior.moveSpeedOr(1.0), 7.0),
                                 chargeAction = new ChargeAttackAction(ChargingMonster.this,
                                         behavior.chargeSpeedOr(chargeSpeed),

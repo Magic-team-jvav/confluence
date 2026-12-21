@@ -1,0 +1,1644 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.unknown",
+                "texture_width": 96,
+                "texture_height": 96,
+                "visible_bounds_width": 3,
+                "visible_bounds_height": 3.5,
+                "visible_bounds_offset": [
+                    0,
+                    1.25,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "bone",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
+                    "name": "LeftLeg",
+                    "parent": "bone",
+                    "pivot": [
+                        2,
+                        12,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                1,
+                                0,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                12,
+                                2
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        64,
+                                        49
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        64,
+                                        62
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        67,
+                                        36
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        69,
+                                        13
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        16,
+                                        46
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        2
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        49,
+                                        28
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        -2
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "right_bipedLeg2",
+                    "parent": "LeftLeg",
+                    "pivot": [
+                        0,
+                        12,
+                        0
+                    ],
+                    "rotation": [
+                        -180,
+                        0,
+                        -180
+                    ]
+                },
+                {
+                    "name": "right_armorLeg2",
+                    "parent": "right_bipedLeg2",
+                    "pivot": [
+                        -2,
+                        12,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -3.9,
+                                0,
+                                -2
+                            ],
+                            "size": [
+                                4,
+                                12,
+                                4
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        46,
+                                        57
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        51,
+                                        26
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        52,
+                                        13
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        55,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        70,
+                                        10
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        4
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        74,
+                                        4
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        -4
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "right_armorBoot2",
+                    "parent": "right_bipedLeg2",
+                    "pivot": [
+                        -2,
+                        12,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -3.9,
+                                0,
+                                -2
+                            ],
+                            "size": [
+                                4,
+                                12,
+                                4
+                            ],
+                            "inflate": 0.5,
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        51,
+                                        39
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        51,
+                                        52
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        51,
+                                        65
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        56,
+                                        26
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        74,
+                                        5
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        4
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        70,
+                                        19
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        -4
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "RightLeg",
+                    "parent": "bone",
+                    "pivot": [
+                        -2,
+                        12,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -3,
+                                0,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                12,
+                                2
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        59,
+                                        65
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        62,
+                                        36
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        64,
+                                        23
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        66,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        57,
+                                        78
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        2
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        23,
+                                        79
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        -2
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "left_bipedLeg3",
+                    "parent": "RightLeg",
+                    "pivot": [
+                        0,
+                        12,
+                        0
+                    ],
+                    "rotation": [
+                        -180,
+                        0,
+                        -180
+                    ]
+                },
+                {
+                    "name": "left_armorLeg3",
+                    "parent": "left_bipedLeg3",
+                    "pivot": [
+                        2,
+                        12,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -0.1,
+                                0,
+                                -2
+                            ],
+                            "size": [
+                                4,
+                                12,
+                                4
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        46,
+                                        18
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        49,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        45,
+                                        47
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        45,
+                                        60
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        18,
+                                        41
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        4
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        71,
+                                        34
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        -4
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "left_armorBoot3",
+                    "parent": "left_bipedLeg3",
+                    "pivot": [
+                        2,
+                        12,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -0.1,
+                                0,
+                                -2
+                            ],
+                            "size": [
+                                4,
+                                12,
+                                4
+                            ],
+                            "inflate": 0.5,
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        50,
+                                        31
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        51,
+                                        13
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        54,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        50,
+                                        44
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        73,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        4
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        73,
+                                        9
+                                    ],
+                                    "uv_size": [
+                                        -4,
+                                        -4
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "LeftArm",
+                    "parent": "bone",
+                    "pivot": [
+                        5,
+                        22,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                4,
+                                12,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                12,
+                                2
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        58,
+                                        65
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        61,
+                                        39
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        63,
+                                        23
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        61,
+                                        52
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        59,
+                                        23
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        2
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        48,
+                                        72
+                                    ],
+                                    "uv_size": [
+                                        -2,
+                                        -2
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "right_armorArm3",
+                    "parent": "LeftArm",
+                    "pivot": [
+                        4,
+                        22,
+                        0
+                    ],
+                    "rotation": [
+                        -180,
+                        0,
+                        180
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1,
+                                22,
+                                -3
+                            ],
+                            "size": [
+                                5,
+                                3,
+                                6
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        75,
+                                        14
+                                    ],
+                                    "uv_size": [
+                                        5,
+                                        3
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        62,
+                                        75
+                                    ],
+                                    "uv_size": [
+                                        6,
+                                        3
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        74,
+                                        24
+                                    ],
+                                    "uv_size": [
+                                        5,
+                                        3
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        67,
+                                        26
+                                    ],
+                                    "uv_size": [
+                                        6,
+                                        3
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        45,
+                                        73
+                                    ],
+                                    "uv_size": [
+                                        5,
+                                        6
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        28,
+                                        6
+                                    ],
+                                    "uv_size": [
+                                        5,
+                                        -6
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "leftItem",
+                    "parent": "LeftArm",
+                    "pivot": [
+                        6,
+                        15,
+                        1
+                    ]
+                },
+                {
+                    "name": "RightArm",
+                    "parent": "bone",
+                    "pivot": [
+                        -5,
+                        22,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -6,
+                                12,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                12,
+                                2
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        60,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        63,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        56,
+                                        39
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        56,
+                                        52
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        42,
+                                        78
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        2
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        42,
+                                        33
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        -2
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "left_armorArm2",
+                    "parent": "RightArm",
+                    "pivot": [
+                        -4,
+                        22,
+                        0
+                    ],
+                    "rotation": [
+                        -180,
+                        0,
+                        -180
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -4,
+                                22,
+                                -3
+                            ],
+                            "size": [
+                                5,
+                                3,
+                                6
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        75,
+                                        20
+                                    ],
+                                    "uv_size": [
+                                        -5,
+                                        3
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        15,
+                                        77
+                                    ],
+                                    "uv_size": [
+                                        -6,
+                                        3
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        80,
+                                        10
+                                    ],
+                                    "uv_size": [
+                                        -5,
+                                        3
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        22,
+                                        77
+                                    ],
+                                    "uv_size": [
+                                        -6,
+                                        3
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        41,
+                                        18
+                                    ],
+                                    "uv_size": [
+                                        -5,
+                                        6
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        32,
+                                        31
+                                    ],
+                                    "uv_size": [
+                                        -5,
+                                        -6
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "group_2",
+                    "parent": "RightArm",
+                    "pivot": [
+                        -5,
+                        13,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -5.5,
+                                13,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                2,
+                                5
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        74,
+                                        28
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        2
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        36,
+                                        78
+                                    ],
+                                    "uv_size": [
+                                        5,
+                                        2
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        77,
+                                        28
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        2
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        51,
+                                        78
+                                    ],
+                                    "uv_size": [
+                                        5,
+                                        2
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        76,
+                                        18
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        5
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        5,
+                                        55
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        -5
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -5.5,
+                                11,
+                                -2
+                            ],
+                            "size": [
+                                2,
+                                6,
+                                1
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        33,
+                                        34
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        6
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        34,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        1,
+                                        6
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        24,
+                                        42
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        6
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        79,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        1,
+                                        6
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        47,
+                                        29
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        1
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        5,
+                                        57
+                                    ],
+                                    "uv_size": [
+                                        2,
+                                        -1
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -4.5,
+                                10.5,
+                                -19
+                            ],
+                            "size": [
+                                0,
+                                6,
+                                18
+                            ],
+                            "inflate": 0.01563,
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0,
+                                        34
+                                    ],
+                                    "uv_size": [
+                                        18,
+                                        6
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        9,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        18,
+                                        6
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Head",
+                    "parent": "bone",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -4,
+                                24,
+                                -4
+                            ],
+                            "size": [
+                                8,
+                                8,
+                                8
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        5,
+                                        41
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0,
+                                        58
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0,
+                                        67
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        9,
+                                        50
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        9,
+                                        59
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        9,
+                                        76
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        -8
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "armorHead2",
+                    "parent": "Head",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "rotation": [
+                        -180,
+                        0,
+                        180
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -4,
+                                24,
+                                -4
+                            ],
+                            "size": [
+                                8,
+                                8,
+                                8
+                            ],
+                            "inflate": 1,
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        18,
+                                        50
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        24,
+                                        33
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        18,
+                                        59
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        18,
+                                        68
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        27,
+                                        7
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        27,
+                                        24
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        -8
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                24,
+                                -4
+                            ],
+                            "size": [
+                                8,
+                                8,
+                                8
+                            ],
+                            "inflate": 1.5,
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        27,
+                                        42
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        33,
+                                        25
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        36,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        36,
+                                        9
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        27,
+                                        51
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        27,
+                                        68
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        -8
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "waist",
+                    "parent": "bone",
+                    "pivot": [
+                        0,
+                        12,
+                        0
+                    ]
+                },
+                {
+                    "name": "Body",
+                    "parent": "waist",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -4,
+                                12,
+                                -2
+                            ],
+                            "size": [
+                                8,
+                                16,
+                                4
+                            ],
+                            "inflate": -0.01,
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        0,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        16
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        19,
+                                        33
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        16
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0,
+                                        17
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        16
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0,
+                                        41
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        16
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0,
+                                        76
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        4
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        27,
+                                        73
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        -4
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "armorBody2",
+                    "parent": "Body",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "rotation": [
+                        -180,
+                        0,
+                        180
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -4,
+                                12,
+                                -2
+                            ],
+                            "size": [
+                                8,
+                                12,
+                                4
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        9,
+                                        7
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        36,
+                                        34
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        9,
+                                        20
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        36,
+                                        47
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        36,
+                                        73
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        4
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        27,
+                                        78
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        -4
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Belt2",
+                    "parent": "armorBody2",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -4,
+                                12,
+                                -2
+                            ],
+                            "size": [
+                                8,
+                                12,
+                                4
+                            ],
+                            "inflate": 0.51,
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        18,
+                                        7
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        12
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        36,
+                                        60
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        18,
+                                        20
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        12
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        41,
+                                        34
+                                    ],
+                                    "uv_size": [
+                                        4,
+                                        12
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        57,
+                                        13
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        4
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        57,
+                                        22
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        -4
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

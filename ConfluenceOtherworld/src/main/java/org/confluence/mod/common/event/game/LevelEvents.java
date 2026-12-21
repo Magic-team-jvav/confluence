@@ -38,6 +38,7 @@ import org.confluence.mod.common.gameevent.MeteorShowerGameEvent;
 import org.confluence.mod.common.gameevent.PirateInvasionGameEvent;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.ModBlocks;
+import org.confluence.mod.common.init.entity.CreatureSpawnPlacements;
 import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.StaffOfRegrowth;
@@ -48,12 +49,19 @@ import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.OverworldUtils;
 import org.confluence.terra_curio.util.TCUtils;
 import org.mesdag.portlib.event.PortEventBusSubscriber;
+import org.mesdag.portlib.event.PortEventPriority;
 import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.level.PortBlockDropsEvent;
+import org.mesdag.portlib.event.level.PortLevelEvent;
 import org.mesdag.portlib.event.level.PortModifyCustomSpawnersEvent;
 
 @PortEventBusSubscriber
 public final class LevelEvents {
+    @PortSubscribeEvent(priority = PortEventPriority.HIGHEST)
+    public static void level$PotentialSpawns(PortLevelEvent.PotentialSpawns event) {
+        CreatureSpawnPlacements.INSTANCE.select(event);
+    }
+
     @PortSubscribeEvent
     private static void explosion$Detonate(ExplosionEvent.Detonate event) {
         BaseBombEntity.itemInvulnerableToExplosion(event.getExplosion().getDirectSourceEntity(), event.getAffectedEntities());
@@ -146,7 +154,8 @@ public final class LevelEvents {
             if (Confluence.UNRELEASED_EVENTS)
                 event.addCustomSpawner(PirateInvasionGameEvent.INSTANCE.spawner);
             event.addCustomSpawner(MeteorShowerGameEvent.INSTANCE.spawner);
-            event.addCustomSpawner(new SpaceSpawner());
+            event.addCustomSpawner(new SpaceSpawner("space_harpy", 22, 36, 8));
+            event.addCustomSpawner(new SpaceSpawner("space_wyvern", 22, 36, 6));
             event.addCustomSpawner(new MeteoriteSpawner());
         }
     }

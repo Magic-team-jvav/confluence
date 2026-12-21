@@ -14,7 +14,7 @@ import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.boss.BossOwnedEntity;
 import org.confluence.mod.common.entity.boss.BossOwnerTracker;
 import org.confluence.mod.common.entity.boss.QueenBee;
@@ -91,7 +91,9 @@ public final class LittleHornet extends Hornet implements BossOwnedEntity {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(new LittleHornetMeleeNode(), new HornetWanderNode());
+                return ConditionalSwitchNode.forTarget(LittleHornet.this,
+                        new LittleHornetMeleeNode(),
+                        new HornetWanderNode());
             }
         };
     }

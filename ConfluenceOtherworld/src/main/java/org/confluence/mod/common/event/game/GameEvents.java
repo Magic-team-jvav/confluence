@@ -49,7 +49,6 @@ import org.mesdag.portlib.event.PortSubscribeEvent;
 import org.mesdag.portlib.event.brewing.PortRegisterBrewingRecipesEvent;
 import org.mesdag.portlib.event.other.PortOnDatapackSyncEvent;
 import top.theillusivec4.curios.api.event.CurioAttributeModifierEvent;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

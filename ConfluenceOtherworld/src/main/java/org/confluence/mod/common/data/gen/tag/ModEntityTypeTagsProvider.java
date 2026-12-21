@@ -252,7 +252,23 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 MonsterEntities.ARMORED_VIKING.get(),
                 MonsterEntities.ARMORED_SKELETON.get(),
                 MonsterEntities.UNDEAD_MINER.get(),
-                MonsterEntities.BONE_LEE.get()
+                MonsterEntities.BONE_LEE.get(),
+                MonsterEntities.RUSTY_ARMORED_BONES_AXE.get(),
+                MonsterEntities.RUSTY_ARMORED_BONES_FLAIL.get(),
+                MonsterEntities.RUSTY_ARMORED_BONES_SWORD.get(),
+                MonsterEntities.RUSTY_ARMORED_BONES_SWORD_NO_ARMOR.get(),
+                MonsterEntities.BLUE_ARMORED_BONES.get(),
+                MonsterEntities.BLUE_ARMORED_BONES_MACE.get(),
+                MonsterEntities.BLUE_ARMORED_BONES_NO_PANTS.get(),
+                MonsterEntities.BLUE_ARMORED_BONES_SWORD.get(),
+                MonsterEntities.HELL_ARMORED_BONES.get(),
+                MonsterEntities.HELL_ARMORED_BONES_SPIKE_SHIELD.get(),
+                MonsterEntities.HELL_ARMORED_BONES_MACE.get(),
+                MonsterEntities.HELL_ARMORED_BONES_SWORD.get(),
+                MonsterEntities.SKELETON_SNIPER.get(),
+                MonsterEntities.TACTICAL_SKELETON.get(),
+                MonsterEntities.SKELETON_COMMANDO.get(),
+                MonsterEntities.LIBRARIAN_SKELETON.get()
         );
         tag(PortTags.EntityTypes.UNDEAD).add(
                 MonsterEntities.GHOST.get(),

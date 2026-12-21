@@ -18,11 +18,12 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.*;
 import org.confluence.mod.common.entity.ai.goal.EnemyOpenDoorGoal;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
@@ -147,13 +148,11 @@ public class BaseWarriorMonster extends BaseMonster {
         CreatureDefinition.BehaviorOverrides behavior = creatureDefinition().behavior();
         JumpProfile jump = jumpProfile();
         BTNode melee = createMeleeNode(this, behavior);
-        BTNode idle = createIdleNode(this, behavior);
-        if (jump != null) {
-            return SelectorNode.of(
-                    SequenceNode.of(new HasTargetCondition(this), new JumpAttackAction(this, jump.maximumDistance(), jump.speedMultiplier(), jump.cooldownTicks(), jump.windupTicks())),
-                    new JumpOverBlockAction(this, 1.0), melee, idle);
-        }
-        return SelectorNode.of(new JumpOverBlockAction(this, 1.0), melee, idle);
+        BTNode obstacle = new JumpOverBlockAction(this, 1.0);
+        BTNode combat = jump == null ? SelectorNode.of(obstacle, melee) : SelectorNode.of(
+                new JumpAttackAction(this, jump.maximumDistance(), jump.speedMultiplier(), jump.cooldownTicks(), jump.windupTicks()),
+                obstacle, melee);
+        return ConditionalSwitchNode.forTarget(BaseWarriorMonster.this, combat, createIdleNode(this, behavior));
     }
 
     @Override
@@ -241,13 +240,13 @@ public class BaseWarriorMonster extends BaseMonster {
 
     private static BTNode createMeleeNode(BaseWarriorMonster self, CreatureDefinition.BehaviorOverrides behavior) {
         if (behavior.meleeRange() > 0.0) {
-            return SequenceNode.of(new HasTargetCondition(self), new MoveToTargetAction(self, behavior.moveSpeedOr(self.meleeSpeed), behavior.meleeRange()), new MeleeAttackAction(self, behavior.meleeRange()));
+            return SequenceNode.of(new MoveToTargetAction(self, behavior.moveSpeedOr(self.meleeSpeed), behavior.meleeRange()), new MeleeAttackAction(self, behavior.meleeRange()));
         }
         return new VanillaGoalAction(self.createMeleeGoal(behavior.moveSpeedOr(self.meleeSpeed)));
     }
 
     protected MeleeAttackGoal createMeleeGoal(double speed) {
-        return new MeleeAttackGoal(this, speed, true);
+        return new MeleePursuitGoal(this, speed, true);
     }
 
     private static BTNode createIdleNode(BaseWarriorMonster self, CreatureDefinition.BehaviorOverrides behavior) {

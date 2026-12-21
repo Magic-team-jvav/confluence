@@ -4,7 +4,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.DirectFloatingPursuitAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.FlyWanderAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.FlyingPursuitAction;
@@ -28,7 +28,9 @@ public class PirateFlyingMonster extends BaseFlyingMonster {
             @Override
             protected BTNode createTree() {
                 return ghost ? new DirectFloatingPursuitAction(PirateFlyingMonster.this)
-                        : SelectorNode.of(new FlyingPursuitAction(PirateFlyingMonster.this, 1.2), new FlyWanderAction(PirateFlyingMonster.this, 0.3, 8));
+                        : ConditionalSwitchNode.forTarget(PirateFlyingMonster.this,
+                        new FlyingPursuitAction(PirateFlyingMonster.this, 1.2),
+                        new FlyWanderAction(PirateFlyingMonster.this, 0.3, 8));
             }
         };
     }

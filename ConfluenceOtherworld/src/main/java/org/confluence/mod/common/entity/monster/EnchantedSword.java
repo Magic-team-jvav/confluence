@@ -9,9 +9,8 @@ import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.ChargeAttackAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.init.ModSoundEvents;
@@ -30,14 +29,15 @@ public final class EnchantedSword extends PhasingChargeMonster {
     @Override
     protected BTRoot createBT() {
         attackCycle = SequenceNode.of(
-                new HasTargetCondition(this),
                 new SpinUpAction(),
                 new ChargeAttackAction(this, stateParameters(CombatState.CHARGING).behavior().chargeSpeed(), 0)
         );
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(attackCycle, new LookForwardWanderFlyAction(EnchantedSword.this, 0.12, 0.0F));
+                return ConditionalSwitchNode.forTarget(EnchantedSword.this,
+                        attackCycle,
+                        new LookForwardWanderFlyAction(EnchantedSword.this, 0.12, 0.0F));
             }
         };
     }

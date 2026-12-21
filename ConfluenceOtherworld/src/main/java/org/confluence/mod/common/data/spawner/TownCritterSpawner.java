@@ -14,6 +14,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.confluence.lib.util.NaturalSpawnerUtils;
 import org.confluence.mod.common.entity.npc.TownPopulation;
 import org.confluence.mod.common.init.ModMiniBiomes;
@@ -80,8 +81,8 @@ public final class TownCritterSpawner implements CustomSpawner {
             }
             if (!level.getWorldBorder().isWithinBounds(pos) || player.distanceToSqr(pos.getX() + 0.5,
                     pos.getY(), pos.getZ() + 0.5) < 24 * 24) continue;
-            List<MobSpawnSettings.SpawnerData> pool = level.getBiome(pos).value().getMobSettings()
-                    .getMobs(MobCategory.CREATURE).unwrap().stream()
+            List<MobSpawnSettings.SpawnerData> pool = ForgeEventFactory.getPotentialSpawns(level, MobCategory.CREATURE, pos,
+                            level.getBiome(pos).value().getMobSettings().getMobs(MobCategory.CREATURE)).unwrap().stream()
                     .filter(data -> data.type.is(ModTags.EntityTypes.TOWN_CRITTERS)
                             && DevelopmentSpawnPolicy.allowsAutomaticSpawn(data.type)
                             && (data.type != CritterEntities.WORM.get() || level.isRaining())).toList();

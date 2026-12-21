@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
@@ -42,7 +43,7 @@ public class Shark extends BaseAquaticMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
+                return ConditionalSwitchNode.forTarget(Shark.this,
                         new VanillaGoalAction(new MeleeAttackGoal(Shark.this, 1.2, true) {
                             @Override
                             protected void checkAndPerformAttack(LivingEntity target, double distanceSquared) {
@@ -53,8 +54,9 @@ public class Shark extends BaseAquaticMonster {
                                 }
                             }
                         }),
-                        new VanillaGoalAction(new PatrolGoal()),
-                        new WaitAction(10));
+                        SelectorNode.of(
+                                new VanillaGoalAction(new PatrolGoal()),
+                                new WaitAction(10)));
             }
         };
     }

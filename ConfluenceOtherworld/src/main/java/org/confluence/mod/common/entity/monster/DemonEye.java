@@ -111,7 +111,7 @@ public class DemonEye extends ReboundingFlyingMonster implements VariantHolder<D
     @Override
     protected BTRoot createBT() {
         DemonEyeSurroundAction surroundAction = new DemonEyeSurroundAction(this);
-        BTNode night = new ConditionalSwitchNode(() -> getTarget() != null && getTarget().isAlive(), surroundAction, new DemonEyeWanderAction(this));
+        BTNode night = ConditionalSwitchNode.forTarget(DemonEye.this, surroundAction, new DemonEyeWanderAction(this));
 
         BTNode root = new ConditionalSwitchNode(() -> !isActiveTime(), new DemonEyeLeaveAction(this), night);
 

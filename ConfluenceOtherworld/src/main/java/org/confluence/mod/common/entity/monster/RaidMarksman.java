@@ -24,7 +24,8 @@ public final class RaidMarksman extends CombatMonster {
         keepDistance(target, 5, 14);
         if (reinforcementDelay > 0) reinforcementDelay--;
         if (getType() == MonsterEntities.NAVIGATOR.get()) {
-            if (cooldown > 0 || !hasLineOfSight(target) || distanceToSqr(target) > 400) return;
+            if (cooldown > 0 || !hasLineOfSight(target) || distanceToSqr(target) > 400 || !isAimingAt(target))
+                return;
             fireGun(target);
             if (reinforcementDelay == 0) summonUsurper(target);
             cooldown = 18;

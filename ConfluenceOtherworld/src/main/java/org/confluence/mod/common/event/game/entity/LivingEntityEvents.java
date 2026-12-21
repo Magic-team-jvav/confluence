@@ -53,6 +53,7 @@ import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.EnemyTargeting;
 import org.confluence.mod.common.entity.boss.BossMultiplayerEnhancement;
 import org.confluence.mod.common.entity.boss.BossOwnedEntity;
+import org.confluence.mod.common.entity.monster.BaseMonster;
 import org.confluence.mod.common.entity.monster.Decayeder;
 import org.confluence.mod.common.entity.monster.DungeonSpirit;
 import org.confluence.mod.common.entity.monster.TheHungry;
@@ -341,7 +342,7 @@ public final class LivingEntityEvents {
             if (EnemyTargeting.allowsTarget(mob, retaliateAgainst)) {
                 mob.setLastHurtByMob(retaliateAgainst);
                 if (EnemyTargeting.applies(mob))
-                    mob.setTarget(EnemyTargeting.select(mob, retaliateAgainst));
+                    mob.setTarget(mob instanceof BaseMonster ? retaliateAgainst : EnemyTargeting.select(mob, retaliateAgainst));
                 if (mob instanceof BossOwnedEntity dependent && dependent.getBossOwner() != null)
                     dependent.getBossOwner().onEncounterHurt(damageSource);
             }

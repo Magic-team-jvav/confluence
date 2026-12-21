@@ -6,7 +6,8 @@ import java.util.EnumSet;
 
 /// 行为树根节点，包装为 Forge Goal 注册到 goalSelector。
 public abstract class BTRoot extends Goal {
-    protected BTNode rootNode;
+    private final BTNode rootNode;
+    private boolean running;
 
     public BTRoot() {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -31,21 +32,19 @@ public abstract class BTRoot extends Goal {
     }
 
     @Override
-    public void start() {
-        rootNode.start();
-    }
-
-    @Override
     public void tick() {
-        BTStatus status = rootNode.execute();
-        if (status != BTStatus.RUNNING) {
-            rootNode.stop();
+        // 在实际执行的游戏刻启动，避免提前选择下一刻的目标或消耗 Goal 的启动检查。
+        if (!running) {
             rootNode.start();
+            running = true;
         }
+        if (rootNode.execute() != BTStatus.RUNNING) stop();
     }
 
     @Override
     public void stop() {
+        if (!running) return;
         rootNode.stop();
+        running = false;
     }
 }

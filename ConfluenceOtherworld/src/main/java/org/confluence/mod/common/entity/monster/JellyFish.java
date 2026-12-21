@@ -30,6 +30,7 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.RandomSwimAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
@@ -82,10 +83,12 @@ public class JellyFish extends BaseAquaticMonster {
             protected BTNode createTree() {
                 return SelectorNode.of(
                         new VanillaGoalAction(new TryFindWaterGoal(JellyFish.this)),
-                        createCombatAction(),
-                        new RandomSwimAction(JellyFish.this, 1.0, 10, 3),
-                        new VanillaGoalAction(new RandomLookAroundGoal(JellyFish.this)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(JellyFish.this, Player.class, 6.0F)));
+                        ConditionalSwitchNode.forTarget(JellyFish.this,
+                                createCombatAction(),
+                                SelectorNode.of(
+                                        new RandomSwimAction(JellyFish.this, 1.0, 10, 3),
+                                        new VanillaGoalAction(new RandomLookAroundGoal(JellyFish.this)),
+                                        new VanillaGoalAction(new LookAtPlayerGoal(JellyFish.this, Player.class, 6.0F)))));
             }
         };
     }

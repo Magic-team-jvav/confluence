@@ -35,8 +35,8 @@ public final class RaidIllager extends CombatMonster {
     }
 
     @Override
-    protected void idle() {
-        super.idle();
+    protected void stopCombat() {
+        super.stopCombat();
         spinTicks = 0;
         hammerTicks = 0;
     }
@@ -55,8 +55,7 @@ public final class RaidIllager extends CombatMonster {
             }
             if (spinTicks > 0) {
                 getNavigation().stop();
-                setYRot(getYRot() + 48);
-                setYBodyRot(getYRot());
+                faceCombatDirection(Vec3.directionFromRotation(0, getYRot() + 48), 180, 0);
                 setDeltaMovement(target.position().subtract(position()).normalize().scale(0.4).with(Direction.Axis.Y, getDeltaMovement().y));
                 if (--spinTicks % 10 == 0) sweep(false);
                 return;

@@ -11,9 +11,8 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.SlimeHopAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
 import org.confluence.mod.common.entity.projectile.SlimeSpikeEntity;
@@ -67,7 +66,9 @@ public class SpikedSlime extends BaseSlime {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(SequenceNode.of(new HasTargetCondition(SpikedSlime.this), createCombatAction()), SequenceNode.of(new WaitAction(20 + random.nextInt(40)), new SlimeHopAction(SpikedSlime.this, false)));
+                return ConditionalSwitchNode.forTarget(SpikedSlime.this,
+                        createCombatAction(),
+                        SequenceNode.of(new WaitAction(20 + random.nextInt(40)), new SlimeHopAction(SpikedSlime.this, false)));
             }
         };
     }

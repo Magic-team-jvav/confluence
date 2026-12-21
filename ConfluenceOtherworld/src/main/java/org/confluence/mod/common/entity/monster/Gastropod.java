@@ -15,7 +15,7 @@ import org.confluence.mod.common.data.map.CreatureDefinition;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.projectile.HostileParticleProjectile;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
@@ -24,7 +24,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 
 /// 发射粉色能量弹幕的腹足怪。
-public final class Gastropod extends RangedFlyingMonster {
+public final class Gastropod extends BaseFlyingMonster {
     private static final double HOVER_HEIGHT = 5.5;
     private static final double FIRING_DISTANCE = 6.0;
     private static final int SHOT_COOLDOWN = 55;
@@ -36,7 +36,8 @@ public final class Gastropod extends RangedFlyingMonster {
     private boolean shotCancelled;
 
     public Gastropod(EntityType<? extends Gastropod> type, Level level) {
-        super(type, level, SHOT_COOLDOWN);
+        super(type, level);
+        setDiscardFriction(true);
     }
 
     @Override
@@ -45,15 +46,14 @@ public final class Gastropod extends RangedFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
+                return ConditionalSwitchNode.forTarget(Gastropod.this,
                         new CombatAction(behavior.shotCooldownOr(SHOT_COOLDOWN)),
                         new HoverWanderAction(behavior.wanderSpeedOr(0.18)));
             }
         };
     }
 
-    @Override
-    protected Projectile createProjectile(LivingEntity target) {
+    private Projectile createProjectile(LivingEntity target) {
         HostileParticleProjectile projectile = ModEntities.GASTROPOD_PROJECTILE.get().create(level());
         if (projectile == null) {
             return null;
@@ -144,10 +144,10 @@ public final class Gastropod extends RangedFlyingMonster {
             if (target == null || !target.isAlive() || !canAttack(target)) return BTStatus.FAILURE;
             if (firingWindup) {
                 setDeltaMovement(Vec3.ZERO);
-                faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
+                aimAt(target, 30.0F, 30.0F);
                 if (shotCancelled || !hasLineOfSight(target) || distanceToSqr(target) > getAttributeValue(Attributes.FOLLOW_RANGE) * getAttributeValue(Attributes.FOLLOW_RANGE)) {
                     finishShot();
-                } else if (++windupTicks >= WINDUP_TICKS) {
+                } else if (++windupTicks >= WINDUP_TICKS && isAimingAt(target)) {
                     Projectile projectile = createProjectile(target);
                     if (projectile != null && !level().addFreshEntity(projectile))
                         projectile.discard();
@@ -161,7 +161,7 @@ public final class Gastropod extends RangedFlyingMonster {
             if (distance > 1.0E-6) offset = offset.scale((distance - FIRING_DISTANCE) / distance);
             else offset = Vec3.directionFromRotation(0.0F, getYRot()).scale(-FIRING_DISTANCE);
             moveTowardHover(offset, hoverY, getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.8);
-            faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
+            aimAt(target, 30.0F, 30.0F);
             if (cooldown > 0) cooldown--;
             if (cooldown == 0 && Math.abs(hoverY - getY()) <= 0.5 && hasLineOfSight(target) && distanceToSqr(target) <= getAttributeValue(Attributes.FOLLOW_RANGE) * getAttributeValue(Attributes.FOLLOW_RANGE)) {
                 firingWindup = true;

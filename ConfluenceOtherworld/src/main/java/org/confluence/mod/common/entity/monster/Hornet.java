@@ -19,7 +19,7 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.projectile.HornetStingerProjectile;
 import org.confluence.mod.common.init.entity.ModEntities;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -43,7 +43,9 @@ public class Hornet extends BaseFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(new HornetCombatNode(), new HornetWanderNode());
+                return ConditionalSwitchNode.forTarget(Hornet.this,
+                        new HornetCombatNode(),
+                        new HornetWanderNode());
             }
         };
     }
@@ -109,11 +111,10 @@ public class Hornet extends BaseFlyingMonster {
         target.addEffect(new MobEffectInstance(MobEffects.POISON, duration), this);
     }
 
-    /// 持续平滑追踪并沿飞行方向射击，不使用停下瞄准后突然加速的伪冲刺。
+    /// 保留飞行惯性，射击就绪后转向目标，冷却期间沿运动方向飞行。
     private final class HornetCombatNode extends BTNode {
         private static final int SHOOT_INTERVAL = 25;
         private static final int REPATH_INTERVAL = 20;
-        private static final double FIRE_ANGLE = 0.7;
         private static final double HOVER_HEIGHT = 1.5;
         private int shootCooldown;
         private int repathTicks;
@@ -135,6 +136,8 @@ public class Hornet extends BaseFlyingMonster {
             LivingEntity target = getTarget();
             if (target == null || !target.isAlive() || !canAttack(target)) return BTStatus.FAILURE;
             boolean visible = getSensing().hasLineOfSight(target);
+            if (shootCooldown > 0) shootCooldown--;
+            boolean ready = shootCooldown == 0 && visible && !isInWater() && distanceToSqr(target) <= 32.0 * 32.0;
             if (visible) {
                 getNavigation().stop();
                 getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
@@ -151,7 +154,8 @@ public class Hornet extends BaseFlyingMonster {
                         Mth.clamp(desired.y - current.y, -acceleration, acceleration),
                         Mth.clamp(desired.z - current.z, -acceleration, acceleration));
                 setDeltaMovement(next);
-                faceCombatMovement(10.0F, 30.0F);
+                if (ready) aimAt(target, 10, 30);
+                else faceCombatMovement(10, 30);
                 hasImpulse = true;
                 repathTicks = 0;
             } else if (--repathTicks <= 0) {
@@ -160,9 +164,7 @@ public class Hornet extends BaseFlyingMonster {
                 if (path != null) getNavigation().moveTo(path, 1.0);
                 repathTicks = REPATH_INTERVAL;
             }
-            if (shootCooldown > 0) shootCooldown--;
-            if (shootCooldown == 0 && visible && !isInWater() && distanceToSqr(target) <= 32.0 * 32.0
-                    && angleBetween(getLookAngle(), target.getEyePosition().subtract(getEyePosition())) < FIRE_ANGLE) {
+            if (ready && isAimingAt(target)) {
                 HornetStingerProjectile projectile = createStinger(target);
                 if (level().addFreshEntity(projectile)) swing(InteractionHand.MAIN_HAND);
                 else projectile.discard();
@@ -220,14 +222,4 @@ public class Hornet extends BaseFlyingMonster {
                 ? destination
                 : AirAndWaterRandomPos.getPos(this, 8, 4, -2, view.x, view.z, Math.PI / 2.0);
     }
-
-    private static double angleBetween(Vec3 first, Vec3 second) {
-        double denominator = first.length() * second.length();
-        if (denominator < 1.0E-7) {
-            return 0.0;
-        }
-        double cosine = first.dot(second) / denominator;
-        return Math.acos(Mth.clamp(cosine, -1.0, 1.0));
-    }
-
 }

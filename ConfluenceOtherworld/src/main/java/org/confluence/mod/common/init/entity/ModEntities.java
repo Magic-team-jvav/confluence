@@ -527,6 +527,7 @@ public final class ModEntities {
 
     // 连枷
     public static final RegistryObject<EntityType<BaseFlailEntity>> FLAIL_ENTITY = register("flail", "链球", id -> EntityType.Builder.of(BaseFlailEntity::new, MobCategory.MISC).sized(0.75F, 0.75F).clientTrackingRange(6).noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<SkeletonFlailEntity>> SKELETON_FLAIL = register("skeleton_flail", "生锈装甲骷髅连枷", id -> EntityType.Builder.of(SkeletonFlailEntity::new, MobCategory.MISC).sized(0.75F, 0.75F).clientTrackingRange(8).updateInterval(1).noSave().build(id.toString()));
     public static final RegistryObject<EntityType<GuardianFlailEntity>> GUARDIAN_FLAIL_ENTITY =
             register("guardian_flail", "守卫连枷", id -> EntityType.Builder
                     .<GuardianFlailEntity>of(
@@ -727,6 +728,9 @@ public final class ModEntities {
             .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().build(id.toString()));
     public static final RegistryObject<EntityType<WitchSpell>> POLYMORPH_RAY = register("polymorph_ray", "变形射线", id -> EntityType.Builder.of(WitchSpell::new, MobCategory.MISC)
             .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().build(id.toString()));
+    public static final RegistryObject<EntityType<LibrarianBook>> LIBRARIAN_BOOK = register("librarian_book", "魔法飞书", id -> EntityType.Builder.of(LibrarianBook::new, MobCategory.MISC).sized(0.35F, 0.35F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<DungeonShot>> DUNGEON_BULLET = register("dungeon_bullet", "地牢子弹", id -> EntityType.Builder.of(DungeonShot::new, MobCategory.MISC).sized(0.15F, 0.15F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<DungeonShot>> DUNGEON_ROCKET = register("dungeon_rocket", "地牢火箭", id -> EntityType.Builder.of(DungeonShot::new, MobCategory.MISC).sized(0.35F, 0.35F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
     public static final RegistryObject<EntityType<ClownBomb>> HAPPY_BOMB = register("happy_bomb", "快乐炸弹", id -> EntityType.Builder.of(ClownBomb::new, MobCategory.MISC)
             .sized(0.55F, 0.55F).clientTrackingRange(8).updateInterval(1).noSave().build(id.toString()));
 

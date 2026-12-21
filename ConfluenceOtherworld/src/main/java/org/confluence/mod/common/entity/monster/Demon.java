@@ -14,9 +14,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
-import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.FlyWanderAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.FlyingVolleyCombatAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.SteeringDashAction;
@@ -79,7 +77,9 @@ public class Demon extends ReboundingFlyingMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(SequenceNode.of(new HasTargetCondition(Demon.this), combat), new FlyWanderAction(Demon.this, 0.2, 8));
+                return ConditionalSwitchNode.forTarget(Demon.this,
+                        combat,
+                        new FlyWanderAction(Demon.this, 0.2, 8));
             }
         };
     }

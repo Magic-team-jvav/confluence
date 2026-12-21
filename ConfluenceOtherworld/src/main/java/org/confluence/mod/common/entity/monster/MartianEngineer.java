@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.projectile.MonsterLaser;
@@ -91,29 +92,32 @@ public final class MartianEngineer extends MartianHumanoidMonster {
 
     @Override
     protected BTNode createLandBehavior() {
-        return SelectorNode.of(new BTNode() {
-            @Override
-            public boolean canStart() {
-                LivingEntity target = getTarget();
-                return !isPassenger() && target != null && target.isAlive() && canAttack(target);
-            }
+        return ConditionalSwitchNode.forTarget(MartianEngineer.this,
+                new BTNode() {
+                    @Override
+                    public boolean canStart() {
+                        LivingEntity target = getTarget();
+                        return !isPassenger() && target != null && target.isAlive() && canAttack(target);
+                    }
 
-            @Override
-            public BTStatus execute() {
-                if (!canStart()) return BTStatus.FAILURE;
-                tickEngineering((ServerLevel) level());
-                return BTStatus.RUNNING;
-            }
+                    @Override
+                    public BTStatus execute() {
+                        if (!canStart()) return BTStatus.FAILURE;
+                        tickEngineering((ServerLevel) level());
+                        return BTStatus.RUNNING;
+                    }
 
-            @Override
-            public void stop() {
-                getNavigation().stop();
-                abandonFiringSite();
-                firingTarget = null;
-                setSprinting(false);
-            }
-        }, new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8D)),
-                new VanillaGoalAction(new RandomLookAroundGoal(this)));
+                    @Override
+                    public void stop() {
+                        getNavigation().stop();
+                        abandonFiringSite();
+                        firingTarget = null;
+                        setSprinting(false);
+                    }
+                },
+                SelectorNode.of(
+                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8D)),
+                        new VanillaGoalAction(new RandomLookAroundGoal(this))));
     }
 
     @Override
@@ -251,18 +255,15 @@ public final class MartianEngineer extends MartianHumanoidMonster {
             }
             return;
         }
-        getNavigation().stop();
-        getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
-        setSpeed(0);
+        stopInPlace();
         setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
         if (!onGround()) {
             setTurretMode(false);
             return;
         }
 
-        faceCombatDirection(target.getEyePosition().subtract(getEyePosition()), 30, 15);
-        float desiredYaw = yawTo(position(), target);
-        if (Math.abs(Mth.wrapDegrees(getYRot() - desiredYaw)) > 5) {
+        aimAt(target, 30, 15);
+        if (!isAimingAt(target)) {
             setTurretMode(false);
             return;
         }

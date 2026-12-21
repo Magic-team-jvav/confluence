@@ -72,11 +72,16 @@ public final class FlyingVolleyCombatAction extends BTNode {
 
         mob.setDeltaMovement(mob.getDeltaMovement().scale(0.95));
         mob.hasImpulse = true;
-        mob.faceCombatPosition(target.getEyePosition(), 5.0F, 80.0F);
+        mob.aimAt(target, 5.0F, 80.0F);
         if (Arrays.binarySearch(shotTicks, cycleTick) >= 0) {
             if (!mob.getSensing().hasLineOfSight(target)) {
                 cycleTick = 0;
                 approachAction.start();
+                return BTStatus.RUNNING;
+            }
+            // 保留这一发及后续间隔，直至视线对准目标。
+            if (!mob.isAimingAt(target)) {
+                cycleTick--;
                 return BTStatus.RUNNING;
             }
             if (!spawnProjectile(target)) return BTStatus.FAILURE;

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.projectile.MonsterLaser;
@@ -68,7 +69,7 @@ public final class BrainScrambler extends MartianHumanoidMonster {
                     return BTStatus.FAILURE;
                 }
 
-                getLookControl().setLookAt(target, 30, 30);
+                aimAt(target, 30, 30);
                 double distance = distanceToSqr(target);
                 if (distance < 36) {
                     getNavigation().moveTo(2 * getX() - target.getX(), getY(), 2 * getZ() - target.getZ(), 1);
@@ -89,9 +90,11 @@ public final class BrainScrambler extends MartianHumanoidMonster {
             }
 
         };
-        return SelectorNode.of(combatBehavior,
-                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8)),
-                new VanillaGoalAction(new RandomLookAroundGoal(this)));
+        return ConditionalSwitchNode.forTarget(BrainScrambler.this,
+                combatBehavior,
+                SelectorNode.of(
+                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 0.8)),
+                        new VanillaGoalAction(new RandomLookAroundGoal(this))));
     }
 
     @Override
@@ -111,7 +114,7 @@ public final class BrainScrambler extends MartianHumanoidMonster {
 
         boolean aiming = isUsableTarget(target) && distanceToSqr(target) <= 1024 && hasLineOfSight(target);
         entityData.set(AIMING, aiming);
-        if (!aiming || shotCooldown > 0) {
+        if (!aiming || shotCooldown > 0 || !isAimingAt(target)) {
             return;
         }
 

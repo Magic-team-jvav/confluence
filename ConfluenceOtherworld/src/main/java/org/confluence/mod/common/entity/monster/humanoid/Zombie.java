@@ -25,9 +25,8 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.IVariant;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
-import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.MeleeAttackAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.MoveToTargetAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.RandomStrollAction;
@@ -97,9 +96,8 @@ public class Zombie extends BaseHumanoidMonster implements VariantHolder<Zombie.
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
+                return ConditionalSwitchNode.forTarget(Zombie.this,
                         SequenceNode.of(
-                                new HasTargetCondition(Zombie.this),
                                 new MoveToTargetAction(Zombie.this, 1.0, 2.0),
                                 new MeleeAttackAction(Zombie.this, 2.5)
                         ),

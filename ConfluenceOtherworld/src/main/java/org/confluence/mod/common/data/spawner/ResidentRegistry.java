@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.data.spawner.NPCSpawner.Region;
 import org.confluence.mod.common.entity.npc.BaseNPC;
+import org.confluence.mod.common.entity.npc.RescueEncounter;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
@@ -80,7 +81,8 @@ final class ResidentRegistry {
             ResourceLocation typeId = ResourceLocation.tryParse(entry.getString("Type"));
             if (typeId == null) continue;
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(typeId).orElse(null);
-            if (type == null) continue;
+            if (type == null || !entry.getBoolean("Rescued") && RescueEncounter.isUndergroundVisitor(type))
+                continue;
             var location = GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("Location")).result();
             if (location.isEmpty()) continue;
             Region region = new Region(entry.getLong("Region"));
@@ -91,6 +93,7 @@ final class ResidentRegistry {
     void encode(CompoundTag tag) {
         ListTag records = new ListTag();
         residents.forEach((uuid, record) -> {
+            if (!record.rescued && RescueEncounter.isUndergroundVisitor(record.type)) return;
             CompoundTag entry = new CompoundTag();
             entry.putUUID("UUID", uuid);
             entry.putString("Type", BuiltInRegistries.ENTITY_TYPE.getKey(record.type).toString());

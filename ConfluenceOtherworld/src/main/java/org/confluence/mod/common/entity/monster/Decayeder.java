@@ -9,7 +9,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -22,9 +21,11 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.BowCombatAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.MonsterEntities;
@@ -57,12 +58,14 @@ public class Decayeder extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        new BowCombatAction(Decayeder.this, 1.0, 40, 20, 15.0, 20, 1.6F),
-                        new VanillaGoalAction(new MeleeAttackGoal(Decayeder.this, 1.2, false)),
-                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(Decayeder.this, 1.0)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(Decayeder.this, Player.class, 8.0F)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(Decayeder.this)));
+                return ConditionalSwitchNode.forTarget(Decayeder.this,
+                        SelectorNode.of(
+                                new BowCombatAction(Decayeder.this, 1.0, 40, 20, 15.0, 20, 1.6F),
+                                new VanillaGoalAction(new MeleePursuitGoal(Decayeder.this, 1.2, false))),
+                        SelectorNode.of(
+                                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(Decayeder.this, 1.0)),
+                                new VanillaGoalAction(new LookAtPlayerGoal(Decayeder.this, Player.class, 8.0F)),
+                                new VanillaGoalAction(new RandomLookAroundGoal(Decayeder.this))));
             }
         };
     }

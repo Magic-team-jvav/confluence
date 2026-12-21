@@ -16,7 +16,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
@@ -29,11 +28,12 @@ import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.composite.SequenceNode;
-import org.confluence.mod.common.entity.ai.bt.condition.HasTargetCondition;
 import org.confluence.mod.common.entity.ai.bt.leaf.MoveToTargetAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
+import org.confluence.mod.common.entity.ai.goal.MeleePursuitGoal;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -134,14 +134,15 @@ public class BloodySpore extends BaseMonster {
         return new BTRoot() {
             @Override
             protected BTNode createTree() {
-                return SelectorNode.of(
-                        SequenceNode.of(new HasTargetCondition(BloodySpore.this),
-                                new MoveToTargetAction(BloodySpore.this, 1.0, 3.0),
-                                new SwellAndBurstAction()),
-                        new VanillaGoalAction(new MeleeAttackGoal(BloodySpore.this, 1.0, false)),
-                        new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(BloodySpore.this, 0.8)),
-                        new VanillaGoalAction(new LookAtPlayerGoal(BloodySpore.this, Player.class, 8.0F)),
-                        new VanillaGoalAction(new RandomLookAroundGoal(BloodySpore.this)));
+                return ConditionalSwitchNode.forTarget(BloodySpore.this,
+                        SelectorNode.of(
+                                SequenceNode.of(new MoveToTargetAction(BloodySpore.this, 1.0, 3.0),
+                                        new SwellAndBurstAction()),
+                                new VanillaGoalAction(new MeleePursuitGoal(BloodySpore.this, 1.0, false))),
+                        SelectorNode.of(
+                                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(BloodySpore.this, 0.8)),
+                                new VanillaGoalAction(new LookAtPlayerGoal(BloodySpore.this, Player.class, 8.0F)),
+                                new VanillaGoalAction(new RandomLookAroundGoal(BloodySpore.this))));
             }
         };
     }

@@ -39,9 +39,9 @@ public class BoomerangItems {
     public static final PortDeferredItem<BoomerangItem> DEVELOPER_BOOMERANG = register("developer_boomerang", "开发者回旋镖", 9999.0F, 2.0F, 2.0F, 50, 0, 10, 8, false, 0);
 
     public static final PortDeferredItem<AxearangItem> AXEARANG = registerItem("axearang", "斧头回旋镖", () -> new AxearangItem(ModRarity.LIGHT_RED));
-    public static final PortDeferredItem<BoomerangItem> BANANARANG = register("bananarang", "香蕉回旋镖", ModRarity.PINK, 18.6F, 1.93F, 1.93F, 9, 5, 10, 1, false, 1000);
+    public static final PortDeferredItem<BoomerangItem> BANANARANG = register("bananarang", "香蕉回旋镖", ModRarity.PINK, 22.5F, 2.2F, 1.5F, 15, 1, 10, 1, false, 1000);
     public static final PortDeferredItem<BloodyMacheteItem> BLOODY_MACHETE = registerItem("bloody_machete", "血腥砍刀", () -> new BloodyMacheteItem(ModRarity.GREEN));
-    public static final PortDeferredItem<BoomerangItem> FRUITCAKE_CHAKRAM = register("fruitcake_chakram", "水果蛋糕旋刃", ModRarity.BLUE, 7.5F, 1.66F, 1.66F, 12, 10, 1, 1, false, 500);
+    public static final PortDeferredItem<BoomerangItem> FRUITCAKE_CHAKRAM = register("fruitcake_chakram", "水果蛋糕旋刃", ModRarity.BLUE, 9.5F, 1.66F, 1.66F, 12, 10, 1, 1, false, 500);
     public static final PortDeferredItem<PossessedHatchetItem> POSSESSED_HATCHET = registerItem("possessed_hatchet", "疯狂飞斧", () -> new PossessedHatchetItem(ModRarity.LIME));
     public static final PortDeferredItem<SergeantUnitedShieldItem> SERGEANT_UNITED_SHIELD = registerItem("sergeant_united_shield", "中士联盾", () -> new SergeantUnitedShieldItem(ModRarity.PINK));
 

@@ -11,7 +11,7 @@ import org.confluence.mod.common.init.ModEffects;
 /// 疯狂飞斧：高穿透，命中时施加与泰拉「出血」对应的流血效果。
 public final class PossessedHatchetItem extends LogBreakingBoomerangItem {
     public PossessedHatchetItem(ModRarity rarity) {
-        super(new Settings(33.5F, 1.71F, 1.71F, 11, 5, 1, 10, false,
+        super(new Settings(40.5F, 3F, 2F, 11, 1, 20, 10, false,
                 new Item.Properties().component(ConfluenceMagicLib.MOD_RARITY, rarity)));
     }
 

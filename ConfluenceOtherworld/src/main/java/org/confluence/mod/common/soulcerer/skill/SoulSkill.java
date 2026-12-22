@@ -171,7 +171,13 @@ public class SoulSkill {
         if (this == ModSoulSkills.EMPTY.get()) {
             return null;
         }
-        return Component.translatable(getDescriptionKey()).withStyle(ChatFormatting.GRAY);
+        Component kind = Component.translatable(isPassive()
+                ? "confluence.soulcerer_skill.kind.passive"
+                : "confluence.soulcerer_skill.kind.active").withStyle(ChatFormatting.BLUE);
+        return Component.empty()
+                .append(kind)
+                .append(" ")
+                .append(Component.translatable(getDescriptionKey()).withStyle(ChatFormatting.GRAY));
     }
 
     /// tooltip 里的一条「BUFF持续时间」：效果名 + 持续 tick。

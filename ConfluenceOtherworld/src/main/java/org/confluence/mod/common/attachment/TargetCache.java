@@ -26,6 +26,7 @@ import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntity;
+import org.confluence.mod.common.summoner.minion.GroundMinion;
 import org.confluence.mod.common.summoner.minion.Minion;
 import org.jetbrains.annotations.Nullable;
 
@@ -217,6 +218,9 @@ public class TargetCache {
             return false;
         }
         Vec3 from = attachmentEntity.getPos();
+        if (attachmentEntity instanceof GroundMinion ground) {
+            from = from.add(ground.getBlockCollisionBox().getCenter());
+        }
         return lineOfSight.hasLineOfSight(from, LibEntityUtils.aimPoint(living, from));
     }
 

@@ -33,6 +33,7 @@
                     "parent": "bone",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 1,
                                 0,
@@ -402,6 +403,7 @@
                     "parent": "left_bipedLeg3",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -0.1,
                                 0,
@@ -559,7 +561,7 @@
                                     ]
                                 }
                             },
-                            "inflate": 0.5
+                            "inflate": 0.515625
                         }
                     ]
                 },
@@ -573,6 +575,7 @@
                     "parent": "bone",
                     "cubes": [
                         {
+                            "inflate": 0.03125,
                             "origin": [
                                 4,
                                 12,
@@ -809,9 +812,10 @@
                                     ]
                                 }
                             },
-                            "inflate": 0.5
+                            "inflate": 0.515625
                         },
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -1.0,
                                 22,
@@ -906,6 +910,7 @@
                     "parent": "bone",
                     "cubes": [
                         {
+                            "inflate": 0.03125,
                             "origin": [
                                 -6,
                                 12,
@@ -1145,6 +1150,7 @@
                             "inflate": 0.5
                         },
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -4.0,
                                 22,
@@ -1230,6 +1236,7 @@
                     "parent": "left_armorArm2",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -3.0,
                                 14,

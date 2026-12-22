@@ -236,6 +236,11 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> TEMPLE_PETRIFICATION = registerEffectWithEnglishName("temple_petrification", "石化", "Petrified", id -> new PublicMobEffect(MobEffectCategory.NEUTRAL, 0x84583C).addAttributeModifier(Attributes.MOVEMENT_SPEED, id, -1, ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(ConfluenceMagicLib.AGGRO, id, -400, ADD_VALUE));
     public static final DeferredHolder<MobEffect, MobEffect> PHOTOSYNTHETIC_BLESSING = registerEffectWithEnglishName("photosynthetic_blessing", "光合祝福", "Photosynthetic Blessing", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xF4B333));
+    public static final DeferredHolder<MobEffect, MobEffect> GLARE_AURA = registerEffect("glare_aura", "怒目光环", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x74A648)
+            .addAttributeModifier(LibAttributes.getAttackDamage(), id, 8, ADD_VALUE)
+            .addAttributeModifier(Attributes.ARMOR, id, 8, ADD_VALUE));
+    public static final DeferredHolder<MobEffect, MobEffect> HALLOW_GLARE_AURA = registerEffect("hallow_glare_aura", "神圣怒目光环", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xBD8ADB)
+            .addAttributeModifier(LibAttributes.getArmorPenetration(), id, 10, ADD_VALUE));
     public static final DeferredHolder<MobEffect, MobEffect> RIPPLE_BREATH = registerEffect("ripple_breath", "波纹之息", RippleBreathEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> SILVERFISH_FORM = registerEffect("silverfish_form", "蠹虫形态", id -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x919191)
             .addAttributeModifier(Attributes.SCALE, id, -0.8, ADD_MULTIPLIED_TOTAL));

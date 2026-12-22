@@ -67,7 +67,24 @@
 					"rotation": [0, 180, 0],
 					"mirror": true,
 					"cubes": [
-						{"origin": [-8, 2, -6], "size": [16, 8, 2], "uv": [37, 58], "mirror": false}
+                        {
+                            "inflate": 0.015625,
+                            "origin": [
+                                -8,
+                                2,
+                                -6
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                2
+                            ],
+                            "uv": [
+                                37,
+                                58
+                            ],
+                            "mirror": false
+                        }
 					]
 				}
 			]

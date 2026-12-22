@@ -16,6 +16,8 @@ import org.confluence.lib.common.entity.PartHitTarget;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.GeoNormalModel;
 import org.confluence.mod.client.renderer.ColoredGeoRenderer;
+import org.confluence.mod.client.summoner.AfterimageContext;
+import org.confluence.mod.client.summoner.AfterimageManager;
 import org.confluence.mod.common.entity.boss.BaseWormBoss;
 import org.confluence.mod.common.entity.monster.BaseWormMonster;
 import org.confluence.mod.common.entity.monster.WormSegment;
@@ -30,6 +32,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRenderer<T> implements ColoredGeoRenderer<T> {
     protected final boolean rotateAlongPitch;
@@ -37,7 +40,11 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
     protected final float modelOffsetY;
     protected float motionAnimThreshold = 0.01F;
     private final Map<BakedGeoModel, Boolean> cullingModels = new WeakHashMap<>();
-    private boolean cutout;
+    private boolean emissiveCull;
+    private @Nullable Trail<T> afterimages;
+
+    private record Trail<T>(Predicate<T> enabled, AfterimageManager.Trail path,
+                            AfterimageContext settings) {}
 
     public GeoNormalRenderer(EntityRendererProvider.Context context, ResourceLocation path) {
         this(context, path, false, 1.0F, 0.0F);
@@ -68,23 +75,52 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         Vec3 center = entity.getPosition(partialTick).add(0, entity.getBbHeight() * 0.5, 0);
         double width = Math.max(1, entity.getBbWidth());
         AABB bounds = AABB.ofSize(center, width, Math.max(1, entity.getBbHeight()), width);
-        super.render(entity, yaw, partialTick, poseStack, buffers, sampleLight(entity, bounds));
+        renderWithSampledLight(entity, yaw, partialTick, poseStack, buffers, sampleLight(entity, bounds));
     }
 
+    /// GeckoLib 决定实体是否可见，以及隐身时显示半透明本体还是仅显示轮廓。
     @Override
-    public RenderType getRenderType(T entity, ResourceLocation texture, @Nullable MultiBufferSource buffers, float partialTick) {
-        if (cutout) return RenderType.entityCutout(texture);
+    public final @Nullable RenderType getRenderType(T entity, ResourceLocation texture, @Nullable MultiBufferSource buffers, float partialTick) {
         RenderType type = super.getRenderType(entity, texture, buffers, partialTick);
-        if (type == RenderType.entityCutoutNoCull(texture) || type == RenderType.entityTranslucent(texture)) {
-            if (hasNegativeCubes(entity))
-                return type == RenderType.entityTranslucent(texture) ? ModRenderTypes.entityTranslucentCullOverlay(texture) : RenderType.entityCutout(texture);
-        }
-
-        return type;
+        if (type == null || entity.isInvisible()) return type;
+        if (type != RenderType.entityCutoutNoCull(texture) && type != RenderType.entityTranslucent(texture))
+            return type;
+        if (emissiveCull) return ModRenderTypes.entityEmissiveCull(texture);
+        return getVisibleRenderType(entity, texture, type, partialTick);
     }
 
-    public GeoNormalRenderer<T> withCutout() {
-        cutout = true;
+    /// 仅调整普通可见实体的基础材质，保留模型自定义的特殊渲染类型。
+    ///
+    /// @param entity      当前渲染的实体
+    /// @param texture     本次渲染使用的纹理
+    /// @param type        模型指定的双面裁切或半透明材质
+    /// @param partialTick 当前游戏刻内的渲染插值进度
+    protected RenderType getVisibleRenderType(T entity, ResourceLocation texture, RenderType type, float partialTick) {
+        if (!hasNegativeCubes(entity)) return type;
+        return type == RenderType.entityTranslucent(texture)
+                ? ModRenderTypes.entityTranslucentCullOverlay(texture)
+                : RenderType.entityCutout(texture);
+    }
+
+    /// 在实体满足条件时记录本体网格，历史残影独立于后续动画淡出。
+    ///
+    /// @param enabled  当前是否产生新残影
+    /// @param spacing  相邻残影沿移动路径的间距，单位为格
+    /// @param count    每个实体最多同时显示的残影数量
+    /// @param lifetime 残影持续时间，单位为游戏刻
+    /// @param alpha    初始不透明度，范围为 0 到 1
+    public GeoNormalRenderer<T> withAfterimages(Predicate<T> enabled, double spacing, int count, int lifetime, float alpha) {
+        if (lifetime < 1 || !(alpha > 0 && alpha <= 1)) {
+            throw new IllegalArgumentException("Invalid entity afterimage settings");
+        }
+        afterimages = new Trail<>(enabled, new AfterimageManager.Trail(spacing, count),
+                new AfterimageContext().lifetime(lifetime).alpha(alpha).fade(AfterimageContext.Fade.QUADRATIC));
+        return this;
+    }
+
+    /// 使用不受环境光和方向光影响的自发光材质，保留背面剔除。
+    public GeoNormalRenderer<T> withEmissiveCull() {
+        emissiveCull = true;
         return this;
     }
 
@@ -151,7 +187,14 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
     }
 
     protected final void renderWithSampledLight(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
+        if (afterimages == null || !AfterimageManager.shouldCapture(entity, afterimages.enabled.test(entity),
+                afterimages.path, partialTick)) {
+            super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
+            return;
+        }
+        RenderType body = getRenderType(entity, getTextureLocation(entity), buffers, partialTick);
+        AfterimageManager.renderEntity(entity, poseStack, buffers, body, partialTick, afterimages.path, afterimages.settings,
+                source -> super.render(entity, yaw, partialTick, poseStack, source, packedLight));
     }
 
     /// 按烘焙模型缓存负尺寸检测；模型变体切换或资源重载后重新检查。

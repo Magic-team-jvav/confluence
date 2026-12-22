@@ -348,12 +348,6 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
-        double riderOffset = Player.DEFAULT_VEHICLE_ATTACHMENT.y - 0.35;
-        return new Vec3(0.0, getBbHeight() * 0.75 + 0.2 + riderOffset, 0.0);
-    }
-
-    @Override
     public void removePassenger(Entity passenger) {
         boolean controller = passenger == getControllingPassenger();
         super.removePassenger(passenger);

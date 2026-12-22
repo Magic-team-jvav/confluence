@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.world.Difficulty;
@@ -20,10 +19,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.*;
@@ -49,7 +46,6 @@ import org.confluence.lib.api.event.PlayerNaturalHealEvent;
 import org.confluence.lib.api.event.SwitchItemFunctionEvent;
 import org.confluence.lib.common.event.LibGameEvents;
 import org.confluence.lib.common.item.ColoredItem;
-import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.item.CustomMimicSummonKeyEvent;
 import org.confluence.mod.api.event.player.AfterFlushArmorSetBonusEvent;
@@ -62,27 +58,22 @@ import org.confluence.mod.common.block.functional.crafting.AltarBlock;
 import org.confluence.mod.common.data.AchievementOffset;
 import org.confluence.mod.common.data.Team;
 import org.confluence.mod.common.data.map.DiggingPower;
-import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.data.saved.HardmodeConvertor;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.enchantment.EnchantmentBehaviors;
 import org.confluence.mod.common.entity.TreasureBagItemEntity;
-import org.confluence.mod.common.entity.fishing.FishingSession;
 import org.confluence.mod.common.entity.minecart.BaseMinecartEntity;
 import org.confluence.mod.common.entity.monster.BaseMimic;
 import org.confluence.mod.common.entity.mount.MountManager;
 import org.confluence.mod.common.entity.npc.BaseNPC;
-import org.confluence.mod.common.entity.npc.TownSlimeNPC;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.armor.ArmorSetBonusKey;
 import org.confluence.mod.common.init.armor.ModArmorBonus;
 import org.confluence.mod.common.init.block.NatureBlocks;
-import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
 import org.confluence.mod.common.init.entity.MonsterEntities;
-import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.*;
@@ -93,7 +84,10 @@ import org.confluence.mod.common.worldgen.secret_seed.NeverSleep;
 import org.confluence.mod.common.worldgen.secret_seed.ReallySmall;
 import org.confluence.mod.common.worldgen.secret_seed.TooEasy;
 import org.confluence.mod.integration.ageratum.AgeratumHelper;
-import org.confluence.mod.mixed.*;
+import org.confluence.mod.mixed.IAbstractMinecart;
+import org.confluence.mod.mixed.IMinecraftServer;
+import org.confluence.mod.mixed.IServerPlayer;
+import org.confluence.mod.mixed.IWorldOptions;
 import org.confluence.mod.network.s2c.AchievementsDataSyncPacketS2C;
 import org.confluence.mod.network.s2c.VisibilityPacketS2C;
 import org.confluence.mod.util.*;
@@ -304,58 +298,6 @@ public final class PlayerEvents {
         LucyTheAxe.onPickup(player, itemStack);
     }
 
-
-    @SubscribeEvent
-    public static void itemFished(ItemFishedEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        FishingHook hook = event.getHookEntity();
-        FishingSession session = IFishingHook.of(hook).confluence$getFishingSession();
-        if (session != null && !session.isValid(player)) {
-            event.setCanceled(true);
-            return;
-        }
-        if (!TCUtils.hasType(player, AccessoryItems.HIGH$TEST$FISHING$LINE) && player.getRandom().nextInt(7) == 0) {
-            player.level().playSound(null, hook.blockPosition(), ModSoundEvents.DECOUPLING.get(), SoundSource.AMBIENT);
-            event.setCanceled(true);
-            return;
-        }
-        // 任务鱼已在收竿流程中优先选出，血月生物不得再清空它。
-        boolean questCatch = AnglerData.INSTANCE.hasValidQuest() && event.getDrops().stream()
-                .anyMatch(stack -> stack.is(AnglerData.INSTANCE.getQuestFish()));
-        boolean caughtMob = !questCatch && tryCatchBloodMoonMob(player, hook, session);
-        if (caughtMob) event.getDrops().clear();
-        if (session != null && (caughtMob || !event.getDrops().isEmpty()))
-            session.consumeBait(player);
-    }
-
-    /// 血月夜晚的水中捕获可替换为生物；仅成功生成时返回 true，失败则保留原鱼获。
-    private static boolean tryCatchBloodMoonMob(ServerPlayer player, FishingHook hook, FishingSession session) {
-        if (!BloodMoonGameEvent.INSTANCE.started() || LibDateUtils.isDay(player.level()) || !hook.getInBlockState().getFluidState().is(FluidTags.WATER))
-            return false;
-        boolean chumCaster = session != null && session.rod().is(FishingPoleItems.CHUM_CASTER.get());
-        if (player.getRandom().nextInt(chumCaster ? 3 : 6) != 0) return false;
-        // 尚未解锁的暴躁史莱姆占生物捕获的 1/5；已解锁时继续选择敌怪。
-        if (player.getRandom().nextInt(5) == 0) {
-            TownSlimeNPC slime = TownSlimeNPC.unlock(player.serverLevel(), NpcEntities.SURLY_SLIME.get(), hook.position());
-            if (slime != null) {
-                slime.setDeltaMovement(player.position().subtract(slime.position()).normalize().scale(0.4));
-                return true;
-            }
-        }
-        var eyeFish = MonsterEntities.WANDERING_EYE_FISH.get();
-        var merman = MonsterEntities.ZOMBIE_MERMAN.get();
-        boolean allowEyeFish = DevelopmentSpawnPolicy.allowsAutomaticSpawn(eyeFish);
-        boolean allowMerman = DevelopmentSpawnPolicy.allowsAutomaticSpawn(merman);
-        if (!allowEyeFish && !allowMerman) return false;
-        // TODO 僵尸人鱼完成后取消注册处的 developmentOnly；两种可生成时各占一半。
-        // TODO 困难模式补齐血浆哥布林鲨鱼、血鳗鱼、恐惧鹦鹉螺：前四种各 22.5%，鹦鹉螺 10%。
-        var type = allowEyeFish && (!allowMerman || player.getRandom().nextBoolean()) ? eyeFish : merman;
-        var enemy = type.spawn(player.serverLevel(), hook.blockPosition(), MobSpawnType.EVENT);
-        if (enemy == null) return false;
-        enemy.setTarget(player);
-        enemy.setDeltaMovement(player.position().subtract(enemy.position()).normalize().scale(0.35));
-        return true;
-    }
 
     @SubscribeEvent
     public static void interact$RightClickItem(PlayerInteractEvent.RightClickItem event) {

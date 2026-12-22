@@ -107,6 +107,7 @@
                     "parent": "xiong",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -4,
                                 16,

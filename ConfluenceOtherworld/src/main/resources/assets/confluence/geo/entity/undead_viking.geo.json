@@ -37,7 +37,23 @@
                     "name": "Vright_arm",
 					"pivot": [-5, 22, 0],
 					"cubes": [
-						{"origin": [-6, 12, -1], "size": [2, 12, 2], "uv": [24, 32]},
+                        {
+                            "inflate": 0.015625,
+                            "origin": [
+                                -6,
+                                12,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                12,
+                                2
+                            ],
+                            "uv": [
+                                24,
+                                32
+                            ]
+                        },
 						{"origin": [-8, 20, -2], "size": [4, 5, 4], "uv": [32, 9]},
 						{"origin": [-9, 20, 0], "size": [5, 6, 0], "uv": [40, 40], "mirror": true}
 					]
@@ -47,7 +63,24 @@
 					"pivot": [5, 22, 0],
 					"mirror": true,
 					"cubes": [
-						{"origin": [4, 12, -1], "size": [2, 12, 2], "uv": [32, 26], "mirror": false},
+                        {
+                            "inflate": 0.015625,
+                            "origin": [
+                                4,
+                                12,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                12,
+                                2
+                            ],
+                            "uv": [
+                                32,
+                                26
+                            ],
+                            "mirror": false
+                        },
 						{"origin": [4, 20, -2], "size": [4, 5, 4], "uv": [32, 0], "mirror": false},
 						{"origin": [4, 20, 0], "size": [5, 6, 0], "uv": [40, 40], "mirror": false}
 					]

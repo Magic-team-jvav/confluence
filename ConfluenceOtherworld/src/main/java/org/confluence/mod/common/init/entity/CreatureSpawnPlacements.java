@@ -451,9 +451,30 @@ public final class CreatureSpawnPlacements {
                         && context.checkMonsterSpawnRules()
         ).when(SpawnConditions::isHardmode).modifier("common_desert", List.of(Tags.Biomes.IS_DESERT, Tags.Biomes.IS_BADLANDS), 68, 1, 1));
         // TODO 猪龙还需检查雪地或冰面及蠕虫生成限制。
-        // add(MonsterEntities.PIGRON_CORRUPTION, onGround(context -> context.isCavern() && context.biome(ModTags.Biomes.THE_CORRUPTION) && context.chance(1, 30) ).when(SpawnConditions::isHardmode));
-        // add(MonsterEntities.PIGRON_CRIMSON, onGround(context -> context.isCavern() && context.biome(ModTags.Biomes.THE_CRIMSON) && context.chance(1, 30) ).when(SpawnConditions::isHardmode));
-        // add(MonsterEntities.PIGRON_HALLOW, onGround(context -> context.isCavern() && context.biome(ModTags.Biomes.THE_HALLOW) && context.chance(1, 30) ).when(SpawnConditions::isHardmode));
+        add(MonsterEntities.PIGRON_CORRUPTION, onGround(context ->
+                context.isCavern() && context.biome(ModTags.Biomes.THE_CORRUPTION)
+                        && context.ground(BlockTags.ICE) && context.checkMonsterSpawnRules()
+        ).when(SpawnConditions::isHardmode).modifier("common_overworld", Tags.Biomes.IS_OVERWORLD, 10, 1, 1));
+        add(MonsterEntities.PIGRON_CRIMSON, onGround(context ->
+                context.isCavern() && context.biome(ModTags.Biomes.THE_CRIMSON)
+                        && context.ground(BlockTags.ICE) && context.checkMonsterSpawnRules()
+        ).when(SpawnConditions::isHardmode).modifier("common_overworld", Tags.Biomes.IS_OVERWORLD, 10, 1, 1));
+        add(MonsterEntities.PIGRON_HALLOW, onGround(context ->
+                context.isCavern() && context.biome(ModTags.Biomes.THE_HALLOW)
+                        && context.ground(BlockTags.ICE) && context.checkMonsterSpawnRules()
+        ).when(SpawnConditions::isHardmode).modifier("common_overworld", Tags.Biomes.IS_OVERWORLD, 10, 1, 1));
+        add(MonsterEntities.WANDERING_EYE, onGround(context ->
+                context.isSurface() && context.checkMonsterSpawnRules()
+        ).when(context -> context.isHardmode() && context.isNight()).modifier("common_overworld", Tags.Biomes.IS_OVERWORLD, 18, 1, 1));
+        add(MonsterEntities.GLARE, onGround(context ->
+                context.isSurface() && context.checkMobSpawnRules() && context.localLimit(1, 32, 16)
+        ).modifier("jungle_glare", Tags.Biomes.IS_JUNGLE, 2, 1, 1));
+        add(MonsterEntities.PARROTERA, onGround(SpawnConditions::checkMobSpawnRules)
+                .when(context -> context.after(BossEntities.PLANTERA.get()))
+                .modifier("jungle_parrotera", Tags.Biomes.IS_JUNGLE, 8, 1, 1));
+        add(MonsterEntities.EBONY_LORD, onGround(SpawnConditions::checkMonsterSpawnRules)
+                .modifier("corruption_ebony_lord", ModTags.Biomes.THE_CORRUPTION, 2, 1, 1));
+        // TODO 神圣怒目怪和爆破灵的生成条件待定。雪人军团开放后由事件投放三种雪人。
         add(MonsterEntities.ICE_TORTOISE, onGround(context ->
                 context.isCavern()
                         && !context.canSeeSky()

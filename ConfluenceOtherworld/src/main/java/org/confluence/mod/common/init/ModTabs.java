@@ -2275,6 +2275,7 @@ public final class ModTabs {
                         crimson.accept(SpawnEggItems.ICHOR_STICKER_SPAWN_EGG.get());
                         CreativeModeTab.Output corruption = GroupItem.belongsTo("corruption_entity", output);
                         corruption.accept(SpawnEggItems.CORRUPT_SLIME_SPAWN_EGG.get());
+                        corruption.accept(SpawnEggItems.EBONY_LORD_SPAWN_EGG.get());
                         corruption.accept(SpawnEggItems.EATER_OF_SOULS_SPAWN_EGG.get());
                         corruption.accept(SpawnEggItems.DEVOURER_SPAWN_EGG.get());
                         corruption.accept(SpawnEggItems.WORLD_FEEDER_SPAWN_EGG.get());
@@ -2287,6 +2288,7 @@ public final class ModTabs {
                         corruption.accept(SpawnEggItems.SLIMELING_SPAWN_EGG.get());
                         CreativeModeTab.Output hallow = GroupItem.belongsTo("hallow_entity", output);
                         hallow.accept(SpawnEggItems.LUMINOUS_SLIME_SPAWN_EGG.get());
+                        hallow.accept(SpawnEggItems.HALLOW_GLARE_SPAWN_EGG.get());
                         hallow.accept(SpawnEggItems.PIXIE_SPAWN_EGG.get());
                         hallow.accept(SpawnEggItems.UNICORN_SPAWN_EGG.get());
                         hallow.accept(SpawnEggItems.GASTROPOD_SPAWN_EGG.get());
@@ -2322,6 +2324,8 @@ public final class ModTabs {
                         jungle.accept(SpawnEggItems.SPIKED_JUNGLE_SLIME_SPAWN_EGG.get());
                         jungle.accept(SpawnEggItems.JUNGLE_BAT_SPAWN_EGG.get());
                         jungle.accept(SpawnEggItems.DOCTOR_BONES_SPAWN_EGG.get());
+                        jungle.accept(SpawnEggItems.GLARE_SPAWN_EGG.get());
+                        jungle.accept(SpawnEggItems.PARROTERA_SPAWN_EGG.get());
                         jungle.accept(SpawnEggItems.HORNET_SPAWN_EGG.get());
                         jungle.accept(SpawnEggItems.MOSS_HORNET_SPAWN_EGG.get());
                         jungle.accept(SpawnEggItems.JUNGLE_CREEPER_SPAWN_EGG.get());
@@ -2349,6 +2353,13 @@ public final class ModTabs {
                         ice.accept(SpawnEggItems.ARMORED_VIKING_SPAWN_EGG.get());
                         ice.accept(SpawnEggItems.ICE_ELEMENTAL_SPAWN_EGG.get());
                         ice.accept(SpawnEggItems.ICY_MERMAN_SPAWN_EGG.get());
+                        ice.accept(SpawnEggItems.PIGRON_CORRUPTION_SPAWN_EGG.get());
+                        ice.accept(SpawnEggItems.PIGRON_CRIMSON_SPAWN_EGG.get());
+                        ice.accept(SpawnEggItems.PIGRON_HALLOW_SPAWN_EGG.get());
+                        ice.accept(SpawnEggItems.SNOW_BALLA_SPAWN_EGG.get());
+                        ice.accept(SpawnEggItems.MISTER_STABBY_SPAWN_EGG.get());
+                        ice.accept(SpawnEggItems.SNOWMAN_GANGSTA_SPAWN_EGG.get());
+                        ice.accept(SpawnEggItems.ICE_MELON_GOLEM_SPAWN_EGG.get());
                         ice.accept(SpawnEggItems.ICE_GOLEM_SPAWN_EGG.get());
                         ice.accept(SpawnEggItems.SNOW_FLINX_SPAWN_EGG.get());
                         ice.accept(SpawnEggItems.UNDEAD_VIKING_SPAWN_EGG.get());
@@ -2359,6 +2370,8 @@ public final class ModTabs {
                         forest.accept(SpawnEggItems.GREEN_SLIME_SPAWN_EGG.get());
                         forest.accept(SpawnEggItems.PINK_SLIME_SPAWN_EGG.get());
                         forest.accept(SpawnEggItems.GOLDEN_SLIME_SPAWN_EGG.get());
+                        forest.accept(SpawnEggItems.WANDERING_EYE_SPAWN_EGG.get());
+                        forest.accept(SpawnEggItems.BLAST_SPIRIT_SPAWN_EGG.get());
                         forest.accept(SpawnEggItems.DEMON_EYE_SPAWN_EGG.get());
                         forest.accept(SpawnEggItems.POSSESS_ARMOR_SPAWN_EGG.get());
                         forest.accept(SpawnEggItems.WEREWOLF_SPAWN_EGG.get());
@@ -2529,6 +2542,9 @@ public final class ModTabs {
                         blood_moon.accept(SpawnEggItems.THE_BRIDE_SPAWN_EGG.get());
                         blood_moon.accept(SpawnEggItems.ZOMBIE_MERMAN_SPAWN_EGG.get());
                         blood_moon.accept(SpawnEggItems.WANDERING_EYE_FISH_SPAWN_EGG.get());
+                        blood_moon.accept(SpawnEggItems.BLOOD_SQUID_SPAWN_EGG.get());
+                        blood_moon.accept(SpawnEggItems.DREADNAUTILUS_SPAWN_EGG.get());
+                        blood_moon.accept(SpawnEggItems.HEMOGOBLIN_SHARK_SPAWN_EGG.get());
                         blood_moon.accept(SpawnEggItems.CLOWN_SPAWN_EGG.get());
                         CreativeModeTab.Output insect = GroupItem.belongsTo("insect_entity", output);
                         insect.accept(SpawnEggItems.GLOWING_SNAIL_SPAWN_EGG.get());

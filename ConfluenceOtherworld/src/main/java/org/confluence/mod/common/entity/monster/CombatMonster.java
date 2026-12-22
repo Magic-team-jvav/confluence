@@ -18,6 +18,8 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
+import org.confluence.mod.common.entity.ai.bt.leaf.LookForwardWanderFlyAction;
 import org.confluence.mod.common.entity.projectile.FireworksRocketProjectile;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -61,14 +63,18 @@ public abstract class CombatMonster extends BaseMonster {
     /// 每刻只读取一次目标，观察和攻击共用通过校验的同一实体。
     private final class CombatCycle extends BTNode {
         private LivingEntity activeTarget;
+        private final BTNode wandering = new ConditionalSwitchNode(CombatMonster.this::isNoGravity,
+                new LookForwardWanderFlyAction(CombatMonster.this, 0.18, 0.0F), createDefaultIdleNode());
 
         @Override
         public BTStatus execute() {
             if (cooldown > 0) cooldown--;
             LivingEntity target = getTarget();
             if (target == null || target.isRemoved() || !target.isAlive() || target.level() != level() || !canAttack(target)) {
-                stop();
+                if (activeTarget != null) stop();
                 idle();
+                if (canWander()) return wandering.execute();
+                wandering.stop();
                 return BTStatus.RUNNING;
             }
             if (target != activeTarget) {
@@ -82,6 +88,7 @@ public abstract class CombatMonster extends BaseMonster {
 
         @Override
         public void stop() {
+            wandering.stop();
             if (activeTarget == null) return;
             activeTarget = null;
             stopCombat();
@@ -94,8 +101,12 @@ public abstract class CombatMonster extends BaseMonster {
         lowerWeapon();
     }
 
-    protected void idle() {
-        getNavigation().stop();
+    /// 处理脱战后的状态恢复，不接管导航。
+    protected void idle() {}
+
+    /// 栖息、引信和脱离方块等状态可以暂时禁止漫游。
+    protected boolean canWander() {
+        return true;
     }
 
     protected abstract void fight(LivingEntity target);

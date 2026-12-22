@@ -517,6 +517,7 @@
                     "parent": "arms",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 4,
                                 12,
@@ -685,6 +686,7 @@
                     "parent": "arms",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -6,
                                 12,
@@ -1257,6 +1259,7 @@
                             }
                         },
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -5.75,
                                 21,

@@ -39,6 +39,11 @@ public final class Vulture extends CombatMonster {
     }
 
     @Override
+    protected boolean canWander() {
+        return false;
+    }
+
+    @Override
     protected void fight(LivingEntity target) {
         Vec3 speed = getDeltaMovement();
         if (!isNoGravity()) {

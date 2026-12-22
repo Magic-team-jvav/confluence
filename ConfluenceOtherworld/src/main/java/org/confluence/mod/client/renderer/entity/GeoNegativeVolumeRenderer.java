@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.GeoNormalModel;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -133,9 +132,9 @@ public class GeoNegativeVolumeRenderer<T extends Entity & GeoEntity> extends Geo
     }
 
     @Override
-    public RenderType getRenderType(T animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        if (glowLayerAdded || hasNegativeCubes(animatable))
+    protected RenderType getVisibleRenderType(T entity, ResourceLocation texture, RenderType type, float partialTick) {
+        if (glowLayerAdded || hasNegativeCubes(entity))
             return ModRenderTypes.entityTranslucentCullOverlay(texture);
-        return super.getRenderType(animatable, texture, bufferSource, partialTick);
+        return type;
     }
 }

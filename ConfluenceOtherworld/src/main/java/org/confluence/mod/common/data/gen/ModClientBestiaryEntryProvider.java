@@ -276,6 +276,22 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 /// 毒金鱼
                 .add(MonsterEntities.DRIPPLER, builder -> builder.order(17100).rarity(2).background(BLOOD_MOON).filters(FilterEntry.SURFACE, FilterEntry.BLOOD_MOON, FilterEntry.NIGHTTIME))
                 /// 嗒嗒牙齿炸弹
+                .add(MonsterEntities.BLOOD_SQUID, builder -> builder.order(17500).rarity(4).background(BLOOD_MOON).filters(FilterEntry.BLOOD_MOON))
+                .add(MonsterEntities.DREADNAUTILUS, builder -> builder.order(17600).rarity(5).background(BLOOD_MOON).filters(FilterEntry.BLOOD_MOON))
+                .add(MonsterEntities.HEMOGOBLIN_SHARK, builder -> builder.order(17400).rarity(4).background(BLOOD_MOON).filters(FilterEntry.BLOOD_MOON))
+                .add(MonsterEntities.WANDERING_EYE, builder -> builder.order(18250).rarity(4).background(SURFACE_MOON).filters(FilterEntry.NIGHTTIME))
+                .add(MonsterEntities.PIGRON_CORRUPTION, builder -> builder.order(23110).rarity(4).background(UNDERGROUND_SNOW).filters(FilterEntry.ICE))
+                .add(MonsterEntities.PIGRON_CRIMSON, builder -> builder.order(23120).rarity(4).background(UNDERGROUND_SNOW).filters(FilterEntry.ICE))
+                .add(MonsterEntities.PIGRON_HALLOW, builder -> builder.order(23130).rarity(4).background(UNDERGROUND_SNOW).filters(FilterEntry.ICE))
+                .add(MonsterEntities.SNOW_BALLA, builder -> builder.order(40110).rarity(3).background(SNOW).filters(FilterEntry.FROST_LEGION))
+                .add(MonsterEntities.MISTER_STABBY, builder -> builder.order(40120).rarity(3).background(SNOW).filters(FilterEntry.FROST_LEGION))
+                .add(MonsterEntities.SNOWMAN_GANGSTA, builder -> builder.order(40130).rarity(3).background(SNOW).filters(FilterEntry.FROST_LEGION))
+                .add(MonsterEntities.GLARE, builder -> builder.order(69200).rarity(3).background(THE_JUNGLE).filters(FilterEntry.THE_JUNGLE))
+                .add(MonsterEntities.HALLOW_GLARE, builder -> builder.order(69300).rarity(3).background(SURFACE_SUN).filters(FilterEntry.THE_HALLOW))
+                .add(MonsterEntities.BLAST_SPIRIT, builder -> builder.order(69400).rarity(3).background(SURFACE_MOON).filters(FilterEntry.NIGHTTIME))
+                .add(MonsterEntities.ICE_MELON_GOLEM, builder -> builder.order(69500).rarity(3).background(SNOW).filters(FilterEntry.SNOW))
+                .add(MonsterEntities.PARROTERA, builder -> builder.order(69600).rarity(3).background(THE_JUNGLE).filters(FilterEntry.THE_JUNGLE))
+                .add(MonsterEntities.EBONY_LORD, builder -> builder.order(69700).rarity(3).background(SURFACE_MOON).filters(FilterEntry.THE_CORRUPTION))
                 .add(MonsterEntities.WANDERING_EYE_FISH, builder -> builder.order(17300).rarity(4).background(BLOOD_MOON).filters(FilterEntry.SURFACE, FilterEntry.BLOOD_MOON, FilterEntry.NIGHTTIME))
                 /// 血浆哥布林鲨鱼
                 /// 恐惧鹦鹉螺

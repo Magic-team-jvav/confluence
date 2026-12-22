@@ -1,6 +1,5 @@
 package org.confluence.mod.client.renderer.entity;
 
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -8,7 +7,6 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.BrainDissolveTexture;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.common.entity.boss.BrainOfCthulhu;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.util.Color;
 
 /// 克苏鲁之脑专用的淡入淡出渲染器。
@@ -21,7 +19,7 @@ public final class BrainOfCthulhuRenderer extends BossGeoRenderer<BrainOfCthulhu
     }
 
     @Override
-    public RenderType getRenderType(BrainOfCthulhu brain, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    protected RenderType getVisibleRenderType(BrainOfCthulhu brain, ResourceLocation texture, RenderType type, float partialTick) {
         return ModRenderTypes.entityTranslucentCullOverlay(BrainDissolveTexture.texture(texture, brain.getFadeProgress(partialTick)));
     }
 

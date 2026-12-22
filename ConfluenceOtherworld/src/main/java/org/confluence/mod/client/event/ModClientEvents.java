@@ -125,6 +125,7 @@ import org.confluence.mod.common.block.functional.crafting.CookingPotBlock;
 import org.confluence.mod.common.data.LucyTheAxeDialogCategory;
 import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.animal.Fairy;
+import org.confluence.mod.common.entity.boss.EyeOfCthulhu;
 import org.confluence.mod.common.entity.minecart.BaseMinecartEntity;
 import org.confluence.mod.common.entity.monster.*;
 import org.confluence.mod.common.entity.projectile.MonsterLaser;
@@ -402,6 +403,32 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.SKELETON_SNIPER.get(), c -> new GeoNormalRenderer<>(c, new DungeonGunnerModel(c, MonsterEntities.SKELETON_SNIPER.getId())));
         event.registerEntityRenderer(MonsterEntities.TACTICAL_SKELETON.get(), c -> new GeoNormalRenderer<>(c, new DungeonGunnerModel(c, MonsterEntities.TACTICAL_SKELETON.getId())));
         event.registerEntityRenderer(MonsterEntities.SKELETON_COMMANDO.get(), c -> new GeoNormalRenderer<>(c, new DungeonGunnerModel(c, MonsterEntities.SKELETON_COMMANDO.getId())));
+        event.registerEntityRenderer(MonsterEntities.BLOOD_SQUID.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.BLOOD_SQUID.getId())));
+        event.registerEntityRenderer(MonsterEntities.DREADNAUTILUS.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.DREADNAUTILUS.getId()), false, 0.85F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.HEMOGOBLIN_SHARK.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.HEMOGOBLIN_SHARK.getId())));
+        event.registerEntityRenderer(MonsterEntities.WANDERING_EYE.get(), c -> new GeoNormalRenderer<>(c, new WanderingEyeModel(), true, 1.0F, 0.0F));
+        event.registerEntityRenderer(MonsterEntities.PIGRON_CORRUPTION.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.PIGRON_CORRUPTION.getId(), Confluence.asResource("pigron"))));
+        event.registerEntityRenderer(MonsterEntities.PIGRON_CRIMSON.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.PIGRON_CRIMSON.getId(), Confluence.asResource("pigron"))));
+        event.registerEntityRenderer(MonsterEntities.PIGRON_HALLOW.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.PIGRON_HALLOW.getId(), Confluence.asResource("pigron"))));
+        event.registerEntityRenderer(MonsterEntities.SNOW_BALLA.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.SNOW_BALLA.getId())));
+        event.registerEntityRenderer(MonsterEntities.MISTER_STABBY.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.MISTER_STABBY.getId())));
+        event.registerEntityRenderer(MonsterEntities.SNOWMAN_GANGSTA.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.SNOWMAN_GANGSTA.getId())));
+        event.registerEntityRenderer(MonsterEntities.GLARE.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.GLARE.getId())));
+        event.registerEntityRenderer(MonsterEntities.HALLOW_GLARE.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.HALLOW_GLARE.getId())));
+        event.registerEntityRenderer(MonsterEntities.BLAST_SPIRIT.get(), c -> new GeoNormalRenderer<BlastSpirit>(c, new CreatureModel<>(MonsterEntities.BLAST_SPIRIT.getId())).withEmissiveCull());
+        event.registerEntityRenderer(MonsterEntities.ICE_MELON_GOLEM.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.ICE_MELON_GOLEM.getId())));
+        event.registerEntityRenderer(MonsterEntities.PARROTERA.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.PARROTERA.getId())));
+        event.registerEntityRenderer(MonsterEntities.EBONY_LORD.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.EBONY_LORD.getId()), true, EbonyLord.MODEL_SCALE, 0.0F));
+        event.registerEntityRenderer(BLOOD_SHOT.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(LEGION_SNOWBALL.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(LEGION_BULLET.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(BLAST_BOLT.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(GLARE_CRYSTAL.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(MELON_ICE_BALL.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(PLANTERA_BUD.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(BUD_PETAL.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(BUD_THORN.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(MonsterEntities.EBONY_LORD_SEGMENT.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.EBONY_LORD_SEGMENT.getId()), true, EbonyLord.MODEL_SCALE, 0.0F));
         event.registerEntityRenderer(MonsterEntities.LIBRARIAN_SKELETON.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.LIBRARIAN_SKELETON.getId())));
         event.registerEntityRenderer(MonsterEntities.TORTURED_SOUL.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.TORTURED_SOUL.getId())));
         event.registerEntityRenderer(MonsterEntities.GLIDER.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.GLIDER.getId())));
@@ -750,7 +777,9 @@ public final class ModClientEvents {
         event.registerEntityRenderer(BossEntities.KING_SLIME.get(), KingSlimeRenderer::new);
         event.registerEntityRenderer(BossEntities.CROWN_OF_KING_SLIME_MODEL.get(), CrownOfKingSlimeModelRenderer::new);
 
-        event.registerEntityRenderer(BossEntities.EYE_OF_CTHULHU.get(), EyeOfCthulhuRenderer::new);
+        event.registerEntityRenderer(BossEntities.EYE_OF_CTHULHU.get(), context ->
+                new BossGeoRenderer<EyeOfCthulhu>(context, Confluence.asResource("boss/eye_of_cthulhu"), true, 1.0F, 1.5F)
+                        .withAfterimages(EyeOfCthulhu::shouldLeaveAfterimage, 1.25, 8, 16, 0.5F));
         event.registerEntityRenderer(BossEntities.SERVANT_OF_CTHULHU.get(), c -> new BossGeoRenderer<>(c, Confluence.asResource("servant_of_cthulhu")));
 
         event.registerEntityRenderer(BossEntities.EATER_OF_WORLDS_SEGMENT.get(), BossWormPartRenderer::new);
@@ -842,10 +871,10 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.SNOW_FLINX.get(), SnowFlinxMonsterRenderer::new);
         event.registerEntityRenderer(MonsterEntities.BASILISK.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.BASILISK.getId(), false)));
         event.registerEntityRenderer(MonsterEntities.BLOOD_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new GeoNormalModel<>(MonsterEntities.BLOOD_ZOMBIE.getId(), false)));
-        event.registerEntityRenderer(MonsterEntities.MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.MUMMY.getId(), "RightArm", "LeftArm")).withCutout());
-        event.registerEntityRenderer(MonsterEntities.DARK_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.DARK_MUMMY.getId(), "RightArm", "LeftArm")).withCutout());
-        event.registerEntityRenderer(MonsterEntities.BLOOD_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.BLOOD_MUMMY.getId(), "RightArm", "LeftArm")).withCutout());
-        event.registerEntityRenderer(MonsterEntities.LIGHT_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.LIGHT_MUMMY.getId(), "RightArm", "LeftArm")).withCutout());
+        event.registerEntityRenderer(MonsterEntities.MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.MUMMY.getId(), "RightArm", "LeftArm")));
+        event.registerEntityRenderer(MonsterEntities.DARK_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.DARK_MUMMY.getId(), "RightArm", "LeftArm")));
+        event.registerEntityRenderer(MonsterEntities.BLOOD_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.BLOOD_MUMMY.getId(), "RightArm", "LeftArm")));
+        event.registerEntityRenderer(MonsterEntities.LIGHT_MUMMY.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.LIGHT_MUMMY.getId(), "RightArm", "LeftArm")));
         event.registerEntityRenderer(MonsterEntities.DARK_LAMIA.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.DARK_LAMIA.getId(), "right_arm", "left_arm")));
         event.registerEntityRenderer(MonsterEntities.LIGHT_LAMIA.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.LIGHT_LAMIA.getId(), "right_arm", "left_arm")));
         event.registerEntityRenderer(MonsterEntities.GHOUL.get(), c -> new GeoNormalRenderer<>(c, new ContactHumanoidGeoModel<>(MonsterEntities.GHOUL.getId(), "hand_right", "hand_left")));

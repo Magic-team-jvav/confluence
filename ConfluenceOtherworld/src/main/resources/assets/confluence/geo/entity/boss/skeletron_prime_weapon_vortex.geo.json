@@ -1735,6 +1735,7 @@
                     "parent": "group_33",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -2.5,
                                 -1.5,
@@ -1998,6 +1999,7 @@
                     "parent": "group_33",
                     "cubes": [
                         {
+                            "inflate": 0.03125,
                             "origin": [
                                 -2.5,
                                 -1.5,
@@ -2261,6 +2263,7 @@
                     "parent": "group_33",
                     "cubes": [
                         {
+                            "inflate": 0.046875,
                             "origin": [
                                 -2.5,
                                 -1.5,

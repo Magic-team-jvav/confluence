@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
@@ -26,15 +27,21 @@ import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.data.AnglerQuestLoader;
 import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.entity.fishing.FishingSession;
+import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModLootTables;
+import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.ModBlocks;
+import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.item.fishing.AbstractFishingPole;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.PlayerUtils;
+import org.confluence.terra_curio.util.TCUtils;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public interface IFishingHook extends ILibExtraSyncedData<FishingHook> {
     /// 达到最大上钩加速的渔力，金钓竿基础值即为 50。
@@ -106,6 +113,24 @@ public interface IFishingHook extends ILibExtraSyncedData<FishingHook> {
         if (fluidState.is(Tags.Fluids.HONEY)) return ModLootTables.FISHING_HONEY;
         if (self.getType() == EntityType.FISHING_BOBBER) return original;
         return ModLootTables.FISHING;
+    }
+
+    /// 服务端在收竿事件通过后结算普通咬钩。任务鱼保留原物品，捕获生物时跳过物品和经验生成。
+    ///
+    /// @param hook    本次收竿的浮标
+    /// @param player  浮标所属玩家
+    /// @param drops   原版即将发放的实际渔获
+    /// @param session 本次抛竿会话，其他模组的浮标可能没有会话
+    /// @return 是否继续原版物品结算。断线或已捕获生物时返回 false
+    static boolean settleCatch(FishingHook hook, ServerPlayer player, List<ItemStack> drops, @Nullable FishingSession session) {
+        if (!TCUtils.hasType(player, AccessoryItems.HIGH$TEST$FISHING$LINE) && player.getRandom().nextInt(7) == 0) {
+            player.level().playSound(null, hook.blockPosition(), ModSoundEvents.DECOUPLING.get(), SoundSource.AMBIENT);
+            return false;
+        }
+        boolean questCatch = AnglerData.INSTANCE.hasValidQuest() && drops.stream().anyMatch(stack -> stack.is(AnglerData.INSTANCE.getQuestFish()));
+        boolean caughtMob = !questCatch && BloodMoonGameEvent.INSTANCE.tryCatchMob(player, hook, session);
+        if (session != null && (caughtMob || !drops.isEmpty())) session.consumeBait(player);
+        return !caughtMob;
     }
 
     /// 任务鱼成功即返回，之后才抽宝匣；失败不记录任何“已捕获”状态，后续每竿仍可重试。

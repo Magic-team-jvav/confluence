@@ -373,6 +373,15 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<DesertSpiritCurse>> DESERT_SPIRIT_CURSE = register("desert_spirit_curse", "沙漠幽魂的诅咒", id -> EntityType.Builder.of(DesertSpiritCurse::new, MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<HostileDemonScytheProjectile>> HOSTILE_DEMON_SCYTHE = register("hostile_demon_scythe_projectile", "敌对恶魔镰刀射弹", id -> EntityType.Builder.of(HostileDemonScytheProjectile::new, MobCategory.MISC).sized(1.5F, 1.5F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<PaladinHammerProjectile>> PALADIN_HAMMER_PROJECTILE = register("paladin_hammer_projectile", "圣骑士重锤弹幕", id -> EntityType.Builder.of(PaladinHammerProjectile::new, MobCategory.MISC).sized(0.9F, 0.9F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> BLOOD_SHOT = register("blood_shot", "血弹", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> LEGION_SNOWBALL = register("legion_snowball", "军团雪球", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> LEGION_BULLET = register("legion_bullet", "雪人子弹", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> BLAST_BOLT = register("blast_bolt", "爆破弹", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> GLARE_CRYSTAL = register("glare_crystal", "追踪水晶", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> MELON_ICE_BALL = register("melon_ice_ball", "冰傀儡冰球", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> PLANTERA_BUD = register("plantera_bud", "世纪使者花苞", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> BUD_PETAL = register("bud_petal", "花苞花瓣", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CreatureShot>> BUD_THORN = register("bud_thorn", "花苞刺球", id -> EntityType.Builder.of(CreatureShot::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<LibrarianBook>> LIBRARIAN_BOOK = register("librarian_book", "魔法飞书", id -> EntityType.Builder.of(LibrarianBook::new, MobCategory.MISC).sized(0.35F, 0.35F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonShot>> DUNGEON_BULLET = register("dungeon_bullet", "地牢子弹", id -> EntityType.Builder.of(DungeonShot::new, MobCategory.MISC).sized(0.15F, 0.15F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonShot>> DUNGEON_ROCKET = register("dungeon_rocket", "地牢火箭", id -> EntityType.Builder.of(DungeonShot::new, MobCategory.MISC).sized(0.35F, 0.35F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
@@ -411,30 +420,30 @@ public final class ModEntities {
             AbstractMountEntity.factory(RideableUnicornMountEntity::new, new RideableUnicornMountEntity.Balance(
                     new AbstractMountEntity.Motion(1.1, 0.0155, 0.08, 0.2F), 0.9, 1.25, 0.92, 60F,
                     0.4F, 18F, 45F, 0.3F, 0.3F
-            )), MobCategory.MISC).sized(1.2F, 1.6F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+            )), MobCategory.MISC).sized(1.2F, 1.6F).passengerAttachments(1.65F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<RideableLavaSharkMountEntity>> RIDEABLE_LAVA_SHARK = register("rideable_lava_shark", "岩浆鲨坐骑", id -> EntityType.Builder.<RideableLavaSharkMountEntity>of(
             AbstractMountEntity.factory(RideableLavaSharkMountEntity::new, new RideableLavaSharkMountEntity.Balance(
                     new AbstractMountEntity.Motion(0.2, 0.05, 0.08, 0F), 1.3, 0.2, 0.5, -0.2
-            )), MobCategory.MISC).sized(1.5F, 0.8F).fireImmune().clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+            )), MobCategory.MISC).sized(1.5F, 0.8F).fireImmune().passengerAttachments(1.05F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<RideableSlimeMountEntity>> RIDEABLE_SLIME = register("rideable_slime", "史莱姆坐骑", id -> EntityType.Builder.<RideableSlimeMountEntity>of(
             AbstractMountEntity.factory(RideableSlimeMountEntity::new, new RideableSlimeMountEntity.Balance(
                     new AbstractMountEntity.Motion(0.367, 0.12, 0.12, 0.5F), 2.18, 40F, 10F, 0.5, 0.5
-            )), MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+            )), MobCategory.MISC).sized(0.5F, 0.5F).passengerAttachments(0.825F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<RideableBeeMountEntity>> RIDEABLE_BEE = register("rideable_bee", "蜜蜂坐骑", id -> EntityType.Builder.<RideableBeeMountEntity>of(
             AbstractMountEntity.factory(RideableBeeMountEntity::new, new RideableBeeMountEntity.Balance(
                     new AbstractMountEntity.Motion(0.183, 0.09, 0.03, 0F), 0.55, 0.727, 0.035, 214, 54,
                     0.1, 0.4, 12, 7
-            )), MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+            )), MobCategory.MISC).sized(0.5F, 0.5F).passengerAttachments(0.825F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<RideableGliderMountEntity>> RIDEABLE_GLIDER = register("rideable_glider", "滑行怪坐骑", id -> EntityType.Builder.<RideableGliderMountEntity>of(
+    public static final DeferredHolder<EntityType<?>, EntityType<RideableGliderMountEntity>> RIDEABLE_GLIDER = register("rideable_glider", "滑行怪坐骑", id -> EntityType.Builder.of(
                     AbstractMountEntity.factory(RideableGliderMountEntity::new, new AbstractMountEntity.Motion(0.7, 0.035, 0.08, 0.2F)), MobCategory.MISC)
-            .sized(1.5F, 1.2F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+            .sized(1.5F, 1.2F).passengerAttachments(11 / 16F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<RideableBasiliskMountEntity>> RIDEABLE_BASILISK = register("rideable_basilisk", "蛇蜥怪坐骑", id -> EntityType.Builder.<RideableBasiliskMountEntity>of(
                     AbstractMountEntity.factory(RideableBasiliskMountEntity::new, new ChargingMountEntity.Balance(
                             new AbstractMountEntity.Motion(0.8, 0.025, 0.08, 0.2F), 0.9, 1.1, 0.4, 90F,
                             0.4F, 18F, 45F, 0.3F, 0.3F
                     )), MobCategory.MISC)
-            .sized(1.5F, 1.2F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+            .sized(1.5F, 1.2F).passengerAttachments(16.5F / 16F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<GeomancerPillar>> GEOMANCER_PILLAR = register("geomancer_pillar", "地卜师石柱", id -> EntityType.Builder.of(GeomancerPillar::new, MobCategory.MISC)
             .sized(14 / 16F, 50 / 16F).clientTrackingRange(8).noSummon().noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<MonsterStreamProjectile>> HOSTILE_ICHOR_STREAM = register("hostile_ichor_stream", "敌怪灵液流", id -> EntityType.Builder.of(MonsterStreamProjectile::new, MobCategory.MISC)

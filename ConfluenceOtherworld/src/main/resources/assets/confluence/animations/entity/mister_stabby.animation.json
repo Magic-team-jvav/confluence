@@ -1,0 +1,25 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "attack": {
+            "loop": false,
+            "animation_length": 0.16,
+            "bones": {
+                "arm4": {
+                    "rotation": {
+                        "0": [
+                            -0.0,
+                            -0.0,
+                            80.0
+                        ],
+                        "0.16": [
+                            -0.0,
+                            -72.5,
+                            80.0
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

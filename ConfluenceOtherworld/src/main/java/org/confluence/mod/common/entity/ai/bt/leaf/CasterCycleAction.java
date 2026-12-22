@@ -68,13 +68,6 @@ public final class CasterCycleAction extends BTNode {
     public BTStatus execute() {
         LivingEntity target = caster.getTarget();
         if (target == null || !target.isAlive() || !caster.canAttack(target)) {
-            removeBattleRange();
-            phase = timing.cycleTicks();
-            lastCastPhase = phase;
-            cancelCast();
-            hurtPauseTicks = 0;
-            initialTeleportTicks = timing.initialTeleportTicks();
-            needsInitialTeleport = true;
             return BTStatus.FAILURE;
         }
 
@@ -127,7 +120,12 @@ public final class CasterCycleAction extends BTNode {
     @Override
     public void stop() {
         removeBattleRange();
+        phase = timing.cycleTicks();
+        lastCastPhase = phase;
         cancelCast();
+        hurtPauseTicks = 0;
+        initialTeleportTicks = timing.initialTeleportTicks();
+        needsInitialTeleport = true;
     }
 
     /// 按具体法师的受击响应中断当前施法；共用的施法节奏数值保持不变。

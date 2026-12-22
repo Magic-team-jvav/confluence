@@ -37,16 +37,11 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.List;
 import java.util.function.IntFunction;
 
 public class EyeOfCthulhu extends BaseBoss {
     public static final ResourceLocation TRANSITION_BAR = Confluence.asResource("eye_of_cthulhu_transition");
     public static final ResourceLocation PHASE_TWO_BAR = Confluence.asResource("eye_of_cthulhu_phase2");
-    public static final int AFTERIMAGE_LIFETIME_TICKS = 16;
-    private static final int AFTERIMAGE_INTERVAL_TICKS = 2;
 
     private static final EntityDataAccessor<Integer> DATA_COMBAT_STATE = SynchedEntityData.defineId(EyeOfCthulhu.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_COMBAT_STAGE = SynchedEntityData.defineId(EyeOfCthulhu.class, EntityDataSerializers.INT);
@@ -70,7 +65,6 @@ public class EyeOfCthulhu extends BaseBoss {
     private static final double TRANSFORM_MOMENTUM = 0.72;
     private static final double DASH_RECOVERY_MOMENTUM = 0.65;
 
-    private final Deque<AfterimageSnapshot> afterimages = new ArrayDeque<>();
     private final Balance balance = bossBalance(Balance.class);
     private int stateTicks;
     private int dashTicks;
@@ -96,7 +90,6 @@ public class EyeOfCthulhu extends BaseBoss {
             return;
         }
         if (level().isClientSide) {
-            tickAfterimages();
             if (getCombatState() == CombatState.LEAVING) faceSkyward();
             return;
         }
@@ -151,8 +144,9 @@ public class EyeOfCthulhu extends BaseBoss {
         return entityData.get(DATA_COMBAT_STAGE);
     }
 
-    public List<AfterimageSnapshot> getAfterimageSnapshots() {
-        return List.copyOf(afterimages);
+    /// 二阶段低生命值冲刺时留下残影，采样与消退由客户端负责。
+    public boolean shouldLeaveAfterimage() {
+        return getCombatStage() == 2 && getCombatState() == CombatState.DASHING && getHealth() / getMaxHealth() < 0.30F;
     }
 
     @Override
@@ -463,18 +457,6 @@ public class EyeOfCthulhu extends BaseBoss {
         if (!level().isClientSide) updateCombatAttributes();
     }
 
-    private void tickAfterimages() {
-        while (!afterimages.isEmpty() && tickCount - afterimages.peekFirst().tick() >= AFTERIMAGE_LIFETIME_TICKS) {
-            afterimages.removeFirst();
-        }
-        boolean enabled = getCombatStage() == 2
-                && getCombatState() == CombatState.DASHING
-                && getHealth() / getMaxHealth() < 0.30F;
-        if (enabled && tickCount % AFTERIMAGE_INTERVAL_TICKS == 0) {
-            afterimages.addLast(new AfterimageSnapshot(position(), getXRot(), yBodyRot, tickCount));
-        }
-    }
-
     private RawAnimation animationForCurrentState() {
         return switch (getCombatState()) {
             case TRANSFORMING -> TRANSFORM;
@@ -513,8 +495,6 @@ public class EyeOfCthulhu extends BaseBoss {
             return BY_ID.apply(ordinal);
         }
     }
-
-    public record AfterimageSnapshot(Vec3 position, float xRot, float yRot, int tick) {}
 
     /// @param phaseOneStareTicks      一阶段悬停注视的时长，单位为游戏刻。
     /// @param phaseOneWindupTicks     一阶段冲刺前的蓄力时间，单位为刻。

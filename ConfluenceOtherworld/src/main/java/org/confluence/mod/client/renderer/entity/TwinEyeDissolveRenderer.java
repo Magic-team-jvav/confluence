@@ -22,6 +22,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import software.bernie.geckolib.cache.object.*;
 import software.bernie.geckolib.util.RenderUtils;
 
 import java.util.HashMap;

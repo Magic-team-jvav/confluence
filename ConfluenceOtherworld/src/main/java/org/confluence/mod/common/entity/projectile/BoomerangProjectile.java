@@ -7,6 +7,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -15,14 +16,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.item.boomerang.BoomerangItem;
+import org.confluence.mod.common.item.boomerang.LogBreakingBoomerangItem;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4x3f;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
@@ -164,11 +172,11 @@ public class BoomerangProjectile extends Projectile {
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
-        if (!isReturning() && getWeapon().getItem() instanceof BoomerangItem boomerang && boomerang.breaksLogs(getWeapon())) {
-            BlockPos pos = result.getBlockPos();
-            if (level().getBlockState(pos).is(BlockTags.LOGS) && !level().isClientSide) {
-                level().destroyBlock(pos, true, getOwner());
-            }
+        BlockPos pos = result.getBlockPos();
+        if (!isReturning() && getWeapon().getItem() instanceof LogBreakingBoomerangItem && hasOffhandAxe()
+                && level().getBlockState(pos).is(BlockTags.LOGS) && getOwner() instanceof Player player
+                && !level().isClientSide && player.mayBuild() && level().mayInteract(player, pos)) {
+            level().destroyBlock(pos, true, player);
         }
         if (!isReturning()) {
             playSound(SoundEvents.WOOD_HIT, 0.5F, 1.35F);
@@ -195,6 +203,17 @@ public class BoomerangProjectile extends Projectile {
         } else if (passThroughBlocks) {
             hit = ProjectileUtil.getEntityHitResult(level(), this, start, start.add(velocity),
                     getBoundingBox().expandTowards(velocity).inflate(1.0), this::canHitEntity);
+        } else if (passesThroughLogs()) {
+            Vec3 end = start.add(velocity);
+            BlockHitResult block = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this) {
+                @Override
+                public VoxelShape getBlockShape(BlockState state, BlockGetter level, BlockPos pos) {
+                    return state.is(BlockTags.LOGS) ? Shapes.empty() : super.getBlockShape(state, level, pos);
+                }
+            });
+            EntityHitResult entity = ProjectileUtil.getEntityHitResult(level(), this, start, block.getLocation(),
+                    getBoundingBox().expandTowards(velocity).inflate(1.0), this::canHitEntity);
+            hit = entity == null ? block : entity;
         } else {
             hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         }
@@ -241,6 +260,16 @@ public class BoomerangProjectile extends Projectile {
         this.runeEmitter = emitter;
     }
 
+    private boolean passesThroughLogs() {
+        return getWeapon().getItem() instanceof LogBreakingBoomerangItem && (isReturning() || !hasOffhandAxe());
+    }
+
+    private boolean hasOffhandAxe() {
+        if (!(getOwner() instanceof Player player)) return false;
+        ItemStack offhand = player.getOffhandItem();
+        return offhand.is(ItemTags.AXES) || offhand.canPerformAction(ItemAbilities.AXE_DIG);
+    }
+
     private @Nullable HitResult traceBoundingBox(Vec3 start, Vec3 velocity, boolean passThroughBlocks) {
         AABB swept = getBoundingBox().expandTowards(velocity);
         Vec3 end = start.add(velocity);
@@ -266,6 +295,7 @@ public class BoomerangProjectile extends Projectile {
         CollisionContext context = CollisionContext.of(this);
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(swept.minX, swept.minY - 1.0, swept.minZ),
                 BlockPos.containing(swept.maxX, swept.maxY, swept.maxZ))) {
+            if (passesThroughLogs() && level().getBlockState(pos).is(BlockTags.LOGS)) continue;
             var boxes = level().getBlockState(pos).getCollisionShape(level(), pos, context).toAabbs();
             if (boxes.isEmpty()) continue;
             BlockHitResult hit = AABB.clip(boxes.stream().map(this::expandForProjectile).toList(), start, end, pos.immutable());

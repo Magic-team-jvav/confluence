@@ -6,13 +6,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.client.model.entity.GeoNormalModel;
 import org.confluence.mod.client.renderer.entity.GeoNegativeVolumeRenderer;
 import org.confluence.mod.common.entity.projectile.mana.MagicDaggerProjectile;
 
 public class MagicDaggerRenderer extends GeoNegativeVolumeRenderer<MagicDaggerProjectile> {
     public MagicDaggerRenderer(EntityRendererProvider.Context context) {
         // 魔法飞刀的实体注册名不含 projectile，而资源文件名包含该后缀。
-        super(context, Confluence.asResource("magic_dagger_projectile"));
+        super(context, new GeoNormalModel<>(Confluence.asResource("magic_dagger_projectile"), true, Confluence.asResource("magic_dagger_projectile").withPrefix("projectile/")));
     }
 
     @Override

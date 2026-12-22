@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.client.model.entity.GeoNormalModel;
 import org.confluence.mod.common.entity.monster.TheHungry;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -33,7 +34,7 @@ public final class HungryRenderer<T extends TheHungry> extends GeoNormalRenderer
     }
 
     public HungryRenderer(EntityRendererProvider.Context context) {
-        super(context, Confluence.asResource("the_hungry"), true, 1.0F, 0.0F);
+        super(context, new GeoNormalModel<>(Confluence.asResource("the_hungry"), true, Confluence.asResource("the_hungry").withPrefix("boss/")), true, 1.0F, 0.0F);
     }
 
     @Override

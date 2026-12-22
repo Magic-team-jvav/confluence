@@ -1,10 +1,12 @@
 package org.confluence.mod.mixin.client.renderer;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.world.entity.Entity;
+import org.confluence.mod.client.camera.EmpressOfLightCamera;
 import org.confluence.mod.client.camera.SceneCamera;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.worldgen.secret_seed.TheConstant;
@@ -14,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
@@ -40,6 +43,16 @@ public abstract class GameRendererMixin {
         if (ModSecretSeeds.THE_CONSTANT.match() && postEffect != null && TheConstant.POST_EFFECT.toString().equals(postEffect.getName())) {
             ci.cancel();
         }
+    }
+
+    @ModifyArg(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;resetProjectionMatrix(Lorg/joml/Matrix4f;)V"), index = 0)
+    private Matrix4f confluence$worldProjection(Matrix4f original) {
+        return EmpressOfLightCamera.projection(original, false);
+    }
+
+    @ModifyExpressionValue(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;getProjectionMatrix(D)Lorg/joml/Matrix4f;", ordinal = 1))
+    private Matrix4f confluence$cullingProjection(Matrix4f original) {
+        return EmpressOfLightCamera.projection(original, true);
     }
 
     @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)

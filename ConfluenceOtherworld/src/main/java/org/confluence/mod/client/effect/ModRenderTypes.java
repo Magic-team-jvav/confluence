@@ -122,6 +122,24 @@ public class ModRenderTypes extends RenderStateShard {
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
 
+    // 光之女皇的弹幕按场景深度分两次绘制，遮挡部分半透明显示。
+    private static ShaderInstance empressPrismShader;
+
+    public static void setEmpressPrismShader(ShaderInstance shader) {
+        empressPrismShader = shader;
+    }
+
+    public static final RenderType EMPRESS_PRISM = createPrism("confluence_empress_prism", LEQUAL_DEPTH_TEST);
+    public static final RenderType EMPRESS_PRISM_OCCLUDED = createPrism("confluence_empress_prism_occluded", GREATER_DEPTH_TEST);
+
+    private static RenderType createPrism(String name, DepthTestStateShard depth) {
+        return RenderType.create(name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 65536, false, false,
+                RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> empressPrismShader))
+                        .setDepthTestState(depth).setCullState(NO_CULL)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
+    }
+
     private static ShaderInstance primeVortexShader;
 
     public static void setPrimeVortexShader(ShaderInstance shader) {
@@ -207,6 +225,21 @@ public class ModRenderTypes extends RenderStateShard {
 
     public static RenderType entityNoShadeCull(ResourceLocation texture) {
         return ENTITY_NO_SHADE_CULL.apply(texture);
+    }
+
+    /// 仅含全透明和不透明像素的自发光模型。写入深度，保留面部贴片与主体之间的遮挡关系。
+    private static final Function<ResourceLocation, RenderType> ENTITY_EMISSIVE_CUTOUT = Util.memoize(texture ->
+            RenderType.create("confluence_entity_emissive_cutout", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                            .setTextureState(new TextureStateShard(texture, false, false))
+                            .setCullState(NO_CULL)
+                            .setWriteMaskState(COLOR_DEPTH_WRITE)
+                            .setOverlayState(OVERLAY)
+                            .createCompositeState(true)));
+
+    public static RenderType entityEmissiveCutout(ResourceLocation texture) {
+        return ENTITY_EMISSIVE_CUTOUT.apply(texture);
     }
 
     private static final Function<ResourceLocation, RenderType> ENTITY_EMISSIVE_CULL = Util.memoize(texture ->

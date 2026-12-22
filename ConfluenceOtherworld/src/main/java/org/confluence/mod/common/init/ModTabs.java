@@ -2624,6 +2624,7 @@ public final class ModTabs {
                         boss.accept(SpawnEggItems.QUEEN_SLIME_SPAWN_EGG.get());
                         boss.accept(SpawnEggItems.THE_DESTROYER_SPAWN_EGG.get());
                         boss.accept(SpawnEggItems.PLANTERA_SPAWN_EGG.get());
+                        boss.accept(SpawnEggItems.EMPRESS_OF_LIGHT_SPAWN_EGG.get());
                         boss.accept(SpawnEggItems.DUKE_FISHRON_SPAWN_EGG.get());
                         boss.accept(SpawnEggItems.LUNATIC_CULTIST_SPAWN_EGG.get());
                         CreativeModeTab.Output environment = GroupItem.belongsTo("environment_entity", output);
@@ -2634,6 +2635,7 @@ public final class ModTabs {
                         environment.accept(SpawnEggItems.FLESH_REAVER_SPAWN_EGG.get());
                         environment.accept(SpawnEggItems.CRYSTAL_THRESHER_SPAWN_EGG.get());
                         environment.accept(SpawnEggItems.ANGRY_NIMBUS_SPAWN_EGG.get());
+                        environment.accept(SpawnEggItems.GALE_SPAWN_EGG.get());
                         environment.accept(SpawnEggItems.FLYING_FISH_SPAWN_EGG.get());
                         environment.accept(SpawnEggItems.GHOST_SPAWN_EGG.get());
                         environment.accept(SpawnEggItems.METEOR_HEAD_SPAWN_EGG.get());

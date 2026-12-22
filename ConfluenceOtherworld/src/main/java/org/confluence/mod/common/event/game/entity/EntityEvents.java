@@ -6,6 +6,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -16,10 +17,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityMountEvent;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.*;
 import org.confluence.lib.api.entity.Boss;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
@@ -31,6 +29,7 @@ import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.data.map.GamePhase2AttributeModifiers;
 import org.confluence.mod.common.entity.boss.BossMultiplayerEnhancement;
 import org.confluence.mod.common.entity.boss.BossProjectileReflection;
+import org.confluence.mod.common.entity.monster.Gale;
 import org.confluence.mod.common.entity.monster.MonsterAttributeScaling;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.entity.projectile.FireworksRocketProjectile;
@@ -45,6 +44,13 @@ import org.jetbrains.annotations.Nullable;
 
 @EventBusSubscriber(modid = Confluence.MODID)
 public final class EntityEvents {
+    /// 服务端雷击时尝试转化两种风系生物，成功后取消原实体的雷击处理。
+    @SubscribeEvent
+    public static void entityStruckByLightning(EntityStruckByLightningEvent event) {
+        if (event.getEntity() instanceof Mob mob && Gale.transform(mob, null))
+            event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void projectileImpact(ProjectileImpactEvent event) {
         if (!event.isCanceled() && event.getRayTraceResult() instanceof EntityHitResult hit

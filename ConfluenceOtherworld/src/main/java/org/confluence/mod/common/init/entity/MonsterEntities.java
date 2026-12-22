@@ -1346,6 +1346,12 @@ public final class MonsterEntities {
                     .projectile(ModEntities.NIMBUS_RAIN, projectile -> projectile.damage(21))
                     .build());
 
+    /// 狂风人由雷暴融合或雷击转化生成。
+    public static final DeferredHolder<EntityType<?>, EntityType<Gale>> GALE = withAttributes(
+            registerEntity("gale", "狂风人", EntityType.Builder.of(Gale::new, MobCategory.MONSTER).sized(1.0F, 1.95F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(208).armor(14).armorToughness(6).armorPenetration(9).attackDamage(30)
+                    .knockbackResistance(0.8).movementSpeed(0.32).flyingSpeed(0.55).followRange(48).build());
+
     /// 暴风雪：冰雪巨人
     public static final DeferredHolder<EntityType<?>, EntityType<FrostFighter>> ICE_GOLEM = withAttributes(registerEntity("ice_golem", "冰雪巨人", EntityType.Builder.<FrostFighter>of((type, level) -> new FrostFighter(type, level, FrostFighter.Kind.GOLEM), MobCategory.MONSTER).sized(3F, 8.0F).clientTrackingRange(12)),
             () -> CreatureAttributeBuilder.creature().maxHealth(2080).armor(15).armorToughness(6).attackDamage(32).knockbackResistance(0.96).movementSpeed(0.2).followRange(48)

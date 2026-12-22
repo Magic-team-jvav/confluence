@@ -10,7 +10,9 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -19,9 +21,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.confluence.lib.util.LibClientUtils;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ArcSurgeVfx;
 import org.confluence.mod.client.effect.CameraShake;
 import org.confluence.mod.client.effect.EmpPulseRenderer;
@@ -53,6 +57,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.function.Supplier;
 
 public final class ClientUtils {
@@ -320,5 +325,21 @@ public final class ClientUtils {
         ModClientSetups.ENTITY_DISPLAY.clear();
         ClientSoulHandler.clearHudPlayers();
         OpalLightIntegration.clearWorld();
+    }
+
+    public static String enchantmentBookDescriptions(ItemStack stack) {
+        StringJoiner lines = new StringJoiner("\n");
+        for (var entry : stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
+            entry.getKey().unwrapKey().ifPresent(key -> appendEnchantmentDescription(lines, key.location(), entry.getIntValue()));
+        }
+        return lines.toString();
+    }
+
+    private static void appendEnchantmentDescription(StringJoiner lines, ResourceLocation id, int level) {
+        if (!Confluence.MODID.equals(id.getNamespace()) || level <= 0) return;
+        String key = "enchantment.confluence." + id.getPath() + ".desc";
+        String specific = key + "." + level;
+        if (I18n.exists(specific)) lines.add(I18n.get(specific));
+        else if (I18n.exists(key)) lines.add(I18n.get(key));
     }
 }

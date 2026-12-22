@@ -218,6 +218,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(MonsterEntities.TROPIC_SLIME, builder -> builder.order(13306).rarity(2).background(OCEAN).filters(FilterEntry.OCEAN,FilterEntry.DAYTIME))
                 .add(MonsterEntities.UMBRELLA_SLIME, builder -> builder.order(13700).rarity(2).background(SURFACE_RAIN).filters(FilterEntry.RAIN, FilterEntry.SURFACE))
                 .add(MonsterEntities.ANGRY_NIMBUS, builder -> builder.order(13900).rarity(3).background(SURFACE_RAIN).filters(FilterEntry.RAIN, FilterEntry.SURFACE))
+                .add(MonsterEntities.GALE, builder -> builder.order(13910).rarity(4).background(SURFACE_RAIN).filters(FilterEntry.RAIN, FilterEntry.SURFACE))
                 .add(MonsterEntities.FLYING_FISH, builder -> builder.order(13800).rarity(2).background(SURFACE_RAIN).filters(FilterEntry.SURFACE, FilterEntry.RAIN))
                 /// 愤怒雨云怪
                 .demonEyeVariant(DemonEye.Variant.DILATED, builder -> builder.order(13900).rarity(1).background(SURFACE_MOON).filters(FilterEntry.SURFACE, FilterEntry.NIGHTTIME))
@@ -740,7 +741,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(BossEntities.LUNATIC_CULTIST, builder -> builder.order(53700).rarity(4).background(THE_DUNGEON).filters(FilterEntry.BOSS_ENEMY, FilterEntry.THE_DUNGEON))
                 .add(BossEntities.PHANTASM_DRAGON, builder -> builder.order(54100).rarity(3).background(THE_DUNGEON).filters(FilterEntry.THE_DUNGEON))
                 .add(BossEntities.PLANTERA, builder -> builder.order(52600).rarity(4).background(UNDERGROUND_JUNGLE).filters(FilterEntry.BOSS_ENEMY, FilterEntry.UNDERGROUND_JUNGLE))
-                /// 光之女皇
+                .add(BossEntities.EMPRESS_OF_LIGHT, builder -> builder.order(52700).rarity(5).background(THE_HALLOW).filters(FilterEntry.BOSS_ENEMY, FilterEntry.THE_HALLOW))
                 /// 石巨人
                 /// 猪龙鱼公爵
                 /// 鲨鱼龙

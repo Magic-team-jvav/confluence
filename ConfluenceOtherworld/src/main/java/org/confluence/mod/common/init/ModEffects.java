@@ -119,6 +119,8 @@ public final class ModEffects {
     /// 烈性酸液：每秒 24 点伤害，毒液箭的第二段减益。
     public static final DeferredHolder<MobEffect, MobEffect> VENOM = registerEffectWithEnglishName("venom", "烈性酸液", "Venom", VenomEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> CURSED_INFERNO = registerEffect("cursed_inferno", "诅咒狱火", CursedInfernoEffect::new);
+    public static final DeferredHolder<MobEffect, LingeringWindEffect> LINGERING_WIND = registerEffect("lingering_wind", "滞留旋风", LingeringWindEffect::new);
+    public static final DeferredHolder<MobEffect, LingeringLightningEffect> LINGERING_LIGHTNING = registerEffect("lingering_lightning", "滞留雷电", LingeringLightningEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> SILENCED = registerEffect("silenced", "沉默", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0xFFFAFA));
     public static final DeferredHolder<MobEffect, MobEffect> CURSED = registerEffect("cursed", "诅咒", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x4F4F4F));
     public static final DeferredHolder<MobEffect, MobEffect> WITHERED_ARMOR = registerEffect("withered_armor", "枯萎盔甲", id -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0xE0EEE0)

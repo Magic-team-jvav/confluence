@@ -286,6 +286,14 @@ public final class ModSoundEvents {
     public static final DeferredHolder<SoundEvent, SoundEvent> DUKE_FISHRON_DEATH = register("duke_fishron_death"); // 猪龙鱼公爵：死亡
     public static final DeferredHolder<SoundEvent, SoundEvent> DUKE_FISHRON_FREE = register("duke_fishron_free"); // 猪龙鱼公爵：鸣叫
     public static final DeferredHolder<SoundEvent, SoundEvent> DUKE_FISHRON_HURT = register("duke_fishron_hurt"); // 猪龙鱼公爵：受伤
+    // 光之女皇各技能独立选音，按 Item159 至 Item165 排列。
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_SUN = register("empress_of_light_sun");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_DASH = register("empress_of_light_dash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_SUMMON = register("empress_of_light_summon");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_LANCE = register("empress_of_light_lance");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_RAINBOW = register("empress_of_light_rainbow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_BOLT = register("empress_of_light_bolt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_SPIRAL = register("empress_of_light_spiral");
     public static final DeferredHolder<SoundEvent, SoundEvent> EMPRESS_OF_LIGHT_DEATH = register("empress_of_light_death"); // 光之女皇：死亡
     public static final DeferredHolder<SoundEvent, SoundEvent> FEMALE_HIT = register("female_hit"); // 女玩家：受伤（3 个变体）
     public static final DeferredHolder<SoundEvent, SoundEvent> FLYING_SNAKE_DEATH = register("flying_snake_death"); // 飞蛇：死亡

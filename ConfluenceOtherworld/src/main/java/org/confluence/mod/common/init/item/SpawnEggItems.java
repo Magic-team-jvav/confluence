@@ -149,6 +149,7 @@ public final class SpawnEggItems {
     public static final DeferredItem<DeferredSpawnEggItem> FLESH_REAVER_SPAWN_EGG = register(MonsterEntities.FLESH_REAVER, "猩红沙鲨刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> CRYSTAL_THRESHER_SPAWN_EGG = register(MonsterEntities.CRYSTAL_THRESHER, "神圣沙鲨刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> ANGRY_NIMBUS_SPAWN_EGG = register(MonsterEntities.ANGRY_NIMBUS, "愤怒雨云怪刷怪蛋");
+    public static final DeferredItem<DeferredSpawnEggItem> GALE_SPAWN_EGG = register(MonsterEntities.GALE, "狂风人刷怪蛋", 0x617888, 0xB9F5FF);
     public static final DeferredItem<DeferredSpawnEggItem> METEOR_HEAD_SPAWN_EGG = register(MonsterEntities.METEOR_HEAD, "流星头刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> SPORE_BAT_SPAWN_EGG = register(MonsterEntities.SPORE_BAT, "孢子蝙蝠刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> SPORE_SKELETON_SPAWN_EGG = register(MonsterEntities.SPORE_SKELETON, "孢子骷髅刷怪蛋");
@@ -317,6 +318,7 @@ public final class SpawnEggItems {
     public static final DeferredItem<DeferredSpawnEggItem> QUEEN_SLIME_SPAWN_EGG = register(BossEntities.QUEEN_SLIME, "史莱姆皇后刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> THE_DESTROYER_SPAWN_EGG = register(BossEntities.THE_DESTROYER, "毁灭者刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> PLANTERA_SPAWN_EGG = register(BossEntities.PLANTERA, "世纪之花刷怪蛋");
+    public static final DeferredItem<DeferredSpawnEggItem> EMPRESS_OF_LIGHT_SPAWN_EGG = register(BossEntities.EMPRESS_OF_LIGHT, "光之女皇刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> DUKE_FISHRON_SPAWN_EGG = register(BossEntities.DUKE_FISHRON, "猪龙鱼公爵刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> LUNATIC_CULTIST_SPAWN_EGG = register(BossEntities.LUNATIC_CULTIST, "拜月教邪教徒刷怪蛋");
     public static final DeferredItem<DeferredSpawnEggItem> MARTIAN_OFFICER_SPAWN_EGG = register(MonsterEntities.MARTIAN_OFFICER, "火星军官刷怪蛋");

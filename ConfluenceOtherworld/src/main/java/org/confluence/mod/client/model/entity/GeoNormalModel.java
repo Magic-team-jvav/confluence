@@ -22,13 +22,16 @@ public class GeoNormalModel<T extends GeoEntity> extends DefaultedEntityGeoModel
     }
 
     public GeoNormalModel(ResourceLocation path, boolean turnsHead) {
-        super(path, turnsHead ? "Head" : null);
-        this.path = path;
+        this(path, turnsHead, path.getPath().contains("/") ? path : path.withPrefix("monster/"));
     }
 
-    @Override
-    public ResourceLocation getTextureResource(T animatable) {
-        return EntityTexturePaths.resolve(super.getTextureResource(animatable));
+    /// @param path      几何与动画的相对路径
+    /// @param turnsHead 是否跟随视线转头
+    /// @param texture   相对 textures/entity 的贴图路径，不含扩展名
+    public GeoNormalModel(ResourceLocation path, boolean turnsHead, ResourceLocation texture) {
+        super(path, turnsHead ? "Head" : null);
+        this.path = path;
+        withAltTexture(texture);
     }
 
     @Override

@@ -74,19 +74,9 @@ public final class PrimeVortexRenderer {
     private static float lastPulse;
     private static float frameTicks;
     private static TextureTarget scene;
-    private static TextureTarget emission;
-    private static TextureTarget horizontal;
-    private static TextureTarget nearBloom;
-    private static TextureTarget farHorizontal;
-    private static TextureTarget farBloom;
-    private static ShaderInstance bloomShader;
     private static ShaderInstance vortexPostShader;
 
     private PrimeVortexRenderer() {}
-
-    public static void setBloomShader(ShaderInstance shader) {
-        bloomShader = shader;
-    }
 
     public static void setVortexPostShader(ShaderInstance shader) {
         vortexPostShader = shader;
@@ -242,7 +232,7 @@ public final class PrimeVortexRenderer {
         int read = GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         int draw = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         try {
-            scene = prepareTarget(scene, main.width, main.height, true);
+            scene = WorldBloom.prepareTarget(scene, main.width, main.height, true);
             GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
             GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, scene.frameBufferId);
             GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height,
@@ -263,50 +253,9 @@ public final class PrimeVortexRenderer {
                 captureScene();
                 renderBatch(false);
             }
-            if (bloomShader == null) return;
-            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
-            int width = Math.max(1, main.width / 2);
-            int height = Math.max(1, main.height / 2);
-            emission = prepareTarget(emission, width, height, true);
-            horizontal = prepareTarget(horizontal, width, height, false);
-            nearBloom = prepareTarget(nearBloom, width, height, false);
-            farHorizontal = prepareTarget(farHorizontal, Math.max(1, width / 2), Math.max(1, height / 2), false);
-            farBloom = prepareTarget(farBloom, farHorizontal.width, farHorizontal.height, false);
-
-            emission.setClearColor(0, 0, 0, 0);
-            emission.clear(Minecraft.ON_OSX);
-            // 从主场景复制深度，挡在黑洞前的实体和方块也挡住泛光的发光源。
-            GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
-            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, emission.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, width, height,
-                    GL30.GL_DEPTH_BUFFER_BIT, GL30.GL_NEAREST);
-            emission.bindWrite(true);
-            renderBatch(true);
-
-            // 半分辨率产生贴近盘面的光晕，四分之一分辨率产生更宽、更柔的外围。
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            blur(emission, horizontal, 1, 0);
-            blur(horizontal, nearBloom, 0, 1);
-            blur(nearBloom, farHorizontal, 2, 0);
-            blur(farHorizontal, farBloom, 0, 2);
-
-            main.bindWrite(true);
-            bloomShader.setSampler("Source", nearBloom.getColorTextureId());
-            bloomShader.setSampler("WideBloom", farBloom.getColorTextureId());
-            bloomShader.safeGetUniform("Direction").set(0.0F, 0.0F);
-            bloomShader.apply();
-            RenderSystem.enableBlend();
-            RenderSystem.blendFuncSeparate(GL30.GL_ONE, GL30.GL_ONE, GL30.GL_ZERO, GL30.GL_ONE);
-            drawScreen();
+            WorldBloom.render(() -> renderBatch(true));
         } finally {
             draws.clear();
-            if (bloomShader != null) bloomShader.clear();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableBlend();
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
         }
     }
 
@@ -388,7 +337,7 @@ public final class PrimeVortexRenderer {
 
     private static void renderVortexPost(RenderTarget main, WaveOrigin origin, float progress, Vector3f interior) {
         try {
-            scene = prepareTarget(scene, main.width, main.height, true);
+            scene = WorldBloom.prepareTarget(scene, main.width, main.height, true);
             GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
             GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, scene.frameBufferId);
             GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height,
@@ -410,11 +359,11 @@ public final class PrimeVortexRenderer {
             vortexPostShader.safeGetUniform("Bend").set(MIN_BEND, MAX_BEND);
             vortexPostShader.apply();
             RenderSystem.disableBlend();
-            drawScreen();
+            WorldBloom.drawScreen();
             // 变色波纹不写入残影，避免白边拖尾。
             historyReady = interior.z > 0 && progress >= 2;
             if (historyReady) {
-                history = prepareTarget(history, w, h, false);
+                history = WorldBloom.prepareTarget(history, w, h, false);
                 GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
                 GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, history.frameBufferId);
                 GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, w, h, GL30.GL_COLOR_BUFFER_BIT, GL30.GL_LINEAR);
@@ -453,34 +402,6 @@ public final class PrimeVortexRenderer {
             RenderSystem.applyModelViewMatrix();
             RenderSystem.setProjectionMatrix(previousProjection, sorting);
         }
-    }
-
-    private static TextureTarget prepareTarget(TextureTarget target, int width, int height, boolean depth) {
-        if (target == null) target = new TextureTarget(width, height, depth, Minecraft.ON_OSX);
-        else if (target.width != width || target.height != height)
-            target.resize(width, height, Minecraft.ON_OSX);
-        else return target;
-        target.setFilterMode(GL30.GL_LINEAR);
-        return target;
-    }
-
-    private static void blur(TextureTarget source, TextureTarget destination, float x, float y) {
-        destination.bindWrite(true);
-        bloomShader.setSampler("Source", source.getColorTextureId());
-        bloomShader.setSampler("WideBloom", source.getColorTextureId());
-        bloomShader.safeGetUniform("Direction").set(x / source.width, y / source.height);
-        bloomShader.apply();
-        RenderSystem.disableBlend();
-        drawScreen();
-    }
-
-    private static void drawScreen() {
-        var quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLIT_SCREEN);
-        quad.addVertex(0, 0, 0);
-        quad.addVertex(1, 0, 0);
-        quad.addVertex(1, 1, 0);
-        quad.addVertex(0, 1, 0);
-        BufferUploader.draw(quad.buildOrThrow());
     }
 
     private static void drawQuad(Matrix4f matrix, VertexConsumer vertices, float radius, float uOffset, int color) {

@@ -1,10 +1,12 @@
 package org.confluence.mod.common.entity.monster;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
@@ -15,6 +17,7 @@ import org.confluence.mod.common.entity.ai.bt.leaf.FlyWanderAction;
 import org.confluence.mod.common.entity.projectile.NimbusRain;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
+import org.confluence.mod.util.ModUtils;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
@@ -24,6 +27,16 @@ public final class AngryNimbus extends BaseFlyingMonster {
 
     public AngryNimbus(EntityType<? extends AngryNimbus> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level() instanceof ServerLevel server && isAlive() && tickCount % 10 == 0 && server.isThundering() && ModUtils.isHardmode()) {
+            for (Breeze breeze : server.getEntitiesOfClass(Breeze.class, getBoundingBox().inflate(2), Breeze::isAlive)) {
+                if (hasLineOfSight(breeze) && Gale.transform(this, breeze)) break;
+            }
+        }
     }
 
     @Override

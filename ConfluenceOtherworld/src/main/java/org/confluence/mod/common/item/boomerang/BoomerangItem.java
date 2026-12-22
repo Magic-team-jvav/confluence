@@ -33,7 +33,7 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
     private final Settings settings;
 
     public BoomerangItem(Settings settings) {
-        super(settings.properties().component(DataComponents.UNBREAKABLE, ModItems.UNBREAKABLE));
+        super(settings.properties().stacksTo(1).component(DataComponents.UNBREAKABLE, ModItems.UNBREAKABLE));
         this.settings = settings;
     }
 
@@ -115,11 +115,6 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
     public void onProjectileHit(BoomerangProjectile projectile, LivingEntity owner, LivingEntity target) {}
 
     public boolean bouncesOffBlocks() {
-        return false;
-    }
-
-    /// 投掷物命中方块时是否允许破坏原木标签的方块。
-    public boolean breaksLogs(ItemStack stack) {
         return false;
     }
 

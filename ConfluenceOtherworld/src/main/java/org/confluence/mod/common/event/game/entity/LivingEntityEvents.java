@@ -49,6 +49,7 @@ import org.confluence.mod.common.effect.beneficial.ArcheryEffect;
 import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.effect.beneficial.ThornsEffect;
 import org.confluence.mod.common.effect.flask.FlaskEffect;
+import org.confluence.mod.common.effect.harmful.LingeringWindEffect;
 import org.confluence.mod.common.effect.harmful.ManaSicknessEffect;
 import org.confluence.mod.common.enchantment.EnchantmentBehaviors;
 import org.confluence.mod.common.entity.EnemyDamageRules;
@@ -439,7 +440,17 @@ public final class LivingEntityEvents {
     public static void mobEffect$Remove(MobEffectEvent.Remove event) {
         MobEffectInstance effectInstance = event.getEffectInstance();
         if (effectInstance == null) return;
+        if (effectInstance.is(ModEffects.LINGERING_WIND))
+            LingeringWindEffect.burst(event.getEntity());
         ModEffects.onLuckEffectRemove(event.getEntity(), effectInstance.getEffect(), effectInstance.amplifier);
+    }
+
+    /// 服务端效果自然到期后触发风爆，取消到期时不触发。
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void mobEffect$Expired$Lowest(MobEffectEvent.Expired event) {
+        MobEffectInstance effect = event.getEffectInstance();
+        if (effect != null && effect.is(ModEffects.LINGERING_WIND))
+            LingeringWindEffect.burst(event.getEntity());
     }
 
     @SubscribeEvent

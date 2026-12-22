@@ -66,6 +66,7 @@ import org.confluence.mod.api.event.ranged.BulletEvent;
 import org.confluence.mod.api.item.ILeftClickStateItem;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.ModKeyBindings;
+import org.confluence.mod.client.camera.EmpressOfLightCamera;
 import org.confluence.mod.client.effect.*;
 import org.confluence.mod.client.effect.biome.ClientBiomeEffectSystem;
 import org.confluence.mod.client.effect.biome.DukeFishronSkyRenderer;
@@ -198,6 +199,7 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void clientTick$Post(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        EmpressOfLightCamera.tick(minecraft);
         ArcSurgeVfx.tick(minecraft);
         ThunderstrikeVfx.tick(minecraft);
         WormDigSoundHandler.tick(minecraft);
@@ -366,6 +368,10 @@ public final class GameClientEvents {
 
     @SubscribeEvent
     public static void renderGuiLayer$Pre(RenderGuiLayerEvent.Pre event) {
+        if (VanillaGuiLayers.CROSSHAIR.equals(event.getName()) && EmpressOfLightCamera.drawCursor(event.getGuiGraphics())) {
+            event.setCanceled(true);
+            return;
+        }
         ResourceLocation name = event.getName();
         if ((ModClientConfigs.TERRA_STYLE_HEALTH.isTrue() && VanillaGuiLayers.PLAYER_HEALTH.equals(name)) ||
                 (ModClientConfigs.TERRA_STYLE_FOOD.isTrue() && VanillaGuiLayers.FOOD_LEVEL.equals(name)) ||
@@ -447,6 +453,7 @@ public final class GameClientEvents {
                 input.leftImpulse = 0.0F;
             }
         }
+        EmpressOfLightCamera.move(player, input);
         CrystalAssassinDashHandler.handle(player, input);
     }
 
@@ -508,6 +515,7 @@ public final class GameClientEvents {
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             if (!AttachmentEntityRenderDispatcher.isShadowPass()) {
                 WholeModelTransparency.finishFrame();
+                EmpressOfLightProjectileRenderer.finishBloom();
                 PrimeVortexRenderer.renderEffects(event);
             }
         }

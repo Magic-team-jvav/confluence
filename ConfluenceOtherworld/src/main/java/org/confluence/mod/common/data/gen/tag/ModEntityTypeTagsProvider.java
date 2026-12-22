@@ -309,6 +309,7 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 BossEntities.PLANTERA.get(),
                 BossEntities.PLANTERA_HOOK.get(),
                 BossEntities.PLANTERA_TENTACLE.get(),
+                BossEntities.EMPRESS_OF_LIGHT.get(),
                 BossEntities.DUKE_FISHRON.get(),
                 BossEntities.SHARKRON.get(),
                 BossEntities.LUNATIC_CULTIST.get(),

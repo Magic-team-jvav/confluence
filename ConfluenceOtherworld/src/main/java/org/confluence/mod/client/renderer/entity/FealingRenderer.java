@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.model.entity.CritterGeoModel;
 import org.confluence.mod.common.entity.animal.Fealing;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 import java.util.List;
@@ -36,7 +35,7 @@ public final class FealingRenderer extends FullbrightGeoRenderer<Fealing> {
 
     /// 内部骨骼与外层立方体采用相同的实体表面语义，避免主阶段继续继承半透明轮廓通道。
     @Override
-    public RenderType getRenderType(Fealing animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    protected RenderType getVisibleRenderType(Fealing animatable, ResourceLocation texture, RenderType type, float partialTick) {
         return RenderType.entityCutout(texture);
     }
 

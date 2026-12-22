@@ -745,7 +745,9 @@ public final class EntitySubProvider extends EntityLootSubProvider {
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(LanceItems.SHADOW_JOUSTING_LANCE).when(difficultyLootChance(4, 7.84F))))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.CREAM_SODA).when(LootingScaledChanceLootItemCondition.lootingScaledChance(1 / 35F)))));
         add(MonsterEntities.TORTURED_SOUL.get(), LootTable.lootTable());
-        add(MonsterEntities.GLIDER.get(), LootTable.lootTable());
+        add(MonsterEntities.GLIDER.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MountItems.GLIDER_SADDLE)
+                        .when(LootItemRandomChanceCondition.randomChance(0.004F)))));
         add(MonsterEntities.NIGHTMARE.get(), LootTable.lootTable());
         add(MonsterEntities.SNOWPER.get(), LootTable.lootTable());
         add(MonsterEntities.SNOW_CREEPER_GOLEM.get(), LootTable.lootTable());
@@ -1620,6 +1622,29 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.HELL_ARMORED_BONES_MACE.get(), LootTable.lootTable());
         add(MonsterEntities.HELL_ARMORED_BONES_SWORD.get(), LootTable.lootTable());
         // TODO 远古死灵头盔与骨棒。
+        // TODO 补齐缺失的专属掉落与物品解锁图鉴条件。
+        add(MonsterEntities.BLOOD_SQUID.get(), LootTable.lootTable());
+        add(MonsterEntities.DREADNAUTILUS.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(SummonItems.SANGUINE_STAFF).when(difficultyLootChance(50, 100))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ConsumableItems.BLOOD_TEAR).when(difficultyLootChance(50, 100)))));
+        add(MonsterEntities.HEMOGOBLIN_SHARK.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(HamaxeItems.HAEMORRHAXE).when(LootItemRandomChanceCondition.randomChance(0.125F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ConsumableItems.BLOOD_TEAR).when(LootItemRandomChanceCondition.randomChance(0.04F)))));
+        add(MonsterEntities.WANDERING_EYE.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.BLACK_LENS).when(LootItemRandomChanceCondition.randomChance(0.01F))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MaterialItems.LENS).when(LootItemRandomChanceCondition.randomChance(1F / 3)))));
+        add(MonsterEntities.PIGRON_CORRUPTION.get(), pigronLoot());
+        add(MonsterEntities.PIGRON_CRIMSON.get(), pigronLoot());
+        add(MonsterEntities.PIGRON_HALLOW.get(), pigronLoot());
+        add(MonsterEntities.SNOW_BALLA.get(), legionLoot());
+        add(MonsterEntities.MISTER_STABBY.get(), legionLoot());
+        add(MonsterEntities.SNOWMAN_GANGSTA.get(), legionLoot());
+        add(MonsterEntities.GLARE.get(), LootTable.lootTable());
+        add(MonsterEntities.HALLOW_GLARE.get(), LootTable.lootTable());
+        add(MonsterEntities.BLAST_SPIRIT.get(), LootTable.lootTable());
+        add(MonsterEntities.ICE_MELON_GOLEM.get(), LootTable.lootTable());
+        add(MonsterEntities.PARROTERA.get(), LootTable.lootTable());
+        add(MonsterEntities.EBONY_LORD.get(), LootTable.lootTable());
         add(MonsterEntities.LIBRARIAN_SKELETON.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .add(LootItem.lootTableItem(ConsumableItems.DUNGEON_DEMON_BONE).apply(count2To6).setWeight(193))
@@ -1870,6 +1895,18 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         if (!accessor.getMap().isEmpty()) {
             throw new IllegalStateException("Created loot tables for entities not supported by datapack: " + accessor.getMap().keySet());
         }
+    }
+
+    private LootTable.Builder legionLoot() {
+        return LootTable.lootTable().withPool(LootPool.lootPool()
+                .add(LootItem.lootTableItem(Items.SNOW_BLOCK)).apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 10))));
+    }
+
+    private LootTable.Builder pigronLoot() {
+        // TODO 补齐火腿棍与大风天猪龙风筝。
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.BACON).when(LootItemRandomChanceCondition.randomChance(1F / 15))))
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(MinecartItems.PIGRON_MINECART).when(LootItemRandomChanceCondition.randomChance(0.01F))));
     }
 
     private LootTable.Builder dungeonGunnerLoot() {

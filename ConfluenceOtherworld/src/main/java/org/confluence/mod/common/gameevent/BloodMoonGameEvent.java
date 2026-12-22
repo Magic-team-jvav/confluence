@@ -6,8 +6,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import org.confluence.lib.color.GlobalColors;
@@ -17,10 +23,17 @@ import org.confluence.mod.api.event.gameevent.GameEventSpawnerDataModificationEv
 import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.data.MoonPhase;
 import org.confluence.mod.common.data.spawner.BossDelaySpawner;
+import org.confluence.mod.common.entity.fishing.FishingSession;
+import org.confluence.mod.common.entity.npc.TownSlimeNPC;
 import org.confluence.mod.common.init.entity.BossEntities;
+import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
 import org.confluence.mod.common.init.entity.MonsterEntities;
+import org.confluence.mod.common.init.entity.NpcEntities;
+import org.confluence.mod.common.init.item.FishingPoleItems;
 import org.confluence.mod.util.AchievementUtils;
+import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.OverworldUtils;
+import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.event.PortEventHandler;
 
 import java.util.HashSet;
@@ -47,6 +60,45 @@ public enum BloodMoonGameEvent implements GameEvent {
                 ModCommonConfigs.BLOOD_MOON_EVENT_SPAWN_ENEMIES_INTERVAL_FACTOR.get().floatValue(),
                 spawnerData, ENTITY_TAG, true);
     };
+
+    /// 血月夜晚在水中收竿时尝试捕获生物。任务鱼优先级和物品结算由收竿流程处理。
+    ///
+    /// @param player  收竿的服务端玩家
+    /// @param hook    用于检查水体和确定生成位置的浮标
+    /// @param session 本次抛竿会话，未建立会话时按普通鱼竿计算
+    /// @return 成功生成生物时返回 true，失败时保留原渔获
+    public boolean tryCatchMob(ServerPlayer player, FishingHook hook, @Nullable FishingSession session) {
+        if (!started() || LibDateUtils.isDay(player.level()) || !hook.getInBlockState().getFluidState().is(FluidTags.WATER))
+            return false;
+        boolean chumCaster = session != null && session.rod().is(FishingPoleItems.CHUM_CASTER.get());
+        if (player.getRandom().nextInt(chumCaster ? 3 : 6) != 0) return false;
+        // 尚未解锁的暴躁史莱姆占生物捕获的 1/5；已解锁时继续选择敌怪。
+        if (player.getRandom().nextInt(5) == 0) {
+            TownSlimeNPC slime = TownSlimeNPC.unlock(player.serverLevel(), NpcEntities.SURLY_SLIME.get(), hook.position());
+            if (slime != null) {
+                slime.setDeltaMovement(player.position().subtract(slime.position()).normalize().scale(0.4));
+                return true;
+            }
+        }
+        // 血月垂钓按已开放的敌怪权重抽取，缺少的条目不占空签。
+        var candidates = SimpleWeightedRandomList.<EntityType<? extends Mob>>builder();
+        var eyeFish = MonsterEntities.WANDERING_EYE_FISH.get();
+        var merman = MonsterEntities.ZOMBIE_MERMAN.get();
+        if (DevelopmentSpawnPolicy.allowsAutomaticSpawn(eyeFish)) candidates.add(eyeFish, 9);
+        if (DevelopmentSpawnPolicy.allowsAutomaticSpawn(merman)) candidates.add(merman, 9);
+        if (ModUtils.isHardmode()) {
+            candidates.add(MonsterEntities.HEMOGOBLIN_SHARK.get(), 9);
+            candidates.add(MonsterEntities.DREADNAUTILUS.get(), 4);
+            // TODO 血鳗鱼接入后增加权重 9，完整池为 9:9:9:9:4。
+        }
+        var type = candidates.build().getRandomValue(player.getRandom()).orElse(null);
+        if (type == null) return false;
+        var enemy = type.spawn(player.serverLevel(), hook.blockPosition(), MobSpawnType.EVENT);
+        if (enemy == null) return false;
+        enemy.setTarget(player);
+        enemy.setDeltaMovement(player.position().subtract(enemy.position()).normalize().scale(0.35));
+        return true;
+    }
 
     @Override
     public void open(MinecraftServer server) {

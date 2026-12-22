@@ -33,6 +33,7 @@
                     "parent": "bone",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 1,
                                 0,
@@ -402,6 +403,7 @@
                     "parent": "left_bipedLeg3",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -0.1,
                                 0,
@@ -559,7 +561,7 @@
                                     ]
                                 }
                             },
-                            "inflate": 0.5
+                            "inflate": 0.515625
                         }
                     ]
                 },
@@ -1120,6 +1122,7 @@
                     "parent": "RightArm",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -5.5,
                                 13,
@@ -1194,6 +1197,7 @@
                             }
                         },
                         {
+                            "inflate": 0.03125,
                             "origin": [
                                 -5.5,
                                 11,
@@ -1574,6 +1578,7 @@
                     "parent": "group_1",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -7.0,
                                 30,
@@ -1733,6 +1738,7 @@
                     "parent": "group_1",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 4.0,
                                 30,

@@ -45,7 +45,7 @@ public class DecorativeBlocks {
     public static final PortDeferredBlock<CarvedPumpkinBlock> JOHNNY_O_LANTERN = registerWithItem("johnny_o_lantern", "白南瓜灯", () -> new CarvedPumpkinBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).mapColor(MapColor.COLOR_ORANGE).strength(1.0F).sound(SoundType.WOOD).lightLevel(p_187437_ -> 15).isValidSpawn(Blocks::always).pushReaction(PushReaction.DESTROY)));
 
     public static final PortDeferredBlock<Block> GOLDEN_MELON = registerWithItem("golden_melon", "金西瓜", () -> new Block(BlockBehaviour.Properties.copy(STONE_BRICKS).mapColor(MapColor.TERRACOTTA_YELLOW)));
-    public static final PortDeferredBlock<Block> ICE_MELON = registerWithItem("ice_melon", "冰西瓜", () -> new Block(BlockBehaviour.Properties.copy(STONE_BRICKS).mapColor(MapColor.TERRACOTTA_BLUE)));
+    public static final PortDeferredBlock<Block> ICE_MELON = registerWithItem("ice_melon", "冰西瓜", IceMelonBlock::new);
 
     // 雕纹木板
     public static final PortDeferredBlock<Block> CHISELED_OAK_PLANKS = registerWithCopy("chiseled_oak_planks", "雕纹橡木木板", OAK_PLANKS);

@@ -1176,6 +1176,7 @@
                     "parent": "head",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -1,
                                 23,

@@ -18,7 +18,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.*;
@@ -54,13 +53,11 @@ import org.confluence.mod.common.block.functional.crafting.AltarBlock;
 import org.confluence.mod.common.data.AchievementOffset;
 import org.confluence.mod.common.data.Team;
 import org.confluence.mod.common.data.map.DiggingPower;
-import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.data.saved.HardmodeConvertor;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.enchantment.EnchantmentBehaviors;
 import org.confluence.mod.common.entity.TreasureBagItemEntity;
-import org.confluence.mod.common.entity.fishing.FishingSession;
 import org.confluence.mod.common.entity.minecart.BaseMinecartEntity;
 import org.confluence.mod.common.entity.monster.BaseMimic;
 import org.confluence.mod.common.entity.mount.MountManager;
@@ -80,7 +77,10 @@ import org.confluence.mod.common.worldgen.secret_seed.BoulderWorld;
 import org.confluence.mod.common.worldgen.secret_seed.NeverSleep;
 import org.confluence.mod.common.worldgen.secret_seed.ReallySmall;
 import org.confluence.mod.common.worldgen.secret_seed.TooEasy;
-import org.confluence.mod.mixed.*;
+import org.confluence.mod.mixed.IAbstractMinecart;
+import org.confluence.mod.mixed.IMinecraftServer;
+import org.confluence.mod.mixed.IServerPlayer;
+import org.confluence.mod.mixed.IWorldOptions;
 import org.confluence.mod.network.s2c.AchievementsDataSyncPacketS2C;
 import org.confluence.mod.network.s2c.VisibilityPacketS2C;
 import org.confluence.mod.util.*;
@@ -306,29 +306,6 @@ public final class PlayerEvents {
         LucyTheAxe.onPickup(player, itemStack);
     }
 
-
-    @PortSubscribeEvent
-    private static void itemFished(ItemFishedEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        FishingHook hook = event.getHookEntity();
-        FishingSession session = IFishingHook.of(hook).confluence$getFishingSession();
-        if (session != null && !session.isValid(player)) {
-            event.setCanceled(true);
-            return;
-        }
-        if (!TCUtils.hasType(player, AccessoryItems.HIGH$TEST$FISHING$LINE) && player.getRandom().nextInt(7) == 0) {
-            player.level().playSound(null, hook.blockPosition(), ModSoundEvents.DECOUPLING.get(), SoundSource.AMBIENT);
-            event.setCanceled(true);
-            return;
-        }
-        // 任务鱼已在收竿流程中优先选出，血月生物不得再清空它。
-        boolean questCatch = AnglerData.INSTANCE.hasValidQuest() && event.getDrops().stream()
-                .anyMatch(stack -> stack.is(AnglerData.INSTANCE.getQuestFish()));
-        boolean caughtMob = !questCatch && PlayerUtils.tryCatchBloodMoonMob(player, hook, session);
-        if (caughtMob) event.getDrops().clear();
-        if (session != null && (caughtMob || !event.getDrops().isEmpty()))
-            session.consumeBait(player);
-    }
 
     @PortSubscribeEvent
     private static void interact$RightClickItem(PlayerInteractEvent.RightClickItem event) {

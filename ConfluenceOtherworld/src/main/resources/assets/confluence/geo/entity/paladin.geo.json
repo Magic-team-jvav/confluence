@@ -437,6 +437,7 @@
                     "parent": "LeftArm",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 8,
                                 18,
@@ -1067,6 +1068,7 @@
                     "parent": "RightArm",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -13,
                                 18,

@@ -33,6 +33,7 @@
                     "parent": "bone",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 1,
                                 0,
@@ -402,6 +403,7 @@
                     "parent": "left_bipedLeg3",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -0.1,
                                 0,
@@ -559,7 +561,7 @@
                                     ]
                                 }
                             },
-                            "inflate": 0.5
+                            "inflate": 0.515625
                         }
                     ]
                 },

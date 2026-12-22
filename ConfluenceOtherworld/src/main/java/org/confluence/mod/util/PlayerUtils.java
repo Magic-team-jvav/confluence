@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
@@ -19,13 +18,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -54,16 +51,11 @@ import org.confluence.mod.common.data.map.DiggingPower;
 import org.confluence.mod.common.data.saved.ConfluenceData;
 import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.entity.fishing.FishingSession;
-import org.confluence.mod.common.entity.npc.TownSlimeNPC;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.armor.ModArmorBonus;
-import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
-import org.confluence.mod.common.init.entity.MonsterEntities;
-import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.init.item.AccessoryItems;
-import org.confluence.mod.common.init.item.FishingPoleItems;
 import org.confluence.mod.common.init.item.ManaWeaponItems;
 import org.confluence.mod.common.init.item.ModItems;
 import org.confluence.mod.common.item.common.CoinItem;
@@ -77,7 +69,6 @@ import org.confluence.mod.network.AskForSoftcorePacket;
 import org.confluence.mod.network.s2c.*;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_curio.util.TCUtils;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.mesdag.portlib.PortLib;
 import org.mesdag.portlib.event.PortEventHandler;
@@ -695,34 +686,5 @@ public final class PlayerUtils {
             }
         }
         return false;
-    }
-
-    /// 血月夜晚的水中捕获可替换为生物；仅成功生成时返回 true，失败则保留原鱼获。
-    public static boolean tryCatchBloodMoonMob(ServerPlayer player, FishingHook hook, @Nullable FishingSession session) {
-        if (!BloodMoonGameEvent.INSTANCE.started() || LibDateUtils.isDay(player.level())
-                || !hook.getInBlockState().getFluidState().is(FluidTags.WATER)) return false;
-        boolean chumCaster = session != null && session.rod().is(FishingPoleItems.CHUM_CASTER.get());
-        if (player.getRandom().nextInt(chumCaster ? 3 : 6) != 0) return false;
-        // 尚未解锁的暴躁史莱姆占生物捕获的 1/5；已解锁时继续选择敌怪。
-        if (player.getRandom().nextInt(5) == 0) {
-            TownSlimeNPC slime = TownSlimeNPC.unlock(player.serverLevel(), NpcEntities.SURLY_SLIME.get(), hook.position());
-            if (slime != null) {
-                slime.setDeltaMovement(player.position().subtract(slime.position()).normalize().scale(0.4));
-                return true;
-            }
-        }
-        var eyeFish = MonsterEntities.WANDERING_EYE_FISH.get();
-        var merman = MonsterEntities.ZOMBIE_MERMAN.get();
-        boolean allowEyeFish = DevelopmentSpawnPolicy.allowsAutomaticSpawn(eyeFish);
-        boolean allowMerman = DevelopmentSpawnPolicy.allowsAutomaticSpawn(merman);
-        if (!allowEyeFish && !allowMerman) return false;
-        // TODO 僵尸人鱼完成后取消注册处的 developmentOnly；两种可生成时各占一半。
-        // TODO 困难模式补齐血浆哥布林鲨鱼、血鳗鱼、恐惧鹦鹉螺：前四种各 22.5%，鹦鹉螺 10%。
-        var type = allowEyeFish && (!allowMerman || player.getRandom().nextBoolean()) ? eyeFish : merman;
-        var enemy = type.spawn(player.serverLevel(), hook.blockPosition(), MobSpawnType.EVENT);
-        if (enemy == null) return false;
-        enemy.setTarget(player);
-        enemy.setDeltaMovement(player.position().subtract(enemy.position()).normalize().scale(0.35));
-        return true;
     }
 }

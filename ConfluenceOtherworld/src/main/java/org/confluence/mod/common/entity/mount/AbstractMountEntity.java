@@ -343,7 +343,7 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
 
     @Override
     public double getPassengersRidingOffset() {
-        return getBbHeight() * 0.75 + 0.2;
+        return motion.passengerOffset();
     }
 
     @Override
@@ -406,7 +406,9 @@ public abstract class AbstractMountEntity extends Entity implements OwnableEntit
     /// @param acceleration   每刻增加的水平速度。
     /// @param gravity        每刻增加的下落速度。
     /// @param fallMultiplier 骑手承受的摔落伤害倍率。
-    public record Motion(double speed, double acceleration, double gravity, float fallMultiplier) {}
+    /// @param passengerOffset 乘客挂点相对坐骑底部的高度，1.20.1 玩家另有 -0.35 格骑乘偏移。
+    public record Motion(double speed, double acceleration, double gravity, float fallMultiplier,
+                         double passengerOffset) {}
 
     @FunctionalInterface
     public interface Factory<T extends AbstractMountEntity, B> {

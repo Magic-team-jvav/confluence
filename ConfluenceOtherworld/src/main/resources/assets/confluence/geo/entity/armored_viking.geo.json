@@ -225,6 +225,7 @@
                     ],
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -6,
                                 12,
@@ -284,6 +285,7 @@
                     "mirror": true,
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 4,
                                 12,

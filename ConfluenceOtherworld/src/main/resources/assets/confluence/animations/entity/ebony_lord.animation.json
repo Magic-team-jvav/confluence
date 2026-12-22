@@ -1,0 +1,195 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "transport": {
+            "loop": true,
+            "animation_length": 1,
+            "bones": {
+                "left_up": {
+                    "rotation": {
+                        "0": [
+                            -22.5,
+                            -22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "bone": {
+                    "position": {
+                        "0": [
+                            -0.0,
+                            0.0,
+                            -60.0
+                        ]
+                    },
+                    "scale": {
+                        "0": [
+                            0.0,
+                            1.0,
+                            1.0
+                        ]
+                    }
+                },
+                "rictus_up": {
+                    "rotation": {
+                        "0": [
+                            -22.5,
+                            -0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "rictus_left": {
+                    "rotation": {
+                        "0": [
+                            -0.0,
+                            -22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "bone2": {
+                    "scale": {
+                        "0": [
+                            1.0,
+                            1.0,
+                            0.0
+                        ]
+                    }
+                },
+                "rictus_right": {
+                    "rotation": {
+                        "0": [
+                            -0.0,
+                            22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "rictus_dw": {
+                    "rotation": {
+                        "0": [
+                            22.5,
+                            -0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "left_dw": {
+                    "rotation": {
+                        "0": [
+                            22.5,
+                            -22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "right_dw": {
+                    "rotation": {
+                        "0": [
+                            22.5,
+                            22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "right_up": {
+                    "rotation": {
+                        "0": [
+                            -22.5,
+                            22.5,
+                            0.0
+                        ]
+                    }
+                }
+            }
+        },
+        "bite": {
+            "loop": true,
+            "animation_length": 1,
+            "bones": {
+                "left_up": {
+                    "rotation": {
+                        "0": [
+                            -22.5,
+                            -22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "bone": {
+                    "position": {
+                        "0": [
+                            -0.0,
+                            0.0,
+                            -60.0
+                        ]
+                    }
+                },
+                "rictus_up": {
+                    "rotation": {
+                        "0": [
+                            -22.5,
+                            -0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "rictus_left": {
+                    "rotation": {
+                        "0": [
+                            -0.0,
+                            -22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "rictus_right": {
+                    "rotation": {
+                        "0": [
+                            -0.0,
+                            22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "rictus_dw": {
+                    "rotation": {
+                        "0": [
+                            22.5,
+                            -0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "left_dw": {
+                    "rotation": {
+                        "0": [
+                            22.5,
+                            -22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "right_dw": {
+                    "rotation": {
+                        "0": [
+                            22.5,
+                            22.5,
+                            0.0
+                        ]
+                    }
+                },
+                "right_up": {
+                    "rotation": {
+                        "0": [
+                            -22.5,
+                            22.5,
+                            0.0
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

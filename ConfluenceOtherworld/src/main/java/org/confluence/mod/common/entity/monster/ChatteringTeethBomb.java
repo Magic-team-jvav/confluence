@@ -35,6 +35,11 @@ public final class ChatteringTeethBomb extends CombatMonster {
     }
 
     @Override
+    protected boolean canWander() {
+        return fuse <= 0;
+    }
+
+    @Override
     protected void fight(LivingEntity target) {
         if (fuse > 0 || !onGround() || cooldown > 0) return;
         boolean high = ++jumps % 4 == 0;

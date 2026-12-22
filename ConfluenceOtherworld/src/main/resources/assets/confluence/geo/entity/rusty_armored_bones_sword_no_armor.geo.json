@@ -389,7 +389,7 @@
                                     ]
                                 }
                             },
-                            "inflate": 0.5
+                            "inflate": 0.515625
                         }
                     ]
                 },
@@ -610,6 +610,7 @@
                     "parent": "RightArm",
                     "cubes": [
                         {
+                            "inflate": 0.015625,
                             "origin": [
                                 -5.5,
                                 13,

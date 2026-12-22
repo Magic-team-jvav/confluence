@@ -11,7 +11,6 @@ import net.minecraft.util.Mth;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.common.entity.boss.HillOfFlesh;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
@@ -89,8 +88,7 @@ public final class HillOfFleshRenderer extends BossGeoRenderer<HillOfFlesh> {
     }
 
     @Override
-    public RenderType getRenderType(HillOfFlesh hill, ResourceLocation texture,
-                                    @Nullable MultiBufferSource bufferSource, float partialTick) {
+    protected RenderType getVisibleRenderType(HillOfFlesh hill, ResourceLocation texture, RenderType type, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 }

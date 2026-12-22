@@ -2,7 +2,6 @@ package org.confluence.mod.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -34,7 +33,7 @@ public class SkeletronPrimeBossRenderer extends PrimeGeoRenderer<SkeletronPrime>
     }
 
     @Override
-    public RenderType getRenderType(SkeletronPrime boss, ResourceLocation texture, MultiBufferSource buffers, float partialTick) {
+    protected RenderType getVisibleRenderType(SkeletronPrime boss, ResourceLocation texture, RenderType type, float partialTick) {
         return ModRenderTypes.entityNoShadeCull(texture);
     }
 

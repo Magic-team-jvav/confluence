@@ -13,8 +13,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -38,6 +37,8 @@ import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
+import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
+import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
 import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.entity.boss.BossOwnedEntity;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyRules;
@@ -318,6 +319,14 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
     }
 
     protected abstract BTRoot createBT();
+
+    /// 陆行生物空闲时随机漫步、观察玩家或环顾四周。
+    protected BTNode createDefaultIdleNode() {
+        return SelectorNode.of(
+                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 1.0)),
+                new VanillaGoalAction(new LookAtPlayerGoal(this, Player.class, 6.0F)),
+                new VanillaGoalAction(new RandomLookAroundGoal(this)));
+    }
 
     /// 陆行怪物族启用原版浮水；水生、飞行和固定位置怪物默认不参与。
     protected boolean shouldFloatInWater() {

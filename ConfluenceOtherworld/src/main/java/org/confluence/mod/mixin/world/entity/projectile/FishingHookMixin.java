@@ -19,6 +19,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraftforge.event.entity.player.ItemFishedEvent;
 import org.confluence.lib.mixed.ILibExtraSyncedData;
 import org.confluence.lib.network.s2c.SetEntityDataPacketS2C;
 import org.confluence.mod.common.effect.neutral.ShimmerEffect;
@@ -38,6 +39,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 @Mixin(FishingHook.class)
 public abstract class FishingHookMixin implements IFishingHook {
@@ -93,22 +95,35 @@ public abstract class FishingHookMixin implements IFishingHook {
         }
     }
 
-    /// 收竿时先校验会话。松露虫的有效咬钩直接结算为公爵召唤。
+    /// 无效会话或没有咬钩的松露虫抛竿不进入渔获结算。
     @Inject(method = "retrieve", at = @At("HEAD"), cancellable = true)
     private void retrieveWithSession(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         FishingHook hook = confluence$self();
         if (!(hook.getPlayerOwner() instanceof ServerPlayer player) || confluence$session == null)
             return;
-        if (stack != confluence$session.rod() || !confluence$session.isValid(player)) {
+        if (stack != confluence$session.rod() || !confluence$session.isValid(player)
+                || (confluence$session.usesTruffleWorm() && (nibble <= 0 || hook.isRemoved() || hook.getHookedIn() != null))) {
             hook.discard();
             cir.setReturnValue(0);
-            return;
         }
-        if (confluence$session.usesTruffleWorm()) {
-            boolean summoned = nibble > 0 && !hook.isRemoved() && DukeFishron.tryFishingSpawn(player, hook, confluence$session);
-            hook.discard();
-            cir.setReturnValue(summoned ? 1 : 0);
+    }
+
+    /// Forge 已完成事件投递。取消时交回原版处理耐久；其余分支只在实际发放物品前结算一次。
+    @Inject(method = "retrieve", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/event/entity/player/ItemFishedEvent;isCanceled()Z", remap = false), cancellable = true)
+    private void settleCatch(ItemStack stack, CallbackInfoReturnable<Integer> cir, @Local ItemFishedEvent event, @Local List<ItemStack> drops) {
+        if (event.isCanceled()) return;
+        FishingHook hook = confluence$self();
+        if (!(hook.getPlayerOwner() instanceof ServerPlayer player)) return;
+        int damage = event.getRodDamage();
+        if (!hook.isRemoved() && (confluence$session == null || confluence$session.isValid(player))) {
+            if (confluence$session != null && confluence$session.usesTruffleWorm()) {
+                if (!DukeFishron.tryFishingSpawn(player, hook, confluence$session)) damage = 0;
+            } else if (IFishingHook.settleCatch(hook, player, drops, confluence$session)) {
+                return;
+            }
         }
+        hook.discard();
+        cir.setReturnValue(damage);
     }
 
     @Unique
@@ -216,6 +231,9 @@ public abstract class FishingHookMixin implements IFishingHook {
         FishingHook hook = confluence$self();
         if (!(hook.getPlayerOwner() instanceof ServerPlayer player))
             return original.call(table, params);
+        // 松露虫只用于召唤。保留原版事件投递，但不抽取普通物品、任务鱼或宝匣。
+        if (confluence$session != null && confluence$session.usesTruffleWorm())
+            return new ObjectArrayList<>();
         float power = IFishingHook.catchPower(hook, player);
         // 只对汇流水中六档表使用渔力权重；原版钓鱼及岩浆、蜂蜜表保留各自上下文。
         LootParams context = hook.getType() != EntityType.FISHING_BOBBER && hook.getInBlockState().getFluidState().is(FluidTags.WATER)

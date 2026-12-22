@@ -1,12 +1,13 @@
 package org.confluence.mod.common.entity.monster;
 
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/// 会在撞到实体方块后主动调整速度的飞行敌怪。
+/// 与方块或其他反弹飞行怪相撞时主动调整速度。
 ///
 /// 本类只负责碰撞计算和移动后的速度写回。不同生物如何反弹由
 /// {@link #reboundVelocity(Vec3, Vec3)} 决定：恶魔眼按受阻轴使用固定速度，
@@ -16,6 +17,38 @@ import net.minecraft.world.phys.Vec3;
 public abstract class ReboundingFlyingMonster extends BaseFlyingMonster {
     protected ReboundingFlyingMonster(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+    }
+
+    /// 同类飞行体参与原版位移裁剪，玩家仍可接触受伤，穿墙和骑乘不受影响。
+    @Override
+    public boolean canCollideWith(Entity other) {
+        return super.canCollideWith(other) || (other instanceof ReboundingFlyingMonster flying
+                && !noPhysics && !flying.noPhysics && isAlive() && flying.isAlive() && !isPassengerOfSameVehicle(other));
+    }
+
+    @Override
+    protected boolean hasPushableBody() {
+        return true;
+    }
+
+    /// 位移裁剪无法分开生成或传送时已经相交的碰撞箱。沿较短的水平穿透轴分摊排斥速度。
+    @Override
+    protected void doPush(Entity other) {
+        if (!(other instanceof ReboundingFlyingMonster flying) || !canCollideWith(flying)) {
+            super.doPush(other);
+            return;
+        }
+        double dx = getX() - flying.getX();
+        double dz = getZ() - flying.getZ();
+        double width = (getBbWidth() + flying.getBbWidth()) * 0.5;
+        double overlap = width - Math.max(Math.abs(dx), Math.abs(dz));
+        if (overlap <= 0) return;
+        double speed = Math.min(overlap * 0.5, width * 0.125);
+        if (Math.abs(dx) >= Math.abs(dz)) {
+            push(Math.copySign(speed, dx == 0 ? getId() - flying.getId() : dx), 0, 0);
+        } else {
+            push(0, 0, Math.copySign(speed, dz));
+        }
     }
 
     @Override

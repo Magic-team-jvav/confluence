@@ -1178,6 +1178,84 @@ public class MonsterEntities {
                     .build());
 
     // 血月垂钓：游荡眼球怪与僵尸鱼人
+    public static final RegistryObject<EntityType<BloodSquid>> BLOOD_SQUID = withAttributes(
+            registerEntity("blood_squid", "血乌贼", EntityType.Builder.of(BloodSquid::new, MobCategory.MONSTER).sized(1.1F, 1.8F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(390).armor(8).armorToughness(3).attackDamage(32)
+                    .followRange(32).knockbackResistance(1).gravity(0)
+                    .projectile(ModEntities.BLOOD_SHOT, projectile -> projectile.damage(37)).build());
+    public static final RegistryObject<EntityType<Dreadnautilus>> DREADNAUTILUS = withAttributes(
+            registerEntity("dreadnautilus", "恐惧鹦鹉螺", EntityType.Builder.of(Dreadnautilus::new, MobCategory.MONSTER).sized(3F, 3.5F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(3640).armor(11).armorToughness(4).attackDamage(29)
+                    .followRange(32).knockbackResistance(1).gravity(0)
+                    .projectile(ModEntities.BLOOD_SHOT, projectile -> projectile.damage(26)).build());
+    public static final RegistryObject<EntityType<HemogoblinShark>> HEMOGOBLIN_SHARK = withAttributes(
+            registerEntityWithEnglishName("hemogoblin_shark", "血浆哥布林鲨鱼", "Hemogoblin Shark", EntityType.Builder.of(HemogoblinShark::new, MobCategory.MONSTER).sized(1.4F, 2.3F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(2600).armor(14).armorToughness(6).attackDamage(37)
+                    .followRange(32).knockbackResistance(1)
+                    .projectile(ModEntities.BLOOD_SHOT, projectile -> projectile.damage(32)).build());
+    public static final RegistryObject<EntityType<WanderingEye>> WANDERING_EYE = withAttributes(
+            registerEntity("wandering_eye", "游荡眼球怪", EntityType.Builder.of(WanderingEye::new, MobCategory.MONSTER).sized(1.25F, 1.25F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(156).armor(9).armorToughness(4).attackDamage(21)
+                    .followRange(32).knockbackResistance(0.28).gravity(0).build());
+    public static final RegistryObject<EntityType<Pigron>> PIGRON_CORRUPTION = withAttributes(
+            registerEntity("pigron_corruption", "腐化猪龙", EntityType.Builder.of(Pigron::new, MobCategory.MONSTER).sized(1.6F, 1.85F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(110).armor(8).armorToughness(3).attackDamage(37)
+                    .followRange(32).knockbackResistance(0.55).gravity(0).build());
+    public static final RegistryObject<EntityType<Pigron>> PIGRON_CRIMSON = withAttributes(
+            registerEntity("pigron_crimson", "猩红猪龙", EntityType.Builder.of(Pigron::new, MobCategory.MONSTER).sized(1.6F, 1.85F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(110).armor(8).armorToughness(3).attackDamage(37)
+                    .followRange(32).knockbackResistance(0.55).gravity(0).build());
+    public static final RegistryObject<EntityType<Pigron>> PIGRON_HALLOW = withAttributes(
+            registerEntity("pigron_hallow", "神圣猪龙", EntityType.Builder.of(Pigron::new, MobCategory.MONSTER).sized(1.6F, 1.85F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(110).armor(8).armorToughness(3).attackDamage(37)
+                    .followRange(32).knockbackResistance(0.55).gravity(0).build());
+    public static final RegistryObject<EntityType<LegionSnowman>> SNOW_BALLA = withAttributes(
+            registerEntityWithEnglishName("snow_balla", "巴拉雪人", "Snow Balla", EntityType.Builder.of(LegionSnowman::new, MobCategory.MONSTER).sized(0.85F, 1.9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(115).armor(10).armorToughness(4).attackDamage(29)
+                    .followRange(32).knockbackResistance(0.46)
+                    .projectile(ModEntities.LEGION_SNOWBALL, projectile -> projectile.damage(27)).build());
+    public static final RegistryObject<EntityType<LegionSnowman>> MISTER_STABBY = withAttributes(
+            registerEntityWithEnglishName("mister_stabby", "戳刺先生", "Mister Stabby", EntityType.Builder.of(LegionSnowman::new, MobCategory.MONSTER).sized(0.85F, 1.75F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(125).armor(12).armorToughness(5).attackDamage(34)
+                    .followRange(32).knockbackResistance(0.46).build());
+    public static final RegistryObject<EntityType<LegionSnowman>> SNOWMAN_GANGSTA = withAttributes(
+            registerEntityWithEnglishName("snowman_gangsta", "雪人暴徒", "Snowman Gangsta", EntityType.Builder.of(LegionSnowman::new, MobCategory.MONSTER).sized(0.85F, 1.9F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(104).armor(9).armorToughness(4).attackDamage(26)
+                    .followRange(32).knockbackResistance(0.46)
+                    .projectile(ModEntities.LEGION_BULLET, projectile -> projectile.damage(27)).build());
+    public static final RegistryObject<EntityType<Glare>> GLARE = withAttributes(
+            registerEntity("glare", "怒目怪", EntityType.Builder.of(Glare::new, MobCategory.CREATURE).sized(0.9F, 1.3F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(45).armor(3).armorToughness(1).attackDamage(0)
+                    .followRange(32).flyingSpeed(0.25).knockbackResistance(0.2).gravity(0).build());
+    public static final RegistryObject<EntityType<HallowGlare>> HALLOW_GLARE = withAttributes(
+            registerEntity("hallow_glare", "神圣怒目怪", EntityType.Builder.of(HallowGlare::new, MobCategory.MONSTER).sized(1F, 1.6F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(130).armor(7).armorToughness(3).attackDamage(18)
+                    .followRange(32).knockbackResistance(0.45).gravity(0)
+                    .projectile(ModEntities.GLARE_CRYSTAL, projectile -> projectile.damage(24)).build());
+    public static final RegistryObject<EntityType<BlastSpirit>> BLAST_SPIRIT = withAttributes(
+            registerEntity("blast_spirit", "爆破灵", EntityType.Builder.of(BlastSpirit::new, MobCategory.MONSTER).sized(0.85F, 3F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(125).armor(6).armorToughness(2).attackDamage(18)
+                    .followRange(32).knockbackResistance(0.5)
+                    .projectile(ModEntities.BLAST_BOLT, projectile -> projectile.damage(19)).build());
+    public static final RegistryObject<EntityType<IceMelonGolem>> ICE_MELON_GOLEM = withAttributes(
+            registerEntity("ice_melon_golem", "冰傀儡", EntityType.Builder.of(IceMelonGolem::new, MobCategory.CREATURE).sized(1F, 2F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(95).armor(7).armorToughness(3).attackDamage(14)
+                    .followRange(32).knockbackResistance(0.5)
+                    .projectile(ModEntities.MELON_ICE_BALL, projectile -> projectile.damage(22)).build());
+    public static final RegistryObject<EntityType<Parrotera>> PARROTERA = withAttributes(
+            registerEntity("parrotera", "世纪使者", EntityType.Builder.of(Parrotera::new, MobCategory.MONSTER).sized(0.8F, 1.3F).clientTrackingRange(10)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(290).armor(12).armorToughness(5).attackDamage(32)
+                    .followRange(32).knockbackResistance(0.65).gravity(0)
+                    .projectile(ModEntities.PLANTERA_BUD, projectile -> projectile.damage(24))
+                    .projectile(ModEntities.BUD_PETAL, projectile -> projectile.damage(21))
+                    .projectile(ModEntities.BUD_THORN, projectile -> projectile.damage(28)).build());
+    public static final RegistryObject<EntityType<BaseWormPart>> EBONY_LORD_SEGMENT = registerWormSegment("ebony_lord_segment", "黑檀领主体节");
+    public static final RegistryObject<EntityType<EbonyLord>> EBONY_LORD = withAttributes(
+            registerEntity("ebony_lord", "黑檀领主", EntityType.Builder.of(EbonyLord::new, MobCategory.MONSTER).sized(EbonyLord.SIZE, EbonyLord.SIZE).clientTrackingRange(10).updateInterval(1)),
+            () -> CreatureAttributeBuilder.creature().maxHealth(680).armor(15).armorToughness(6).attackDamage(34)
+                    .followRange(64).knockbackResistance(1).gravity(0)
+                    .state(EbonyLord.Attack.BITE, state -> state.attackDamage(55)).build());
+
     public static final RegistryObject<EntityType<FlyingFishMonster>> WANDERING_EYE_FISH = withAttributes(registerFlyingFish("wandering_eye_fish", "游荡眼球怪鱼", 1.2F, 1.2F, new FlyingFishMonster.PursuitProfile(0.98, 2.2, 0.01, 10)),
             () -> CreatureAttributeBuilder.creature().maxHealth(156).armor(9).armorToughness(3).attackDamage(19).followRange(60).attackKnockback(1).knockbackResistance(1).movementSpeed(2.2).build());
     public static final RegistryObject<EntityType<ZombieMerman>> ZOMBIE_MERMAN = withAttributes(registerEntity("zombie_merman", "僵尸人鱼", EntityType.Builder.<ZombieMerman>of(ZombieMerman::new, MobCategory.MONSTER).sized(1.0F, 2.0F).clientTrackingRange(10)),

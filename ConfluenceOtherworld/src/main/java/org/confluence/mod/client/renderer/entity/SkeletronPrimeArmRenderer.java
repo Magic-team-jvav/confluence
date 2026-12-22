@@ -53,7 +53,7 @@ public class SkeletronPrimeArmRenderer extends PrimeGeoRenderer<SkeletronPrimeAr
     }
 
     @Override
-    public RenderType getRenderType(SkeletronPrimeArm arm, ResourceLocation texture, MultiBufferSource buffers, float partialTick) {
+    protected RenderType getVisibleRenderType(SkeletronPrimeArm arm, ResourceLocation texture, RenderType type, float partialTick) {
         return ModRenderTypes.entityNoShadeCull(texture);
     }
 

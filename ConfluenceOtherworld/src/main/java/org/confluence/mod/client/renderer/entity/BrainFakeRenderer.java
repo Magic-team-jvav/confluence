@@ -10,7 +10,6 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.BrainDissolveTexture;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.common.entity.boss.BrainFake;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.object.Color;
 
 /// 克苏鲁之脑幻象的透明渲染器。
@@ -31,7 +30,7 @@ public final class BrainFakeRenderer extends BossGeoRenderer<BrainFake> {
     }
 
     @Override
-    public RenderType getRenderType(BrainFake fake, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    protected RenderType getVisibleRenderType(BrainFake fake, ResourceLocation texture, RenderType type, float partialTick) {
         var owner = fake.getOwner();
         return ModRenderTypes.entityTranslucentCullOverlay(BrainDissolveTexture.texture(texture, owner == null ? 0.0F : owner.getFadeProgress(partialTick)));
     }

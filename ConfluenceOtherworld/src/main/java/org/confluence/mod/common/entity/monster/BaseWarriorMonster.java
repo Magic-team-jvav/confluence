@@ -6,12 +6,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import org.confluence.mod.Confluence;
@@ -254,13 +250,6 @@ public class BaseWarriorMonster extends BaseMonster {
             return SequenceNode.of(new WaitAction(behavior.idleTicksOr(20) + self.random.nextInt(40)), new RandomStrollAction(self, behavior.wanderSpeedOr(1.0), behavior.wanderRadiusOr(10)));
         }
         return self.createDefaultIdleNode();
-    }
-
-    protected BTNode createDefaultIdleNode() {
-        return SelectorNode.of(
-                new VanillaGoalAction(new WaterAvoidingRandomStrollGoal(this, 1.0)),
-                new VanillaGoalAction(new LookAtPlayerGoal(this, Player.class, 6.0F)),
-                new VanillaGoalAction(new RandomLookAroundGoal(this)));
     }
 
     /// 简单陆行怪的跃击参数。

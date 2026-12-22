@@ -22,7 +22,6 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import software.bernie.geckolib.cache.object.*;
 import software.bernie.geckolib.util.RenderUtils;
 
 import java.util.HashMap;
@@ -210,8 +209,7 @@ public class TwinEyeDissolveRenderer<T extends AbstractTwinEye> extends BossGeoR
         float dissolveProgress = dissolveProgress(animatable, partialTick);
         if (!isReRender && selected && dissolveProgress >= 0.0F) {
             ResourceLocation texture = getTextureLocation(animatable);
-            RenderType dissolveType = hasNegativeCubes(animatable)
-                    ? ModRenderTypes.entityTranslucentCullOverlay(texture) : RenderType.entityTranslucent(texture);
+            RenderType dissolveType = getVisibleRenderType(animatable, texture, RenderType.entityTranslucent(texture), partialTick);
             VertexConsumer dissolveBuffer = bufferSource.getBuffer(dissolveType);
             renderDissolveCubesOfBone(poseStack, bone, dissolveBuffer, packedOverlay, dissolveProgress, animatable.tickCount + partialTick);
             buffer = bufferSource.getBuffer(renderType);

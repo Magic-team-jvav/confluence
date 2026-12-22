@@ -28,9 +28,13 @@ public class TwinsIdleGoal extends AttachmentEntityGoal<Twins> {
 
     @Override
     public void tick() {
-        Vec3 targetPos = minion.getOwner().getBoundingBox().getCenter().add(offset);
+        Vec3 ownerCenter = minion.getOwner().getBoundingBox().getCenter();
+        Vec3 targetPos = ownerCenter.add(offset);
         Vec3 minionPos = minion.getPos();
-        if (minionPos.distanceTo(targetPos) > 0.5) {
+        if (minionPos.distanceToSqr(ownerCenter) > 64 * 64) {
+            minion.setVelocity(Vec3.ZERO);
+            minion.init(minion.getCurrentPathNode().modifyPos(targetPos));
+        } else if (minionPos.distanceTo(targetPos) > 0.5) {
             minion.addVelocity(targetPos.subtract(minionPos).normalize().scale(0.01 * Math.min(1 + (targetPos.distanceTo(minionPos) * 0.1), 2)));
             minion.lookAtPos(targetPos);
         } else {

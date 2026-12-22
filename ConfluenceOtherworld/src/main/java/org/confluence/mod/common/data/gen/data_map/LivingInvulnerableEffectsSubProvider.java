@@ -195,6 +195,7 @@ public final class LivingInvulnerableEffectsSubProvider {
                 .add(BossEntities.CRYSTAL_SLIME, ModEffects.SHIMMER.get(), LibEffects.CONFUSED.get(), MobEffects.POISON)
                 .add(BossEntities.BOUNCY_SLIME, ModEffects.SHIMMER.get(), LibEffects.CONFUSED.get(), MobEffects.POISON)
                 .add(BossEntities.HEAVENLY_SLIME, ModEffects.SHIMMER.get(), LibEffects.CONFUSED.get(), MobEffects.POISON)
+                .add(BossEntities.EMPRESS_OF_LIGHT, LibEffects.CONFUSED)
                 .add(BossEntities.DUKE_FISHRON, LibEffects.CONFUSED)
                 .add(BossEntities.SHARKRON, LibEffects.CONFUSED)
                 .add(BossEntities.LUNATIC_CULTIST, ModEffects.DRYADS_BANE)

@@ -6,13 +6,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.confluence.mod.client.model.entity.GeoNormalModel;
 import org.confluence.mod.common.entity.monster.BloodySpore;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 /// 根据服务端同步引信进度绘制血腥芽孢的膨胀效果。
 public final class BloodySporeRenderer extends GeoNormalRenderer<BloodySpore> {
     public BloodySporeRenderer(EntityRendererProvider.Context context, ResourceLocation path) {
-        super(context, path);
+        super(context, new GeoNormalModel<>(path, true, path.withPrefix("projectile/")));
     }
 
     @Override

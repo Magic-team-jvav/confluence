@@ -10,7 +10,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 /// 禁戒标记的模型：沿用普通实体的几何/贴图路径，但整体走自发光裁切通道，渲染出来是“发光”的。
 public class ForbiddenSignModel<T extends Entity & GeoEntity> extends GeoNormalModel<T> {
     public ForbiddenSignModel(ResourceLocation path) {
-        super(path, false);
+        super(path, false, path.withPrefix("projectile/"));
     }
 
     @Override

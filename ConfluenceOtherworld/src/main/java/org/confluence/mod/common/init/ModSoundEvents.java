@@ -352,6 +352,13 @@ public final class ModSoundEvents {
 
     public static final RegistryObject<SoundEvent> DUCK_FREE = register("duck_free"); // 鸭子：鸣叫（3 个变体）
 
+    public static final RegistryObject<SoundEvent> EMPRESS_OF_LIGHT_SUN = register("empress_of_light_sun");
+    public static final RegistryObject<SoundEvent> EMPRESS_OF_LIGHT_DASH = register("empress_of_light_dash");
+    public static final RegistryObject<SoundEvent> EMPRESS_OF_LIGHT_SUMMON = register("empress_of_light_summon");
+    public static final RegistryObject<SoundEvent> EMPRESS_OF_LIGHT_LANCE = register("empress_of_light_lance");
+    public static final RegistryObject<SoundEvent> EMPRESS_OF_LIGHT_RAINBOW = register("empress_of_light_rainbow");
+    public static final RegistryObject<SoundEvent> EMPRESS_OF_LIGHT_BOLT = register("empress_of_light_bolt");
+    public static final RegistryObject<SoundEvent> EMPRESS_OF_LIGHT_SPIRAL = register("empress_of_light_spiral");
     public static final RegistryObject<SoundEvent> DUKE_FISHRON_DEATH = register("duke_fishron_death"); // 猪龙鱼公爵：死亡
     public static final RegistryObject<SoundEvent> DUKE_FISHRON_FREE = register("duke_fishron_free"); // 猪龙鱼公爵：鸣叫
     public static final RegistryObject<SoundEvent> DUKE_FISHRON_HURT = register("duke_fishron_hurt"); // 猪龙鱼公爵：受伤

@@ -2166,6 +2166,48 @@
         ],
         "subtitle": "confluence.subtitle.item_electrosphere_impact"
     },
+    "empress_of_light_sun": {
+        "subtitle": "confluence.subtitle.item_empress_of_light",
+        "sounds": [
+            "confluence:item_empress_of_light_0"
+        ]
+    },
+    "empress_of_light_dash": {
+        "subtitle": "confluence.subtitle.item_empress_of_light",
+        "sounds": [
+            "confluence:item_empress_of_light_1"
+        ]
+    },
+    "empress_of_light_summon": {
+        "subtitle": "confluence.subtitle.item_empress_of_light",
+        "sounds": [
+            "confluence:item_empress_of_light_2"
+        ]
+    },
+    "empress_of_light_lance": {
+        "subtitle": "confluence.subtitle.item_empress_of_light",
+        "sounds": [
+            "confluence:item_empress_of_light_3"
+        ]
+    },
+    "empress_of_light_rainbow": {
+        "subtitle": "confluence.subtitle.item_empress_of_light",
+        "sounds": [
+            "confluence:item_empress_of_light_4"
+        ]
+    },
+    "empress_of_light_bolt": {
+        "subtitle": "confluence.subtitle.item_empress_of_light",
+        "sounds": [
+            "confluence:item_empress_of_light_5"
+        ]
+    },
+    "empress_of_light_spiral": {
+        "subtitle": "confluence.subtitle.item_empress_of_light",
+        "sounds": [
+            "confluence:item_empress_of_light_6"
+        ]
+    },
     "item_empress_of_light": {
         "sounds": [
             "confluence:summon/item_empress_of_light_0",

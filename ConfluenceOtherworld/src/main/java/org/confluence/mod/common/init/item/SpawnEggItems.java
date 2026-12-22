@@ -149,6 +149,7 @@ public final class SpawnEggItems {
     public static final PortDeferredItem<ForgeSpawnEggItem> BONE_BITER_SPAWN_EGG = register(MonsterEntities.BONE_BITER, "腐化沙鲨刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> FLESH_REAVER_SPAWN_EGG = register(MonsterEntities.FLESH_REAVER, "猩红沙鲨刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> CRYSTAL_THRESHER_SPAWN_EGG = register(MonsterEntities.CRYSTAL_THRESHER, "神圣沙鲨刷怪蛋");
+    public static final PortDeferredItem<ForgeSpawnEggItem> GALE_SPAWN_EGG = register(MonsterEntities.GALE, "狂风人刷怪蛋", 0x617888, 0xB9F5FF);
     public static final PortDeferredItem<ForgeSpawnEggItem> ANGRY_NIMBUS_SPAWN_EGG = register(MonsterEntities.ANGRY_NIMBUS, "愤怒雨云怪刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> METEOR_HEAD_SPAWN_EGG = register(MonsterEntities.METEOR_HEAD, "流星头刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> SPORE_BAT_SPAWN_EGG = register(MonsterEntities.SPORE_BAT, "孢子蝙蝠刷怪蛋");
@@ -318,6 +319,7 @@ public final class SpawnEggItems {
     public static final PortDeferredItem<ForgeSpawnEggItem> QUEEN_SLIME_SPAWN_EGG = register(BossEntities.QUEEN_SLIME, "史莱姆女皇刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> THE_DESTROYER_SPAWN_EGG = register(BossEntities.THE_DESTROYER, "毁灭者刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> PLANTERA_SPAWN_EGG = register(BossEntities.PLANTERA, "世纪之花刷怪蛋");
+    public static final PortDeferredItem<ForgeSpawnEggItem> EMPRESS_OF_LIGHT_SPAWN_EGG = register(BossEntities.EMPRESS_OF_LIGHT, "光之女皇刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> DUKE_FISHRON_SPAWN_EGG = register(BossEntities.DUKE_FISHRON, "猪龙鱼公爵刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> LUNATIC_CULTIST_SPAWN_EGG = register(BossEntities.LUNATIC_CULTIST, "拜月教邪教徒刷怪蛋");
     public static final PortDeferredItem<ForgeSpawnEggItem> VULTURE_SPAWN_EGG = register(MonsterEntities.VULTURE, "秃鹫刷怪蛋", 0x554232, 0xE5CF91);

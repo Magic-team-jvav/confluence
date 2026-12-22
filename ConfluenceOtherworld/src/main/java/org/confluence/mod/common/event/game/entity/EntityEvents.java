@@ -6,6 +6,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -13,10 +14,7 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.common.Tags;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.EntityMountEvent;
-import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.*;
 import org.confluence.lib.api.entity.Boss;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
@@ -29,6 +27,7 @@ import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.boss.BossMultiplayerEnhancement;
 import org.confluence.mod.common.entity.boss.BossProjectileReflection;
 import org.confluence.mod.common.entity.boss.Skeletron;
+import org.confluence.mod.common.entity.monster.Gale;
 import org.confluence.mod.common.entity.monster.MonsterAttributeScaling;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.entity.npc.BaseNPC;
@@ -49,6 +48,13 @@ import org.mesdag.portlib.event.entity.PortEntityInvulnerabilityCheckEvent;
 
 @PortEventBusSubscriber
 public final class EntityEvents {
+    /// 服务端雷击时尝试转化两种风系生物，成功后取消原实体的雷击处理。
+    @PortSubscribeEvent
+    public static void entityStruckByLightning(EntityStruckByLightningEvent event) {
+        if (event.getEntity() instanceof Mob mob && Gale.transform(mob, null))
+            event.setCanceled(true);
+    }
+
     @PortSubscribeEvent
     private static void projectileImpact(ProjectileImpactEvent event) {
         if (!event.isCanceled() && event.getRayTraceResult() instanceof EntityHitResult hit

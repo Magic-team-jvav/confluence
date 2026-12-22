@@ -58,6 +58,7 @@ import org.confluence.mod.api.event.ranged.BulletEvent;
 import org.confluence.mod.api.item.ILeftClickStateItem;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.ModKeyBindings;
+import org.confluence.mod.client.camera.EmpressOfLightCamera;
 import org.confluence.mod.client.camera.SceneCamera;
 import org.confluence.mod.client.effect.*;
 import org.confluence.mod.client.effect.biome.ClientBiomeEffectSystem;
@@ -171,6 +172,7 @@ public final class GameClientEvents {
     private static void clientTick$Post(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
+        EmpressOfLightCamera.tick(minecraft);
         ArcSurgeVfx.tick(minecraft);
         ThunderstrikeVfx.tick(minecraft);
         WormDigSoundHandler.tick(minecraft);
@@ -328,6 +330,10 @@ public final class GameClientEvents {
     @PortSubscribeEvent
     private static void renderGuiLayer$Pre(RenderGuiOverlayEvent.Pre event) {
         ResourceLocation name = event.getOverlay().id();
+        if (VanillaGuiOverlay.CROSSHAIR.id().equals(name) && EmpressOfLightCamera.drawCursor(event.getGuiGraphics())) {
+            event.setCanceled(true);
+            return;
+        }
         if ((ModClientConfigs.TERRA_STYLE_HEALTH.get() && VanillaGuiOverlay.PLAYER_HEALTH.id().equals(name)) ||
                 (ModClientConfigs.TERRA_STYLE_FOOD.get() && VanillaGuiOverlay.FOOD_LEVEL.id().equals(name)) ||
                 (ModClientConfigs.TERRA_STYLE_ARMOR.get() && VanillaGuiOverlay.ARMOR_LEVEL.id().equals(name)) ||
@@ -406,6 +412,7 @@ public final class GameClientEvents {
                 input.leftImpulse = 0.0F;
             }
         }
+        EmpressOfLightCamera.move(player, input);
         CrystalAssassinDashHandler.handle(player, input);
     }
 
@@ -459,6 +466,7 @@ public final class GameClientEvents {
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             if (!AttachmentEntityRenderDispatcher.isShadowPass()) {
                 WholeModelTransparency.finishFrame();
+                EmpressOfLightProjectileRenderer.finishBloom();
                 PrimeVortexRenderer.renderEffects(event);
             }
         }

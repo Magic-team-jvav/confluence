@@ -296,6 +296,19 @@ public final class BossEntities {
                     .bossBalance(new PlanteraTentacle.Balance(300, 9.0, 24.0, 20))
                     .build());
 
+    // 光之女皇和棱光弹幕。
+    public static final RegistryObject<EntityType<EmpressOfLight>> EMPRESS_OF_LIGHT = withAttributes(registerEntity("empress_of_light", "光之女皇", EntityType.Builder.of(EmpressOfLight::new, MobCategory.MONSTER).sized(2.2F, 5.2F).clientTrackingRange(16).updateInterval(1)),
+            () -> CreatureAttributeBuilder.boss().maxHealth(25480).armor(23).armorToughness(8).armorPenetration(8).attackDamage(28).followRange(48).knockbackResistance(1)
+                    .state(EmpressOfLight.Move.CHANGE, state -> state.attribute(Attributes.ARMOR, 27))
+                    .state(EmpressOfLight.Move.DASH, state -> state.attackDamage(42))
+                    .state(EmpressOfLightProjectile.Kind.BOLT, state -> state.attackDamage(24))
+                    .state(EmpressOfLightProjectile.Kind.LANCE, state -> state.attackDamage(28))
+                    .state(EmpressOfLightProjectile.Kind.SUN, state -> state.attackDamage(32))
+                    .state(EmpressOfLightProjectile.Kind.RAINBOW, state -> state.attackDamage(26))
+                    .build());
+
+    public static final RegistryObject<EntityType<EmpressOfLightProjectile>> EMPRESS_OF_LIGHT_PROJECTILE = registerEntity("empress_of_light_projectile", "女皇棱光", EntityType.Builder.of(EmpressOfLightProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(12).updateInterval(1).noSave());
+
     // 猪龙鱼公爵、鲨鱼龙和海洋弹幕。
     public static final RegistryObject<EntityType<DukeFishron>> DUKE_FISHRON = withAttributes(registerEntity("duke_fishron", "猪龙鱼公爵", EntityType.Builder.of(DukeFishron::new, MobCategory.MONSTER).sized(3.2F, 3.4F).clientTrackingRange(16).updateInterval(1)),
             () -> CreatureAttributeBuilder.boss().maxHealth(20280).armor(23).armorToughness(8).armorPenetration(11).attackDamage(37).followRange(96).knockbackResistance(1)

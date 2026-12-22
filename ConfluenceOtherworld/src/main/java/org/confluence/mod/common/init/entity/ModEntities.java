@@ -71,6 +71,7 @@ public final class ModEntities {
 
     public static final RegistryObject<EntityType<AntlionSandBall>> ANTLION_SAND_BALL = register("antlion_sand_ball", "沙球", id -> EntityType.Builder.<AntlionSandBall>of(AntlionSandBall::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
 
+    public static final RegistryObject<EntityType<GaleCharge>> GALE_CHARGE = register("gale_charge", "雷霆风弹", id -> EntityType.Builder.of(GaleCharge::new, MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(10).updateInterval(1).noSave().build(id.toString()));
     public static final RegistryObject<EntityType<NimbusRain>> NIMBUS_RAIN = register("nimbus_rain", "雨滴", id -> EntityType.Builder.<NimbusRain>of(NimbusRain::new, MobCategory.MISC).sized(0.1F, 1.0F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
 
     public static final RegistryObject<EntityType<HostileParticleProjectile>> RUNE_BLAST = register("rune_blast", "符文冲击", id -> EntityType.Builder.<HostileParticleProjectile>of((type, level) -> new HostileParticleProjectile(type, level, HostileParticleProjectile.Variant.RUNE_BLAST), MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(10).updateInterval(1).build(id.toString()));

@@ -18,6 +18,32 @@ public final class TooltipLanguageSubProvider {
         language.add("attribute.name.repeater.reload_speed", "Reload Speed", "装填速度");
         language.add("attribute.name.repeater.torrent_count", "Torrent Count", "连发射击个数");
         language.add("enchantment.confluence.arcane_protection", "Arcane Protection", "奥术防护");
+        enchantmentLevels(language, "arcane_protection", "Each piece of armor with this enchantment draws {0}% of maximum mana when you take damage and cancels the same percentage of damage (total cap 80%).", "受到伤害时，每件附有该附魔的盔甲抽取最大魔力值的{0}%并抵消等比例的伤害（总上限80%）。", "5", "10", "15", "20");
+        enchantmentLevels(language, "artifact_cooldown", "Reduces artifact cooldowns by {0}%.", "降低法器冷却时间{0}%。", "9", "18", "27");
+        enchantmentLevels(language, "beast_lord", "Increases summon damage by {0}%.", "提升召唤伤害{0}%。", "2", "4", "6");
+        enchantmentLevels(language, "burst_bowstring", "Moving or jumping 7 blocks fires arrows at nearby enemies for 40% weapon damage. Targets: {0}.", "跳跃或移动7格后自动向周围的{0}名敌人发射一根只有当前武器40%伤害的箭。", "1", "2", "2");
+        enchantmentLevels(language, "critical_strike", "Increases your critical damage to {0} times.", "提升你的暴击伤害为{0}倍伤害。", "2", "2.2", "2.4");
+        enchantmentLevels(language, "deflect", "{0}% chance to dodge projectiles.", "{0}%概率闪避投射物。", "4", "6", "8");
+        enchantmentLevels(language, "flanking_strike", "Attacks instantly refill the attack strength bar ({0}s cooldown).", "攻击后立刻使攻速条回满（冷却{0}秒）。", "5", "4", "3");
+        enchantmentLevels(language, "multi_boomerang", "Additional boomerangs thrown: {0}.", "额外发射{0}个回旋镖。", "1", "2", "3");
+        enchantmentLevels(language, "multi_charge", "A fully charged bow can charge {0} more rounds; each round doubles the damage.", "弓箭蓄力完毕后还能蓄力{0}轮，每蓄完一轮提升一倍伤害。", "2", "3", "4");
+        enchantmentLevels(language, "potion_shield", "Gain 4 armor for {0} seconds after using a healing potion.", "使用治疗药水后的{0}秒内获得4防御。", "3", "5", "7");
+        enchantmentLevels(language, "rapid_charge", "Reduces bow charge time by {0}%.", "减少弓箭{0}%蓄力时间。", "30", "50", "80");
+        enchantmentLevels(language, "selfless_sacrifice", "Taking a hit heals nearby allies for {0} health.", "自身受到攻击会治疗周围的队友{0}点生命值。", "1", "3", "5");
+        enchantmentLevels(language, "soul_bind", "Increases the soul gain chance on mob death by {0}%.", "提升生物死亡时灵魂获取概率{0}%。", "5", "10", "15");
+        enchantmentLevels(language, "soul_conduit", "Collected souls restore {0} health.", "获取的灵魂可以为你回复{0}点生命值。", "1", "2", "3");
+        enchantmentLevels(language, "soul_haste", "15% movement speed for {0} seconds after collecting a soul.", "获取灵魂后{0}秒内提升15%移速。", "3", "5", "7");
+        for (int level = 1; level <= 3; level++) {
+            language.add("enchantment.confluence.soul_resonance.desc." + level, "Critical damage becomes " + (2 + level * 0.2) + " times for " + (level * 3) + " seconds after collecting a soul.", "获取灵魂后" + (level * 3) + "秒内，暴击伤害提高至" + (2 + level * 0.2) + "倍。");
+        }
+        enchantmentLevels(language, "soul_siphon", "Hitting enemies increases the soul gain chance by {0}%.", "击中敌人提升{0}%灵魂获取概率。", "3", "5", "8");
+        enchantmentLevels(language, "speed_synergy", "Grants 20% movement speed for {0}s after using an artifact.", "使用法器后{0}秒内提升20%移速。", "1", "2", "3");
+        enchantmentLevels(language, "stun", "{0}% chance to stun the enemy for 2 seconds; the enemy cannot be stunned again within 10 seconds.", "{0}%概率在攻击敌人时让敌人眩晕2秒（眩晕后10秒不可再被眩晕）。", "5", "10", "15");
+        enchantmentLevels(language, "super_charge", "Fully charged shots deal {0}% more damage.", "蓄力完毕的射击提升{0}%伤害。", "20", "40", "60");
+        for (int level = 1; level <= 3; level++) {
+            language.add("enchantment.confluence.void_strike.desc." + level, "Applies Void Strike: damage taken ramps from " + (level * 3) + "% to " + (level == 3 ? 50 : level * 15) + "% over 5 seconds.", "给予目标虚空强袭：5秒内受到的伤害逐渐增加，从" + (level * 3) + "%提升至" + (level == 3 ? 50 : level * 15) + "%。");
+        }
+
         language.add("enchantment.confluence.arcane_protection.desc", "The mana drawn when taking damage is the value of the maximum mana value multiplied by a certain ratio, and the damage canceled is the value of the product of the damage taken by that ratio", "受到伤害时抽取的魔力为最大魔力值乘积一定比率的值，抵消的伤害为受到的伤害乘积该比率的值");
         language.add("enchantment.confluence.artifact_cooldown", "Artifact Cooldown", "冷却");
         language.add("enchantment.confluence.artifact_cooldown.desc", "Reduces artifact cooldowns by 9%/18%/27%", "降低法器冷却时间9%/18%/27%");
@@ -172,9 +198,7 @@ public final class TooltipLanguageSubProvider {
         language.add("tooltip.confluence.boomerang.fly_speed", "Fly Speed", "飞行速度");
         language.add("tooltip.confluence.boomerang.max_count", "Max Count", "分身数量");
         language.add("tooltip.confluence.boomerang.penetration", "Penetrates Count", "穿透数量");
-        language.add("message.confluence.boomerang.log_breaking.enabled", "Log breaking enabled", "已开启破坏原木");
-        language.add("message.confluence.boomerang.log_breaking.disabled", "Log breaking disabled", "已关闭破坏原木");
-        language.add("tooltip.confluence.boomerang.log_breaking", "Sneak + Use: toggle breaking logs", "潜行 + 右键：切换是否破坏原木");
+        language.add("tooltip.confluence.boomerang.log_breaking", "Breaks logs with an axe in your offhand. Otherwise passes through logs.", "副手持斧时可破坏原木，否则穿过原木");
         language.add("tooltip.confluence.boss_target_selector", "In Creative mode, right-click a BOSS or its parts to toggle its aggro toward you.", "创造模式下，右键指定BOSS或其部件，开启或关闭它对你的仇恨。");
         language.add("tooltip.confluence.soulcerer_skill_book.invalid", "The bound soul skill is unavailable", "绑定的灵魂技能不存在");
         language.add("tooltip.confluence.soulcerer_skill_book.psychopomp", "Soul lure skills deal 2 more damage and their projectiles bounce once more", "引魂系列技能伤害+2，且引魂弹幕额外弹射一次");
@@ -470,5 +494,13 @@ language.add("tooltip.item.confluence.polar_day.1", "Hits upgrade it to level 2 
         language.addTooltip(ModEffects.PHOTOSYNTHETIC_BLESSING.get(), 0, "Damage varies with Overworld time: 125% at noon, 75% at midnight, and 100% at dawn and dusk. Remaining at or above 124.7% for over 75 seconds sets you on fire.", "伤害随主世界时间平滑变化：正午125%，午夜75%，朝阳与夕阳100%。达到124.7%并持续超过75秒会燃烧。");
         language.addTooltip(ModEffects.RIPPLE_BREATH.get(), 0, "Swim at triple speed. Walk and jump underwater as on land. Hold Sneak to fall without water resistance.", "游泳速度变为原来的3倍。水下行走和跳跃如同在陆地上，按住潜行键可消除下落水阻。");
         language.add("message.confluence.solar_elixir.sunburn", "You feel your skin burning. This is the price of tampering with time.", "你感到皮肤在燃烧，这是玩弄时间的代价");
+    }
+
+    /// 通用 .desc 供其他模组和超出常规等级的附魔使用。
+    private static void enchantmentLevels(TranslationConsumer language, String id, String english, String chinese, String... values) {
+        for (int i = 0; i < values.length; i++) {
+            language.add("enchantment.confluence." + id + ".desc." + (i + 1),
+                    english.replace("{0}", values[i]), chinese.replace("{0}", values[i]));
+        }
     }
 }

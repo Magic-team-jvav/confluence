@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ModRenderTypes;
+import org.confluence.mod.client.model.entity.GeoNormalModel;
 import org.confluence.mod.client.renderer.entity.GeoNegativeVolumeRenderer;
 import org.confluence.mod.common.entity.projectile.strip.CrystalVileShardProjectile;
 import org.mesdag.portlib.diff.Diff;
@@ -19,7 +20,7 @@ import java.util.List;
 public class CrystalVileShardProjectileRenderer extends GeoNegativeVolumeRenderer<CrystalVileShardProjectile> {
     public CrystalVileShardProjectileRenderer(EntityRendererProvider.Context context) {
         // 实体注册名与资源名并不相同，必须明确指定模型和纹理共同使用的资源路径。
-        super(context, Confluence.asResource("crystal_vile_shard_projectile"));
+        super(context, new GeoNormalModel<>(Confluence.asResource("crystal_vile_shard_projectile"), true, Confluence.asResource("crystal_vile_shard_projectile").withPrefix("projectile/")));
         setBoneToGlow(List.of("Outline"), List.of("Internal"));
     }
 

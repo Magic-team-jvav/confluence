@@ -207,6 +207,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(MonsterEntities.UMBRELLA_SLIME, builder -> builder.order(13700).rarity(2).background(SURFACE_RAIN).filters(FilterEntry.RAIN, FilterEntry.SURFACE))
                 .add(MonsterEntities.FLYING_FISH, builder -> builder.order(13800).rarity(2).background(SURFACE_RAIN).filters(FilterEntry.RAIN, FilterEntry.SURFACE))
                 .add(MonsterEntities.ANGRY_NIMBUS, builder -> builder.order(13900).rarity(3).background(SURFACE_RAIN).filters(FilterEntry.RAIN, FilterEntry.SURFACE))
+                .add(MonsterEntities.GALE, builder -> builder.order(13910).rarity(4).background(SURFACE_RAIN).filters(FilterEntry.RAIN, FilterEntry.SURFACE))
                 .variant(MonsterEntities.DEMON_EYE, DemonEye.Variant.DILATED, builder -> builder.order(14000).rarity(1).background(SURFACE_MOON).filters(FilterEntry.NIGHTTIME))
                 .variant(MonsterEntities.DEMON_EYE, DemonEye.Variant.DILATED_SMALL, builder -> builder.order(14000).rarity(1).background(SURFACE_MOON).filters(FilterEntry.NIGHTTIME))
                 .variant(MonsterEntities.DEMON_EYE, DemonEye.Variant.SLEEPY, builder -> builder.order(14100).rarity(1).background(SURFACE_MOON).filters(FilterEntry.NIGHTTIME))
@@ -680,8 +681,8 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(BossEntities.THE_DESTROYER_PROBE, builder -> builder.order(53000).rarity(2).background(SURFACE_MOON).filters(FilterEntry.NIGHTTIME))
                 .add(BossEntities.SKELETRON_PRIME, builder -> builder.order(53100).rarity(4).background(SURFACE_MOON).filters(FilterEntry.BOSS_ENEMY, FilterEntry.NIGHTTIME))
                 .add(BossEntities.PLANTERA, builder -> builder.order(53200).rarity(4).background(UNDERGROUND_JUNGLE).filters(FilterEntry.BOSS_ENEMY, FilterEntry.UNDERGROUND_JUNGLE))
-                // 光之女皇.add(BossEntities.EMPRESS_OF_LIGHT, builder -> builder.order(53300).rarity(5).background(THE_HALLOW_MOON).filters(FilterEntry.BOSS_ENEMY, FilterEntry.NIGHTTIME, FilterEntry.THE_HALLOW))
                 // 石巨人.add(BossEntities.GOLEM, builder -> builder.order(53400).rarity(4).background(THE_TEMPLE).filters(FilterEntry.BOSS_ENEMY, FilterEntry.THE_TEMPLE))
+                .add(BossEntities.EMPRESS_OF_LIGHT, builder -> builder.order(52700).rarity(5).background(THE_HALLOW).filters(FilterEntry.BOSS_ENEMY, FilterEntry.THE_HALLOW))
                 // 猪龙鱼公爵.add(BossEntities.DUKE_FISHRON, builder -> builder.order(53500).rarity(5).background(OCEAN).filters(FilterEntry.BOSS_ENEMY, FilterEntry.OCEAN))
                 // 鲨鱼龙.add(MonsterEntities.SHARKRON, builder -> builder.order(53600).rarity(2).background(OCEAN).filters(FilterEntry.OCEAN))
                 // 拜月教邪教徒

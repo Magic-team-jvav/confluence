@@ -3,6 +3,7 @@ package org.confluence.mod.common.entity.animal;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -13,7 +14,9 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
+import org.confluence.mod.common.entity.boss.EmpressOfLight;
 import org.confluence.mod.common.init.ModSecretSeeds;
+import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.util.OverworldUtils;
 
 public class PrismaticLacewing extends BaseFlyingCritter {
@@ -72,6 +75,20 @@ public class PrismaticLacewing extends BaseFlyingCritter {
             return false;
         }
         return super.hurt(source, amount);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (!dead && level() instanceof ServerLevel server && getKillCredit() instanceof Player player
+                && server.getEntitiesOfClass(EmpressOfLight.class, getBoundingBox().inflate(96), EmpressOfLight::isAlive).isEmpty()) {
+            EmpressOfLight queen = BossEntities.EMPRESS_OF_LIGHT.get().create(server);
+            if (queen != null) {
+                queen.setPos(position().add(0, 4, 0));
+                queen.initializeSummonedCombat(player);
+                server.addFreshEntity(queen);
+            }
+        }
+        super.die(source);
     }
 
     @Override

@@ -38,6 +38,8 @@ import static org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttribut
 public final class ModEffects {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, Confluence.MODID);
     public static final PortEffectCure FLASK = PortEffectCure.get("confluence:flask");
+    public static final RegistryObject<MobEffect> LINGERING_WIND = registerEffect("lingering_wind", "滞留旋风", LingeringWindEffect::new);
+    public static final RegistryObject<MobEffect> LINGERING_LIGHTNING = registerEffect("lingering_lightning", "滞留雷电", LingeringLightningEffect::new);
     public static final RegistryObject<MobEffect> JUNGLES_FURY = registerEffectWithEnglishName("jungles_fury", "丛林之怒", "Jungle's Fury", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x669933));
     public static final RegistryObject<MobEffect> ELECTRIFIED = registerEffect("electrified", "带电", ElectrifiedEffect::new);
     public static final PortEffectCure CANNOT_REMOVE_BY_NURSE = PortEffectCure.get("confluence:cannot_remove_by_nurse");

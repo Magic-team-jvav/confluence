@@ -70,6 +70,7 @@ import org.confluence.mod.client.gui.container.npc_screen.NPCReforgeScreen;
 import org.confluence.mod.client.gui.container.npc_screen.NPCTradeItemOutline;
 import org.confluence.mod.client.gui.container.npc_screen.NPCTradeScreens;
 import org.confluence.mod.client.gui.hud.*;
+import org.confluence.mod.client.handler.EnchantmentDataTipHandler;
 import org.confluence.mod.client.handler.SwordProjectileVisualHandler;
 import org.confluence.mod.client.handler.WormholeHandlerClient;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
@@ -185,6 +186,7 @@ public final class ModClientEvents {
 
             ClientBestiary.getInstance().registerCustomFilter();
 
+            EnchantmentDataTipHandler.register();
             ClientBiomeEffectSystem.registerEffects();
             AccessoryMovementModifiers.registerFlightDurationModifier((player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
             AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN) ? 1.5 : 1.0);

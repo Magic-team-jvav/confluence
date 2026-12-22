@@ -2,6 +2,7 @@ package org.confluence.mod.common.data.gen;
 
 import com.cooobird.datatip.api.TipContent;
 import com.cooobird.datatip.api.TipContentEntry;
+import com.cooobird.datatip.api.condition.ConditionChecker;
 import com.cooobird.datatip.api.content.TextContent;
 import com.cooobird.datatip.datagen.TextOptions;
 import com.cooobird.datatip.datagen.TipContentBuilder;
@@ -13,6 +14,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import org.confluence.mod.common.data.TranslationConsumer;
 import org.confluence.mod.common.init.ModTags;
@@ -69,6 +71,7 @@ public final class ModDataTipProvider implements DataProvider {
         sections.put("tool_usage.json", toolUsage(language));
         sections.put("weapon_lore.json", weaponLore(language));
         sections.put("weapon_usage.json", weaponUsage(language));
+        addEnchantmentDescriptions(sections, language);
         return sections;
     }
 
@@ -1850,6 +1853,32 @@ public final class ModDataTipProvider implements DataProvider {
                         "移除电线",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
         return root;
+    }
+
+    private static void addEnchantmentDescriptions(Map<String, JsonObject> sections, TranslationConsumer language) {
+        for (EnchantmentBookDescriptions.Entry description : EnchantmentBookDescriptions.ENTRIES) {
+            JsonObject root = new JsonObject();
+            List<TipContent> cases = new ArrayList<>();
+            String enchantmentId = "confluence:" + description.id();
+            for (int index = 0; index < description.english().length; index++) {
+                int level = index + 1;
+                TipContent text = translate(language, "enchantment.confluence." + description.id() + ".desc." + level,
+                        description.english()[index], description.chinese()[index],
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320));
+                cases.add(modifiers(text, modifierOptions().conditions(new ConditionChecker.Condition(
+                        "confluence_enchantment",
+                        Map.of("enchantment", enchantmentId, "level", level)
+                ))));
+            }
+            TipContentEntry contentEntry = new TipContentEntry(
+                    switchOf(cases.toArray(TipContent[]::new)),
+                    List.of(new ConditionChecker.Condition("confluence_enchantment", Map.of("enchantment", enchantmentId))),
+                    false,
+                    true
+            );
+            root.add(BuiltInRegistries.ITEM.getKey(Items.ENCHANTED_BOOK).toString(), entry(contentEntry));
+            sections.put("enchantment_descriptions_" + description.id() + ".json", root);
+        }
     }
 
     private static JsonObject weaponLore(TranslationConsumer language) {

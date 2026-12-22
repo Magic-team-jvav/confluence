@@ -1806,8 +1806,6 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         // 大马林鱼刺剑：命名不带 short_sword 后缀，但定位就是短剑
         short_sword.add(SwordItems.MARLIN_SPIKE_SWORD.get());
 
-        PylonBlocks.BLOCKS.getEntries().forEach(holder -> wip.add(holder.get().asItem()));
-
         /// 没有自有序列帧贴图的宝藏袋（临时借用别的袋子的贴图）先标记为 WIP。
         wip.add(
                 TreasureBagItems.QUEEN_SLIME_TREASURE_BAG.get(),

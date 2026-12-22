@@ -35,13 +35,22 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
     protected void buildRecipes(RecipeOutput recipeOutput, HolderLookup.Provider holderLookup) {
 
         hardmodeAnvil(recipeOutput, SummonItems.SPIDER_STAFF.toStack(), ShapedRecipePattern.of(Map.of(
-                'a', AmountIngredient.of(2, MaterialItems.SPIDER_FANG),
-                'b', AmountIngredient.of(3, MaterialItems.SPIDER_FANG)
+                'a', AmountIngredient.of(2, MaterialItems.SPIDER_FANG)
         ), List.of(
-                "a a",
                 "aaa",
-                " b ",
-                " b "
+                "aaa",
+                " a ",
+                " a "
+        )));
+        hardmodeAnvil(recipeOutput, SummonItems.OPTIC_STAFF.toStack(), ShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, MaterialItems.LENS),
+                'b', Ingredient.of(MaterialItems.BLACK_LENS),
+                'c', AmountIngredient.of(6, ModTags.Items.INGOTS_HALLOWED),
+                'd', AmountIngredient.of(20, MaterialItems.SOUL_OF_SIGHT)
+        ), List.of(
+                "adb",
+                " c ",
+                " c "
         )));
         hardmodeAnvil(recipeOutput, SummonItems.MINI_EARTH_SHAKER.toStack(), ShapedRecipePattern.of(Map.of(
                 'a', AmountIngredient.of(20, MaterialItems.SOUL_OF_MIGHT),

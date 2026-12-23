@@ -767,16 +767,19 @@ public enum NPCSpawner implements IGlobalData {
         // 每名玩家每轮只掷一次，避免解锁更多职业后叠加生成概率。
         if (player.getRandom().nextInt(5) != 0) return;
         List<EntityType<? extends BaseNPC>> candidates = new ArrayList<>(3);
-        if (OverworldUtils.isDesert(player.level().getBiome(player.blockPosition())))
+        if (OverworldUtils.isDesert(player.level().getBiome(player.blockPosition()))) {
             candidates.add(NpcEntities.GOLFER.get());
+        }
         if (OverworldUtils.inCave(player.blockPosition().getY())) {
-            if (KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY))
+            if (KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY)) {
                 candidates.add(NpcEntities.GOBLIN_TINKERER.get());
+            }
             if (ModUtils.isHardmode()) candidates.add(NpcEntities.WIZARD.get());
         }
         candidates.removeIf(type -> !DevelopmentSpawnPolicy.allowsAutomaticSpawn(type) || isNPCUnlocked(type) || isNpcAliveAnywhere(type));
-        if (!candidates.isEmpty())
+        if (!candidates.isEmpty()) {
             trySpawnUndergroundNPC(player, candidates.get(player.getRandom().nextInt(candidates.size())));
+        }
     }
 
     private void trySpawnUndergroundNPC(ServerPlayer player, EntityType<? extends BaseNPC> type) {

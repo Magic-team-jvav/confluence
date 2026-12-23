@@ -1,5 +1,6 @@
 package org.confluence.mod.common.init;
 
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -7,6 +8,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.attachment.*;
+import org.confluence.mod.common.item.boomerang.BoomerangItem;
 import org.confluence.mod.common.particle.SummonerParticleData;
 
 import java.util.function.Supplier;
@@ -28,6 +30,8 @@ public final class ModAttachmentTypes {
     public static final Supplier<AttachmentType<ChunkDropletsData>> CHUNK_DROPLETS_DATA = TYPES.register("chunk_droplets_data", () -> AttachmentType.serializable(ChunkDropletsData::new).build());
 
     public static final Supplier<AttachmentType<YoyoSession>> YOYO_SESSION = TYPES.register("yoyo_session", () -> AttachmentType.builder(YoyoSession::new).build());
+    /// 仅服务端使用。射弹进出世界时增减计数，不随玩家存档或死亡复制。
+    public static final Supplier<AttachmentType<Reference2IntOpenHashMap<BoomerangItem>>> ACTIVE_BOOMERANGS = TYPES.register("active_boomerangs", () -> AttachmentType.builder(() -> new Reference2IntOpenHashMap<BoomerangItem>()).build());
     public static final Supplier<AttachmentType<LeftClickState>> LEFT_CLICK_STATE = TYPES.register("left_click_state", () -> AttachmentType.builder(LeftClickState::new).build());
     public static final Supplier<AttachmentType<LeftClickCooldowns>> LEFT_CLICK_COOLDOWNS = TYPES.register("left_click_cooldowns", () -> AttachmentType.builder(holder -> new LeftClickCooldowns((Player) holder)).build());
 

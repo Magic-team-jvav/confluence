@@ -16,7 +16,6 @@ import org.confluence.mod.client.handler.WeatherHandler;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import org.mesdag.particlestorm.data.molang.compiler.value.Variable;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 
@@ -164,10 +163,8 @@ final class LanternNightSprite {
                 @Override
                 protected void createVars() {
                     super.createVars();
-                    Variable windX = new Variable("variable.wind_x", p -> WeatherHandler.getLegacyWindSpeedX());
-                    Variable windZ = new Variable("variable.wind_z", p -> WeatherHandler.getLegacyWindSpeedZ());
-                    vars.table.put(windX.name(), windX);
-                    vars.table.put(windZ.name(), windZ);
+                    vars.setValue("variable.wind_x", p -> WeatherHandler.getLegacyWindSpeedX());
+                    vars.setValue("variable.wind_z", p -> WeatherHandler.getLegacyWindSpeedZ());
                 }
             };
             emitter.attachEntity(player);

@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.commands.TimeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -42,6 +43,7 @@ import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.worldgen.biome.DynamicBiomeUtils;
 import org.confluence.lib.common.worldgen.biome.MiniBiome;
+import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.attachment.ChunkBrushData;
@@ -331,6 +333,12 @@ public final class ModCommands {
                             return value.getCommandResult();
                         }))
                 )
+                .then(Commands.literal("setTime").then(Commands.argument("hour", IntegerArgumentType.integer(0, 23)).then(Commands.argument("minute", IntegerArgumentType.integer(0, 59)).executes(context -> {
+                    int hour = IntegerArgumentType.getInteger(context, "hour");
+                    int minute = IntegerArgumentType.getInteger(context, "minute");
+                    int dayTime = LibDateUtils.getDayTime(hour, minute);
+                    return TimeCommand.setTime(context.getSource(), dayTime);
+                }))))
         );
     }
 
@@ -422,7 +430,7 @@ public final class ModCommands {
     /// （负值天然合法，不必再约定"负风速 = 反向"）。`set 0 0` 就是强制静风。
     ///
     /// @param ticks 强制风持续的 **tick** 数（20 tick = 1 秒）。传 {@link Integer#MAX_VALUE} 表示本局一直有效，
-    ///                                                                               由 `/confluence wind stop` 解除。参数名带 `Ticks` 是为了让 Brigadier 的用法提示自己说明单位。
+    ///                                                                                                         由 `/confluence wind stop` 解除。参数名带 `Ticks` 是为了让 Brigadier 的用法提示自己说明单位。
     private static int windSet(CommandContext<CommandSourceStack> context, int ticks) {
         float x = FloatArgumentType.getFloat(context, "x");
         float z = FloatArgumentType.getFloat(context, "z");

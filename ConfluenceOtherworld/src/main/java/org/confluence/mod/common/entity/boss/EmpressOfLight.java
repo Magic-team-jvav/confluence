@@ -65,6 +65,8 @@ public class EmpressOfLight extends BaseBoss {
     private Vec3 dashDirection = Vec3.ZERO;
     private Vec3 targetMotion = Vec3.ZERO;
 
+    /// 本轮主弹幕出手时的目标位置。只用它固定纵深，玩家仍可前后离开弹幕。
+    private Vec3 volleyAnchor = Vec3.ZERO;
     private Vec3 lastTarget;
 
     Vec3 targetMotion() {
@@ -177,10 +179,19 @@ public class EmpressOfLight extends BaseBoss {
         };
         playMoveSound(action, expert);
         Vec3 center = getBoundingBox().getCenter();
-        Vec3 goal = target.add(offset(side * 5, 6)).add(NORMAL.scale(5));
-        if (action == OPEN || action == CHANGE || action == SUN)
-            goal = target.add(0, 7, 0).add(NORMAL.scale(7));
-        if (action == DASH) goal = target.add(offset(side * 11, 1)).add(NORMAL.scale(side * 4));
+        if (frame == 0) this.volleyAnchor = target;
+        // 休息时提前靠近下一轮出手的纵深，避免开火时从远处瞬移到玩家面前。
+        Vec3 goal = target.add(offset(side * 5, 6));
+        switch (action) {
+            case BOLTS, RAINBOW, SUN -> {
+                center = atDepth(center, volleyAnchor);
+                goal = action == SUN ? volleyAnchor.add(0, 7, 0) : atDepth(goal, volleyAnchor);
+            }
+            case OPEN, CHANGE -> goal = target.add(0, 7, 0).add(NORMAL.scale(7));
+            case DASH -> goal = target.add(offset(side * 11, 1)).add(NORMAL.scale(side * 4));
+            case REST -> center = center.lerp(atDepth(center, target), 0.15);
+            default -> goal = goal.add(NORMAL.scale(5));
+        }
         if (action == OPEN && frame == 0 || action == CHANGE && frame == 90) center = goal;
         // 蓄力期间追踪目标，出手后沿锁定方向穿过目标，避免越过玩家时反身。
         if (action == DASH && frame == 40) {
@@ -198,7 +209,7 @@ public class EmpressOfLight extends BaseBoss {
             if (frame < 90) {
                 center = center.add(dashDirection.scale(0.48));
                 for (Player p : fighters) {
-                    if (p.getBoundingBox().getCenter().distanceToSqr(center) < 2.56)
+                    if (p.getBoundingBox().distanceToSqr(center) < 2.56)
                         p.hurt(damageSources().mobAttack(this), daylight ? 9999 : specialAttackDamage(DASH));
                 }
             }
@@ -228,13 +239,18 @@ public class EmpressOfLight extends BaseBoss {
             }
             case LANCES, TRAIL -> {
                 if (frame < 100 && frame % (action == TRAIL ? 3 : 4) == 0) {
+                    // 追迹矛沿玩家实际三维轨迹出手，环形矛在同一竖直面内交叉。
                     Vec3 aim = target.add(targetMotion.scale(22));
-                    Vec3 from = action == TRAIL ? target.subtract(targetMotion.scale(6))
-                            : target.add(RIGHT.scale(Math.cos(frame * 2.4) * 10)).add(NORMAL.scale(Math.sin(frame * 2.4) * 10)).add(0, 2 + frame % 7, 0);
-                    if (from.distanceToSqr(aim) < 1)
-                        from = target.add(direction(frame * 2.4).scale(3));
-                    Vec3 delta = aim.subtract(from);
-                    lance(from, delta);
+                    Vec3 from;
+                    if (action == TRAIL) {
+                        from = target.subtract(targetMotion.scale(6));
+                        if (from.distanceToSqr(aim) < 1)
+                            from = target.add(direction(frame * 2.4).scale(3));
+                    } else {
+                        from = atDepth(target, volleyAnchor).add(direction(frame * 2.4).scale(10));
+                        aim = atDepth(aim, volleyAnchor);
+                    }
+                    lance(from, aim.subtract(from));
                 }
             }
             case WALLS -> {
@@ -268,18 +284,20 @@ public class EmpressOfLight extends BaseBoss {
     /// @param wave   从 0 开始的波次，决定入射方向
     /// @param expert 强化时增加波次和矛数，并向中心收束
     private void wall(Vec3 target, int wave, boolean expert) {
-        double angle = Math.toRadians(22.5) + wave * Math.PI * 0.75;
-        Vec3 axis = RIGHT.scale(Math.cos(angle)).add(NORMAL.scale(Math.sin(angle)));
-        Vec3 across = axis.cross(UP);
-        Vec3 origin = target.add(targetMotion.scale(10)).subtract(axis.scale(15));
-        int span = expert ? 4 : 3;
+        // 左右交替斜向下扫。每波单独锁定纵深，沿面内的垂线排矛，留一个缺口。
+        double tilt = (wave % 3 + 1) * Math.PI / 8;
+        double x = (wave % 2 == 0 ? 1 : -1) * Math.cos(tilt);
+        double y = -Math.sin(tilt);
+        Vec3 axis = offset(x, y);
+        Vec3 across = offset(-y, x);
+        Vec3 aim = atDepth(target.add(targetMotion.scale(10)), target);
+        Vec3 origin = aim.subtract(axis.scale(15));
+        int span = expert ? 8 : 6;
         int gap = wave % 2 == 0 ? -1 : 1;
-        for (int column = -span; column <= span; column++) {
-            if (column == gap) continue;
-            for (int row = -1; row <= 2; row++) {
-                Vec3 displacement = across.scale(column * 2.3).add(0, row * 2.6, 0);
-                lance(origin.add(displacement), axis.scale(15).subtract(displacement.scale(expert ? 0.17 : 0)));
-            }
+        for (int row = -span; row <= span; row++) {
+            if (row == gap) continue;
+            Vec3 displacement = across.scale(row * 2.3);
+            lance(origin.add(displacement), axis.scale(15).subtract(displacement.scale(expert ? 0.17 : 0)));
         }
     }
 

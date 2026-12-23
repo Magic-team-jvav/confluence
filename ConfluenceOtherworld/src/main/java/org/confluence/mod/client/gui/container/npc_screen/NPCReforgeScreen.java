@@ -34,7 +34,6 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
-import org.mesdag.particlestorm.api.IntAllocator;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.particle.MolangParticleManager;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
@@ -173,7 +172,7 @@ public class NPCReforgeScreen extends AbstractContainerScreen<NPCReforgeMenu> im
     private int bestPrefixPauseTicks;
     private boolean trackingListOpen;
     private int trackingScroll;
-    private final MolangParticleManager reforgeParticles = new MolangParticleManager(new IntAllocator());
+    private final MolangParticleManager reforgeParticles = new MolangParticleManager();
     private final SparkCamera sparkCamera = new SparkCamera();
     private final Frustum sparkFrustum = new Frustum(new Matrix4f(), new Matrix4f().scaling(0.1F));
 

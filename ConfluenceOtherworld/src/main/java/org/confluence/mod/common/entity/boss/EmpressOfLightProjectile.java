@@ -8,7 +8,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.common.entity.ai.SweptContactAttack;
 import org.confluence.mod.common.init.entity.BossEntities;
 
 import java.util.ArrayDeque;
@@ -60,14 +62,16 @@ public class EmpressOfLightProjectile extends Projectile {
     /// @param boss      本场战斗的女皇
     /// @param kind      决定轨迹、伤害和寿命的弹幕类型
     /// @param pos       发射点的世界坐标
-    /// @param angle     初始方位角，单位为弧度
+    /// @param angle     光矛用世界方位角，其余招式用竖直面内的角度，单位为弧度
     /// @param elevation 光矛仰角，单位为弧度
     static void spawn(EmpressOfLight boss, Kind kind, Vec3 pos, double angle, double elevation) {
         EmpressOfLightProjectile shot = new EmpressOfLightProjectile(BossEntities.EMPRESS_OF_LIGHT_PROJECTILE.get(), boss.level());
         shot.setOwner(boss);
         shot.entityData.set(ELEVATION, (float) elevation);
         shot.setPos(pos);
-        shot.anchor = boss.getTarget().getBoundingBox().getCenter();
+        // 彩虹以玩家上方为圆心，保留贴地穿过的弧段，避免半圈都埋在地下。
+        if (kind == Kind.RAINBOW)
+            shot.anchor = boss.getTarget().getBoundingBox().getCenter().add(0, 5, 0);
         shot.entityData.set(KIND, kind.ordinal());
         shot.entityData.set(ANGLE, (float) angle);
         shot.entityData.set(START, boss.level().getGameTime());
@@ -89,18 +93,14 @@ public class EmpressOfLightProjectile extends Projectile {
     }
 
     public double angle(float age) {
-        return entityData.get(ANGLE) - (kind() == Kind.SUN ? Math.toRadians(20) * Mth.clamp((age - 16) / 44, 0, 1) : 0);
+        return entityData.get(ANGLE) - (kind() == Kind.SUN ? Math.toRadians(20) * Mth.clamp((age - 20) / 40, 0, 1) : 0);
     }
 
     /// 预警、模型和服务端碰撞使用同一条三维射线。
     public Vec3 axis(float age) {
+        if (kind() == Kind.SUN) return direction(angle(age));
         double yaw = angle(age);
         double pitch = entityData.get(ELEVATION);
-        if (kind() == Kind.SUN) {
-            double progress = Mth.clamp((age - 20) / 40, 0, 1);
-            yaw -= progress * 0.61;
-            pitch = -0.48 - 0.68 * progress;
-        }
         return new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
     }
 
@@ -133,17 +133,22 @@ public class EmpressOfLightProjectile extends Projectile {
                 if (age < 7) {
                     velocity = spiral() ? direction(angle - age * 0.18).scale(0.92) : velocity.scale(0.94);
                 } else if (!committed) {
+                    // 普通光弹在发射时的竖直面内追踪；螺旋光弹保留三维拦截。
+                    if (!spiral()) target = atDepth(target, start);
                     double distance = target.distanceTo(start);
                     double speed = Math.min(spiral() ? 2.35 : 2.2, velocity.length() + 0.24);
                     Vec3 intercept = target.add(boss.targetMotion().scale(Math.min(7, distance / speed)));
+                    if (!spiral()) intercept = atDepth(intercept, start);
                     Vec3 delta = intercept.subtract(start);
                     Vec3 heading = velocity.normalize();
                     Vec3 desired = delta.normalize();
                     double error = Math.acos(Mth.clamp(heading.dot(desired), -1, 1));
                     double limit = age < 16 ? 0.56 : 0.22;
                     Vec3 tangent = desired.subtract(heading.scale(heading.dot(desired))).normalize();
-                    if (tangent.lengthSqr() < 1e-6)
-                        tangent = heading.cross(Math.abs(heading.y) < 0.9 ? UP : RIGHT).normalize();
+                    if (tangent.lengthSqr() < 1e-6) {
+                        Vec3 normal = spiral() ? (Math.abs(heading.y) < 0.9 ? UP : RIGHT) : NORMAL;
+                        tangent = heading.cross(normal).normalize();
+                    }
                     velocity = error <= limit ? desired.scale(speed)
                             : heading.scale(Math.cos(limit)).add(tangent.scale(Math.sin(limit))).scale(0.62);
                     committed = age >= 42 || distance < 3.6 && error < limit;
@@ -154,7 +159,7 @@ public class EmpressOfLightProjectile extends Projectile {
             case RAINBOW -> {
                 double turn = angle - age * 0.062;
                 double radius = 8 + 6 * Math.cos(age * 0.054);
-                Vec3 orbit = anchor.add(Math.cos(turn) * radius, Math.sin(angle * 3 + age * 0.075) * 1.8, Math.sin(turn) * radius);
+                Vec3 orbit = anchor.add(direction(turn).scale(radius));
                 end = start.lerp(orbit, Math.min(1, 0.78 / Math.max(0.01, start.distanceTo(orbit))));
                 setPos(end);
             }
@@ -174,12 +179,14 @@ public class EmpressOfLightProjectile extends Projectile {
         setXRot((float) -Math.toDegrees(Math.atan2(motion.y, motion.horizontalDistance())));
         if ((kind == Kind.SUN || kind == Kind.LANCE) && age < 20) return;
         for (Player player : boss.fighters()) {
-            Vec3 point = player.getBoundingBox().getCenter();
-            boolean hit = intersects(point, start, end, kind == Kind.SUN ? 0.62 : 0.48);
+            // 沿实际弹道扫过玩家当前姿态的包围盒，发光边缘不额外参与判定。
+            AABB bounds = player.getBoundingBox();
+            boolean hit = SweptContactAttack.intersects(bounds.inflate(kind == Kind.SUN ? 0.62 : 0.48), start, end);
             if (!hit && kind == Kind.RAINBOW) {
+                AABB trailBounds = bounds.inflate(0.46);
                 Vec3 previous = start;
                 for (Vec3 sample : trail) {
-                    if (intersects(point, previous, sample, 0.46)) {
+                    if (SweptContactAttack.intersects(trailBounds, previous, sample)) {
                         hit = true;
                         break;
                     }
@@ -191,17 +198,5 @@ public class EmpressOfLightProjectile extends Projectile {
                 return;
             }
         }
-    }
-
-    /// 检查目标到弹道线段的最短距离，避免高速弹幕跨过目标。
-    ///
-    /// @param point  目标在世界空间中的中心
-    /// @param start  线段起点
-    /// @param end    线段终点
-    /// @param radius 命中半径，单位为格
-    private static boolean intersects(Vec3 point, Vec3 start, Vec3 end, double radius) {
-        Vec3 line = end.subtract(start);
-        double t = Mth.clamp(point.subtract(start).dot(line) / Math.max(1e-8, line.lengthSqr()), 0, 1);
-        return point.distanceToSqr(start.add(line.scale(t))) <= radius * radius;
     }
 }

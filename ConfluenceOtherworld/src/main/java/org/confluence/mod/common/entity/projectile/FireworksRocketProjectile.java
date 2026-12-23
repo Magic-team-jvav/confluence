@@ -15,10 +15,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.particlestorm.ParticleStorm;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
@@ -94,7 +96,7 @@ public class FireworksRocketProjectile extends DamageSettableProjectile {
             target.hurt(getDamageSource(), damage);
         }
         if (level() instanceof ServerLevel serverLevel) {
-            EmitterCreationPacketS2C.sendToAll(EXPIRATION_PARTICLE, center.toVector3f(), MolangExp.EMPTY, null);
+            ParticleStorm.CHANNEL.send(PacketDistributor.ALL.noArg(), new EmitterCreationPacketS2C(EXPIRATION_PARTICLE, center.toVector3f(), MolangExp.EMPTY, -1));
             serverLevel.playSound(null, center.x, center.y, center.z,
                     SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 1.6F, 0.9F);
         }

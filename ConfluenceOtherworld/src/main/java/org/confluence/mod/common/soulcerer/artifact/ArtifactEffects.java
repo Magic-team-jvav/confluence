@@ -17,10 +17,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
 import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
+import org.mesdag.particlestorm.ParticleStorm;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 
@@ -132,7 +134,7 @@ public final class ArtifactEffects {
         data.putString(LIGHTNING_DIMENSION, player.level().dimension().location().toString());
         data.putInt(LIGHTNING_COUNTDOWN, SoulSkillParameters.LIGHTNING_ROD_WINDUP_TICKS);
         if (player.level() instanceof ServerLevel level) {
-            EmitterCreationPacketS2C.sendToAll(LIGHTNING_CHARGE_PARTICLE, target.toVector3f(), MolangExp.EMPTY, null);
+            ParticleStorm.CHANNEL.send(PacketDistributor.ALL.noArg(), new EmitterCreationPacketS2C(LIGHTNING_CHARGE_PARTICLE, target.toVector3f(), MolangExp.EMPTY, -1));
             level.playSound(null, target.x, target.y, target.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.4F, 1.8F);
         }
     }
@@ -151,7 +153,7 @@ public final class ArtifactEffects {
         bolt.setDamage(SoulSkillParameters.LIGHTNING_ROD_DAMAGE);
         level.addFreshEntity(bolt);
         level.playSound(null, target.x, target.y, target.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.0F, 1.0F);
-        EmitterCreationPacketS2C.sendToAll(LIGHTNING_IMPACT_PARTICLE, target.toVector3f(), MolangExp.EMPTY, null);
+        ParticleStorm.CHANNEL.send(PacketDistributor.ALL.noArg(), new EmitterCreationPacketS2C(LIGHTNING_IMPACT_PARTICLE, target.toVector3f(), MolangExp.EMPTY, -1));
     }
 
     // endregion

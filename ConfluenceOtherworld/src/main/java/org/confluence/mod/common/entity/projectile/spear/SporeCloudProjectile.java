@@ -7,8 +7,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.map.ImmunityDataMap;
+import org.mesdag.particlestorm.ParticleStorm;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 
@@ -32,7 +34,7 @@ public class SporeCloudProjectile extends SpearProjectile {
     public void onAddedToWorld() {
         super.onAddedToWorld();
         if (!level().isClientSide) {
-            EmitterCreationPacketS2C.sendToAll(Confluence.asResource("spore_cloud"), position().toVector3f(), MolangExp.EMPTY, this);
+            ParticleStorm.CHANNEL.send(PacketDistributor.ALL.noArg(), new EmitterCreationPacketS2C(Confluence.asResource("spore_cloud"), position().toVector3f(), MolangExp.EMPTY, getId()));
         }
     }
 

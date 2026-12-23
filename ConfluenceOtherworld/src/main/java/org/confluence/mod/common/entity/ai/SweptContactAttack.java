@@ -42,7 +42,12 @@ public final class SweptContactAttack {
         return attacker.level().getEntities(attacker, searchBox, candidate -> {
             if (!filter.test(candidate)) return false;
             AABB expandedTarget = candidate.getBoundingBox().inflate(xExtent, verticalExtent, zExtent);
-            return expandedTarget.contains(previousCenter) || expandedTarget.contains(currentCenter) || expandedTarget.clip(previousCenter, currentCenter).isPresent();
+            return intersects(expandedTarget, previousCenter, currentCenter);
         });
+    }
+
+    /// 检测运动线段与已按攻击尺寸扩张的目标包围盒，包含起点在盒内和静止的情况。
+    public static boolean intersects(AABB expandedTarget, Vec3 start, Vec3 end) {
+        return expandedTarget.contains(start) || expandedTarget.contains(end) || expandedTarget.clip(start, end).isPresent();
     }
 }

@@ -32,7 +32,7 @@ public final class BeiDouBoomerangItem extends BoomerangItem {
 
     public BeiDouBoomerangItem() {
         /// 95 伤害；3 格/刻 × 40 刻 = 120 格最大射程；穿透 7 表示一路打穿 6 个、命中第 7 个后才折返。
-        super(new Settings(95.0F, 3.0F, 3.0F, 40, 5, 4, 7, false, new Properties().stacksTo(1)));
+        super(new Settings(95.0F, 3.0F, 3.0F, 40, 4, 7, false, new Properties().stacksTo(1)));
     }
 
     /// 在发射瞬间定下这一颗投掷物携带的符文，之后整趟飞行都不会再变。

@@ -10,11 +10,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 import org.confluence.lib.common.entitiy.EmptyEntity;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.particlestorm.ParticleStorm;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 
@@ -90,7 +92,7 @@ public class SeabedWaterColumnEntity extends EmptyEntity {
         if (!emitterSent) {
             // 由服务端统一下发 ParticleStorm 发射器，客户端无需渲染实体本体。
             this.emitterSent = true;
-            EmitterCreationPacketS2C.sendToAll(damageOverTime ? PARTICLE_TALL : PARTICLE, position().toVector3f(), MolangExp.EMPTY, null);
+            ParticleStorm.CHANNEL.send(PacketDistributor.ALL.noArg(), new EmitterCreationPacketS2C(damageOverTime ? PARTICLE_TALL : PARTICLE, position().toVector3f(), MolangExp.EMPTY, -1));
         }
         if (tickCount > duration) {
             discard();

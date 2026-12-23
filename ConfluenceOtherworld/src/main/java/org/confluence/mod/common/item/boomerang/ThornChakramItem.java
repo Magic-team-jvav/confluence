@@ -12,7 +12,7 @@ import org.confluence.mod.common.entity.projectile.BoomerangProjectile;
 
 public final class ThornChakramItem extends BoomerangItem {
     public ThornChakramItem(ModRarity rarity) {
-        super(new Settings(12.0F, 1.55F, 2.0F, 10, 5, 1, 1, false, EntityDimensions.fixed(1.25F, 0.0625F),
+        super(new Settings(12.0F, 1.55F, 2.0F, 10, 1, 1, false, EntityDimensions.fixed(1.25F, 0.0625F),
                 new Item.Properties().component(ConfluenceMagicLib.MOD_RARITY, rarity)));
     }
 

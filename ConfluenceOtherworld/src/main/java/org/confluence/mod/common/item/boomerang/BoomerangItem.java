@@ -16,9 +16,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.confluence.mod.api.item.ILeftClickStateItem;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.entity.projectile.BoomerangProjectile;
+import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.init.ModEnchantments;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +26,7 @@ import org.mesdag.particlestorm.particle.ParticleEmitter;
 
 import java.util.List;
 
-public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponTooltip {
+public class BoomerangItem extends Item implements IWeaponTooltip {
     private final Settings settings;
 
     public BoomerangItem(Settings settings) {
@@ -35,43 +35,34 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
     }
 
     @Override
-    public void onLeftClick(Player player, ItemStack stack) {
-        if (player instanceof ServerPlayer serverPlayer)
-            throwBoomerang(serverPlayer, InteractionHand.MAIN_HAND);
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (hand != InteractionHand.MAIN_HAND || player.isSpectator()) {
+            return InteractionResultHolder.fail(stack);
+        }
+        if (player instanceof ServerPlayer server && !throwBoomerang(server, stack)) {
+            return InteractionResultHolder.fail(stack);
+        }
+        return InteractionResultHolder.consume(stack);
     }
 
-    @Override
-    public void onLeftRelease(Player player, ItemStack stack) {}
-
-    /// 左键包和右键入口共用同一套发射逻辑，避免两个按键路径以后出现伤害、冷却或数量上限差异。
-    public void throwBoomerang(ServerPlayer player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        int maximumActive = settings.maxCount() + EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.MULTI_BOOMERANG.get(), stack);
-        if (player.getCooldowns().isOnCooldown(this) || activeCount(player, stack) >= capActiveProjectiles(maximumActive)) {
-            return;
-        }
+    private boolean throwBoomerang(ServerPlayer player, ItemStack stack) {
+        int extra = EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.MULTI_BOOMERANG.get(), stack);
+        int limit = capActiveProjectiles(settings.maxCount() + extra);
+        if (player.getData(ModAttachmentTypes.ACTIVE_BOOMERANGS).getInt(this) >= limit)
+            return false;
         BoomerangProjectile projectile = new BoomerangProjectile(ModEntities.BOOMERANG_PROJECTILE.get(), player.level());
         projectile.configure(player, stack, settings);
         onThrown(projectile, player, stack);
         projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, settings.flySpeed(), 0.0F);
-        player.level().addFreshEntity(projectile);
+        if (!player.level().addFreshEntity(projectile)) return false;
         player.playSound(SoundEvents.TRIDENT_THROW, 0.6F, 1.35F);
-        player.swing(hand, true);
+        player.swing(InteractionHand.MAIN_HAND, true);
         player.awardStat(Stats.ITEM_USED.get(this));
-        player.getCooldowns().addCooldown(this, settings.cooldown());
         if (!player.getAbilities().instabuild) {
-            stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(hand));
+            stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(InteractionHand.MAIN_HAND));
         }
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (hand == InteractionHand.OFF_HAND) return InteractionResultHolder.fail(stack);
-        if (player instanceof ServerPlayer serverPlayer) {
-            throwBoomerang(serverPlayer, hand);
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        return true;
     }
 
     @Override
@@ -94,21 +85,26 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
         }
     }
 
-    private int activeCount(Player player, ItemStack stack) {
-        int count = 0;
-        for (BoomerangProjectile projectile : player.level().getEntitiesOfClass(BoomerangProjectile.class, player.getBoundingBox().inflate(settings.activeSearchRange()))) {
-            if (projectile.belongsTo(player) && ItemStack.isSameItem(projectile.getWeapon(), stack)) {
-                count++;
-            }
-        }
-        return Math.max(0, count);
-    }
-
     /// 投掷物刚生成、还没加入世界时调用一次，用来定下这一发的一次性数据（例如携带的符文）。
     public void onThrown(BoomerangProjectile projectile, ServerPlayer player, ItemStack stack) {}
 
     /// 射弹成功命中后在服务端结算武器专属效果。
     public void onProjectileHit(BoomerangProjectile projectile, LivingEntity owner, LivingEntity target) {}
+
+    /// 是否在出手后寻找可见敌人。引导只改变期望速度，不改变碰撞判定。
+    public boolean seeksEnemies() {
+        return false;
+    }
+
+    /// 为真时，去程和返程共用命中次数与已命中目标。
+    public boolean sharesHitLimit() {
+        return false;
+    }
+
+    /// 成功造成伤害后执行，即使本次攻击击杀了目标。remainingHits 为本次扣减后的剩余次数。
+    public void afterHit(BoomerangProjectile projectile, int remainingHits) {
+        if (remainingHits <= 0) projectile.rebound();
+    }
 
     public boolean bouncesOffBlocks() {
         return false;
@@ -132,36 +128,25 @@ public class BoomerangItem extends Item implements ILeftClickStateItem, IWeaponT
     }
 
     public record Settings(float damage, float flySpeed, float backSpeed, int forwardTicks,
-                           int cooldown, int maxCount, int penetration, boolean fire,
+                           int maxCount, int penetration, boolean fire,
                            @Nullable EntityDimensions projectileDimensions,
                            Item.Properties properties) {
-        private static final double DEFAULT_ACTIVE_SEARCH_RANGE = 96.0;
-
         public Settings(float damage, float flySpeed, float backSpeed, int forwardTicks,
-                        int cooldown, int maxCount, int penetration, boolean fire, Item.Properties properties) {
-            this(damage, flySpeed, backSpeed, forwardTicks, cooldown, maxCount, penetration, fire, null, properties);
+                        int maxCount, int penetration, boolean fire, Item.Properties properties) {
+            this(damage, flySpeed, backSpeed, forwardTicks, maxCount, penetration, fire, null, properties);
         }
 
         public Settings {
             if (damage < 0.0F || flySpeed <= 0.0F || backSpeed <= 0.0F) {
                 throw new IllegalArgumentException("Boomerang speed and damage settings must be positive");
             }
-            if (forwardTicks <= 0 || cooldown < 0 || maxCount <= 0 || penetration <= 0) {
+            if (forwardTicks <= 0 || maxCount <= 0 || penetration <= 0) {
                 throw new IllegalArgumentException("Boomerang tick and count settings must be positive");
             }
-        }
-
-        public double activeSearchRange() {
-            return DEFAULT_ACTIVE_SEARCH_RANGE;
         }
     }
 
     public float baseDamage() {
         return settings.damage();
-    }
-
-    @Override
-    public double getTooltipAttackSpeed(ItemStack stack, double attributeValue) {
-        return 20.0 / Math.max(1, settings.cooldown());
     }
 }

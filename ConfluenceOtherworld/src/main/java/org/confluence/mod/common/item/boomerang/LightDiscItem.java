@@ -13,7 +13,7 @@ public final class LightDiscItem extends BoomerangItem {
     private static final DustParticleOptions TRAIL = new DustParticleOptions(new Vector3f(0.24F, 0.56F, 1.0F), 0.8F);
 
     public LightDiscItem(ModRarity rarity) {
-        super(new Settings(30.0F, 3.0F, 2.8F, 9, 3, MAX_DISCS, 1, false,
+        super(new Settings(30.0F, 3.0F, 2.8F, 9, MAX_DISCS, 1, false,
                 new Item.Properties().component(ConfluenceMagicLib.MOD_RARITY, rarity)));
     }
 

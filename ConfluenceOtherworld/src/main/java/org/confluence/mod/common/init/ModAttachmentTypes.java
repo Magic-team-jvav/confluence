@@ -1,8 +1,10 @@
 package org.confluence.mod.common.init;
 
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.attachment.*;
+import org.confluence.mod.common.item.boomerang.BoomerangItem;
 import org.confluence.mod.common.particle.SummonerParticleData;
 import org.mesdag.portlib.attachment.PortAttachmentType;
 import org.mesdag.portlib.registries.PortAttachmentRegistration;
@@ -37,4 +39,6 @@ public final class ModAttachmentTypes {
     /// 玩家持有天顶剑时的蓄力与挥砍状态。
     public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<ZenithData>> ZENITH_DATA = TYPES.register("zenith_data", () -> PortAttachmentType.builder(ZenithData::new).build());
     public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<ArcSurgeData>> ARC_SURGE_DATA = TYPES.register("arc_surge_data", () -> PortAttachmentType.builder(ArcSurgeData::new).build());
+    /// 仅服务端使用。射弹进出世界时增减计数，不随玩家存档或死亡复制。
+    public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<Reference2IntOpenHashMap<BoomerangItem>>> ACTIVE_BOOMERANGS = TYPES.register("active_boomerangs", () -> PortAttachmentType.builder(() -> new Reference2IntOpenHashMap<BoomerangItem>()).build());
 }

@@ -10,10 +10,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraftforge.network.PacketDistributor;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.functional.network.INetworkBlock;
 import org.confluence.mod.common.block.functional.network.INetworkEntity;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.particlestorm.ParticleStorm;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 
@@ -46,6 +48,6 @@ public class ConfettiCannonBlock extends HorizontalDirectionalBlock implements E
                 "variable.pitch", Integer.toString(pitch),
                 "variable.yaw", Integer.toString(yaw)
         ));
-        EmitterCreationPacketS2C.sendToAll(Confluence.asResource("confetti"), pos.getCenter().toVector3f(), expression, null);
+        ParticleStorm.CHANNEL.send(PacketDistributor.ALL.noArg(), new EmitterCreationPacketS2C(Confluence.asResource("confetti"), pos.getCenter().toVector3f(), expression, -1));
     }
 }

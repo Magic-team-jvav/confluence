@@ -11,7 +11,7 @@ import org.confluence.mod.common.init.ModEffects;
 /// 血腥砍刀：命中时施加与泰拉「流血」对应的效果。
 public final class BloodyMacheteItem extends BoomerangItem {
     public BloodyMacheteItem(ModRarity rarity) {
-        super(new Settings(10.0F, 1.87F, 1.87F, 9, 10, 1, 1, false,
+        super(new Settings(10.0F, 1.87F, 1.87F, 9, 1, 1, false,
                 new Item.Properties().component(ConfluenceMagicLib.MOD_RARITY, rarity)));
     }
 

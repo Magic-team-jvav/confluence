@@ -4,7 +4,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 import org.confluence.mod.Confluence;
+import org.mesdag.particlestorm.ParticleStorm;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 
@@ -47,7 +49,7 @@ public class StormSpearProjectile extends SpearProjectile {
     public void onRemovedFromWorld() {
         super.onRemovedFromWorld();
         if (!level().isClientSide) {
-            EmitterCreationPacketS2C.sendToAll(Confluence.asResource("thunder_zapper_expiration"), position().toVector3f(), MolangExp.EMPTY, null);
+            ParticleStorm.CHANNEL.send(PacketDistributor.ALL.noArg(), new EmitterCreationPacketS2C(Confluence.asResource("thunder_zapper_expiration"), position().toVector3f(), MolangExp.EMPTY, -1));
         }
     }
 }

@@ -80,11 +80,23 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
     }
 
     @Override
-    public void render(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+    public void defaultRender(PoseStack poseStack, T entity, MultiBufferSource buffers, @Nullable RenderType renderType, @Nullable VertexConsumer buffer, float yaw, float partialTick, int packedLight) {
+        int light = getRenderLight(entity, partialTick, packedLight);
+        if (afterimages == null || buffer != null || !AfterimageManager.shouldCapture(entity, afterimages.enabled.test(entity), afterimages.path, partialTick)) {
+            super.defaultRender(poseStack, entity, buffers, renderType, buffer, yaw, partialTick, light);
+            return;
+        }
+        RenderType body = renderType == null ? getRenderType(entity, getTextureLocation(entity), buffers, partialTick) : renderType;
+        AfterimageManager.renderEntity(entity, poseStack, buffers, body, partialTick, afterimages.path, afterimages.settings,
+                source -> super.defaultRender(poseStack, entity, source, body, null, yaw, partialTick, light));
+    }
+
+    /// 仅场景中的实体按体积采光。界面预览和离线模型沿用调用方指定的光照。
+    protected int getRenderLight(T entity, float partialTick, int packedLight) {
+        if (!entity.isAddedToWorld()) return packedLight;
         Vec3 center = entity.getPosition(partialTick).add(0, entity.getBbHeight() * 0.5, 0);
         double width = Math.max(1, entity.getBbWidth());
-        AABB bounds = AABB.ofSize(center, width, Math.max(1, entity.getBbHeight()), width);
-        renderWithSampledLight(entity, yaw, partialTick, poseStack, buffers, sampleLight(entity, bounds));
+        return sampleLight(entity, AABB.ofSize(center, width, Math.max(1, entity.getBbHeight()), width));
     }
 
     /// GeckoLib 决定实体是否可见，以及隐身时显示半透明本体还是仅显示轮廓。
@@ -152,17 +164,6 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
                 entity.level(), bounds,
                 pos -> getBlockLightLevel(entity, pos), pos -> getSkyLightLevel(entity, pos)
         );
-    }
-
-    protected final void renderWithSampledLight(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        if (afterimages == null || !AfterimageManager.shouldCapture(entity, afterimages.enabled.test(entity),
-                afterimages.path, partialTick)) {
-            super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
-            return;
-        }
-        RenderType body = getRenderType(entity, getTextureLocation(entity), buffers, partialTick);
-        AfterimageManager.renderEntity(entity, poseStack, buffers, body, partialTick, afterimages.path, afterimages.settings,
-                source -> super.render(entity, yaw, partialTick, poseStack, source, packedLight));
     }
 
     private static boolean needsFaceCulling(GeoBone bone) {

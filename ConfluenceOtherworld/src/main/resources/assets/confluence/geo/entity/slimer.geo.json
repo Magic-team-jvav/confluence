@@ -12,12 +12,30 @@
 			},
 			"bones": [
 				{
+                    "name": "root",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
 					"name": "bone",
+                    "parent": "root",
 					"pivot": [0, 36, 0]
 				},
 				{
 					"name": "inner",
 					"parent": "bone",
+                    "pivot": [
+                        0,
+                        36,
+                        0
+                    ]
+                },
+                {
+                    "name": "core",
+                    "parent": "inner",
 					"pivot": [0, 36, 0],
 					"cubes": [
 						{
@@ -31,7 +49,18 @@
 								"up": {"uv": [10, 65], "uv_size": [9, 9]},
 								"down": {"uv": [20, 74], "uv_size": [9, -9]}
 							}
-						},
+                        }
+                    ]
+                },
+                {
+                    "name": "face",
+                    "parent": "inner",
+                    "pivot": [
+                        0,
+                        36,
+                        0
+                    ],
+                    "cubes": [
 						{
 							"origin": [-4.95, 6, -5.25],
 							"size": [3, 3, 3],
@@ -73,6 +102,15 @@
 				{
 					"name": "outer",
 					"parent": "bone",
+                    "pivot": [
+                        0,
+                        36,
+                        0
+                    ]
+                },
+                {
+                    "name": "shell",
+                    "parent": "outer",
 					"pivot": [0, 36, 0],
 					"cubes": [
 						{
@@ -86,7 +124,18 @@
 								"up": {"uv": [52, 52], "uv_size": [12, 12]},
 								"down": {"uv": [56, 12], "uv_size": [12, -12]}
 							}
-						},
+                        }
+                    ]
+                },
+                {
+                    "name": "outer_face",
+                    "parent": "outer",
+                    "pivot": [
+                        0,
+                        36,
+                        0
+                    ],
+                    "cubes": [
 						{
                             "inflate": 0.015625,
 							"origin": [-4.95, 6, -5.25],

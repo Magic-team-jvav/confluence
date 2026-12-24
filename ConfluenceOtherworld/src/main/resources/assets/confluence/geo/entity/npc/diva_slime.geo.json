@@ -16,7 +16,25 @@
             },
             "bones": [
                 {
+                    "name": "root",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
                     "name": "inner",
+                    "parent": "root",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "core",
+                    "parent": "inner",
                     "pivot": [
                         0,
                         24,
@@ -96,7 +114,18 @@
                                     ]
                                 }
                             }
-                        },
+                        }
+                    ]
+                },
+                {
+                    "name": "face",
+                    "parent": "inner",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
                         {
                             "origin": [
                                 -2.3,
@@ -429,6 +458,16 @@
                 },
                 {
                     "name": "outer",
+                    "parent": "root",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "shell",
+                    "parent": "outer",
                     "pivot": [
                         0,
                         24,
@@ -588,6 +627,7 @@
                 },
                 {
                     "name": "group",
+                    "parent": "root",
                     "pivot": [
                         4,
                         7.5,

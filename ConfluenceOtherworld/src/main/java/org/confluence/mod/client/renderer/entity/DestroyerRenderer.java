@@ -432,6 +432,12 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
     @Override
     public void render(T entity, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {}
 
+    @Override
+    protected int getRenderLight(T section, float partialTick, int packedLight) {
+        Vec3 offset = section.getLightProbePosition(partialTick).subtract(section.getBoundingBox().getCenter());
+        return sampleLight(section, section.getBoundingBox().move(offset));
+    }
+
     public static void renderDestroyers(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return;
@@ -509,11 +515,7 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
             meshPieces.clear();
         }
         try {
-            T section = (T) entity;
-            // 使用插值后的受击箱覆盖外甲和伸出地面的尖刺。
-            Vec3 offset = section.getLightProbePosition(partialTick).subtract(section.getBoundingBox().getCenter());
-            int light = sampleLight(section, section.getBoundingBox().move(offset));
-            renderWithSampledLight(section, entity.getYRot(), partialTick, poses, buffers, light);
+            super.render((T) entity, entity.getYRot(), partialTick, poses, buffers, 0);
             if (meshKey != null && meshAnchor != null) {
                 Mesh mesh = cachedMesh;
                 if (mesh == null && !meshPieces.isEmpty()) {

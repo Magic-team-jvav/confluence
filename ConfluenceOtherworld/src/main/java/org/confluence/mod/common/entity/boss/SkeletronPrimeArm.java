@@ -87,10 +87,10 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
     private static final EntityDataAccessor<Integer> UPPER_ROTATION = SynchedEntityData.defineId(SkeletronPrimeArm.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LOWER_ROTATION = SynchedEntityData.defineId(SkeletronPrimeArm.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> HAND_ROTATION = SynchedEntityData.defineId(SkeletronPrimeArm.class, EntityDataSerializers.INT);
-    /// 四臂悬浮起伏的周期，单位为刻，左右同排同步，上下两排交替。
-    private static final int HOVER_PERIOD = 78;
+    /// 悬浮周期，单位为刻。各臂错开相位，摆幅由关节阻尼平滑。
+    private static final int HOVER_PERIOD = 64;
     /// 相对悬浮槽位的最大上下位移，单位为格。
-    private static final double HOVER_SWAY = 0.55;
+    private static final double HOVER_SWAY = 0.85;
     /// 发射前允许的炮口角度误差约为 5 度。
     private static final double FIRE_ALIGNMENT = 0.996;
 
@@ -155,6 +155,15 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
 
     public boolean isVortexActive() {
         return entityData.get(VORTEX_ACTIVE);
+    }
+
+    boolean vortexReady() {
+        return !isVortexActive() && attackCooldown <= 0;
+    }
+
+    /// 普通黑洞、标记和奇点斩共用这只手。最后一颗消失后才开始下一次起手的间隔。
+    public void onVortexFormed() {
+        entityData.set(VORTEX_ACTIVE, true);
     }
 
     public int getArmType() {
@@ -309,11 +318,10 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
         switch (role) {
             case LASER, CANNON -> tickRanged(master, server, target, aiming, secondPhase);
             case VICE -> {
-                if (attackCooldown > 0 || master.hasActiveVortex() || master.hasMarkedTarget() || !aiming || !isAimedAt(master, target))
+                if (!vortexReady() || master.hasMarkedTarget() || !aiming || !isAimedAt(master, target))
                     return;
                 if (PrimeVortexProjectile.form(master, PrimeVortexProjectile.Kind.ARM_VORTEX, target) != null) {
                     this.followThroughTicks = master.armVortex().vortex().castTicks() + FOLLOW_THROUGH_TICKS;
-                    entityData.set(VORTEX_ACTIVE, true);
                 }
             }
             case SAW -> {
@@ -404,8 +412,8 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
 
     double hoverOffset(SkeletronPrime master) {
         if (master.isSpinning() || master.isParalyzed()) return 0;
-        double phase = master.tickCount * (2 * Math.PI / HOVER_PERIOD);
-        return HOVER_SWAY * Math.sin(phase) * Math.signum(formationHeight());
+        double phase = master.tickCount * ((2.0 * Math.PI) / HOVER_PERIOD) + getArmType() * Math.PI * 0.5;
+        return HOVER_SWAY * Math.sin(phase);
     }
 
     double formationHeight() {

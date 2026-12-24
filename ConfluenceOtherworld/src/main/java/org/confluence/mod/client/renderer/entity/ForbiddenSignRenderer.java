@@ -1,15 +1,18 @@
 package org.confluence.mod.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import org.confluence.mod.client.model.entity.ForbiddenSignModel;
 import org.confluence.mod.common.entity.projectile.ForbiddenSignEntity;
 import org.confluence.mod.common.init.entity.ModEntities;
+import org.jetbrains.annotations.Nullable;
 
 /// 禁戒标记的渲染器。
 ///
@@ -29,7 +32,12 @@ public class ForbiddenSignRenderer extends GeoNormalRenderer<ForbiddenSignEntity
     }
 
     @Override
-    public void render(ForbiddenSignEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    protected int getRenderLight(ForbiddenSignEntity entity, float partialTick, int packedLight) {
+        return LightTexture.FULL_BRIGHT;
+    }
+
+    @Override
+    public void defaultRender(PoseStack poseStack, ForbiddenSignEntity entity, MultiBufferSource bufferSource, @Nullable RenderType renderType, @Nullable VertexConsumer buffer, float entityYaw, float partialTick, int packedLight) {
         Player owner = entity.getFollowingPlayer();
         if (owner == null) return;
         Minecraft minecraft = Minecraft.getInstance();
@@ -43,8 +51,7 @@ public class ForbiddenSignRenderer extends GeoNormalRenderer<ForbiddenSignEntity
 
         poseStack.pushPose();
         poseStack.translate(backX, owner.getEyeHeight() + BASE_HEIGHT, backZ);
-        /// 满亮渲染：不跟随世界光照，标记在任何亮度下都是自发光的。
-        renderWithSampledLight(entity, bodyYaw, partialTick, poseStack, bufferSource, LightTexture.FULL_BRIGHT);
+        super.defaultRender(poseStack, entity, bufferSource, renderType, buffer, bodyYaw, partialTick, packedLight);
         poseStack.popPose();
     }
 }

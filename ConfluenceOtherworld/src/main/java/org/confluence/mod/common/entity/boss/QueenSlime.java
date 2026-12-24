@@ -32,6 +32,7 @@ import org.confluence.mod.util.AchievementUtils;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -601,6 +602,8 @@ public class QueenSlime extends BaseBoss {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "body", 0, state -> {
+            // 展示用实体不参与行为树，客户端也保持模型的静止姿态。
+            if (isNoAi()) return PlayState.STOP;
             RawAnimation animation = bodyAnimation();
             // 起跳红帧需要从零点计时；其余动作在切换时短暂混合上一姿态。
             state.getController().transitionLength(animation == JUMP || animation == FOLD_WINGS ? 0 : 2);

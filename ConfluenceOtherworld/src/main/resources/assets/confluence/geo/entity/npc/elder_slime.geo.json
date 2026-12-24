@@ -16,88 +16,22 @@
             },
             "bones": [
                 {
-                    "name": "bb_main",
+                    "name": "root",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
+                    "name": "accessory",
+                    "parent": "root",
                     "pivot": [
                         0,
                         0,
                         0
                     ],
                     "cubes": [
-                        {
-                            "origin": [
-                                -4,
-                                0,
-                                -4
-                            ],
-                            "size": [
-                                8,
-                                8,
-                                8
-                            ],
-                            "inflate": 0.2,
-                            "uv": {
-                                "north": {
-                                    "uv": [
-                                        9,
-                                        18
-                                    ],
-                                    "uv_size": [
-                                        8,
-                                        8
-                                    ]
-                                },
-                                "east": {
-                                    "uv": [
-                                        18,
-                                        9
-                                    ],
-                                    "uv_size": [
-                                        8,
-                                        8
-                                    ]
-                                },
-                                "south": {
-                                    "uv": [
-                                        18,
-                                        18
-                                    ],
-                                    "uv_size": [
-                                        8,
-                                        8
-                                    ]
-                                },
-                                "west": {
-                                    "uv": [
-                                        0,
-                                        27
-                                    ],
-                                    "uv_size": [
-                                        8,
-                                        8
-                                    ]
-                                },
-                                "up": {
-                                    "uv": [
-                                        27,
-                                        0
-                                    ],
-                                    "uv_size": [
-                                        8,
-                                        8
-                                    ]
-                                },
-                                "down": {
-                                    "uv": [
-                                        9,
-                                        35
-                                    ],
-                                    "uv_size": [
-                                        8,
-                                        -8
-                                    ]
-                                }
-                            }
-                        },
                         {
                             "origin": [
                                 -3,
@@ -176,6 +110,16 @@
                 },
                 {
                     "name": "inner",
+                    "parent": "root",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "core",
+                    "parent": "inner",
                     "pivot": [
                         0,
                         24,
@@ -255,7 +199,18 @@
                                     ]
                                 }
                             }
-                        },
+                        }
+                    ]
+                },
+                {
+                    "name": "face",
+                    "parent": "inner",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
                         {
                             "origin": [
                                 -2.55,
@@ -482,6 +437,16 @@
                 },
                 {
                     "name": "outer",
+                    "parent": "root",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "shell",
+                    "parent": "outer",
                     "pivot": [
                         0,
                         24,
@@ -561,11 +526,87 @@
                                     ]
                                 }
                             }
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                0,
+                                -4
+                            ],
+                            "size": [
+                                8,
+                                8,
+                                8
+                            ],
+                            "inflate": 0.2,
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        9,
+                                        18
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        18,
+                                        9
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        18,
+                                        18
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0,
+                                        27
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        27,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        8
+                                    ]
+                                },
+                                "down": {
+                                    "uv": [
+                                        9,
+                                        35
+                                    ],
+                                    "uv_size": [
+                                        8,
+                                        -8
+                                    ]
+                                }
+                            }
                         }
                     ]
                 },
                 {
                     "name": "hat",
+                    "parent": "root",
                     "pivot": [
                         0,
                         8,

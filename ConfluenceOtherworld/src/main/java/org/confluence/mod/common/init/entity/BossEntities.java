@@ -10,7 +10,6 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.boss.*;
-import org.confluence.mod.common.entity.model.CrownOfKingSlimeModelEntity;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.projectile.PrimeVortexProjectile;
 import org.confluence.mod.common.entity.projectile.SlimeSpikeEntity;
@@ -23,14 +22,13 @@ public final class BossEntities {
 
     // === 困难模式前 ===
 
-    // 史莱姆王及王冠模型。召唤的普通史莱姆沿用 MonsterEntities 中各自的注册。
+    /// 史莱姆王只注册本体，王冠是本体模型的骨骼。召唤的普通史莱姆沿用 MonsterEntities 的注册。
     public static final RegistryObject<EntityType<KingSlime>> KING_SLIME = withAttributes(registerEntity("king_slime", "史莱姆王", EntityType.Builder.of(KingSlime::new, MobCategory.MONSTER).sized(3.0F, 3.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.boss().maxHealth(728).armor(5).armorToughness(2).attackDamage(17).followRange(100).attackKnockback(2.2)
                     .state(KingSlime.CombatPhase.NORMAL, state -> state
                             .chargeSpeed(byDifficulty(1.1F, 1.35F, 1.55F, 1.8F)))
                     .bossBalance(new KingSlime.Balance(60, 24, 10, 3, 4))
                     .build());
-    public static final RegistryObject<EntityType<CrownOfKingSlimeModelEntity>> CROWN_OF_KING_SLIME_MODEL = registerEntity("crown_of_king_slime_model", "史莱姆王王冠模型", EntityType.Builder.<CrownOfKingSlimeModelEntity>of(CrownOfKingSlimeModelEntity::new, MobCategory.MISC).sized(0.0F, 0.0F).clientTrackingRange(10));
 
     // 克苏鲁之眼及克苏鲁之仆。
     public static final RegistryObject<EntityType<EyeOfCthulhu>> EYE_OF_CTHULHU = withAttributes(registerEntityWithEnglishName("eye_of_cthulhu", "克苏鲁之眼", "Eye of Cthulhu", EntityType.Builder.of(EyeOfCthulhu::new, MobCategory.MONSTER).sized(2.6F, 2.6F).clientTrackingRange(10)),
@@ -262,7 +260,7 @@ public final class BossEntities {
                     .state(SkeletronPrimeArm.ArmRole.VICE, state -> state.attribute(Attributes.MAX_HEALTH, 3510).attackDamage(23).armor(16).attribute(Attributes.ARMOR_TOUGHNESS, 6))
                     .state(SkeletronPrimeArm.ArmRole.CANNON, state -> state.attribute(Attributes.MAX_HEALTH, 2730).attackDamage(14).armor(11).attribute(Attributes.ARMOR_TOUGHNESS, 4))
                     .bossBalance(new SkeletronPrimeArm.Balance(
-                            32, 35, 42, 32, 60, 16, 100, 0.78,
+                            32, 35, 42, 32, 100, 16, 100, 0.78,
                             1.18, 105, 10, 60, 12
                     ))
                     .build());

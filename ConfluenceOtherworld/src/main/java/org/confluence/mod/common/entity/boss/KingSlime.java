@@ -3,6 +3,7 @@ package org.confluence.mod.common.entity.boss;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,10 +31,10 @@ import org.confluence.mod.common.entity.ai.BossMinionCoordinator;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
-import org.confluence.mod.common.entity.model.CrownOfKingSlimeModelEntity;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.slime.BaseSlime;
 import org.confluence.mod.common.gameevent.SlimeRainGameEvent;
+import org.confluence.mod.common.init.ModParticleTypes;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
 import org.confluence.mod.util.AchievementUtils;
@@ -370,7 +371,12 @@ public class KingSlime extends BaseBoss {
         if (target == null) return;
         Vec3 destination = findLanding(target);
         if (destination == null) return;
-        level().addFreshEntity(new CrownOfKingSlimeModelEntity(level(), position().add(0.0, getBbHeight(), 0.0)));
+        if (!isInvisible()) {
+            ((ServerLevel) level()).getChunkSource().broadcast(this, new ClientboundLevelParticlesPacket(
+                    ModParticleTypes.KING_SLIME_CROWN.get(), true, getX(), getY() + getBbHeight(), getZ(),
+                    random.nextFloat() - 0.5F, random.nextFloat() + 0.3F, random.nextFloat() - 0.5F, 1, 0
+            ));
+        }
         teleportTo(destination.x, destination.y, destination.z);
         setDeltaMovement(Vec3.ZERO);
     }

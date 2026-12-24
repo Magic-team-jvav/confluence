@@ -3,7 +3,9 @@ uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
 uniform float GameTime;
 uniform vec4 ColorModulator;
+uniform mat4 ProjMat;
 in vec2 texCoord0;
+in vec3 viewPosition;
 flat in vec3 diskNormal;
 flat in float effectWeight;
 out vec4 fragColor;
@@ -78,6 +80,7 @@ vec4 directDisk(vec2 p, vec3 normal, vec3 diskX, vec3 diskY, float time, vec3 di
 }
 
 void main() {
+    gl_FragDepth = gl_FragCoord.z;
     if (texCoord0.x >= 32.0) {
         vec2 uv = texCoord0 - vec2(32.0, 0.0);
         float distanceFromRing = abs(length(uv * 2.0 - 1.0) - 0.83);
@@ -98,9 +101,11 @@ void main() {
     if (forming) pass += 4.0;
     bool corePass = channel - pass >= 2.0;
     vec2 uv = texCoord0 - vec2(splitOffset + pass + (corePass ? 2.0 : 0.0), 0.0);
-    vec2 diskPosition = (uv * 2.0 - 1.0) * (corePass ? 0.50 : 4.8);
+    vec2 diskPosition = (uv * 2.0 - 1.0) * (corePass ? 0.54 : 4.8);
     // 将盘面坐标换算为屏幕像素，保留相机翻转方向。
     mat2 pixelToDisk = mat2(dFdx(diskPosition), dFdy(diskPosition));
+    // 由同一屏幕像素在视空间和盘面上的跨度求出实际绘制半径，包含近景缩放。
+    float viewRadius = length(dFdx(viewPosition)) / length(pixelToDisk[0]);
     // 网格跟随球心，黑核直径约 40 个色块。远处不足一个屏幕像素时恢复原始采样。
     float pixel = length(pixelToDisk[0]) * (emissionPass ? 0.5 : 1.0);
     float cell = min(0.023, 6.0 * pixel);
@@ -109,15 +114,13 @@ void main() {
     diskPosition += snap;
     if (length(diskPosition) > 4.72) discard;
     vec2 p = diskPosition;
+    bool inSeam = false;
     // 锯缝随同一颗黑洞进入劈开状态，核心两侧轻微分离，盘缘保持连续。
     if (split && length(p) < 0.68) {
         float seam = p.x + 0.24 * p.y;
         float gap = 0.046 * smoothstep(0.0, 1.0, effectWeight) * (1.0 - smoothstep(0.45, 0.68, length(p)));
-        if (abs(seam) < gap) {
-            fragColor = vec4(vec3(0.0), 1.0);
-            return;
-        }
-        p.x -= sign(seam) * gap;
+        inSeam = abs(seam) < gap;
+        if (!inSeam) p.x -= sign(seam) * gap;
     }
     // 每秒旋转 1.5 圈。先取周期内的相位，避免累计时间拉伸噪声。
     float collapse = split || forming ? 0.0 : effectWeight;
@@ -131,9 +134,14 @@ void main() {
     float r = length(p), t = 6.2831853 * (fract(GameTime * 1800.0) + 3.0 * collapse * collapse);
     float blur = max(pixel, 0.001);
     float core = growth > 0.0 ? 1.0 - smoothstep(horizon - blur, horizon + blur, r) : 0.0;
-    // 只有完全不透明的核心写深度，软边和吸积盘仍保留透明混合。
-    if (corePass) {
-        if (core < 1.0) discard;
+    // 黑核按前半球写深度，前盘在同一遍着色。软边、吸积盘和泛光均不写深度。
+    if (!emissionPass && corePass != (core >= 1.0)) discard;
+    if (r < horizon) {
+        float height = sqrt(horizon * horizon - r * r) * viewRadius;
+        vec4 front = ProjMat * vec4(viewPosition.xy, viewPosition.z + height, 1.0);
+        gl_FragDepth = clamp(front.z / front.w * 0.5 + 0.5, 0.0, 1.0);
+    }
+    if (inSeam) {
         fragColor = vec4(vec3(0.0), 1.0);
         return;
     }
@@ -146,7 +154,7 @@ void main() {
     vec3 diskY = cross(diskX, normal);
     vec3 radiance = vec3(0.0);
     float transmission = 1.0;
-    for (int i = 0; i < 56 && r < 1.62; ++i) {
+    for (int i = 0; i < 56 && core < 1.0 && r < 1.62; ++i) {
         float distance2 = dot(pos, pos);
         if (distance2 < 0.035 || pos.z < -2.5) break;
         float stepSize = clamp(sqrt(distance2) * 0.12, 0.025, 0.28);
@@ -221,7 +229,7 @@ void main() {
         float shadow = gravity * (1.0 - smoothstep(0.58, 1.32, length(diskPosition))) * (1.0 - weight);
         // 前景既不能被卷入倒像，也不能被偏折后的远景覆盖。
         if ((weight > 0.0 || shadow > 0.0) && (weight == 0.0 || texture(SceneDepth, src).r >= gl_FragCoord.z)
-        && texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r >= gl_FragCoord.z) {
+        && texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r >= gl_FragDepth) {
             vec3 background = texture(SceneColor, clamp(src, 0.0, 1.0)).rgb;
             vec3 light = min(radiance, vec3(alpha));
             vec3 color = light + background * (1.0 - alpha) * weight;

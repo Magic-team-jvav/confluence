@@ -1,8 +1,6 @@
 package org.confluence.mod.client.renderer.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -17,8 +15,8 @@ public class GeoNoShadeRenderer<T extends Entity & GeoEntity> extends GeoNormalR
     }
 
     @Override
-    public void render(T entity, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int packedLight) {
-        renderWithSampledLight(entity, yaw, partialTick, poses, buffers, LightTexture.FULL_BRIGHT);
+    protected int getRenderLight(T entity, float partialTick, int packedLight) {
+        return LightTexture.FULL_BRIGHT;
     }
 
     @Override

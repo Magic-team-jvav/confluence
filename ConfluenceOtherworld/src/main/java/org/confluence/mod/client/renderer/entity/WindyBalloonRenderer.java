@@ -21,6 +21,7 @@ public final class WindyBalloonRenderer extends GeoNormalRenderer<WindyBalloon> 
     @Override
     public void render(WindyBalloon entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
         super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
+        if (entity.isInvisible()) return;
         // 两条交叉的窄面从气球结延伸到吊挂物顶部。
         var rope = buffers.getBuffer(RenderType.leash());
         var pose = poseStack.last().pose();

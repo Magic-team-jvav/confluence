@@ -37,7 +37,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -59,6 +58,7 @@ import org.confluence.mod.common.data.saved.HouseHandler;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.boss.Skeletron;
 import org.confluence.mod.common.entity.npc.*;
+import org.confluence.mod.common.entity.npc.ai.NPCWalkNodeEvaluator;
 import org.confluence.mod.common.gameevent.*;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.ModTags;
@@ -801,7 +801,7 @@ public enum NPCSpawner implements IGlobalData {
     private static boolean placeRescue(ServerPlayer player, BaseNPC npc) {
         ServerLevel level = player.serverLevel();
         BlockPos origin = player.blockPosition();
-        PathFinder finder = new PathFinder(new WalkNodeEvaluator(), 512);
+        PathFinder finder = new PathFinder(new NPCWalkNodeEvaluator(), 512);
         PathNavigationRegion area = new PathNavigationRegion(level, origin.offset(-48, -16, -48), origin.offset(48, 16, 48));
         var random = player.getRandom();
         for (int attempt = 0; attempt < 32; attempt++) {

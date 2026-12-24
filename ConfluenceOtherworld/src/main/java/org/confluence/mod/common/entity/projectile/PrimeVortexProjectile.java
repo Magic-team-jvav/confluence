@@ -63,7 +63,7 @@ public final class PrimeVortexProjectile extends Projectile {
     /// 成功加入世界后才替换本体持有的黑洞，失败时保留已有弹体。
     public static @Nullable PrimeVortexProjectile form(SkeletronPrime owner, Kind kind, LivingEntity target) {
         SkeletronPrimeArm arm = owner.getArm(SkeletronPrimeArm.VICE);
-        if (arm == null || !owner.canLaunchVortex()) return null;
+        if (arm == null || !owner.canLaunchVortex(kind)) return null;
         PrimeVortexProjectile shot = ModEntities.PRIME_VORTEX.get().create(owner.level());
         if (shot == null) return null;
         shot.setOwner(owner);
@@ -73,6 +73,7 @@ public final class PrimeVortexProjectile extends Projectile {
         shot.target = target;
         if (!owner.level().addFreshEntity(shot)) return null;
         owner.replaceVortex(shot);
+        arm.onVortexFormed();
         return shot;
     }
 

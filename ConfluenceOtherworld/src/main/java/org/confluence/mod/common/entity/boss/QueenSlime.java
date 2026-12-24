@@ -31,6 +31,7 @@ import org.confluence.mod.common.item.common.TreasureBagItem;
 import org.confluence.mod.util.AchievementUtils;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.HashSet;
@@ -600,6 +601,7 @@ public class QueenSlime extends BaseBoss {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "body", 0, state -> {
+            if (isNoAi()) return PlayState.STOP;
             RawAnimation animation = bodyAnimation();
             // 起跳红帧需要从零点计时；其余动作在切换时短暂混合上一姿态。
             state.getController().transitionLength(animation == JUMP || animation == FOLD_WINGS ? 0 : 2);

@@ -1,21 +1,12 @@
 package org.confluence.mod.client.effect;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-
 /// 保留贴图明度和透明度，用原版实体顶点色承载空间渐变，不依赖自定义着色器。
 public final class DivaSlimeVertexConsumer implements VertexConsumer {
-    private static final Map<ResourceLocation, ResourceLocation> TEXTURES = new HashMap<>();
     private final VertexConsumer delegate;
     private final Matrix4f localTransform;
     private final float time;
@@ -26,34 +17,6 @@ public final class DivaSlimeVertexConsumer implements VertexConsumer {
         this.delegate = delegate;
         this.localTransform = localTransform;
         this.time = time;
-    }
-
-    public static ResourceLocation texture(ResourceLocation source) {
-        return TEXTURES.computeIfAbsent(source, key -> {
-            Minecraft minecraft = Minecraft.getInstance();
-            try (var input = minecraft.getResourceManager().open(key)) {
-                NativeImage image = NativeImage.read(input);
-                for (int y = 0; y < image.getHeight(); y++) {
-                    for (int x = 0; x < image.getWidth(); x++) {
-                        int pixel = image.getPixelRGBA(x, y);
-                        int brightness = Math.max(pixel & 255, Math.max(pixel >>> 8 & 255, pixel >>> 16 & 255));
-                        image.setPixelRGBA(x, y, pixel & 0xFF000000 | brightness * 0x010101);
-                    }
-                }
-                return minecraft.getTextureManager().register("diva_slime_compat", new DynamicTexture(image));
-            } catch (IOException exception) {
-                org.confluence.mod.Confluence.LOGGER.warn("Unable to prepare diva slime shader compatibility texture: {}", key, exception);
-                return key;
-            }
-        });
-    }
-
-    public static void clearTextures() {
-        TEXTURES.forEach((source, generated) -> {
-            if (!source.equals(generated))
-                Minecraft.getInstance().getTextureManager().release(generated);
-        });
-        TEXTURES.clear();
     }
 
     @Override

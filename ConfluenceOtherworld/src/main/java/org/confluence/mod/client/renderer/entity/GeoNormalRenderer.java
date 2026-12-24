@@ -71,11 +71,23 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
     }
 
     @Override
-    public void render(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+    public void defaultRender(PoseStack poseStack, T entity, MultiBufferSource buffers, @Nullable RenderType renderType, @Nullable VertexConsumer buffer, float yaw, float partialTick, int packedLight) {
+        int light = getRenderLight(entity, partialTick, packedLight);
+        if (afterimages == null || buffer != null || !AfterimageManager.shouldCapture(entity, afterimages.enabled.test(entity), afterimages.path, partialTick)) {
+            super.defaultRender(poseStack, entity, buffers, renderType, buffer, yaw, partialTick, light);
+            return;
+        }
+        RenderType body = renderType == null ? getRenderType(entity, getTextureLocation(entity), buffers, partialTick) : renderType;
+        AfterimageManager.renderEntity(entity, poseStack, buffers, body, partialTick, afterimages.path, afterimages.settings,
+                source -> super.defaultRender(poseStack, entity, source, body, null, yaw, partialTick, light));
+    }
+
+    /// 仅场景中的实体按体积采光。界面预览和离线模型沿用调用方指定的光照。
+    protected int getRenderLight(T entity, float partialTick, int packedLight) {
+        if (!entity.isAddedToLevel()) return packedLight;
         Vec3 center = entity.getPosition(partialTick).add(0, entity.getBbHeight() * 0.5, 0);
         double width = Math.max(1, entity.getBbWidth());
-        AABB bounds = AABB.ofSize(center, width, Math.max(1, entity.getBbHeight()), width);
-        renderWithSampledLight(entity, yaw, partialTick, poseStack, buffers, sampleLight(entity, bounds));
+        return sampleLight(entity, AABB.ofSize(center, width, Math.max(1, entity.getBbHeight()), width));
     }
 
     /// GeckoLib 决定实体是否可见，以及隐身时显示半透明本体还是仅显示轮廓。
@@ -186,17 +198,6 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         );
     }
 
-    protected final void renderWithSampledLight(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        if (afterimages == null || !AfterimageManager.shouldCapture(entity, afterimages.enabled.test(entity),
-                afterimages.path, partialTick)) {
-            super.render(entity, yaw, partialTick, poseStack, buffers, packedLight);
-            return;
-        }
-        RenderType body = getRenderType(entity, getTextureLocation(entity), buffers, partialTick);
-        AfterimageManager.renderEntity(entity, poseStack, buffers, body, partialTick, afterimages.path, afterimages.settings,
-                source -> super.render(entity, yaw, partialTick, poseStack, source, packedLight));
-    }
-
     /// 按烘焙模型缓存负尺寸检测；模型变体切换或资源重载后重新检查。
     protected final boolean hasNegativeCubes(T entity) {
         BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(entity));
@@ -240,10 +241,6 @@ public class GeoNormalRenderer<T extends Entity & GeoEntity> extends GeoEntityRe
         return modelScale;
     }
 
-    /// 4.8.4 的 5 参 `applyRotations` 已标记 `@Deprecated(forRemoval)`，且基类渲染路径调用的是
-    /// **6 参**版（`GeoEntityRenderer.render` 里 `invokevirtual applyRotations:(…FFFF)V`，已用 `javap -c` 确认）
-    /// → 必须改覆写 6 参版，否则本覆写会变成「永不执行的死代码」，蠕虫的偏航/俯仰修正会静默失效。
-    /// 最后一个 float 是基类传入的 scale，原样透传。
     @Override
     protected void applyRotations(T animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float scale) {
         Vector3f center = getWormModelCenter(animatable);

@@ -92,7 +92,7 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         }
         double restSlope = upper ? 0.82 : 0.64;
         Vec3 restLower = side.add(vertical.scale(restSlope)).add(up.scale(0.35 * hover))
-                .add(forwardAxis.scale(upper ? 0.04 : 0.20)).normalize();
+                .add(forwardAxis.scale(upper ? 0.38 : 0.48)).normalize();
         Vec3 neutral = upper ? side.add(vertical.scale(1.05)).normalize() : vertical.add(side.scale(0.32)).normalize();
         // 腕部目标保留在所属侧与上下排。肘部求解也使用同一活动区域。
         hand = hand.add(forwardAxis.scale(Math.max(0, -hand.subtract(center).dot(forwardAxis))));
@@ -172,8 +172,12 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         Vec3 lowerAxis = limitBend(upperAxis, new Vec3(b.x, b.y, b.z), MAX_ELBOW_FLEX);
         lowerAxis = limitElbowSweep(center, elbow, lowerAxis, upperAxis, Vec3.ZERO, up);
         Vec3 handAxis = limitBend(lowerAxis, new Vec3(c.x, c.y, c.z), MAX_WRIST_FLEX);
-        return new PrimeArmRotation(align(upper, new Vector3f(-1, 0, 0), upperAxis),
+        PrimeArmRotation rest = new PrimeArmRotation(align(upper, new Vector3f(-1, 0, 0), upperAxis),
                 align(lower, new Vector3f(-1, 0, 0), lowerAxis), align(hand, new Vector3f(0, 0, -1), handAxis));
+        float fold = motion.drillFold(owner);
+        if (fold == 0) return rest;
+        Vec3 forward = Vec3.directionFromRotation(0, owner.yBodyRot);
+        return PrimeDrill.fold(rest, inner.subtract(center), forward, arm.getArmType(), fold);
     }
 
     static Frame frame(Vec3 center, SkeletronPrimeArm arm, float yaw, PrimeArmRotation rotation, float partialTick) {
@@ -185,7 +189,7 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
             PrimeDrill drill = PrimeDrill.sample(boss, yaw, partialTick);
             Vec3 radial = shoulder.subtract(center);
             shoulder = center.add(drill.rotate(radial));
-            rotation = drill.fold(rotation, radial, role);
+            rotation = drill.rotate(rotation);
         }
         Vec3 upper = new Vec3(rotation.upper().transform(new Vector3f(-1, 0, 0)));
         Vec3 lower = new Vec3(rotation.lower().transform(new Vector3f(-1, 0, 0)));
@@ -283,7 +287,7 @@ public record SkeletronPrimeArmPose(Vec3 inner, Vec3 upperEnd, Vec3 outer, Vec3 
         // 圆锯待机与同排激光臂镜像展开，挥击路径沿用同一套关节解算。
         Vec3 restUpper = side.add(up.scale(1.54)).normalize();
         Vec3 restElbow = shoulder.add(restUpper.scale(upper));
-        Vec3 restLower = side.add(up.scale(0.64 + 0.35 * hover)).add(forward.scale(0.04)).normalize();
+        Vec3 restLower = side.add(up.scale(0.64 + 0.35 * hover)).add(forward.scale(0.38)).normalize();
         restLower = limitElbowSweep(center, restElbow, restLower, restUpper, Vec3.ZERO, up);
         upperDirection = upperDirection.lerp(restUpper, idleWeight).normalize();
         lowerDirection = lowerDirection.lerp(restLower, idleWeight).normalize();

@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.neoforged.neoforge.client.NeoForgeRenderTypes;
+import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.CreatureModel;
 import org.confluence.mod.common.entity.monster.FloatyGross;
 import org.confluence.mod.common.init.entity.MonsterEntities;
@@ -16,11 +16,11 @@ public final class FloatyGrossRenderer extends GeoNormalRenderer<FloatyGross> {
         super(context, new CreatureModel<>(MonsterEntities.FLOATY_GROSS.getId()));
     }
 
-    /// 下腹泡泡只采样环境光，内外表面不受法线方向影响。
+    /// 下腹泡泡的负尺寸内壳朝内，剔除背面后只透过外壳的开口可见。
     @Override
     public void renderRecursively(PoseStack poses, FloatyGross entity, GeoBone bone, RenderType type, MultiBufferSource buffers, VertexConsumer buffer, boolean reRender, float partialTick, int light, int overlay, int colour) {
         if (!reRender && bone.getName().equals("body_part")) {
-            RenderType bubble = NeoForgeRenderTypes.getUnlitTranslucent(getTextureLocation(entity));
+            RenderType bubble = ModRenderTypes.entityNoShadeCull(getTextureLocation(entity));
             super.renderRecursively(poses, entity, bone, bubble, buffers, buffers.getBuffer(bubble), false, partialTick, light, overlay, colour);
             buffers.getBuffer(type);
             return;

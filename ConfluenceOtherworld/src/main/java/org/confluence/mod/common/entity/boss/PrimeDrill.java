@@ -5,7 +5,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /// 肩轴、臂杆和手共用同一个旋转，客户端插值和服务端碰撞按同一时刻重建。
-public record PrimeDrill(Quaternionf rotation, Vec3 forward, float fold) {
+public record PrimeDrill(Quaternionf rotation) {
     static final int DURATION = 44;
     static final int LAUNCH = 16;
     static final int BRAKE = 32;
@@ -19,7 +19,7 @@ public record PrimeDrill(Quaternionf rotation, Vec3 forward, float fold) {
         Quaternionf tilt = new Quaternionf().rotationTo(forward.toVector3f(), boss.drillAxis().toVector3f());
         float fold = blend * blend * (3 - 2 * blend);
         Quaternionf rotation = new Quaternionf().slerp(tilt, fold).rotateAxis(roll(age), forward.toVector3f());
-        return new PrimeDrill(rotation, forward, fold);
+        return new PrimeDrill(rotation);
     }
 
     /// 每次突进转四整圈，收臂和展开时角速度平滑归零。
@@ -32,7 +32,13 @@ public record PrimeDrill(Quaternionf rotation, Vec3 forward, float fold) {
         return new Vec3(rotation.transform(offset.toVector3f()));
     }
 
-    PrimeArmRotation fold(PrimeArmRotation rest, Vec3 shoulder, int role) {
+    PrimeArmRotation rotate(PrimeArmRotation pose) {
+        return new PrimeArmRotation(new Quaternionf(rotation).mul(pose.upper()),
+                new Quaternionf(rotation).mul(pose.lower()), new Quaternionf(rotation).mul(pose.hand()));
+    }
+
+    /// 只在服务端折叠关节并同步姿态。绕钻轴的整体旋转在重建骨架时单独计算。
+    static PrimeArmRotation fold(PrimeArmRotation rest, Vec3 shoulder, Vec3 forward, int role, float fold) {
         Vec3 radial = shoulder.normalize();
         Vec3 up = SkeletronPrimeArmPose.FORMATION_UP;
         Vec3 right = up.cross(forward);
@@ -67,7 +73,6 @@ public record PrimeDrill(Quaternionf rotation, Vec3 forward, float fold) {
                 SkeletronPrimeArmPose.segmentRotation(lower.scale(-1), Vec3.ZERO, radial),
                 SkeletronPrimeArmPose.weaponFacing(tip)
         );
-        PrimeArmRotation pose = rest.interpolate(closed, fold);
-        return new PrimeArmRotation(pose.upper().premul(rotation), pose.lower().premul(rotation), pose.hand().premul(rotation));
+        return rest.interpolate(closed, fold);
     }
 }

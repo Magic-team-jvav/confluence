@@ -194,7 +194,8 @@ public final class PrimeVortexRenderer {
         );
         Matrix4f matrix = pose.last().pose();
         float pass = forming ? 4 : opening > 0 ? 16 : 0;
-        float coreRadius = radius * PrimeVortexProjectile.CORE_EXTENT;
+        // 与 prime_vortex.fsh 的核心采样范围一致，留出劈裂位移和像素吸附的边距。
+        float coreRadius = radius * 0.54F;
         drawRect(matrix, buffers.getBuffer(ModRenderTypes.PRIME_VORTEX_CORE), coreRadius, coreRadius, pass + 2, color);
         drawQuad(matrix, buffers.getBuffer(ModRenderTypes.PRIME_VORTEX), radius, pass, color);
         draws.put(vortex, new VortexDraw(new Matrix4f(matrix), radius, color, pass));

@@ -58,7 +58,7 @@ public final class CreatureSpawnPlacements {
     private CreatureSpawnPlacements() {
         add(CritterEntities.GOLDFISH, unrestricted(context ->
                 context.isSurface()
-                        && (context.waterDepth(2) || (context.isServer() && context.isRaining() && context.canSeeSky() && context.checkMobSpawnRules()))
+                        && (context.waterDepth(2) || (context.isRaining() && context.canSeeSky() && context.checkMobSpawnRules()))
         ).modifier("common_overworld", Tags.Biomes.IS_OVERWORLD, 15, 2, 3)
                 .modifier("rain_goldfish", Tags.Biomes.IS_OVERWORLD, 600, 2, 2));
         add(CritterEntities.PENGUIN, onGround(context ->
@@ -80,9 +80,8 @@ public final class CreatureSpawnPlacements {
                         && context.hasTwoAirBlocks()
                         && context.hasSturdyGround()
         ));
-        add(CritterEntities.FIREFLY, onGround(context ->
+        add(CritterEntities.FIREFLY, onGroundAfterGeneration(context ->
                 context.ground(Blocks.GRASS_BLOCK)
-                        && context.isServer()
                         && !context.isBelowSurface()
                         && context.canSeeSky()
                         && !context.isGraveyard()
@@ -92,9 +91,8 @@ public final class CreatureSpawnPlacements {
                         && context.isDry()
                         && !context.isWindy()
         ).modifier("night_glow_bugs", Tags.Biomes.IS_OVERWORLD, 5, 1, 5));
-        add(CritterEntities.LIGHTNING_BUG, onGround(context ->
+        add(CritterEntities.LIGHTNING_BUG, onGroundAfterGeneration(context ->
                 context.ground(NatureBlocks.HALLOW_GRASS_BLOCK.get())
-                        && context.isServer()
                         && !context.isBelowSurface()
                         && context.canSeeSky()
                         && !context.isGraveyard()
@@ -149,16 +147,14 @@ public final class CreatureSpawnPlacements {
         ).modifier("common_overworld", Tags.Biomes.IS_OVERWORLD, 2, 1, 1)
                 .modifier("only_forest", Tags.Biomes.IS_FOREST, 20, 1, 2)
                 .modifier("common_forest", ModTags.Biomes.IS_FOREST, 10, 1, 2));
-        add(CritterEntities.DRAGONFLY, onGround(context ->
-                context.isServer()
-                        && context.isSurface()
+        add(CritterEntities.DRAGONFLY, onGroundAfterGeneration(context ->
+                context.isSurface()
                         && context.checkAnimalSpawnRules()
         ).when(SpawnConditions::isDay)
                 .modifier("common_desert", List.of(Tags.Biomes.IS_DESERT, Tags.Biomes.IS_BADLANDS), 5, 1, 2)
                 .modifier("only_forest", Tags.Biomes.IS_FOREST, 5, 1, 2));
-        add(CritterEntities.BUTTERFLY, onGround(context ->
-                context.isServer()
-                        && context.isSurface()
+        add(CritterEntities.BUTTERFLY, onGroundAfterGeneration(context ->
+                context.isSurface()
                         && context.checkAnimalSpawnRules()
                         && !context.isGraveyard()
         ).when(context ->
@@ -167,9 +163,8 @@ public final class CreatureSpawnPlacements {
                         && context.isDay()
                         && !context.isWindy()
         ).modifier("flower_forest", Tags.Biomes.IS_FLOWER_FOREST, 30, 1, 3));
-        add(CritterEntities.STINKBUG, onGround(context ->
-                context.isServer()
-                        && context.isSurface()
+        add(CritterEntities.STINKBUG, onGroundAfterGeneration(context ->
+                context.isSurface()
                         && context.checkAnimalSpawnRules()
                         && !context.isGraveyard()
         ).when(context ->
@@ -185,36 +180,27 @@ public final class CreatureSpawnPlacements {
         ).modifier("common_overworld", Tags.Biomes.IS_OVERWORLD, 3, 1, 1));
         add(CritterEntities.FEALING, unrestricted(SpawnConditions::checkMobSpawnRules)
                 .structure(ModStructures.Keys.SHIMMER_LAKE, 30, 1, 2));
-        add(CritterEntities.HELL_BUTTERFLY, onGround(context ->
-                context.isServer()
-                        && context.checkMobSpawnRules()
-        ).when(SpawnConditions::isDay)
+        add(CritterEntities.HELL_BUTTERFLY, onGroundAfterGeneration(SpawnConditions::checkMobSpawnRules).when(SpawnConditions::isDay)
                 .modifier("common_nether_wastes", Tags.Biomes.IS_NETHER, 4, 1, 2));
-        add(CritterEntities.MAGMA_SNAIL, onGround(context ->
-                context.isServer()
-                        && context.checkMobSpawnRules()
-        ).when(SpawnConditions::isDay)
+        add(CritterEntities.MAGMA_SNAIL, onGroundAfterGeneration(SpawnConditions::checkMobSpawnRules).when(SpawnConditions::isDay)
                 .modifier("common_nether_wastes", Tags.Biomes.IS_NETHER, 4, 1, 2));
-        add(CritterEntities.LADYBUG, onGround(context ->
-                context.isServer()
-                        && context.isSurface()
+        add(CritterEntities.LADYBUG, onGroundAfterGeneration(context ->
+                context.isSurface()
                         && context.checkAnimalSpawnRules()
         ).when(context ->
                 context.isWindy()
                         && context.isDay()
         ).modifier("only_forest", Tags.Biomes.IS_FOREST, 4, 1, 2));
-        add(CritterEntities.PRISMATIC_LACEWING, onGround(context ->
-                context.isServer()
-                        && !context.isBelowSurface()
+        add(CritterEntities.PRISMATIC_LACEWING, onGroundAfterGeneration(context ->
+                !context.isBelowSurface()
                         && context.localLimit(1, 96, 48)
                         && context.checkAnimalSpawnRules()
         ).when(context ->
                 context.after(BossEntities.PLANTERA.get())
                         && context.time(LibDateUtils._19$30, LibDateUtils._00$00)
         ).modifier("hallow_critters", ModTags.Biomes.THE_HALLOW, 2, 1, 1));
-        add(CritterEntities.WORM, onGround(context ->
-                context.isServer()
-                        && ((context.isSurface() && context.isRainingHere()) || context.isUnderground())
+        add(CritterEntities.WORM, onGroundAfterGeneration(context ->
+                ((context.isSurface() && context.isRainingHere()) || context.isUnderground())
         ).modifier("common_forest", ModTags.Biomes.IS_FOREST, 15, 1, 1));
         add(MonsterEntities.VULTURE, onGround(context ->
                 context.isSurface()
@@ -281,26 +267,24 @@ public final class CreatureSpawnPlacements {
         ).when(SpawnConditions::isHardmode)
                 .modifier("common_nether_wastes", Tags.Biomes.IS_NETHER, 8, 1, 1));
         add(MonsterEntities.ANGRY_DANDELION, onGround(context ->
-                context.isServer()
-                        && context.canSeeSky()
+                context.canSeeSky()
                         && context.ground(Blocks.GRASS_BLOCK)
                         && context.isSurface()
                         && context.checkMonsterSpawnRules()
                         && context.isUpwind()
         ).when(context ->
-                !context.isNight()
+                context.isDay()
                         && context.isDry()
                         && context.isWindy()
         ).modifier("common_forest", ModTags.Biomes.IS_FOREST, 10, 1, 2));
         add(MonsterEntities.WINDY_BALLOON, onGround(context ->
-                context.isServer()
-                        && context.canSeeSky()
+                context.canSeeSky()
                         && context.ground(Blocks.GRASS_BLOCK)
                         && context.isSurface()
                         && context.checkMonsterSpawnRules()
                         && context.isUpwind()
         ).when(context ->
-                !context.isNight()
+                context.isDay()
                         && context.isDry()
                         && context.isWindy()
         ).modifier("common_forest", ModTags.Biomes.IS_FOREST, 10, 1, 1));
@@ -943,11 +927,10 @@ public final class CreatureSpawnPlacements {
                         && context.checkMonsterSpawnRules()
         ).custom("skyblock", 2, 1, 1));
         add(MonsterEntities.DEMON_EYE, onGround(context ->
-                context.isLevel()
-                        && context.isSurface()
+                context.isSurface()
                         && context.checkMonsterSpawnRules()
                         && ((context.moon(MoonPhase.NEW_MOON) && context.hasClearColumn()) || (!context.moon(MoonPhase.NEW_MOON) && context.chance(80, 99)))
-        ).when(context -> !context.isDay()).modifier("common_forest", ModTags.Biomes.IS_FOREST, 65, 1, 2));
+        ).when(SpawnConditions::isNight).modifier("common_forest", ModTags.Biomes.IS_FOREST, 65, 1, 2));
         add(MonsterEntities.BLOODY_SPORE, onGround(context ->
                 context.isBelowSpace()
                         && context.checkMonsterSpawnRules()
@@ -1212,7 +1195,6 @@ public final class CreatureSpawnPlacements {
         add(MonsterEntities.ANTLION, onGround(context ->
                 ((context.isBelowSurface() && !context.canSeeSky() && context.isBelowSpace() && context.checkMonsterSpawnRules())
                         || (!context.isBelowSurface()
-                        && context.isServer()
                         && context.isDay()
                         && context.ground(BlockTags.SAND)
                         && context.isSurface()
@@ -1250,8 +1232,7 @@ public final class CreatureSpawnPlacements {
                         && (WaterBoltMimic.findBookSpace(context.level(), context.pos()) != null)
         ).when(context -> context.after(BossEntities.SKELETRON.get())).structure(ModStructures.Keys.DUNGEON, 15, 1, 1));
         add(MonsterEntities.ANGRY_NIMBUS, unrestricted(context ->
-                context.isServer()
-                        && context.canSeeSky()
+                context.canSeeSky()
                         && !(context.biome(Tags.Biomes.IS_SNOWY) || context.biome(Tags.Biomes.IS_ICY))
                         && context.isSurface()
                         && context.checkMonsterSpawnRules()
@@ -1299,8 +1280,7 @@ public final class CreatureSpawnPlacements {
         ).when(SpawnConditions::isHardmode)
                 .modifier("common_icy", List.of(Tags.Biomes.IS_SNOWY, Tags.Biomes.IS_ICY), 30, 1, 1));
         add(MonsterEntities.ICE_GOLEM, onGround(context ->
-                context.isServer()
-                        && context.canSeeSky()
+                context.canSeeSky()
                         && context.isSurface()
                         && context.checkMobSpawnRules()
                         && context.worldLimit(1)
@@ -1625,18 +1605,16 @@ public final class CreatureSpawnPlacements {
         add(MonsterEntities.POSSESSED_ARMOR, onGround(context ->
                 context.checkMonsterSpawnRules()
                         && (context.isUnderground() || (context.isSurface() && context.isNight()))
-                        && context.isLevel()
                         && context.hasClearColumn()
         ).when(SpawnConditions::isHardmode)
                 .modifier("common_forest", ModTags.Biomes.IS_FOREST, 65, 1, 2));
         add(MonsterEntities.WRAITH, onGround(context ->
-                context.isLevel()
-                        && context.isSurface()
+                context.isSurface()
                         && context.checkMonsterSpawnRules()
                         && (context.moon(MoonPhase.NEW_MOON) || context.chance(1, 4))
         ).when(context ->
                 context.isHardmode()
-                        && !context.isDay()
+                        && context.isNight()
         ).modifier("common_forest", ModTags.Biomes.IS_FOREST, 65, 1, 2));
         add(MonsterEntities.BLOOD_JELLY, water(context ->
                 context.biome(ModTags.Biomes.THE_CRIMSON)
@@ -1763,6 +1741,11 @@ public final class CreatureSpawnPlacements {
     /// @param condition 在实际生成位置执行的检查，返回 true 时允许生成
     private Builder onGround(Predicate<SpawnConditions> condition) {
         return new Builder(SpawnPlacementTypes.ON_GROUND, condition);
+    }
+
+    /// 依赖实时天气、昼夜或附近生物数量的地面小动物不参与新区块的初始种群生成。
+    private Builder onGroundAfterGeneration(Predicate<SpawnConditions> condition) {
+        return onGround(context -> context.reason() != MobSpawnType.CHUNK_GENERATION && condition.test(context));
     }
 
     /// 使用原版水中放置规则，水深等额外条件由调用方指定。

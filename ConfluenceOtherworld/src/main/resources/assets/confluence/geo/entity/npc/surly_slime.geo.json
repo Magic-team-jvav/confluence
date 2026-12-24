@@ -16,7 +16,25 @@
             },
             "bones": [
                 {
+                    "name": "root",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
                     "name": "inner",
+                    "parent": "root",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "core",
+                    "parent": "inner",
                     "pivot": [
                         0,
                         24,
@@ -96,7 +114,18 @@
                                     ]
                                 }
                             }
-                        },
+                        }
+                    ]
+                },
+                {
+                    "name": "face",
+                    "parent": "inner",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
                         {
                             "origin": [
                                 -1.3,
@@ -339,7 +368,18 @@
                                     ]
                                 }
                             }
-                        },
+                        }
+                    ]
+                },
+                {
+                    "name": "accessory",
+                    "parent": "inner",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
                         {
                             "inflate": 0.015625,
                             "origin": [
@@ -494,6 +534,16 @@
                 },
                 {
                     "name": "outer",
+                    "parent": "root",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "shell",
+                    "parent": "outer",
                     "pivot": [
                         0,
                         24,
@@ -573,17 +623,7 @@
                                     ]
                                 }
                             }
-                        }
-                    ]
-                },
-                {
-                    "name": "bb_main",
-                    "pivot": [
-                        0,
-                        0,
-                        0
-                    ],
-                    "cubes": [
+                        },
                         {
                             "origin": [
                                 -4,

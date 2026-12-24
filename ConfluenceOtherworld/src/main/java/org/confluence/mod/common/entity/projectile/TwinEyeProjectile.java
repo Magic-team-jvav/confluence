@@ -22,6 +22,7 @@ import org.confluence.mod.common.entity.boss.Retinazer;
 import org.confluence.mod.common.entity.boss.Spazmatism;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.entity.ModEntities;
+import org.joml.Matrix4x3f;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 
@@ -198,6 +199,7 @@ public final class TwinEyeProjectile extends StraightMonsterProjectile {
             String effect = isGiantFlame() ? "spazmatism_combo_fireball" : "spazmatism_fireball";
             flameEmitter = new ParticleEmitter(level(), position(), Confluence.asResource(effect));
             flameEmitter.attachEntity(this);
+            flameEmitter.setLocalSpace(new Matrix4x3f());
             MolangParticleEngine.INSTANCE.addEmitter(flameEmitter);
         }
     }

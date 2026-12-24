@@ -11,7 +11,7 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 
-/// 无视地形并持续追逐玩家的鬼魂。
+/// 鬼魂隔墙感知并穿过方块追逐玩家，在开阔处只沿地面或液面低空漂浮。
 public class Ghost extends BaseFlyingMonster {
     private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("move.walk");
 
@@ -21,8 +21,8 @@ public class Ghost extends BaseFlyingMonster {
     }
 
     @Override
-    protected boolean mustSeePlayerTarget() {
-        return false;
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
     }
 
     @Override

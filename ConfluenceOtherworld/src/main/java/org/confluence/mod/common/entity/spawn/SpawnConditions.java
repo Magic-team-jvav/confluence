@@ -124,11 +124,6 @@ public record SpawnConditions(EntityType<? extends Mob> type, ServerLevelAccesso
         return BlizzardGameEvent.INSTANCE.started();
     }
 
-    /// 当前访问对象是 ServerLevel，排除区块生成期间的 WorldGenRegion。
-    public boolean isServer() {
-        return level() instanceof ServerLevel;
-    }
-
     /// 生成点可直接看到天空。
     public boolean canSeeSky() {
         return level().canSeeSky(pos());
@@ -187,11 +182,6 @@ public record SpawnConditions(EntityType<? extends Mob> type, ServerLevelAccesso
     /// 当前世界没有降雨，生成点是否有流体由 isFluidEmpty() 判断。
     public boolean isDry() {
         return !world().isRaining();
-    }
-
-    /// 当前访问对象是 Level，可直接使用世界接口。
-    public boolean isLevel() {
-        return level() instanceof Level;
     }
 
     /// 当前瞬时风速达到大风天阈值。

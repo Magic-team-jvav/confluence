@@ -19,6 +19,8 @@ final class PrimeArmDynamics {
     private final Vector3d elbowDrag = new Vector3d();
     private final Vector3d wristDrag = new Vector3d();
     private int dragTicks;
+    private float fold;
+    private float foldSpeed;
     private boolean initialized;
 
     PrimeArmDynamics(double upperLength, double lowerLength, double handLength) {
@@ -37,24 +39,39 @@ final class PrimeArmDynamics {
         hand.turn(radians);
     }
 
+    /// 钻头收束量。制动后保持半收臂，连钻直接由此蓄力，结束旋转才逐渐松开。
+    float drillFold(SkeletronPrime owner) {
+        float goal = owner.drilling() ? (owner.drillAge(1) < PrimeDrill.BRAKE ? 1 : 0.55F) : 0;
+        this.foldSpeed += (goal - fold) * 0.11F - foldSpeed * 0.45F;
+        this.fold = Math.clamp(fold + foldSpeed, 0.0F, 1.0F);
+        if (fold == 0 || fold == 1) this.foldSpeed = 0;
+        return fold;
+    }
+
     void trail(Vector3d a, Vector3d b, Vector3d c, SkeletronPrimeArm arm, SkeletronPrime owner) {
         boolean spinning = owner.isSpinning() && !owner.drilling() && !owner.isParalyzed();
-        if (!spinning && dragTicks == 0) return;
-        this.dragTicks = owner.isParalyzed() ? 0 : spinning ? Math.min(10, dragTicks + 1) : dragTicks - 1;
-        if (dragTicks == 0) {
+        this.dragTicks = owner.isParalyzed() ? 0 : Math.clamp(dragTicks + (spinning ? 1 : -1), 0, 10);
+        if (owner.isParalyzed()) {
             shoulderDrag.zero();
             elbowDrag.zero();
             wristDrag.zero();
             return;
         }
 
-        // 速度保存在世界坐标中，转弯时腕端会短暂沿原方向拖行。
-        Vec3 velocity = spinning ? owner.getDeltaMovement() : Vec3.ZERO;
-        double speed = velocity.length();
-        double factor = -1 / Math.max(SkeletronPrime.SPIN_SPEED, speed);
+        // 保留世界空间中的运动方向。肩、肘、腕依次追赶，急停或转身时腕端最后回稳。
+        Vec3 velocity = owner.getDeltaMovement();
+        double factor = -1 / Math.max(SkeletronPrime.SPIN_SPEED, velocity.length());
         shoulderDrag.lerp(new Vector3d(velocity.x, velocity.y, velocity.z).mul(factor), 0.38);
         elbowDrag.lerp(shoulderDrag, 0.27);
         wristDrag.lerp(elbowDrag, 0.21);
+        if (dragTicks == 0) {
+            if (owner.isCastingArmSkill() || owner.drilling()) return;
+            double idle = arm.idlePoseWeight(1);
+            a.fma(0.10 * idle, shoulderDrag).normalize();
+            b.fma(0.24 * idle, elbowDrag).normalize();
+            c.fma(0.36 * idle, wristDrag).normalize();
+            return;
+        }
 
         Vec3 side = arm.formationSide(owner.yBodyRot);
         boolean top = arm.getArmType() == SkeletronPrimeArm.LASER || arm.getArmType() == SkeletronPrimeArm.SAW;

@@ -9,7 +9,16 @@
             },
             "bones": [
                 {
+                    "name": "root",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
                     "name": "slime",
+                    "parent": "root",
                     "pivot": [
                         0,
                         0,
@@ -951,7 +960,16 @@
                         24,
                         0
                     ],
-                    "parent": "slime",
+                    "parent": "slime"
+                },
+                {
+                    "name": "core",
+                    "parent": "inner",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
                     "cubes": [
                         {
                             "origin": [
@@ -968,7 +986,18 @@
                                 0,
                                 17
                             ]
-                        },
+                        }
+                    ]
+                },
+                {
+                    "name": "face",
+                    "parent": "inner",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
                         {
                             "origin": [
                                 -3.3,
@@ -1026,7 +1055,16 @@
                         24,
                         0
                     ],
-                    "parent": "slime",
+                    "parent": "slime"
+                },
+                {
+                    "name": "shell",
+                    "parent": "outer",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
                     "cubes": [
                         {
                             "origin": [
@@ -1043,7 +1081,18 @@
                                 0,
                                 0
                             ]
-                        },
+                        }
+                    ]
+                },
+                {
+                    "name": "outer_face",
+                    "parent": "outer",
+                    "pivot": [
+                        0,
+                        24,
+                        0
+                    ],
+                    "cubes": [
                         {
                             "inflate": 0.015625,
                             "origin": [

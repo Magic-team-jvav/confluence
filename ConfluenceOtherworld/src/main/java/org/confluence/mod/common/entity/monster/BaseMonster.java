@@ -238,15 +238,27 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
             });
         }
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
-        this.playerTargetGoal = new NearestAttackableTargetGoal<>(this, Player.class, mustSeePlayerTarget(), this::canTargetPlayer);
-        this.targetSelector.addGoal(1, playerTargetGoal);
+        configurePlayerTargetLineOfSight(mustSeePlayerTarget());
     }
 
     /// 构造参数决定索敌视线规则的实体在自身字段完成初始化后调用此方法，避免超类构造期间读取未初始化状态。
     protected final void configurePlayerTargetLineOfSight(boolean mustSee) {
         if (playerTargetGoal != null) targetSelector.removeGoal(playerTargetGoal);
-        playerTargetGoal = new NearestAttackableTargetGoal<>(this, Player.class, mustSee, this::canTargetPlayer);
+        playerTargetGoal = new PlayerTargetGoal(this, mustSee);
         targetSelector.addGoal(1, playerTargetGoal);
+    }
+
+    /// 原版 mustSee 控制锁定后的视线检查。只有能隔墙感知玩家的敌怪才跳过首次搜索的视线检查。
+    protected boolean canSensePlayersThroughBlocks() {
+        return false;
+    }
+
+    private static final class PlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
+        private PlayerTargetGoal(BaseMonster monster, boolean mustSee) {
+            super(monster, Player.class, mustSee, monster::canTargetPlayer);
+            if (!mustSee && monster.canSensePlayersThroughBlocks())
+                targetConditions.ignoreLineOfSight();
+        }
     }
 
     protected boolean canTargetPlayer(LivingEntity target) {

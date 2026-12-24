@@ -186,7 +186,7 @@ public class SkeletronPrime extends MechanicalBoss {
     private PrimeVortexProjectile activeVortex;
 
     boolean canStartSingularity(LivingEntity target) {
-        return marked == null && grabbed == null && !hasActiveVortex() && !isInsideHeadClearance(target)
+        return marked == null && grabbed == null && canLaunchVortex(PrimeVortexProjectile.Kind.SINGULARITY) && !isInsideHeadClearance(target)
                 && distanceToSqr(target) <= balance.castRange() * balance.castRange();
     }
 
@@ -212,16 +212,17 @@ public class SkeletronPrime extends MechanicalBoss {
         return activeVortex != null && !activeVortex.isRemoved();
     }
 
-    public boolean canLaunchVortex() {
-        if (!hasActiveVortex()) return true;
-        // 劈裂后的黑洞消失前，不允许普通发射和标记替换它。
-        return switch (activeVortex.kind()) {
-            case COLLAPSING_SINGULARITY, SPLIT_SINGULARITY -> false;
-            default -> true;
-        };
+    /// 标记是普通黑洞命中后的连招，可接替该弹体。其他招式都要等黑洞臂收招。
+    public boolean canLaunchVortex(PrimeVortexProjectile.Kind kind) {
+        SkeletronPrimeArm vice = liveArm(SkeletronPrimeArm.VICE);
+        if (vice == null) return false;
+        if (kind == PrimeVortexProjectile.Kind.MARK_VORTEX) {
+            return !hasActiveVortex() || activeVortex.kind() == PrimeVortexProjectile.Kind.ARM_VORTEX;
+        }
+        return !hasActiveVortex() && vice.vortexReady();
     }
 
-    public void replaceVortex(PrimeVortexProjectile vortex) {
+    public void replaceVortex(@Nullable PrimeVortexProjectile vortex) {
         if (activeVortex != null && activeVortex != vortex) activeVortex.discard();
         activeVortex = vortex;
     }
@@ -231,7 +232,6 @@ public class SkeletronPrime extends MechanicalBoss {
     }
 
     void beginVortexSkill() {
-        replaceVortex(null);
         clearMark();
         setSingularitySequence(true);
     }

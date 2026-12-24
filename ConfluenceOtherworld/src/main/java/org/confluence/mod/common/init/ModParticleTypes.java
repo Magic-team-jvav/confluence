@@ -21,6 +21,7 @@ public final class ModParticleTypes {
     public static final DeferredRegister<ParticleType<?>> TYPES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, Confluence.MODID);
 
     public static final DeferredHolder<ParticleType<?>, ParticleType<WholeItemParticleOptions>> WHOLE_ITEM = register("whole_item", WholeItemParticleOptions.CODEC, WholeItemParticleOptions.STREAM_CODEC);
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> KING_SLIME_CROWN = register("king_slime_crown", true);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LUMINITE_IMPACT = register("luminite_impact", false);
     /// 满足原版弹丸的非空尾迹契约，但客户端不会为它创建可见粒子。
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> NO_TRAIL = register("no_trail", false);

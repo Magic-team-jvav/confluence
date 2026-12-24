@@ -5,38 +5,46 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
+import org.confluence.mod.client.renderer.entity.slime.GeoSlimeRenderer;
 import org.confluence.mod.common.entity.mount.AbstractMountEntity;
 import org.confluence.mod.common.entity.mount.ChargingMountEntity;
 import org.confluence.mod.common.entity.mount.RideableSlimeMountEntity;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.cache.object.GeoBone;
 
-public final class MountGeoRenderer<T extends AbstractMountEntity & GeoEntity> extends GeoSpecialSlimeRenderer<T> {
+public final class MountGeoRenderer<T extends AbstractMountEntity & GeoEntity> extends GeoNormalRenderer<T> {
     public MountGeoRenderer(EntityRendererProvider.Context context, ExplicitGeoModel<T> model) {
         super(context, model);
     }
 
-    @Override
-    protected boolean usesSlimeLayers(T entity) {
-        return entity instanceof RideableSlimeMountEntity;
-    }
-
-    @Override
-    protected boolean isShellCube(GeoBone bone, int index) {
-        return super.isShellCube(bone, index) || bone.getName().equals("bone") && index == 0;
+    /// 只有史莱姆坐骑使用胶体分层，朝向与普通坐骑共用骑手插值。
+    public static GeoNormalRenderer<RideableSlimeMountEntity> slime(EntityRendererProvider.Context context) {
+        ExplicitGeoModel<RideableSlimeMountEntity> model = new ExplicitGeoModel<>(
+                Confluence.asResource("geo/entity/rideable/rideable_slime.geo.json"),
+                Confluence.asResource("textures/entity/rideable/rideable_slime.png"),
+                Confluence.asResource("animations/entity/rideable/rideable_slime.animation.json")
+        );
+        return new GeoSlimeRenderer<>(context, model, 1) {
+            @Override
+            protected void applyRotations(RideableSlimeMountEntity mount, PoseStack poses, float age, float yaw, float partialTick, float scale) {
+                super.applyRotations(mount, poses, age, riderYaw(mount, partialTick), partialTick, scale);
+            }
+        }.withScale(2.4F).setShadowRadius(0.35F);
     }
 
     @Override
     protected float getRenderYaw(T mount, float partialTick) {
         if (mount instanceof ChargingMountEntity chargingMount)
             return chargingMount.getRenderBodyYaw(partialTick);
+        return riderYaw(mount, partialTick);
+    }
+
+    private static float riderYaw(AbstractMountEntity mount, float partialTick) {
         return mount.getFirstPassenger() instanceof Player player ? player.getViewYRot(partialTick)
                 : Mth.rotLerp(partialTick, mount.yRotO, mount.getYRot());
     }
 
-    /// geckolib 4.8.4 的 5 参 `applyRotations` 已 `@Deprecated(forRemoval)`，基类渲染路径调用的是
-    /// **6 参**版（`GeoEntityRenderer.java:250` → `:376`），所以覆写 6 参并把 `nativeScale` 透传下去。
     @Override
     protected void applyRotations(T mount, PoseStack poseStack, float ageInTicks, float ignoredBodyYaw, float partialTick, float nativeScale) {
         super.applyRotations(mount, poseStack, ageInTicks, getRenderYaw(mount, partialTick), partialTick, nativeScale);

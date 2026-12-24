@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.entity.monster.slime.WeatherSlime;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.block.TorchBlocks;
 import org.mesdag.opallight.impl.OpalDataProvider;
@@ -229,8 +230,14 @@ public final class ModOpalDataProvider extends OpalDataProvider {
                 OpalColor.of(0.58823529F, 0.58039216F, 1.0F),
                 OpalColor.of(0.9372549F, 0.6F, 1.0F)
         };
-        entityCycle("fealing", 5, rainbow);
-        entityCycle("prismatic_lacewing", 5, rainbow);
+        entityCycle("fealing", 5, 120, rainbow);
+        entityCycle("prismatic_lacewing", 5, 120, rainbow);
+
+        OpalColor[] slimeColors = new OpalColor[6];
+        for (int i = 0; i < slimeColors.length; i++) {
+            slimeColors[i] = OpalColor.of(WeatherSlime.rainbowColor((float) i / slimeColors.length));
+        }
+        entityCycle("rainbow_slime", WeatherSlime.RAINBOW_LIGHT_LEVEL, WeatherSlime.RAINBOW_PERIOD, slimeColors);
 
         /// 妖精按变体分三种颜色。
         EntityType<?> fairy = entity("fairy");
@@ -316,8 +323,8 @@ public final class ModOpalDataProvider extends OpalDataProvider {
         addNamed(section, Confluence.asResource(path), OpalColor.of(r, g, b), lightLevel);
     }
 
-    private void entityCycle(String path, int lightLevel, OpalColor... colors) {
-        var pattern = new LightDataLoader.CyclePattern(List.of(colors), 120, 2);
+    private void entityCycle(String path, int lightLevel, int periodTicks, OpalColor... colors) {
+        var pattern = new LightDataLoader.CyclePattern(List.of(colors), periodTicks, 2);
         add(entity(path), new DynamicLightDefinition(colors[0], lightLevel, Optional.of(pattern), Optional.empty()));
     }
 

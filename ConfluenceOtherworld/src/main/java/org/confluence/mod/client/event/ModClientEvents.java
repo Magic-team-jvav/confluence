@@ -107,6 +107,10 @@ import org.confluence.mod.client.renderer.entity.projectile.*;
 import org.confluence.mod.client.renderer.entity.projectile.bomb.*;
 import org.confluence.mod.client.renderer.entity.projectile.sword.NightEdgeProjectileRenderer;
 import org.confluence.mod.client.renderer.entity.projectile.sword.SwordProjectileRenderer;
+import org.confluence.mod.client.renderer.entity.slime.GeoSlimeRenderer;
+import org.confluence.mod.client.renderer.entity.slime.KingSlimeRenderer;
+import org.confluence.mod.client.renderer.entity.slime.QueenSlimeRenderer;
+import org.confluence.mod.client.renderer.entity.slime.SlimeRenderer;
 import org.confluence.mod.client.renderer.entity.yoyo.CthulhuEyeProjectileRenderer;
 import org.confluence.mod.client.renderer.entity.yoyo.TerrarianProjectileRenderer;
 import org.confluence.mod.client.renderer.entity.yoyo.YoyoRenderer;
@@ -130,6 +134,8 @@ import org.confluence.mod.common.entity.boss.EmpressOfLight;
 import org.confluence.mod.common.entity.boss.EyeOfCthulhu;
 import org.confluence.mod.common.entity.minecart.BaseMinecartEntity;
 import org.confluence.mod.common.entity.monster.*;
+import org.confluence.mod.common.entity.monster.slime.SpikedSlime;
+import org.confluence.mod.common.entity.npc.TownSlimeNPC;
 import org.confluence.mod.common.entity.projectile.MonsterLaser;
 import org.confluence.mod.common.entity.projectile.sword.BeeKeeperProjectile;
 import org.confluence.mod.common.init.*;
@@ -357,7 +363,6 @@ public final class ModClientEvents {
         event.registerLayerDefinition(BaseSlimeModel.OUTER_LAYER, BaseSlimeModel::createOuterBodyLayer);
         event.registerLayerDefinition(SlimeSpikeProjectileModel.LAYER_LOCATION, SlimeSpikeProjectileModel::createBodyLayer);
         event.registerLayerDefinition(CrystalSpikeProjectileModel.LAYER_LOCATION, CrystalSpikeProjectileModel::createBodyLayer);
-        event.registerLayerDefinition(CrownOfKingSlimeModel.LAYER_LOCATION, CrownOfKingSlimeModel::createBodyLayer);
         event.registerLayerDefinition(TerraprismaModel.LAYER_LOCATION, TerraprismaModel::createBodyLayer);
         event.registerLayerDefinition(FireworksRocketModel.LAYER_LOCATION, FireworksRocketModel::createBodyLayer);
         event.registerLayerDefinition(PetrifiedPlayerLayer.WIDE, () -> PetrifiedPlayerLayer.createLayer(false));
@@ -373,7 +378,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MURAMASA_SLASH.get(), InvisibleEntityRenderer::new); // 村正刀光
         event.registerEntityRenderer(CHESTER.get(), context -> new GeoNormalRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/summon/chester.geo.json"), Confluence.asResource("textures/entity/summon/chester.png"), Confluence.asResource("animations/entity/summon/chester.animation.json"))));
         event.registerEntityRenderer(FLYING_PIGGY_BANK.get(), context -> new GeoNormalRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/summon/piggy_bank.geo.json"), Confluence.asResource("textures/entity/summon/piggy_bank.png"), Confluence.asResource("animations/entity/summon/piggy_bank.animation.json"))));
-        event.registerEntityRenderer(RIDEABLE_SLIME.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_slime.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_slime.png"), Confluence.asResource("animations/entity/rideable/rideable_slime.animation.json"))).withScale(2.4F).setShadowRadius(0.35F));
+        event.registerEntityRenderer(RIDEABLE_SLIME.get(), MountGeoRenderer::slime);
         event.registerEntityRenderer(RIDEABLE_BEE.get(), context -> new MountGeoRenderer<>(context, new ExplicitGeoModel<>(Confluence.asResource("geo/entity/rideable/rideable_bee.geo.json"), Confluence.asResource("textures/entity/rideable/rideable_bee.png"), Confluence.asResource("animations/entity/rideable/rideable_bee.animation.json"))).withScale(1.15F).setShadowRadius(0.35F));
         event.registerEntityRenderer(MonsterEntities.VULTURE.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.VULTURE.getId())));
         event.registerEntityRenderer(MonsterEntities.CLOWN.get(), c -> new GeoNormalRenderer<>(c, new CreatureModel<>(MonsterEntities.CLOWN.getId())));
@@ -460,8 +465,6 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.PILLAGER_GOLDEN.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.ranged(c, MonsterEntities.PILLAGER_GOLDEN.getId()), "LeftArm", "RightArm"));
         event.registerEntityRenderer(MonsterEntities.ENCHANTER.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.ENCHANTER.getId()), "LeftArm", "RightArm"));
         event.registerEntityRenderer(MonsterEntities.NAVIGATOR.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.NAVIGATOR.getId()), "LeftArm", "RightArm"));
-        event.registerEntityRenderer(MonsterEntities.RAINBOW_SLIME.get(), c -> new WeatherSlimeRenderer(c, true));
-        event.registerEntityRenderer(MonsterEntities.UMBRELLA_SLIME.get(), c -> new WeatherSlimeRenderer(c, false));
         event.registerEntityRenderer(NpcEntities.LIAISON.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/liaison")));
         event.registerEntityRenderer(NpcEntities.SANTA_CLAUS.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/santa_claus")));
         event.registerEntityRenderer(RIDEABLE_GLIDER.get(), c -> new MountGeoRenderer<>(c, new ExplicitGeoModel<>(
@@ -750,36 +753,39 @@ public final class ModClientEvents {
         event.registerEntityRenderer(RAINBOW_SHEEP.get(), RainbowSheepRenderer::new);
         event.registerEntityRenderer(INVERSE_ENDERMAN.get(), EndermanRenderer::new);
 
-        event.registerEntityRenderer(MonsterEntities.GREEN_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "green"));
-        event.registerEntityRenderer(MonsterEntities.BLUE_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "blue"));
-        event.registerEntityRenderer(MonsterEntities.JUNGLE_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "jungle"));
-        event.registerEntityRenderer(MonsterEntities.PURPLE_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "purple"));
-        event.registerEntityRenderer(MonsterEntities.GREEN_DUMPLING_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "green_dumpling"));
-        event.registerEntityRenderer(MonsterEntities.SWAMP_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "swamp"));
-        event.registerEntityRenderer(MonsterEntities.DESERT_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "desert"));
-        event.registerEntityRenderer(MonsterEntities.RED_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "red"));
-        event.registerEntityRenderer(MonsterEntities.YELLOW_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "yellow"));
-        event.registerEntityRenderer(MonsterEntities.DUNGEON_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "dungeon"));
-        event.registerEntityRenderer(MonsterEntities.PINK_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "pink"));
-        event.registerEntityRenderer(MonsterEntities.VARIANT_SLIME.get(), VariantSlimeRenderer::new);
-        event.registerEntityRenderer(MonsterEntities.ICE_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "ice"));
-        event.registerEntityRenderer(MonsterEntities.LAVA_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "lava"));
-        event.registerEntityRenderer(MonsterEntities.TROPIC_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "tropic"));
-        event.registerEntityRenderer(MonsterEntities.CORRUPT_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "corrupted"));
-        event.registerEntityRenderer(MonsterEntities.SLIMELING.get(), c -> new BaseSlimeRenderer<>(c, "corrupted"));
-        event.registerEntityRenderer(MonsterEntities.WINGLESS_SLIMER.get(), c -> new BaseSlimeRenderer<>(c, "corrupted"));
-        event.registerEntityRenderer(MonsterEntities.CRIMSLIME.get(), c -> new BaseSlimeRenderer<>(c, "crimson"));
-        event.registerEntityRenderer(MonsterEntities.LUMINOUS_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "luminous"));
-        event.registerEntityRenderer(MonsterEntities.BLACK_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "black"));
-        event.registerEntityRenderer(MonsterEntities.MOTHER_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "black"));
-        event.registerEntityRenderer(MonsterEntities.BABY_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "black"));
-        event.registerEntityRenderer(MonsterEntities.SWEET_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "honey"));
-        event.registerEntityRenderer(MonsterEntities.GOLDEN_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "gold"));
-        event.registerEntityRenderer(MonsterEntities.FLESH_SLIME.get(), c -> new BaseSlimeRenderer<>(c, "flesh"));
+        // 方块史莱姆共用五官和外壳，变体、雨伞和彩虹按注册时选定的图层绘制。
+        event.registerEntityRenderer(MonsterEntities.GREEN_SLIME.get(), c -> new SlimeRenderer<>(c, "green"));
+        event.registerEntityRenderer(MonsterEntities.BLUE_SLIME.get(), c -> new SlimeRenderer<>(c, "blue"));
+        event.registerEntityRenderer(MonsterEntities.JUNGLE_SLIME.get(), c -> new SlimeRenderer<>(c, "jungle"));
+        event.registerEntityRenderer(MonsterEntities.PURPLE_SLIME.get(), c -> new SlimeRenderer<>(c, "purple"));
+        event.registerEntityRenderer(MonsterEntities.GREEN_DUMPLING_SLIME.get(), c -> new SlimeRenderer<>(c, "green_dumpling"));
+        event.registerEntityRenderer(MonsterEntities.SWAMP_SLIME.get(), c -> new SlimeRenderer<>(c, "swamp"));
+        event.registerEntityRenderer(MonsterEntities.DESERT_SLIME.get(), c -> new SlimeRenderer<>(c, "desert"));
+        event.registerEntityRenderer(MonsterEntities.RED_SLIME.get(), c -> new SlimeRenderer<>(c, "red"));
+        event.registerEntityRenderer(MonsterEntities.YELLOW_SLIME.get(), c -> new SlimeRenderer<>(c, "yellow"));
+        event.registerEntityRenderer(MonsterEntities.DUNGEON_SLIME.get(), c -> new SlimeRenderer<>(c, "dungeon"));
+        event.registerEntityRenderer(MonsterEntities.PINK_SLIME.get(), c -> new SlimeRenderer<>(c, "pink"));
+        event.registerEntityRenderer(MonsterEntities.RAINBOW_SLIME.get(), SlimeRenderer::rainbow);
+        event.registerEntityRenderer(MonsterEntities.UMBRELLA_SLIME.get(), SlimeRenderer::umbrella);
+        event.registerEntityRenderer(MonsterEntities.VARIANT_SLIME.get(), SlimeRenderer::variant);
+        event.registerEntityRenderer(MonsterEntities.ICE_SLIME.get(), c -> new SlimeRenderer<>(c, "ice"));
+        event.registerEntityRenderer(MonsterEntities.LAVA_SLIME.get(), c -> new SlimeRenderer<>(c, "lava"));
+        event.registerEntityRenderer(MonsterEntities.TROPIC_SLIME.get(), c -> new SlimeRenderer<>(c, "tropic"));
+        event.registerEntityRenderer(MonsterEntities.CORRUPT_SLIME.get(), c -> new SlimeRenderer<>(c, "corrupted"));
+        event.registerEntityRenderer(MonsterEntities.SLIMELING.get(), c -> new SlimeRenderer<>(c, "corrupted"));
+        event.registerEntityRenderer(MonsterEntities.WINGLESS_SLIMER.get(), c -> new SlimeRenderer<>(c, "corrupted"));
+        event.registerEntityRenderer(MonsterEntities.CRIMSLIME.get(), c -> new SlimeRenderer<>(c, "crimson"));
+        event.registerEntityRenderer(MonsterEntities.LUMINOUS_SLIME.get(), c -> new SlimeRenderer<>(c, "luminous"));
+        event.registerEntityRenderer(MonsterEntities.BLACK_SLIME.get(), c -> new SlimeRenderer<>(c, "black"));
+        event.registerEntityRenderer(MonsterEntities.MOTHER_SLIME.get(), c -> new SlimeRenderer<>(c, "black"));
+        event.registerEntityRenderer(MonsterEntities.BABY_SLIME.get(), c -> new SlimeRenderer<>(c, "black"));
+        event.registerEntityRenderer(MonsterEntities.SWEET_SLIME.get(), c -> new SlimeRenderer<>(c, "honey"));
+        event.registerEntityRenderer(MonsterEntities.GOLDEN_SLIME.get(), c -> new SlimeRenderer<>(c, "gold"));
+        event.registerEntityRenderer(MonsterEntities.FLESH_SLIME.get(), c -> new SlimeRenderer<>(c, "flesh"));
         event.registerEntityRenderer(SLIME_SPIKE.get(), SlimeSpikeProjectileRenderer::new);
 
+        // 史莱姆王和皇后的王冠均来自各自模型的 crown 骨骼。
         event.registerEntityRenderer(BossEntities.KING_SLIME.get(), KingSlimeRenderer::new);
-        event.registerEntityRenderer(BossEntities.CROWN_OF_KING_SLIME_MODEL.get(), CrownOfKingSlimeModelRenderer::new);
 
         event.registerEntityRenderer(BossEntities.EYE_OF_CTHULHU.get(), context ->
                 new BossGeoRenderer<EyeOfCthulhu>(context, Confluence.asResource("boss/eye_of_cthulhu"), true, 1.0F, 1.5F)
@@ -790,28 +796,28 @@ public final class ModClientEvents {
         event.registerEntityRenderer(BossEntities.EATER_OF_WORLDS.get(), c -> new BossGeoRenderer<>(c, Confluence.asResource("boss/eater_of_worlds"), true, 2.2F, 0.0F));
 
         event.registerEntityRenderer(BossEntities.QUEEN_SLIME.get(), QueenSlimeRenderer::new);
-        event.registerEntityRenderer(BossEntities.CRYSTAL_SLIME.get(), ctx -> new GeoSpecialSlimeRenderer<>(ctx, new QueenSlimePartModel<>("crystal_slime"), 2.0F));
-        event.registerEntityRenderer(BossEntities.BOUNCY_SLIME.get(), ctx -> new GeoSpecialSlimeRenderer<>(ctx, new QueenSlimePartModel<>("bouncy_slime"), 2.0F));
-        event.registerEntityRenderer(BossEntities.HEAVENLY_SLIME.get(), ctx -> new GeoSpecialSlimeRenderer<>(ctx, new QueenSlimePartModel<>("heavenly_slime"), 2.0F));
+        event.registerEntityRenderer(BossEntities.CRYSTAL_SLIME.get(), ctx -> new GeoSlimeRenderer<>(ctx, new QueenSlimePartModel<>("crystal_slime"), 2.0F));
+        event.registerEntityRenderer(BossEntities.BOUNCY_SLIME.get(), ctx -> new GeoSlimeRenderer<>(ctx, new QueenSlimePartModel<>("bouncy_slime"), 2.0F));
+        event.registerEntityRenderer(BossEntities.HEAVENLY_SLIME.get(), ctx -> new GeoSlimeRenderer<>(ctx, new QueenSlimePartModel<>("heavenly_slime"), 2.0F));
         event.registerEntityRenderer(BossEntities.ROYAL_GEL.get(), ctx -> new GeoNoShadeRenderer<>(ctx, new QueenSlimePartModel<>("queen_slime_projectile")));
         event.registerEntityRenderer(BossEntities.CRYSTAL_SPIKE.get(), CrystalSpikeProjectileRenderer::new);
         event.registerEntityRenderer(BossEntities.BOUNCY_GEL.get(), ctx -> new GeoNormalRenderer<>(ctx, new QueenSlimePartModel<>("bouncy_gel")));
 
         event.registerEntityRenderer(BossEntities.THE_DESTROYER.get(), DestroyerRenderer::new);
 
-        event.registerEntityRenderer(MonsterEntities.SPIKED_SLIME.get(), c -> new GeoSpecialSlimeRenderer<>(c, Confluence.asResource("slime/spiked_slime")));
-        event.registerEntityRenderer(MonsterEntities.SPIKED_JUNGLE_SLIME.get(), c -> new GeoSpecialSlimeRenderer<>(c, Confluence.asResource("slime/spiked_jungle_slime")));
-        event.registerEntityRenderer(MonsterEntities.SPIKED_ICE_SLIME.get(), c -> new GeoSpecialSlimeRenderer<>(c, Confluence.asResource("slime/spiked_ice_slime")));
-        event.registerEntityRenderer(MonsterEntities.SLIMER.get(), c -> new GeoSpecialSlimeRenderer<>(c, MonsterEntities.SLIMER.getId(), true, 1.2F));
+        event.registerEntityRenderer(MonsterEntities.SPIKED_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("slime/spiked_slime"), false, SpikedSlime.MODEL_SCALE));
+        event.registerEntityRenderer(MonsterEntities.SPIKED_JUNGLE_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("slime/spiked_jungle_slime"), false, SpikedSlime.MODEL_SCALE));
+        event.registerEntityRenderer(MonsterEntities.SPIKED_ICE_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("slime/spiked_ice_slime"), false, SpikedSlime.MODEL_SCALE));
+        event.registerEntityRenderer(MonsterEntities.SLIMER.get(), c -> new GeoSlimeRenderer<>(c, MonsterEntities.SLIMER.getId(), true, 1.2F));
 
-        event.registerEntityRenderer(NpcEntities.NERDY_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/nerdy_slime")));
-        event.registerEntityRenderer(NpcEntities.COOL_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/cool_slime")));
-        event.registerEntityRenderer(NpcEntities.ELDER_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/elder_slime")));
-        event.registerEntityRenderer(NpcEntities.CLUMSY_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/clumsy_slime")));
-        event.registerEntityRenderer(NpcEntities.DIVA_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/diva_slime")));
-        event.registerEntityRenderer(NpcEntities.SURLY_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/surly_slime")));
-        event.registerEntityRenderer(NpcEntities.MYSTIC_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/mystic_slime")));
-        event.registerEntityRenderer(NpcEntities.SQUIRE_SLIME.get(), c -> new TownSlimeRenderer(c, Confluence.asResource("npc/squire_slime")));
+        event.registerEntityRenderer(NpcEntities.NERDY_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("npc/nerdy_slime")));
+        event.registerEntityRenderer(NpcEntities.COOL_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("npc/cool_slime")));
+        event.registerEntityRenderer(NpcEntities.ELDER_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("npc/elder_slime")));
+        event.registerEntityRenderer(NpcEntities.CLUMSY_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("npc/clumsy_slime")));
+        event.registerEntityRenderer(NpcEntities.DIVA_SLIME.get(), c -> new GeoSlimeRenderer<TownSlimeNPC>(c, Confluence.asResource("npc/diva_slime")).withRainbowGel());
+        event.registerEntityRenderer(NpcEntities.SURLY_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("npc/surly_slime")));
+        event.registerEntityRenderer(NpcEntities.MYSTIC_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("npc/mystic_slime")));
+        event.registerEntityRenderer(NpcEntities.SQUIRE_SLIME.get(), c -> new GeoSlimeRenderer<>(c, Confluence.asResource("npc/squire_slime")));
         event.registerEntityRenderer(MonsterEntities.ANGRY_DANDELION.get(), c -> new GeoNormalRenderer<>(c, MonsterEntities.ANGRY_DANDELION.getId(), false, 1.0F, 0.0F));
         event.registerEntityRenderer(MonsterEntities.WINDY_BALLOON.get(), WindyBalloonRenderer::new);
         event.registerEntityRenderer(MonsterEntities.WEREWOLF.get(), c -> new GeoNormalRenderer<>(c, VanillaHumanoidGeoModel.armor(c, Confluence.asResource("geo/entity/werewolf.geo.json"), Confluence.asResource("textures/entity/monster/werewolf.png"), true), false, 1.0F, -0.015625F));
@@ -1337,6 +1343,7 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpecial(ModParticleTypes.WHOLE_ITEM.get(), new WholeItemParticle.Provider());
+        event.registerSpecial(ModParticleTypes.KING_SLIME_CROWN.get(), KingSlimeCrownParticle::new);
         event.registerSpecial(ModParticleTypes.NO_TRAIL.get(), (type, level, x, y, z, xSpeed, ySpeed, zSpeed) -> null);
         event.registerSpriteSet(ModParticleTypes.LUMINITE_IMPACT.get(), LuminiteImpactParticle.Provider::new);
         event.registerSpriteSet(ModParticleTypes.LEAVES.get(), BiomeColorParticle.Provider::new);
@@ -1468,7 +1475,7 @@ public final class ModClientEvents {
     public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(BossBarStyles.INSTANCE);
         event.registerReloadListener((ResourceManagerReloadListener) manager -> DestroyerRenderer.clearConnectorBuffers());
-        event.registerReloadListener((ResourceManagerReloadListener) manager -> DivaSlimeVertexConsumer.clearTextures());
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> SlimeTintTexture.clearTextures());
         event.registerReloadListener((ResourceManagerReloadListener) manager -> BrainDissolveTexture.clearTextures());
         event.registerReloadListener(ClientBestiary.getInstance());
         event.registerReloadListener(LucyTheAxeDialogCategory.Loader.getInstance());

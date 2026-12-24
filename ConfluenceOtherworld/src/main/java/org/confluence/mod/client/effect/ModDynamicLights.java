@@ -12,6 +12,7 @@ import net.minecraft.world.item.Items;
 import org.confluence.lib.client.DynamicLightProvider;
 import org.confluence.lib.client.DynamicLightRegister;
 import org.confluence.mod.client.handler.ClientPacketHandler;
+import org.confluence.mod.common.entity.monster.slime.WeatherSlime;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.CritterEntities;
@@ -48,6 +49,7 @@ public final class ModDynamicLights {
         DynamicLightRegister.register(CritterEntities.FIREFLY.get(), DynamicLightProvider.entity(4));
         DynamicLightRegister.register(MonsterEntities.LUMINOUS_SLIME.get(), DynamicLightProvider.entity(7));
         DynamicLightRegister.register(CritterEntities.PRISMATIC_LACEWING.get(), DynamicLightProvider.entity(7));
+        DynamicLightRegister.register(MonsterEntities.RAINBOW_SLIME.get(), DynamicLightProvider.entity(WeatherSlime.RAINBOW_LIGHT_LEVEL));
         DynamicLightRegister.registerItem(ToolItems.BOTTOMLESS_LAVA_BUCKET.get(), 10);
         DynamicLightRegister.registerItem(ArmorItems.MINING_HELMET.get(), 10);
         DynamicLightRegister.registerItem(MaterialItems.FALLING_STAR.get(), 10);

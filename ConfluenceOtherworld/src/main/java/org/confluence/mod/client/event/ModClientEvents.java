@@ -1386,7 +1386,6 @@ public final class ModClientEvents {
         event.register(TongueRenderer.SEGMENT_MODEL);
         WhipModelRegister.register(event);
         ChainModelRegister.register(event);
-        event.register(EnchantedThrowingKnivesRenderer.MODEL);
         event.register(Zenith.PowerSource.LIGHTS_BANE.getTexture());
         event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
         // 闪耀探险家地图的独立物品模型，供 filled_map 的物品模型覆写使用。

@@ -1010,6 +1010,42 @@ public class ArmorItems {
             .rarity(ModRarity.PINK)
             .attribute(Attributes.MOVEMENT_SPEED, 0.08, PortAttributeModifier.Operation.wrap(AttributeModifier.Operation.MULTIPLY_TOTAL)));
 
+    /// 叶绿盔甲：四个头部件分别对应近战、远程、魔法、召唤。
+    public static final PortDeferredItem<BaseArmorItem> CHLOROPHYTE_MASK = register("chlorophyte_mask", "叶绿面具", ModArmorMaterials.CHLOROPHYTE_MASK_MATERIAL, ArmorItem.Type.HELMET, builder -> builder
+            .geo("armor/chlorophyte_armor", true)
+            .rarity(ModRarity.LIME)
+            .meleeDamage(0.16)
+            .criticalChance(0.06));
+    public static final PortDeferredItem<BaseArmorItem> CHLOROPHYTE_HEADGEAR = register("chlorophyte_headgear", "叶绿头饰", ModArmorMaterials.CHLOROPHYTE_HEADGEAR_MATERIAL, ArmorItem.Type.HELMET, builder -> builder
+            .geo("armor/chlorophyte_armor", true)
+            .rarity(ModRarity.LIME)
+            .magicDamage(0.16)
+            .additionalMana(80)
+            .armorBonus(PrimitiveValueComponent.of(AccessoryItems.MANA$USE$REDUCE, 0.17F)));
+    public static final PortDeferredItem<BaseArmorItem> CHLOROPHYTE_VISOR = register("chlorophyte_visor", "叶绿面罩", ModArmorMaterials.CHLOROPHYTE_VISOR_MATERIAL, ArmorItem.Type.HELMET, builder -> builder
+            .geo("armor/chlorophyte_armor", true)
+            .rarity(ModRarity.LIME)
+            .attribute(ConfluenceMagicLib.MINION_CAPACITY, 1, PortAttributeModifier.Operation.wrap(AttributeModifier.Operation.ADDITION))
+            .summonDamage(0.16));
+    public static final PortDeferredItem<BaseArmorItem> CHLOROPHYTE_HELMET = register("chlorophyte_helmet", "叶绿头盔", ModArmorMaterials.CHLOROPHYTE_ARMOR_MATERIALS, ArmorItem.Type.HELMET, builder -> builder
+            .geo("armor/chlorophyte_armor", true)
+            .rarity(ModRarity.LIME)
+            .rangedDamage(0.16)
+            .armorBonus(PrimitiveValueComponent.of(ModArmorBonus.SKIP$CONSUME$AMMO$CHANCE, 0.20F)));
+    public static final PortDeferredItem<BaseArmorItem> CHLOROPHYTE_CHESTPLATE = register("chlorophyte_chestplate", "叶绿板甲", ModArmorMaterials.CHLOROPHYTE_ARMOR_MATERIALS, ArmorItem.Type.CHESTPLATE, builder -> builder
+            .geo("armor/chlorophyte_armor", true)
+            .rarity(ModRarity.LIME)
+            .fiveClassesDamage(0.05)
+            .criticalChance(0.07));
+    public static final PortDeferredItem<BaseArmorItem> CHLOROPHYTE_LEGGINGS = register("chlorophyte_leggings", "叶绿护腿", ModArmorMaterials.CHLOROPHYTE_ARMOR_MATERIALS, ArmorItem.Type.LEGGINGS, builder -> builder
+            .geo("armor/chlorophyte_armor", true)
+            .rarity(ModRarity.LIME)
+            .criticalChance(0.08));
+    public static final PortDeferredItem<BaseArmorItem> CHLOROPHYTE_BOOTS = register("chlorophyte_boots", "叶绿靴子", ModArmorMaterials.CHLOROPHYTE_ARMOR_MATERIALS, ArmorItem.Type.BOOTS, builder -> builder
+            .geo("armor/chlorophyte_armor", true)
+            .rarity(ModRarity.LIME)
+            .attribute(Attributes.MOVEMENT_SPEED, 0.05, PortAttributeModifier.Operation.wrap(AttributeModifier.Operation.MULTIPLY_TOTAL)));
+
     public static final PortDeferredItem<BaseArmorItem> TIKI_MASK = register("tiki_mask", "提基面具", ModArmorMaterials.TIKI_ARMOR_MATERIALS, ArmorItem.Type.HELMET, builder -> builder
             .geo("armor/tiki_armor")
             .rarity(ModRarity.LIME)

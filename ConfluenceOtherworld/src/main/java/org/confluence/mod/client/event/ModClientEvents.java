@@ -1,6 +1,6 @@
 package org.confluence.mod.client.event;
 
-import com.cooobird.datatip.api.util.VariableResolver;
+import com.cooobird.datatip.internal.variable.VariableRegistry;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Streams;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -180,7 +180,7 @@ public final class ModClientEvents {
 
             ClientBestiary.getInstance().registerCustomFilter();
 
-            VariableResolver.registerVariable("confluence_book_descriptions", ClientUtils::enchantmentBookDescriptions);
+            VariableRegistry.register("confluence_book_descriptions", ClientUtils::enchantmentBookDescriptions);
             ClientBiomeEffectSystem.registerEffects();
             AccessoryMovementModifiers.registerFlightDurationModifier((player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
             AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) ? 1.5 : 1.0);
@@ -519,6 +519,8 @@ public final class ModClientEvents {
         event.registerEntityRenderer(SPIRIT_SURGE.get(), NoopRenderer::new);
         // 禁戒套装：漂浮符号走自发光模型，尘土束与远古风暴本体不渲染（表现全交给 ParticleStorm）。
         event.registerEntityRenderer(FORBIDDEN_SIGN.get(), ForbiddenSignRenderer::new);
+        event.registerEntityRenderer(CRYSTAL_LEAF.get(), CrystalLeafRenderer::new);
+        event.registerEntityRenderer(CRYSTAL_LEAF_SHOT.get(), c -> new LaserProjectileRenderer<>(c, 0xE8FFD8, 0x65D64D, 0x1F7A1F));
         event.registerEntityRenderer(FORBIDDEN_DUST_BEAM.get(), InvisibleEntityRenderer::new);
         event.registerEntityRenderer(ANCIENT_STORM.get(), InvisibleEntityRenderer::new);
         event.registerEntityRenderer(BASE_MANA_STAFF.get(), NoopRenderer::new);

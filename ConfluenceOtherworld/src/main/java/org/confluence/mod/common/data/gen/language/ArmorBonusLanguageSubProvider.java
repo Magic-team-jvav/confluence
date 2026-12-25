@@ -17,6 +17,12 @@ public final class ArmorBonusLanguageSubProvider {
         language.add("armor_set_bonus.confluence.bee_set.0", "Increases summon damage by 10%", "召唤伤害提高10%");
         language.add("armor_set_bonus.confluence.blue_hermit_set.0", "Spend 10 souls to reduce the duration of drug resistance by 3 seconds", "消耗10灵魂能让耐药性效果降低3秒");
         language.add("armor_set_bonus.confluence.cactus_set.0", "Attackers take damage from the cactus spines", "攻击者因为仙人掌尖刺受到伤害");
+        language.add("armor_set_bonus.confluence.chlorophyte_headgear_set.0", "Summons a powerful leaf crystal to shoot at nearby enemies", "召唤强大的叶状水晶射向附近的敌人");
+        language.add("armor_set_bonus.confluence.chlorophyte_helmet_set.0", "Summons a powerful leaf crystal to shoot at nearby enemies", "召唤强大的叶状水晶射向附近的敌人");
+        language.add("armor_set_bonus.confluence.chlorophyte_mask_set.0", "Summons a powerful leaf crystal to shoot at nearby enemies", "召唤强大的叶状水晶射向附近的敌人");
+        language.add("armor_set_bonus.confluence.chlorophyte_mask_set.1", "Reduces damage taken by 5%", "所受伤害降低5%");
+        language.add("armor_set_bonus.confluence.chlorophyte_visor_set.0", "Summons a powerful leaf crystal to shoot at nearby enemies", "召唤强大的叶状水晶射向附近的敌人");
+        language.add("armor_set_bonus.confluence.chlorophyte_visor_set.1", "Increases your max number of minions by 2", "仆从数量上限增加2");
         language.add("armor_set_bonus.confluence.climbing_set.0", "75% Knockback Resistance", "75%击退抗性");
         language.add("armor_set_bonus.confluence.climbing_set.1", "20% chance to resist debuffs inflicted by enemies", "被敌怪赋予负面效果时有20%概率免疫");
         language.add("armor_set_bonus.confluence.climbing_set.2", "Step height increased by 0.5 blocks", "上楼梯高度增加0.5格");

@@ -1552,6 +1552,18 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ConsumableItems.GLOWSTICK.get(),
                 ConsumableItems.STICKY_GLOWSTICK.get()
         );
+        // 世纪之花后武器暂未定稿，标记为 WIP。
+        wip.add(
+                SwordItems.TRUE_NIGHTS_EDGE.get(),
+                SwordItems.EXCALIBUR.get(),
+                SwordItems.TRUE_EXCALIBUR.get(),
+                SwordItems.TERRA_BLADE.get(),
+                SwordItems.INFLUX_WAVER.get(),
+                SwordItems.THE_HORSEMANS_BLADE.get(),
+                SwordItems.SEEDLER.get(),
+                SwordItems.MEOWMERE.get(),
+                SwordItems.STAR_WRATH.get()
+        );
         Consumer<PortRegistryEntry<Item, ? extends Item>> wipAction = item -> wip.add(item.get());
         /// 已经有 Blockbench 模型（`geo/entity/minecart`）的矿车不再标记 WIP，剩下这些等模型补齐。
         wip.add(

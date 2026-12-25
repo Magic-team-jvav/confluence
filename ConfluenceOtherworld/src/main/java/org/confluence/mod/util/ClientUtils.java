@@ -10,9 +10,9 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -334,11 +334,13 @@ public final class ClientUtils {
         return lines.toString();
     }
 
+    /// 直接读取原始译文，避免 I18n#get 把描述中的 % 当作格式占位符而显示 Format error。
     private static void appendEnchantmentDescription(StringJoiner lines, ResourceLocation id, int level) {
-        if (!Confluence.MODID.equals(id.getNamespace()) || level <= 0) return;
-        String key = "enchantment.confluence." + id.getPath() + ".desc";
+        if (level <= 0) return;
+        Language language = Language.getInstance();
+        String key = "enchantment." + id.getNamespace() + "." + id.getPath() + ".desc";
         String specific = key + "." + level;
-        if (I18n.exists(specific)) lines.add(I18n.get(specific));
-        else if (I18n.exists(key)) lines.add(I18n.get(key));
+        if (language.has(specific)) lines.add(language.getOrDefault(specific));
+        else if (language.has(key)) lines.add(language.getOrDefault(key));
     }
 }

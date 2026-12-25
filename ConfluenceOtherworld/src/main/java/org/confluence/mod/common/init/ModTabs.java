@@ -1758,6 +1758,15 @@ public final class ModTabs {
                         hallowed_armor.accept(ArmorItems.HALLOWED_LEGGINGS.get());
                         hallowed_armor.accept(ArmorItems.HALLOWED_BOOTS.get());
 
+                        CreativeModeTab.Output chlorophyte_armor = GroupItem.belongsTo("chlorophyte_armor", output);
+                        chlorophyte_armor.accept(ArmorItems.CHLOROPHYTE_VISOR.get());
+                        chlorophyte_armor.accept(ArmorItems.CHLOROPHYTE_MASK.get());
+                        chlorophyte_armor.accept(ArmorItems.CHLOROPHYTE_HEADGEAR.get());
+                        chlorophyte_armor.accept(ArmorItems.CHLOROPHYTE_HELMET.get());
+                        chlorophyte_armor.accept(ArmorItems.CHLOROPHYTE_CHESTPLATE.get());
+                        chlorophyte_armor.accept(ArmorItems.CHLOROPHYTE_LEGGINGS.get());
+                        chlorophyte_armor.accept(ArmorItems.CHLOROPHYTE_BOOTS.get());
+
                         CreativeModeTab.Output magic_robes = GroupItem.belongsTo("magic_robes", output);
                         magic_robes.accept(ArmorItems.AMETHYST_ROBE.get());
                         magic_robes.accept(ArmorItems.TOPAZ_ROBE.get());

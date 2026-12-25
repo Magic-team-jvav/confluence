@@ -17,6 +17,7 @@ import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.LibAttributes;
+import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.ranged.GunEvent;
 import org.confluence.mod.api.event.world.RegisterEvilMaterialReplacesEvent;
 import org.confluence.mod.api.event.world.ShimmerItemTransmutationEvent;
@@ -72,6 +73,18 @@ public final class ItemEvents {
             event.addModifier(ConfluenceMagicLib.MINION_CAPACITY,
                     new PortAttributeModifier(SummonerPactEnchantment.MODIFIER_ID, 1.0 + 0.5 * (summonerPactLevel - 1), PortAttributeModifier.Operation.ADD_VALUE),
                     PortEquipmentSlotGroup.HEAD);
+        }
+        int beastLordLevel = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.BEAST_LORD.get(), itemStack);
+        if (beastLordLevel > 0) {
+            event.addModifier(LibAttributes.getSummonDamage(),
+                    new PortAttributeModifier(Confluence.asResource("enchantment.beast_lord"), 0.04 + 0.02 * (beastLordLevel - 1), PortAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                    PortEquipmentSlotGroup.CHEST);
+        }
+        int artifactCooldownLevel = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.ARTIFACT_COOLDOWN.get(), itemStack);
+        if (artifactCooldownLevel > 0) {
+            event.addModifier(LibAttributes.getArtifactCooldownReduction(),
+                    new PortAttributeModifier(Confluence.asResource("enchantment.artifact_cooldown"), 0.09 * artifactCooldownLevel, PortAttributeModifier.Operation.ADD_VALUE),
+                    PortEquipmentSlotGroup.ARMOR);
         }
         PrefixComponent prefix = PrefixUtils.getPrefix(itemStack);
         if (prefix == null || prefix.type() == PrefixType.UNKNOWN

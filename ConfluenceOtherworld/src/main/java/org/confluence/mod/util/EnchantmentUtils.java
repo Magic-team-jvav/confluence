@@ -145,10 +145,10 @@ public final class EnchantmentUtils {
         }
         if (ratio.floatValue() <= 0) return amount;
         ManaStorage manaStorage = ManaStorage.of(player);
-        float clamp = 1 - Mth.clamp(ratio.floatValue(), 0, 0.8F);
-        if (manaStorage.forceExtractMana(() -> manaStorage.getMaxMana() * clamp)) {
+        float protection = Mth.clamp(ratio.floatValue(), 0, 0.8F);
+        if (manaStorage.forceExtractMana(() -> manaStorage.getMaxMana() * protection)) {
             PlayerUtils.syncMana2Client(player, manaStorage);
-            return amount * clamp;
+            return amount * (1 - protection);
         }
         return amount;
     }

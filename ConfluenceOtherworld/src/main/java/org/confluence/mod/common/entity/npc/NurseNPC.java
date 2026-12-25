@@ -12,11 +12,13 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.api.event.npc.NurseTreatmentEvent;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.npc.ai.NPCHealGoal;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
 import org.confluence.mod.common.init.entity.BossEntities;
+import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.PlayerUtils;
@@ -25,15 +27,12 @@ import java.util.List;
 
 /// 护士 —— 向 5 格范围内的低生命 NPC 投掷治疗药水，并为玩家提供付费治疗。
 public class NurseNPC extends BaseNPC {
-
     public NurseNPC(EntityType<? extends BaseNPC> type, Level level) {
         super(type, level);
     }
 
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        this.goalSelector.addGoal(3, new NPCHealGoal(this, 5));
+    public static boolean canMoveIn(ServerPlayer player, NPCSpawner.Region region) {
+        return NPCSpawner.INSTANCE.hasNPCAlive(region, NpcEntities.MERCHANT.get()) && player.getMaxHealth() > 20;
     }
 
     /// 只允许当前对话玩家主动购买治疗，扣款成功后才恢复生命并清除可治疗的减益。
@@ -75,12 +74,18 @@ public class NurseNPC extends BaseNPC {
     }
 
     @Override
-    protected Item defenseWeapon() {
-        return Items.SPLASH_POTION;
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        throwWeapon(target, values, new ItemStack(Items.SPLASH_POTION), NPCProjectileEffects.POISON);
     }
 
     @Override
-    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
-        throwWeapon(target, values, new ItemStack(Items.SPLASH_POTION), NPCProjectileEffects.POISON);
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(3, new NPCHealGoal(this, 5));
+    }
+
+    @Override
+    protected Item defenseWeapon() {
+        return Items.SPLASH_POTION;
     }
 }

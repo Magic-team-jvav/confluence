@@ -89,7 +89,6 @@ import org.confluence.mod.common.menu.NPCReforgeMenu;
 import org.confluence.mod.common.menu.NPCServiceMenu;
 import org.confluence.mod.network.s2c.OpenNPCDialogPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
-import org.confluence.mod.util.OverworldUtils;
 import org.confluence.terra_furniture.common.entity.RideableEntityNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -106,6 +105,15 @@ import java.util.Optional;
 
 /// 城镇 NPC 的公共实体基础。
 public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
+    protected static final ImmutableList<SensorType<? extends Sensor<? super BaseNPC>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY);
+    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
+            MemoryModuleType.HOME,
+            MemoryModuleType.WALK_TARGET,
+            MemoryModuleType.LOOK_TARGET,
+            MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+            MemoryModuleType.NEAREST_LIVING_ENTITIES,
+            MemoryModuleType.HURT_BY_ENTITY
+    );
     private static final EntityDataAccessor<CompoundTag> DATA_CHAT = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<CompoundTag> DATA_MOOD = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Boolean> DATA_AWAITING_INTERACTION = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
@@ -116,44 +124,32 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     /// 心情值达到该值时购买价格已触底，对应“尽可能快乐”。
     private static final int HAPPIEST_MOOD = 134;
+    private static final TicketType<Integer> RESCUE_RELOCATION = TicketType.create("confluence:npc_rescue", Integer::compareTo, 200);
+    // 停止战斗或受击后，延迟五秒才开始自然回血。
+    private static final int HEALTH_REGEN_COMBAT_DELAY = 100;
+    private static final int FIND_HOUSE_INTERVAL_MASK = 511;
 
     protected final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-
-    protected static final ImmutableList<SensorType<? extends Sensor<? super BaseNPC>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY);
-
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-            MemoryModuleType.HOME,
-            MemoryModuleType.WALK_TARGET,
-            MemoryModuleType.LOOK_TARGET,
-            MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-            MemoryModuleType.NEAREST_LIVING_ENTITIES,
-            MemoryModuleType.HURT_BY_ENTITY
-    );
-
     protected House house = House.EMPTY;
     protected NPCMood mood;
     @Nullable
     protected NPCChat currentChat;
     protected NPCSpawner.Region region = NPCSpawner.Region.ZERO;
+    protected BlockPos spawnAtPos = BlockPos.ZERO;
+    private final Map<ChatLine, Integer> chatCooldowns = new HashMap<>();
+    private final CreatureAttributeBuilder.Definition registration;
     private boolean regionInitialized;
     private RescueEncounter encounter;
-    protected BlockPos spawnAtPos = BlockPos.ZERO;
     private boolean spawnAtPosInitialized;
     private long homelessDeparture = Long.MAX_VALUE;
-
-    private static final TicketType<Integer> RESCUE_RELOCATION = TicketType.create("confluence:npc_rescue", Integer::compareTo, 200);
     private @Nullable BlockPos rescueDestination;
     private boolean rescueChunksRequested;
     private boolean relocatedFromAnotherDimension;
-    private final Map<ChatLine, Integer> chatCooldowns = new HashMap<>();
     private int chatForceCooldown = 50;
     private int chatDisplayTicks;
     @Nullable
     private Player interactingPlayer;
     private int dialogExpiresAt;
-    private final CreatureAttributeBuilder.Definition registration;
-    // 停止战斗或受击后，延迟五秒才开始自然回血。
-    private static final int HEALTH_REGEN_COMBAT_DELAY = 100;
     private double healthRegenerationProgress;
     private int healthRegenerationDelay;
 
@@ -175,137 +171,10 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         setPathfindingMalus(PathType.LAVA, -1.0F);
     }
 
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_CHAT, new CompoundTag());
-        builder.define(DATA_MOOD, new CompoundTag());
-        builder.define(DATA_SHIMMERED, false);
-        builder.define(DATA_AWAITING_INTERACTION, false);
-        builder.define(DATA_HAS_COMBAT_TARGET, false);
-    }
-
-    // === Goals ===
-
-    @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new GroundPathNavigation(this, level) {
-            @Override
-            protected PathFinder createPathFinder(int maxVisitedNodes) {
-                this.nodeEvaluator = new NPCWalkNodeEvaluator();
-                this.nodeEvaluator.setCanPassDoors(true);
-                return new PathFinder(nodeEvaluator, maxVisitedNodes);
-            }
-        };
-    }
-
-    @Override
-    protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new NPCTradeGoal(this));
-        this.goalSelector.addGoal(2, new NPCHurtRetreatGoal(this));
-        // 护士在优先级 3 治疗。让路可以抢占日常路径，但不能打断自卫和紧急撤离。
-        this.goalSelector.addGoal(4, new NPCDefenseGoal(this));
-        this.goalSelector.addGoal(5, new NPCShelterGoal(this, NPCShelterGoal.Trigger.INVASION));
-        this.goalSelector.addGoal(6, new NPCYieldGoal(this));
-        this.goalSelector.addGoal(7, new NPCReturnHomeGoal(this));
-        this.goalSelector.addGoal(7, new NPCNightRestGoal(this));
-        this.goalSelector.addGoal(8, new NPCShelterGoal(this, NPCShelterGoal.Trigger.RAIN));
-        this.goalSelector.addGoal(9, new NPCChairRestGoal(this));
-        this.goalSelector.addGoal(10, new NPCObserveSurroundingsGoal(this));
-        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 1.0));
-        this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
-        registerDoorGoal();
-    }
-
-    protected final void registerDoorGoal() {
-        if (getNavigation() instanceof GroundPathNavigation navigation) {
-            navigation.setCanOpenDoors(true);
-            this.goalSelector.addGoal(0, new NPCDoorGoal(this));
-        }
-    }
-
-    // === Brain ===
-
-    @Override
-    protected Brain.Provider<?> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        Brain<BaseNPC> brain = (Brain<BaseNPC>) brainProvider().makeBrain(dynamic);
-        registerBrainGoals(brain);
-        return brain;
-    }
-
-    protected void registerBrainGoals(Brain<BaseNPC> brain) {}
-
-    // === 房屋查找 ===
-
-    private static final int FIND_HOUSE_INTERVAL_MASK = 511;
-
-    @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        ServerLevel level = (ServerLevel) level();
-        Player interacting = getInteractingPlayer();
-        tickRescueRelocation(level, interacting == null);
-        if (interacting == null) tickBrain(level);
-        else stopForInteraction();
-        if (rescueDestination == null) tickFindHouse(level);
-        if (level.getDayTime() >= homelessDeparture && !house.isValid()) {
-            NPCSpawner.INSTANCE.onNPCRemoved(this);
-            discard();
-            return;
-        }
-        tickMood();
-        tickHealthRegeneration();
-        ChatManager.tickNPC(this);
-        if (tickCount % 20 == 0) {
-            ensureFixedWeapon();
-        }
-
-        // 由于NPCHouseBehaviors#walkToHouse疑似不能触发，于是在tick里判断
-        // 过远时传送回自己的出生点
-        if (rescueDestination == null && !isLeashed() && spawnAtPos != null &&
-                (house == null || !house.contains(blockPosition())) &&
-                level().getGameTime() % 100 == 2 && level().players().stream().noneMatch(player -> player.distanceToSqr(this) < 32 * 32)
-        ) {
-            double sqr = blockPosition().distSqr(spawnAtPos);
-            if (sqr > 64 * 64 || (sqr > 500 && getActiveNightRoutine() != NPCNightRoutine.OFF)) {
-                teleportTo(spawnAtPos.getX(), spawnAtPos.getY(), spawnAtPos.getZ());
-            }
-        }
-    }
-
     public void scheduleRescueRelocation(BlockPos destination) {
         rescueDestination = destination.immutable();
         rescueChunksRequested = false;
     }
-
-    private void tickRescueRelocation(ServerLevel level, boolean canRelocate) {
-        if (rescueDestination == null || isLeashed()) return;
-        if (!rescueChunksRequested) {
-            rescueChunksRequested = true;
-            level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, chunkPosition(), 2, getId(), true);
-            level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, new ChunkPos(rescueDestination), 4, getId(), true);
-        }
-        if (!canRelocate || tickCount % 20 != 0) return;
-        HouseArrival.find(level, rescueDestination, this).ifPresent(arrival -> {
-            BlockPos pos = arrival.position();
-            getNavigation().stop();
-            getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-            setDeltaMovement(Vec3.ZERO);
-            teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-            rescueDestination = null;
-            arrival.assignTo(this);
-        });
-    }
-
-    // === 心情 ===
 
     public NPCMood getMood() {
         return mood;
@@ -320,28 +189,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     public boolean hasMood() {
         return !entityData.get(DATA_MOOD).isEmpty();
     }
-
-    protected void tickMood() {
-        if ((tickCount + getId()) % 20 != 0) return;
-        refreshMood();
-    }
-
-    private void refreshMood() {
-        ServerLevel level = (ServerLevel) level();
-        if (!isTownResident() || ModSecretSeeds.DONT_DIG_UP.match(level) || ModSecretSeeds.GET_FIXED_BOI.match(level)) {
-            if (hasMood()) {
-                CompoundTag empty = new CompoundTag();
-                mood.loadTag(empty);
-                entityData.set(DATA_MOOD, empty);
-            }
-            return;
-        }
-        mood.evaluate(this, MoodEnvironment.around(this, level));
-        CompoundTag state = mood.toTag();
-        if (!state.equals(entityData.get(DATA_MOOD))) entityData.set(DATA_MOOD, state);
-    }
-
-    // === 对话 ===
 
     public void setCurrentChat(@Nullable NPCChat chat) {
         this.currentChat = chat;
@@ -379,28 +226,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         chatCooldowns.put(line, Math.max(1, (int) (line.cooldownTicks() * (1.0F + random.nextFloat() * 0.5F))));
     }
 
-    @SuppressWarnings("unchecked")
-    protected void tickBrain(ServerLevel level) {
-        Brain<BaseNPC> brain = (Brain<BaseNPC>) getBrain();
-        brain.tick(level, this);
-    }
-
-    /// 每 512 tick 重新验证已有房屋；无房时从当前位置尝试发现房屋。
-    protected void tickFindHouse(ServerLevel level) {
-        if (requiresRescue() || (tickCount & FIND_HOUSE_INTERVAL_MASK) != 0) return;
-        BlockPos scanPos = house.isValid() ? house.center() : blockPosition();
-        if (!level.isLoaded(scanPos)) return;
-
-        House found = HouseValidater.scan(level, scanPos).make(getUUID());
-        setHouse(found.isValid() && !canOccupy(found) ? House.EMPTY : found);
-    }
-
-    // === 房屋 ===
-
     /// 住所按房屋中心的实际群系和世界层级判断，屋顶遮光不影响地表判定。
     public boolean canLiveAt(BlockPos pos) {
-        boolean allowed = getType() != NpcEntities.TRUFFLE.get() || level().dimension() == OverworldUtils.dimension()
-                && OverworldUtils.inSurface(pos.getY()) && OverworldUtils.isMushroom(level().getBiome(pos));
+        boolean allowed = acceptsHabitat(pos);
         return NeoForge.EVENT_BUS.post(new NPCHabitatEvent(this, pos.immutable(), allowed)).isAllowed();
     }
 
@@ -457,8 +285,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     public boolean isTownPet() {
         return false;
     }
-
-    // === Region ===
 
     public NPCSpawner.Region getRegion() {
         return region;
@@ -624,12 +450,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return registration.npc();
     }
 
-    protected final <T extends CreatureAttributeBuilder.NpcBalance> T npcBalance(Class<T> type) {
-        if (!type.isInstance(npcStats().balance()))
-            throw new IllegalStateException("Missing " + type.getName() + " for " + getType());
-        return type.cast(npcStats().balance());
-    }
-
     public final NPCCombatValues combatValues() {
         return NPCCombatValues.resolve(this);
     }
@@ -637,11 +457,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     /// 每秒自然回复量，数据包优先。
     public final double healthRegeneration() {
         return creatureDefinition().behavior().healthRegenerationOr(npcStats().healthRegeneration());
-    }
-
-    /// 自卫时展示的武器，可随世界进度切换。
-    protected Item defenseWeapon() {
-        return Items.AIR;
     }
 
     /// 近战职业在准备攻击时停止后撤。
@@ -660,118 +475,13 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         performAttack(target, values);
     }
 
-    protected final void throwWeapon(NPCCombatTarget target, NPCCombatValues values, ItemStack item, ResourceLocation effect) {
-        throwWeapon(target, values, item, effect, NPCWeaponProjectile.DEFAULT_LIFETIME_TICKS);
-    }
-
-    /// 投掷虚拟弹药，寿命以刻计。
-    protected final void throwWeapon(NPCCombatTarget target, NPCCombatValues values, ItemStack item, ResourceLocation effect, int lifetime) {
-        var projectile = new NPCWeaponProjectile(this, item, values.damage(), effect, lifetime);
-        target.shoot(this, projectile, values.projectileSpeed(), 1);
-        swing(InteractionHand.MAIN_HAND);
-    }
-
-    /// 按注册默认值或数据包覆盖累计自然恢复，支持低于每秒 1 点的精确速率。
-    private void tickHealthRegeneration() {
-        if (getTarget() != null && getTarget().isAlive()) {
-            healthRegenerationDelay = HEALTH_REGEN_COMBAT_DELAY;
-            healthRegenerationProgress = 0;
-            return;
-        }
-        if (healthRegenerationDelay > 0) {
-            healthRegenerationDelay--;
-            return;
-        }
-        if (!isAlive()) return;
-        if (getHealth() >= getMaxHealth()) {
-            healthRegenerationProgress = 0;
-            return;
-        }
-        healthRegenerationProgress += healthRegeneration() / 20.0;
-        int amount = (int) healthRegenerationProgress;
-        if (amount <= 0) return;
-        heal(Math.min(getMaxHealth() - getHealth(), amount));
-        healthRegenerationProgress -= amount;
-    }
-
     /// 返回当前数据包重载轮次中该实体类型的数值覆盖。
     public CreatureDefinition creatureDefinition() {
         return CreatureDefinition.get(getType());
     }
 
-    /// 恢复职业固有武器，并处理困难模式武器切换。
-    private void ensureFixedWeapon() {
-        Item weapon = defenseWeapon();
-        if (getMainHandItem().is(weapon)) return;
-        setItemSlot(EquipmentSlot.MAINHAND, weapon == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(weapon));
-        setDropChance(EquipmentSlot.MAINHAND, 0);
-    }
-
-    /// 先恢复注册默认值再应用数据包覆盖，使删除覆盖文件也能回到默认状态。
-    private void applyCreatureDefinition() {
-        float oldHealth = getHealth();
-        float oldMaxHealth = getMaxHealth();
-        boolean wasFullHealth = Math.abs(oldHealth - oldMaxHealth) < 0.001F;
-        restoreRegisteredAttributes();
-        CreatureDefinition.applyAttributes(this);
-        setHealth(wasFullHealth ? getMaxHealth() : Math.min(oldHealth, getMaxHealth()));
-    }
-
-    private void restoreRegisteredAttributes() {
-        removeAttributeModifier(Attributes.MAX_HEALTH, Confluence.asResource("game_phase_modifier"));
-        var defaults = registration.attributes();
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(defaults.getBaseValue(Attributes.MAX_HEALTH));
-        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
-        attack.setBaseValue(defaults.getBaseValue(Attributes.ATTACK_DAMAGE));
-        getAttribute(Attributes.ARMOR).setBaseValue(defaults.getBaseValue(Attributes.ARMOR));
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(defaults.getBaseValue(Attributes.MOVEMENT_SPEED));
-        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(defaults.getBaseValue(Attributes.FOLLOW_RANGE));
-        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(defaults.getBaseValue(Attributes.KNOCKBACK_RESISTANCE));
-        applySkyblockModifier();
-    }
-
-    private void applySkyblockModifier() {
-        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
-        // 天空之岛：城镇 NPC 攻击力 +50%（wiki 另有的攻速加成暂未建模）。
-        attack.removeModifier(SKYBLOCK_ATTACK_MODIFIER);
-        if (level() instanceof ServerLevel serverLevel && ModSecretSeeds.SKYBLOCK.match(serverLevel)) {
-            attack.addPermanentModifier(new AttributeModifier(SKYBLOCK_ATTACK_MODIFIER, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        }
-    }
-
-    /// 移除旧版 NPC 阶段属性修饰器；属性不存在时安全跳过。
-    private void removeAttributeModifier(Holder<Attribute> attribute, ResourceLocation id) {
-        AttributeInstance instance = getAttribute(attribute);
-        if (instance != null) instance.removeModifier(id);
-    }
-
-    // === 交互 ===
-
     public List<NPCTradeOffer> selectTradeOffers(List<NPCTradeOffer> offers) {
         return offers;
-    }
-
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!level().isClientSide && player instanceof ServerPlayer serverPlayer) {
-            initName();
-            if (hand == InteractionHand.OFF_HAND || !canStartInteraction(serverPlayer))
-                return InteractionResult.SUCCESS;
-            boolean awaitingRescue = requiresRescue();
-            recordInteraction(serverPlayer);
-            if (isTownPet() && player.getItemInHand(hand).isEmpty()) {
-                AchievementUtils.awardAchievement(serverPlayer, "feeling_petty");
-            }
-            if (hasMood() && getMood().getValue() >= HAPPIEST_MOOD) {
-                AchievementUtils.awardAchievement(serverPlayer, "leading_landlord");
-            }
-
-            var shop = NPCTradeList.getAvailableOffers(serverPlayer, this);
-            int deaths = this instanceof NurseNPC ? serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)) : 0;
-            PacketDistributor.sendToPlayer(serverPlayer, new OpenNPCDialogPacketS2C(
-                    getId(), !shop.offers().isEmpty(), awaitingRescue && !requiresRescue(), !getHouse().isValid(), deaths));
-        }
-        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     /// 同一 NPC 的所有服务共用占用者，不能抢占其他玩家正在进行的交互。
@@ -779,16 +489,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         Player current = getInteractingPlayer();
         return hurtTime == 0 && isInteractionValid(player) && player.containerMenu == player.inventoryMenu
                 && (current == null || current == player);
-    }
-
-    private boolean isInteractionValid(Player player) {
-        return isAlive() && player.isAlive() && !player.isRemoved()
-                && (!(player instanceof ServerPlayer serverPlayer) || !serverPlayer.hasDisconnected())
-                && player.level() == level() && player.distanceToSqr(this) <= 64.0D;
-    }
-
-    private boolean ownsServiceMenu(Player player) {
-        return player.containerMenu instanceof NPCServiceMenu menu && menu.getNPC() == this;
     }
 
     public boolean canTradeWith(ServerPlayer player) {
@@ -812,13 +512,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         player.containerMenu.setCarried(carried);
         player.containerMenu.broadcastChanges();
         bindServiceMenu(player);
-    }
-
-    private void bindServiceMenu(ServerPlayer player) {
-        if (!ownsServiceMenu(player)) return;
-        interactingPlayer = player;
-        dialogExpiresAt = 0;
-        stopForInteraction();
     }
 
     public @Nullable Player getInteractingPlayer() {
@@ -880,36 +573,12 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         setDeltaMovement(0.0D, motion.y, 0.0D);
     }
 
-    protected void recordInteraction(ServerPlayer player) {
-        setCustomNameVisible(hasCustomName());
-        refreshMood();
-        interactingPlayer = player;
-        dialogExpiresAt = tickCount + 60;
-        stopForInteraction();
-        /// 首次救援统一处理，睡姿渔夫与待救城镇 NPC 不再各自维护解锁链路。
-        NPCSpawner.INSTANCE.completeRescue(this, player);
-        // 图鉴记录
-        if (!Bestiary.INSTANCE.containsKey(this)) Bestiary.INSTANCE.updateEntry(this, false);
-    }
-
-    protected final void initName() {
-        if (hasCustomName()) return;
-        String name = NPCNames.Loader.getInstance().getRandomName(getType(), getRandom());
-        if (name != null) setCustomName(Component.literal(name));
-    }
-
-    // === 杂项 ===
-
     /// 区块卸载直接调用 setRemoved，普通 remove 回调无法释放待救职业的占用。
     @Override
     public void onRemovedFromLevel() {
         if (!level().isClientSide && isTemporaryRescue() && getRemovalReason() == RemovalReason.UNLOADED_TO_CHUNK)
             NPCSpawner.INSTANCE.forgetNPC(this);
         super.onRemovedFromLevel();
-    }
-
-    private boolean isTemporaryRescue() {
-        return requiresRescue() && RescueEncounter.isUndergroundVisitor(getType());
     }
 
     @Override
@@ -967,8 +636,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (isSittingInChair()) stopRiding();
     }
 
-    // === GeckoLib ===
-
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
@@ -980,8 +647,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             return state.setAndContinue(state.isMoving() && !isSleeping() && !isSittingInChair() ? WALK : IDLE);
         }));
     }
-
-    // === 持久化（Brain + House） ===
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -1083,10 +748,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             onResidentDeath(level, source);
     }
 
-    protected void onResidentDeath(ServerLevel level, DamageSource source) {
-        NPCSpawner.INSTANCE.onNPCRemoved(this);
-    }
-
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
@@ -1132,5 +793,319 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (flaming) arrow.igniteForSeconds(5);
         target.shoot(this, arrow, values.projectileSpeed(), 1);
         playSound(SoundEvents.ARROW_SHOOT, 1, 1);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CHAT, new CompoundTag());
+        builder.define(DATA_MOOD, new CompoundTag());
+        builder.define(DATA_SHIMMERED, false);
+        builder.define(DATA_AWAITING_INTERACTION, false);
+        builder.define(DATA_HAS_COMBAT_TARGET, false);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new GroundPathNavigation(this, level) {
+            @Override
+            protected PathFinder createPathFinder(int maxVisitedNodes) {
+                this.nodeEvaluator = new NPCWalkNodeEvaluator();
+                this.nodeEvaluator.setCanPassDoors(true);
+                return new PathFinder(nodeEvaluator, maxVisitedNodes);
+            }
+        };
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new NPCTradeGoal(this));
+        this.goalSelector.addGoal(2, new NPCHurtRetreatGoal(this));
+        // 护士在优先级 3 治疗。让路可以抢占日常路径，但不能打断自卫和紧急撤离。
+        this.goalSelector.addGoal(4, new NPCDefenseGoal(this));
+        this.goalSelector.addGoal(5, new NPCShelterGoal(this, NPCShelterGoal.Trigger.INVASION));
+        this.goalSelector.addGoal(6, new NPCYieldGoal(this));
+        this.goalSelector.addGoal(7, new NPCReturnHomeGoal(this));
+        this.goalSelector.addGoal(7, new NPCNightRestGoal(this));
+        this.goalSelector.addGoal(8, new NPCShelterGoal(this, NPCShelterGoal.Trigger.RAIN));
+        this.goalSelector.addGoal(9, new NPCChairRestGoal(this));
+        this.goalSelector.addGoal(10, new NPCObserveSurroundingsGoal(this));
+        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
+        registerDoorGoal();
+    }
+
+    protected final void registerDoorGoal() {
+        if (getNavigation() instanceof GroundPathNavigation navigation) {
+            navigation.setCanOpenDoors(true);
+            this.goalSelector.addGoal(0, new NPCDoorGoal(this));
+        }
+    }
+
+    @Override
+    protected Brain.Provider<?> brainProvider() {
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
+        Brain<BaseNPC> brain = (Brain<BaseNPC>) brainProvider().makeBrain(dynamic);
+        registerBrainGoals(brain);
+        return brain;
+    }
+
+    protected void registerBrainGoals(Brain<BaseNPC> brain) {}
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        ServerLevel level = (ServerLevel) level();
+        Player interacting = getInteractingPlayer();
+        tickRescueRelocation(level, interacting == null);
+        if (interacting == null) tickBrain(level);
+        else stopForInteraction();
+        if (rescueDestination == null) tickFindHouse(level);
+        if (level.getDayTime() >= homelessDeparture && !house.isValid()) {
+            NPCSpawner.INSTANCE.onNPCRemoved(this);
+            discard();
+            return;
+        }
+        tickMood();
+        tickHealthRegeneration();
+        ChatManager.tickNPC(this);
+        if (tickCount % 20 == 0) {
+            ensureFixedWeapon();
+        }
+
+        // 由于NPCHouseBehaviors#walkToHouse疑似不能触发，于是在tick里判断
+        // 过远时传送回自己的出生点
+        if (rescueDestination == null && !isLeashed() && spawnAtPos != null &&
+                (house == null || !house.contains(blockPosition())) &&
+                level().getGameTime() % 100 == 2 && level().players().stream().noneMatch(player -> player.distanceToSqr(this) < 32 * 32)
+        ) {
+            double sqr = blockPosition().distSqr(spawnAtPos);
+            if (sqr > 64 * 64 || (sqr > 500 && getActiveNightRoutine() != NPCNightRoutine.OFF)) {
+                teleportTo(spawnAtPos.getX(), spawnAtPos.getY(), spawnAtPos.getZ());
+            }
+        }
+    }
+
+    protected void tickMood() {
+        if ((tickCount + getId()) % 20 != 0) return;
+        refreshMood();
+    }
+
+    @SuppressWarnings("unchecked")
+    protected void tickBrain(ServerLevel level) {
+        Brain<BaseNPC> brain = (Brain<BaseNPC>) getBrain();
+        brain.tick(level, this);
+    }
+
+    /// 每 512 tick 重新验证已有房屋；无房时从当前位置尝试发现房屋。
+    protected void tickFindHouse(ServerLevel level) {
+        if (requiresRescue() || (tickCount & FIND_HOUSE_INTERVAL_MASK) != 0) return;
+        BlockPos scanPos = house.isValid() ? house.center() : blockPosition();
+        if (!level.isLoaded(scanPos)) return;
+
+        House found = HouseValidater.scan(level, scanPos).make(getUUID());
+        setHouse(found.isValid() && !canOccupy(found) ? House.EMPTY : found);
+    }
+
+    protected boolean acceptsHabitat(BlockPos pos) {
+        return true;
+    }
+
+    protected final <T extends CreatureAttributeBuilder.NpcBalance> T npcBalance(Class<T> type) {
+        if (!type.isInstance(npcStats().balance()))
+            throw new IllegalStateException("Missing " + type.getName() + " for " + getType());
+        return type.cast(npcStats().balance());
+    }
+
+    /// 自卫时展示的武器，可随世界进度切换。
+    protected Item defenseWeapon() {
+        return Items.AIR;
+    }
+
+    protected final void throwWeapon(NPCCombatTarget target, NPCCombatValues values, ItemStack item, ResourceLocation effect) {
+        throwWeapon(target, values, item, effect, NPCWeaponProjectile.DEFAULT_LIFETIME_TICKS);
+    }
+
+    /// 投掷虚拟弹药，寿命以刻计。
+    protected final void throwWeapon(NPCCombatTarget target, NPCCombatValues values, ItemStack item, ResourceLocation effect, int lifetime) {
+        var projectile = new NPCWeaponProjectile(this, item, values.damage(), effect, lifetime);
+        target.shoot(this, projectile, values.projectileSpeed(), 1);
+        swing(InteractionHand.MAIN_HAND);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+            initName();
+            if (hand == InteractionHand.OFF_HAND || !canStartInteraction(serverPlayer))
+                return InteractionResult.SUCCESS;
+            boolean awaitingRescue = requiresRescue();
+            recordInteraction(serverPlayer);
+            if (isTownPet() && player.getItemInHand(hand).isEmpty()) {
+                AchievementUtils.awardAchievement(serverPlayer, "feeling_petty");
+            }
+            if (hasMood() && getMood().getValue() >= HAPPIEST_MOOD) {
+                AchievementUtils.awardAchievement(serverPlayer, "leading_landlord");
+            }
+
+            var shop = NPCTradeList.getAvailableOffers(serverPlayer, this);
+            int deaths = this instanceof NurseNPC ? serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)) : 0;
+            PacketDistributor.sendToPlayer(serverPlayer, new OpenNPCDialogPacketS2C(
+                    getId(), !shop.offers().isEmpty(), awaitingRescue && !requiresRescue(), !getHouse().isValid(), deaths));
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    protected void recordInteraction(ServerPlayer player) {
+        setCustomNameVisible(hasCustomName());
+        refreshMood();
+        interactingPlayer = player;
+        dialogExpiresAt = tickCount + 60;
+        stopForInteraction();
+        /// 首次救援统一处理，睡姿渔夫与待救城镇 NPC 不再各自维护解锁链路。
+        NPCSpawner.INSTANCE.completeRescue(this, player);
+        // 图鉴记录
+        if (!Bestiary.INSTANCE.containsKey(this)) Bestiary.INSTANCE.updateEntry(this, false);
+    }
+
+    protected final void initName() {
+        if (hasCustomName()) return;
+        String name = NPCNames.Loader.getInstance().getRandomName(getType(), getRandom());
+        if (name != null) setCustomName(Component.literal(name));
+    }
+
+    protected void onResidentDeath(ServerLevel level, DamageSource source) {
+        NPCSpawner.INSTANCE.onNPCRemoved(this);
+    }
+
+    private void tickRescueRelocation(ServerLevel level, boolean canRelocate) {
+        if (rescueDestination == null || isLeashed()) return;
+        if (!rescueChunksRequested) {
+            rescueChunksRequested = true;
+            level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, chunkPosition(), 2, getId(), true);
+            level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, new ChunkPos(rescueDestination), 4, getId(), true);
+        }
+        if (!canRelocate || tickCount % 20 != 0) return;
+        HouseArrival.find(level, rescueDestination, this).ifPresent(arrival -> {
+            BlockPos pos = arrival.position();
+            getNavigation().stop();
+            getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            setDeltaMovement(Vec3.ZERO);
+            teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            rescueDestination = null;
+            arrival.assignTo(this);
+        });
+    }
+
+    private void refreshMood() {
+        ServerLevel level = (ServerLevel) level();
+        if (!isTownResident() || ModSecretSeeds.DONT_DIG_UP.match(level) || ModSecretSeeds.GET_FIXED_BOI.match(level)) {
+            if (hasMood()) {
+                CompoundTag empty = new CompoundTag();
+                mood.loadTag(empty);
+                entityData.set(DATA_MOOD, empty);
+            }
+            return;
+        }
+        mood.evaluate(this, MoodEnvironment.around(this, level));
+        CompoundTag state = mood.toTag();
+        if (!state.equals(entityData.get(DATA_MOOD))) entityData.set(DATA_MOOD, state);
+    }
+
+    /// 按注册默认值或数据包覆盖累计自然恢复，支持低于每秒 1 点的精确速率。
+    private void tickHealthRegeneration() {
+        if (getTarget() != null && getTarget().isAlive()) {
+            healthRegenerationDelay = HEALTH_REGEN_COMBAT_DELAY;
+            healthRegenerationProgress = 0;
+            return;
+        }
+        if (healthRegenerationDelay > 0) {
+            healthRegenerationDelay--;
+            return;
+        }
+        if (!isAlive()) return;
+        if (getHealth() >= getMaxHealth()) {
+            healthRegenerationProgress = 0;
+            return;
+        }
+        healthRegenerationProgress += healthRegeneration() / 20.0;
+        int amount = (int) healthRegenerationProgress;
+        if (amount <= 0) return;
+        heal(Math.min(getMaxHealth() - getHealth(), amount));
+        healthRegenerationProgress -= amount;
+    }
+
+    /// 恢复职业固有武器，并处理困难模式武器切换。
+    private void ensureFixedWeapon() {
+        Item weapon = defenseWeapon();
+        if (getMainHandItem().is(weapon)) return;
+        setItemSlot(EquipmentSlot.MAINHAND, weapon == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(weapon));
+        setDropChance(EquipmentSlot.MAINHAND, 0);
+    }
+
+    /// 先恢复注册默认值再应用数据包覆盖，使删除覆盖文件也能回到默认状态。
+    private void applyCreatureDefinition() {
+        float oldHealth = getHealth();
+        float oldMaxHealth = getMaxHealth();
+        boolean wasFullHealth = Math.abs(oldHealth - oldMaxHealth) < 0.001F;
+        restoreRegisteredAttributes();
+        CreatureDefinition.applyAttributes(this);
+        setHealth(wasFullHealth ? getMaxHealth() : Math.min(oldHealth, getMaxHealth()));
+    }
+
+    private void restoreRegisteredAttributes() {
+        removeAttributeModifier(Attributes.MAX_HEALTH, Confluence.asResource("game_phase_modifier"));
+        var defaults = registration.attributes();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(defaults.getBaseValue(Attributes.MAX_HEALTH));
+        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        attack.setBaseValue(defaults.getBaseValue(Attributes.ATTACK_DAMAGE));
+        getAttribute(Attributes.ARMOR).setBaseValue(defaults.getBaseValue(Attributes.ARMOR));
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(defaults.getBaseValue(Attributes.MOVEMENT_SPEED));
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(defaults.getBaseValue(Attributes.FOLLOW_RANGE));
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(defaults.getBaseValue(Attributes.KNOCKBACK_RESISTANCE));
+        applySkyblockModifier();
+    }
+
+    private void applySkyblockModifier() {
+        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        // 天空之岛：城镇 NPC 攻击力 +50%（wiki 另有的攻速加成暂未建模）。
+        attack.removeModifier(SKYBLOCK_ATTACK_MODIFIER);
+        if (level() instanceof ServerLevel serverLevel && ModSecretSeeds.SKYBLOCK.match(serverLevel)) {
+            attack.addPermanentModifier(new AttributeModifier(SKYBLOCK_ATTACK_MODIFIER, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    /// 移除旧版 NPC 阶段属性修饰器；属性不存在时安全跳过。
+    private void removeAttributeModifier(Holder<Attribute> attribute, ResourceLocation id) {
+        AttributeInstance instance = getAttribute(attribute);
+        if (instance != null) instance.removeModifier(id);
+    }
+
+    private boolean isInteractionValid(Player player) {
+        return isAlive() && player.isAlive() && !player.isRemoved()
+                && (!(player instanceof ServerPlayer serverPlayer) || !serverPlayer.hasDisconnected())
+                && player.level() == level() && player.distanceToSqr(this) <= 64.0D;
+    }
+
+    private boolean ownsServiceMenu(Player player) {
+        return player.containerMenu instanceof NPCServiceMenu menu && menu.getNPC() == this;
+    }
+
+    private void bindServiceMenu(ServerPlayer player) {
+        if (!ownsServiceMenu(player)) return;
+        interactingPlayer = player;
+        dialogExpiresAt = 0;
+        stopForInteraction();
+    }
+
+    private boolean isTemporaryRescue() {
+        return requiresRescue() && RescueEncounter.isUndergroundVisitor(getType());
     }
 }

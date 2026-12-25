@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.boss.BossSummons;
 import org.confluence.mod.common.entity.boss.Skeletron;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
@@ -23,9 +24,25 @@ import org.confluence.mod.util.ModUtils;
 import org.confluence.terra_curio.util.TCUtils;
 
 public class ClothierNPC extends BaseNPC {
-
     public ClothierNPC(EntityType<? extends BaseNPC> type, Level level) {
         super(type, level);
+    }
+
+    public static boolean canMoveIn() {
+        return KillBoard.INSTANCE.isDefeated(BossEntities.SKELETRON.get());
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        NPCShadowflameSkullProjectile projectile = new NPCShadowflameSkullProjectile(
+                ModEntities.NPC_SHADOWFLAME_SKULL.get(), this.level());
+        projectile.setOwner(this);
+        projectile.setTarget(target.hitbox());
+        projectile.setPos(this.getX(), this.getEyeY() - 0.1, this.getZ());
+        projectile.setDamage(values.damage());
+        Vec3 direction = target.aim(this).subtract(projectile.position());
+        projectile.shoot(direction.x, direction.y, direction.z, (float) values.projectileSpeed(), 1);
+        this.level().addFreshEntity(projectile);
     }
 
     @Override
@@ -41,18 +58,5 @@ public class ClothierNPC extends BaseNPC {
     @Override
     protected Item defenseWeapon() {
         return ManaWeaponItems.BOOK_OF_SKULLS.get();
-    }
-
-    @Override
-    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
-        NPCShadowflameSkullProjectile projectile = new NPCShadowflameSkullProjectile(
-                ModEntities.NPC_SHADOWFLAME_SKULL.get(), this.level());
-        projectile.setOwner(this);
-        projectile.setTarget(target.hitbox());
-        projectile.setPos(this.getX(), this.getEyeY() - 0.1, this.getZ());
-        projectile.setDamage(values.damage());
-        Vec3 direction = target.aim(this).subtract(projectile.position());
-        projectile.shoot(direction.x, direction.y, direction.z, (float) values.projectileSpeed(), 1);
-        this.level().addFreshEntity(projectile);
     }
 }

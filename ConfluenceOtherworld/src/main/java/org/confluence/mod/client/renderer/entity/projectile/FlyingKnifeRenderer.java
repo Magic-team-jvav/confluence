@@ -17,12 +17,21 @@ public final class FlyingKnifeRenderer extends GeoNormalRenderer<FlyingKnifeProj
 
     @Override
     protected void applyRotations(FlyingKnifeProjectile knife, PoseStack poses, float age, float yaw, float partialTick, float scale) {
-        poses.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTick, knife.yRotO, knife.getYRot())));
-        poses.mulPose(Axis.XP.rotationDegrees(-Mth.rotLerp(partialTick, knife.xRotO, knife.getXRot())));
-        if (knife.isSpinning())
-            poses.mulPose(Axis.XP.rotationDegrees((knife.tickCount + partialTick) * 51.57F));
-        // 模型的刀尖朝局部 -Z，绕护手中心旋转。
-        poses.mulPose(Axis.YP.rotationDegrees(180));
+        float time = knife.tickCount + partialTick;
+        float bladeYaw = Mth.rotLerp(partialTick, knife.yRotO, knife.getYRot());
+        float pitch = Mth.rotLerp(partialTick, knife.xRotO, knife.getXRot());
+        // 模型刀尖沿局部 -Z，转到实体视线方向后再围绕护手旋转。
+        poses.mulPose(Axis.YP.rotationDegrees(180.0F - bladeYaw));
+        poses.mulPose(Axis.XP.rotationDegrees(-pitch));
+        if (knife.isSpinning()) {
+            poses.mulPose(Axis.XP.rotationDegrees(-time * 51.57F));
+        } else {
+            float hover = knife.getHoverAmount(partialTick);
+            // 悬停时刀尖略离开目标面，刀柄轻摆。位移只作用于模型。
+            poses.translate(0, 0, hover * (0.13F + 0.025F * Mth.sin(time * 0.16F)));
+            poses.mulPose(Axis.ZP.rotationDegrees(hover * 4.0F * Mth.sin(time * 0.11F)));
+            poses.mulPose(Axis.XP.rotationDegrees(hover * 1.6F * Mth.sin(time * 0.19F)));
+        }
         poses.translate(0, 0, -0.5 / 16.0);
     }
 }

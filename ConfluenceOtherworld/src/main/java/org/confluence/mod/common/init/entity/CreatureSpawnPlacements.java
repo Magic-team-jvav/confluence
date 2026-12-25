@@ -264,6 +264,7 @@ public final class CreatureSpawnPlacements {
                 context.lockedNpc(NpcEntities.TAX_COLLECTOR.get())
                         && context.isUnderworld()
                         && context.checkMonsterSpawnRules()
+                        && context.worldLimit(1)
         ).when(SpawnConditions::isHardmode)
                 .modifier("common_nether_wastes", Tags.Biomes.IS_NETHER, 8, 1, 1));
         add(MonsterEntities.ANGRY_DANDELION, onGround(context ->
@@ -1656,7 +1657,6 @@ public final class CreatureSpawnPlacements {
                 .biome(ModBiomes.INVERSE_PLAINS, MobCategory.MONSTER, 10, 4, 4));
     }
 
-
     /// 每种实体只向 NeoForge 注册一次，直接调用放置检查时也要验证前置条件。
     public void register(RegisterSpawnPlacementsEvent event) {
         for (Entry entry : entries.values()) {
@@ -1680,11 +1680,6 @@ public final class CreatureSpawnPlacements {
                 if (allowed(data, level, pos)) event.addSpawnerData(data);
             }
         }
-    }
-
-    private boolean allowed(SpawnerData data, ServerLevel level, BlockPos pos) {
-        Entry entry = entries.get(data.type);
-        return entry == null || entry.when == null || entry.when.test(new SpawnConditions(entry.type, level, MobSpawnType.NATURAL, pos, level.random));
     }
 
     /// 按玩家位置筛选自定义生成池，实际落点仍需通过放置检查。
@@ -1722,6 +1717,11 @@ public final class CreatureSpawnPlacements {
     /// 指定结构的怪物生成覆盖表。
     public List<SpawnerData> structureSpawns(ResourceKey<Structure> key) {
         return structures.getOrDefault(key, List.of());
+    }
+
+    private boolean allowed(SpawnerData data, ServerLevel level, BlockPos pos) {
+        Entry entry = entries.get(data.type);
+        return entry == null || entry.when == null || entry.when.test(new SpawnConditions(entry.type, level, MobSpawnType.NATURAL, pos, level.random));
     }
 
     /// 绑定实体并按声明顺序写入各个生成来源。
@@ -1768,7 +1768,6 @@ public final class CreatureSpawnPlacements {
     private Builder ceiling(Predicate<SpawnConditions> condition) {
         return new Builder(InverseEntityType.ON_CEIL, condition);
     }
-
 
     private record Entry(EntityType<? extends Mob> type, SpawnPlacementType placement,
                          Predicate<SpawnConditions> condition, Predicate<SpawnConditions> when) {

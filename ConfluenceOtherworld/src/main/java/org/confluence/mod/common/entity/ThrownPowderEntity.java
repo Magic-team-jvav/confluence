@@ -5,30 +5,33 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
-import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.animal.Bunny;
 import org.confluence.mod.common.entity.animal.Goldfish;
 import org.confluence.mod.common.entity.animal.MysticFrog;
 import org.confluence.mod.common.entity.animal.Penguin;
+import org.confluence.mod.common.entity.npc.TaxCollectorNPC;
 import org.confluence.mod.common.init.entity.ModEntities;
-import org.confluence.mod.common.init.entity.MonsterEntities;
-import org.confluence.mod.common.init.entity.NpcEntities;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 public class ThrownPowderEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(ThrownPowderEntity.class, EntityDataSerializers.INT);
-    private BlockPos lastPos;
-    private ISpreadable.Type type;
+
     //    private ParticleEmitter emitter;
     private final Set<BlockPos> coveredPos = new HashSet<>();
+    private BlockPos lastPos;
+    private @Nullable UUID thrower;
+    private ISpreadable.Type type;
 
     public ThrownPowderEntity(EntityType<ThrownPowderEntity> entityType, Level level) {
         super(entityType, level);
@@ -49,6 +52,7 @@ public class ThrownPowderEntity extends Entity {
     }
 
     public void shootFromRotation(Entity shooter, float x, float y, float z, float velocity) {
+        this.thrower = shooter instanceof ServerPlayer player ? player.getUUID() : null;
         float cosX = Mth.cos(x * Mth.DEG_TO_RAD);
         float radY = y * Mth.DEG_TO_RAD;
         float f = -Mth.sin(radY) * cosX;
@@ -93,15 +97,8 @@ public class ThrownPowderEntity extends Entity {
             setDeltaMovement(motion.scale(0.96));
             if (!level().isClientSide) {
                 if (type == ISpreadable.Type.PURE) {
-                    var collector = NpcEntities.TAX_COLLECTOR.get();
-                    if (!NPCSpawner.INSTANCE.isNPCUnlocked(collector) && !NPCSpawner.INSTANCE.isNpcAliveAnywhere(collector)) {
-                        for (var soul : level().getEntities(MonsterEntities.TORTURED_SOUL.get(), getBoundingBox().inflate(1.0), Entity::isAlive)) {
-                            var npc = soul.convertTo(collector, false);
-                            if (npc == null || !npc.isAddedToLevel()) continue;
-                            NPCSpawner.INSTANCE.addSpawned(collector);
-                            break;
-                        }
-                    }
+                    if (thrower != null)
+                        TaxCollectorNPC.purify(level(), getBoundingBox().inflate(1.0), thrower);
                     for (MysticFrog frog : level().getEntitiesOfClass(MysticFrog.class, getBoundingBox().inflate(1.0)))
                         frog.purify();
                 }
@@ -129,25 +126,27 @@ public class ThrownPowderEntity extends Entity {
     }
 
     @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (level().isClientSide && DATA_TYPE.equals(key)) {
+            this.type = getSpreadableType();
+        }
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_TYPE, ISpreadable.Type.PURE.ordinal());
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
+        this.thrower = compound.hasUUID("Thrower") ? compound.getUUID("Thrower") : null;
         this.type = ISpreadable.Type.byId(compound.getInt("type"));
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
+        if (thrower != null) compound.putUUID("Thrower", thrower);
         compound.putInt("type", type.ordinal());
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        super.onSyncedDataUpdated(key);
-        if (level().isClientSide && DATA_TYPE.equals(key)) {
-            this.type = getSpreadableType();
-        }
     }
 }

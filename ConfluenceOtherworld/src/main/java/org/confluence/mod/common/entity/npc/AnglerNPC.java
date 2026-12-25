@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.npc;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -8,6 +9,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
@@ -20,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -30,17 +35,20 @@ import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
+import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.init.item.ConsumableItems;
 import org.confluence.mod.network.s2c.OpenAnglerDialogPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
+import org.confluence.mod.util.OverworldUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
 /// 渔夫 NPC —— 每日钓鱼任务。
 /// 自然生成于海洋时处于躺下（睡眠）状态，玩家交互后唤醒。
 public class AnglerNPC extends BaseNPC implements IEntityWithComplexSpawn {
-    private static final EntityDataAccessor<Boolean> DATA_WAKE_UP = SynchedEntityData.defineId(AnglerNPC.class, EntityDataSerializers.BOOLEAN);
     public static final String WAKE_UP_KEY = "WakeUp";
+    private static final EntityDataAccessor<Boolean> DATA_WAKE_UP = SynchedEntityData.defineId(AnglerNPC.class, EntityDataSerializers.BOOLEAN);
 
     private Vec3 driftDir = Vec3.ZERO;
 
@@ -48,34 +56,25 @@ public class AnglerNPC extends BaseNPC implements IEntityWithComplexSpawn {
         super(type, level);
     }
 
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        goalSelector.addGoal(-1, new Goal() {
-            {setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));}
-
-            @Override
-            public boolean canUse() {
-                return !isWakeUp();
-            }
-
-            @Override
-            public void start() {
-                getNavigation().stop();
-                setTarget(null);
-                setSpeed(0.0F);
-                setXxa(0.0F);
-                setYya(0.0F);
-                setZza(0.0F);
-                setJumping(false);
-            }
-        });
-    }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_WAKE_UP, false);
+    /// 海边的初次救援使用睡姿碰撞箱。获救后的渔夫由城镇统一安排住所。
+    public static boolean trySpawnRescue(ServerPlayer player) {
+        NPCSpawner spawner = NPCSpawner.INSTANCE;
+        ServerLevel level = player.serverLevel();
+        BlockPos pos = player.blockPosition();
+        var type = NpcEntities.ANGLER.get();
+        if (spawner.isAnglerRescued() || spawner.isNpcAlreadyPresent(level, pos, type))
+            return false;
+        var ocean = level.findClosestBiome3d(OverworldUtils::isOcean, pos, 64, 8, 64);
+        if (ocean == null) return false;
+        AnglerNPC angler = type.create(level);
+        if (angler == null) return false;
+        BlockPos target = findAnglerSpawnPos(level, pos, ocean.getFirst(), angler);
+        if (target == null) return false;
+        angler.setPos(target.getBottomCenter());
+        if (!level.addFreshEntity(angler)) return false;
+        angler.setRegion(new NPCSpawner.Region(pos));
+        spawner.trackNPC(angler);
+        return true;
     }
 
     public boolean isWakeUp() {
@@ -122,6 +121,81 @@ public class AnglerNPC extends BaseNPC implements IEntityWithComplexSpawn {
     }
 
     @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !isWakeUp();
+    }
+
+    @Override
+    public void checkDespawn() {
+        super.checkDespawn();
+        if (isRemoved() && !isWakeUp()) {
+            NPCSpawner.INSTANCE.forgetNPC(this);
+        }
+    }
+
+    /// 初次追踪时连同实体一起发送睡姿，后续唤醒仍由实体数据同步。
+    @Override
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+        buffer.writeBoolean(isWakeUp());
+    }
+
+    @Override
+    public void readSpawnData(RegistryFriendlyByteBuf buffer) {
+        entityData.set(DATA_WAKE_UP, buffer.readBoolean());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        /// 先恢复睡姿，父类才能按正确救援状态读取房屋与 HOME。
+        if (tag.contains(WAKE_UP_KEY)) {
+            setWakeUp(tag.getBoolean(WAKE_UP_KEY));
+        }
+        super.readAdditionalSaveData(tag);
+        if (isWakeUp()) setShouldInteract(false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean(WAKE_UP_KEY, isWakeUp());
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        throwWeapon(target, values, ConsumableItems.FROST_DAGGERFISH.toStack(), NPCProjectileEffects.NONE);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(-1, new Goal() {
+            {setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));}
+
+            @Override
+            public boolean canUse() {
+                return !isWakeUp();
+            }
+
+            @Override
+            public void start() {
+                getNavigation().stop();
+                setTarget(null);
+                setSpeed(0.0F);
+                setXxa(0.0F);
+                setYya(0.0F);
+                setZza(0.0F);
+                setJumping(false);
+            }
+        });
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_WAKE_UP, false);
+    }
+
+    @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
         return isWakeUp()
                 ? super.getDefaultDimensions(pose)
@@ -135,36 +209,6 @@ public class AnglerNPC extends BaseNPC implements IEntityWithComplexSpawn {
             return;
         }
         super.customServerAiStep();
-    }
-
-    private void tickSleeping() {
-        if (isInWater() || level().getBlockState(blockPosition()).is(Blocks.WATER)) {
-            setDeltaMovement(0, 0.02, 0);
-            float f = 0.001f;
-            float maxSpeed = 0.008f;
-            Vec3 driftSpeed = new Vec3(
-                    (Math.random() * 2 * f - f),
-                    0,
-                    (Math.random() * 2 * f - f));
-            driftDir = driftDir.add(driftSpeed);
-            if (driftDir.length() > maxSpeed * 1.4F) {
-                driftDir = driftDir.scale(0.9);
-            }
-            addDeltaMovement(driftDir);
-        }
-    }
-
-    @Override
-    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return !isWakeUp();
-    }
-
-    @Override
-    public void checkDespawn() {
-        super.checkDespawn();
-        if (isRemoved() && !isWakeUp()) {
-            NPCSpawner.INSTANCE.forgetNPC(this);
-        }
     }
 
     @Override
@@ -202,6 +246,28 @@ public class AnglerNPC extends BaseNPC implements IEntityWithComplexSpawn {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
+    @Override
+    protected Item defenseWeapon() {
+        return ConsumableItems.FROST_DAGGERFISH.get();
+    }
+
+    private void tickSleeping() {
+        if (isInWater() || level().getBlockState(blockPosition()).is(Blocks.WATER)) {
+            setDeltaMovement(0, 0.02, 0);
+            float f = 0.001f;
+            float maxSpeed = 0.008f;
+            Vec3 driftSpeed = new Vec3(
+                    (Math.random() * 2 * f - f),
+                    0,
+                    (Math.random() * 2 * f - f));
+            driftDir = driftDir.add(driftSpeed);
+            if (driftDir.length() > maxSpeed * 1.4F) {
+                driftDir = driftDir.scale(0.9);
+            }
+            addDeltaMovement(driftDir);
+        }
+    }
+
     private static String levelName(ServerPlayer player) {
         return player.server.getWorldData().getLevelName();
     }
@@ -230,40 +296,26 @@ public class AnglerNPC extends BaseNPC implements IEntityWithComplexSpawn {
         PacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.TURNED_IN, Items.AIR, levelName(player), count));
     }
 
-    /// 初次追踪时连同实体一起发送睡姿，后续唤醒仍由实体数据同步。
-    @Override
-    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
-        buffer.writeBoolean(isWakeUp());
-    }
-
-    @Override
-    public void readSpawnData(RegistryFriendlyByteBuf buffer) {
-        entityData.set(DATA_WAKE_UP, buffer.readBoolean());
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        /// 先恢复睡姿，父类才能按正确救援状态读取房屋与 HOME。
-        if (tag.contains(WAKE_UP_KEY)) {
-            setWakeUp(tag.getBoolean(WAKE_UP_KEY));
+    private static @Nullable BlockPos findAnglerSpawnPos(Level level, BlockPos playerPos, BlockPos oceanPos, BaseNPC npc) {
+        AABB bounds = npc.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.ZERO);
+        RandomSource random = level.random;
+        int seaLevel = level.getSeaLevel();
+        for (int attempt = 0; attempt < 32; attempt++) {
+            double angle = random.nextDouble() * Mth.TWO_PI;
+            int distance = 8 + random.nextInt(17);
+            int x = oceanPos.getX() + Mth.floor(Mth.cos((float) angle) * distance);
+            int z = oceanPos.getZ() + Mth.floor(Mth.sin((float) angle) * distance);
+            BlockPos candidate = new BlockPos(x, seaLevel, z);
+            long dx = candidate.getX() - playerPos.getX();
+            long dz = candidate.getZ() - playerPos.getZ();
+            if (dx * dx + dz * dz < 8 * 8
+                    || !OverworldUtils.isOcean(level.getBiome(candidate))
+                    || !level.getFluidState(candidate.below()).is(FluidTags.WATER)
+                    || !level.noCollision(npc, bounds.move(candidate.getBottomCenter()))) {
+                continue;
+            }
+            return candidate;
         }
-        super.readAdditionalSaveData(tag);
-        if (isWakeUp()) setShouldInteract(false);
-    }
-
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean(WAKE_UP_KEY, isWakeUp());
-    }
-
-    @Override
-    protected Item defenseWeapon() {
-        return ConsumableItems.FROST_DAGGERFISH.get();
-    }
-
-    @Override
-    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
-        throwWeapon(target, values, ConsumableItems.FROST_DAGGERFISH.toStack(), NPCProjectileEffects.NONE);
+        return null;
     }
 }

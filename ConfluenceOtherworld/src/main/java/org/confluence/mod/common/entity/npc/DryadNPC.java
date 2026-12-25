@@ -16,10 +16,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatProgression;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.init.ModEffects;
+import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.item.FoodItems;
 import org.confluence.mod.util.AchievementUtils;
 
@@ -28,15 +30,40 @@ public final class DryadNPC extends BaseNPC {
     private static final double MAX_WARD_RADIUS = 63.75;
     private static final int WARD_DURATION = 190;
     private static final int EFFECT_DURATION = 40;
+
     private int wardTicks = -1;
 
     public DryadNPC(EntityType<? extends BaseNPC> type, Level level) {
         super(type, level);
     }
 
+    public static boolean canMoveIn() {
+        return KillBoard.INSTANCE.isAnyDefeated(
+                BossEntities.EYE_OF_CTHULHU.get(), BossEntities.EATER_OF_WORLDS.get(),
+                BossEntities.BRAIN_OF_CTHULHU.get(), BossEntities.SKELETRON.get()
+        );
+    }
+
     /// 若当前没有结界则开始一次完整施法，重复攻击请求不会重置进度。
     public void startWard() {
         if (wardTicks < 0) wardTicks = 0;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("DryadWardTicks", wardTicks);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        wardTicks = tag.contains("DryadWardTicks", Tag.TAG_INT) ? Mth.clamp(tag.getInt("DryadWardTicks"), -1, WARD_DURATION - 1) : -1;
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        startWard();
     }
 
     /// 树妖收下 Joja 可乐时结算“跨维度回收”。
@@ -115,22 +142,5 @@ public final class DryadNPC extends BaseNPC {
         if (ticks < 100) return Mth.lerp((ticks - 34) / 66.0, 18.75, 37.5);
         if (ticks < 167) return 37.5;
         return Mth.lerp((ticks - 167) / 23.0, 37.5, MAX_WARD_RADIUS);
-    }
-
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("DryadWardTicks", wardTicks);
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        wardTicks = tag.contains("DryadWardTicks", Tag.TAG_INT) ? Mth.clamp(tag.getInt("DryadWardTicks"), -1, WARD_DURATION - 1) : -1;
-    }
-
-    @Override
-    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
-        startWard();
     }
 }

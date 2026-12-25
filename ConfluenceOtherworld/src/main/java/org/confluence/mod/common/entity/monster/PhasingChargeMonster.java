@@ -16,4 +16,9 @@ public class PhasingChargeMonster extends SimpleFlyMonster {
     protected boolean mustSeePlayerTarget() {
         return false;
     }
+
+    @Override
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
+    }
 }

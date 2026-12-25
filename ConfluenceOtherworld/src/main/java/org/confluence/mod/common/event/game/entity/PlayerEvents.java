@@ -357,6 +357,16 @@ public final class PlayerEvents {
         Player old = event.getOriginal();
         Player neo = event.getEntity();
 
+        // 钱币栏随附件继承，这里只复制从原版掉落列表中取回的背包和副手钱币。
+        if (event.isWasDeath() && !old.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+            for (int i = 0; i < old.getInventory().getContainerSize(); i++) {
+                ItemStack stack = old.getInventory().getItem(i);
+                if (stack.is(ModTags.Items.COINS) && neo.getInventory().getItem(i).isEmpty()) {
+                    neo.getInventory().setItem(i, stack.copy());
+                }
+            }
+        }
+
         /// 保留下来的flask effect
         /// @see org.confluence.mod.common.effect.flask.FlaskEffect#saveFlaskEffects
         for (MobEffectInstance activeEffect : old.getActiveEffects()) {

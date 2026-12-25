@@ -28,6 +28,7 @@ import org.confluence.mod.common.init.block.*;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.common.BaseDyeItem;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
+import org.confluence.mod.common.item.mount.MountItem;
 import org.confluence.mod.common.item.potion.AbstractPotionItem;
 import org.confluence.mod.common.item.soulcerer.SoulWeaponItem;
 import org.confluence.terra_curio.common.init.TCItems;
@@ -98,7 +99,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
         tag(ModTags.Items.REPEATER_ENCHANTABLE);
         tag(ModTags.Items.TOOLS_REPEATER);
-        tag(ModTags.Items.MOUNT).add(MountItems.SLIMY_SADDLE.get(), MountItems.HONEYED_GOGGLES.get(), MountItems.BLESSED_APPLE.get(), MountItems.SUPERHEATED_BLOOD.get(), MountItems.ANCIENT_HORN.get(), MountItems.GLIDER_SADDLE.get());
+        var mounts = tag(ModTags.Items.MOUNT);
+        for (var entry : MountItems.ITEMS.getEntries()) {
+            if (entry.get() instanceof MountItem<?> mount) mounts.add(mount);
+        }
         PetItems.ITEMS.getEntries().forEach(item -> tag(ModTags.Items.PET).add(item.get()));
         LightPetItems.ITEMS.getEntries().forEach(item -> tag(ModTags.Items.LIGHT_PET).add(item.get()));
 
@@ -738,6 +742,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         IntrinsicTagAppender<Item> flail = tag(ModTags.Items.FLAIL);
         skip_reset_strength.addTag(ModTags.Items.FLAIL);
         melee_weapon_tools.addTag(ModTags.Items.FLAIL);
+        melee_weapon_tools.add(ModItems.FLYING_KNIFE.get());
+        skip_using_slowdown.add(ModItems.FLYING_KNIFE.get());
         tag(ItemTags.DURABILITY_ENCHANTABLE).addTag(ModTags.Items.FLAIL);
         tag(ModTags.Items.FLAIL_ENCHANTABLE).addTag(ModTags.Items.FLAIL);
         FlailItems.ITEMS.getEntries().forEach(item -> flail.add(item.get()));
@@ -814,7 +820,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 ModTags.Items.BOOMERANG,
                 ModTags.Items.FLAIL,
                 ModTags.Items.WHIP
-        );
+        ).add(ModItems.FLYING_KNIFE.get());
 
         copy(ModTags.Blocks.COINS, ModTags.Items.COINS);
         tag(ModTags.Items.HARDMODE_RAW_MATERIALS).add(

@@ -18,8 +18,8 @@ public final class FloatyGross extends CrimsonHoverMonster {
     }
 
     @Override
-    protected boolean mustSeePlayerTarget() {
-        return false;
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
     }
 
     @Override

@@ -28,8 +28,8 @@ public final class Dreadnautilus extends CombatMonster {
     }
 
     @Override
-    protected boolean mustSeePlayerTarget() {
-        return false;
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
     }
 
     @Override

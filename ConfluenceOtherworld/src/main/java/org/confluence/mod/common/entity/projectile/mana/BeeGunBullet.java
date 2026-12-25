@@ -1,13 +1,13 @@
 package org.confluence.mod.common.entity.projectile.mana;
 
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.LibDamageTypes;
-import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
-import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
+import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibMathUtils;
 import org.confluence.mod.api.ITrackType;
 import org.confluence.mod.common.init.entity.ModEntities;
@@ -19,8 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class BeeGunBullet extends BeeProjectile {
-    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_ONLY);
-
     private ITrackType trackType = new BasisTrack(90, 0.3);
 
     public BeeGunBullet(Level level, @Nullable LivingEntity owner, boolean isGiant) {
@@ -32,8 +30,15 @@ public class BeeGunBullet extends BeeProjectile {
     }
 
     @Override
+    protected boolean canHitEntity(Entity candidate) {
+        return canAcquireTarget(candidate);
+    }
+
+    @Override
     protected void trackTarget() {
-        LivingEntity target = TARGETING.angleTarget(position(), position().add(getDeltaMovement().normalize()), level(), getOwner(), getOwner(), 10, 180, this::canHitEntity);
+        LivingEntity target = LibEntityUtils.getAABBAngleTarget(
+                position(), position().add(getDeltaMovement().normalize()), level(), getOwner(), 10, 180, this::canHitEntity
+        );
         if (target == null) {
             setDeltaMovement(getDeltaMovement().normalize().scale(isGiant() ? 0.5 : 0.25));
         } else {

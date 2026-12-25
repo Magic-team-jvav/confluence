@@ -37,6 +37,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.ModClientConfigs;
@@ -59,6 +60,7 @@ import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.item.common.TreasureBagItem;
 import org.confluence.mod.network.s2c.TerraStyleExplosionPacketS2C;
 import org.confluence.mod.util.AchievementUtils;
+import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.particlestorm.data.molang.MolangExp;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
@@ -260,6 +262,7 @@ public class TheDestroyer extends MechanicalBoss {
 
     private Mode candidateMode = Mode.GROUND;
     private int candidateTicks, groundTicks, launchTicks, flightTicks, apexTicks;
+    private boolean leavingAtDawn;
     private boolean launching, airborne, wasSolid, terrainInitialized;
     private Vec3 velocity = Vec3.ZERO;
     private float previousRoll, displayedRoll, launchRoll;
@@ -380,6 +383,11 @@ public class TheDestroyer extends MechanicalBoss {
 
     @Override
     public void tick() {
+        // 在公共索敌和行为树之前进入离场。开始撤离后，即使切回夜晚也不再开战。
+        if (!level().isClientSide && isAlive() && !leavingAtDawn && LibDateUtils.isDay(level())) {
+            this.leavingAtDawn = true;
+            stopAttacks();
+        }
         super.tick();
         if (level().isClientSide) {
             DestroyerRenderer.tickBeamEffects(this);
@@ -394,7 +402,14 @@ public class TheDestroyer extends MechanicalBoss {
                 if (clientShellCursor >= SEGMENT_COUNT) clientShellCursor = -1;
             }
         }
-        if (!level().isClientSide && !isRemoved()) entityData.set(BODY_POSE, body.createSnapshot());
+        if (!level().isClientSide && !isRemoved()) {
+            // 泰拉在头部进入岩层后结束遭遇。已在洞穴层以下的毁灭者也应直接离场。
+            if (leavingAtDawn && isAlive() && getY() < OverworldUtils.getUndergroundY()) {
+                onDisengageComplete();
+                return;
+            }
+            entityData.set(BODY_POSE, body.createSnapshot());
+        }
     }
 
     @Override
@@ -514,11 +529,23 @@ public class TheDestroyer extends MechanicalBoss {
     /// 位移由服务端状态机处理，关闭原版陆行摩擦和重力对抛物线的二次作用。
     @Override
     public void travel(Vec3 input) {
-        if (isParalyzed()) return;
-        if (!level().isClientSide && isAlive() && isDisengageRetreating()) {
+        if (level().isClientSide || !isAlive()) return;
+        if (leavingAtDawn) {
+            // 沿原有体节轨迹掉头，进入地下后将下潜加速度和速度上限加倍。
+            double factor = OverworldUtils.belowSurface(getY()) ? 2 : 1;
+            double speed = Math.min(velocity.length() + STEERING * factor, balance.burrowSpeed() * factor);
+            moveAlongTrajectory(new Vec3(0, -speed, 0));
+            setDeltaMovement(velocity);
+            turnHeadTowards(velocity, MAX_TURN_DEGREES);
+        } else if (isDisengageRetreating() && !isParalyzed()) {
             moveAlongTrajectory(getDeltaMovement());
-            body.update();
-        }
+        } else return;
+        body.update();
+    }
+
+    @Override
+    protected boolean shouldMaintainCombatTarget() {
+        return !leavingAtDawn;
     }
 
     @Override
@@ -532,18 +559,21 @@ public class TheDestroyer extends MechanicalBoss {
     @Override
     protected boolean hasEntityContactAttack() {return false;}
 
+    private void stopAttacks() {
+        finishSpecialAttack();
+        if (getBeamTick() >= 0) this.beamCooldown = balance.beamBaseCooldown();
+        entityData.set(BEAM_TICK, -1);
+        this.attackTarget = null;
+        this.beamUnhurtTicks = 0;
+    }
+
     private void tickDestroyer() {
-        if (isParalyzed()) return;
-        if (!isAlive() || isDisengageRetreating()) return;
+        if (!isAlive() || isParalyzed() || isDisengageRetreating() || leavingAtDawn) return;
         LivingEntity target = getTarget();
         probes.tick();
         body.initializeTrail();
         if (target == null || !target.isAlive() || target.isRemoved() || target.level() != level()) {
-            finishSpecialAttack();
-            if (getBeamTick() >= 0) beamCooldown = balance.beamBaseCooldown();
-            entityData.set(BEAM_TICK, -1);
-            this.attackTarget = null;
-            this.beamUnhurtTicks = 0;
+            stopAttacks();
             velocity = Vec3.ZERO;
             setDeltaMovement(Vec3.ZERO);
             body.update();
@@ -632,7 +662,7 @@ public class TheDestroyer extends MechanicalBoss {
 
     @Override
     protected void updateHealthPhase() {
-        if (isParalyzed() || isDisengageRetreating()) return;
+        if (isParalyzed() || isDisengageRetreating() || leavingAtDawn) return;
         float threshold = phaseTwoThreshold();
         if (!isMetal() && getHealth() <= getMaxHealth() * threshold) {
             level().broadcastEntityEvent(this, PHASE_SHELL_EVENT);
@@ -1153,6 +1183,7 @@ public class TheDestroyer extends MechanicalBoss {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("LeavingAtDawn", leavingAtDawn);
         tag.putInt("LaunchTicks", launchTicks);
         tag.putInt("SpecialTicks", specialTicks);
         tag.putInt("SpecialCooldown", specialCooldown);
@@ -1189,6 +1220,7 @@ public class TheDestroyer extends MechanicalBoss {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.leavingAtDawn = tag.getBoolean("LeavingAtDawn");
         if (tag.contains("LaunchTicks")) {
             launchTicks = tag.getInt("LaunchTicks");
             specialTicks = tag.getInt("SpecialTicks");

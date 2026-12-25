@@ -284,10 +284,10 @@ public class QueenBee extends BaseBoss {
 
     private double dashSpeed() {
         double speed = stateParameters(CombatState.DASHING).behavior().chargeSpeed();
-        if (!isExpert()) return speed * 0.75;
         float health = getHealth() / getMaxHealth();
-        int steps = health < 0.1F ? 4 : health < 0.25F ? 3 : health < 0.5F ? 2 : health < 0.75F ? 1 : 0;
-        return speed * (1.0 + steps * 0.125);
+        int steps = !isExpert() ? 0 : health < 0.1F ? 4 : health < 0.25F ? 3 : health < 0.5F ? 2 : health < 0.75F ? 1 : 0;
+        // AI 43 以专家基础 16 为基准，激怒每级加 7，残血每档加 2。
+        return speed + (7 * enrageStrength() + 2 * steps) / 16.0;
     }
 
     private void tickDashing(LivingEntity target) {
@@ -314,8 +314,9 @@ public class QueenBee extends BaseBoss {
         if (radial.lengthSqr() == 0) radial = new Vec3(1, 0, 0);
         Vec3 offset = radial.scale(radius).add(0, height, 0).subtract(away);
         double speed = stateParameters(getCombatState()).behavior().moveSpeed();
-        Vec3 desired = offset.normalize().scale(Math.min(speed, offset.length() * 0.22));
-        desired = desired.add(-radial.z * strafe, 0, radial.x * strafe);
+        // 追位和绕行共用飞行速度上限，发射毒刺时也不能叠出额外移速。
+        Vec3 desired = offset.scale(0.22).add(-radial.z * strafe, 0, radial.x * strafe);
+        if (desired.lengthSqr() > speed * speed) desired = desired.normalize().scale(speed);
         setDeltaMovement(getDeltaMovement().lerp(desired, 0.32));
         faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
     }

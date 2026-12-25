@@ -144,6 +144,7 @@ import org.confluence.mod.common.init.entity.*;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.common.BaseDyeItem;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
+import org.confluence.mod.common.item.mount.RollerSkatesItem;
 import org.confluence.mod.common.item.paint.PaintItem;
 import org.confluence.mod.common.item.sword.BasePhasebladeItem;
 import org.confluence.mod.common.item.tooltipcomponent.AltImageComponent;
@@ -467,6 +468,10 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.NAVIGATOR.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.NAVIGATOR.getId()), "LeftArm", "RightArm"));
         event.registerEntityRenderer(NpcEntities.LIAISON.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/liaison")));
         event.registerEntityRenderer(NpcEntities.SANTA_CLAUS.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/santa_claus")));
+        for (var item : MountItems.ITEMS.getEntries()) {
+            if (item.get() instanceof RollerSkatesItem skates)
+                event.registerEntityRenderer(skates.entityType(), NoopRenderer::new);
+        }
         event.registerEntityRenderer(RIDEABLE_GLIDER.get(), c -> new MountGeoRenderer<>(c, new ExplicitGeoModel<>(
                 Confluence.asResource("geo/entity/rideable/glider.geo.json"), Confluence.asResource("textures/entity/rideable/glider.png"),
                 Confluence.asResource("animations/entity/rideable/glider.animation.json"))));
@@ -605,6 +610,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(THROWN_WATER.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(SPARKLE_SLIME_BALLOON.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(MAGIC_DAGGER.get(), MagicDaggerRenderer::new);
+        event.registerEntityRenderer(FLYING_KNIFE.get(), FlyingKnifeRenderer::new);
         event.registerEntityRenderer(CRYSTAL_STORM.get(), NoopRenderer::new);
         event.registerEntityRenderer(THUNDERSTRIKE_SPARK.get(), NoopRenderer::new);
         event.registerEntityRenderer(CURSED_FLAMES.get(), NoopRenderer::new);
@@ -1241,6 +1247,7 @@ public final class ModClientEvents {
             if (playerRenderer != null) {
                 playerRenderer.addLayer(new BirdNestLayer(playerRenderer));
                 playerRenderer.addLayer(new ClawWeaponLayer(playerRenderer));
+                playerRenderer.addLayer(new RollerSkatesLayer(playerRenderer));
                 boolean slim = skin == PlayerSkin.Model.SLIM;
                 playerRenderer.addLayer(new PetrifiedPlayerLayer(playerRenderer,
                         event.getEntityModels().bakeLayer(slim ? PetrifiedPlayerLayer.SLIM : PetrifiedPlayerLayer.WIDE), slim));
@@ -1322,6 +1329,12 @@ public final class ModClientEvents {
         event.registerItem(new EnemyBannerItemRenderer(), ModItems.ENEMY_BANNER);
         registerGunModel(event, ManaWeaponItems.BEE_GUN);
         registerGunModel(event, ManaWeaponItems.SPACE_GUN);
+        event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/entity/projectile/flying_knife.geo.json"),
+                Confluence.asResource("textures/entity/projectile/flying_knife.png"), null), ModItems.FLYING_KNIFE.get());
+        for (var item : MountItems.ITEMS.getEntries()) {
+            if (!(item.get() instanceof RollerSkatesItem skates)) continue;
+            event.registerItem(new SimpleGeoItemRenderer<>(RollerSkatesLayer.MODEL, RollerSkatesLayer.texture(item.getId()), null), skates);
+        }
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_deadeye_gun.geo.json"),
                 Confluence.asResource("textures/item/weapon/ranged/pirate_deadeye_gun.png"),
                 Confluence.asResource("animations/item/gun/pirate_deadeye_gun.animation.json")), GunItems.PIRATE_DEADEYE_GUN.get());

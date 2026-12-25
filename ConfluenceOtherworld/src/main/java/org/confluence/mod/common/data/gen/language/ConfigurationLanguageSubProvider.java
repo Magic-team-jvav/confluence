@@ -257,7 +257,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.convertIronsSpellMana", "Use Confluence's mana system when enabled", "开启后将使用汇流来世的魔力");
         language.add("confluence.configuration.customTitle", "Custom Title", "自定义标题");
         language.add("confluence.configuration.damageIndicator", "Damage Indicator", "伤害数值显示");
-        language.add("confluence.configuration.damageIndicator.tooltip", "How damage numbers are displayed: particle indicator, virtual info, or off", "伤害数值的显示方式：粒子信息、虚拟信息或关闭");
+        language.add("confluence.configuration.damageIndicator.tooltip", "Show damage numbers as virtual info or turn them off.", "以虚拟信息显示伤害数值，或关闭显示。");
         language.add("confluence.configuration.deerclopsNatureSpawning", "Deerclops Natural Spawning", "巨鹿自然生成");
         language.add("confluence.configuration.doFallingStarSpawning", "Falling Star Spawning", "坠落之星生成");
         language.add("confluence.configuration.doFallingStarSpawning.tooltip", "When enabled, falling stars will spawn at night", "启用时，坠落之星将会在晚上生成");
@@ -316,7 +316,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.goreEffect.tooltip", "The gore effect will be specially adapted to Conflux and Vanilla entities, while other mod entities will use a generic method with no guaranteed effect.", "肢解效果会对汇流生物和原版生物特别适配，其他Mod的生物使用通用的方法，不保证效果。");
         language.add("confluence.configuration.gunUseButton", "Gun Action Button", "枪械动作按键");
         language.add("confluence.configuration.healIndicator", "Heal Indicator", "治疗数值显示");
-        language.add("confluence.configuration.healIndicator.tooltip", "How heal numbers are displayed: particle indicator, virtual info, or off", "治疗数值的显示方式：粒子信息、虚拟信息或关闭");
+        language.add("confluence.configuration.healIndicator.tooltip", "Show healing numbers as virtual info or turn them off.", "以虚拟信息显示治疗数值，或关闭显示。");
         language.add("confluence.configuration.healthOffsetX", "Health Offset X", "生命值X轴偏移");
         language.add("confluence.configuration.healthOffsetY", "Health Offset Y", "生命值Y轴偏移");
         language.add("confluence.configuration.healthStyle", "Health Style", "生命值样式");
@@ -597,7 +597,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.Entity.bloodyEffect", "Blood Effect", "血效果");
         language.add("confluence.configuration.Entity.bloodyEffect.tooltip", "Blood particle splashing", "血的粒子飞溅");
         language.add("confluence.configuration.Entity.damageIndicator", "Damage Indicator", "伤害数值显示");
-        language.add("confluence.configuration.Entity.damageIndicator.tooltip", "How damage numbers are displayed: particle indicator, virtual info, or off", "伤害数值的显示方式：粒子信息、虚拟信息或关闭");
+        language.add("confluence.configuration.Entity.damageIndicator.tooltip", "Show damage numbers as virtual info or turn them off.", "以虚拟信息显示伤害数值，或关闭显示。");
         language.add("confluence.configuration.Entity.destroyerShellBurstMode", "Destroyer Armor Burst", "毁灭者爆甲方式");
         language.add("confluence.configuration.Entity.destroyerShellBurstMode.tooltip", "Destroyer Shell Burst Mode", "机械毁灭者的装甲爆发顺序。");
         language.add("confluence.configuration.Entity.enableNonSpiderModel", "Spider Harmonization", "蜘蛛和谐");
@@ -605,7 +605,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.Entity.goreEffect", "Gore Effect", "肢解效果");
         language.add("confluence.configuration.Entity.goreEffect.tooltip", "The gore effect will be specially adapted to Conflux and Vanilla entities, while other mod entities will use a generic method with no guaranteed effect.", "肢解效果会对汇流生物和原版生物特别适配，其他Mod的生物使用通用的方法，不保证效果。");
         language.add("confluence.configuration.Entity.healIndicator", "Heal Indicator", "治疗数值显示");
-        language.add("confluence.configuration.Entity.healIndicator.tooltip", "How heal numbers are displayed: particle indicator, virtual info, or off", "治疗数值的显示方式：粒子信息、虚拟信息或关闭");
+        language.add("confluence.configuration.Entity.healIndicator.tooltip", "Show healing numbers as virtual info or turn them off.", "以虚拟信息显示治疗数值，或关闭显示。");
         language.add("confluence.configuration.Entity.muteWardenSound", "Mute Warden Sounds", "关闭监守者声音");
         language.add("confluence.configuration.Entity.muteWardenSound.tooltip", "Mute every Warden sound: footsteps, heartbeat, roars, sonic boom and so on. Client-side only, disabled by default.", "开启后不再播放监守者的所有音效（脚步、心跳、咆哮、音波等）。仅客户端生效，默认关闭。");
         language.add("confluence.configuration.Entity.virtualEntityFirstPersonFade", "First-Person Virtual Entity Fade", "第一人称虚拟实体淡出");

@@ -13,6 +13,11 @@ public final class Pigron extends CombatMonster {
     }
 
     @Override
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
+    }
+
+    @Override
     protected boolean mustSeePlayerTarget() {
         return false;
     }

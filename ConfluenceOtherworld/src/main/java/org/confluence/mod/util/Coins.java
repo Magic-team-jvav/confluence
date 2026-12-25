@@ -22,10 +22,10 @@ public final class Coins {
 //            Coins::new
 //    );
 
-    private int copper;
-    private int silver;
-    private int gold;
-    private int platinum;
+    private final int copper;
+    private final int silver;
+    private final int gold;
+    private final int platinum;
 
     private IntArrayList copper2Platinum;
     private IntArrayList platinum2Copper;
@@ -53,41 +53,6 @@ public final class Coins {
 
     public int platinum() {
         return platinum;
-    }
-
-    public void update(CoinItem coin, int count) {
-        int index;
-        if (coin == ModItems.COPPER_COIN.get()) {
-            this.copper = count;
-            index = 0;
-        } else if (coin == ModItems.SILVER_COIN.get()) {
-            this.silver = count;
-            index = 1;
-        } else if (coin == ModItems.GOLD_COIN.get()) {
-            this.gold = count;
-            index = 2;
-        } else if (coin == ModItems.PLATINUM_COIN.get()) {
-            this.platinum = count;
-            index = 3;
-        } else {
-            return;
-        }
-        if (copper2Platinum != null) copper2Platinum.set(index, count);
-        if (platinum2Copper != null) platinum2Copper.set(3 - index, count);
-        if (copper2PlatinumMap != null) copper2PlatinumMap.put(coin, count);
-        if (platinum2CopperMap != null) platinum2CopperMap.put(coin, count);
-    }
-
-    public void increase(CoinItem coin, int count) {
-        update(coin, byItem(coin) + count);
-    }
-
-    public int byItem(CoinItem coin) {
-        if (coin == ModItems.COPPER_COIN.get()) return copper;
-        if (coin == ModItems.SILVER_COIN.get()) return silver;
-        if (coin == ModItems.GOLD_COIN.get()) return gold;
-        if (coin == ModItems.PLATINUM_COIN.get()) return platinum;
-        return 0;
     }
 
     public IntList copper2Platinum() {
@@ -150,9 +115,5 @@ public final class Coins {
                 ", silver=" + silver +
                 ", golden=" + gold +
                 ", platinum=" + platinum + ']';
-    }
-
-    public static Coins createEmpty() {
-        return new Coins(0, 0, 0, 0);
     }
 }

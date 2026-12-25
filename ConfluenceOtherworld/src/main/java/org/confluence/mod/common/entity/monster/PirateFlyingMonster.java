@@ -20,6 +20,12 @@ public class PirateFlyingMonster extends BaseFlyingMonster {
         super(type, level);
         this.ghost = ghost;
         noPhysics = ghost;
+        if (ghost) configurePlayerTargetLineOfSight(false);
+    }
+
+    @Override
+    protected boolean canSensePlayersThroughBlocks() {
+        return ghost;
     }
 
     @Override

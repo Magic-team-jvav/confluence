@@ -1,0 +1,339 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.roller_skates",
+                "texture_width": 48,
+                "texture_height": 48,
+                "visible_bounds_width": 3,
+                "visible_bounds_height": 3.5,
+                "visible_bounds_offset": [
+                    0,
+                    1.25,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "bipedHead",
+                    "pivot": [
+                        0,
+                        26,
+                        0
+                    ]
+                },
+                {
+                    "name": "armorHead",
+                    "parent": "bipedHead",
+                    "pivot": [
+                        0,
+                        26,
+                        0
+                    ]
+                },
+                {
+                    "name": "bipedBody",
+                    "pivot": [
+                        0,
+                        26,
+                        0
+                    ]
+                },
+                {
+                    "name": "armorBody",
+                    "parent": "bipedBody",
+                    "pivot": [
+                        0,
+                        26,
+                        0
+                    ]
+                },
+                {
+                    "name": "Belt",
+                    "parent": "armorBody",
+                    "pivot": [
+                        0,
+                        2,
+                        0
+                    ]
+                },
+                {
+                    "name": "bipedLeftArm",
+                    "pivot": [
+                        -4,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "bipedRightArm",
+                    "pivot": [
+                        4,
+                        24,
+                        0
+                    ]
+                },
+                {
+                    "name": "bipedLeftLeg",
+                    "pivot": [
+                        -2,
+                        14,
+                        0
+                    ]
+                },
+                {
+                    "name": "armorLeftLeg",
+                    "parent": "bipedLeftLeg",
+                    "pivot": [
+                        2,
+                        14,
+                        0
+                    ]
+                },
+                {
+                    "name": "armorLeftBoot",
+                    "parent": "bipedLeftLeg",
+                    "pivot": [
+                        2,
+                        14,
+                        0
+                    ]
+                },
+                {
+                    "name": "Boot",
+                    "parent": "armorLeftBoot",
+                    "pivot": [
+                        0,
+                        2,
+                        -1
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -0.1,
+                                2,
+                                -3
+                            ],
+                            "size": [
+                                5,
+                                2,
+                                6
+                            ],
+                            "inflate": 0.1,
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -0.1,
+                                2,
+                                3
+                            ],
+                            "size": [
+                                5,
+                                1,
+                                2
+                            ],
+                            "inflate": -0.1,
+                            "pivot": [
+                                3,
+                                3,
+                                3
+                            ],
+                            "rotation": [
+                                -25,
+                                0,
+                                0
+                            ],
+                            "uv": [
+                                25,
+                                3
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -0.1,
+                                0,
+                                -4
+                            ],
+                            "size": [
+                                5,
+                                2,
+                                8
+                            ],
+                            "uv": [
+                                0,
+                                37
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -0.1,
+                                4,
+                                -2
+                            ],
+                            "size": [
+                                5,
+                                4,
+                                5
+                            ],
+                            "uv": [
+                                23,
+                                9
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -0.1,
+                                5,
+                                -2
+                            ],
+                            "size": [
+                                5,
+                                1,
+                                5
+                            ],
+                            "inflate": 0.1,
+                            "uv": [
+                                0,
+                                27
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "bipedRightLeg",
+                    "pivot": [
+                        2,
+                        14,
+                        0
+                    ]
+                },
+                {
+                    "name": "armorRightLeg",
+                    "parent": "bipedRightLeg",
+                    "pivot": [
+                        -2,
+                        14,
+                        0
+                    ]
+                },
+                {
+                    "name": "armorRightBoot",
+                    "parent": "bipedRightLeg",
+                    "pivot": [
+                        -2,
+                        14,
+                        0
+                    ]
+                },
+                {
+                    "name": "Boot2",
+                    "parent": "armorRightBoot",
+                    "pivot": [
+                        -5,
+                        2,
+                        -1
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -5.1,
+                                2,
+                                -3
+                            ],
+                            "size": [
+                                5,
+                                2,
+                                6
+                            ],
+                            "inflate": 0.1,
+                            "uv": [
+                                0,
+                                9
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -5.1,
+                                2,
+                                3
+                            ],
+                            "size": [
+                                5,
+                                1,
+                                2
+                            ],
+                            "pivot": [
+                                -2,
+                                3,
+                                3
+                            ],
+                            "rotation": [
+                                -25,
+                                0,
+                                0
+                            ],
+                            "uv": [
+                                25,
+                                3
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -5.1,
+                                0,
+                                -4
+                            ],
+                            "size": [
+                                5,
+                                2,
+                                8
+                            ],
+                            "uv": [
+                                0,
+                                37
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -5.1,
+                                4,
+                                -2
+                            ],
+                            "size": [
+                                5,
+                                4,
+                                5
+                            ],
+                            "uv": [
+                                23,
+                                19
+                            ]
+                        },
+                        {
+                            "origin": [
+                                -5.1,
+                                5,
+                                -2
+                            ],
+                            "size": [
+                                5,
+                                1,
+                                5
+                            ],
+                            "inflate": 0.1,
+                            "uv": [
+                                21,
+                                29
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

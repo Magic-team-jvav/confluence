@@ -419,7 +419,6 @@ public final class ModClientConfigs {
 
     public enum IndicatorMode implements TranslatableEnum {
         VIRTUAL,
-        /// 关闭：既不生成原版伤害指示粒子，也不显示虚拟信息
         OFF;
 
         public boolean isVirtual() {

@@ -355,19 +355,11 @@ public final class PlayerUtils {
         }
     }
 
-    public static Coins getCoins(Player player, boolean withPiggyBank) {
-        Coins coins = withPiggyBank ? decodeCoin(PlayerPiggyBankContainer.of(player).getTotalMoney() + PlayerVoidVaultContainer.of(player).getMoney()) : Coins.createEmpty();
-        for (ItemStack stack : Iterables.concat(player.getInventory().items, ExtraInventory.of(player).getAllCoins())) {
-            if (!stack.isEmpty() && stack.getItem() instanceof CoinItem coin) {
-                coins.increase(coin, stack.getCount());
-            }
-        }
-        return coins;
-    }
-
+    /// 按铜币统计背包、副手和钱币栏的余额，可选计入存钱罐和虚空保险库。
     public static long getMoney(Player player, boolean withPiggyBank) {
         long res = withPiggyBank ? PlayerPiggyBankContainer.of(player).getTotalMoney() + PlayerVoidVaultContainer.of(player).getMoney() : 0;
-        for (ItemStack stack : Iterables.concat(player.getInventory().items, ExtraInventory.of(player).getAllCoins())) {
+        Inventory inventory = player.getInventory();
+        for (ItemStack stack : Iterables.concat(inventory.items, inventory.offhand, ExtraInventory.of(player).getAllCoins())) {
             if (!stack.isEmpty() && stack.is(ModTags.Items.COINS)) {
                 int index = COIN_2_INDEX.applyAsInt(stack.getItem());
                 if (index != -1) {

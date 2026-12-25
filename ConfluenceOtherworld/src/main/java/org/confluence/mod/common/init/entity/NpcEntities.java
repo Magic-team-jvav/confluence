@@ -1,17 +1,25 @@
 package org.confluence.mod.common.init.entity;
 
 import PortLib.extensions.net.minecraftforge.registries.DeferredRegister.PortDeferredRegisterExtension;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.common.data.saved.Bestiary;
+import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.data.spawner.NPCSpawner.Region;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.npc.*;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import static org.confluence.mod.common.init.entity.ModEntities.withAttributes;
@@ -21,7 +29,7 @@ public class NpcEntities {
 
     // 常驻城镇：向导
     public static final RegistryObject<EntityType<GuideNPC>> GUIDE = withAttributes(
-            register("guide", "向导", GuideNPC::new, 0.6F, 1.85F),
+            register("guide", "向导", GuideNPC::new, 0.6F, 1.85F, (player, region) -> GuideNPC.canMoveIn(player)),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(3)
@@ -33,7 +41,7 @@ public class NpcEntities {
 
     // 常驻城镇：商人与护士
     public static final RegistryObject<EntityType<MerchantNPC>> MERCHANT = withAttributes(
-            register("merchant", "商人", MerchantNPC::new, 0.6F, 1.85F),
+            register("merchant", "商人", MerchantNPC::new, 0.6F, 1.85F, MerchantNPC::canMoveIn),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(4)
@@ -41,7 +49,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<NurseNPC>> NURSE = withAttributes(
-            register("nurse", "护士", NurseNPC::new, 0.6F, 1.85F),
+            register("nurse", "护士", NurseNPC::new, 0.6F, 1.85F, NurseNPC::canMoveIn),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(3)
@@ -53,7 +61,7 @@ public class NpcEntities {
 
     // 常驻城镇：爆破专家与军火商
     public static final RegistryObject<EntityType<DemolitionistNPC>> DEMOLITIONIST = withAttributes(
-            register("demolitionist", "爆破专家", DemolitionistNPC::new, 0.6F, 1.85F),
+            register("demolitionist", "爆破专家", DemolitionistNPC::new, 0.6F, 1.85F, DemolitionistNPC::canMoveIn),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(6)
@@ -64,7 +72,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<ArmsDealerNPC>> ARMS_DEALER = withAttributes(
-            register("arms_dealer", "军火商", ArmsDealerNPC::new, 0.6F, 1.85F),
+            register("arms_dealer", "军火商", ArmsDealerNPC::new, 0.6F, 1.85F, (player, region) -> ArmsDealerNPC.canMoveIn(player)),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(7)
@@ -77,7 +85,7 @@ public class NpcEntities {
 
     // 常驻城镇：染料商与油漆工
     public static final RegistryObject<EntityType<DyeTraderNPC>> DYE_TRADER = withAttributes(
-            register("dye_trader", "染料商", DyeTraderNPC::new, 0.6F, 1.85F),
+            register("dye_trader", "染料商", DyeTraderNPC::new, 0.6F, 1.85F, DyeTraderNPC::canMoveIn),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(3)
@@ -87,7 +95,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<PainterNPC>> PAINTER = withAttributes(
-            register("painter", "油漆工", PainterNPC::new, 0.6F, 1.85F),
+            register("painter", "油漆工", PainterNPC::new, 0.6F, 1.85F, (player, region) -> PainterNPC.canMoveIn(region)),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(3)
@@ -98,7 +106,7 @@ public class NpcEntities {
 
     // 常驻城镇：动物学家与树妖
     public static final RegistryObject<EntityType<MeleeNPC>> ZOOLOGIST = withAttributes(
-            register("zoologist", "动物学家", MeleeNPC::new, 0.6F, 1.85F),
+            register("zoologist", "动物学家", MeleeNPC::new, 0.6F, 1.85F, (player, region) -> Bestiary.INSTANCE.getUnlockedCount() >= 34),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(4)
@@ -108,7 +116,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<DryadNPC>> DRYAD = withAttributes(
-            register("dryad", "树妖", DryadNPC::new, 0.6F, 1.85F),
+            register("dryad", "树妖", DryadNPC::new, 0.6F, 1.85F, (player, region) -> DryadNPC.canMoveIn()),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(2)
@@ -120,7 +128,7 @@ public class NpcEntities {
 
     // 常驻城镇：巫医与服装商
     public static final RegistryObject<EntityType<WitchDoctorNPC>> WITCH_DOCTOR = withAttributes(
-            register("witch_doctor", "巫医", WitchDoctorNPC::new, 0.6F, 1.85F),
+            register("witch_doctor", "巫医", WitchDoctorNPC::new, 0.6F, 1.85F, (player, region) -> WitchDoctorNPC.canMoveIn()),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(6)
@@ -130,7 +138,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<ClothierNPC>> CLOTHIER = withAttributes(
-            register("clothier", "服装商", ClothierNPC::new, 0.6F, 1.85F),
+            register("clothier", "服装商", ClothierNPC::new, 0.6F, 1.85F, (player, region) -> ClothierNPC.canMoveIn()),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(5)
@@ -142,7 +150,7 @@ public class NpcEntities {
 
     // 常驻城镇：派对女孩
     public static final RegistryObject<EntityType<PartyGirlNPC>> PARTY_GIRL = withAttributes(
-            register("party_girl", "派对女孩", PartyGirlNPC::new, 0.6F, 1.85F),
+            register("party_girl", "派对女孩", PartyGirlNPC::new, 0.6F, 1.85F, PartyGirlNPC::canMoveIn),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(8)
@@ -228,7 +236,7 @@ public class NpcEntities {
                     .build()
     );
 
-    // 地狱转化：税收官
+    // 净化痛苦亡魂后解锁，随主世界城镇居民入住。
     public static final RegistryObject<EntityType<TaxCollectorNPC>> TAX_COLLECTOR = withAttributes(
             register("tax_collector", "税收官", TaxCollectorNPC::new, 0.6F, 1.85F),
             () -> CreatureAttributeBuilder.npc()
@@ -242,7 +250,7 @@ public class NpcEntities {
 
     // 发光蘑菇城镇：松露人
     public static final RegistryObject<EntityType<TruffleNPC>> TRUFFLE = withAttributes(
-            register("truffle", "松露人", TruffleNPC::new, 0.6F, 1.85F),
+            register("truffle", "松露人", TruffleNPC::new, 0.6F, 1.85F, (player, region) -> TruffleNPC.canMoveIn()),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(4)
@@ -255,7 +263,7 @@ public class NpcEntities {
 
     // 困难模式城镇：蒸汽朋克人与机器侠
     public static final RegistryObject<EntityType<SteampunkerNPC>> STEAMPUNKER = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("steampunker", "蒸汽朋克人", SteampunkerNPC::new, 0.6F, 1.85F)),
+            DevelopmentSpawnPolicy.developmentOnly(register("steampunker", "蒸汽朋克人", SteampunkerNPC::new, 0.6F, 1.85F, (player, region) -> SteampunkerNPC.canMoveIn())),
             () -> CreatureAttributeBuilder.npc()
                     .followUpTicks(3, 6)
                     .maxHealth(65)
@@ -266,7 +274,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<CyborgNPC>> CYBORG = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("cyborg", "机器侠", CyborgNPC::new, 0.6F, 1.85F)),
+            DevelopmentSpawnPolicy.developmentOnly(register("cyborg", "机器侠", CyborgNPC::new, 0.6F, 1.85F, (player, region) -> CyborgNPC.canMoveIn())),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(10)
@@ -413,18 +421,28 @@ public class NpcEntities {
     /// 城镇史莱姆是独立类型的无序集合，不参与性别变种的职业合并。
     public static final Set<RegistryObject<EntityType<TownSlimeNPC>>> TOWN_SLIMES = Set.of(
             NERDY_SLIME, COOL_SLIME, ELDER_SLIME, CLUMSY_SLIME, DIVA_SLIME, SURLY_SLIME, MYSTIC_SLIME, SQUIRE_SLIME);
+    private static final Map<EntityType<?>, BiPredicate<ServerPlayer, Region>> FIRST_ARRIVALS = new Reference2ObjectLinkedOpenHashMap<>();
     private static final Set<Supplier<? extends EntityType<?>>> VISITORS = Set.of(TRAVELING_MERCHANT, SKELETON_MERCHANT, OLD_MAN);
 
-    /// 首次查询时才解析注册项，避免外部注册类初始化时访问尚未绑定的实体类型。
-    private static final class ProfessionVariants {
-        /// 只登记变种到基础职业的映射；其他类型默认代表自身。
-        private static final Map<EntityType<?>, EntityType<?>> PROFESSIONS = Map.of(
-                FEMALE_ANGLER.get(), ANGLER.get());
+    /// 首次到访条件只决定新候选，已经解锁的居民可以通过回归流程加入。
+    public static void collectResidents(ServerPlayer player, Region region, Set<EntityType<?>> candidates) {
+        FIRST_ARRIVALS.forEach((type, condition) -> {
+            if (condition.test(player, region)) candidates.add(type);
+        });
+        Professions.REQUIRED.forEach((type, condition) -> {
+            if (condition.getAsBoolean()) candidates.add(type);
+        });
+    }
+
+    /// 首次入住、重生和请柬均需满足的进度或节日条件。
+    public static boolean allowsArrival(EntityType<?> type) {
+        BooleanSupplier condition = Professions.REQUIRED.get(type);
+        return condition == null || condition.getAsBoolean();
     }
 
     /// 返回变种所属职业，生成、救援与选房共用这一归属，不合并性别专属对话与偏好。
     public static EntityType<?> getProfession(EntityType<?> type) {
-        return type == null ? null : ProfessionVariants.PROFESSIONS.getOrDefault(type, type);
+        return type == null ? null : Professions.VARIANTS.getOrDefault(type, type);
     }
 
     /// 比较职业身份；普通 NPC 和未登记额外变种的类型默认只与自身同族。
@@ -451,11 +469,34 @@ public class NpcEntities {
                 && ENTITIES.getEntries().stream().anyMatch(entry -> entry.get() == type);
     }
 
-    /// 注册实体类型、碰撞尺寸和中文名称。职业行为由实体实现。
-    private static <T extends BaseNPC> RegistryObject<EntityType<T>> register(String id, String chineseName, EntityType.EntityFactory<T> factory, float width, float height) {
-        RegistryObject<EntityType<T>> entry = PortDeferredRegisterExtension.register(ENTITIES, id, key -> EntityType.Builder.of(factory, MobCategory.CREATURE)
-                .sized(width, height).clientTrackingRange(10).build(key.toString()));
+    private static <T extends BaseNPC> RegistryObject<EntityType<T>> register(
+            String id, String chineseName, EntityType.EntityFactory<T> factory, float width, float height
+    ) {
+        return register(id, chineseName, factory, width, height, null);
+    }
+
+    /// 在延迟注册回调内绑定职业与首次入住条件，避免提前读取注册项。
+    private static <T extends BaseNPC> RegistryObject<EntityType<T>> register(
+            String id, String chineseName, EntityType.EntityFactory<T> factory, float width, float height,
+            @Nullable BiPredicate<ServerPlayer, Region> firstArrival
+    ) {
+        RegistryObject<EntityType<T>> entry = PortDeferredRegisterExtension.register(ENTITIES, id, key -> {
+            EntityType<T> type = EntityType.Builder.of(factory, MobCategory.CREATURE)
+                    .sized(width, height).clientTrackingRange(10).build(key.toString());
+            if (firstArrival != null) FIRST_ARRIVALS.put(type, firstArrival);
+            return type;
+        });
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));
         return entry;
+    }
+
+    /// 等注册完成后再解析职业归属和持续生效的入住条件。
+    private static final class Professions {
+        private static final Map<EntityType<?>, EntityType<?>> VARIANTS = Map.of(FEMALE_ANGLER.get(), ANGLER.get());
+        private static final Map<EntityType<?>, BooleanSupplier> REQUIRED = Map.of(
+                PIRATE.get(), PirateNPC::canMoveIn,
+                LIAISON.get(), NPCSpawner.INSTANCE::hasWonRaid,
+                SANTA_CLAUS.get(), SantaClausNPC::canMoveIn
+        );
     }
 }

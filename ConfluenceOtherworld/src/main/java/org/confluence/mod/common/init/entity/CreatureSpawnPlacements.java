@@ -264,6 +264,7 @@ public final class CreatureSpawnPlacements {
                 context.lockedNpc(NpcEntities.TAX_COLLECTOR.get())
                         && context.isUnderworld()
                         && context.checkMonsterSpawnRules()
+                        && context.worldLimit(1)
         ).when(SpawnConditions::isHardmode)
                 .modifier("common_nether_wastes", PortTags.Biomes.IS_NETHER, 8, 1, 1));
         add(MonsterEntities.ANGRY_DANDELION, onGround(context ->
@@ -1653,7 +1654,6 @@ public final class CreatureSpawnPlacements {
         // TODO 1.20.1 尚未注册倒立末影人和天花板放置类型。
     }
 
-
     /// 每种实体只向 PortLib 注册一次，直接调用放置检查时也要验证前置条件。
     public void register(PortRegisterSpawnPlacementsEvent event) {
         for (Entry entry : entries.values()) {
@@ -1677,11 +1677,6 @@ public final class CreatureSpawnPlacements {
                 if (allowed(data, level, pos)) event.addSpawnerData(data);
             }
         }
-    }
-
-    private boolean allowed(SpawnerData data, ServerLevel level, BlockPos pos) {
-        Entry entry = entries.get(data.type);
-        return entry == null || entry.when == null || entry.when.test(new SpawnConditions(entry.type, level, MobSpawnType.NATURAL, pos, level.random));
     }
 
     /// 按玩家位置筛选自定义生成池，实际落点仍需通过放置检查。
@@ -1721,6 +1716,11 @@ public final class CreatureSpawnPlacements {
         return structures.getOrDefault(key, List.of());
     }
 
+    private boolean allowed(SpawnerData data, ServerLevel level, BlockPos pos) {
+        Entry entry = entries.get(data.type);
+        return entry == null || entry.when == null || entry.when.test(new SpawnConditions(entry.type, level, MobSpawnType.NATURAL, pos, level.random));
+    }
+
     /// 绑定实体并按声明顺序写入各个生成来源。
     ///
     /// @param holder  提供待注册生物的实体类型
@@ -1758,7 +1758,6 @@ public final class CreatureSpawnPlacements {
     private Builder unrestricted(Predicate<SpawnConditions> condition) {
         return new Builder(PortSpawnPlacementTypes.NO_RESTRICTIONS, condition);
     }
-
 
     private record Entry(EntityType<? extends Mob> type, PortSpawnPlacementType placement,
                          Predicate<SpawnConditions> condition, Predicate<SpawnConditions> when) {

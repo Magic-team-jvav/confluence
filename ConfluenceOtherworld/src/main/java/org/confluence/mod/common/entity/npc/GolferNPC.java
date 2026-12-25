@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.npc;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
@@ -9,12 +10,24 @@ import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
+import org.confluence.mod.util.OverworldUtils;
 
 import java.util.EnumSet;
 
 public class GolferNPC extends BaseNPC {
     public GolferNPC(EntityType<? extends BaseNPC> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public boolean canDefendSelf() {
+        return !shouldInteract();
+    }
+
+    @Override
+    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
+        Balance balance = npcBalance(Balance.class);
+        throwWeapon(target, values, new ItemStack(Items.SNOWBALL), NPCProjectileEffects.NONE, balance.lifetime());
     }
 
     @Override
@@ -38,21 +51,14 @@ public class GolferNPC extends BaseNPC {
     }
 
     @Override
-    public boolean canDefendSelf() {
-        return !shouldInteract();
-    }
-
-    @Override
     protected void customServerAiStep() {
         if (!shouldInteract()) super.customServerAiStep();
     }
 
+    static boolean canBeRescued(ServerPlayer player) {
+        return OverworldUtils.isDesert(player.level().getBiome(player.blockPosition()));
+    }
+
     /// @param lifetime 弹体寿命（刻）
     public record Balance(int lifetime) implements CreatureAttributeBuilder.NpcBalance {}
-
-    @Override
-    public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
-        Balance balance = npcBalance(Balance.class);
-        throwWeapon(target, values, new ItemStack(Items.SNOWBALL), NPCProjectileEffects.NONE, balance.lifetime());
-    }
 }

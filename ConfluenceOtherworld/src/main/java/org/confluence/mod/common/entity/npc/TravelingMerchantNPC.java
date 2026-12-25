@@ -1,17 +1,23 @@
 package org.confluence.mod.common.entity.npc;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.confluence.lib.util.LibDateUtils;
+import org.confluence.mod.common.ModCommonConfigs;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeOffer;
+import org.confluence.mod.common.gameevent.GameEventSystem;
+import org.confluence.mod.common.gameevent.SolarEclipseGameEvent;
+import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.common.init.item.GunItems;
 import org.confluence.mod.util.ModUtils;
 
@@ -25,16 +31,29 @@ public class TravelingMerchantNPC extends BaseNPC {
     private static final String STOCK_INITIALIZED_TAG = "TradeStockInitialized";
     private static final String STOCK_TAG = "TradeStock";
     private static final Codec<List<NPCTradeOffer>> STOCK_CODEC = NPCTradeOffer.CODEC.listOf();
+
+    private final List<NPCTradeOffer> tradeStock = new ArrayList<>();
     private long spawnDayTime;
     private boolean departing;
     private boolean tradeStockInitialized;
-    private final List<NPCTradeOffer> tradeStock = new ArrayList<>();
 
     public TravelingMerchantNPC(EntityType<? extends BaseNPC> type, Level level) {
         super(type, level);
         if (!level.isClientSide) {
             this.spawnDayTime = level.getDayTime();
         }
+    }
+
+    public static boolean tryVisit(ServerPlayer player, BlockPos pos, NPCSpawner.Region region) {
+        NPCSpawner spawner = NPCSpawner.INSTANCE;
+        var type = NpcEntities.TRAVELING_MERCHANT.get();
+        if (spawner.hasNPCAlive(region, type) || GameEventSystem.INSTANCE.isEventStarted(SolarEclipseGameEvent.KEY)
+                || !LibDateUtils.isWithinDayTime(LibDateUtils._04$30, LibDateUtils._12$00, player.level()))
+            return false;
+        int bound = 30000 / ModCommonConfigs.NPC_SPAWN_INTERVAL.get();
+        return player.getRandom1211().nextInt(bound) == 0
+                && spawner.getAliveNpcCount(region, candidate -> candidate != NpcEntities.OLD_MAN.get()) >= 2
+                && spawner.spawnAtPos(player.serverLevel(), pos, type);
     }
 
     public int getTradeCount() {
@@ -63,20 +82,6 @@ public class TravelingMerchantNPC extends BaseNPC {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        long dayTime = level().getDayTime();
-        int time = LibDateUtils.getDayTime(dayTime);
-        if (dayTime < spawnDayTime || dayTime - spawnDayTime >= 24000 || time >= LibDateUtils._18$00 && time < LibDateUtils._04$30) {
-            if (!departing) {
-                departing = true;
-                NPCSpawner.INSTANCE.onNPCRemoved(this);
-            }
-            discard();
-        }
-    }
-
-    @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.spawnDayTime = tag.getLong("SpawnDayTime");
@@ -97,13 +102,27 @@ public class TravelingMerchantNPC extends BaseNPC {
     }
 
     @Override
-    protected Item defenseWeapon() {
-        return ModUtils.isHardmode() ? Items.BOW : GunItems.FLINTLOCK_PISTOL.get();
-    }
-
-    @Override
     public void performAttack(NPCCombatTarget target, NPCCombatValues values) {
         if (ModUtils.isHardmode()) this.shootArrow(target, values, false);
         else this.shootBullet(target, values.damage(), values.projectileSpeed());
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        long dayTime = level().getDayTime();
+        int time = LibDateUtils.getDayTime(dayTime);
+        if (dayTime < spawnDayTime || dayTime - spawnDayTime >= 24000 || time >= LibDateUtils._18$00 && time < LibDateUtils._04$30) {
+            if (!departing) {
+                departing = true;
+                NPCSpawner.INSTANCE.onNPCRemoved(this);
+            }
+            discard();
+        }
+    }
+
+    @Override
+    protected Item defenseWeapon() {
+        return ModUtils.isHardmode() ? Items.BOW : GunItems.FLINTLOCK_PISTOL.get();
     }
 }

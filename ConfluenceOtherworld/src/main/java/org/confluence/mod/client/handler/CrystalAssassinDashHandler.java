@@ -2,9 +2,9 @@ package org.confluence.mod.client.handler;
 
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import org.confluence.mod.client.ModKeyBindings;
 import org.confluence.mod.common.init.armor.ModArmorBonus;
+import org.confluence.terra_curio.api.AccessoryMovementModifiers;
 import org.confluence.terra_curio.mixed.ITCLivingEntity;
 
 /// 水晶刺客套装的猛冲：按下按键时沿当前移动输入方向冲刺；无移动输入则朝玩家朝向冲刺。
@@ -29,13 +29,7 @@ public final class CrystalAssassinDashHandler {
         double x = input.leftImpulse;
         double z = input.forwardImpulse;
         if (x == 0.0 && z == 0.0) z = 1.0;
-        float rad = player.getYRot() * Mth.DEG_TO_RAD;
-        float cos = Mth.cos(rad);
-        float sin = Mth.sin(rad);
-        double mx = x * cos + z * -sin;
-        double mz = x * sin + z * cos;
-        double factor = player.onGround() ? 1.5 : 1.1;
-        player.setDeltaMovement(player.getDeltaMovement().add(factor * mx, 0.0, factor * mz));
+        AccessoryMovementModifiers.dash(player, x, z, 1.5, 1.1);
         ITCLivingEntity.of(player).terra_curio$getJumpParticleState().sprintDashTicks = 3;
         cooldown = DASH_COOLDOWN_TICKS;
     }

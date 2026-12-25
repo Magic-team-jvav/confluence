@@ -23,6 +23,11 @@ public class ShadowflameApparition extends BaseFlyingMonster {
     }
 
     @Override
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
+    }
+
+    @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "Fly", 0, state -> state.setAndContinue(FLY)));
     }

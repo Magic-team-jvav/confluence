@@ -79,6 +79,11 @@ public class BaseMimic extends BaseMonster {
     }
 
     @Override
+    protected boolean canSensePlayersThroughBlocks() {
+        return isHardmodeVariant();
+    }
+
+    @Override
     protected boolean hasEntityContactAttack() {
         return true;
     }

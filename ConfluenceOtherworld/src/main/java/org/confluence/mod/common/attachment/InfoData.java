@@ -44,7 +44,7 @@ public final class InfoData {
         InfoData infoData = player.level().getData(ModAttachmentTypes.SUMMONER_INFO);
         Vec3 eye = player.getEyePosition();
         for (SummonerBatchedInfoS2C.Number entry : numbers) {
-            // 只有虚拟模式才接收数值：粒子模式的数字由原版指示粒子显示，关闭模式两者都不显示
+            // 伤害和治疗数值分别按各自的显示设置过滤。
             if (!(entry.type() == Type.HEAL ? ModClientConfigs.HEAL_INDICATOR.get() : ModClientConfigs.DAMAGE_INDICATOR.get()).isVirtual())
                 continue;
             NumberInfo info = new NumberInfo(entry.type(), entry.amount(), entry.pos(), entry.velocity());

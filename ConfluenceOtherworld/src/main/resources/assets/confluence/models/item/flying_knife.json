@@ -1,0 +1,93 @@
+{
+    "parent": "builtin/entity",
+    "textures": {
+        "particle": "confluence:entity/projectile/flying_knife"
+    },
+    "display": {
+        "gui": {
+            "rotation": [
+                90,
+                -36,
+                90
+            ],
+            "translation": [
+                1,
+                0,
+                0
+            ],
+            "scale": [
+                1.02,
+                1.02,
+                1.02
+            ]
+        },
+        "ground": {
+            "rotation": [
+                0,
+                0,
+                0
+            ],
+            "translation": [
+                0,
+                2,
+                0
+            ],
+            "scale": [
+                0.65,
+                0.65,
+                0.65
+            ]
+        },
+        "fixed": {
+            "rotation": [
+                90,
+                0,
+                90
+            ],
+            "translation": [
+                0,
+                2,
+                0
+            ],
+            "scale": [
+                1,
+                1,
+                1
+            ]
+        },
+        "thirdperson_righthand": {
+            "rotation": [
+                90,
+                0,
+                60
+            ],
+            "translation": [
+                0,
+                3,
+                0
+            ],
+            "scale": [
+                0.84,
+                0.84,
+                0.84
+            ]
+        },
+        "firstperson_righthand": {
+            "rotation": [
+                85,
+                -20,
+                60
+            ],
+            "translation": [
+                0,
+                4,
+                0
+            ],
+            "scale": [
+                0.9,
+                0.9,
+                0.9
+            ]
+        }
+    }
+}

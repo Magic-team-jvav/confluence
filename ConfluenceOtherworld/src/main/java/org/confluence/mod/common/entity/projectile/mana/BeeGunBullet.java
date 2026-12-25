@@ -7,8 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.LibDamageTypes;
-import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
-import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
+import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibMathUtils;
 import org.confluence.mod.api.ITrackType;
 import org.confluence.mod.common.init.entity.ModEntities;
@@ -20,8 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class BeeGunBullet extends BeeProjectile {
-    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_ONLY);
-
     private ITrackType trackType = new BasisTrack(90, 0.3);
 
     public BeeGunBullet(Level level, @Nullable LivingEntity owner, boolean isGiant) {
@@ -33,8 +30,16 @@ public class BeeGunBullet extends BeeProjectile {
     }
 
     @Override
+    protected boolean canHitEntity(Entity candidate) {
+        // 蜜蜂只碰撞可追踪的敌怪，避免飞过友方时造成伤害或击退。
+        return canAcquireTarget(candidate);
+    }
+
+    @Override
     protected void trackTarget() {
-        Entity target = TARGETING.angleHitTarget(position(), position().add(getDeltaMovement().normalize()), level(), getOwner(), getOwner(), 10, 180, this::canHitEntity);
+        Entity target = LibEntityUtils.getAABBAngleHitTarget(
+                position(), position().add(getDeltaMovement().normalize()), level(), getOwner(), 10, 180, this::canHitEntity
+        );
         if (target == null) {
             setDeltaMovement(getDeltaMovement().normalize().scale(isGiant() ? 0.5 : 0.25));
         } else {

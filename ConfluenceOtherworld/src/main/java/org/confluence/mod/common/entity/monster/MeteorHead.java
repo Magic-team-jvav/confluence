@@ -26,8 +26,8 @@ public class MeteorHead extends BaseFlyingMonster {
     }
 
     @Override
-    protected boolean mustSeePlayerTarget() {
-        return false;
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
     }
 
     @Override

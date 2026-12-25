@@ -2039,6 +2039,7 @@ public final class ModTabs {
                         output.accept(SwordItems.DEVELOPER_SWORD.get());
                         output.accept(SwordItems.CROWBAR.get());
                         output.accept(HammerItems.SEAFLOOR_CRACKER.get());
+                        output.accept(ModItems.FLYING_KNIFE.get());
 
                         CreativeModeTab.Output yoyo = GroupItem.belongsTo("yoyo", output);
                         yoyo.accept(YoyoItems.WOODEN_YOYO.get());

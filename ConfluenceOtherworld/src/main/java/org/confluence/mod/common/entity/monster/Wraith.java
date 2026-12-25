@@ -30,10 +30,8 @@ public class Wraith extends BaseFlyingMonster {
     }
 
     @Override
-    protected boolean mustSeePlayerTarget() {
-        /// 幻灵自身可以穿过方块，目标筛选也必须使用相同语义；否则隔着一面墙就会
-        /// 丢失玩家并切回游荡，形成“身体能穿墙、仇恨却不能穿墙”的行为断层。
-        return false;
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
     }
 
     @Override

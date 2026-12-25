@@ -146,6 +146,7 @@ public final class ModItems {
 
     public static final PortDeferredItem<Item> WHOOPIE_CUSHION = registerItemSimple("whoopie_cushion", "整蛊坐垫", new Item.Properties().stacksTo(1));
 
+    public static final PortDeferredItem<FlyingKnifeItem> FLYING_KNIFE = registerItem("flying_knife", "飞刀", FlyingKnifeItem::new);
     public static final PortDeferredItem<GrassSeedItem> GRASS_SEED = registerItem("grass_seed", "草种子", () -> new GrassSeedItem(Map.of(
             Blocks.DIRT, Blocks.GRASS_BLOCK,
             NatureBlocks.CRIMSON_GRASS_BLOCK.get(), Blocks.GRASS_BLOCK,

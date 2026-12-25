@@ -151,6 +151,8 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<BallOfFireProjectile>> BALL_OF_FIRE = register("ball_of_fire", "火球弹", id -> EntityType.Builder.<BallOfFireProjectile>of(BallOfFireProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).build(id.toString()));
     public static final RegistryObject<EntityType<EffectThrownPotion>> EFFECT_THROWN_POTION = register("effect_thrown_potion", "效果投掷药水", id -> EntityType.Builder.<EffectThrownPotion>of(EffectThrownPotion::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(10).build(id.toString()));
     public static final RegistryObject<EntityType<MagicDaggerProjectile>> MAGIC_DAGGER = register("magic_dagger", "魔法飞刀射弹", id -> EntityType.Builder.<MagicDaggerProjectile>of(MagicDaggerProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
+    public static final RegistryObject<EntityType<FlyingKnifeProjectile>> FLYING_KNIFE = register("flying_knife", "飞刀射弹", id -> EntityType.Builder.<FlyingKnifeProjectile>of(
+            FlyingKnifeProjectile::new, MobCategory.MISC).sized(0.6F, 0.6F).clientTrackingRange(6).updateInterval(1).noSummon().noSave().build(id.toString()));
     public static final RegistryObject<EntityType<ThunderstrikeProjectile>> THUNDERSTRIKE_SPARK = register("thunderstrike_spark", "闪电之击电火花", id -> EntityType.Builder.<ThunderstrikeProjectile>of(ThunderstrikeProjectile::new, MobCategory.MISC).sized(0.2F, 0.2F).clientTrackingRange(8).updateInterval(1).build(id.toString()));
     public static final RegistryObject<EntityType<CrystalStormProjectile>> CRYSTAL_STORM = register("crystal_storm", "水晶风暴射弹", id -> EntityType.Builder.<CrystalStormProjectile>of(CrystalStormProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
     public static final RegistryObject<EntityType<CursedFlamesProjectile>> CURSED_FLAMES = register("cursed_flames", "诅咒火射弹", id -> EntityType.Builder.<CursedFlamesProjectile>of(CursedFlamesProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).build(id.toString()));
@@ -703,6 +705,12 @@ public final class ModEntities {
                 .build(id.toString()));
     }
 
+    private static RegistryObject<EntityType<RollerSkatesMount>> rollerSkates(String id, String name) {
+        return register(id, name, key -> EntityType.Builder.<RollerSkatesMount>of(
+                        AbstractMountEntity.factory(RollerSkatesMount::new, new AbstractMountEntity.Motion(0.1875, 0.045, 0.08, 1.0F, 0.475)), MobCategory.MISC)
+                .sized(0.6F, 1.8F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(key.toString()));
+    }
+
     private static <T extends Entity> RegistryObject<EntityType<T>> register(String name, Function<ResourceLocation, EntityType<T>> function) {
         return PortDeferredRegisterExtension.register(ENTITIES, name, function);
     }
@@ -717,6 +725,10 @@ public final class ModEntities {
                             0.4F, 18F, 45F, 0.3F, 0.3F
                     )), MobCategory.MISC)
             .sized(1.5F, 1.2F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(id.toString()));
+    public static final RegistryObject<EntityType<RollerSkatesMount>> BLUE_ROLLER_SKATES = rollerSkates("blue_roller_skates", "蓝色轮滑鞋坐骑");
+    public static final RegistryObject<EntityType<RollerSkatesMount>> GREEN_ROLLER_SKATES = rollerSkates("green_roller_skates", "绿色轮滑鞋坐骑");
+    public static final RegistryObject<EntityType<RollerSkatesMount>> CLASSIC_ROLLER_SKATES = rollerSkates("classic_roller_skates", "经典轮滑鞋坐骑");
+    public static final RegistryObject<EntityType<RollerSkatesMount>> PARTY_ROLLER_SKATES = rollerSkates("party_roller_skates", "派对轮滑鞋坐骑");
     public static final RegistryObject<EntityType<GeomancerPillar>> GEOMANCER_PILLAR = register("geomancer_pillar", "地卜师石柱", id -> EntityType.Builder.of(GeomancerPillar::new, MobCategory.MISC)
             .sized(14 / 16F, 50 / 16F).clientTrackingRange(8).noSummon().noSave().build(id.toString()));
     public static final RegistryObject<EntityType<MonsterStreamProjectile>> HOSTILE_ICHOR_STREAM = register("hostile_ichor_stream", "敌怪灵液流", id -> EntityType.Builder.of(MonsterStreamProjectile::new, MobCategory.MISC)

@@ -7,9 +7,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.entity.projectile.CreatureShot;
 import org.confluence.mod.common.init.entity.ModEntities;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 
 /// 血浆哥布林鲨鱼用跳跃追赶目标，无法贴近时向上喷出一组血弹。
 public final class HemogoblinShark extends CombatMonster {
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation JUMP = RawAnimation.begin().thenLoop("jump");
+    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("swim");
+
     private int jumpDelay;
     private int volleyTicks;
 
@@ -33,6 +41,8 @@ public final class HemogoblinShark extends CombatMonster {
         }
         if (volleyTicks > 0) {
             getNavigation().stop();
+            // 喷吐动画在第 3 刻张口，第 13 刻收口，对齐剩余 14 到 4 刻的六发血弹。
+            if (volleyTicks == 17) triggerAnim("movement", "spit");
             if (volleyTicks <= 14 && volleyTicks >= 4 && volleyTicks % 2 == 0 && hasLineOfSight(target) && isAimingAt(target)) {
                 Vec3 aim = target.getEyePosition().subtract(getEyePosition()).normalize().offsetRandom(random, 0.15F);
                 CreatureShot.launch(ModEntities.BLOOD_SHOT.get(), this, target, getEyePosition(), aim.scale(1.1));
@@ -58,5 +68,14 @@ public final class HemogoblinShark extends CombatMonster {
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
         return false;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "movement", 0, state -> {
+            if (isInWater()) return state.setAndContinue(SWIM);
+            if (!onGround()) return state.setAndContinue(JUMP);
+            return state.isMoving() ? state.setAndContinue(WALK) : PlayState.STOP;
+        }).triggerableAnim("spit", RawAnimation.begin().thenPlay("spit")));
     }
 }

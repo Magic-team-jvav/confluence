@@ -48,6 +48,11 @@ public abstract class BaseWormMonster extends BaseMonster implements WormSegment
     }
 
     @Override
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
+    }
+
+    @Override
     public boolean canBeCollidedWith() {return false;}
 
     @Override

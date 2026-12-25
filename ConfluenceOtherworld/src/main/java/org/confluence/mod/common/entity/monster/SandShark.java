@@ -3,10 +3,16 @@ package org.confluence.mod.common.entity.monster;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.entity.ai.SelectiveBlockCollision;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
@@ -24,7 +30,22 @@ public final class SandShark extends BaseMonster {
 
     public SandShark(EntityType<? extends SandShark> type, Level level) {
         super(type, level);
-        configurePlayerTargetLineOfSight(false);
+    }
+
+    @Override
+    protected boolean canSensePlayersThroughBlocks() {
+        return true;
+    }
+
+    /// 潜沙时仅忽略能钻过的方块，索敌与实际移动共用沙层判定。
+    @Override
+    protected boolean canTargetPlayer(LivingEntity target) {
+        return level().clip(new ClipContext(getEyePosition(), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this) {
+            @Override
+            public VoxelShape getBlockShape(BlockState state, BlockGetter getter, BlockPos pos) {
+                return canBurrow(state) ? Shapes.empty() : super.getBlockShape(state, getter, pos);
+            }
+        }).getType() == HitResult.Type.MISS;
     }
 
     public static boolean canBurrow(BlockState state) {

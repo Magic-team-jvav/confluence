@@ -86,13 +86,14 @@ public final class BossEntities {
     public static final RegistryObject<EntityType<QueenBee>> QUEEN_BEE = withAttributes(registerEntity("queen_bee", "蜂王", EntityType.Builder.of(QueenBee::new, MobCategory.MONSTER).sized(2.5F, 3.0F).clientTrackingRange(10)),
             () -> CreatureAttributeBuilder.boss().maxHealth(1238).armor(4).armorToughness(1).attackDamage(15).followRange(300).attackKnockback(2)
                     .state(QueenBee.CombatState.IDLE, state -> state.duration(8))
-                    .state(QueenBee.CombatState.SUMMONING_BEES, state -> state.duration(60).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.5).add(1)))
-                    .state(QueenBee.CombatState.SUMMONING_STINGERS, state -> state.duration(belowHealth(0.3F, 50, 60).asInt()).moveSpeed(1.0))
-                    .state(QueenBee.CombatState.PRE_DASH_IDLE, state -> state.duration(45).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.5).add(1).scale(1.2)))
+                    .state(QueenBee.CombatState.SUMMONING_BEES, state -> state.duration(60).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.1).add(0.5)))
+                    .state(QueenBee.CombatState.SUMMONING_STINGERS, state -> state.duration(belowHealth(0.3F, 50, 60).asInt()).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.1).add(0.55)))
+                    .state(QueenBee.CombatState.PRE_DASH_IDLE, state -> state.duration(45).moveSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.15).add(0.6)))
                     .state(QueenBee.CombatState.PRE_DASH, state -> state.duration(value(15).subtract(value(mob -> ((QueenBee) mob).enrageStrength()).scale(3).floor()).atLeast(5).asInt()))
                     .state(QueenBee.CombatState.DASHING, state -> state
-                            .duration(24)
-                            .chargeSpeed(value(mob -> ((QueenBee) mob).enrageStrength()).scale(0.25).add(1).scale(1.65))
+                            // 经典难度冲刺较慢，预留从对齐点越过玩家再刹车的时间。
+                            .duration(value(24).expertOnly(32).asInt())
+                            .chargeSpeed(value(1.0).expertOnly(0.75))
                             .attackCount(mob -> ((QueenBee) mob).getDashCount()))
                     .state(QueenBee.Temperament.CALM, state -> state
                             .armor(4, 9, healthLoss().expertOnly(0))

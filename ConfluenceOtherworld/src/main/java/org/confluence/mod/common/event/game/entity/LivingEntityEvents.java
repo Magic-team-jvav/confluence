@@ -15,6 +15,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.PotionUtils;
@@ -163,10 +164,6 @@ public final class LivingEntityEvents {
             }
             DeathMotionPacketS2C.sendToAll(victim);
             NoTraps.entityDropsGrenade(victim);
-
-            if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player) {
-                PlayerUtils.dropMoney(player);
-            }
         } else {
             WhipMarkTracker.death(damageSource, victim);
         }
@@ -179,7 +176,7 @@ public final class LivingEntityEvents {
         if (victim instanceof ServerPlayer player) {
             // 在未取消的死亡结算后保留玩家灵魂，并处理击杀收魂。
             SoulStorage.of(player).onDeath();
-            // 以防止玩家假死不停掉钱
+            // 死亡未被取消后只结算一次钱币，避免假死扣款。
             PlayerUtils.dropMoney(player);
         }
         SoulcererUtils.collectSoul(victim, event.getSource());
@@ -489,26 +486,30 @@ public final class LivingEntityEvents {
     private static void drops$Low(LivingDropsEvent event) {
         LivingEntity living = event.getEntity();
         ServerLevel level = (ServerLevel) living.level();
-        if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
         Collection<ItemEntity> drops = event.getDrops();
+        // 原版已经清空背包。关闭掉钱时取回原版掉落中的钱币，等复活时由 PlayerEvent.Clone 继承。
+        if (living instanceof ServerPlayer player && !ModCommonConfigs.PLAYER_DROPS_MONEY.get()
+                && !level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+            Inventory inventory = player.getInventory();
+            drops.removeIf(drop -> {
+                ItemStack stack = drop.getItem();
+                if (!stack.is(ModTags.Items.COINS)) return false;
+                int slot = inventory.getFreeSlot();
+                if (slot < 0) slot = Inventory.SLOT_OFFHAND;
+                if (!inventory.getItem(slot).isEmpty()) return false;
+                inventory.setItem(slot, stack);
+                return true;
+            });
+        }
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
         double x = living.getX();
         double y = living.getY();
         double z = living.getZ();
 
-        if (living instanceof Player player) { // 掉落玩家的钱币
-            ExtraInventory data = ExtraInventory.of(player);
-            for (int i = 0; i < ExtraInventory.SIZE_COINS; i++) {
-                ItemStack itemStack = data.getCoins(i);
-                if (!itemStack.isEmpty()) {
-                    data.setItem(i, ItemStack.EMPTY);
-                }
-                drops.add(new ItemEntity(level, x, y, z, itemStack));
-            }
-            /// 附魔「死亡交易」：本次死亡不掉落任何物品，触发后移除该附魔
-            if (player instanceof ServerPlayer serverPlayer && EnchantmentBehaviors.triggerDeathBargain(serverPlayer)) {
-                event.setCanceled(true);
-                return;
-            }
+        // 死亡交易在处理物品掉落时消耗护腿上的附魔。
+        if (living instanceof ServerPlayer player && EnchantmentBehaviors.triggerDeathBargain(player)) {
+            event.setCanceled(true);
+            return;
         }
         if (LibMathUtils.checkChance(0.011F, living.getRandom1211())) dropsHolidayGift:{ // 掉落节日礼物
             Item holidayGift = DateUtils.getHolidayGift(living.getRandom1211());

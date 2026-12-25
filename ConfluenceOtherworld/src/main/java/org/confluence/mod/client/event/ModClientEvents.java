@@ -1,6 +1,6 @@
 package org.confluence.mod.client.event;
 
-import com.cooobird.datatip.api.util.VariableResolver;
+import com.cooobird.datatip.internal.variable.VariableRegistry;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Streams;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -194,7 +194,7 @@ public final class ModClientEvents {
 
             ClientBestiary.getInstance().registerCustomFilter();
 
-            VariableResolver.registerVariable("confluence_book_descriptions", ClientUtils::enchantmentBookDescriptions);
+            VariableRegistry.register("confluence_book_descriptions", ClientUtils::enchantmentBookDescriptions);
             ClientBiomeEffectSystem.registerEffects();
             AccessoryMovementModifiers.registerFlightDurationModifier((player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
             AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN) ? 1.5 : 1.0);
@@ -1041,6 +1041,8 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.HOPLITE.get(), c -> new GeoNormalRenderer<>(c, new HopliteModel(c)));
         event.registerEntityRenderer(MonsterEntities.HORNET.get(), c -> new GeoNormalRenderer<>(c, new GeoNormalModel<>(MonsterEntities.HORNET.getId(), false), true, 1.0F, 0.2F));
         event.registerEntityRenderer(ModEntities.FORBIDDEN_SIGN.get(), ForbiddenSignRenderer::new);
+        event.registerEntityRenderer(ModEntities.CRYSTAL_LEAF.get(), CrystalLeafRenderer::new);
+        event.registerEntityRenderer(ModEntities.CRYSTAL_LEAF_SHOT.get(), c -> new LaserProjectileRenderer<>(c, 0xE8FFD8, 0x65D64D, 0x1F7A1F));
         event.registerEntityRenderer(ModEntities.FORBIDDEN_DUST_BEAM.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.ANCIENT_STORM.get(), NoopRenderer::new);
         event.registerEntityRenderer(MonsterEntities.ICE_ELEMENTAL.get(), c -> new FullbrightGeoRenderer<IceElemental>(c, MonsterEntities.ICE_ELEMENTAL.getId()));

@@ -71,13 +71,17 @@ public final class ModDataTipProvider implements DataProvider {
         sections.put("weapon_lore.json", weaponLore(language));
         sections.put("weapon_usage.json", weaponUsage(language));
         JsonObject books = new JsonObject();
-        add(books, Items.ENCHANTED_BOOK, text("{confluence_book_descriptions}", textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320)));
+        addShifted(books, Items.ENCHANTED_BOOK, text("{confluence_book_descriptions}", textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320)));
         sections.put("enchantment_descriptions.json", books);
         return sections;
     }
 
     private static void add(JsonObject root, ItemLike item, TipContent content) {
         root.add(BuiltInRegistries.ITEM.getKey(item.asItem()).toString(), entry(TipContentEntry.prepended(content)));
+    }
+
+    private static void addShifted(JsonObject root, ItemLike item, TipContent content) {
+        root.add(BuiltInRegistries.ITEM.getKey(item.asItem()).toString(), entry(new TipContentEntry(content, List.of(), true, false, null, null)));
     }
 
     private static void add(JsonObject root, TagKey<Item> items, TipContent content) {

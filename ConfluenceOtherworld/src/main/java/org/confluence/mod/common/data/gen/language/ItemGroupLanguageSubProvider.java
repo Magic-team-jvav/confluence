@@ -58,6 +58,7 @@ public final class ItemGroupLanguageSubProvider {
         language.add("itemGroup.confluence.chains", "Chains", "锁链");
         language.add("itemGroup.confluence.chainsaw", "Chainsaw", "链锯");
         language.add("itemGroup.confluence.chest_boat", "Chest Boat", "箱船");
+        language.add("itemGroup.confluence.chlorophyte_armor", "Chlorophyte Armor", "叶绿盔甲");
         language.add("itemGroup.confluence.climbing_armor", "Climbing Armor", "登山盔甲");
         language.add("itemGroup.confluence.clothiers_set", "Clothier Set", "服装店老板套装");
         language.add("itemGroup.confluence.clown_set", "Clown Set", "小丑套装");

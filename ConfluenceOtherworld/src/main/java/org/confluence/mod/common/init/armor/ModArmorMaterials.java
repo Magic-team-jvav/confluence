@@ -382,6 +382,12 @@ public final class ModArmorMaterials {
     public static final Holder<ArmorMaterial> HALLOWED_HOOD_MATERIAL = registerSingletonMaterial("hallowed_hood_material", ArmorItem.Type.HELMET, 1, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed_hood", 2.0F, 0);
     public static final Holder<ArmorMaterial> HALLOWED_ARMOR_MATERIALS = registerArmorMaterial("hallowed_armor_materials", 5, 7, 7, 6, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.HALLOWED_INGOT), "hallowed", 2.0F, 0);
 
+    /// 叶绿套：防御按泰拉原作（头 20/13/7/2，胸 18，腿 13）压缩到项目现有梯度。
+    public static final Holder<ArmorMaterial> CHLOROPHYTE_MASK_MATERIAL = registerSingletonMaterial("chlorophyte_mask_material", ArmorItem.Type.HELMET, 8, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.CHLOROPHYTE_INGOT), "chlorophyte_mask", 2.0F, 0);
+    public static final Holder<ArmorMaterial> CHLOROPHYTE_HEADGEAR_MATERIAL = registerSingletonMaterial("chlorophyte_headgear_material", ArmorItem.Type.HELMET, 5, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.CHLOROPHYTE_INGOT), "chlorophyte_headgear", 2.0F, 0);
+    public static final Holder<ArmorMaterial> CHLOROPHYTE_VISOR_MATERIAL = registerSingletonMaterial("chlorophyte_visor_material", ArmorItem.Type.HELMET, 2, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.CHLOROPHYTE_INGOT), "chlorophyte_visor", 2.0F, 0);
+    public static final Holder<ArmorMaterial> CHLOROPHYTE_ARMOR_MATERIALS = registerArmorMaterial("chlorophyte_armor_materials", 6, 8, 7, 6, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(MaterialItems.CHLOROPHYTE_INGOT), "chlorophyte", 2.0F, 0);
+
     public static Holder<ArmorMaterial> registerArmorMaterial(String name, int helmetArmor, int chestplateArmor, int leggingsArmor, int bootsArmor, int enchantmentValue, Holder<SoundEvent> equipSound, ItemLike fixItem, String layersName, float toughness, float knockbackResistance) {
         return ARMOR_MATERIALS.register(name, () -> new ArmorMaterial(
                 Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {

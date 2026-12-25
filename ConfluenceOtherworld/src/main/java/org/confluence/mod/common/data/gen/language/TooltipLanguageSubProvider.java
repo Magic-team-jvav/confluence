@@ -19,107 +19,237 @@ public final class TooltipLanguageSubProvider {
         language.add("attribute.name.repeater.reload_speed", "Reload Speed", "装填速度");
         language.add("attribute.name.repeater.torrent_count", "Torrent Count", "连发射击个数");
         language.add("enchantment.confluence.arcane_protection", "Arcane Protection", "奥术防护");
-        enchantmentLevels(language, "arcane_protection", "Each piece of armor with this enchantment draws {0}% of maximum mana when you take damage and cancels the same percentage of damage (total cap 80%).", "受到伤害时，每件附有该附魔的盔甲抽取最大魔力值的{0}%并抵消等比例的伤害（总上限80%）。", "5", "10", "15", "20");
-        enchantmentLevels(language, "artifact_cooldown", "Reduces artifact cooldowns by {0}%.", "降低法器冷却时间{0}%。", "9", "18", "27");
-        enchantmentLevels(language, "beast_lord", "Increases summon damage by {0}%.", "提升召唤伤害{0}%。", "2", "4", "6");
-        enchantmentLevels(language, "burst_bowstring", "Moving or jumping 7 blocks fires arrows at nearby enemies for 40% weapon damage. Targets: {0}.", "跳跃或移动7格后自动向周围的{0}名敌人发射一根只有当前武器40%伤害的箭。", "1", "2", "2");
-        enchantmentLevels(language, "critical_strike", "Increases your critical damage to {0} times.", "提升你的暴击伤害为{0}倍伤害。", "2", "2.2", "2.4");
-        enchantmentLevels(language, "deflect", "{0}% chance to dodge projectiles.", "{0}%概率闪避投射物。", "4", "6", "8");
-        enchantmentLevels(language, "flanking_strike", "Attacks instantly refill the attack strength bar ({0}s cooldown).", "攻击后立刻使攻速条回满（冷却{0}秒）。", "5", "4", "3");
-        enchantmentLevels(language, "multi_boomerang", "Additional boomerangs thrown: {0}.", "额外发射{0}个回旋镖。", "1", "2", "3");
-        enchantmentLevels(language, "multi_charge", "A fully charged bow can charge {0} more rounds; each round doubles the damage.", "弓箭蓄力完毕后还能蓄力{0}轮，每蓄完一轮提升一倍伤害。", "2", "3", "4");
-        enchantmentLevels(language, "potion_shield", "Gain 4 armor for {0} seconds after using a healing potion.", "使用治疗药水后的{0}秒内获得4防御。", "3", "5", "7");
-        enchantmentLevels(language, "rapid_charge", "Reduces bow charge time by {0}%.", "减少弓箭{0}%蓄力时间。", "30", "50", "80");
-        enchantmentLevels(language, "selfless_sacrifice", "Taking a hit heals nearby allies for {0} health.", "自身受到攻击会治疗周围的队友{0}点生命值。", "1", "3", "5");
-        enchantmentLevels(language, "soul_bind", "Increases the soul gain chance on mob death by {0}%.", "提升生物死亡时灵魂获取概率{0}%。", "5", "10", "15");
-        enchantmentLevels(language, "soul_conduit", "Collected souls restore {0} health.", "获取的灵魂可以为你回复{0}点生命值。", "1", "2", "3");
-        enchantmentLevels(language, "soul_haste", "15% movement speed for {0} seconds after collecting a soul.", "获取灵魂后{0}秒内提升15%移速。", "3", "5", "7");
-        for (int level = 1; level <= 3; level++) {
-            language.add("enchantment.confluence.soul_resonance.desc." + level, "Critical damage becomes " + (2 + level * 0.2) + " times for " + (level * 3) + " seconds after collecting a soul.", "获取灵魂后" + (level * 3) + "秒内，暴击伤害提高至" + (2 + level * 0.2) + "倍。");
-        }
-        enchantmentLevels(language, "soul_siphon", "Hitting enemies increases the soul gain chance by {0}%.", "击中敌人提升{0}%灵魂获取概率。", "3", "5", "8");
-        enchantmentLevels(language, "speed_synergy", "Grants 20% movement speed for {0}s after using an artifact.", "使用法器后{0}秒内提升20%移速。", "1", "2", "3");
-        enchantmentLevels(language, "stun", "{0}% chance to stun the enemy for 2 seconds; the enemy cannot be stunned again within 10 seconds.", "{0}%概率在攻击敌人时让敌人眩晕2秒（眩晕后10秒不可再被眩晕）。", "5", "10", "15");
-        enchantmentLevels(language, "super_charge", "Fully charged shots deal {0}% more damage.", "蓄力完毕的射击提升{0}%伤害。", "20", "40", "60");
-        for (int level = 1; level <= 3; level++) {
-            language.add("enchantment.confluence.void_strike.desc." + level, "Applies Void Strike: damage taken ramps from " + (level * 3) + "% to " + (level == 3 ? 50 : level * 15) + "% over 5 seconds.", "给予目标虚空强袭：5秒内受到的伤害逐渐增加，从" + (level * 3) + "%提升至" + (level == 3 ? 50 : level * 15) + "%。");
-        }
-
-        language.add("enchantment.confluence.arcane_protection.desc", "The mana drawn when taking damage is the value of the maximum mana value multiplied by a certain ratio, and the damage canceled is the value of the product of the damage taken by that ratio", "受到伤害时抽取的魔力为最大魔力值乘积一定比率的值，抵消的伤害为受到的伤害乘积该比率的值");
+        enchantmentLevels(language, "arcane_protection",
+                "Each enchanted armor piece increases the mana-based damage offset by {0}% (stacks across pieces, total cap 80%); when hit, consumes that percentage of maximum mana and cancels an equal percentage of damage, and does nothing if there is not enough mana.",
+                "每件附魔盔甲使受击时的魔力抵消比例提高{0}%（多件叠加，总上限80%）；受击时消耗最大魔力值的相应比例并抵消等比例伤害，魔力不足时不生效。",
+                "5", "10", "15", "20");
+        language.add("enchantment.confluence.arcane_protection.desc", "Each enchanted armor piece increases the mana-based damage offset by 5%/10%/15%/20% (stacks across pieces, total cap 80%).", "每件附魔盔甲使受击时的魔力抵消比例提高5%/10%/15%/20%（多件叠加，总上限80%）。");
         language.add("enchantment.confluence.artifact_cooldown", "Artifact Cooldown", "冷却");
-        language.add("enchantment.confluence.artifact_cooldown.desc", "Reduces artifact cooldowns by 9%/18%/27%", "降低法器冷却时间9%/18%/27%");
+        enchantmentLevels(language, "artifact_cooldown",
+                "Each enchanted armor piece reduces artifact cooldowns by {0}% (stacks across pieces).",
+                "每件附魔盔甲降低法器冷却时间{0}%（多件叠加）。",
+                "9", "18", "27");
+        language.add("enchantment.confluence.artifact_cooldown.desc", "Each enchanted armor piece reduces artifact cooldowns by 9%/18%/27% (stacks across pieces).", "每件附魔盔甲降低法器冷却时间9%/18%/27%（多件叠加）。");
         language.add("enchantment.confluence.beast_inspire", "Beast Inspire", "万兽鼓舞");
-        language.add("enchantment.confluence.beast_inspire.desc", "Using a healing potion grants your summons +2 damage", "使用治疗药水会给予召唤物+2伤害");
+        enchantmentLevels(language, "beast_inspire",
+                "Using a healing potion grants your summons +2 damage for 10 seconds.",
+                "使用治疗药水后10秒内，你的召唤物伤害+2。",
+                1);
+        language.add("enchantment.confluence.beast_inspire.desc", "Using a healing potion grants your summons +2 damage for 10 seconds.", "使用治疗药水后10秒内，你的召唤物伤害+2。");
         language.add("enchantment.confluence.beast_lord", "Beast Lord", "万兽之王");
-        language.add("enchantment.confluence.beast_lord.desc", "Increases summon damage by 2%/4%/6%", "提升召唤伤害2%/4%/6%");
+        enchantmentLevels(language, "beast_lord",
+                "Increases summon damage by {0}%.",
+                "召唤伤害提高{0}%。",
+                "4", "6", "8");
+        language.add("enchantment.confluence.beast_lord.desc", "Increases summon damage by 4%/6%/8%.", "召唤伤害提高4%/6%/8%。");
         language.add("enchantment.confluence.burst_bowstring", "Burst Bowstring", "爆裂弓弦");
-        language.add("enchantment.confluence.burst_bowstring.desc", "Moving or jumping 7 blocks fires an arrow dealing 40% weapon damage at 1/2 nearby enemies", "跳跃或移动7格后自动向周围的1/2名敌人发射一根只有当前武器40%伤害的箭");
+        enchantmentLevels(language, "burst_bowstring",
+                "Every 14 blocks moved or jumped, fires an arrow dealing 40% of your attack damage at up to {0} nearby enemies within 12 blocks.",
+                "移动或跳跃每累计14格，自动向12格内最近的{0}各射出一支造成40%攻击伤害的箭。",
+                new String[]{"1 enemy", "2 enemies", "2 enemies"},
+                new String[]{"1名敌人", "2名敌人", "2名敌人"});
+        language.add("enchantment.confluence.burst_bowstring.desc", "Every 14 blocks moved or jumped, fires arrows dealing 40% attack damage at up to 1/2/2 nearby enemies within 12 blocks.", "移动或跳跃每累计14格，自动向12格内最近的1/2/2名敌人各射出一支造成40%攻击伤害的箭。");
         language.add("enchantment.confluence.celestial_absorption", "Celestial Absorption", "天穹纳元");
-        language.add("enchantment.confluence.celestial_absorption.desc", "Magic weapons that deal magic damage have a chance to drop stars", "使用魔法类武器造成魔法伤害时有概率掉落星星");
+        enchantmentLevels(language, "celestial_absorption",
+                "Magic damage dealt with a magic weapon has a {0}% chance to drop a Mana Star at the target.",
+                "使用魔法类武器造成魔法伤害时，有{0}%概率在目标处掉落1个魔力星。",
+                "10", "20");
+        language.add("enchantment.confluence.celestial_absorption.desc", "Magic damage dealt with a magic weapon has a 10%/20% chance to drop a Mana Star at the target.", "使用魔法类武器造成魔法伤害时，有10%/20%概率在目标处掉落1个魔力星。");
         language.add("enchantment.confluence.critical_strike", "Critical Strike", "致命一击");
-        language.add("enchantment.confluence.critical_strike.desc", "Increases your critical damage to 2/2.2/2.4 times", "提升你的暴击伤害为2/2.2/2.4倍伤害");
+        enchantmentLevels(language, "critical_strike",
+                "Increases your critical damage multiplier to {0}×.",
+                "暴击伤害倍率提高至{0}倍。",
+                "2", "2.2", "2.4");
+        language.add("enchantment.confluence.critical_strike.desc", "Increases your critical damage multiplier to 2/2.2/2.4×.", "暴击伤害倍率提高至2/2.2/2.4倍。");
         language.add("enchantment.confluence.death_bargain", "Death Bargain", "死亡交易");
-        language.add("enchantment.confluence.death_bargain.desc", "You do not drop items on this death, the enchantment is removed after triggering", "本次死亡后不掉落物品，触发后移除该附魔");
+        enchantmentLevels(language, "death_bargain",
+                "You do not drop any items on this death; the enchantment is removed from your leggings after triggering.",
+                "本次死亡不掉落任何物品；触发后从护腿上移除该附魔。",
+                1);
+        language.add("enchantment.confluence.death_bargain.desc", "You do not drop any items on this death; the enchantment is removed from your leggings after triggering.", "本次死亡不掉落任何物品；触发后从护腿上移除该附魔。");
         language.add("enchantment.confluence.deflect", "Deflect", "偏转");
-        language.add("enchantment.confluence.deflect.desc", "4%/6%/8% chance to dodge projectiles", "4%/6%/8%概率闪避投射物");
+        enchantmentLevels(language, "deflect",
+                "{0}% chance to completely dodge projectile damage.",
+                "有{0}%概率完全闪避投射物伤害。",
+                "4", "6", "8");
+        language.add("enchantment.confluence.deflect.desc", "4%/6%/8% chance to completely dodge projectile damage.", "有4%/6%/8%概率完全闪避投射物伤害。");
         language.add("enchantment.confluence.efficient_magic", "Efficient Magic", "高效魔能");
-        language.add("enchantment.confluence.efficient_magic.desc", "The less mana, the less mana is consumed", "魔力值越少，魔力消耗越少");
+        enchantmentLevels(language, "efficient_magic",
+                "Mana costs scale with your current mana: unchanged at full mana and reduced to 50% at empty mana.",
+                "魔力消耗随当前魔力比例变化：满魔力时不变，魔力耗尽时降低至50%。",
+                1);
+        language.add("enchantment.confluence.efficient_magic.desc", "Mana costs scale with your current mana: unchanged at full mana and reduced to 50% at empty mana.", "魔力消耗随当前魔力比例变化：满魔力时不变，魔力耗尽时降低至50%。");
         language.add("enchantment.confluence.flail_turbine", "Turbine", "涡轮");
-        language.add("enchantment.confluence.flail_turbine.desc", "The longer it spins, the higher the damage and spin speed", "越转越强");
+        enchantmentLevels(language, "flail_turbine",
+                "While a flail is spinning, gains 1 stack every 1.5 seconds (max 4 stacks); each stack improves damage, spin/launch speed and hit intervals by 2.5% × level (up to +{0}% at this level). Stacks reset when spinning stops.",
+                "连枷旋转时每1.5秒叠加1层（至多4层）；每层使伤害、旋转与投出速度提高，命中间隔缩短，幅度为2.5%×附魔等级（本级最多+{0}%），停止旋转后清零。",
+                "10", "20");
+        language.add("enchantment.confluence.flail_turbine.desc", "While a flail is spinning, gains 1 stack every 1.5 seconds (max 4 stacks); each stack improves damage, spin/launch speed and hit intervals by 2.5% × level (up to +10% at level I and +20% at level II). Stacks reset when spinning stops.", "连枷旋转时每1.5秒叠加1层（至多4层）；每层使伤害、旋转与投出速度提高，命中间隔缩短，幅度为2.5%×附魔等级（1级最多+10%，2级最多+20%），停止旋转后清零。");
         language.add("enchantment.confluence.flail_wind_burst", "Wind Burst", "风暴锤");
-        language.add("enchantment.confluence.flail_wind_burst.desc", "Hitting an enemy unleashes a wind burst that knocks back nearby enemies", "击中敌人时生成风暴击飞敌人");
+        enchantmentLevels(language, "flail_wind_burst",
+                "Hitting an entity with a flail releases a wind burst within 3 blocks of the hit point that knocks nearby entities outward; power scales with level (force multiplier {0}, horizontal base 1.2, vertical base 0.6), no damage, entity hits only.",
+                "连枷命中实体时在命中点3格范围内释放风暴，将附近生物向外击飞；强度随等级提高（力量倍率{0}，水平基础1.2、垂直基础0.6），不造成伤害，仅实体命中触发。",
+                "1.6", "2.2", "2.8");
+        language.add("enchantment.confluence.flail_wind_burst.desc", "Hitting an entity with a flail releases a wind burst within 3 blocks of the hit point that knocks nearby entities outward; force multiplier 1.6/2.2/2.8 (horizontal base 1.2, vertical base 0.6), no damage, entity hits only.", "连枷命中实体时在命中点3格范围内释放风暴，将附近生物向外击飞；力量倍率1.6/2.2/2.8（水平基础1.2、垂直基础0.6），不造成伤害，仅实体命中触发。");
         language.add("enchantment.confluence.flanking_strike", "Flanking Strike", "回击");
-        language.add("enchantment.confluence.flanking_strike.desc", "Attacks instantly refill the attack strength bar (5/4/3s cooldown)", "攻击后立刻使攻速条回满（冷却5/4/3秒）");
+        enchantmentLevels(language, "flanking_strike",
+                "On a successful hit, 50% chance to perform an extra sweep dealing 50% of that hit's damage.",
+                "命中时有50%概率追加一次横扫，造成本次命中伤害的50%。",
+                3);
+        language.add("enchantment.confluence.flanking_strike.desc", "On a successful hit, 50% chance to perform an extra sweep dealing 50% of that hit's damage.", "命中时有50%概率追加一次横扫，造成本次命中伤害的50%。");
         language.add("enchantment.confluence.food_reserve", "Food Reserve", "食物储备");
-        language.add("enchantment.confluence.food_reserve.desc", "Using a healing potion grants a random food (60s cooldown)", "使用治疗药水会获得随机食物（60秒冷却）");
+        enchantmentLevels(language, "food_reserve",
+                "Using a healing potion gives a random food (Bread, Cooked Beef, Cooked Porkchop, Apple or Cooked Cod); 60-second cooldown.",
+                "使用治疗药水时获得一份随机食物（面包、熟牛肉、熟猪排、苹果或熟鳕鱼），冷却60秒。",
+                1);
+        language.add("enchantment.confluence.food_reserve.desc", "Using a healing potion gives a random food (Bread, Cooked Beef, Cooked Porkchop, Apple or Cooked Cod); 60-second cooldown.", "使用治疗药水时获得一份随机食物（面包、熟牛肉、熟猪排、苹果或熟鳕鱼），冷却60秒。");
         language.add("enchantment.confluence.mana_mending", "Mana Mending", "魔力修补");
-        language.add("enchantment.confluence.mana_mending.desc", "When the mana used once exceeds the threshold, the item's durability is restored, and the amount recovered is rounded down to the amount above the threshold", "一次使用的魔力超过阈值时恢复物品耐久，恢复的量为超过阈值的量向下取整");
+        enchantmentLevels(language, "mana_mending",
+                "When mana used in a single action exceeds {0}, repairs the damaged item's durability by the excess rounded down (no repair if the floored excess is 1 or less).",
+                "单次消耗魔力超过{0}点时修复受损物品耐久，修复量为超出部分向下取整；向下取整后不超过1点时不修复。",
+                "8", "6", "4");
+        language.add("enchantment.confluence.mana_mending.desc", "When mana used in a single action exceeds 8/6/4, repairs the damaged item's durability by the excess rounded down (no repair if the floored excess is 1 or less).", "单次消耗魔力超过8/6/4点时修复受损物品耐久，修复量为超出部分向下取整；向下取整后不超过1点时不修复。");
         language.add("enchantment.confluence.mana_regeneration", "Mana Regeneration", "魔力再生");
-        language.add("enchantment.confluence.mana_regeneration.desc", "Increases the amount of mana that naturally regenerates", "提升魔力自然再生时的量");
+        enchantmentLevels(language, "mana_regeneration",
+                "Increases natural mana regeneration by {0}% per enchanted item (stacks).",
+                "每件附魔装备使自然魔力恢复量提高{0}%（多件叠加）。",
+                "10", "20", "30");
+        language.add("enchantment.confluence.mana_regeneration.desc", "Increases natural mana regeneration by 10%/20%/30% per enchanted item (stacks).", "每件附魔装备使自然魔力恢复量提高10%/20%/30%（多件叠加）。");
         language.add("enchantment.confluence.multi_boomerang", "Multi Shoot Boomerang", "影分身");
-        language.add("enchantment.confluence.multi_boomerang.desc", "Fires an additional boomerang", "额外发射一个回旋镖");
+        enchantmentLevels(language, "multi_boomerang",
+                "Increases the number of boomerangs that can be in flight at once by {0}.",
+                "使同一回旋镖可同时在途的数量增加{0}个。",
+                "1", "2", "3");
+        language.add("enchantment.confluence.multi_boomerang.desc", "Increases the number of boomerangs that can be in flight at once by 1/2/3.", "使同一回旋镖可同时在途的数量增加1/2/3个。");
         language.add("enchantment.confluence.multi_charge", "Multi Charge", "多级蓄力");
-        language.add("enchantment.confluence.multi_charge.desc", "A fully charged bow can charge 2/3/4 more rounds, each round doubles the damage", "弓箭蓄力完毕后还能蓄力2/3/4轮，每蓄完一轮提升一倍伤害");
+        enchantmentLevels(language, "multi_charge",
+                "Each extra second of charging adds 1 round, and each round increases damage by 100%; can add up to {0} extra round(s) after full charge and auto-releases at the cap.",
+                "满蓄力后每多蓄1秒增加1轮蓄力，每轮使伤害提高100%；最多额外{0}轮，蓄满后自动松弦。",
+                "1", "2", "3");
+        language.add("enchantment.confluence.multi_charge.desc", "Each extra second of charging adds 1 round, and each round increases damage by 100%; up to 1/2/3 extra rounds (2/3/4× total damage), auto-releases at the cap.", "满蓄力后每多蓄1秒增加1轮蓄力，每轮使伤害提高100%；最多额外1/2/3轮（总计2/3/4倍伤害），蓄满后自动松弦。");
         language.add("enchantment.confluence.mystic_surge", "Mystic Surge", "秘能激涌");
-        language.add("enchantment.confluence.mystic_surge.desc", "The higher the remaining mana ratio, the higher the attack", "剩余魔力比值越高攻击力越高");
+        enchantmentLevels(language, "mystic_surge",
+                "Increases magic damage based on remaining mana: up to +{0}% at full mana and +0% at empty mana (linear).",
+                "魔法伤害随剩余魔力比例提高：满魔力时提高{0}%，魔力耗尽时不提高（线性变化）。",
+                "50", "100");
+        language.add("enchantment.confluence.mystic_surge.desc", "Increases magic damage based on remaining mana: up to +50%/+100% at full mana and +0% at empty mana (linear).", "魔法伤害随剩余魔力比例提高：满魔力时提高50%/100%，魔力耗尽时不提高（线性变化）。");
         language.add("enchantment.confluence.potion_shield", "Potion Shield", "药水护盾");
-        language.add("enchantment.confluence.potion_shield.desc", "Gain 4 armor for 3/5/7 seconds after using a healing potion", "使用治疗药水后的3/5/7秒内获得4防御");
+        enchantmentLevels(language, "potion_shield",
+                "Using a healing potion grants +4 armor for {0} seconds.",
+                "使用治疗药水后{0}秒内获得4点防御。",
+                "3", "5", "7");
+        language.add("enchantment.confluence.potion_shield.desc", "Using a healing potion grants +4 armor for 3/5/7 seconds.", "使用治疗药水后3/5/7秒内获得4点防御。");
         language.add("enchantment.confluence.rapid_charge", "Rapid Charge", "快速蓄力");
-        language.add("enchantment.confluence.rapid_charge.desc", "Reduces bow charge time by 30%/50%/80%", "减少弓箭30%/50%/80%蓄力时间");
+        enchantmentLevels(language, "rapid_charge",
+                "Reduces bow charge time by {0}%.",
+                "减少弓的蓄力时间{0}%。",
+                "30", "50", "80");
+        language.add("enchantment.confluence.rapid_charge.desc", "Reduces bow charge time by 30%/50%/80%.", "减少弓的蓄力时间30%/50%/80%。");
         language.add("enchantment.confluence.reckless", "Reckless", "莽撞");
-        language.add("enchantment.confluence.reckless.desc", "Provides no defense and converts (armor value/10)% of it into melee damage", "不提供防御，将护甲值的(X/10)%转化为近战伤害");
+        enchantmentLevels(language, "reckless",
+                "Provides no armor protection; every 10 points of armor removed increases melee damage by 1%.",
+                "不再提供任何护甲防御；每10点被抵消的护甲值使近战伤害提高1%。",
+                1);
+        language.add("enchantment.confluence.reckless.desc", "Provides no armor protection; every 10 points of armor removed increases melee damage by 1%.", "不再提供任何护甲防御；每10点被抵消的护甲值使近战伤害提高1%。");
         language.add("enchantment.confluence.selfless_sacrifice", "Selfless Sacrifice", "舍己为人");
-        language.add("enchantment.confluence.selfless_sacrifice.desc", "Taking a hit heals nearby allies for 1/3/5 health", "自身受到攻击会治疗周围的队友固定值1/3/5点生命值");
+        enchantmentLevels(language, "selfless_sacrifice",
+                "Taking a hit heals other players within {0}.",
+                "自身受到攻击时，治疗{0}。",
+                new String[]{"8 blocks for 1 health", "16 blocks for 3 health", "24 blocks for 5 health"},
+                new String[]{"8格内的其他玩家1点生命值", "16格内的其他玩家3点生命值", "24格内的其他玩家5点生命值"});
+        language.add("enchantment.confluence.selfless_sacrifice.desc", "When hit, heals other players: 1 health within 8 blocks, 3 within 16 blocks and 5 within 24 blocks.", "受到攻击时治疗周围队友：8格内1点、16格内3点、24格内5点生命值。");
         language.add("enchantment.confluence.soothed_mana", "Soothed Mana", "魔症缓释");
-        language.add("enchantment.confluence.soothed_mana.desc", "Reduces the duration of Mana Sickness", "减小魔力病持续时间");
+        enchantmentLevels(language, "soothed_mana",
+                "Reduces Mana Sickness duration by {0}%.",
+                "受到的魔力病持续时间缩短{0}%。",
+                "10", "20");
+        language.add("enchantment.confluence.soothed_mana.desc", "Reduces Mana Sickness duration by 10%/20%.", "受到的魔力病持续时间缩短10%/20%。");
         language.add("enchantment.confluence.soul_bind", "Soul Bind", "束魂");
-        language.add("enchantment.confluence.soul_bind.desc", "Increases the soul gain chance on mob death by 5%/10%/15%", "提升生物死亡时灵魂获取概率5%/10%/15%");
+        enchantmentLevels(language, "soul_bind",
+                "When collecting a soul, {0}% chance to gain 1 extra soul.",
+                "收集灵魂时有{0}%概率额外获得1点灵魂。",
+                "5", "10", "15");
+        language.add("enchantment.confluence.soul_bind.desc", "When collecting a soul, 5%/10%/15% chance to gain 1 extra soul.", "收集灵魂时有5%/10%/15%概率额外获得1点灵魂。");
         language.add("enchantment.confluence.soul_conduit", "Soul Conduit", "灵魂疏导");
-        language.add("enchantment.confluence.soul_conduit.desc", "Collected souls restore 1/2/3 health", "获取的灵魂可以为你回复1/2/3生命值");
+        enchantmentLevels(language, "soul_conduit",
+                "Collecting a soul restores {0} health.",
+                "每次收集灵魂时回复{0}点生命值。",
+                "1", "2", "3");
+        language.add("enchantment.confluence.soul_conduit.desc", "Collecting a soul restores 1/2/3 health.", "每次收集灵魂时回复1/2/3点生命值。");
         language.add("enchantment.confluence.soul_haste", "Soul Haste", "灵魂促行");
-        language.add("enchantment.confluence.soul_haste.desc", "15% movement speed for 3/5/7 seconds after collecting a soul", "获取灵魂后3/5/7秒内提升15%移速");
+        enchantmentLevels(language, "soul_haste",
+                "Grants +15% movement speed for {0} seconds after collecting a soul.",
+                "收集灵魂后{0}秒内移动速度提高15%。",
+                "3", "5", "7");
+        language.add("enchantment.confluence.soul_haste.desc", "Grants +15% movement speed for 3/5/7 seconds after collecting a soul.", "收集灵魂后3/5/7秒内移动速度提高15%。");
         language.add("enchantment.confluence.soul_resonance", "Soul Resonance", "灵魂共振");
-        language.add("enchantment.confluence.soul_resonance.desc", "Critical damage becomes 2.2/2.4/2.6 times for 3/6/9 seconds after collecting a soul", "获取灵魂后3/6/9秒内，提升你的暴击伤害为2.2/2.4/2.6倍");
+        enchantmentLevels(language, "soul_resonance",
+                "After collecting a soul, critical damage becomes {0}.",
+                "获取灵魂后，暴击伤害提高至{0}。",
+                new String[]{"2.2× for 3 seconds", "2.4× for 6 seconds", "2.6× for 9 seconds"},
+                new String[]{"2.2倍，持续3秒", "2.4倍，持续6秒", "2.6倍，持续9秒"});
+        language.add("enchantment.confluence.soul_resonance.desc", "After collecting a soul, critical damage becomes 2.2/2.4/2.6× for 3/6/9 seconds.", "获取灵魂后3/6/9秒内，暴击伤害提高至2.2/2.4/2.6倍。");
         language.add("enchantment.confluence.soul_siphon", "Soul Siphon", "灵魂虹吸");
-        language.add("enchantment.confluence.soul_siphon.desc", "Hitting enemies increases the soul gain chance by 3%/5%/8%", "击中敌人提升3%/5%/8%灵魂获取概率");
+        enchantmentLevels(language, "soul_siphon",
+                "For 5 seconds after hitting an enemy, {0}% chance to gain 1 extra soul when collecting a soul.",
+                "命中敌人后5秒内，收集灵魂时有{0}%概率额外获得1点灵魂。",
+                "3", "5", "8");
+        language.add("enchantment.confluence.soul_siphon.desc", "For 5 seconds after hitting an enemy, 3%/5%/8% chance to gain 1 extra soul when collecting a soul.", "命中敌人后5秒内，收集灵魂时有3%/5%/8%概率额外获得1点灵魂。");
         language.add("enchantment.confluence.speed_synergy", "Speed Synergy", "速度协同");
-        language.add("enchantment.confluence.speed_synergy.desc", "20% movement speed for 1/2/3 seconds after using an artifact", "使用法器后1/2/3秒内提升20%移速");
+        enchantmentLevels(language, "speed_synergy",
+                "Grants +20% movement speed for {0} seconds after using an artifact.",
+                "使用法器后{0}秒内移动速度提高20%。",
+                "1", "2", "3");
+        language.add("enchantment.confluence.speed_synergy.desc", "Grants +20% movement speed for 1/2/3 seconds after using an artifact.", "使用法器后1/2/3秒内移动速度提高20%。");
         language.add("enchantment.confluence.spell_desperation", "Spell Desperation", "逆魔狂暴");
-        language.add("enchantment.confluence.spell_desperation.desc", "The lower the remaining mana ratio, the higher the attack", "剩余魔力比值越低攻击力越高");
+        enchantmentLevels(language, "spell_desperation",
+                "Increases magic damage based on missing mana: up to +{0}% at empty mana and +0% at full mana (linear).",
+                "魔法伤害随已消耗魔力比例提高：魔力耗尽时提高{0}%，满魔力时不提高（线性变化）。",
+                "50", "100");
+        language.add("enchantment.confluence.spell_desperation.desc", "Increases magic damage based on missing mana: up to +50%/+100% at empty mana and +0% at full mana (linear).", "魔法伤害随已消耗魔力比例提高：魔力耗尽时提高50%/100%，满魔力时不提高（线性变化）。");
         language.add("enchantment.confluence.stun", "Stun", "眩晕");
-        language.add("enchantment.confluence.stun.desc", "5%/10%/15% chance to stun the enemy for 2 seconds, the enemy cannot be stunned again within 10 seconds", "5%/10%/15%概率在攻击敌人时让敌人眩晕2秒（眩晕后10秒不可再被眩晕）");
+        enchantmentLevels(language, "stun",
+                "{0}% chance on hit to stun the enemy for 2 seconds; the enemy cannot be stunned again for 10 seconds (hostile mobs only, bosses immune).",
+                "攻击命中时有{0}%概率使敌人眩晕2秒，之后10秒内无法再次被眩晕（仅对敌对生物有效，Boss免疫）。",
+                "5", "10", "15");
+        language.add("enchantment.confluence.stun.desc", "5%/10%/15% chance on hit to stun the enemy for 2 seconds; the enemy cannot be stunned again for 10 seconds (hostile mobs only, bosses immune).", "攻击命中时有5%/10%/15%概率使敌人眩晕2秒，之后10秒内无法再次被眩晕（仅对敌对生物有效，Boss免疫）。");
         language.add("enchantment.confluence.summoner_pact", "Summoner's Pact", "召唤师契约");
-        language.add("enchantment.confluence.summoner_pact.desc", "Increases minion capacity", "提高仆从容量");
+        enchantmentLevels(language, "summoner_pact",
+                "Increases minion capacity by {0}.",
+                "仆从容量增加{0}。",
+                "1", "1.5", "2");
+        language.add("enchantment.confluence.summoner_pact.desc", "Increases minion capacity by 1/1.5/2.", "仆从容量增加1/1.5/2。");
         language.add("enchantment.confluence.super_charge", "Super Charge", "超级蓄力");
-        language.add("enchantment.confluence.super_charge.desc", "Fully charged shots deal 20%/40%/60% more damage", "蓄力完毕的射击提升20%/40%/60%伤害");
+        enchantmentLevels(language, "super_charge",
+                "Fully charged shots deal {0}% more damage.",
+                "满蓄力射击的伤害提高{0}%。",
+                "20", "40", "60");
+        language.add("enchantment.confluence.super_charge.desc", "Fully charged shots deal 20%/40%/60% more damage.", "满蓄力射击的伤害提高20%/40%/60%。");
         language.add("enchantment.confluence.surprise_gift", "Surprise Gift", "惊喜礼物");
-        language.add("enchantment.confluence.surprise_gift.desc", "Using a healing potion randomly grants a heart, a mana star, experience, or 1 soul", "使用治疗药水随机生成红心/魔力星/经验值，或获得1点灵魂");
+        enchantmentLevels(language, "surprise_gift",
+                "Using a healing potion grants one random reward: a Heart, a Mana Star, 10-24 experience points, or 1 soul (1 mana when not in soul mode).",
+                "使用治疗药水时随机获得以下之一：红心、魔力星、10~24点经验、1点灵魂（非灵魂模式时为1点魔力）。",
+                1);
+        language.add("enchantment.confluence.surprise_gift.desc", "Using a healing potion grants one random reward: a Heart, a Mana Star, 10-24 experience points, or 1 soul (1 mana when not in soul mode).", "使用治疗药水时随机获得以下之一：红心、魔力星、10~24点经验、1点灵魂（非灵魂模式时为1点魔力）。");
         language.add("enchantment.confluence.vigorous", "Vigorous", "精力充沛");
-        language.add("enchantment.confluence.vigorous.desc", "Jumping, sprinting or vertical movement grants 1 stack per 7 blocks, up to 15 stacks, each stack grants the next attack +10%", "跳跃、冲刺或纵向移动每7格叠加1层精力充沛，至多15层，每层使下一次攻击额外提高10%");
+        enchantmentLevels(language, "vigorous",
+                "Gain 1 stack for every 14 blocks moved (max 15 stacks); the next attack consumes all stacks and gains +10% damage per stack (up to +150%).",
+                "移动每累计14格获得1层（至多15层）；下一次攻击消耗全部层数，每层使该次伤害提高10%（最高+150%）。",
+                3);
+        language.add("enchantment.confluence.vigorous.desc", "Gain 1 stack for every 14 blocks moved (max 15 stacks); the next attack consumes all stacks and gains +10% damage per stack (up to +150%).", "移动每累计14格获得1层（至多15层）；下一次攻击消耗全部层数，每层使该次伤害提高10%（最高+150%）。");
         language.add("enchantment.confluence.void_strike", "Void Strike", "虚空强袭");
-        language.add("enchantment.confluence.void_strike.desc", "Applies Void Strike: damage taken ramps from 3%/6%/9% to 15%/30%/50% over 5 seconds", "给予目标虚空强袭：5秒内受到的伤害逐渐增加，从3%/6%/9%提升至15%/30%/50%");
+        enchantmentLevels(language, "void_strike",
+                "Applies Void Strike for 5 seconds: damage taken increases linearly from {0}.",
+                "给予目标5秒虚空强袭：期间受到的伤害从{0}。",
+                new String[]{"3% to 15%", "6% to 30%", "9% to 50%"},
+                new String[]{"3%线性提升至15%", "6%线性提升至30%", "9%线性提升至50%"});
+        language.add("enchantment.confluence.void_strike.desc", "Applies Void Strike for 5 seconds: damage taken increases linearly from 3%/6%/9% to 15%/30%/50%.", "给予目标5秒虚空强袭：期间受到的伤害从3%/6%/9%线性提升至15%/30%/50%。");
         language.add("enchantment.confluence.whip_sweep", "Whip Sweep", "横扫之鞭");
-        language.add("enchantment.confluence.whip_sweep.desc", "Chance to deal a wide area of damage", "概率造成大范围伤害");
+        enchantmentLevels(language, "whip_sweep",
+                "Each whip swing has a 20% chance to become a sweeping arc: hit radius +0.5 blocks and damage +20% × level.",
+                "每次挥鞭有20%概率改为横扫轨迹：命中半径增加0.5格，伤害提高20%×等级。",
+                1);
+        language.add("enchantment.confluence.whip_sweep.desc", "Each whip swing has a 20% chance to become a sweeping arc: hit radius +0.5 blocks and damage +20% × level.", "每次挥鞭有20%概率改为横扫轨迹：命中半径增加0.5格，伤害提高20%×等级。");
         language.add("lore.confluence.meteor_diary", "It's a very thin book, but it seems to have a faint glow.", "很薄的书，但似乎有些荧荧微光。");
         language.add("lore.confluence.mysterious_note.handwriting_0", "✒Rushed handwriting", "✒潦草的笔迹");
         language.add("lore.confluence.mysterious_note.handwriting_1", "✒Neat handwriting", "✒工整的笔迹");
@@ -499,8 +629,23 @@ public final class TooltipLanguageSubProvider {
     /// 通用 .desc 供其他模组和超出常规等级的附魔使用。
     private static void enchantmentLevels(TranslationConsumer language, String id, String english, String chinese, String... values) {
         for (int i = 0; i < values.length; i++) {
-            language.add("enchantment.confluence." + id + ".desc." + (i + 1),
-                    english.replace("{0}", values[i]), chinese.replace("{0}", values[i]));
+            addEnchantmentLevel(language, id, i + 1, english.replace("{0}", values[i]), chinese.replace("{0}", values[i]));
         }
+    }
+
+    private static void enchantmentLevels(TranslationConsumer language, String id, String english, String chinese, String[] englishValues, String[] chineseValues) {
+        for (int i = 0; i < englishValues.length; i++) {
+            addEnchantmentLevel(language, id, i + 1, english.replace("{0}", englishValues[i]), chinese.replace("{0}", chineseValues[i]));
+        }
+    }
+
+    private static void enchantmentLevels(TranslationConsumer language, String id, String english, String chinese, int maxLevel) {
+        for (int i = 1; i <= maxLevel; i++) {
+            addEnchantmentLevel(language, id, i, english, chinese);
+        }
+    }
+
+    private static void addEnchantmentLevel(TranslationConsumer language, String id, int level, String english, String chinese) {
+        language.add("enchantment.confluence." + id + ".desc." + level, english, chinese);
     }
 }

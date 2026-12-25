@@ -252,6 +252,13 @@ public final class LivingEntityEvents {
             return;
         }
 
+        // 叶绿面具套装：所受伤害降低 5%（无视无敌帧的伤害不受影响）。
+        if (living instanceof ServerPlayer serverPlayer
+                && ModArmorBonus.hasType(serverPlayer, ModArmorBonus.CHLOROPHYTE$PROTECTION)
+                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setAmount(event.getAmount() * 0.95F);
+        }
+
         /// 附魔：虚空强袭增伤、偏转闪避投射物、舍己为人治疗队友
         event.setAmount(EnchantmentBehaviors.incomingDamage(event, living, event.getAmount()));
 
@@ -358,6 +365,8 @@ public final class LivingEntityEvents {
             /// 附魔：眩晕 / 灵魂虹吸 / 虚空强袭 / 回击
             EnchantmentBehaviors.afterAttack(player, victim, damageSource, event.getOriginalDamage());
         }
+        // 叶绿套装：叶状水晶的第二发由敌怪（或 PvP 中的玩家）受伤触发。
+        ModArmorBonus.onChlorophyteDamage(level, victim, damageSource, amount);
 
         InfoData.post(level, amount, attacker, victim, damageSource);
     }

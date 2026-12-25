@@ -567,6 +567,8 @@ public final class PlayerEvents {
             PlayerUtils.flushPrimitiveValueData(player);
             /// 禁戒套装穿上/脱下时同步「禁戒标记」实体。
             ModArmorBonus.updateForbiddenSign(player);
+            // 叶绿套装穿上/脱下时同步「叶状水晶」实体。
+            ModArmorBonus.updateChlorophyteLeaf(player);
         }
     }
 

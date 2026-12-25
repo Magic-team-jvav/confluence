@@ -655,6 +655,19 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
                 " /  ",
                 "/   "
         )));
+        // 镐斧
+        hardmodeAnvil(recipeOutput, PickaxeAxeItems.PICKAXE_AXE.toStack(), ShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED),
+                'e', AmountIngredient.of(3, ModTags.Items.INGOTS_HALLOWED),
+                'b', Ingredient.of(MaterialItems.SOUL_OF_SIGHT),
+                'c', Ingredient.of(MaterialItems.SOUL_OF_MIGHT),
+                'd', Ingredient.of(MaterialItems.SOUL_OF_FRIGHT)
+        ), List.of(
+                "eebc",
+                "  ed",
+                " a a",
+                "a   "
+        )));
         // 神圣套（a=神圣锭x1，b=神圣锭x2，c=神圣锭x3，各部件总计 12/12/12/12/24/10/8）
         hardmodeAnvil(recipeOutput, ArmorItems.HALLOWED_HEADGEAR.toStack(), ShapedRecipePattern.of(Map.of(
                 'c', AmountIngredient.of(3, ModTags.Items.INGOTS_HALLOWED)
@@ -705,6 +718,55 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
                 "b  b"
         )));
         // 叶绿
+        // 叶绿套（与神圣套同模板，召唤头对应神圣兜帽）
+        hardmodeAnvil(recipeOutput, ArmorItems.CHLOROPHYTE_HEADGEAR.toStack(), ShapedRecipePattern.of(Map.of(
+                'c', AmountIngredient.of(3, ModTags.Items.INGOTS_CHLOROPHYTE)
+        ), List.of(
+                "  c",
+                "ccc"
+        )));
+        hardmodeAnvil(recipeOutput, ArmorItems.CHLOROPHYTE_HELMET.toStack(), ShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_CHLOROPHYTE),
+                'c', AmountIngredient.of(3, ModTags.Items.INGOTS_CHLOROPHYTE)
+        ), List.of(
+                " cbc",
+                "b  b"
+        )));
+        hardmodeAnvil(recipeOutput, ArmorItems.CHLOROPHYTE_MASK.toStack(), ShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_CHLOROPHYTE)
+        ), List.of(
+                " bbb",
+                "b  b",
+                "   b"
+        )));
+        hardmodeAnvil(recipeOutput, ArmorItems.CHLOROPHYTE_VISOR.toStack(), ShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_CHLOROPHYTE)
+        ), List.of(
+                "  b ",
+                " bbb",
+                "b  b"
+        )));
+        hardmodeAnvil(recipeOutput, ArmorItems.CHLOROPHYTE_CHESTPLATE.toStack(), ShapedRecipePattern.of(Map.of(
+                'c', AmountIngredient.of(3, ModTags.Items.INGOTS_CHLOROPHYTE)
+        ), List.of(
+                "c  c",
+                "ccc ",
+                "ccc "
+        )));
+        hardmodeAnvil(recipeOutput, ArmorItems.CHLOROPHYTE_LEGGINGS.toStack(), ShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(1, ModTags.Items.INGOTS_CHLOROPHYTE),
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_CHLOROPHYTE)
+        ), List.of(
+                "aba ",
+                "a  a",
+                "b  b"
+        )));
+        hardmodeAnvil(recipeOutput, ArmorItems.CHLOROPHYTE_BOOTS.toStack(), ShapedRecipePattern.of(Map.of(
+                'b', AmountIngredient.of(2, ModTags.Items.INGOTS_CHLOROPHYTE)
+        ), List.of(
+                "b  b",
+                "b  b"
+        )));
         hardmodeAnvil(recipeOutput, HoeShovelItems.CHLOROPHYTE_HOE_SHOVEL.toStack(), ShapedRecipePattern.of(Map.of(
                 'a', AmountIngredient.of(2, ModTags.Items.INGOTS_CHLOROPHYTE),
                 '/', Ingredient.of(MaterialItems.PEARLWOOD_STICK)

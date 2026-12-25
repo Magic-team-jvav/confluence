@@ -6,6 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -41,6 +42,8 @@ import org.confluence.mod.api.event.player.GetArmorSetBonusDataEvent;
 import org.confluence.mod.api.event.player.RegisterArmorSetBonusEvent;
 import org.confluence.mod.common.attachment.ManaStorage;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
+import org.confluence.mod.common.entity.projectile.CrystalLeafEntity;
+import org.confluence.mod.common.entity.projectile.CrystalLeafShot;
 import org.confluence.mod.common.entity.projectile.FlowerPetalProjectile;
 import org.confluence.mod.common.entity.projectile.ForbiddenDustBeamEntity;
 import org.confluence.mod.common.entity.projectile.ForbiddenSignEntity;
@@ -98,6 +101,10 @@ public final class ModArmorBonus {
     public static final ValueType.UnitType TITANIUM$SHARDS = ValueType.UnitType.of(Confluence.asResource("titanium_shards"));
     /// 神圣盔甲套装：命中敌怪时给予神圣防护，闪避下一次伤害。
     public static final ValueType.UnitType HALLOWED$PROTECTION = ValueType.UnitType.of(Confluence.asResource("hallowed_protection"));
+    /// 叶绿盔甲套装：召唤叶状水晶并触发额外效果。
+    public static final ValueType.UnitType CHLOROPHYTE$CRYSTAL_LEAF = ValueType.UnitType.of(Confluence.asResource("chlorophyte_crystal_leaf"));
+    /// 叶绿面具套装：所受伤害降低 5%。
+    public static final ValueType.UnitType CHLOROPHYTE$PROTECTION = ValueType.UnitType.of(Confluence.asResource("chlorophyte_protection"));
     public static final ValueType.UnitType LAVA$IMMUNE = ValueType.UnitType.of(Confluence.asResource("lava_immune"));
     public static final ValueType.IntegerType DURABILITY$REPAIR$AMOUNT$PER$SECOND$IN$LAVA = ValueType.IntegerType.of(Confluence.asResource("durability_repair_amount_per_second_in_lava"), IntegerValue.GET_MAX, 0);
     public static final ValueType.IntegerType FORTUNE = ValueType.IntegerType.of(Confluence.asResource("fortune"), AS_ENCHANTMENT_INT_CR, 0);
@@ -130,6 +137,9 @@ public final class ModArmorBonus {
     private static final String WOLF_BUFF_END = "confluence.wolf_buff_end";
     private static final ResourceLocation WOLF_ATTACK_ID = Confluence.asResource("wolf_pack_attack");
     private static final ResourceLocation WOLF_SPEED_ID = Confluence.asResource("wolf_pack_speed");
+    /// 叶状水晶的第二发索敌半径。
+    private static final double CHLOROPHYTE_LEAF_SECONDARY_RANGE = 90.0;
+    private static final WeaponTargeting CHLOROPHYTE_TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
 
     /// 起跳时刻（世界时间）与「跳跃后 3 秒」的窗口刻数。
     public static final String LAST_JUMP_TAG = "confluence.armor_last_jump";
@@ -337,6 +347,18 @@ public final class ModArmorBonus {
             key.unit(HALLOWED$PROTECTION);
             key.entry(TCItems.ATTRIBUTES, AttributeModifiersValue.simple(ConfluenceMagicLib.MINION_CAPACITY, key.id, 2, AttributeModifier.Operation.ADD_VALUE));
         });
+        // 叶绿套装：四套头部共用叶状水晶；面具额外 5% 减伤，面罩额外 +2 仆从上限。
+        Consumer<ArmorSetBonusKey> chlorophyteSet = key -> key.unit(CHLOROPHYTE$CRYSTAL_LEAF);
+        register("chlorophyte_mask_set", 2, CHLOROPHYTE_MASK, CHLOROPHYTE_CHESTPLATE, CHLOROPHYTE_LEGGINGS, CHLOROPHYTE_BOOTS, key -> {
+            key.unit(CHLOROPHYTE$CRYSTAL_LEAF);
+            key.unit(CHLOROPHYTE$PROTECTION);
+        });
+        register("chlorophyte_helmet_set", 1, CHLOROPHYTE_HELMET, CHLOROPHYTE_CHESTPLATE, CHLOROPHYTE_LEGGINGS, CHLOROPHYTE_BOOTS, chlorophyteSet);
+        register("chlorophyte_headgear_set", 1, CHLOROPHYTE_HEADGEAR, CHLOROPHYTE_CHESTPLATE, CHLOROPHYTE_LEGGINGS, CHLOROPHYTE_BOOTS, chlorophyteSet);
+        register("chlorophyte_visor_set", 2, CHLOROPHYTE_VISOR, CHLOROPHYTE_CHESTPLATE, CHLOROPHYTE_LEGGINGS, CHLOROPHYTE_BOOTS, key -> {
+            key.unit(CHLOROPHYTE$CRYSTAL_LEAF);
+            key.entry(TCItems.ATTRIBUTES, AttributeModifiersValue.simple(ConfluenceMagicLib.MINION_CAPACITY, key.id, 2, AttributeModifier.Operation.ADD_VALUE));
+        });
         CRYSTAL_ASSASSIN_SET = register("crystal_assassin_set", 2, CRYSTAL_ASSASSIN_HELMET, CRYSTAL_ASSASSIN_CHESTPLATE, CRYSTAL_ASSASSIN_LEGGINGS, CRYSTAL_ASSASSIN_BOOTS, key -> {
             key.entry(TCItems.ATTRIBUTES, AttributeModifiersValue.builder()
                     .add(LibAttributes.getAttackDamage(), key.id, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
@@ -527,6 +549,38 @@ public final class ModArmorBonus {
             if (signs.isEmpty()) player.level().addFreshEntity(new ForbiddenSignEntity(player));
         } else {
             for (ForbiddenSignEntity sign : signs) sign.discard();
+        }
+    }
+
+    /// 维持叶状水晶：套装生效时保证身边有一个水晶，失效时清理掉。
+    public static void updateChlorophyteLeaf(ServerPlayer player) {
+        List<CrystalLeafEntity> leaves = player.level().getEntitiesOfClass(CrystalLeafEntity.class,
+                player.getBoundingBox().inflate(8.0), leaf -> leaf.isOwnedBy(player));
+        if (hasType(player, CHLOROPHYTE$CRYSTAL_LEAF)) {
+            if (leaves.isEmpty()) player.level().addFreshEntity(new CrystalLeafEntity(player));
+        } else {
+            for (CrystalLeafEntity leaf : leaves) leaf.discard();
+        }
+    }
+
+    /// 叶绿套装：敌怪或（PvP 中）玩家在叶状水晶 90 格内受伤时，让水晶补射一发。
+    public static void onChlorophyteDamage(ServerLevel level, LivingEntity victim, DamageSource damageSource, float amount) {
+        if (amount <= 0.0F || damageSource.getDirectEntity() instanceof CrystalLeafShot) return;
+        if (victim instanceof Player player && (player.isCreative() || player.isSpectator())) return;
+        for (ServerPlayer player : level.players()) {
+            if (player == victim || !player.isAlive() || !hasType(player, CHLOROPHYTE$CRYSTAL_LEAF)) continue;
+            boolean validTarget = victim instanceof Player
+                    ? LibEntityUtils.canHit(player, victim)
+                    : CHLOROPHYTE_TARGETING.canAcquire(player, victim);
+            if (!validTarget) continue;
+            List<CrystalLeafEntity> leaves = level.getEntitiesOfClass(CrystalLeafEntity.class,
+                    player.getBoundingBox().inflate(8.0), leaf -> leaf.isOwnedBy(player));
+            if (leaves.isEmpty()) continue;
+            CrystalLeafEntity leaf = leaves.getFirst();
+            if (leaf.getCrystalCenter().distanceToSqr(victim.getBoundingBox().getCenter()) > CHLOROPHYTE_LEAF_SECONDARY_RANGE * CHLOROPHYTE_LEAF_SECONDARY_RANGE) {
+                continue;
+            }
+            leaf.trySecondaryShot(victim);
         }
     }
 

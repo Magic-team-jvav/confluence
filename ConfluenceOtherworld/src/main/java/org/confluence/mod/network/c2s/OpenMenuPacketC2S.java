@@ -35,6 +35,7 @@ public record OpenMenuPacketC2S(byte menuId, ItemStack stack) implements IPortPa
     public static final byte MAID_TRADE_MENU = 1;
     public static final byte DYE_VAT_MENU = 3;
     public static final byte DYE_MIX_MENU = 4;
+    public static final byte HOUSE_SELECTION = 5;
     private static final Object2ObjectMap<Byte, Tuple<MenuConstructor, Component>> MENU_TYPES = Util.make(new Object2ObjectOpenHashMap<>(), map -> {
         map.put(EXTRA_INVENTORY, new Tuple<>((containerId, playerInventory, player) -> new ExtraInventoryMenu(containerId, playerInventory), Component.empty()));
 //        map.put(MAID_TRADE_MENU, new Tuple<>((containerId, playerInventory, player) -> new NPCTradesForgeMenu(containerId, playerInventory), Component.translatable("title.confluence.touhoulittlemaid")));
@@ -68,12 +69,15 @@ public record OpenMenuPacketC2S(byte menuId, ItemStack stack) implements IPortPa
 
     @Override
     public void work(ServerPlayer player) {
+        if (menuId == HOUSE_SELECTION) {
+            PortPacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
+            return;
+        }
         Tuple<MenuConstructor, Component> tuple = MENU_TYPES.get(menuId);
         if (tuple != null) {
             ItemStack itemStack = player.isCreative() ? stack : player.containerMenu.getCarried();
             player.containerMenu.setCarried(ItemStack.EMPTY);
             player.openMenu(new SimpleMenuProvider(tuple.getA(), tuple.getB()));
-            PortPacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
             if (!itemStack.isEmpty()) {
                 player.containerMenu.setCarried(itemStack);
                 NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new SPacketGrabbedItem(itemStack));

@@ -9,6 +9,7 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.confluence.lib.util.LibRenderUtils;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.client.effect.SharedMeshes;
 import org.confluence.mod.common.entity.boss.DukeFishron;
 
 public class DukeFishronSkyRenderer {
@@ -41,7 +42,7 @@ public class DukeFishronSkyRenderer {
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
         try {
-            ClientBiomeEffectSystem.drawCubemap(event, SKY, alpha, CUBE_HALF_SIZE);
+            SharedMeshes.drawSkyCube(event, SKY, alpha, CUBE_HALF_SIZE);
         } finally {
             RenderSystem.depthMask(depthMask);
             if (cull) RenderSystem.enableCull();

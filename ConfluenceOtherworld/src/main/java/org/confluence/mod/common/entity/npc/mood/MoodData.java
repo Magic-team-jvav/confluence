@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
@@ -21,20 +22,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/// 每个 NPC 的邻居与群系偏好由同一份 data/confluence/npc/moods/<npc>.json 提供。
+/// 每个 NPC 的邻居、群系偏好与人口规则由同一份 data/confluence/npc/moods/<npc>.json 提供。
 public final class MoodData {
     private static volatile Map<EntityType<?>, Preferences> preferences = Map.of();
 
     private MoodData() {}
 
     public static Map<EntityType<?>, Mood> getMoodsFor(EntityType<?> npcType) {
-        Preferences entry = preferences.get(npcType);
-        return entry == null ? Map.of() : entry.neighbors();
+        return getPreferences(npcType).neighbors();
     }
 
     public static List<BiomeEntry> getBiomeMoodsFor(EntityType<?> npcType) {
-        Preferences entry = preferences.get(npcType);
-        return entry == null ? List.of() : entry.biomes();
+        return getPreferences(npcType).biomes();
+    }
+
+    static Preferences getPreferences(EntityType<?> npcType) {
+        return preferences.getOrDefault(npcType, Preferences.DEFAULT);
     }
 
     public record Entry(Mood mood, EntityType<?> target) {
@@ -51,14 +54,34 @@ public final class MoodData {
         ).apply(b, BiomeEntry::new));
     }
 
-    public record Profile(List<Entry> neighbors, List<BiomeEntry> biomes) {
-        public static final Codec<Profile> CODEC = RecordCodecBuilder.create(b -> b.group(
-                Entry.CODEC.listOf().optionalFieldOf("neighbors", List.of()).forGetter(Profile::neighbors),
-                BiomeEntry.CODEC.listOf().optionalFieldOf("biomes", List.of()).forGetter(Profile::biomes)
-        ).apply(b, Profile::new));
+    /// 近邻或远邻任一组达到最低人数即可。评分人数上限只影响邻居偏好，拥挤程度仍按全部近邻计算。
+    public record Population(int minimumNeighbors, int maxScoredNeighbors, int solitudeBonus,
+                             int crowdingPenalty) {
+        public static final Population DEFAULT = new Population(0, Integer.MAX_VALUE, 5, 5);
+        public static final Codec<Population> CODEC = RecordCodecBuilder.create(b -> b.group(
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("minimum_neighbors", DEFAULT.minimumNeighbors()).forGetter(Population::minimumNeighbors),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("max_scored_neighbors", DEFAULT.maxScoredNeighbors()).forGetter(Population::maxScoredNeighbors),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("solitude_bonus", DEFAULT.solitudeBonus()).forGetter(Population::solitudeBonus),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("crowding_penalty", DEFAULT.crowdingPenalty()).forGetter(Population::crowdingPenalty)
+        ).apply(b, Population::new));
     }
 
-    private record Preferences(Map<EntityType<?>, Mood> neighbors, List<BiomeEntry> biomes) {}
+    public record Profile(List<Entry> neighbors, List<BiomeEntry> biomes, Population population) {
+        public static final Codec<Profile> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Entry.CODEC.listOf().optionalFieldOf("neighbors", List.of()).forGetter(Profile::neighbors),
+                BiomeEntry.CODEC.listOf().optionalFieldOf("biomes", List.of()).forGetter(Profile::biomes),
+                Population.CODEC.optionalFieldOf("population", Population.DEFAULT).forGetter(Profile::population)
+        ).apply(b, Profile::new));
+
+        public Profile(List<Entry> neighbors, List<BiomeEntry> biomes) {
+            this(neighbors, biomes, Population.DEFAULT);
+        }
+    }
+
+    record Preferences(Map<EntityType<?>, Mood> neighbors, List<BiomeEntry> biomes,
+                       Population population) {
+        private static final Preferences DEFAULT = new Preferences(Map.of(), List.of(), Population.DEFAULT);
+    }
 
     public static final class Loader extends SimpleJsonResourceReloadListener {
         public Loader() {
@@ -89,7 +112,7 @@ public final class MoodData {
                         errors.add("Cannot load NPC mood " + npcId + ": duplicate target " + BuiltInRegistries.ENTITY_TYPE.getKey(entry.target()));
                     }
                 }
-                loaded.put(type, new Preferences(Map.copyOf(neighbors), List.copyOf(profile.biomes())));
+                loaded.put(type, new Preferences(Map.copyOf(neighbors), List.copyOf(profile.biomes()), profile.population()));
             }
             if (!errors.isEmpty()) {
                 errors.forEach(Confluence.LOGGER::error);

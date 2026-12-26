@@ -68,7 +68,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(NpcEntities.TAX_COLLECTOR, builder -> builder.order(2200).rarity(5).background(SNOW).filters(FilterEntry.SNOW))
                 .add(NpcEntities.CYBORG, builder -> builder.order(2300).rarity(3).background(SNOW).filters(FilterEntry.SNOW))
                 .add(NpcEntities.PARTY_GIRL, builder -> builder.order(2400).rarity(4).background(THE_HALLOW).filters(FilterEntry.THE_HALLOW))
-                // 公主.add(NpcEntities.PRINCESS, builder -> builder.order(2500).rarity(5).background(THE_HALLOW).filters(FilterEntry.THE_HALLOW))
+                .add(NpcEntities.PRINCESS, builder -> builder.order(2500).rarity(5).background(THE_HALLOW).filters(FilterEntry.THE_HALLOW))
                 // 宠物.add(NpcEntities.TOWN_CAT, builder -> builder.order(2700).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
                 // 城镇狗狗.add(NpcEntities.TOWN_DOG, builder -> builder.order(2800).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
                 // 城镇兔兔.add(NpcEntities.TOWN_BUNNY, builder -> builder.order(2900).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))

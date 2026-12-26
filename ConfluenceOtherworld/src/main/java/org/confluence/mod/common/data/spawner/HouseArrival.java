@@ -41,7 +41,7 @@ public record HouseArrival(House house, BlockPos position) {
         npc.setHouse(house);
     }
 
-    private static Optional<BlockPos> findHouseSpawnLocation(ServerLevel level, House house, BaseNPC npc) {
+    public static Optional<BlockPos> findHouseSpawnLocation(ServerLevel level, House house, BaseNPC npc) {
         for (BlockPos candidate : BlockPos.betweenClosed(house.min(), house.max())) {
             if (house.contains(candidate.above()) && NPCSpawner.isSafeSpawnLocation(level, candidate, npc)) {
                 return Optional.of(candidate.immutable());

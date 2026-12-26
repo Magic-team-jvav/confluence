@@ -15,6 +15,8 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.monster.slime.WeatherSlime;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.block.TorchBlocks;
+import org.confluence.mod.common.init.item.ConsumableItems;
+import org.confluence.mod.common.item.common.GlowstickItem;
 import org.mesdag.opallight.impl.OpalDataProvider;
 import org.mesdag.opallight.light.color.OpalColor;
 import org.mesdag.opallight.light.data.DynamicLightDefinition;
@@ -22,6 +24,7 @@ import org.mesdag.opallight.light.data.LightDataLoader;
 import org.mesdag.opallight.light.data.LightStatePredicate;
 import org.mesdag.portlib.registries.PortDeferredBlock;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -88,6 +91,7 @@ public final class ModOpalDataProvider extends OpalDataProvider {
         items();
         creatures();
         phaseblades();
+        glowsticks();
         effects();
         particles();
     }
@@ -287,6 +291,29 @@ public final class ModOpalDataProvider extends OpalDataProvider {
                 DynamicLightDefinition definition = projectileDefinition(group[i], PHASE_RGB[i]);
                 add(bladeProjectile, definition);
                 add(saberProjectile, definition);
+            }
+        }
+    }
+
+    /// 物品与投出的棒共用光色，射弹按同步的物品栈匹配。
+    private void glowsticks() {
+        EntityType<?> projectile = entity("glowstick");
+        for (var item : ConsumableItems.ITEMS.getEntries()) {
+            if (!(item.get() instanceof GlowstickItem stick)) continue;
+            GlowstickItem.Kind kind = stick.kind;
+            if (kind == GlowstickItem.Kind.RAINBOW) {
+                List<OpalColor> colors = new ArrayList<>();
+                for (int i = 0; i < 6; i++) {
+                    colors.add(OpalColor.of(GlowstickItem.rainbowColor(i * GlowstickItem.RAINBOW_PERIOD / 6.0F)));
+                }
+                var pattern = new LightDataLoader.CyclePattern(colors, GlowstickItem.RAINBOW_PERIOD, 2);
+                add(stick, new DynamicLightDefinition(colors.get(0), kind.brightness, Optional.of(pattern), Optional.empty()));
+                add(projectile, new DynamicLightDefinition(colors.get(0), kind.brightness, Optional.of(pattern), Optional.empty(),
+                        Optional.empty(), Optional.of(projectileItemState(stick))));
+            } else {
+                OpalColor color = OpalColor.of(kind.color);
+                add(stick, color, kind.brightness);
+                add(projectile, stateDefinition(color, kind.brightness, null, projectileItemState(stick)));
             }
         }
     }

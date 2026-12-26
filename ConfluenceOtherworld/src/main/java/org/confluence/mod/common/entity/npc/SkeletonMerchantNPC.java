@@ -14,7 +14,6 @@ import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
-import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -29,7 +28,7 @@ public class SkeletonMerchantNPC extends BaseNPC {
     public static void trySpawnNearby(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         var type = NpcEntities.SKELETON_MERCHANT.get();
-        if (!RescueEncounter.isUndergroundVisitorArea(player) || !DevelopmentSpawnPolicy.allowsAutomaticSpawn(type)
+        if (!RescueEncounter.isUndergroundVisitorArea(player)
                 || NPCSpawner.INSTANCE.isNpcAlreadyPresent(level, player.blockPosition(), type)
                 || player.getRandom().nextInt(8) != 0) return;
         SkeletonMerchantNPC merchant = type.create(level);

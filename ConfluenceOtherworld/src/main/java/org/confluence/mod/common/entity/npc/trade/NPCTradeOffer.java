@@ -45,6 +45,15 @@ public record NPCTradeOffer(ItemStack stack, List<ItemStack> costs, TradeConditi
         return costs.stream().map(ItemStack::copy).toList();
     }
 
+    public boolean sameGoods(NPCTradeOffer other) {
+        if (!ItemStack.matches(stack, other.stack) || costs.size() != other.costs.size())
+            return false;
+        for (int i = 0; i < costs.size(); i++) {
+            if (!ItemStack.matches(costs.get(i), other.costs.get(i))) return false;
+        }
+        return true;
+    }
+
     public boolean isAvailable(ServerPlayer player, BaseNPC npc) {
         return condition.test(player, npc);
     }

@@ -19,14 +19,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.confluence.mod.Confluence;
+import org.confluence.mod.client.effect.AbstractBufferManager.StaticMesh;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.handler.DestroyerShellEffectHandler;
 import org.confluence.mod.common.entity.boss.DestroyerPart;
 import org.confluence.mod.common.entity.boss.TheDestroyer;
-import org.joml.Matrix4f;
-import org.joml.Matrix4x3f;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import org.joml.*;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
 import org.mesdag.particlestorm.api.geckolib.RegisterLocatorPreTransformerEvent;
 import org.mesdag.particlestorm.mixed.IPSEntity;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
@@ -36,6 +36,7 @@ import software.bernie.geckolib.cache.object.*;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.util.RenderUtils;
 
+import java.lang.Math;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -121,7 +122,7 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
                 var batch = PHASE1_GLOW_TEXTURE.equals(texture) ? PHASE1_GLOW_BATCH : GLOW_BATCH;
                 activeMask = glowMask(texture);
                 MeshKey solidKey = meshKey;
-                Mesh solidMesh = cachedMesh;
+                StaticMesh solidMesh = cachedMesh;
                 Matrix4f solidAnchor = meshAnchor;
                 int solidLight = meshLight;
                 List<MeshPiece> solidPieces = new ArrayList<>(meshPieces);
@@ -134,7 +135,7 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
                 try {
                     super.render(poses, entity, model, type, batch, buffer, partialTick, light, overlay);
                     if (meshKey != null && meshAnchor != null) {
-                        Mesh mesh = cachedMesh;
+                        StaticMesh mesh = cachedMesh;
                         if (mesh == null && !meshPieces.isEmpty()) {
                             mesh = uploadMesh(meshPieces, meshAnchor);
                             MESHES.put(meshKey, mesh);
@@ -192,79 +193,67 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
 
     private record MeshPiece(BoneMesh mesh, Matrix4f pose) {}
 
-    private record Mesh(VertexBuffer buffer) {}
-
     private record Draw(Matrix4f pose, int light) {}
 
-    private static final Map<MeshKey, Mesh> MESHES = new HashMap<>();
-    private static final Map<RenderType, Map<Mesh, List<Draw>>> DRAWS = new HashMap<>();
-    private static final Map<RenderType, Map<Mesh, List<Draw>>> GLOW_DRAWS = new HashMap<>();
+    private static final Map<MeshKey, StaticMesh> MESHES = new HashMap<>();
+    private static final Map<RenderType, Map<StaticMesh, List<Draw>>> DRAWS = new HashMap<>();
+    private static final Map<RenderType, Map<StaticMesh, List<Draw>>> GLOW_DRAWS = new HashMap<>();
     private MeshKey meshKey;
-    private Mesh cachedMesh;
+    private StaticMesh cachedMesh;
     private Matrix4f meshAnchor;
     private int meshLight;
     private final List<MeshPiece> meshPieces = new ArrayList<>();
 
     public static void clearDestroyerMeshes() {
-        MESHES.values().forEach(mesh -> mesh.buffer().close());
+        MESHES.values().forEach(StaticMesh::close);
         MESHES.clear();
         DRAWS.clear();
         GLOW_DRAWS.clear();
     }
 
-    private static Mesh uploadMesh(List<MeshPiece> pieces, Matrix4f anchor) {
+    private static StaticMesh uploadMesh(List<MeshPiece> pieces, Matrix4f anchor) {
         Matrix4f inverse = new Matrix4f(anchor).invert();
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-        for (MeshPiece piece : pieces) {
-            piece.mesh().transform(new Matrix4f());
-            Matrix4f transform = new Matrix4f(inverse).mul(piece.pose());
-            org.joml.Matrix3f normalTransform = new org.joml.Matrix3f(transform).invert().transpose();
-            for (GeoCube cube : piece.mesh().cubes()) {
-                for (GeoQuad face : cube.quads()) {
-                    Vector3f normal = normalTransform.transform(new Vector3f(face.normal()));
-                    RenderUtils.fixInvertedFlatCube(cube, normal);
-                    for (GeoVertex vertex : face.vertices()) {
-                        Vector3f position = transform.transformPosition(vertex.position(), new Vector3f());
-                        builder.vertex(position.x, position.y, position.z, 1, 1, 1, 1, vertex.texU(), vertex.texV(),
-                                OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, normal.x, normal.y, normal.z);
+        return new StaticMesh(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY, builder -> {
+            for (MeshPiece piece : pieces) {
+                piece.mesh().transform(new Matrix4f());
+                Matrix4f transform = new Matrix4f(inverse).mul(piece.pose());
+                Matrix3f normalTransform = new Matrix3f(transform).invert().transpose();
+                for (GeoCube cube : piece.mesh().cubes()) {
+                    for (GeoQuad face : cube.quads()) {
+                        Vector3f normal = normalTransform.transform(new Vector3f(face.normal()));
+                        RenderUtils.fixInvertedFlatCube(cube, normal);
+                        for (GeoVertex vertex : face.vertices()) {
+                            Vector3f position = transform.transformPosition(vertex.position(), new Vector3f());
+                            builder.vertex(position.x, position.y, position.z, 1, 1, 1, 1, vertex.texU(), vertex.texV(),
+                                    OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, normal.x, normal.y, normal.z);
+                        }
                     }
                 }
             }
-        }
-        VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        try {
-            buffer.bind();
-            buffer.upload(builder.end());
-            return new Mesh(buffer);
-        } catch (RuntimeException e) {
-            buffer.close();
-            throw e;
-        } finally {
-            VertexBuffer.unbind();
-        }
+        });
     }
 
-    private static void drawMeshes(Map<RenderType, Map<Mesh, List<Draw>>> draws) {
+    private static void drawMeshes(Map<RenderType, Map<StaticMesh, List<Draw>>> draws) {
         try {
             for (var material : draws.entrySet()) {
                 material.getKey().setupRenderState();
                 try {
                     var shader = RenderSystem.getShader();
+                    if (shader == null) continue;
                     for (var entry : material.getValue().entrySet()) {
-                        entry.getKey().buffer().bind();
-                        org.lwjgl.opengl.GL20.glDisableVertexAttribArray(4);
-                        try {
-                            for (Draw draw : entry.getValue()) {
-                                org.lwjgl.opengl.GL30.glVertexAttribI2i(4, draw.light() & 65535, draw.light() >>> 16 & 65535);
-                                entry.getKey().buffer().drawWithShader(draw.pose(), RenderSystem.getProjectionMatrix(), shader);
+                        entry.getKey().draw(buffer -> {
+                            GL20.glDisableVertexAttribArray(4);
+                            try {
+                                for (Draw draw : entry.getValue()) {
+                                    GL30.glVertexAttribI2i(4, draw.light() & 65535, draw.light() >>> 16 & 65535);
+                                    buffer.drawWithShader(draw.pose(), RenderSystem.getProjectionMatrix(), shader);
+                                }
+                            } finally {
+                                GL20.glEnableVertexAttribArray(4);
                             }
-                        } finally {
-                            org.lwjgl.opengl.GL20.glEnableVertexAttribArray(4);
-                        }
+                        });
                     }
                 } finally {
-                    VertexBuffer.unbind();
                     material.getKey().clearRenderState();
                 }
             }
@@ -517,7 +506,7 @@ public final class DestroyerRenderer<T extends Entity & GeoEntity> extends GeoNo
         try {
             super.render((T) entity, entity.getYRot(), partialTick, poses, buffers, 0);
             if (meshKey != null && meshAnchor != null) {
-                Mesh mesh = cachedMesh;
+                StaticMesh mesh = cachedMesh;
                 if (mesh == null && !meshPieces.isEmpty()) {
                     mesh = uploadMesh(meshPieces, meshAnchor);
                     MESHES.put(meshKey, mesh);

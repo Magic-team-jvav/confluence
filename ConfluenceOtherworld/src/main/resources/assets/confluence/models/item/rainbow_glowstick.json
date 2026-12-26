@@ -1,0 +1,6 @@
+{
+    "parent": "confluence:item/glowstick",
+    "textures": {
+        "particle": "confluence:item/glowstick_tint"
+    }
+}

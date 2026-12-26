@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -72,7 +73,7 @@ public final class OpalLightIntegration {
             if (!BuiltInRegistries.ITEM.containsKey(id))
                 throw new IllegalArgumentException("Unknown projectile item: " + id);
             Item item = BuiltInRegistries.ITEM.get(id);
-            return (stack, entity) -> entity instanceof PhasebladeProjectile blade && blade.getItem().is(item);
+            return (stack, entity) -> entity instanceof ItemSupplier projectile && projectile.getItem().is(item);
         });
         LightConditions.registerEntity(Confluence.asResource("fairy_variant"), value -> {
             var variant = Fairy.Variant.valueOf(value.getAsString().toUpperCase(Locale.ROOT));

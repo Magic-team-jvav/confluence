@@ -365,6 +365,15 @@ public final class NPCDialogProvider implements DataProvider {
                 .dialog("Ho ho ho! Merry Christmas!", "嚯嚯嚯！圣诞快乐！")
                 .dialog("Do you have a chimney? It makes my job a lot easier.", "你家有烟囱吗？有的话我就省事多了。")
                 .build());
+        consumer.accept(NpcEntities.PRINCESS, npc()
+                .dialog("I promised to visit every house in town. Will you show me yours?", "我答应过要去镇上的每一家做客。可以先去你家吗？")
+                .dialog("The guide taught me to make a workbench. I made him a chair to go with it!", "向导教我做了张工作台。我给他配了把椅子！")
+                .dialog("Would you hold my crown for a moment? I want to try a cartwheel.", "能帮我拿一下王冠吗？我想试试侧手翻。")
+                .dialog("I saved you a seat by the window. You can see the whole town from there.", "我给你留了个靠窗的位子，从那儿能看见整个镇子。")
+                .when("party", "I hid a tiny crown inside one of the party hats. Have you found it yet?", "我在一顶派对帽里藏了个小王冠。你找到它了吗？")
+                .when("rain", "I like listening to the rain. Every roof in town sounds a little different.", "我喜欢听雨。镇上每家的屋顶，敲起来声音都不一样。")
+                .when("blood_moon", "Stay close. If anything comes through that door, I'll make it see stars!", "靠近我。要是有怪物闯进来，我就让它眼冒金星！")
+                .build());
         consumer.accept(NpcEntities.TAX_COLLECTOR, npc()
                 .dialog("Taxes are due. I assure you, every coin is accounted for.", "该交税了。我向你保证，每一枚钱币都记得清清楚楚。")
                 .dialog("Running a town is expensive. Fortunately, everyone else pays for it.", "维持城镇可不便宜。幸运的是，账单由其他人来付。")

@@ -46,7 +46,6 @@ import org.confluence.mod.common.entity.boss.Skeletron;
 import org.confluence.mod.common.entity.npc.*;
 import org.confluence.mod.common.entity.npc.OldManNPC.DungeonResident;
 import org.confluence.mod.common.init.entity.BossEntities;
-import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.OverworldUtils;
@@ -55,7 +54,6 @@ import org.mesdag.portlib.event.PortEventHandler;
 import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
 import java.util.*;
-import java.util.function.Predicate;
 
 /// 普通居民以玩家重生点所在区域为家，地牢老人按入口单独登记。
 public enum NPCSpawner implements IGlobalData {
@@ -93,7 +91,10 @@ public enum NPCSpawner implements IGlobalData {
 
     public void trackNPC(BaseNPC npc) {
         if (npc.level().isClientSide || npc instanceof OldManNPC) return;
-        if (!npc.isAlive() || npc.deathTime > 0 || removalNotified.contains(npc.getUUID())) return;
+        if (npc.isDeadOrDying() || npc.deathTime > 0 || removalNotified.contains(npc.getUUID()))
+            return;
+        if (npc.isRemoved() && npc.getRemovalReason() != Entity.RemovalReason.UNLOADED_TO_CHUNK)
+            return;
         residents.track(npc);
     }
 
@@ -181,12 +182,19 @@ public enum NPCSpawner implements IGlobalData {
         return isPeddlersSatchelUsed;
     }
 
-    public int getAliveNpcCount(Region region, Predicate<EntityType<?>> filter) {
-        return getAliveNpcCount(region, filter, false);
+    /// 返回指定区域内已获救的常驻职业，排除访客和城镇宠物。region 为 null 时汇总整个主世界。
+    public Set<EntityType<?>> getResidentProfessions(@Nullable Region region) {
+        return residents.professions(region, NpcEntities::isResident);
     }
 
-    public int getAliveNpcCount(Region region, Predicate<EntityType<?>> filter, boolean includePets) {
-        return residents.count(region, filter, includePets);
+    /// 派对女孩的到来按主世界总人口判定。同一职业只计一次，计入老人、旅商和城镇宠物，排除骷髅商人。
+    public int getTownPopulation() {
+        Set<EntityType<?>> population = residents.professions(null, NpcEntities::countsForTown);
+        if (dungeonResidents.entrySet().stream().anyMatch(entry -> entry.getKey().dimension() == OverworldUtils.dimension()
+                && entry.getValue().hasOldMan())) {
+            population.add(NpcEntities.OLD_MAN.get());
+        }
+        return population.size();
     }
 
     public boolean hasWonRaid() {
@@ -195,6 +203,16 @@ public enum NPCSpawner implements IGlobalData {
 
     public @Nullable EntityType<?> getResidentType(UUID uuid) {
         return residents.type(uuid);
+    }
+
+    /// 返回居民最后登记的维度和位置，未登记时返回 null。区块卸载后仍保留记录。
+    public @Nullable GlobalPos getResidentLocation(UUID uuid) {
+        return residents.location(uuid);
+    }
+
+    /// 按玩家当前位置所在的区域筛选可分房的居民和城镇宠物，每个职业对应一个实体 UUID。
+    public Map<EntityType<?>, UUID> getHousingCandidates(ServerPlayer player) {
+        return residents.housingCandidates(player);
     }
 
     /// 同一职业在不同区域可分别入住，区块卸载不释放名额。
@@ -229,7 +247,7 @@ public enum NPCSpawner implements IGlobalData {
         return residents.contains(level.dimension(), new Region(pos), entityType);
     }
 
-    /// 城镇判定只统计附近的居民。
+    /// 城镇判定使用附近的实际人口，不使用整个区域的在册职业数。
     public boolean isTown(int nearbyResidents) {
         return nearbyResidents >= TOWN_NPC_THRESHOLD;
     }
@@ -296,7 +314,7 @@ public enum NPCSpawner implements IGlobalData {
                     message = Component.translatable("event.confluence.npc.departed.unnamed", living.getType().getDescription());
                 }
                 message.withColor(GlobalColors.NPC_ARRIVED.get());
-            } else if (living.isTownPet()) {
+            } else if (living.isTownPet() || living.getType() == NpcEntities.PRINCESS.get()) {
                 message = Component.translatable("event.confluence.npc.left", living.getName()).withColor(GlobalColors.NPC_SLAIN.get());
             } else if (living instanceof AnglerNPC angler) {
                 if (!angler.isWakeUp()) return; // 渔夫未唤醒时死亡不广播
@@ -432,8 +450,7 @@ public enum NPCSpawner implements IGlobalData {
     }
 
     public boolean spawnAtPos(ServerLevel level, BlockPos pos, EntityType<?> entityType) {
-        if (!DevelopmentSpawnPolicy.allowsAutomaticSpawn(entityType) || !canAutomaticallyReturn(new Region(pos), entityType))
-            return false;
+        if (!canAutomaticallyReturn(new Region(pos), entityType)) return false;
         if (!NpcEntities.allowsArrival(entityType)) return false;
         EntityType<?> profession = NpcEntities.getProfession(entityType);
         var destination = firstArrivals.get(profession);
@@ -445,9 +462,10 @@ public enum NPCSpawner implements IGlobalData {
         // 普通城镇刷新使用醒姿尺寸定位，不能在加入世界后才改变碰撞箱。
         if (npc instanceof AnglerNPC angler) angler.setWakeUp(true);
         Optional<HouseArrival> arrival = NpcEntities.isVisitor(entityType) ? Optional.empty() : HouseArrival.find(level, pos, npc);
-        if (arrival.isEmpty() && NpcEntities.requiresVacantHouse(entityType)) return false;
         Optional<BlockPos> safePos = arrival.map(HouseArrival::position);
         boolean starter = entityType == NpcEntities.GUIDE.get() || entityType == GuideNPC.initialResident(level);
+        if (!starter && arrival.isEmpty() && NpcEntities.requiresVacantHouse(entityType))
+            return false;
         long elapsedSinceDawn = Math.floorMod(level.getDayTime() - LibDateUtils._04$30, 24000L);
         long day = level.getDayTime() - elapsedSinceDawn;
         boolean temporary = arrival.isEmpty() && !starter && !NpcEntities.isVisitor(entityType) && !npc.isTownPet()
@@ -604,9 +622,7 @@ public enum NPCSpawner implements IGlobalData {
     private Set<EntityType<?>> returningResidents() {
         Set<EntityType<?>> candidates = new ReferenceOpenHashSet<>();
         for (EntityType<?> type : npcSpawned) {
-            if (NpcEntities.TOWN_SLIMES.stream().noneMatch(pet -> pet.get() == type)) {
-                candidates.add(NpcEntities.getProfession(type));
-            }
+            if (NpcEntities.isResident(type)) candidates.add(NpcEntities.getProfession(type));
         }
         return candidates;
     }

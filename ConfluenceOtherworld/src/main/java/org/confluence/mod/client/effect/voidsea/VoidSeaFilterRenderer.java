@@ -5,10 +5,6 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ViewportEvent;
+import org.confluence.mod.client.effect.SharedMeshes;
 import org.confluence.mod.util.VoidSeaHelper;
 import org.mesdag.portlib.client.PortDeltaTicker;
 
@@ -122,13 +119,7 @@ public final class VoidSeaFilterRenderer {
 
     private static void renderRefractionPass(ShaderInstance shader) {
         shader.apply();
-        BufferBuilder buffer = RenderSystem.renderThreadTesselator().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        buffer.vertex(0.0F, 0.0F, 0.0F).endVertex();
-        buffer.vertex(1.0F, 0.0F, 0.0F).endVertex();
-        buffer.vertex(1.0F, 1.0F, 0.0F).endVertex();
-        buffer.vertex(0.0F, 1.0F, 0.0F).endVertex();
-        BufferUploader.draw(buffer.end());
+        SharedMeshes.drawScreen();
         shader.clear();
     }
 

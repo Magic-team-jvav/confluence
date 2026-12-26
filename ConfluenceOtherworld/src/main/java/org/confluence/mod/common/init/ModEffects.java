@@ -110,9 +110,9 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> ARCHERY = registerEffect("archery", "箭术", ArcheryEffect::new);
     public static final RegistryObject<MobEffect> FLIPPER = registerEffect("flipper", "脚蹼", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x000088));
     public static final RegistryObject<MobEffect> SHINE = registerEffect("shine", "光芒", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xFFFF66));
-    public static final RegistryObject<MobEffect> SPELUNKER = registerEffect("spelunker", "洞穴探险", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xFFFF00));
+    public static final RegistryObject<DetectionEffect> SPELUNKER = registerEffect("spelunker", "洞穴探险", () -> new DetectionEffect(0xFFFF00, 30));
     public static final RegistryObject<MobEffect> HUNTER = registerEffect("hunter", "猎人", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xFFC800));
-    public static final RegistryObject<MobEffect> DANGER_SENSE = registerEffectWithEnglishName("danger_sense", "危险感", "Dangersense", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xFFAFAF));
+    public static final RegistryObject<DetectionEffect> DANGER_SENSE = registerEffectWithEnglishName("danger_sense", "危险感", "Dangersense", () -> new DetectionEffect(0xFFAFAF, 30));
     public static final RegistryObject<MobEffect> MANA_SICKNESS = registerEffect("mana_sickness", "耐魔性", ManaSicknessEffect::new);
     public static final RegistryObject<MobEffect> BLEEDING = registerEffect("bleeding", "流血", BleedingEffect::new);
     public static final RegistryObject<MobEffect> ACID_VENOM = registerEffect("acid_venom", "酸性毒液", AcidVenomEffect::new);

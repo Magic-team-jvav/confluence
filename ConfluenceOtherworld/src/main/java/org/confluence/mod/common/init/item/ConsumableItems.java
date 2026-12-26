@@ -116,18 +116,15 @@ public class ConsumableItems {
     public static final PortDeferredItem<GameEventItem> GOBLIN_BATTLE_STANDARD = registerItem("goblin_battle_standard", "哥布林战旗", () -> new GameEventItem(new Item.Properties(), ModRarity.GREEN, GoblinArmyGameEvent.KEY));
     public static final PortDeferredItem<GameEventItem> PIRATE_MAP = registerItem("pirate_map", "海盗地图", () -> new GameEventItem(new Item.Properties(), ModRarity.LIGHT_RED, PirateInvasionGameEvent.KEY));
 
-    // todo
-    public static final PortDeferredItem<Item> GLOWSTICK = registerItemSimple("glowstick", "荧光棒", new Item.Properties().stacksTo(9999));
-    public static final PortDeferredItem<Item> STICKY_GLOWSTICK = registerItemSimple("sticky_glowstick", "粘性荧光棒", new Item.Properties().stacksTo(9999));
+    public static final PortDeferredItem<GlowstickItem> GLOWSTICK = registerItem("glowstick", "荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.NORMAL));
+    public static final PortDeferredItem<GlowstickItem> STICKY_GLOWSTICK = registerItem("sticky_glowstick", "粘性荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.STICKY));
+    public static final PortDeferredItem<GlowstickItem> BOUNCY_GLOWSTICK = registerItem("bouncy_glowstick", "弹力荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.BOUNCY));
+    public static final PortDeferredItem<GlowstickItem> SPELUNKER_GLOWSTICK = registerItem("spelunker_glowstick", "洞穴探险荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.SPELUNKER, 30));
+    public static final PortDeferredItem<GlowstickItem> FAIRY_GLOWSTICK = registerItem("fairy_glowstick", "仙灵荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.FAIRY));
+    public static final PortDeferredItem<GlowstickItem> RAINBOW_GLOWSTICK = registerItem("rainbow_glowstick", "彩虹荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.RAINBOW));
 
     private static <T extends Item> PortDeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {
         PortDeferredItem<T> entry = ITEMS.register(registryId, factory::get);
-        Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));
-        return entry;
-    }
-
-    private static PortDeferredItem<Item> registerItemSimple(String registryId, String chineseName, Item.Properties properties) {
-        PortDeferredItem<Item> entry = ITEMS.registerSimpleItem(registryId, properties);
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));
         return entry;
     }

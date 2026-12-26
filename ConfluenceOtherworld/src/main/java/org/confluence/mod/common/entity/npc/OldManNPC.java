@@ -178,6 +178,10 @@ public class OldManNPC extends BaseNPC {
             tag.putLong("RespawnAfter", respawnAfter);
         }
 
+        public boolean hasOldMan() {
+            return oldMan != null;
+        }
+
         public void summoned(Skeletron boss, long time) {
             this.oldMan = null;
             this.skeletron = boss.getUUID();

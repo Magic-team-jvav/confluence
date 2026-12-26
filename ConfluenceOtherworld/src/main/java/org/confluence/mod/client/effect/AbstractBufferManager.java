@@ -1,94 +1,73 @@
 package org.confluence.mod.client.effect;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Supplier;
+import java.util.function.Consumer;
 
-/// 用于管理缓冲区的抽象类
-public abstract class AbstractBufferManager {
-    protected VertexBuffer vertexBuffer;
-    protected long lastRefreshTime = 0;
-    protected final int refreshInterval;
+/// 管理可重复绘制的顶点缓冲。几何变化时重建，矩阵、着色器与渲染状态由调用方决定。
+public abstract class AbstractBufferManager implements AutoCloseable {
+    private final VertexFormat.Mode mode;
+    private final VertexFormat format;
+    private final VertexBuffer.Usage usage;
+    private @Nullable VertexBuffer vertexBuffer;
 
-    /// @param refreshTime 刷新间隔，单位毫秒
-    public AbstractBufferManager(int refreshTime) {
-//        vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        this.refreshInterval = refreshTime;
+    protected AbstractBufferManager(VertexFormat.Mode mode, VertexFormat format, VertexBuffer.Usage usage) {
+        this.mode = mode;
+        this.format = format;
+        this.usage = usage;
     }
 
-    protected boolean shouldRefresh() {
-        return System.currentTimeMillis() - lastRefreshTime > refreshInterval;
-    }
-
-    protected abstract void beforeRender();
-
-    protected abstract void afterRender(PoseStack poseStack);
-
-    protected abstract void buildBuffer(BufferBuilder buffer);
-
-    public void refresh() {
-        lastRefreshTime = System.currentTimeMillis();
+    @Override
+    public final void close() {
         if (vertexBuffer != null) {
             vertexBuffer.close();
+            this.vertexBuffer = null;
         }
-        vertexBuffer = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
-        BufferBuilder buffer = getBufferBuilder();
-
-        buildBuffer(buffer);
-        this.bind(buffer);
     }
 
-    public void bind(BufferBuilder buffer) {
-        vertexBuffer.bind();
-        vertexBuffer.upload(buffer.end());
-        VertexBuffer.unbind();
-    }
-
-    public BufferBuilder getBufferBuilder() {
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-        return builder;
-    }
-
-    public void render(RenderLevelStageEvent event) {
-        render(event.getPoseStack(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), event.getProjectionMatrix());
-    }
-
-    public void render(PoseStack poseStack, Vec3 playerPos, Matrix4f projectMatrix) {
-        if (shouldRefresh()) {
-            refresh();
+    /// 在渲染线程重建。空网格清除上次的绘制内容。
+    protected final void rebuild(Consumer<BufferBuilder> writer) {
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(mode, format);
+        writer.accept(buffer);
+        BufferBuilder.RenderedBuffer mesh = buffer.endOrDiscardIfEmpty();
+        if (mesh == null) {
+            close();
+            return;
         }
 
-        if (vertexBuffer != null) {
-            beforeRender();
-            RenderSystem.setShader(setShader());
-
-            poseStack.pushPose();
-            poseStack.translate(-playerPos.x(), -playerPos.y(), -playerPos.z());
-//            poseStack.mulPose(event.getCamera().rotation());
-
-//            minecraft.getBlockRenderer().renderSingleBlock(minecraft.level.getBlockState(BlockPos.containing(playerPos.subtract(0,-1,0))),poseStack,minecraft.renderBuffers().bufferSource(),15, OverlayTexture.NO_OVERLAY);
+        if (vertexBuffer == null) this.vertexBuffer = new VertexBuffer(usage);
+        try {
             vertexBuffer.bind();
-            vertexBuffer.drawWithShader(poseStack.last().pose(), projectMatrix, RenderSystem.getShader());
+            vertexBuffer.upload(mesh);
+        } catch (RuntimeException | Error exception) {
+            close();
+            throw exception;
+        } finally {
             VertexBuffer.unbind();
-            poseStack.popPose();
-
-            afterRender(poseStack);
         }
     }
 
-    protected Supplier<ShaderInstance> setShader() {
-        return GameRenderer::getPositionColorShader;
+    /// 仅在有几何数据时调用，回调期间缓冲已绑定。
+    public final void draw(Consumer<VertexBuffer> action) {
+        if (vertexBuffer == null) return;
+        vertexBuffer.bind();
+        try {
+            action.accept(vertexBuffer);
+        } finally {
+            VertexBuffer.unbind();
+        }
     }
 
-    public VertexBuffer getVertexBuffer() {
-        return vertexBuffer;
+    /// 在渲染线程一次性上传。构建结束后不保留写入器捕获的模型、姿态或临时顶点。
+    public static final class StaticMesh extends AbstractBufferManager {
+        public StaticMesh(VertexFormat.Mode mode, VertexFormat format, Consumer<BufferBuilder> writer) {
+            super(mode, format, VertexBuffer.Usage.STATIC);
+            rebuild(writer);
+        }
     }
 }

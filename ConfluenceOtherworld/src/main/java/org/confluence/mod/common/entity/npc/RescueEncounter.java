@@ -13,15 +13,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.ai.NPCWalkNodeEvaluator;
-import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
+import org.confluence.mod.common.entity.spawn.SpawnConditions;
 import org.confluence.mod.common.init.entity.NpcEntities;
-import org.confluence.mod.util.OverworldUtils;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -57,15 +57,15 @@ public final class RescueEncounter {
         NPCSpawner spawner = NPCSpawner.INSTANCE;
         List<EntityType<? extends BaseNPC>> candidates = new ObjectArrayList<>(Underground.CONDITIONS.size());
         Underground.CONDITIONS.forEach((type, condition) -> {
-            if (condition.test(player) && DevelopmentSpawnPolicy.allowsAutomaticSpawn(type)
-                    && !spawner.isNPCUnlocked(type) && !spawner.isNpcAliveAnywhere(type)) {
+            if (!spawner.isNPCUnlocked(type) && !spawner.isNpcAliveAnywhere(type)
+                    && condition.test(new SpawnConditions(type, player.serverLevel(), MobSpawnType.NATURAL, player.blockPosition(), player.getRandom()))) {
                 candidates.add(type);
             }
         });
         if (candidates.isEmpty()) return;
         EntityType<? extends BaseNPC> type = candidates.get(player.getRandom().nextInt(candidates.size()));
         BaseNPC npc = type.create(player.serverLevel());
-        if (npc == null || !placeRescue(player, npc)) return;
+        if (npc == null || !placeRescue(player, type, npc)) return;
         npc.setShouldInteract(true);
         npc.setRegion(new NPCSpawner.Region(player.blockPosition()));
         player.serverLevel().addFreshEntity(npc);
@@ -87,7 +87,8 @@ public final class RescueEncounter {
             Listener previous = listeners.get(player.getUUID());
             if (previous != null && range >= previous.range) continue;
             String key = range == FAR ? "distant" : range == MIDDLE ? "nearby" : BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
-            player.sendSystemMessage(Component.translatable("event.confluence.npc.rescue." + key));
+            player.sendSystemMessage(Component.translatableWithFallback("event.confluence.npc.rescue." + key,
+                    "%s", Component.translatable("event.confluence.npc.rescue.nearby")));
             if (range == NEAR) {
                 player.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvents.VILLAGER_AMBIENT),
                         SoundSource.NEUTRAL, npc.getX(), npc.getY(), npc.getZ(), 1.25F, 1, npc.getRandom().nextLong()));
@@ -108,7 +109,8 @@ public final class RescueEncounter {
     }
 
     /// 水平 12～32 格、上下 8 格内寻找能步行抵达玩家身边的位置。
-    private static boolean placeRescue(ServerPlayer player, BaseNPC npc) {
+    private static boolean placeRescue(ServerPlayer player, EntityType<? extends BaseNPC> type, BaseNPC npc) {
+        Predicate<SpawnConditions> condition = Underground.CONDITIONS.get(type);
         ServerLevel level = player.serverLevel();
         BlockPos origin = player.blockPosition();
         PathFinder finder = new PathFinder(new NPCWalkNodeEvaluator(), 512);
@@ -123,8 +125,8 @@ public final class RescueEncounter {
                 BlockPos candidate = origin.offset(x, y, z);
                 if (level.canSeeSky(candidate) || !NPCSpawner.isSafeSpawnLocation(level, candidate, npc)
                         || level.getBlockState(candidate.below()).is(Blocks.MAGMA_BLOCK)) continue;
-                if (npc.getType() == NpcEntities.GOLFER.get() ? !OverworldUtils.isDesert(level.getBiome(candidate))
-                        : !OverworldUtils.inCave(candidate.getY())) continue;
+                if (!condition.test(new SpawnConditions(type, level, MobSpawnType.NATURAL, candidate, random)))
+                    continue;
                 npc.setPos(candidate.getBottomCenter());
                 npc.setOnGround(true);
                 var path = finder.findPath(area, npc, Set.of(origin), 48, 1, 1);
@@ -135,9 +137,10 @@ public final class RescueEncounter {
     }
 
     private static final class Underground {
-        private static final Map<EntityType<? extends BaseNPC>, Predicate<ServerPlayer>> CONDITIONS = new Reference2ObjectLinkedOpenHashMap<>();
+        private static final Map<EntityType<? extends BaseNPC>, Predicate<SpawnConditions>> CONDITIONS = new Reference2ObjectLinkedOpenHashMap<>();
 
         static {
+            CONDITIONS.put(NpcEntities.STYLIST.get(), StylistNPC::canBeRescued);
             CONDITIONS.put(NpcEntities.GOLFER.get(), GolferNPC::canBeRescued);
             CONDITIONS.put(NpcEntities.GOBLIN_TINKERER.get(), GoblinTinkererNPC::canBeRescued);
             CONDITIONS.put(NpcEntities.WIZARD.get(), WizardNPC::canBeRescued);

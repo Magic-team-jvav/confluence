@@ -400,6 +400,7 @@ public class NPCTradeMenu extends AbstractContainerMenu implements NPCServiceMen
     }
 
     private void buy(ServerPlayer player, NPCTradeOffer offer, boolean toInventory) {
+        if (!offer.isAvailable(player, npc)) return;
         ItemStack result = offer.stack();
         if (!toInventory && !canReceiveOnCursor(result)) return;
         List<ItemStack> costs = offer.costs();

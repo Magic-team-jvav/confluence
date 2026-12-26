@@ -95,8 +95,7 @@ public enum BossDelaySpawner {
 
     public static boolean spawnEyeOfCthulhu(ServerLevel level) {
         if (!ModCommonConfigs.EYE_OF_CTHULHU_NATURE_SPAWNING.get()) return false;
-        /// 必须用实时状态判定：事件系统里的计数是「上一 tick 的快照」，
-        /// 会漏掉本 tick 内刚启动的事件，从而在血月/灯笼夜的同一夜里把 EoC 也排进队列。
+        // 事件计数只反映上一游戏刻，需另外检查本刻刚开始的灯笼夜和血月。
         if (GameEventSystem.INSTANCE.getStartedEventAmount(true, true) > 0) return false;
         if (LanternNightGameEvent.INSTANCE.started()) return false;
         if (BloodMoonGameEvent.INSTANCE.started()) return false;
@@ -131,10 +130,7 @@ public enum BossDelaySpawner {
     public static boolean eyeOfCthulhuChecker(ServerPlayer player) {
         if (player.getMaxHealth() < 40 || player.getArmorValue() < 10) return false;
         NPCSpawner.Region region = NPCSpawner.getNpcSpawnRegion(player);
-        if (NPCSpawner.INSTANCE.getAliveNpcCount(region, type -> true) < 4) {
-            return false; // todo 骷髅商人不计入
-        }
-        return true;
+        return NPCSpawner.INSTANCE.getResidentProfessions(region).size() >= 4;
     }
 
     public static void spawnDeerClops(ServerLevel level) {

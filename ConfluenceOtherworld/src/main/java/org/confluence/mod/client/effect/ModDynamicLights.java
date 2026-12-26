@@ -13,6 +13,7 @@ import org.confluence.lib.client.DynamicLightProvider;
 import org.confluence.lib.client.DynamicLightRegister;
 import org.confluence.mod.client.handler.ClientPacketHandler;
 import org.confluence.mod.common.entity.monster.slime.WeatherSlime;
+import org.confluence.mod.common.entity.projectile.GlowstickProjectile;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.CritterEntities;
@@ -20,6 +21,7 @@ import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.item.ArmorItems;
 import org.confluence.mod.common.init.item.MaterialItems;
 import org.confluence.mod.common.init.item.ToolItems;
+import org.confluence.mod.common.item.common.GlowstickItem;
 import org.confluence.mod.common.item.sword.BasePhasebladeItem;
 import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.terra_curio.client.handler.TCClientPacketHandler;
@@ -63,6 +65,8 @@ public final class ModDynamicLights {
         DynamicLightRegister.registerItem(MaterialItems.SOUL_OF_BRIGHT.get(), 3);
         DynamicLightRegister.registerItem(MaterialItems.SOUL_OF_VOIGHT.get(), 3);
         DynamicLightRegister.registerItem(Items.LAVA_BUCKET, 15);
+        DynamicLightRegister.registerItemOverride(GlowstickItem.class, (stack, holder, projectile) -> ((GlowstickItem) stack.getItem()).kind.brightness);
+        DynamicLightRegister.registerProjectileItem(GlowstickProjectile.class, GlowstickProjectile::getItem);
         DynamicLightRegister.registerItemOverride(BasePhasebladeItem.class, (stack, holder, projectile) ->
                 !projectile && BasePhasebladeItem.isTurnOn(stack)
                         && !(holder instanceof Player && BasePhasebladeItem.isThrown(stack)) ? 12 : 0);

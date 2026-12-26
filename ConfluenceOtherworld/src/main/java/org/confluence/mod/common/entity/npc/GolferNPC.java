@@ -1,6 +1,5 @@
 package org.confluence.mod.common.entity.npc;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +9,7 @@ import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
+import org.confluence.mod.common.entity.spawn.SpawnConditions;
 import org.confluence.mod.util.OverworldUtils;
 
 import java.util.EnumSet;
@@ -55,8 +55,8 @@ public class GolferNPC extends BaseNPC {
         if (!shouldInteract()) super.customServerAiStep();
     }
 
-    static boolean canBeRescued(ServerPlayer player) {
-        return OverworldUtils.isDesert(player.level().getBiome(player.blockPosition()));
+    static boolean canBeRescued(SpawnConditions context) {
+        return OverworldUtils.isDesert(context.biome());
     }
 
     /// @param lifetime 弹体寿命（刻）

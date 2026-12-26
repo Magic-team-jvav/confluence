@@ -117,11 +117,17 @@ public enum HouseHandler implements IGlobalData {
     }
 
     public @Nullable House findHouseAt(ResourceKey<Level> dimension, BlockPos pos) {
+        return findHouseAt(dimension, pos, null);
+    }
+
+    /// 居民和城镇宠物各有一个独立名额。未指定类别时查任意住户。
+    public @Nullable House findHouseAt(ResourceKey<Level> dimension, BlockPos pos, @Nullable Boolean townPet) {
         Map<NPCSpawner.Region, Map<UUID, House>> regions = data.get(dimension);
         if (regions == null) return null;
         for (Map<UUID, House> houses : regions.values()) {
-            for (House house : houses.values()) {
-                if (house.contains(pos)) return house;
+            for (var entry : houses.entrySet()) {
+                if (townPet != null && townPets.contains(entry.getKey()) != townPet) continue;
+                if (entry.getValue().contains(pos)) return entry.getValue();
             }
         }
         return null;

@@ -11,7 +11,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraftforge.registries.RegistryObject;
-import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.npc.mood.Mood;
 import org.confluence.mod.common.entity.npc.mood.MoodData;
 import org.confluence.mod.common.init.ModTags;
@@ -19,6 +18,7 @@ import org.confluence.mod.common.init.entity.NpcEntities;
 import org.mesdag.portlib.wrapper.common.PortTags;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +65,20 @@ public final class NPCMoodProvider implements DataProvider {
         put(moods, NpcEntities.WIZARD, entry(Mood.LIKE, NpcEntities.MERCHANT), entry(Mood.DISLIKE, NpcEntities.DYE_TRADER));
         put(moods, NpcEntities.STEAMPUNKER, entry(Mood.LOVER, NpcEntities.CYBORG), entry(Mood.LIKE, NpcEntities.PAINTER), entry(Mood.DISLIKE, NpcEntities.PARTY_GIRL), entry(Mood.DISLIKE, NpcEntities.WIZARD), entry(Mood.DISLIKE, NpcEntities.DRYAD));
 
+        // 公主喜爱其他常住居民，居民也喜欢公主。访客和宠物不参与邻居偏好。
+        List<MoodData.Entry> favorites = new ArrayList<>();
+        for (var resident : NpcEntities.ENTITIES.getEntries()) {
+            if (resident.get() == NpcEntities.PRINCESS.get() || !NpcEntities.isResident(resident.get()))
+                continue;
+            favorites.add(entry(Mood.LOVER, resident));
+            moods.computeIfAbsent(resident.getId(), ignored -> new ArrayList<>()).add(entry(Mood.LIKE, NpcEntities.PRINCESS));
+        }
+        moods.put(NpcEntities.PRINCESS.getId(), favorites);
+        // 公主要求近邻或远邻中至少有两人，最多计算三位近邻，不受独处与拥挤修正。
+        Map<ResourceLocation, MoodData.Population> populations = Map.of(
+                NpcEntities.PRINCESS.getId(), new MoodData.Population(2, 3, 0, 0)
+        );
+
         putBiome(biomeMoods, NpcEntities.PIRATE, biome(Mood.LIKE, PortTags.Biomes.IS_OCEAN), biome(Mood.LIKE, PortTags.Biomes.IS_BEACH), biome(Mood.DISLIKE, PortTags.Biomes.IS_UNDERGROUND));
         putBiome(biomeMoods, NpcEntities.GUIDE, biome(Mood.LIKE, PortTags.Biomes.IS_FOREST), biome(Mood.DISLIKE, PortTags.Biomes.IS_OCEAN));
         putBiome(biomeMoods, NpcEntities.MERCHANT, biome(Mood.LIKE, PortTags.Biomes.IS_FOREST), biome(Mood.DISLIKE, PortTags.Biomes.IS_DESERT));
@@ -77,7 +91,9 @@ public final class NPCMoodProvider implements DataProvider {
 
         return CompletableFuture.allOf(moods.entrySet().stream()
                 .map(entry -> save(output, entry.getKey(), new MoodData.Profile(
-                        entry.getValue(), biomeMoods.getOrDefault(entry.getKey(), List.of()))))
+                        entry.getValue(),
+                        biomeMoods.getOrDefault(entry.getKey(), List.of()),
+                        populations.getOrDefault(entry.getKey(), MoodData.Population.DEFAULT))))
                 .toArray(CompletableFuture[]::new));
     }
 
@@ -93,7 +109,7 @@ public final class NPCMoodProvider implements DataProvider {
 
     private static void put(Map<ResourceLocation, List<MoodData.Entry>> moods, RegistryObject<? extends EntityType<?>> owner, MoodData.Entry... entries) {
         if (owner.getId() != null) {
-            moods.put(Confluence.asResource(owner.getId().getPath()), List.of(entries));
+            moods.put(owner.getId(), new ArrayList<>(List.of(entries)));
         }
     }
 
@@ -103,7 +119,7 @@ public final class NPCMoodProvider implements DataProvider {
 
     private static void putBiome(Map<ResourceLocation, List<MoodData.BiomeEntry>> moods, RegistryObject<? extends EntityType<?>> owner, MoodData.BiomeEntry... entries) {
         if (owner.getId() != null) {
-            moods.put(Confluence.asResource(owner.getId().getPath()), List.of(entries));
+            moods.put(owner.getId(), List.of(entries));
         }
     }
 

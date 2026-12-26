@@ -244,6 +244,7 @@ public final class InterfaceLanguageSubProvider {
         language.add("gui.confluence.mood.neighbor.hate", "Hates neighbor %s", "讨厌邻居%s");
         language.add("gui.confluence.mood.neighbor.like", "Likes neighbor %s", "喜欢邻居%s");
         language.add("gui.confluence.mood.neighbor.lover", "Loves neighbor %s", "非常喜欢邻居%s");
+        language.add("gui.confluence.mood.lonely", "Misses having neighbors", "附近的邻居太少了");
         language.add("gui.confluence.mood.solitude", "Enjoys the quiet", "喜欢这里的清静");
         language.add("gui.confluence.mood.value", "Happiness: %s", "心情：%s");
         language.add("gui.confluence.quest", "Quest", "任务");

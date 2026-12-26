@@ -1,8 +1,10 @@
 package org.confluence.mod.common.entity.npc;
 
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.AABB;
@@ -20,6 +22,7 @@ import org.confluence.mod.common.init.ModMiniBiomes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.entity.CritterEntities;
+import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.util.OverworldUtils;
 
 /// 城镇人口与自然刷怪共用同一局部范围，不依赖住房或跨区域的存档计数。
@@ -28,13 +31,17 @@ public final class TownPopulation {
 
     /// 老人、旅商和宠物参与人口统计；骷髅商人、待救援者及死亡实体不计入。
     public static int count(ServerLevel level, BlockPos pos) {
-        return level.getEntitiesOfClass(BaseNPC.class, new AABB(pos).inflate(
+        var nearby = level.getEntitiesOfClass(BaseNPC.class, new AABB(pos).inflate(
                 ModMiniBiomes.TOWN.horizontalRadius(), ModMiniBiomes.TOWN.verticalRadius(),
-                ModMiniBiomes.TOWN.horizontalRadius()), TownPopulation::isResident).size();
+                ModMiniBiomes.TOWN.horizontalRadius()), TownPopulation::isResident);
+        if (nearby.size() < 2) return nearby.size();
+        var professions = new ReferenceOpenHashSet<EntityType<?>>();
+        for (BaseNPC npc : nearby) professions.add(NpcEntities.getProfession(npc.getType()));
+        return professions.size();
     }
 
     private static boolean isResident(BaseNPC npc) {
-        return npc.isAlive() && !npc.requiresRescue() && !(npc instanceof SkeletonMerchantNPC);
+        return npc.isAlive() && !npc.requiresRescue() && NpcEntities.countsForTown(npc.getType());
     }
 
     /// 只过滤自然生成的敌怪；事件生成与 Boss 不受城镇保护影响。

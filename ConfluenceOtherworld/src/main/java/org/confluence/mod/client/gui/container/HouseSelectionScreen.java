@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -36,13 +37,13 @@ import org.confluence.mod.client.gui.GuiSprite;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.house.HouseValidater;
 import org.confluence.mod.network.c2s.HouseSelectPacketC2S;
+import org.confluence.mod.network.c2s.OpenMenuPacketC2S;
 import org.confluence.mod.network.s2c.AvailableHouseSelectPacketS2C;
 import org.confluence.mod.network.s2c.AvailableHouseSelectPacketS2C.RoomMarker;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.glfw.GLFW;
-import org.mesdag.portlib.PortLib;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -50,8 +51,6 @@ import java.util.List;
 import java.util.Set;
 
 public final class HouseSelectionScreen extends Screen {
-    private static final ResourceLocation BUTTON = PortLib.asResource("widget/button");
-    private static final ResourceLocation SELECTED_BUTTON = PortLib.asResource("widget/button_highlighted");
     private static final Component REGION = Component.translatable("message.confluence.house_select.region");
     private static final Component CHECK = Component.translatable("message.confluence.house_select.check");
     private static final Component PAN_HINT = Component.translatable("message.confluence.house_select.controls.pan");
@@ -68,10 +67,13 @@ public final class HouseSelectionScreen extends Screen {
     private static final int PANEL_TOP = 8;
     private static final int REGION_BLOCK_SIZE = NPCSpawner.Region.SIZE_IN_CHUNKS * 16;
     private static final double MAX_SELECTION_DISTANCE = 64.0;
+    /// 平移与升降以当前镜头距离的倍数每秒计，环绕速度以度每秒计。
+    private static final double MOVE_SPEED = 0.8;
+    private static final double ORBIT_SPEED = 80.0;
     private static final int PREVIEW_INTERVAL = 3;
     private static final int PREVIEW_REFRESH = 10;
 
-    private static final GuiSprite[] sprites = Util.make(new GuiSprite[AvailableHouseSelectPacketS2C.size], a -> {
+    private static final GuiSprite[] sprites = Util.make(new GuiSprite[AvailableHouseSelectPacketS2C.SIZE], a -> {
         ResourceLocation i = Confluence.asResource("hud/house_select/npc_head");
         int w = 128, h = 128;
         a[0] = new GuiSprite(i, w, h, 0, 0, 8, 12);
@@ -85,39 +87,57 @@ public final class HouseSelectionScreen extends Screen {
         a[8] = new GuiSprite(i, w, h, 104, 0, 11, 10);
         a[9] = new GuiSprite(i, w, h, 116, 0, 11, 9);
 
-        a[10] = new GuiSprite(i, w, h, 0, 15, 17, 21); // 巫师：npc_head 第二行第一个
-        a[11] = new GuiSprite(i, w, h, 59, 15, 11, 11); // 染料商：npc_head 第二行第五个
+        a[10] = new GuiSprite(i, w, h, 0, 15, 17, 21);
+        a[11] = new GuiSprite(i, w, h, 59, 15, 11, 11);
         a[12] = new GuiSprite(i, w, h, 31, 15, 15, 15);
-        a[13] = null;
-        a[14] = new GuiSprite(i, w, h, 71, 15, 15, 10); // 派对女孩：npc_head 第二行第六个
-        a[15] = null;
+        a[13] = new GuiSprite(i, w, h, 47, 15, 11, 12);
+        a[14] = new GuiSprite(i, w, h, 71, 15, 15, 10);
+        a[15] = new GuiSprite(i, w, h, 87, 15, 11, 12);
         a[16] = new GuiSprite(i, w, h, 99, 15, 10, 10);
         a[17] = new GuiSprite(i, w, h, 110, 15, 16, 12);
 
-        a[18] = null;
-        a[19] = null;
-        a[20] = new GuiSprite(i, w, h, 30, 37, 15, 15);
+        a[18] = new GuiSprite(i, w, h, 0, 37, 13, 17);
+        a[19] = new GuiSprite(i, w, h, 14, 37, 15, 15);
+        a[20] = new GuiSprite(i, w, h, 18, 15, 12, 17);
         a[21] = new GuiSprite(i, w, h, 46, 37, 12, 12);
-        a[22] = null;
-        a[23] = null;
+        a[22] = new GuiSprite(i, w, h, 59, 37, 12, 14);
+        a[23] = new GuiSprite(i, w, h, 72, 37, 10, 10);
         a[24] = new GuiSprite(i, w, h, 94, 37, 14, 14);
+        a[25] = new GuiSprite(i, w, h, 83, 37, 10, 10);
+
+        // 城镇史莱姆的图标依次对应 NpcEntities.TOWN_SLIMES。
+        a[26] = new GuiSprite(i, w, h, 0, 55, 16, 12);
+        a[27] = new GuiSprite(i, w, h, 17, 55, 18, 15);
+        a[28] = new GuiSprite(i, w, h, 36, 55, 16, 17);
+        a[29] = new GuiSprite(i, w, h, 53, 55, 18, 16);
+        a[30] = new GuiSprite(i, w, h, 72, 55, 17, 14);
+        a[31] = new GuiSprite(i, w, h, 90, 55, 14, 15);
+        a[32] = new GuiSprite(i, w, h, 105, 55, 20, 17);
+        a[33] = new GuiSprite(i, w, h, 0, 73, 26, 15);
     });
 
     private static final GuiSprite HOUSE_FLAG = new GuiSprite(Confluence.asResource("world_icon/normal_crimson"), 64, 64, 1, 0, 20, 29);
     private static final GuiSprite QUERY_ITEM_BACKPLATE = new GuiSprite(Confluence.asResource("hud/house_select/query_item_backplate"), 24, 24);
-    private static List<RoomMarker> rooms = List.of();
-    private static boolean[] available = new boolean[AvailableHouseSelectPacketS2C.size];
 
     private final ClientLevel level;
+    private final Set<BlockPos> sharedRooms = new ObjectOpenHashSet<>();
     private final boolean previousHideGui;
-    private final NPCSpawner.Region cameraRegion;
+    private NPCSpawner.Region cameraRegion;
+    private List<RoomMarker> rooms = List.of();
+    private boolean[] available = new boolean[AvailableHouseSelectPacketS2C.SIZE];
     private List<FormattedCharSequence> regionLines = List.of();
     private int regionPanelWidth;
     private @Nullable Vec3 lastCameraPosition;
     private final SceneCamera.Scene camera = new SceneCamera.Scene() {
         @Override
-        public SceneCamera.View view(double deltaSeconds) {
-            if (minecraft.isWindowActive()) moveCamera(deltaSeconds);
+        public void updateInput(double deltaSeconds) {
+            if (minecraft == null || minecraft.level != level || minecraft.player == null || !minecraft.isWindowActive())
+                return;
+            moveCamera(deltaSeconds);
+        }
+
+        @Override
+        public SceneCamera.View view(float partialTick) {
             return cameraView();
         }
 
@@ -176,12 +196,7 @@ public final class HouseSelectionScreen extends Screen {
 
     @Override
     protected void init() {
-        int minX = cameraRegion.x() * 16;
-        int minZ = cameraRegion.z() * 16;
-        Component bounds = Component.translatable("message.confluence.house_select.region_bounds",
-                minX, minX + REGION_BLOCK_SIZE - 1, minZ, minZ + REGION_BLOCK_SIZE - 1);
-        regionPanelWidth = Math.max(font.width(REGION), Math.min(font.width(bounds), width / 2 - PANEL_PADDING));
-        regionLines = font.split(bounds, regionPanelWidth);
+        requestHousing();
         Minecraft.getInstance().options.hideGui = true;
         SceneCamera.enter(camera);
         setLooking(true);
@@ -207,6 +222,13 @@ public final class HouseSelectionScreen extends Screen {
                 || minecraft.getCameraEntity() != minecraft.player) {
             onClose();
             return;
+        }
+        if (!cameraRegion.isOnRegion(minecraft.player.chunkPosition())) {
+            cameraRegion = new NPCSpawner.Region(minecraft.player.chunkPosition());
+            available = new boolean[AvailableHouseSelectPacketS2C.SIZE];
+            rooms = List.of();
+            selected = 0;
+            requestHousing();
         }
         setLooking(!hasAltDown() && minecraft.isWindowActive());
     }
@@ -238,14 +260,14 @@ public final class HouseSelectionScreen extends Screen {
             }
         }
         Component tooltip = null;
-        for (int index = 0, slot = 0; index < sprites.length; index++) {
+        for (int index = 0, slot = 0; index < available.length; index++) {
             if (!shown(index)) continue;
             int x = iconLeft(slot);
             int y = iconTop(slot++);
-            graphics.blitSprite(index == selected ? SELECTED_BUTTON : BUTTON, x, y, ICON_SIZE, ICON_SIZE);
-            sprites[index].setPos(x, y).renderAligned(graphics, ICON_SIZE, ICON_SIZE);
+            if (index == selected) graphics.renderOutline(x, y, ICON_SIZE, ICON_SIZE, 0xFFFFFFFF);
+            drawOccupant(graphics, index, x, y, ICON_SIZE, ICON_SIZE);
             if (insideIcon(mouseX, mouseY, x, y))
-                tooltip = index == 0 ? CHECK : AvailableHouseSelectPacketS2C.getTypes()[index].getDescription();
+                tooltip = index == 0 ? CHECK : AvailableHouseSelectPacketS2C.getType(index).getDescription();
         }
 
         BlockPos pos = overRegion(mouseX, mouseY) || overTray(mouseX, mouseY) ? null : pick(mouseX, mouseY);
@@ -268,11 +290,11 @@ public final class HouseSelectionScreen extends Screen {
         }
         if (overRegion(x, y)) return true;
         if (overTray(x, y)) {
-            for (int index = 0, slot = 0; index < sprites.length; index++) {
+            for (int index = 0, slot = 0; index < available.length; index++) {
                 if (!shown(index)) continue;
                 int iconX = iconLeft(slot);
                 int iconY = iconTop(slot++);
-                if (insideIcon(x, y, iconX, iconY) && index != AvailableHouseSelectPacketS2C.traveling_merchant) {
+                if (insideIcon(x, y, iconX, iconY)) {
                     selected = index;
                     break;
                 }
@@ -322,7 +344,7 @@ public final class HouseSelectionScreen extends Screen {
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if (button == 2) {
             double scale = distance / Math.max(1, height);
-            pan(dy * scale, -dx * scale);
+            pan(dy * scale, -dx * scale, 0.0);
             return true;
         }
         return super.mouseDragged(x, y, button, dx, dy);
@@ -331,17 +353,16 @@ public final class HouseSelectionScreen extends Screen {
     private void moveCamera(double deltaSeconds) {
         long window = minecraft.getWindow().getWindow();
         int orbit = keyAxis(window, InputConstants.KEY_E, InputConstants.KEY_Q);
-        yaw = Mth.wrapDegrees(yaw + (float) (80.0 * deltaSeconds * orbit));
-        double travel = distance * 0.8 * deltaSeconds;
-        int rise = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_SPACE) ? 1 : 0;
-        int descend = hasShiftDown() ? 1 : 0;
-        if (rise != descend) moveFocus(0.0, (rise - descend) * travel, 0.0);
+        if (orbit != 0) yaw = Mth.wrapDegrees(yaw + (float) (ORBIT_SPEED * orbit * deltaSeconds));
+
         int advance = keyAxis(window, InputConstants.KEY_W, InputConstants.KEY_S);
         int strafe = keyAxis(window, InputConstants.KEY_D, InputConstants.KEY_A);
-        if (advance != 0 || strafe != 0) {
-            double step = travel / Math.hypot(advance, strafe);
-            pan(advance * step, strafe * step);
-        }
+        int rise = (InputConstants.isKeyDown(window, GLFW.GLFW_KEY_SPACE) ? 1 : 0) - (hasShiftDown() ? 1 : 0);
+        if (advance == 0 && strafe == 0 && rise == 0) return;
+
+        double travel = distance * MOVE_SPEED * deltaSeconds;
+        double step = travel / Math.max(1.0, Math.hypot(advance, strafe));
+        pan(advance * step, strafe * step, rise * travel);
     }
 
     private static int keyAxis(long window, int positive, int negative) {
@@ -349,9 +370,9 @@ public final class HouseSelectionScreen extends Screen {
                 - (InputConstants.isKeyDown(window, negative) ? 1 : 0);
     }
 
-    private void pan(double advance, double strafe) {
+    private void pan(double advance, double strafe, double rise) {
         Vec3 forward = Vec3.directionFromRotation(0, yaw);
-        moveFocus(forward.x * advance - forward.z * strafe, 0.0, forward.z * advance + forward.x * strafe);
+        moveFocus(forward.x * advance - forward.z * strafe, rise, forward.z * advance + forward.x * strafe);
     }
 
     private void moveFocus(double dx, double dy, double dz) {
@@ -413,8 +434,15 @@ public final class HouseSelectionScreen extends Screen {
     }
 
     public static void handlePacket(boolean[] choices, List<RoomMarker> markers) {
-        available = choices;
-        rooms = markers;
+        if (!(Minecraft.getInstance().screen instanceof HouseSelectionScreen screen)) return;
+        screen.available = choices;
+        screen.rooms = markers;
+        if (!screen.shown(screen.selected)) screen.selected = 0;
+        screen.sharedRooms.clear();
+        Set<BlockPos> seen = new ObjectOpenHashSet<>();
+        for (RoomMarker marker : markers) {
+            if (!seen.add(marker.center())) screen.sharedRooms.add(marker.center());
+        }
     }
 
     public static void renderWorld(Minecraft minecraft, Camera camera, Matrix4f projection, Matrix4f view, PoseStack poseStack, float partialTick) {
@@ -652,9 +680,33 @@ public final class HouseSelectionScreen extends Screen {
         fadedSurface = surface;
     }
 
+    private void requestHousing() {
+        int minX = cameraRegion.x() * 16;
+        int minZ = cameraRegion.z() * 16;
+        Component bounds = Component.translatable("message.confluence.house_select.region_bounds",
+                minX, minX + REGION_BLOCK_SIZE - 1, minZ, minZ + REGION_BLOCK_SIZE - 1);
+        regionPanelWidth = Math.max(font.width(REGION), Math.min(font.width(bounds), width / 2 - PANEL_PADDING));
+        regionLines = font.split(bounds, regionPanelWidth);
+        OpenMenuPacketC2S.sendToServer(OpenMenuPacketC2S.HOUSE_SELECTION, ItemStack.EMPTY);
+    }
+
+    /// 宽于按钮或房旗的图标（如侍卫史莱姆的剑）按比例缩小，其余保持原始像素。
+    private static void drawOccupant(GuiGraphics graphics, int slot, int x, int y, int w, int h) {
+        GuiSprite icon = sprites[slot];
+        if (icon.getW() <= w && icon.getH() <= h) {
+            icon.setPos(x, y).renderAligned(graphics, w, h);
+            return;
+        }
+        float scale = Math.min((w - 2.0F) / icon.getW(), (h - 2.0F) / icon.getH());
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + (w - icon.getW() * scale) / 2, y + (h - icon.getH() * scale) / 2, 0);
+        graphics.pose().scale(scale, scale, 1);
+        icon.setPos(0, 0).render(graphics);
+        graphics.pose().popPose();
+    }
+
     private boolean shown(int index) {
-        return index != AvailableHouseSelectPacketS2C.traveling_merchant && sprites[index] != null && (index == 0 || available[index])
-                && AvailableHouseSelectPacketS2C.getTypes()[index] != null;
+        return index == 0 || available[index];
     }
 
     private int rowsPerColumn() {
@@ -663,7 +715,7 @@ public final class HouseSelectionScreen extends Screen {
 
     private int visibleCount() {
         int count = 0;
-        for (int i = 0; i < sprites.length; i++) if (shown(i)) count++;
+        for (int i = 0; i < available.length; i++) if (shown(i)) count++;
         return Math.max(1, count);
     }
 
@@ -720,7 +772,7 @@ public final class HouseSelectionScreen extends Screen {
         if (frame == null || rooms.isEmpty()) return;
         Matrix4f projection = new Matrix4f(frame.inverse()).invert();
         for (RoomMarker marker : rooms) {
-            if (marker.slot() >= sprites.length || sprites[marker.slot()] == null) continue;
+            if (marker.slot() <= 0 || marker.slot() >= available.length) continue;
             Vec3 center = Vec3.atCenterOf(marker.center());
             if (frame.playerEye().distanceToSqr(center) > MAX_SELECTION_DISTANCE * MAX_SELECTION_DISTANCE)
                 continue;
@@ -737,9 +789,11 @@ public final class HouseSelectionScreen extends Screen {
             }
             int x = Math.round((1 + clip.x / clip.w) * width / 2) - 10;
             int y = Math.round((1 - clip.y / clip.w) * height / 2) - 29;
+            if (sharedRooms.contains(marker.center()))
+                x += marker.slot() < AvailableHouseSelectPacketS2C.PET_OFFSET ? -11 : 11;
             HOUSE_FLAG.setPos(x, y).render(graphics);
             graphics.fill(x + 4, y + 5, x + 17, y + 21, 0xFF64C653);
-            sprites[marker.slot()].setPos(x, y + 2).renderAligned(graphics, 20, 22);
+            drawOccupant(graphics, marker.slot(), x, y + 2, 20, 22);
         }
     }
 

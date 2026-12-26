@@ -12,7 +12,16 @@
 			},
 			"bones": [
 				{
+                    "name": "all",
+                    "pivot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                {
 					"name": "Waist",
+                    "parent": "all",
 					"pivot": [0, 8, 0]
 				},
 				{
@@ -201,6 +210,7 @@
 				},
 				{
 					"name": "RightLeg",
+                    "parent": "all",
 					"pivot": [-1.9, 10, 0],
 					"cubes": [
 						{
@@ -219,6 +229,7 @@
 				},
 				{
 					"name": "LeftLeg",
+                    "parent": "all",
 					"pivot": [1.9, 10, 0],
 					"cubes": [
 						{

@@ -16,11 +16,13 @@ import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.npc.*;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import static org.confluence.mod.common.init.entity.ModEntities.withAttributes;
 
@@ -150,7 +152,7 @@ public class NpcEntities {
 
     // 常驻城镇：派对女孩
     public static final RegistryObject<EntityType<PartyGirlNPC>> PARTY_GIRL = withAttributes(
-            register("party_girl", "派对女孩", PartyGirlNPC::new, 0.6F, 1.85F, PartyGirlNPC::canMoveIn),
+            register("party_girl", "派对女孩", PartyGirlNPC::new, 0.6F, 1.85F, (player, region) -> PartyGirlNPC.canMoveIn(player)),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(8)
@@ -213,7 +215,7 @@ public class NpcEntities {
 
     // 地下沙漠救援：高尔夫球手
     public static final RegistryObject<EntityType<GolferNPC>> GOLFER = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("golfer", "高尔夫球手", GolferNPC::new, 0.6F, 1.85F)),
+            register("golfer", "高尔夫球手", GolferNPC::new, 0.6F, 1.85F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(10)
@@ -263,7 +265,7 @@ public class NpcEntities {
 
     // 困难模式城镇：蒸汽朋克人与机器侠
     public static final RegistryObject<EntityType<SteampunkerNPC>> STEAMPUNKER = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("steampunker", "蒸汽朋克人", SteampunkerNPC::new, 0.6F, 1.85F, (player, region) -> SteampunkerNPC.canMoveIn())),
+            register("steampunker", "蒸汽朋克人", SteampunkerNPC::new, 0.6F, 1.85F, (player, region) -> SteampunkerNPC.canMoveIn()),
             () -> CreatureAttributeBuilder.npc()
                     .followUpTicks(3, 6)
                     .maxHealth(65)
@@ -274,7 +276,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<CyborgNPC>> CYBORG = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("cyborg", "机器侠", CyborgNPC::new, 0.6F, 1.85F, (player, region) -> CyborgNPC.canMoveIn())),
+            register("cyborg", "机器侠", CyborgNPC::new, 0.6F, 1.85F, (player, region) -> CyborgNPC.canMoveIn()),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(10)
@@ -300,7 +302,7 @@ public class NpcEntities {
 
     // 地下游商：骷髅商人
     public static final RegistryObject<EntityType<SkeletonMerchantNPC>> SKELETON_MERCHANT = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("skeleton_merchant", "骷髅商人", SkeletonMerchantNPC::new, 0.6F, 1.85F)),
+            register("skeleton_merchant", "骷髅商人", SkeletonMerchantNPC::new, 0.6F, 1.85F),
             () -> CreatureAttributeBuilder.npc()
                     .followUpTicks(12)
                     .maxHealth(65)
@@ -327,28 +329,28 @@ public class NpcEntities {
 
     // 城镇史莱姆：书呆子、酷酷、长者与笨拙
     public static final RegistryObject<EntityType<TownSlimeNPC>> NERDY_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("nerdy_slime", "书呆子史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("nerdy_slime", "书呆子史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
                     .build()
     );
     public static final RegistryObject<EntityType<TownSlimeNPC>> COOL_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("cool_slime", "酷酷史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("cool_slime", "酷酷史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
                     .build()
     );
     public static final RegistryObject<EntityType<TownSlimeNPC>> ELDER_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("elder_slime", "长者史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("elder_slime", "长者史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
                     .build()
     );
     public static final RegistryObject<EntityType<TownSlimeNPC>> CLUMSY_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("clumsy_slime", "笨拙史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("clumsy_slime", "笨拙史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
@@ -357,28 +359,28 @@ public class NpcEntities {
 
     // 城镇史莱姆：天后、暴躁、神秘与侍卫
     public static final RegistryObject<EntityType<TownSlimeNPC>> DIVA_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("diva_slime", "天后史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("diva_slime", "天后史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
                     .build()
     );
     public static final RegistryObject<EntityType<TownSlimeNPC>> SURLY_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("surly_slime", "暴躁史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("surly_slime", "暴躁史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
                     .build()
     );
     public static final RegistryObject<EntityType<TownSlimeNPC>> MYSTIC_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("mystic_slime", "神秘史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("mystic_slime", "神秘史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
                     .build()
     );
     public static final RegistryObject<EntityType<TownSlimeNPC>> SQUIRE_SLIME = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("squire_slime", "侍卫史莱姆", TownSlimeNPC::new, 0.8F, 0.7F)),
+            register("squire_slime", "侍卫史莱姆", TownSlimeNPC::new, 0.8F, 0.7F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(0)
@@ -408,7 +410,7 @@ public class NpcEntities {
                     .build()
     );
     public static final RegistryObject<EntityType<SantaClausNPC>> SANTA_CLAUS = withAttributes(
-            DevelopmentSpawnPolicy.developmentOnly(register("santa_claus", "圣诞老人", SantaClausNPC::new, 0.6F, 1.85F)),
+            register("santa_claus", "圣诞老人", SantaClausNPC::new, 0.6F, 1.85F),
             () -> CreatureAttributeBuilder.npc()
                     .maxHealth(65)
                     .weaponDamage(6)
@@ -418,8 +420,21 @@ public class NpcEntities {
                     .build()
     );
 
-    /// 城镇史莱姆是独立类型的无序集合，不参与性别变种的职业合并。
-    public static final Set<RegistryObject<EntityType<TownSlimeNPC>>> TOWN_SLIMES = Set.of(
+    // 公主只在首次到来时检查其他职业，回归时仍需空房。
+    public static final RegistryObject<EntityType<PrincessNPC>> PRINCESS = withAttributes(
+            register("princess", "公主", PrincessNPC::new, 0.6F, 1.85F, (player, region) -> PrincessNPC.canMoveIn(player.serverLevel())),
+            () -> CreatureAttributeBuilder.npc()
+                    .maxHealth(65)
+                    .weaponDamage(6)
+                    .attackRange(12)
+                    .windupTicks(5)
+                    .followUpTicks(3, 7, 10, 13)
+                    .attackInterval(35)
+                    .build()
+    );
+
+    /// 固定八种城镇史莱姆的选房顺序，避免客户端与服务端使用不同的槽位。
+    public static final List<RegistryObject<EntityType<TownSlimeNPC>>> TOWN_SLIMES = List.of(
             NERDY_SLIME, COOL_SLIME, ELDER_SLIME, CLUMSY_SLIME, DIVA_SLIME, SURLY_SLIME, MYSTIC_SLIME, SQUIRE_SLIME);
     private static final Map<EntityType<?>, BiPredicate<ServerPlayer, Region>> FIRST_ARRIVALS = new Reference2ObjectLinkedOpenHashMap<>();
     private static final Set<Supplier<? extends EntityType<?>>> VISITORS = Set.of(TRAVELING_MERCHANT, SKELETON_MERCHANT, OLD_MAN);
@@ -427,7 +442,7 @@ public class NpcEntities {
     /// 首次到访条件只决定新候选，已经解锁的居民可以通过回归流程加入。
     public static void collectResidents(ServerPlayer player, Region region, Set<EntityType<?>> candidates) {
         FIRST_ARRIVALS.forEach((type, condition) -> {
-            if (condition.test(player, region)) candidates.add(type);
+            if (!candidates.contains(type) && condition.test(player, region)) candidates.add(type);
         });
         Professions.REQUIRED.forEach((type, condition) -> {
             if (condition.getAsBoolean()) candidates.add(type);
@@ -452,7 +467,8 @@ public class NpcEntities {
 
     /// 必须有空房才能入住的职业不参与每日无房到访。
     public static boolean requiresVacantHouse(EntityType<?> type) {
-        return type == PIRATE.get() || type == SANTA_CLAUS.get() || type == LIAISON.get();
+        return type == PIRATE.get() || type == SANTA_CLAUS.get() || type == LIAISON.get()
+                || type == PRINCESS.get() || type == PARTY_GIRL.get();
     }
 
     /// 访客不参与常住居民的回归和幸福度计算。
@@ -461,6 +477,20 @@ public class NpcEntities {
             if (visitor.get() == type) return true;
         }
         return false;
+    }
+
+    /// 常驻职业不含访客、城镇宠物和重复的职业变种。
+    public static Set<EntityType<?>> residentProfessions() {
+        return Professions.RESIDENTS;
+    }
+
+    public static boolean isResident(EntityType<?> type) {
+        return residentProfessions().contains(getProfession(type));
+    }
+
+    /// 城镇人口包含老人、旅商和城镇宠物，排除骷髅商人。
+    public static boolean countsForTown(EntityType<?> type) {
+        return type != SKELETON_MERCHANT.get();
     }
 
     /// 常规 NPC（含老人和游商）支持微光外观，城镇史莱姆保留自身的宠物转换规则。
@@ -493,6 +523,11 @@ public class NpcEntities {
     /// 等注册完成后再解析职业归属和持续生效的入住条件。
     private static final class Professions {
         private static final Map<EntityType<?>, EntityType<?>> VARIANTS = Map.of(FEMALE_ANGLER.get(), ANGLER.get());
+        private static final Set<EntityType<?>> RESIDENTS = ENTITIES.getEntries().stream()
+                .filter(entry -> !TOWN_SLIMES.contains(entry))
+                .map(entry -> entry.get())
+                .filter(type -> !isVisitor(type) && !VARIANTS.containsKey(type))
+                .collect(Collectors.toUnmodifiableSet());
         private static final Map<EntityType<?>, BooleanSupplier> REQUIRED = Map.of(
                 PIRATE.get(), PirateNPC::canMoveIn,
                 LIAISON.get(), NPCSpawner.INSTANCE::hasWonRaid,

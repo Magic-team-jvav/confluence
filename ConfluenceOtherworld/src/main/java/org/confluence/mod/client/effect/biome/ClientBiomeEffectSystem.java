@@ -1,7 +1,6 @@
 package org.confluence.mod.client.effect.biome;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -21,12 +20,11 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.confluence.lib.util.LibRenderUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.client.BiomeSkyEffectRegisterEvent;
+import org.confluence.mod.client.effect.SharedMeshes;
 import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 import org.mesdag.portlib.event.PortEventHandler;
@@ -244,52 +242,11 @@ public final class ClientBiomeEffectSystem {
         float dayTime = minecraft.level == null ? 6000 : minecraft.level.getTimeOfDay(partialTick);
         float nightFactor = 1.0F - Mth.clamp((Mth.abs(dayTime - 12000.0F) - 4000.0F) / 4000.0F, 0.0F, 1.0F);
         float baseAlpha = nightFactor * 0.35F * rainAlpha * alphaMul;
-        drawCubemap(event, texture, baseAlpha, 100.0F);
-    }
-
-    static void drawCubemap(RenderLevelStageEvent event, ResourceLocation texture, float alpha, float d) {
-        int a = (int) (alpha * 255);
-        PoseStack poseStack = new PoseStack();
-        poseStack.mulPose(event.getPoseStack().last().pose().getUnnormalizedRotation(new Quaternionf()));
-
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, texture);
-
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        Matrix4f matrix4f = poseStack.last().pose();
-
-        // top (+y)    cell [0,0]: (0,0),(1,0),(1,1),(0,1)
-        addFace(builder, matrix4f, -d, d, -d, d, d, -d, d, d, d, -d, d, d, 0, 0, 1, 0, 1, 1, 0, 1, a);
-        // bottom (-y) cell [1,0]: (1,0),(2,0),(2,1),(1,1)
-        addFace(builder, matrix4f, -d, -d, d, d, -d, d, d, -d, -d, -d, -d, -d, 1, 0, 2, 0, 2, 1, 1, 1, a);
-        // back (-z)   cell [2,0]: (2,0),(3,0),(3,1),(2,1)
-        addFace(builder, matrix4f, d, -d, -d, -d, -d, -d, -d, d, -d, d, d, -d, 2, 0, 3, 0, 3, 1, 2, 1, a);
-        // left (-x)   cell [0,1]: (0,1),(1,1),(1,2),(0,2)
-        addFace(builder, matrix4f, -d, -d, -d, -d, -d, d, -d, d, d, -d, d, -d, 0, 1, 1, 1, 1, 2, 0, 2, a);
-        // front (+z)  cell [1,1]: (1,1),(2,1),(2,2),(1,2)
-        addFace(builder, matrix4f, -d, -d, d, d, -d, d, d, d, d, -d, d, d, 1, 1, 2, 1, 2, 2, 1, 2, a);
-        // right (+x)  cell [2,1]: (2,1),(3,1),(3,2),(2,2)
-        addFace(builder, matrix4f, d, -d, d, d, -d, -d, d, d, -d, d, d, d, 2, 1, 3, 1, 3, 2, 2, 2, a);
-
-        BufferUploader.drawWithShader(builder.end());
+        SharedMeshes.drawSkyCube(event, texture, baseAlpha, 100.0F);
     }
 
     private static void renderCubemapFade(RenderLevelStageEvent event, BiomeSkyEffect cur, BiomeSkyEffect tgt, float blend) {
         renderCubemap(event, cur.skyTexture(), 1 - blend);
         renderCubemap(event, tgt.skyTexture(), blend);
-    }
-
-    /// Adds a quad face with UV mapped to a 3×2 cubemap grid.
-    /// uv values are in [0,3]×[0,2] cell coordinates, converted to [0,1] UV range.
-    private static void addFace(BufferBuilder builder, Matrix4f matrix4f,
-                                float x0, float y0, float z0, float x1, float y1, float z1,
-                                float x2, float y2, float z2, float x3, float y3, float z3,
-                                int u0c, int v0c, int u1c, int v1c,
-                                int u2c, int v2c, int u3c, int v3c, int alpha) {
-        builder.vertex(matrix4f, x0, y0, z0).uv(u0c / 3.0F, v0c / 2.0F).color(255, 255, 255, alpha).endVertex();
-        builder.vertex(matrix4f, x1, y1, z1).uv(u1c / 3.0F, v1c / 2.0F).color(255, 255, 255, alpha).endVertex();
-        builder.vertex(matrix4f, x2, y2, z2).uv(u2c / 3.0F, v2c / 2.0F).color(255, 255, 255, alpha).endVertex();
-        builder.vertex(matrix4f, x3, y3, z3).uv(u3c / 3.0F, v3c / 2.0F).color(255, 255, 255, alpha).endVertex();
     }
 }

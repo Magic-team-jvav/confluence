@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.confluence.mod.client.effect.ModRenderTypes;
+import org.confluence.mod.client.effect.SharedMeshes;
 import org.confluence.mod.util.VoidSeaHelper;
 import org.joml.Matrix4f;
 
@@ -134,13 +135,7 @@ public class VoidSeaRenderer {
         float submergedSurfaceStrengthMultiplier = cameraPosition.y < renderY ? UNDERWATER_SUBMERGED_SURFACE_STRENGTH_MULTIPLIER : 1.0F;
         shader.safeGetUniform("SubmergedStrength").set(SUBMERGED_SURFACE_STRENGTH * submergedSurfaceStrengthMultiplier);
         shader.apply();
-        BufferBuilder buffer = RenderSystem.renderThreadTesselator().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        buffer.vertex(0.0F, 0.0F, 0.0F).endVertex();
-        buffer.vertex(1.0F, 0.0F, 0.0F).endVertex();
-        buffer.vertex(1.0F, 1.0F, 0.0F).endVertex();
-        buffer.vertex(0.0F, 1.0F, 0.0F).endVertex();
-        BufferUploader.draw(buffer.end());
+        SharedMeshes.drawScreen();
         shader.clear();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();

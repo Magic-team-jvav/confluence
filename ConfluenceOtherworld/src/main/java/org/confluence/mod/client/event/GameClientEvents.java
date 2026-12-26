@@ -206,6 +206,7 @@ public final class GameClientEvents {
                 KeyRequestHandler.handle();
                 DropletsHandler.handle(player);
                 ClientGameEventSystem.handle(player);
+                SpelunkerHelper.tick(player);
             }
         }
         GunHandler.handle(player, attackHeld);
@@ -445,7 +446,7 @@ public final class GameClientEvents {
                 bufferSource.endBatch();
             }
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
-            SpelunkerHelper.renderLevel(event, player);
+            SpelunkerHelper.renderLevel(event);
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             float partialTick = event.getPartialTick();
             PoseStack poseStack = event.getPoseStack();

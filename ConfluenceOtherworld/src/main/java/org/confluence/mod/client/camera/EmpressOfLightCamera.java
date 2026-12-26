@@ -49,8 +49,7 @@ public final class EmpressOfLightCamera implements SceneCamera.Scene {
     }
 
     @Override
-    public SceneCamera.View view(double deltaSeconds) {
-        float partialTick = Minecraft.getInstance().getFrameTime();
+    public SceneCamera.View view(float partialTick) {
         return SceneCamera.View.lookingAt(focus(Minecraft.getInstance().player, partialTick), BattlePlane.YAW, BattlePlane.PITCH, DISTANCE);
     }
 

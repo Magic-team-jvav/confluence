@@ -25,11 +25,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.confluence.lib.util.LibClientUtils;
-import org.confluence.mod.Confluence;
-import org.confluence.mod.client.effect.ArcSurgeVfx;
-import org.confluence.mod.client.effect.CameraShake;
-import org.confluence.mod.client.effect.EmpPulseRenderer;
-import org.confluence.mod.client.effect.ThunderstrikeVfx;
+import org.confluence.mod.client.effect.*;
 import org.confluence.mod.client.effect.biome.DukeFishronSkyRenderer;
 import org.confluence.mod.client.event.ModClientSetups;
 import org.confluence.mod.client.gui.hud.CrosshairHud;
@@ -321,6 +317,8 @@ public final class ClientUtils {
         VirtualEntityRenderer.clear();
         AfterimageManager.close();
         WholeModelTransparency.close();
+        SpelunkerHelper.clear();
+        SharedMeshes.clear();
         /// 世界卸载时清理生物显示物品渲染器中缓存的实体和假玩家。
         ModClientSetups.ENTITY_DISPLAY.clear();
         ClientSoulHandler.clearHudPlayers();

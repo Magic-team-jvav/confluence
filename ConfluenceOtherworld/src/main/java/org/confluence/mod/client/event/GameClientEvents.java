@@ -234,6 +234,7 @@ public final class GameClientEvents {
                 KeyRequestHandler.handle();
                 DropletsHandler.handle(minecraft, player);
                 ClientGameEventSystem.handle(player);
+                SpelunkerHelper.tick(player);
             }
         }
         GunHandler.handle(player, attackHeld);
@@ -472,7 +473,6 @@ public final class GameClientEvents {
         BulletVfxManager.render(event);
         LocalPlayer player = minecraft.player;
         if (player == null) return;
-        SpelunkerHelper.renderLevel(event, player);
         RenderLevelStageEvent.Stage stage = event.getStage();
         if (stage == RenderLevelStageEvent.Stage.AFTER_SKY) {
             MeteorLandingHandler.render(event);
@@ -494,6 +494,8 @@ public final class GameClientEvents {
                 AttachmentEntityRenderDispatcher.render(minecraft.level, camera, poseStack, bufferSource, partialTick);
                 bufferSource.endBatch();
             }
+        } else if (stage == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            SpelunkerHelper.renderLevel(event);
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
             PoseStack poseStack = event.getPoseStack();

@@ -17,10 +17,10 @@ public final class PartyGirlNPC extends BaseNPC {
         super(type, level);
     }
 
-    public static boolean canMoveIn(ServerPlayer player, NPCSpawner.Region region) {
+    /// 主世界总人口达到 20 后，每轮有 1/40 的概率成为首次到访候选。醉酒世界由开局流程安排。
+    public static boolean canMoveIn(ServerPlayer player) {
         return GuideNPC.initialResident(player.serverLevel()) == NpcEntities.GUIDE.get()
-                && player.getRandom().nextInt(40) == 0
-                && NPCSpawner.INSTANCE.getAliveNpcCount(region, type -> !NpcEntities.isVisitor(type), true) >= 20;
+                && player.getRandom().nextInt(40) == 0 && NPCSpawner.INSTANCE.getTownPopulation() >= 20;
     }
 
     @Override

@@ -16,7 +16,7 @@ public final class PainterNPC extends BaseNPC {
     }
 
     public static boolean canMoveIn(NPCSpawner.Region region) {
-        return NPCSpawner.INSTANCE.getAliveNpcCount(region, type -> true) >= 8;
+        return NPCSpawner.INSTANCE.getResidentProfessions(region).size() >= 8;
     }
 
     @Override

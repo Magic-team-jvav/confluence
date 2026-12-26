@@ -1,15 +1,13 @@
 package org.confluence.mod.common.entity.npc;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.mana.BallOfFireProjectile;
+import org.confluence.mod.common.entity.spawn.SpawnConditions;
 import org.confluence.mod.common.init.item.ManaWeaponItems;
-import org.confluence.mod.util.ModUtils;
-import org.confluence.mod.util.OverworldUtils;
 
 /// 巫师。
 public final class WizardNPC extends BaseNPC {
@@ -31,7 +29,7 @@ public final class WizardNPC extends BaseNPC {
         return ManaWeaponItems.FLOWER_OF_FIRE.get();
     }
 
-    static boolean canBeRescued(ServerPlayer player) {
-        return OverworldUtils.inCave(player.blockPosition().getY()) && ModUtils.isHardmode();
+    static boolean canBeRescued(SpawnConditions context) {
+        return context.isCavern() && context.isHardmode();
     }
 }

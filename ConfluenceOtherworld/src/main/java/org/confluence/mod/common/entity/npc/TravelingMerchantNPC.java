@@ -52,7 +52,7 @@ public class TravelingMerchantNPC extends BaseNPC {
             return false;
         int bound = 30000 / ModCommonConfigs.NPC_SPAWN_INTERVAL.get();
         return player.getRandom().nextInt(bound) == 0
-                && spawner.getAliveNpcCount(region, candidate -> candidate != NpcEntities.OLD_MAN.get()) >= 2
+                && spawner.getResidentProfessions(region).size() >= 2
                 && spawner.spawnAtPos(player.serverLevel(), pos, type);
     }
 
@@ -62,7 +62,7 @@ public class TravelingMerchantNPC extends BaseNPC {
         return base;
     }
 
-    /// 首次打开商店时从当前数据包报价中抽取本次到访库存，之后以完整报价固定到实体 NBT。
+    /// 每次到访只抽取一次商品。重新打开商店时按当前售卖条件过滤原有库存。
     @Override
     public List<NPCTradeOffer> selectTradeOffers(List<NPCTradeOffer> offers) {
         if (!tradeStockInitialized && !level().isClientSide) {
@@ -75,10 +75,14 @@ public class TravelingMerchantNPC extends BaseNPC {
             int count = Math.min(getTradeCount(), shuffled.size());
             tradeStock.clear();
             tradeStock.addAll(shuffled.subList(0, count));
-            tradeStockInitialized = true;
+            this.tradeStockInitialized = true;
+            return tradeStock;
         }
-        if (!tradeStockInitialized) return List.of();
-        return tradeStock;
+        List<NPCTradeOffer> selected = new ArrayList<>(tradeStock.size());
+        for (NPCTradeOffer saved : tradeStock) {
+            offers.stream().filter(saved::sameGoods).findFirst().ifPresent(selected::add);
+        }
+        return selected;
     }
 
     @Override

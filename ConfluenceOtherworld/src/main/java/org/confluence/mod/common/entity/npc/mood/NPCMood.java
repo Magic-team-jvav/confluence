@@ -17,12 +17,12 @@ import org.confluence.mod.common.entity.npc.BaseNPC;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 
 /// NPC 心情系统。100 为基准值；购买价格按 100 / 心情值计算，售回价格按心情值 / 100 计算。
 public final class NPCMood {
     private static final int BASE_VALUE = 100;
+    private static final int MIN_VALUE = 50;
     private static final float MIN_BUY_MULTIPLIER = 0.75F;
     private static final float MAX_BUY_MULTIPLIER = 1.5F;
 
@@ -39,7 +39,7 @@ public final class NPCMood {
 
     /// 获取心情值。
     public int getValue() {
-        return Math.max(value, 50);
+        return Math.max(value, MIN_VALUE);
     }
 
     public List<Component> getReasons() {
@@ -64,7 +64,7 @@ public final class NPCMood {
             if (entity instanceof BaseNPC npc && npc.isTownResident()) neighbors.add(npc);
         }
         List<Component> factors = new ArrayList<>();
-        value = calculateNeighbors(neighbors, factors);
+        value = calculateNeighbors(MoodData.getPreferences(this.ownerType), neighbors, 0, factors);
         reasons = List.copyOf(factors);
     }
 
@@ -72,10 +72,12 @@ public final class NPCMood {
     public void evaluate(MoodEnvironment environment) {
         pricesAffected = ModCommonConfigs.NPC_HAPPINESS_AFFECTS_PRICES.get();
         List<Component> factors = new ArrayList<>();
-        int total = calculateNeighbors(environment.neighbors(), factors);
+        MoodData.Preferences preferences = MoodData.getPreferences(this.ownerType);
+        MoodData.Population population = preferences.population();
+        int total = calculateNeighbors(preferences, environment.neighbors(), environment.distantCount(), factors);
         Mood positiveBiome = Mood.NEUTRAL;
         Mood negativeBiome = Mood.NEUTRAL;
-        for (MoodData.BiomeEntry preference : MoodData.getBiomeMoodsFor(ownerType)) {
+        for (MoodData.BiomeEntry preference : preferences.biomes()) {
             if (!environment.biome().is(preference.biome())) continue;
             int points = points(preference.mood());
             if (points > points(positiveBiome)) positiveBiome = preference.mood();
@@ -89,12 +91,11 @@ public final class NPCMood {
             factors.add(Component.translatable("gui.confluence.mood.biome." + bestBiome.getSerializedName(), Component.translatable(biomeId)));
         }
         int nearby = environment.neighbors().size();
-        if (nearby <= 2 && environment.distantCount() <= 3) {
-            total += 5;
+        if (population.solitudeBonus() > 0 && nearby <= 2 && environment.distantCount() <= 3) {
+            total += population.solitudeBonus();
             factors.add(Component.translatable("gui.confluence.mood.solitude"));
-        }
-        if (nearby > 3) {
-            total -= (nearby - 3) * 5;
+        } else if (population.crowdingPenalty() > 0 && nearby > 3) {
+            total -= (nearby - 3) * population.crowdingPenalty();
             factors.add(Component.translatable("gui.confluence.mood.crowded", nearby - 3));
         }
         if (environment.housing() == MoodEnvironment.HousingStatus.HOMELESS) {
@@ -104,7 +105,7 @@ public final class NPCMood {
         }
         if (environment.evilBiome())
             factors.add(Component.translatable("gui.confluence.mood.evil_biome"));
-        value = environment.housing() != MoodEnvironment.HousingStatus.HOUSED || environment.evilBiome() ? 50 : total;
+        value = environment.housing() != MoodEnvironment.HousingStatus.HOUSED || environment.evilBiome() ? MIN_VALUE : total;
         reasons = List.copyOf(factors);
     }
 
@@ -113,31 +114,6 @@ public final class NPCMood {
         var event = NeoForge.EVENT_BUS.post(new NPCMoodEvent(npc, environment, value, new ArrayList<>(reasons)));
         value = event.getValue();
         reasons = List.copyOf(event.getReasons());
-    }
-
-    private int calculateNeighbors(Iterable<BaseNPC> neighbors, List<Component> factors) {
-        Map<EntityType<?>, Mood> moods = MoodData.getMoodsFor(ownerType);
-        int total = BASE_VALUE;
-        for (BaseNPC npc : neighbors) {
-            Mood mood = moods.getOrDefault(npc.getType(), Mood.NEUTRAL);
-            total += points(mood);
-            if (mood != Mood.NEUTRAL) {
-                Component reason = Component.translatable("gui.confluence.mood.neighbor." + mood.getSerializedName(), npc.getName());
-                String key = ownerType.getDescriptionId() + ".mood." + mood.getSerializedName() + "." + npc.getType().getDescriptionId();
-                factors.add(Component.translatableWithFallback(key, "%s", reason));
-            }
-        }
-        return total;
-    }
-
-    private static int points(Mood mood) {
-        return switch (mood) {
-            case LOVER -> 20;
-            case LIKE -> 10;
-            case NEUTRAL -> 0;
-            case DISLIKE -> -10;
-            case HATE -> -20;
-        };
     }
 
     public CompoundTag toTag() {
@@ -166,5 +142,36 @@ public final class NPCMood {
             if (description != null) descriptions.add(description);
         }
         reasons = List.copyOf(descriptions);
+    }
+
+    private int calculateNeighbors(MoodData.Preferences preferences, List<BaseNPC> neighbors, int distantCount, List<Component> factors) {
+        MoodData.Population population = preferences.population();
+        if (Math.max(neighbors.size(), distantCount) < population.minimumNeighbors()) {
+            factors.add(Component.translatable("gui.confluence.mood.lonely"));
+            return MIN_VALUE;
+        }
+        int total = BASE_VALUE;
+        int limit = Math.min(neighbors.size(), population.maxScoredNeighbors());
+        for (int i = 0; i < limit; i++) {
+            BaseNPC npc = neighbors.get(i);
+            Mood mood = preferences.neighbors().getOrDefault(npc.getType(), Mood.NEUTRAL);
+            total += points(mood);
+            if (mood != Mood.NEUTRAL) {
+                Component reason = Component.translatable("gui.confluence.mood.neighbor." + mood.getSerializedName(), npc.getName());
+                String key = ownerType.getDescriptionId() + ".mood." + mood.getSerializedName() + "." + npc.getType().getDescriptionId();
+                factors.add(Component.translatableWithFallback(key, "%s", reason));
+            }
+        }
+        return total;
+    }
+
+    private static int points(Mood mood) {
+        return switch (mood) {
+            case LOVER -> 20;
+            case LIKE -> 10;
+            case NEUTRAL -> 0;
+            case DISLIKE -> -10;
+            case HATE -> -20;
+        };
     }
 }

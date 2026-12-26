@@ -1336,6 +1336,10 @@ public final class ModTabs {
                         utility_tools.accept(ModItems.ENEMY_BANNER.get());
                         utility_tools.accept(ConsumableItems.GLOWSTICK.get());
                         utility_tools.accept(ConsumableItems.STICKY_GLOWSTICK.get());
+                        utility_tools.accept(ConsumableItems.BOUNCY_GLOWSTICK.get());
+                        utility_tools.accept(ConsumableItems.SPELUNKER_GLOWSTICK.get());
+                        utility_tools.accept(ConsumableItems.FAIRY_GLOWSTICK.get());
+                        utility_tools.accept(ConsumableItems.RAINBOW_GLOWSTICK.get());
                     })
                     .withTabsBefore(FOOD_AND_POTIONS.getId())
                     .build());
@@ -2616,6 +2620,7 @@ public final class ModTabs {
                         npc.accept(SpawnEggItems.PIRATE_SPAWN_EGG.get());
                         npc.accept(SpawnEggItems.LIAISON_SPAWN_EGG.get());
                         npc.accept(SpawnEggItems.SANTA_CLAUS_SPAWN_EGG.get());
+                        npc.accept(SpawnEggItems.PRINCESS_SPAWN_EGG.get());
                         CreativeModeTab.Output boss = GroupItem.belongsTo("boss_entity", output);
                         boss.accept(SpawnEggItems.KING_SLIME_SPAWN_EGG.get());
                         boss.accept(SpawnEggItems.EYE_OF_CTHULHU_SPAWN_EGG.get());

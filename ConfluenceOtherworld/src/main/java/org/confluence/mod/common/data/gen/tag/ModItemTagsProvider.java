@@ -1523,9 +1523,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 HoeShovelItems.TITANIUM_HOE_SHOVEL.get(),
                 HoeShovelItems.HALLOWED_HOE_SHOVEL.get(),
                 HoeShovelItems.CHLOROPHYTE_HOE_SHOVEL.get(),
-                MountItems.FUZZY_CARROT.get(),
-                ConsumableItems.GLOWSTICK.get(),
-                ConsumableItems.STICKY_GLOWSTICK.get()
+                MountItems.FUZZY_CARROT.get()
         );
         // 世纪之花后武器暂未定稿，标记为 WIP。
         wip.add(

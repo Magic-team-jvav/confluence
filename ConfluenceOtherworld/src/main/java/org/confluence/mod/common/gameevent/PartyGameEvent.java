@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.common.entity.npc.BaseNPC;
+import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.util.AchievementUtils;
 import org.confluence.mod.util.OverworldUtils;
@@ -52,16 +52,8 @@ public enum PartyGameEvent implements GameEvent {
             cooldownDays--;
             return false;
         }
-        int residents = 0;
-        boolean partyGirl = false;
-        for (var entity : level.getAllEntities()) {
-            if (entity instanceof BaseNPC npc && npc.isAlive() && !npc.isTownPet()
-                    && npc.getType() != NpcEntities.OLD_MAN.get() && npc.getType() != NpcEntities.SKELETON_MERCHANT.get()) {
-                residents++;
-                partyGirl |= npc.getType() == NpcEntities.PARTY_GIRL.get();
-            }
-        }
-        return partyGirl && residents >= 5 && level.random.nextInt(10) == 0;
+        var residents = NPCSpawner.INSTANCE.getResidentProfessions(null);
+        return residents.size() >= 5 && residents.contains(NpcEntities.PARTY_GIRL.get()) && level.random.nextInt(10) == 0;
     }
 
     @Override

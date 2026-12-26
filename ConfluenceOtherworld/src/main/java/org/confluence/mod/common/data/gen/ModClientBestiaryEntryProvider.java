@@ -74,6 +74,7 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(NpcEntities.CYBORG, builder -> builder.order(2300).rarity(3).background(SNOW).filters(FilterEntry.SNOW))
                 /// 机器侠
                 .add(NpcEntities.PARTY_GIRL, builder -> builder.order(2400).rarity(4).background(THE_HALLOW).filters(FilterEntry.THE_HALLOW))
+                .add(NpcEntities.PRINCESS, builder -> builder.order(2500).rarity(5).background(THE_HALLOW).filters(FilterEntry.THE_HALLOW))
                 .add(NpcEntities.NERDY_SLIME, builder -> builder.order(3000).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
                 .add(NpcEntities.COOL_SLIME, builder -> builder.order(3100).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
                 .add(NpcEntities.ELDER_SLIME, builder -> builder.order(3200).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
@@ -82,7 +83,6 @@ public class ModClientBestiaryEntryProvider extends AbstractRecipeProvider {
                 .add(NpcEntities.SURLY_SLIME, builder -> builder.order(3500).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
                 .add(NpcEntities.MYSTIC_SLIME, builder -> builder.order(3600).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
                 .add(NpcEntities.SQUIRE_SLIME, builder -> builder.order(3700).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))
-                /// 公主
                 .add(NpcEntities.SANTA_CLAUS, builder -> builder.order(2600).rarity(5).background(SNOW).filters(FilterEntry.SNOW, FilterEntry.CHRISTMAS))
                 /// 宠物
                 .add(NpcEntities.TRAVELING_MERCHANT, builder -> builder.order(3800).rarity(3).background(SURFACE).filters(FilterEntry.SURFACE))

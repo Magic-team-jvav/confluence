@@ -143,6 +143,7 @@ import org.confluence.mod.common.init.block.*;
 import org.confluence.mod.common.init.entity.*;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.common.BaseDyeItem;
+import org.confluence.mod.common.item.common.GlowstickItem;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
 import org.confluence.mod.common.item.mount.RollerSkatesItem;
 import org.confluence.mod.common.item.paint.PaintItem;
@@ -292,6 +293,7 @@ public final class ModClientEvents {
         event.registerBelow(VanillaGuiLayers.HOTBAR, Confluence.asResource("roulette_wheel_small_hud"), ClientSoulHandler.ROULETTE_WHEEL_SMALL_HUD_INSTANCE);
         event.registerBelow(VanillaGuiLayers.HOTBAR, Confluence.asResource("current_selected_skill_hud"), ClientSoulHandler.CURRENT_SELECTED_SKILL_HUD_INSTANCE);
         event.registerAbove(VanillaGuiLayers.SUBTITLE_OVERLAY, Confluence.asResource("roulette_wheel_big_hud"), ClientSoulHandler.ROULETTE_WHEEL_BIG_HUD_INSTANCE);
+        event.registerBelow(VanillaGuiLayers.HOTBAR, Confluence.asResource("spelunker"), SpelunkerHelper::renderOverlay);
         ClientSoulHandler.initSoulSkills();
     }
 
@@ -468,6 +470,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.NAVIGATOR.get(), c -> new VanillaHumanoidRenderer<>(c, new CreatureModel<>(MonsterEntities.NAVIGATOR.getId()), "LeftArm", "RightArm"));
         event.registerEntityRenderer(NpcEntities.LIAISON.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/liaison")));
         event.registerEntityRenderer(NpcEntities.SANTA_CLAUS.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/santa_claus")));
+        event.registerEntityRenderer(NpcEntities.PRINCESS.get(), c -> new NPCEntityRenderer<>(c, Confluence.asResource("npc/princess")));
         for (var item : MountItems.ITEMS.getEntries()) {
             if (item.get() instanceof RollerSkatesItem skates)
                 event.registerEntityRenderer(skates.entityType(), NoopRenderer::new);
@@ -609,6 +612,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(SPIKY_BALL.get(), SpikyBallProjectileRenderer::new);
         event.registerEntityRenderer(THROWN_WATER.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(SPARKLE_SLIME_BALLOON.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(GLOWSTICK.get(), GlowstickRenderer::new);
         event.registerEntityRenderer(MAGIC_DAGGER.get(), MagicDaggerRenderer::new);
         event.registerEntityRenderer(FLYING_KNIFE.get(), FlyingKnifeRenderer::new);
         event.registerEntityRenderer(CRYSTAL_STORM.get(), NoopRenderer::new);
@@ -870,8 +874,9 @@ public final class ModClientEvents {
         event.registerEntityRenderer(MonsterEntities.GOBLIN_SCOUT.get(), c -> new VanillaHumanoidRenderer<>(c, new VanillaHumanoidGeoModel<>(c, MonsterEntities.GOBLIN_SCOUT.getId().withPrefix("goblin/"))));
         event.registerEntityRenderer(MonsterEntities.ANGER_GOBLIN.get(), c -> new VanillaHumanoidRenderer<>(c, new VanillaHumanoidGeoModel<>(c, Confluence.asResource("goblin/anger_goblin"))));
         /// 孢子僵尸与帽子蘑菇僵尸沿用僵尸新娘/僵尸新郎的人形动画，随原版僵尸摆臂与迈步。
-        event.registerEntityRenderer(MonsterEntities.SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.zombie(c, MonsterEntities.SPORE_ZOMBIE.getId())));
-        event.registerEntityRenderer(MonsterEntities.HAT_SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, VanillaHumanoidGeoModel.zombie(c, MonsterEntities.HAT_SPORE_ZOMBIE.getId())));
+        // 两种孢子僵尸的六个骨骼均由 move.walk / move.run 驱动，保留手持层即可。
+        event.registerEntityRenderer(MonsterEntities.SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new GeoNormalModel<>(MonsterEntities.SPORE_ZOMBIE.getId(), false)));
+        event.registerEntityRenderer(MonsterEntities.HAT_SPORE_ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new GeoNormalModel<>(MonsterEntities.HAT_SPORE_ZOMBIE.getId(), false)));
         event.registerEntityRenderer(MonsterEntities.ZOMBIE.get(), c -> new VanillaHumanoidRenderer<>(c, new ZombieGeoModel(c)));
         // 原版僵尸/骷髅转换来的独立类型：沿用原版模型与装备渲染
         event.registerEntityRenderer(MonsterEntities.RAINCOAT_ZOMBIE.get(), ZombieRenderer::new);
@@ -1329,6 +1334,11 @@ public final class ModClientEvents {
 
         event.registerItem(ModClientSetups.GLINT_RAINBOW_EXTENSIONS, TreasureBagItems.ITEMS.getEntries().stream().map(DeferredHolder::get).toArray(Item[]::new));
         event.registerItem(new EnemyBannerItemRenderer(), ModItems.ENEMY_BANNER);
+        for (var item : ConsumableItems.ITEMS.getEntries()) {
+            if (item.get() instanceof GlowstickItem stick) {
+                event.registerItem(new GlowstickItemRenderer(item.getId(), stick.kind), stick);
+            }
+        }
         registerGunModel(event, ManaWeaponItems.BEE_GUN);
         registerGunModel(event, ManaWeaponItems.SPACE_GUN);
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/entity/projectile/flying_knife.geo.json"),
@@ -1494,6 +1504,8 @@ public final class ModClientEvents {
         event.registerReloadListener(ClientBestiary.getInstance());
         event.registerReloadListener(LucyTheAxeDialogCategory.Loader.getInstance());
         event.registerReloadListener(WormholeHandlerClient::reload);
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> SpelunkerHelper.clear());
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> SharedMeshes.clear());
     }
 
     @SubscribeEvent

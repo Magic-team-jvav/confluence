@@ -38,6 +38,7 @@ public final class SceneCamera {
         double delta = lastFrame == 0 ? 1.0 / 60.0 : Mth.clamp((now - lastFrame) * 1e-9, 0, 0.05);
         lastFrame = now;
         if (active != null) {
+            active.updateInput(delta);
             View target = active.view(partialTick);
             double smoothing = 1.0 - Math.exp(-delta * 18.0);
             previous = previous == null ? target : interpolate(previous, target, smoothing);
@@ -72,6 +73,9 @@ public final class SceneCamera {
 
     @FunctionalInterface
     public interface Scene {
+        /// 输入按帧间隔（秒）推进。实体位置仍按当前游戏刻的插值进度采样。
+        default void updateInput(double deltaSeconds) {}
+
         View view(float partialTick);
 
         default View constrain(View view, float partialTick) {

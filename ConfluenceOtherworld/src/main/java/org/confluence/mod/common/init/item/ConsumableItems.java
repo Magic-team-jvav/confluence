@@ -115,18 +115,15 @@ public class ConsumableItems {
     public static final DeferredItem<GameEventItem> GOBLIN_BATTLE_STANDARD = registerItem("goblin_battle_standard", "哥布林战旗", () -> new GameEventItem(new Item.Properties(), ModRarity.GREEN, GoblinArmyGameEvent.KEY));
     public static final DeferredItem<GameEventItem> PIRATE_MAP = registerItem("pirate_map", "海盗地图", () -> new GameEventItem(new Item.Properties(), ModRarity.LIGHT_RED, PirateInvasionGameEvent.KEY));
 
-    // todo
-    public static final DeferredItem<Item> GLOWSTICK = registerItemSimple("glowstick", "荧光棒", new Item.Properties().stacksTo(9999));
-    public static final DeferredItem<Item> STICKY_GLOWSTICK = registerItemSimple("sticky_glowstick", "粘性荧光棒", new Item.Properties().stacksTo(9999));
+    public static final DeferredItem<GlowstickItem> GLOWSTICK = registerItem("glowstick", "荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.NORMAL));
+    public static final DeferredItem<GlowstickItem> STICKY_GLOWSTICK = registerItem("sticky_glowstick", "粘性荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.STICKY));
+    public static final DeferredItem<GlowstickItem> BOUNCY_GLOWSTICK = registerItem("bouncy_glowstick", "弹力荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.BOUNCY));
+    public static final DeferredItem<GlowstickItem> SPELUNKER_GLOWSTICK = registerItem("spelunker_glowstick", "洞穴探险荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.SPELUNKER, 30));
+    public static final DeferredItem<GlowstickItem> FAIRY_GLOWSTICK = registerItem("fairy_glowstick", "仙灵荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.FAIRY));
+    public static final DeferredItem<GlowstickItem> RAINBOW_GLOWSTICK = registerItem("rainbow_glowstick", "彩虹荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.RAINBOW));
 
     private static <T extends Item> DeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {
         DeferredItem<T> entry = ITEMS.register(registryId, factory);
-        Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));
-        return entry;
-    }
-
-    private static DeferredItem<Item> registerItemSimple(String registryId, String chineseName, Item.Properties properties) {
-        DeferredItem<Item> entry = ITEMS.registerSimpleItem(registryId, properties);
         Confluence.addLanguageProvider(language -> language.add(entry.get(), chineseName));
         return entry;
     }

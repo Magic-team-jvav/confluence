@@ -1,6 +1,5 @@
 package org.confluence.mod.common.entity.npc;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -9,9 +8,9 @@ import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.SpikyBallProjectile;
+import org.confluence.mod.common.entity.spawn.SpawnConditions;
 import org.confluence.mod.common.gameevent.GoblinArmyGameEvent;
 import org.confluence.mod.common.init.item.ConsumableItems;
-import org.confluence.mod.util.OverworldUtils;
 
 /// 哥布林工匠。
 public final class GoblinTinkererNPC extends BaseNPC {
@@ -32,8 +31,8 @@ public final class GoblinTinkererNPC extends BaseNPC {
         return ConsumableItems.SPIKY_BALL.get();
     }
 
-    static boolean canBeRescued(ServerPlayer player) {
-        return OverworldUtils.inCave(player.blockPosition().getY()) && KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY);
+    static boolean canBeRescued(SpawnConditions context) {
+        return context.isCavern() && KillBoard.INSTANCE.isDefeated(GoblinArmyGameEvent.KEY);
     }
 
     /// @param lifetime 弹体寿命（刻）

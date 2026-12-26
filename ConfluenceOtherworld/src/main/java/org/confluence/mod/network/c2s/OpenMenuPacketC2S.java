@@ -7,7 +7,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.SimpleMenuProvider;
@@ -35,6 +34,7 @@ public record OpenMenuPacketC2S(byte menuId, ItemStack stack) implements IPacket
     public static final byte NPC_REFORGE_MENU = 2;
     public static final byte DYE_VAT_MENU = 3;
     public static final byte DYE_MIX_MENU = 4;
+    public static final byte HOUSE_SELECTION = 5;
     private static final Object2ObjectMap<Byte, Tuple<MenuConstructor, Component>> MENU_TYPES = Util.make(new Object2ObjectOpenHashMap<>(), map -> {
         map.put(EXTRA_INVENTORY, new Tuple<>((containerId, playerInventory, player) -> new ExtraInventoryMenu(containerId, playerInventory), Component.empty()));
         map.put(NPC_REFORGE_MENU, new Tuple<>((containerId, playerInventory, player) -> new NPCReforgeMenu(containerId, playerInventory), Component.empty()));
@@ -68,17 +68,19 @@ public record OpenMenuPacketC2S(byte menuId, ItemStack stack) implements IPacket
 
     @Override
     public void work(ServerPlayer player) {
+        if (menuId == HOUSE_SELECTION) {
+            PacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player));
+            return;
+        }
         Tuple<MenuConstructor, Component> tuple = MENU_TYPES.get(menuId);
         if (tuple != null) {
             ItemStack itemStack = player.isCreative() ? stack : player.containerMenu.getCarried();
             player.containerMenu.setCarried(ItemStack.EMPTY);
             player.openMenu(new SimpleMenuProvider(tuple.getA(), tuple.getB()));
-            CustomPacketPayload[] payloads = new CustomPacketPayload[0];
             if (!itemStack.isEmpty()) {
                 player.containerMenu.setCarried(itemStack);
-                payloads = new CustomPacketPayload[]{new SPacketGrabbedItem(itemStack)};
+                PacketDistributor.sendToPlayer(player, new SPacketGrabbedItem(itemStack));
             }
-            PacketDistributor.sendToPlayer(player, AvailableHouseSelectPacketS2C.collectPacket(player), payloads);
         }
     }
 

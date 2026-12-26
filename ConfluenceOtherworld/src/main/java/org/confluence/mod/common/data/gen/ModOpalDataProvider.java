@@ -16,36 +16,19 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.monster.slime.WeatherSlime;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.block.TorchBlocks;
+import org.confluence.mod.common.init.item.ConsumableItems;
+import org.confluence.mod.common.item.common.GlowstickItem;
 import org.mesdag.opallight.impl.OpalDataProvider;
 import org.mesdag.opallight.light.color.OpalColor;
 import org.mesdag.opallight.light.data.DynamicLightDefinition;
 import org.mesdag.opallight.light.data.LightDataLoader;
 import org.mesdag.opallight.light.data.LightStatePredicate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-/// 彩色光定义，产物是 `assets/confluence/opal_data/confluence.json`。
-///
-/// 这些定义原先散在 `src/main/resources/assets/confluence/opal_data/` 下的九个手写 JSON 里
-/// （生物、方块、物品、效果、粒子各一组），现在全部收拢到本 provider：编码、按注册名排序、
-/// 合并分区都交给 OpalLight 的 [OpalDataProvider]，JSON 只作为 datagen 产物存在。
-///
-/// ## 三个分区各自的规则
-///
-/// - `blocks`：**只登记颜色**。OpalLight 里方块光色由 `LightDataLoader.OpalData` 描述，
-///   该结构只有 `color` / `state` / `cycle` 三个字段，没有 `light_level` —— 方块亮度取自
-///   方块自身的光照等级。旧 JSON 里那些 `light_level` 在读取阶段一直是无效字段，这里不再写。
-/// - `items` / `entities`：颜色 + `light_level`，可以带 `item_state` / `entity_state`。
-///   相位刃的开关状态、妖精变体、相位刃射弹携带的物品都靠这两个条件区分。
-/// - 命名分区 `effects` / `particles` / `attachments`：不挂在注册对象上，由
-///   [org.confluence.mod.integration.opallight.OpalLightIntegration] 按 id 主动查询，
-///   所以走 [OpalDataProvider#addNamed]。
-///
-/// 颜色一律用**原始浮点值**登记（而不是 `OpalColor.of(int)`）：手写 JSON 里不少值是
-/// 0.980392 这类 8 位小数，按 0~255 取整再还原会引入肉眼可见的偏差，直接保留浮点值则
-/// 生成结果与旧文件逐位一致。
 public final class ModOpalDataProvider extends OpalDataProvider {
     private static final String NBT_COMPONENT = "confluence_magic_lib:nbt";
     private static final String PHASEBLADE_AVAILABLE = "confluence:phaseblade_available";
@@ -79,6 +62,7 @@ public final class ModOpalDataProvider extends OpalDataProvider {
         items();
         creatures();
         phaseblades();
+        glowsticks();
         effects();
         particles();
     }
@@ -277,6 +261,28 @@ public final class ModOpalDataProvider extends OpalDataProvider {
                 DynamicLightDefinition definition = projectileDefinition(group[i], PHASE_RGB[i]);
                 add(bladeProjectile, definition);
                 add(saberProjectile, definition);
+            }
+        }
+    }
+
+    /// 物品与投出的棒共用光色，射弹按同步的物品栈匹配。
+    private void glowsticks() {
+        EntityType<?> projectile = entity("glowstick");
+        for (var item : ConsumableItems.ITEMS.getEntries()) {
+            if (!(item.get() instanceof GlowstickItem stick)) continue;
+            GlowstickItem.Kind kind = stick.kind;
+            if (kind == GlowstickItem.Kind.RAINBOW) {
+                List<OpalColor> colors = new ArrayList<>();
+                for (int i = 0; i < 6; i++) {
+                    colors.add(OpalColor.of(GlowstickItem.rainbowColor(i * GlowstickItem.RAINBOW_PERIOD / 6.0F)));
+                }
+                var pattern = new LightDataLoader.CyclePattern(colors, GlowstickItem.RAINBOW_PERIOD, 2);
+                add(stick, new DynamicLightDefinition(colors.getFirst(), kind.brightness, Optional.of(pattern), Optional.empty()));
+                add(projectile, new DynamicLightDefinition(colors.getFirst(), kind.brightness, Optional.of(pattern), Optional.empty(), Optional.empty(), Optional.of(projectileItemState(stick))));
+            } else {
+                OpalColor color = OpalColor.of(kind.color);
+                add(stick, color, kind.brightness);
+                add(projectile, stateDefinition(color, kind.brightness, null, projectileItemState(stick)));
             }
         }
     }

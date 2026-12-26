@@ -9,19 +9,24 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.Tags;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.data.MoonPhase;
+import org.confluence.mod.common.entity.animal.Fairy;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeOffer;
 import org.confluence.mod.common.entity.npc.trade.TradeCondition;
 import org.confluence.mod.common.entity.npc.trade.conditions.*;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
+import org.confluence.mod.common.gameevent.PartyGameEvent;
+import org.confluence.mod.common.gameevent.PirateInvasionGameEvent;
 import org.confluence.mod.common.gameevent.SolarEclipseGameEvent;
 import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.block.ModBlocks;
 import org.confluence.mod.common.init.block.NatureBlocks;
+import org.confluence.mod.common.init.entity.CritterEntities;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.mixed.IWorldOptions;
 import org.confluence.mod.util.OverworldUtils;
@@ -29,10 +34,7 @@ import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_furniture.common.init.TFBlocks;
 
 import java.nio.file.Path;
-import java.util.Calendar;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 /// 生成内置 NPC 商店的当前格式数据。
@@ -49,6 +51,8 @@ public final class NPCShopProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         Map<ResourceLocation, List<NPCTradeOffer>> shops = new LinkedHashMap<>();
         TradeCondition bloodMoon = new GameEventCondition(BloodMoonGameEvent.KEY);
+        TradeCondition night = new TimeCondition(LibDateUtils._19$30, LibDateUtils._04$30, false);
+        TradeCondition fullMoon = new MoonPhaseCondition(MoonPhase.FULL_MOON);
         TradeCondition graveyard = GraveyardCondition.INSTANCE;
         TradeCondition corruptionWorld = new SecretFlagCondition(IWorldOptions.THE_CORRUPTION);
         TradeCondition crimsonWorld = new SecretFlagCondition(IWorldOptions.THE_CRIMSON);
@@ -57,9 +61,24 @@ public final class NPCShopProvider implements DataProvider {
         TradeCondition hallow = new BiomeCondition(List.of(ModBiomes.THE_HALLOW, ModBiomes.THE_HALLOW_DESERT, ModBiomes.THE_HALLOW_TUNDRA), List.of());
         TradeCondition moonLord = new SecretFlagCondition(IWorldOptions.GRADUATED);
 
-        // TODO 海盗的大炮、炮弹、海盗时装、帆、鹦鹉饼干、兔兔炮和水母块尚未注册。
+        // 海盗的专属商品尚未注册，保留空商店。
         shops.put(Confluence.asResource("pirate"), List.of());
-        // TODO 联络员正式商品清单待补，当前一枚绿宝石币兑换三枚金币。
+
+        // 公主的常规商品尚未注册，仅在庆典和天顶世界出售已注册的额外商品。
+        TradeCondition celebration = new SecretFlagCondition(IWorldOptions.C10_MASK | IWorldOptions.GFB_MASK);
+        TradeCondition pirateGoods = celebration.and(HardmodeCondition.INSTANCE)
+                .and(new GameEventCondition(PirateInvasionGameEvent.KEY, true));
+        shops.put(Confluence.asResource("princess"), List.of(
+                offer(SummonItems.SLIME_STAFF.toStack(), celebration),
+                offer(FunctionalBlocks.HEART_LANTERN.toStack(), celebration),
+                offer(TCItems.SANDSTORM_IN_A_BOTTLE.toStack(), celebration.and(BiomeCondition.of(Tags.Biomes.IS_DESERT))),
+                offer(SwordItems.TERRAGRIM.toStack(), celebration.and(bloodMoon)),
+                offer(AccessoryItems.DISCOUNT_CARD.toStack(), pirateGoods.and(
+                        new MoonPhaseCondition(MoonPhase.THIRD_QUARTER, MoonPhase.WANING_CRESCENT))),
+                offer(AccessoryItems.LUCKY_COIN.toStack(), pirateGoods.and(
+                        new MoonPhaseCondition(MoonPhase.NEW_MOON, MoonPhase.WAXING_CRESCENT)))
+        ));
+        // 联络员目前只提供货币兑换，每枚绿宝石币可换三枚金币。
         shops.put(Confluence.asResource("liaison"), List.of(exchange(ModItems.GOLD_COIN.toStack(3), ModItems.EMERALD_COIN.toStack())));
         shops.put(Confluence.asResource("merchant"), List.of(
                 offer(ToolItems.BUG_NET.toStack()),
@@ -81,7 +100,9 @@ public final class NPCShopProvider implements DataProvider {
                 offer(PotionItems.HEALING_POTION.toStack(), HardmodeCondition.INSTANCE),
                 offer(PotionItems.MANA_POTION.toStack(), HardmodeCondition.INSTANCE),
                 offer(FunctionalBlocks.SHARPENING_STATION.toStack(), HardmodeCondition.INSTANCE),
-                offer(MaterialItems.GOLD_DUST.toStack(), HardmodeCondition.INSTANCE)
+                offer(MaterialItems.GOLD_DUST.toStack(), HardmodeCondition.INSTANCE),
+                offer(ConsumableItems.GLOWSTICK.toStack(), night),
+                offer(ConsumableItems.RAINBOW_GLOWSTICK.toStack(), new GameEventCondition(PartyGameEvent.KEY))
         ));
         shops.put(Confluence.asResource("dye_trader"), List.of(
                 offer(FunctionalBlocks.DYE_VAT.toStack()),
@@ -147,7 +168,7 @@ public final class NPCShopProvider implements DataProvider {
         shops.put(Confluence.asResource("witch_doctor"), List.of(
                 offer(GunItems.BLOWGUN.toStack()),
                 offer(FunctionalBlocks.CAULDRON.toStack(), halloween()),
-                offer(AccessoryItems.PYGMY_NECKLACE.toStack(), new TimeCondition(LibDateUtils._19$30, LibDateUtils._04$30, false))
+                offer(AccessoryItems.PYGMY_NECKLACE.toStack(), night)
         ));
         shops.put(Confluence.asResource("clothier"), List.of(
                 offer(VanityArmorItems.FAMILIAR_WIG.toStack()),
@@ -276,15 +297,21 @@ public final class NPCShopProvider implements DataProvider {
                 offer(ModBlocks.ROPE.toStack()),
                 offer(LightPetItems.MAGIC_LANTERN.toStack(), new MoonPhaseCondition(MoonPhase.FULL_MOON).and(new TimeCondition(13000, 22999, false))),
                 offer(ConsumableItems.ARTISAN_LOAF.toStack(), ArtisanLoafUnusedCondition.INSTANCE.and(new MoonPhaseCondition(MoonPhase.WANING_CRESCENT)
-                        .or(new MoonPhaseCondition(MoonPhase.NEW_MOON)).or(new MoonPhaseCondition(MoonPhase.WAXING_CRESCENT))))
+                        .or(new MoonPhaseCondition(MoonPhase.NEW_MOON)).or(new MoonPhaseCondition(MoonPhase.WAXING_CRESCENT)))),
+                offer(ConsumableItems.GLOWSTICK.toStack(), night.not().and(fullMoon.not())),
+                offer(ConsumableItems.SPELUNKER_GLOWSTICK.toStack(), night.or(fullMoon))
         ));
+        List<String> fairyEntries = Arrays.stream(Fairy.Variant.values())
+                .map(variant -> CritterEntities.FAIRY.get().getDescriptionId() + "." + variant.getSerializedName())
+                .toList();
         shops.put(Confluence.asResource("zoologist"), List.of(
                 offer(ToolItems.GUIDE_TO_CRITTER_COMPANIONSHIP.toStack()),
                 offer(WhipItems.LEATHER_WHIP.toStack(), new BestiaryCondition(16)),
                 offer(MinecartItems.DIGGING_MOLECART.toStack(), new BestiaryCondition(85)),
                 offer(NatureBlocks.YELLOW_WILLOW_LOG_BLOCKS.SAPLING.toStack()),
                 offer(new ItemStack(Items.CHERRY_SAPLING)),
-                offer(LanceItems.JOUSTING_LANCE.toStack(), new BestiaryCondition(75))
+                offer(LanceItems.JOUSTING_LANCE.toStack(), new BestiaryCondition(75)),
+                offer(ConsumableItems.FAIRY_GLOWSTICK.toStack(), new BestiaryCondition(0, fairyEntries))
         ));
         shops.put(Confluence.asResource("goblin_tinkerer"), List.of(
                 offer(HookItems.GRAPPLING_HOOK.toStack()),
@@ -306,7 +333,7 @@ public final class NPCShopProvider implements DataProvider {
                 offer(YoyoItems.CODE_1.toStack()),
                 offer(NatureBlocks.DYNASTY_LOG_BLOCKS.LOG.toStack()),
                 offer(FishingPoleItems.SITTING_DUCKS_FISHING_POLE.toStack()),
-                offer(BoomerangItems.SERGEANT_UNITED_SHIELD.toStack())
+                offer(BoomerangItems.SERGEANT_UNITED_SHIELD.toStack(), HardmodeCondition.INSTANCE)
         ));
         shops.put(Confluence.asResource("truffle"), List.of(
                 offer(MaterialItems.DARK_BLUE_SOLUTION.toStack(), solutionSales),

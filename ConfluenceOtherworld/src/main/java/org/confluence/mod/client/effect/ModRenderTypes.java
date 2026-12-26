@@ -110,6 +110,18 @@ public class ModRenderTypes extends RenderStateShard {
                     .setCullState(NO_CULL)
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
+
+    public static final RenderType SPELUNKER_SPARKLE = RenderType.create(
+            "confluence_spelunker_sparkle", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 4096, false, false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new ShaderStateShard(GameRenderer::getPositionTexColorShader))
+                    .setTextureState(new TextureStateShard(ResourceLocation.withDefaultNamespace("textures/particle/glow.png"), false, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false)
+    );
+
     public static final ShaderStateShard VOID_SEA_SHADER = new ShaderStateShard(() -> VoidSeaRenderer.voidSeaShader);
     public static final RenderType SEA_RENDER_TYPE = RenderType.create("void_sea", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, false,
             RenderType.CompositeState.builder()

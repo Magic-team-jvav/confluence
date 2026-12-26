@@ -22,6 +22,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.client.effect.CameraShake;
 import org.confluence.mod.client.effect.ModRenderTypes;
+import org.confluence.mod.client.effect.SharedMeshes;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
 import org.confluence.mod.common.entity.projectile.PrimeVortexProjectile;
 import org.jetbrains.annotations.Nullable;
@@ -360,7 +361,7 @@ public final class PrimeVortexRenderer {
             vortexPostShader.safeGetUniform("Bend").set(MIN_BEND, MAX_BEND);
             vortexPostShader.apply();
             RenderSystem.disableBlend();
-            WorldBloom.drawScreen();
+            SharedMeshes.drawScreen();
             // 变色波纹不写入残影，避免白边拖尾。
             historyReady = interior.z > 0 && progress >= 2;
             if (historyReady) {

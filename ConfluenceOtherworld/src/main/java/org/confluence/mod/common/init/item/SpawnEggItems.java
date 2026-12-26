@@ -379,6 +379,7 @@ public final class SpawnEggItems {
     public static final DeferredItem<DeferredSpawnEggItem> PIRATE_SPAWN_EGG = register(NpcEntities.PIRATE, "海盗刷怪蛋", 0x422A22, 0xB53E34);
     public static final DeferredItem<DeferredSpawnEggItem> LIAISON_SPAWN_EGG = register(NpcEntities.LIAISON, "联络员刷怪蛋", 0x38546E, 0xE3BD78);
     public static final DeferredItem<DeferredSpawnEggItem> SANTA_CLAUS_SPAWN_EGG = register(NpcEntities.SANTA_CLAUS, "圣诞老人刷怪蛋", 0xBD2028, 0xFFF5E4);
+    public static final DeferredItem<DeferredSpawnEggItem> PRINCESS_SPAWN_EGG = register(NpcEntities.PRINCESS, "公主刷怪蛋", 0xED93BD, 0x8CE1E6);
 
     public static void init() {}
 

@@ -4,12 +4,9 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
+import org.confluence.mod.client.effect.SharedMeshes;
 import org.lwjgl.opengl.GL30;
 
 /// 世界特效共享的双尺度泛光，每批只采集自己的发光源，不影响界面和其他实体。
@@ -67,7 +64,7 @@ public final class WorldBloom {
             bloomShader.apply();
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(GL30.GL_ONE, GL30.GL_ONE, GL30.GL_ZERO, GL30.GL_ONE);
-            drawScreen();
+            SharedMeshes.drawScreen();
         } finally {
             if (bloomShader != null) bloomShader.clear();
             RenderSystem.defaultBlendFunc();
@@ -94,16 +91,7 @@ public final class WorldBloom {
         bloomShader.safeGetUniform("Direction").set(x / source.width, y / source.height);
         bloomShader.apply();
         RenderSystem.disableBlend();
-        drawScreen();
-    }
-
-    static void drawScreen() {
-        var quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLIT_SCREEN);
-        quad.addVertex(0, 0, 0);
-        quad.addVertex(1, 0, 0);
-        quad.addVertex(1, 1, 0);
-        quad.addVertex(0, 1, 0);
-        BufferUploader.draw(quad.buildOrThrow());
+        SharedMeshes.drawScreen();
     }
 
 }

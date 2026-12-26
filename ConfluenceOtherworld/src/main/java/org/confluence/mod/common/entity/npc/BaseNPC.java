@@ -176,13 +176,25 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         rescueChunksRequested = false;
     }
 
+    /// 救援和异地分房共用迁移流程，不能留下指向原地点的寻路目标或回家坐标。
+    public void relocateTo(BlockPos pos) {
+        getNavigation().stop();
+        getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        setDeltaMovement(Vec3.ZERO);
+        teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        this.spawnAtPos = house.isValid() ? house.center() : pos.immutable();
+        this.spawnAtPosInitialized = true;
+        this.rescueDestination = null;
+        NPCSpawner.INSTANCE.trackNPC(this);
+    }
+
     public NPCMood getMood() {
         return mood;
     }
 
     /// 常住居民即使暂时无房，也会参与幸福度计算。
     public boolean isTownResident() {
-        return !NpcEntities.isVisitor(getType()) && !isTownPet() && !requiresRescue();
+        return NpcEntities.isResident(getType()) && !requiresRescue();
     }
 
     /// 空报告表示没有心情，和心情值为 100 的普通居民不同。
@@ -232,14 +244,20 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return NeoForge.EVENT_BUS.post(new NPCHabitatEvent(this, pos.immutable(), allowed)).isAllowed();
     }
 
+    /// 城镇宠物可以和居民共住，访客及待救援者不占住房。
+    public boolean canHaveHouse() {
+        return !requiresRescue() && !NpcEntities.isVisitor(getType());
+    }
+
     public boolean canOccupy(House candidate) {
+        if (!canHaveHouse()) return false;
         NPCSpawner.Region destination = new NPCSpawner.Region(candidate.center());
         return canLiveAt(candidate.center()) && NPCSpawner.INSTANCE.canMoveIn(this, destination)
                 && !HouseHandler.INSTANCE.isOccupiedByOther(level().dimension(), candidate, getUUID(), isTownPet());
     }
 
     public void setHouse(House house) {
-        if (requiresRescue()) house = House.EMPTY;
+        if (!canHaveHouse()) house = House.EMPTY;
         if (house.isValid() && !canOccupy(house)) return;
         if (!house.isValid() && this.house.isValid() && !canLiveAt(this.house.center())) {
             this.spawnAtPos = blockPosition();
@@ -247,6 +265,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         House previous = this.house;
         this.house = house;
         if (house.isValid()) {
+            this.rescueDestination = null;
             this.homelessDeparture = Long.MAX_VALUE;
             this.spawnAtPos = house.center();
             this.spawnAtPosInitialized = true;
@@ -377,7 +396,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         spawnAtPos = source.spawnAtPos;
         spawnAtPosInitialized = source.spawnAtPosInitialized;
         if (source.rescueDestination != null) scheduleRescueRelocation(source.rescueDestination);
-        house = !requiresRescue() && source.house.isValid() && canLiveAt(source.house.center())
+        house = canHaveHouse() && source.house.isValid() && canLiveAt(source.house.center())
                 ? new House(Optional.of(getUUID()), source.house.min(), source.house.max()) : House.EMPTY;
         if (house.isValid()) {
             restrictTo(house.center(), 20);
@@ -573,11 +592,13 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         setDeltaMovement(0.0D, motion.y, 0.0D);
     }
 
-    /// 区块卸载直接调用 setRemoved，普通 remove 回调无法释放待救职业的占用。
+    /// 卸载时记录最后所在区块，避免居民在两次定期登记之间走远后选房加载了旧位置。
     @Override
     public void onRemovedFromLevel() {
-        if (!level().isClientSide && isTemporaryRescue() && getRemovalReason() == RemovalReason.UNLOADED_TO_CHUNK)
-            NPCSpawner.INSTANCE.forgetNPC(this);
+        if (!level().isClientSide && getRemovalReason() == RemovalReason.UNLOADED_TO_CHUNK) {
+            if (isTemporaryRescue()) NPCSpawner.INSTANCE.forgetNPC(this);
+            else NPCSpawner.INSTANCE.trackNPC(this);
+        }
         super.onRemovedFromLevel();
     }
 
@@ -678,7 +699,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (!relocatedFromAnotherDimension && tag.contains("House")) {
             House.CODEC.parse(NbtOps.INSTANCE, tag.get("House"))
                     .ifSuccess(loaded -> {
-                        house = requiresRescue() ? House.EMPTY : loaded;
+                        house = canHaveHouse() ? loaded : House.EMPTY;
                         if (house.isValid()) {
                             spawnAtPos = house.center();
                             spawnAtPosInitialized = true;
@@ -694,12 +715,13 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
                 this.spawnAtPosInitialized = true;
             });
         }
-        if (relocatedFromAnotherDimension || requiresRescue()) {
+        if (relocatedFromAnotherDimension || !canHaveHouse()) {
             house = House.EMPTY;
             getBrain().eraseMemory(MemoryModuleType.HOME);
             if (relocatedFromAnotherDimension) spawnAtPosInitialized = false;
             clearRestriction();
         } else if (house.isValid()) {
+            this.rescueDestination = null;
             restrictTo(house.center(), 20);
             getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level().dimension(), house.center()));
         }
@@ -720,7 +742,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (house.isValid()) setRegion(new NPCSpawner.Region(house.center()));
         else if (!regionInitialized) setRegion(new NPCSpawner.Region(blockPosition()));
         if (!level().isClientSide) {
-            if (requiresRescue()) HouseHandler.INSTANCE.removeHouse(level().dimension(), getUUID());
+            if (!canHaveHouse()) HouseHandler.INSTANCE.removeHouse(level().dimension(), getUUID());
             NPCSpawner.INSTANCE.normalizeRescueState(this);
             initName();
             applyCreatureDefinition();
@@ -906,7 +928,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     /// 每 512 tick 重新验证已有房屋；无房时从当前位置尝试发现房屋。
     protected void tickFindHouse(ServerLevel level) {
-        if (requiresRescue() || (tickCount & FIND_HOUSE_INTERVAL_MASK) != 0) return;
+        if (!canHaveHouse() || (tickCount & FIND_HOUSE_INTERVAL_MASK) != 0) return;
         BlockPos scanPos = house.isValid() ? house.center() : blockPosition();
         if (!level.isLoaded(scanPos)) return;
 
@@ -958,7 +980,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             var shop = NPCTradeList.getAvailableOffers(serverPlayer, this);
             int deaths = this instanceof NurseNPC ? serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)) : 0;
             PacketDistributor.sendToPlayer(serverPlayer, new OpenNPCDialogPacketS2C(
-                    getId(), !shop.offers().isEmpty(), awaitingRescue && !requiresRescue(), !getHouse().isValid(), deaths));
+                    getId(), !shop.offers().isEmpty(), awaitingRescue && !requiresRescue(), canHaveHouse() && !getHouse().isValid(), deaths));
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
@@ -987,21 +1009,21 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     private void tickRescueRelocation(ServerLevel level, boolean canRelocate) {
         if (rescueDestination == null || isLeashed()) return;
-        if (!rescueChunksRequested) {
+        // 解救后玩家可能立即回城。交谈期间续期，避免对话结束时救援现场或目标区块已卸载。
+        if (!rescueChunksRequested || !canRelocate && tickCount % 100 == 0) {
             rescueChunksRequested = true;
             level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, chunkPosition(), 2, getId(), true);
             level.getChunkSource().addRegionTicket(RESCUE_RELOCATION, new ChunkPos(rescueDestination), 4, getId(), true);
         }
-        if (!canRelocate || tickCount % 20 != 0) return;
-        HouseArrival.find(level, rescueDestination, this).ifPresent(arrival -> {
-            BlockPos pos = arrival.position();
-            getNavigation().stop();
-            getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-            setDeltaMovement(Vec3.ZERO);
-            teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-            rescueDestination = null;
-            arrival.assignTo(this);
-        });
+        if (!canRelocate || tickCount % 20 != 0 || !level.isLoaded(rescueDestination)) return;
+        // 获救已确定归属。优先入住空房，没有空房时也要回到重生点所在区域等候分房。
+        var arrival = HouseArrival.find(level, rescueDestination, this);
+        if (arrival.isPresent()) {
+            arrival.get().assignTo(this);
+            relocateTo(arrival.get().position());
+        } else {
+            NPCSpawner.findSafeSpawnLocation(level, rescueDestination, this).ifPresent(this::relocateTo);
+        }
     }
 
     private void refreshMood() {

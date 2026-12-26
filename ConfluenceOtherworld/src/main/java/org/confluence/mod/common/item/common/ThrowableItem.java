@@ -16,7 +16,11 @@ public class ThrowableItem<T extends ThrowableItemProjectile> extends CustomRari
     private final Factory<T> factory;
 
     public ThrowableItem(ModRarity rarity, float throwSpeed, float inaccuracy, Factory<T> factory) {
-        super(new Properties(), rarity);
+        this(new Properties(), rarity, throwSpeed, inaccuracy, factory);
+    }
+
+    protected ThrowableItem(Properties properties, ModRarity rarity, float throwSpeed, float inaccuracy, Factory<T> factory) {
+        super(properties, rarity);
         this.throwSpeed = throwSpeed;
         this.inaccuracy = inaccuracy;
         this.factory = factory;

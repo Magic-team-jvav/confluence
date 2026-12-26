@@ -89,10 +89,13 @@ public class WhipMarkTracker {
 
     public void tracker(LivingEntity target, SummonMarkInstance instance) {
         if (owner != target && (!(target instanceof Player) || LibEntityUtils.allowsAttack(owner, target))) {
-            if (owner instanceof ServerPlayer && NeoForge.EVENT_BUS.post(new SummonMarkApplyEvent(owner, target, instance)).isCanceled())
-                return;
-            this.target = target;
-            marks.put(instance.getType(), instance);
+            if (!(owner instanceof ServerPlayer) || !NeoForge.EVENT_BUS.post(new SummonMarkApplyEvent(owner, target, instance)).isCanceled()) {
+                if (!isSummonMarkTarget(target)) {
+                    marks.clear();
+                }
+                this.target = target;
+                marks.put(instance.getType(), instance);
+            }
         }
     }
 
@@ -121,9 +124,7 @@ public class WhipMarkTracker {
             }
             damage += additionalDamage;
             source.setArmorPenetration(source.getArmorPenetration() + additionalArmorPierce);
-            if (criticalHitRate > owner.getRandom().nextFloat()) {
-                damage *= 2;
-            }
+            source.setCriticalChance(source.getCriticalChance() + criticalHitRate);
         }
         return damage;
     }

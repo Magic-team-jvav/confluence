@@ -148,7 +148,6 @@ public final class WeaponTooltip {
         ItemStack stack = event.getItemStack();
         Player player = event.getEntity();
         double damage = weapon.getSummonDamage(ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.isTrue() ? null : player, stack);
-        double critical = attributeValue(stack, player, LibAttributes.getCriticalChance(), ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.isTrue());
         if (damage <= 0) return;
         List<Component> lines = event.getToolTip();
         if (lines.isEmpty()) return;
@@ -157,11 +156,6 @@ public final class WeaponTooltip {
         stats.add(Component.translatable("item.confluence.tooltip.summon_attributes").withStyle(ChatFormatting.GRAY));
         stats.add(Component.translatable("attribute.modifier.equals.0",
                 ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(damage), Component.translatable("item.confluence.tooltip.damage")).withStyle(ChatFormatting.DARK_GREEN));
-        if (critical > 0) {
-            stats.add(Component.translatable("attribute.modifier.plus.1",
-                    ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(Math.min(1, critical) * 100),
-                    Component.translatable(LibAttributes.getCriticalChance().value().getDescriptionId())).withStyle(ChatFormatting.BLUE));
-        }
         if (lines.size() > 1 && !lines.get(1).equals(Component.empty()))
             stats.add(Component.empty());
         lines.addAll(1, stats);

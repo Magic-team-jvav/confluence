@@ -19,6 +19,7 @@
         "integration.irons_spell.AbstractSpellMixin",
         "integration.irons_spell.MagicManagerMixin",
         "integration.lootr.BlockReplacementMapMixin",
+        "integration.magiclib.LibGameEventsMixin",
         "integration.terracurio.AccessoriesAttachmentMixin",
         "integration.terracurio.DemonHeartMixin",
         "integration.terracurio.PlayerJumpPacketC2SMixin",

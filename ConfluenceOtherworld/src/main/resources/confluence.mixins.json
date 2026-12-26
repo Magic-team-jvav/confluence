@@ -10,6 +10,7 @@
         "forge.items.ItemStackHandlerMixin",
         "integration.curios.CuriosUtilMixinHooksMixin",
         "integration.geckolib.KeyFramesAdapterMixin",
+        "integration.magiclib.LibGameEventsMixin",
         "integration.magiclib.LibKeyBindingsMixin",
         "integration.terracurio.AccessoriesAttachmentMixin",
         "integration.terracurio.DemonHeartMixin",

@@ -13,6 +13,7 @@ public class AttachmentEntityDamageSource extends DamageSource {
 
     private final AttachmentEntity attachmentEntity;
     private float armorPenetration;
+    private float criticalChance;
     private boolean appliesKnockback = true;
 
     public AttachmentEntityDamageSource(Holder<DamageType> type, @Nullable Entity directEntity, @Nullable Entity causingEntity, @Nullable Vec3 damageSourcePosition, @NotNull AttachmentEntity attachmentEntity) {
@@ -35,6 +36,14 @@ public class AttachmentEntityDamageSource extends DamageSource {
 
     public void setArmorPenetration(float armorPenetration) {
         this.armorPenetration = armorPenetration;
+    }
+
+    public float getCriticalChance() {
+        return criticalChance;
+    }
+
+    public void setCriticalChance(float criticalChance) {
+        this.criticalChance = criticalChance;
     }
 
     public boolean appliesKnockback() {

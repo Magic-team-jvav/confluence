@@ -380,6 +380,16 @@ public final class LivingEntityEvents {
         InfoData.post(serverLevel, amount, attacker, victim, damageSource);
     }
 
+    @PortSubscribeEvent(priority = PortEventPriority.HIGH)
+    private static void processCriticalDamage$High(ProcessCriticalDamageEvent event) {
+        if (event.getDamageSource() instanceof AttachmentEntityDamageSource source) {
+            Player owner = source.getOwner();
+            if (owner != null) {
+                event.setCritical(LibMathUtils.checkChance(source.getCriticalChance(), owner.getRandom()));
+            }
+        }
+    }
+
     @PortSubscribeEvent(priority = PortEventPriority.LOW)
     private static void processCriticalDamage$Low(ProcessCriticalDamageEvent event) {
         Entity directEntity = event.getDamageSource().getDirectEntity();

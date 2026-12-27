@@ -52,6 +52,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.confluence.lib.common.LibAttributes;
+import org.confluence.lib.common.block.StateProperties;
 import org.confluence.lib.common.entity.PartHitTarget;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibMathUtils;
@@ -268,7 +269,8 @@ public final class ModUtils {
         FluidState fluidState = level.getFluidState(blockPos);
         if (!fluidState.isSource()) return false;
         FluidType fluidType = fluidState.getType().getFluidType();
-        if (fluidType != ModFluids.HONEY.type().get() && fluidType != ModFluids.VOID.type().get()) return false;
+        if (fluidType != ModFluids.HONEY.type().get() && fluidType != ModFluids.VOID.type().get())
+            return false;
         BlockState blockState = level.getBlockState(blockPos);
         if (!(blockState.getBlock() instanceof BucketPickup bucketPickup)) return false;
         if (level.isClientSide) return true;
@@ -433,5 +435,17 @@ public final class ModUtils {
             return MonsterEntities.GOLDEN_SLIME.get();
         }
         return null;
+    }
+
+    public static boolean shouldDenyGrab(Player player, BlockPos pos, BlockState state) {
+        return !player.mayInteract(player.level(), pos) ||
+                state.hasBlockEntity() ||
+                state.is(ModTags.Blocks.SHOULD_DENY_GRAB) ||
+                state.hasProperty(StateProperties.HORIZONTAL_TWO_PART) ||
+                state.hasProperty(StateProperties.VERTICAL_TWO_PART) ||
+                state.hasProperty(StateProperties.HORIZONTAL_FOUR_PART) ||
+                state.hasProperty(StateProperties.VERTICAL_FOUR_PART) ||
+                state.isAir() || state.liquid() ||
+                state.getDestroySpeed(player.level(), pos) < 0.0F;
     }
 }

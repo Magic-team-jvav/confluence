@@ -56,7 +56,7 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ColoredGlintContext;
 import org.confluence.mod.client.handler.MeteorLandingHandler;
-import org.confluence.mod.client.model.WrappedBakedModel;
+import org.confluence.mod.client.model.CustomRendererBakedModelWrapper;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
 import org.confluence.mod.client.renderer.item.CustomLightItemExtension;
 import org.confluence.mod.client.renderer.item.EntityDisplayItemRenderer;
@@ -290,7 +290,7 @@ public final class ModClientSetups {
     /// 对于使用原版json模型，且使用了Extensions来自定义渲染的物品，需使用该方法标记为自定义模型
     static void asCustomModel(Map<ModelResourceLocation, BakedModel> modelRegistry, DeferredHolder<?, ?>... deferredItems) {
         for (DeferredHolder<?, ?> holder : deferredItems) {
-            modelRegistry.compute(ModelResourceLocation.inventory(holder.getId()), (k, model) -> new WrappedBakedModel(model));
+            modelRegistry.compute(ModelResourceLocation.inventory(holder.getId()), (k, model) -> new CustomRendererBakedModelWrapper(model));
         }
     }
 

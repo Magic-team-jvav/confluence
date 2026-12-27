@@ -77,6 +77,7 @@ import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.common.init.item.*;
 import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.*;
+import org.confluence.mod.common.item.gun.GravityGunItem;
 import org.confluence.mod.common.item.sword.StarSteelSword;
 import org.confluence.mod.common.menu.FletchingTableMenu;
 import org.confluence.mod.common.worldgen.secret_seed.BoulderWorld;
@@ -137,6 +138,7 @@ public final class PlayerEvents {
         PlayerSpecialData.of(player).setPvP(false);
         ModCommonConfigs.reset();
         MountManager.dismiss(player);
+        GravityGunItem.releaseHeld(player);
     }
 
     @SubscribeEvent
@@ -433,6 +435,7 @@ public final class PlayerEvents {
         MountManager.dismiss(player);
         PlayerUtils.flushLocalData(player, player);
         PlayerUtils.syncPlayerData(player);
+        GravityGunItem.releaseHeld(player);
     }
 
     @SubscribeEvent

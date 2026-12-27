@@ -84,6 +84,7 @@ import org.confluence.mod.common.item.axe.LucyTheAxe;
 import org.confluence.mod.common.item.common.BaseLanceItem;
 import org.confluence.mod.common.item.common.HomingBeeItem;
 import org.confluence.mod.common.item.gun.BaseGun;
+import org.confluence.mod.common.item.gun.GravityGunItem;
 import org.confluence.mod.common.item.mana.CrystalVileShardItem;
 import org.confluence.mod.common.item.potion.HealingPotionItem;
 import org.confluence.mod.common.item.sword.StarSteelSword;
@@ -161,6 +162,7 @@ public final class LivingEntityEvents {
         } else {
             WhipMarkTracker.death(damageSource, victim);
         }
+        if (victim instanceof ServerPlayer player) GravityGunItem.releaseHeld(player);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

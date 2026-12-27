@@ -2179,6 +2179,7 @@ public final class ModTabs {
                         GunItems.GUN_ITEMS.forEach(gun::accept);
                         gun.accept(ManaWeaponItems.BEE_GUN);
                         gun.accept(ManaWeaponItems.SPACE_GUN);
+                        gun.accept(GunItems.GRAVITY_GUN);
                         CreativeModeTab.Output bullet = GroupItem.belongsTo("bullet", output);
                         GunItems.BULLET_ITEMS.forEach(bullet::accept);
 

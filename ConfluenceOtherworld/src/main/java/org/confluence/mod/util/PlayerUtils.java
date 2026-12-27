@@ -3,6 +3,8 @@ package org.confluence.mod.util;
 import com.google.common.collect.Iterables;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIntImmutablePair;
+import it.unimi.dsi.fastutil.objects.ObjectIntPair;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +14,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -331,7 +332,7 @@ public final class PlayerUtils {
         return NeoForge.EVENT_BUS.post(new FishingPowerEvent(player, rod, baitStack, base)).getPower();
     }
 
-    public static Tuple<ItemStack, Integer> getMaxDiggingPowerItem(Player player) {
+    public static ObjectIntPair<ItemStack> getMaxDiggingPowerItem(Player player) {
         int max = -1;
         ItemStack ret = ItemStack.EMPTY;
         for (ItemStack itemStack : player.getInventory().items) {
@@ -342,18 +343,7 @@ public final class PlayerUtils {
                 ret = itemStack;
             }
         }
-        return new Tuple<>(ret, max);
-    }
-
-    public static void consumeItemCount(Iterable<ItemStack> have, Item item, int consumeCount) {
-        int count = 0;
-        for (ItemStack stack : have) {
-            if (stack.is(item) && count < consumeCount) {
-                int toConsume = Math.min(stack.getCount(), consumeCount - count);
-                stack.shrink(toConsume);
-                count += toConsume;
-            }
-        }
+        return new ObjectIntImmutablePair<>(ret, max);
     }
 
     /// 按铜币统计背包、副手和钱币栏的余额，可选计入存钱罐和虚空保险库。

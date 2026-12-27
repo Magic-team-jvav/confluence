@@ -1,7 +1,6 @@
 package org.confluence.mod.common.data.gen.tag;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
@@ -600,6 +599,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
         IntrinsicTagAppender<Item> gun = tag(ModTags.Items.GUN);
         GunItems.GUN_ITEMS.forEach(item -> gun.add(item.get()));
+        gun.add(GunItems.GRAVITY_GUN.get());
+        skip_using_slowdown.add(GunItems.GRAVITY_GUN.get());
 
         IntrinsicTagAppender<Item> mana_weapon = tag(ModTags.Items.MANA_WEAPON);
         ManaWeaponItems.ITEMS.getEntries().forEach(item -> mana_weapon.add(item.get()));

@@ -9,6 +9,7 @@ import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.item.BaseBullet;
 import org.confluence.mod.common.item.gun.BaseGun;
+import org.confluence.mod.common.item.gun.GravityGunItem;
 import org.confluence.mod.common.item.gun.PirateWeaponItem;
 import org.confluence.mod.common.item.gun.StarCannonItem;
 import org.confluence.mod.common.item.gun.definition.BulletBehavior;
@@ -123,6 +124,9 @@ public class GunItems {
     public static final DeferredItem<PirateWeaponItem> PIRATE_DEADEYE_GUN = registerItem("pirate_deadeye_gun", "神射手火枪", () -> new PirateWeaponItem("pick up"));
     public static final DeferredItem<PirateWeaponItem> PIRATE_CAPTAIN_GUN = registerItem("pirate_captain_gun", "海盗船长机枪", () -> new PirateWeaponItem("pickup"));
     public static final DeferredItem<PirateWeaponItem> PIRATE_CAPTAIN_CANNON = registerItem("pirate_captain_cannon", "海盗船长手炮", PirateWeaponItem::new);
+
+    /// 重力枪：只抓取掉落物和当前最高镐力可挖掘的方块。
+    public static final DeferredItem<GravityGunItem> GRAVITY_GUN = registerItem("gravity_gun", "重力枪", GravityGunItem::new);
 
     private static DeferredItem<BaseGun> registerGun(String name, Function<Item.Properties, BaseGun> factory) {
         DeferredItem<BaseGun> item = ITEMS.register(name, () -> factory.apply(new Item.Properties()));

@@ -1983,8 +1983,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 SANCTIFICATION_CRIMTANE_ORE.get()
         );
         tag(ModTags.Blocks.NPC_HOUSE_CONSTITUTE).add(
-                WHITE_PAPER_PANE_LAMP.get(),
-                MALACHITE_PAPER_PANE_LAMP.get()
+                        WHITE_PAPER_PANE_LAMP.get(),
+                        MALACHITE_PAPER_PANE_LAMP.get()
                 )
                 .addTag(ModTags.Blocks.NPC_HOUSE_CHAIR)
                 .addTag(ModTags.Blocks.NPC_HOUSE_TABLE)
@@ -2127,5 +2127,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             mineableWithPickaxe.add(holder.get());
             needs1Level.add(holder.get());
         });
+
+        tag(ModTags.Blocks.SHOULD_DENY_GRAB).add(
+                SHADOW_ORB.get(),
+                CRIMSON_HEART.get()
+        );
     }
 }

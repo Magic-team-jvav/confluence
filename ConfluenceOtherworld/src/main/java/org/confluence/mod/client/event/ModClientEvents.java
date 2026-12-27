@@ -1209,6 +1209,8 @@ public final class ModClientEvents {
         });
         event.registerEntityRenderer(MonsterEntities.THE_HUNGRY.get(), HungryRenderer::new);
         event.registerEntityRenderer(MonsterEntities.HILL_HUNGRY.get(), HungryRenderer::new);
+        event.registerEntityRenderer(GRAVITY_GUN_ITEM.get(), ItemEntityRenderer::new);
+        event.registerEntityRenderer(GRAVITY_GUN_FALLING_BLOCK.get(), FallingBlockRenderer::new);
 
         event.registerBlockEntityRenderer(FunctionalBlocks.ALTAR_BLOCK_ENTITY.get(), ClientUtils.rendererProvider(AltarBlockRenderer::new));
         event.registerBlockEntityRenderer(FunctionalBlocks.SKY_MILL_ENTITY.get(), ClientUtils.rendererProvider(SkyMillBlockRenderer::new));
@@ -1356,6 +1358,9 @@ public final class ModClientEvents {
                 Confluence.asResource("animations/item/gun/pirate_captain_gun.animation.json")), GunItems.PIRATE_CAPTAIN_GUN.get());
         event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/pirate_captain_cannon.geo.json"),
                 Confluence.asResource("textures/item/weapon/ranged/pirate_captain_cannon.png"), null), GunItems.PIRATE_CAPTAIN_CANNON.get());
+        event.registerItem(new SimpleGeoItemRenderer<>(Confluence.asResource("geo/item/gun/gravity_gun.geo.json"),
+                Confluence.asResource("textures/item/weapon/ranged/gravity_gun.png"),
+                Confluence.asResource("animations/item/gun/gravity_gun.animation.json")), GunItems.GRAVITY_GUN.get());
         GunItems.GUN_ITEMS.forEach(holder -> registerGunModel(event, holder));
         event.registerMobEffect(ModClientSetups.TRANSLUCENT_EFFECT_ICON, ModEffects.LUCK_EFFECT.get());
     }

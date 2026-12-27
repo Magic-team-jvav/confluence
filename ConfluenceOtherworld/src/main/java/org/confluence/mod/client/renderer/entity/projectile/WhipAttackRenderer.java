@@ -148,10 +148,11 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
         poseStack.scale(MODEL_SCALE, (float) length, MODEL_SCALE);
         poseStack.translate(-0.5F, 0.0F, -0.5F);
         if (flipModelY) {
-            // 绕本地 Z 轴翻转 180°：Y 轴反向；模型左右对称，X 轴镜像不改变外观。
-            poseStack.translate(0.0F, 0.5F, 0.0F);
+            // 绕模型中心 (X=0.5, Y=0.5) 翻转 180°：Y 轴反向。若只以 Y=0.5 为轴，
+            // 镜像后的 X 会再偏移半格，使鞭子从手部滑到玩家身体中心。
+            poseStack.translate(0.5F, 0.5F, 0.0F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-            poseStack.translate(0.0F, -0.5F, 0.0F);
+            poseStack.translate(-0.5F, -0.5F, 0.0F);
         }
 
         if (glowing) {

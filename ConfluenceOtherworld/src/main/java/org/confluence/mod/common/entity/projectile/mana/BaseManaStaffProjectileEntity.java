@@ -38,6 +38,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.color.FloatRGB;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.projectile.mana.GemStaffRules.GemAbility;
 import org.confluence.mod.common.entity.projectile.mana.GemStaffRules.GemCastSnapshot;
@@ -65,6 +67,7 @@ public class BaseManaStaffProjectileEntity extends AbstractManaProjectile {
     protected static final EntityDataAccessor<Float> DATA_JADE_SCALE = SynchedEntityData.defineId(BaseManaStaffProjectileEntity.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> DATA_HOMING_TARGET_ID = SynchedEntityData.defineId(BaseManaStaffProjectileEntity.class, EntityDataSerializers.INT);
     private static final ResourceLocation RUBY_ARMOR_PEN_ID = Confluence.asResource("gem_staff_ruby_armor_penetration");
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
 
     private boolean gemConfigured;
     private boolean gemKilled;
@@ -505,17 +508,17 @@ public class BaseManaStaffProjectileEntity extends AbstractManaProjectile {
 
     private @Nullable Entity findNearestHomingTarget(Vec3 origin, double radius) {
         AABB searchBox = AABB.ofSize(origin, radius * 2.0, radius * 2.0, radius * 2.0);
-        double maxDistSqr = radius * radius;
-        Entity best = null;
-        double bestDistSqr = maxDistSqr;
-        for (Entity entity : level().getEntities(this, searchBox, this::canAcquireHomingTarget)) {
-            double distSqr = entity.getBoundingBox().getCenter().distanceToSqr(origin);
-            if (distSqr <= bestDistSqr && hasLineOfSight(origin, entity)) {
-                bestDistSqr = distSqr;
-                best = entity;
-            }
-        }
-        return best;
+        return LibEntityUtils.nearest(
+                TARGETING.hitTargets(level(), this, getOwner(), searchBox, target -> {
+                    LivingEntity living = LibEntityUtils.effectTarget(target);
+                    return living != null && living.isAlive() && !living.isSpectator()
+                            && !(living instanceof ArmorStand)
+                            && !localHitCooldowns.containsKey(LibEntityUtils.dedupeIdentity(target).getUUID())
+                            && hasLineOfSight(origin, target);
+                }),
+                target -> true,
+                Comparator.comparingDouble(target -> target.getBoundingBox().getCenter().distanceToSqr(origin))
+        );
     }
 
     private void syncHomingTargetId(int targetId) {
@@ -716,11 +719,6 @@ public class BaseManaStaffProjectileEntity extends AbstractManaProjectile {
 
     private boolean canHitGemEntity(Entity target) {
         return canHarmGemTarget(target) && !localHitCooldowns.containsKey(LibEntityUtils.dedupeIdentity(target).getUUID());
-    }
-
-    private boolean canAcquireHomingTarget(Entity target) {
-        LivingEntity living = LibEntityUtils.effectTarget(target);
-        return living != null && living.isAlive() && !living.isSpectator() && !(living instanceof ArmorStand) && canHitGemEntity(target);
     }
 
     private boolean hasLineOfSight(Vec3 from, Entity target) {

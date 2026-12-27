@@ -37,7 +37,6 @@ public final class WhipItems {
     public static final DeferredItem<WindWhipItem> WIND_WHIP = registerItem("wind_whip", "风鞭", () -> new WindWhipItem(ModSummonMarkTypes.WIND_WHIP));
     /// 星惧：命中后冒出可追逐的坠星，接住获得「摘星」。
     public static final DeferredItem<StarFearWhipItem> STAR_FEAR = registerItem("star_fear", "星惧", () -> new StarFearWhipItem(ModSummonMarkTypes.STAR_FEAR));
-    /// 以下为泰拉源码白板鞭子：伤害取源码 -3，攻速按 useTime 统一换算，其余数值拟合；特殊效果暂未实现。
     public static final DeferredItem<BaseWhipItem> COB_WHIP = registerItem("cob_whip", "蛛网鞭", () -> new BaseWhipItem("cob_whip", ModRarity.BLUE, 6F, BaseWhipItem.attackSpeedModifierForUseTime(35), 1.3875F, 15, ModSummonMarkTypes.COB_WHIP));
     public static final DeferredItem<BaseWhipItem> COOL_WHIP = registerItem("cool_whip", "冷鞭", () -> new BaseWhipItem("cool_whip", "cool_whip_head", ModRarity.LIGHT_RED, 42F, BaseWhipItem.attackSpeedModifierForUseTime(30), 2.775F, 15, ModSummonMarkTypes.COOL_WHIP));
     public static final DeferredItem<BaseWhipItem> DURENDAL = registerItem("durendal", "迪朗达尔", () -> new BaseWhipItem("durendal", ModRarity.PINK, 52F, BaseWhipItem.attackSpeedModifierForUseTime(28), 3.2375F, 15, ModSummonMarkTypes.DURENDAL) {

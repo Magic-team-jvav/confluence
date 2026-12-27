@@ -24,6 +24,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.init.ModEffects;
@@ -37,6 +39,7 @@ import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -57,6 +60,7 @@ public class SoulLureProjectile extends Projectile {
     /// 带路的老前辈（主武器词条）用的满强度追踪插值比例；弱追踪用
     /// {@link SoulSkillParameters#SOUL_LURE_WEAK_HOMING_STRENGTH}，两者共用同一套转向逻辑。
     private static final double FULL_HOMING_STRENGTH = 0.5;
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
     /// 迷魂孢雾使用的孢子特效（专用粒子风暴定义，7 帧序列帧贴图）。
     ///
     /// 注意 id **不能**再叫 `spore_cloud`：那是 `ModParticleTypes` 里注册的原版粒子类型，
@@ -412,19 +416,17 @@ public class SoulLureProjectile extends Projectile {
         AABB box = new AABB(from, from).inflate(radius);
         /// exclude 可能是 Boss 的部位：用去重身份比较，避免弹射立刻又绕回同一个本体。
         Entity excludeIdentity = exclude == null ? null : LibEntityUtils.dedupeIdentity(exclude);
-        LivingEntity best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (Entity candidate : LibEntityUtils.queryHitCandidates(level(), this, box, this::canHitEntity)) {
-            LivingEntity living = LibEntityUtils.logicalLivingTarget(candidate);
-            if (living == null || !EnemyDamageRules.isEnemy(living)) continue;
-            if (exclude != null && (living == exclude || LibEntityUtils.dedupeIdentity(living) == excludeIdentity)) continue;
-            double distance = candidate.getBoundingBox().getCenter().distanceToSqr(from);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = living;
-            }
-        }
-        return best;
+        Entity nearest = LibEntityUtils.nearest(
+                TARGETING.hitTargets(level(), this, getOwner(), box, candidate -> {
+                    LivingEntity living = LibEntityUtils.logicalLivingTarget(candidate);
+                    return living != null && EnemyDamageRules.isEnemy(living)
+                            && (exclude == null || living != exclude && LibEntityUtils.dedupeIdentity(living) != excludeIdentity)
+                            && canHitEntity(candidate);
+                }),
+                candidate -> true,
+                Comparator.comparingDouble(candidate -> candidate.getBoundingBox().getCenter().distanceToSqr(from))
+        );
+        return LibEntityUtils.logicalLivingTarget(nearest);
     }
 
     /// 已经打过的敌怪不再命中，穿透弹幕因此不会对同一目标连续结算。

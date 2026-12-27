@@ -13,8 +13,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.Confluence;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Comparator;
 
 /// 叶绿箭：打在方块上会反弹（最多 4 次），反弹后伤害降低 33%。
 ///
@@ -26,6 +30,7 @@ public class ChlorophyteArrowEntity extends BaseArrowEntity {
     private static final int MAX_BOUNCES = 4;
     /// 反弹后寻找敌怪的方向修正半径。
     private static final double HOMING_RANGE = 16.0;
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
     /// 每次反弹后伤害保留的比例（降低 33%）。
     private static final float POWER_AFTER_BOUNCE = 0.67F;
     /// 反弹后的最小速度，避免弹几下就停住。
@@ -95,20 +100,16 @@ public class ChlorophyteArrowEntity extends BaseArrowEntity {
     }
 
     private @Nullable LivingEntity findTarget() {
-        LivingEntity nearest = null;
-        double best = HOMING_RANGE * HOMING_RANGE;
-        AABB box = new AABB(blockPosition()).inflate(HOMING_RANGE);
-        for (Entity candidate : LibEntityUtils.queryHitCandidates(level(), this, box, entity -> LibEntityUtils.effectTarget(entity) != null)) {
-            LivingEntity living = LibEntityUtils.effectTarget(candidate);
-            if (living == null || living == getOwner() || !living.isAlive() || living.isSpectator()) continue;
-            if (!LibEntityUtils.allowsAttack(getOwner(), candidate)) continue;
-            double distance = living.distanceToSqr(this);
-            if (distance < best) {
-                best = distance;
-                nearest = living;
-            }
-        }
-        return nearest;
+        Entity nearest = LibEntityUtils.nearest(
+                TARGETING.hitTargets(level(), this, getOwner(),
+                        new AABB(blockPosition()).inflate(HOMING_RANGE), candidate -> {
+                            LivingEntity living = LibEntityUtils.effectTarget(candidate);
+                            return living != null && living.isAlive() && !living.isSpectator();
+                        }),
+                candidate -> true,
+                Comparator.comparingDouble(candidate -> LibEntityUtils.effectTarget(candidate).distanceToSqr(this))
+        );
+        return LibEntityUtils.effectTarget(nearest);
     }
 
     @Override

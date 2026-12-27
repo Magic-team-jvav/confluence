@@ -8,31 +8,28 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.ItemAbility;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.item.ISpecialSweepWeapon;
 import org.confluence.mod.common.init.ModTiers;
 import org.confluence.mod.common.init.item.ModItems;
-import org.confluence.mod.common.item.sword.BaseSwordItem;
 
+import java.util.Comparator;
 import java.util.List;
 
 /// 刃弓：左键横扫近战、右键拉弓远程都能用。
 ///
-/// 横扫沿用原版剑的判定：只有攻击条蓄满、站在地面且不在疾跑时才会触发（由 `Player#attack` 结算）。
-/// Neo 把「能不能横扫」交给 `SWORD_SWEEP` 能力位，弓默认不具备，所以这里显式放开。
-///
-/// 同时实现了 [ISpecialSweepWeapon]：蓄力条满时空挥也会打出阔剑式的扩大范围横扫，
+/// 刃弓不开放原版 `SWORD_SWEEP` 能力位，避免 `Player#attack` 额外结算原版命中横扫伤害。
+/// 仍实现 [ISpecialSweepWeapon]：蓄力条满时空挥会打出阔剑式的扩大范围特殊横扫，
 /// 横扫结算后照常参与「近战命中 50% 补一箭」的判定。
 ///
 /// 伤害分工：左键（含空挥横扫）走武器自身的近战攻击力，横扫倍率与阔剑的 `.specialSweep(0.8F)` 一致；
@@ -46,6 +43,7 @@ public class WarBowItem extends BaseTerraBowItem implements ISpecialSweepWeapon 
     private static final float AUTO_ARROW_VELOCITY = 2.8F;
     /// 横扫伤害倍率，与剑的 `.specialSweep(0.8F)` 等价
     private static final float SWEEP_DAMAGE_RATIO = 0.8F;
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
 
     /// 无耐久：不掉耐久，也不需要修复。
     public WarBowItem(float baseDamage) {
@@ -71,14 +69,8 @@ public class WarBowItem extends BaseTerraBowItem implements ISpecialSweepWeapon 
     }
 
     @Override
-    public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
-        return itemAbility == ItemAbilities.SWORD_SWEEP || super.canPerformAction(stack, itemAbility);
-    }
-
-    /// 横扫判定改用阔剑的扩大范围
-    @Override
-    public AABB getSweepHitBox(ItemStack stack, Player player, Entity target) {
-        return BaseSwordItem.getSpecialSweepArea(player);
+    public boolean canEmptySweepWithoutSwordSweep() {
+        return true;
     }
 
     @Override
@@ -113,17 +105,15 @@ public class WarBowItem extends BaseTerraBowItem implements ISpecialSweepWeapon 
     /// 自动朝最近的敌人发射一支普通箭（伤害按远程伤害结算）
     private void shootAtNearest(ServerPlayer player, ItemStack weapon) {
         Level level = player.level();
-        Entity nearest = null;
-        double best = AUTO_AIM_RANGE * AUTO_AIM_RANGE;
-        for (Entity candidate : LibEntityUtils.queryHitCandidates(level, player, new AABB(player.blockPosition()).inflate(AUTO_AIM_RANGE), e -> LibEntityUtils.effectTarget(e) != null)) {
-            if (candidate == player || !candidate.isAlive() || candidate.isSpectator()) continue;
-            if (!LibEntityUtils.canHit(player, candidate)) continue;
-            double distance = candidate.getBoundingBox().getCenter().distanceToSqr(player.getEyePosition());
-            if (distance < best) {
-                best = distance;
-                nearest = candidate;
-            }
-        }
+        Entity nearest = LibEntityUtils.nearest(
+                TARGETING.hitTargets(level, player, player,
+                        new AABB(player.blockPosition()).inflate(AUTO_AIM_RANGE), candidate -> {
+                            LivingEntity living = LibEntityUtils.effectTarget(candidate);
+                            return living != null && living.isAlive() && !living.isSpectator();
+                        }),
+                candidate -> true,
+                Comparator.comparingDouble(candidate -> candidate.getBoundingBox().getCenter().distanceToSqr(player.getEyePosition()))
+        );
         if (nearest == null) return;
         if (!(Items.ARROW instanceof ArrowItem arrowItem)) return;
         AbstractArrow arrow = arrowItem.createArrow(level, Items.ARROW.getDefaultInstance(), player, weapon);

@@ -581,7 +581,8 @@ public final class PlayerUtils {
         if (!player.isAutoSpinAttack()) {
             ItemStack stack = player.getMainHandItem();
             if (BetterCombatHelper.hasWeaponAttributes(stack)) return false;
-            return stack.canPerformAction(ItemAbilities.SWORD_SWEEP) && stack.getItem() instanceof ISpecialSweepWeapon weapon && weapon.hasSpecialSweep();
+            return stack.getItem() instanceof ISpecialSweepWeapon weapon && weapon.hasSpecialSweep()
+                    && (stack.canPerformAction(ItemAbilities.SWORD_SWEEP) || weapon.canEmptySweepWithoutSwordSweep());
         }
         return false;
     }

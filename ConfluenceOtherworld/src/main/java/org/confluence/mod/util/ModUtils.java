@@ -49,6 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.confluence.lib.common.LibAttributes;
+import org.confluence.lib.common.block.StateProperties;
 import org.confluence.lib.common.entity.PartHitTarget;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibMathUtils;
@@ -255,19 +256,21 @@ public final class ModUtils {
     /// 创造模式下用空桶采集本模组的蜂蜜、虚空液体时，只消去液体，不额外发放桶。
     ///
     /// @return 是否已接管本次交互
-    public static boolean creativeBucketPickup(Player player, Level level, BlockPos blockPos, ItemStack itemStack) {
-        if (!itemStack.is(Items.BUCKET) || !player.hasInfiniteMaterials()) return false;
+    public static boolean creativeBucketPickup(Player player, Level level, BlockPos blockPos, ItemStack stack) {
+        if (!stack.is(Items.BUCKET) || !player.hasInfiniteMaterials()) return false;
         FluidState fluidState = level.getFluidState(blockPos);
         if (!fluidState.isSource()) return false;
         FluidType fluidType = fluidState.getType().getFluidType();
-        if (fluidType != ModFluids.HONEY.type().get() && fluidType != ModFluids.VOID.type().get()) return false;
+        if (fluidType != ModFluids.HONEY.type().get() && fluidType != ModFluids.VOID.type().get()) {
+            return false;
+        }
         BlockState blockState = level.getBlockState(blockPos);
         if (!(blockState.getBlock() instanceof BucketPickup bucketPickup)) return false;
         if (level.isClientSide) return true;
         bucketPickup.pickupBlock(level, blockPos, blockState);
         bucketPickup.getPickupSound(blockState).ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
         level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
-        player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
         return true;
     }
 
@@ -430,5 +433,17 @@ public final class ModUtils {
 
     public static boolean shouldDenyNatureSpawn() {
         return GameEventSystem.anyInvasionStarted(); // todo 日食，四柱
+    }
+
+    public static boolean shouldDenyGrab(Player player, BlockPos pos, BlockState state) {
+        return !player.mayInteract(player.level(), pos) ||
+                state.hasBlockEntity() ||
+                state.is(ModTags.Blocks.SHOULD_DENY_GRAB) ||
+                state.hasProperty(StateProperties.HORIZONTAL_TWO_PART) ||
+                state.hasProperty(StateProperties.VERTICAL_TWO_PART) ||
+                state.hasProperty(StateProperties.HORIZONTAL_FOUR_PART) ||
+                state.hasProperty(StateProperties.VERTICAL_FOUR_PART) ||
+                state.isAir() || state.liquid() ||
+                state.getDestroySpeed(player.level(), pos) < 0.0F;
     }
 }

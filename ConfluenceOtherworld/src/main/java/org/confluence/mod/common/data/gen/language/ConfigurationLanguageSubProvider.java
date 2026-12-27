@@ -149,9 +149,6 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.Weather", "Weather", "天气");
         language.add("confluence.configuration.Weather.button", "Weather", "天气");
         language.add("confluence.configuration.Weather.tooltip", "Wind, storms and lightning settings.", "风、暴风雪、沙尘暴与闪电设置。");
-        language.add("confluence.configuration.WorldGeneration", "World Generation Mechanism", "世界生成机制");
-        language.add("confluence.configuration.WorldRules.button", "World Generation Mechanism", "世界生成机制");
-        language.add("confluence.configuration.WorldRules.tooltip", "Settings related to world generation", "一些世界生成相关设置");
         language.add("confluence.configuration.WorldRules", "World Rules", "世界规则");
         language.add("confluence.configuration.WorldRules.button", "World Rules", "世界规则");
         language.add("confluence.configuration.WorldRules.tooltip", "World progression and conversion rules.", "世界进程与转换规则。");

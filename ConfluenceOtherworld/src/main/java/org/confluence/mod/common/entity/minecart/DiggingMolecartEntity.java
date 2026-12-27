@@ -1,11 +1,11 @@
 package org.confluence.mod.common.entity.minecart;
 
+import it.unimi.dsi.fastutil.objects.ObjectIntPair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -38,9 +38,9 @@ public class DiggingMolecartEntity extends BaseMinecartEntity {
             setYRot((float) -(Mth.atan2(motion.x, motion.z) * Mth.RAD_TO_DEG));
             Direction facing = Direction.fromYRot(getYRot());
             BlockPos facingPos = blockPosition().relative(facing);
-            Tuple<ItemStack, Integer> tuple = PlayerUtils.getMaxDiggingPowerItem(player);
-            ItemStack pickaxeItem = tuple.getA();
-            int power = tuple.getB();
+            ObjectIntPair<ItemStack> best = PlayerUtils.getMaxDiggingPowerItem(player);
+            ItemStack pickaxeItem = best.left();
+            int power = best.rightInt();
             if (power > 0 && !pickaxeItem.isEmpty()) {
                 diggingBlocks(player, facingPos, facing, power, pickaxeItem);
             }

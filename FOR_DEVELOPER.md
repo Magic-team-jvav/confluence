@@ -23,7 +23,7 @@
 没有设置receiveCanceled=true的事件，不用写if (event.isCanceled()) return
 
 套装奖励见ModArmorBonus，判断玩家有没有套装奖励见PlayerSpecialData.of(player).getArmorSetBonusKey()
-对于已存在的旧列表式代码，不允许把列表式的新增代码插到列表头
+对于已存在的旧列表式代码，不允许把列表式的新增代码插到列表头（需要注意格式塔）
 自定义RenderType写到ModRenderTypes中
 
 # 新增生物与敌怪数值

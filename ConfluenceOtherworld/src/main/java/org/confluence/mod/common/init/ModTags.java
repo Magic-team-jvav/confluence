@@ -199,6 +199,8 @@ public final class ModTags {
 
         public static final TagKey<Block> STORAGE_BLOCKS_FLOATING_WHEAT_BALE = common("storage_blocks/floating_wheat_bale");
 
+        public static final TagKey<Block> SHOULD_DENY_GRAB = register("should_deny_grab");
+
         private static TagKey<Block> common(String name) {
             return BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", name));
         }

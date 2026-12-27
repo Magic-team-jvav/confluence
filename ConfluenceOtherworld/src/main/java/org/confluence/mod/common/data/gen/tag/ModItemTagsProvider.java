@@ -624,7 +624,9 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
         IntrinsicTagAppender<Item> gun = tag(ModTags.Items.GUN);
         GunItems.GUN_ITEMS.forEach(item -> gun.add(item.get()));
+        gun.add(GunItems.GRAVITY_GUN.get());
         ranged_weapon_tools.addTag(ModTags.Items.GUN);
+        skip_using_slowdown.add(GunItems.GRAVITY_GUN.get());
 
         IntrinsicTagAppender<Item> mana_weapon = tag(ModTags.Items.MANA_WEAPON);
         ManaWeaponItems.ITEMS.getEntries().forEach(item -> mana_weapon.add(item.get()));

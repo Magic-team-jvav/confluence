@@ -624,6 +624,10 @@ language.add("tooltip.item.confluence.polar_day.1", "Hits upgrade it to level 2 
         language.addTooltip(ModEffects.PHOTOSYNTHETIC_BLESSING.get(), 0, "Damage varies with Overworld time: 125% at noon, 75% at midnight, and 100% at dawn and dusk. Remaining at or above 124.7% for over 75 seconds sets you on fire.", "伤害随主世界时间平滑变化：正午125%，午夜75%，朝阳与夕阳100%。达到124.7%并持续超过75秒会燃烧。");
         language.addTooltip(ModEffects.RIPPLE_BREATH.get(), 0, "Swim at triple speed. Walk and jump underwater as on land. Hold Sneak to fall without water resistance.", "游泳速度变为原来的3倍。水下行走和跳跃如同在陆地上，按住潜行键可消除下落水阻。");
         language.add("message.confluence.solar_elixir.sunburn", "You feel your skin burning. This is the price of tampering with time.", "你感到皮肤在燃烧，这是玩弄时间的代价");
+
+        language.addTooltip(GunItems.GRAVITY_GUN.get(), 0, "Zero Point Energy Field Manipulator", "零点能量场牵引器");
+        language.addTooltip(GunItems.GRAVITY_GUN.get(), 1, "Right click: grab and hold, release to drop; Left click: launch the held target, or shove the entity in front", "右键：抓取并保持，松开放下；左键：发射抓取目标，未抓取时冲击准星指向的实体");
+        language.addTooltip(GunItems.GRAVITY_GUN.get(), 2, "Only blocks mineable with your best pickaxe can be grabbed", "仅可抓取当前最高镐力可挖掘的方块");
     }
 
     /// 通用 .desc 供其他模组和超出常规等级的附魔使用。

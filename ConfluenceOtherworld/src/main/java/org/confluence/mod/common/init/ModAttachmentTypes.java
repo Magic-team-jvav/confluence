@@ -42,4 +42,7 @@ public final class ModAttachmentTypes {
     /// 仅服务端使用。射弹进出世界时增减计数，不随玩家存档或死亡复制。
     public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<Reference2IntOpenHashMap<BoomerangItem>>> ACTIVE_BOOMERANGS = TYPES.register("active_boomerangs", () -> PortAttachmentType.builder(() -> new Reference2IntOpenHashMap<BoomerangItem>()).build());
     public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<FlailSession>> FLAIL_SESSION = TYPES.register("flail_session", () -> PortAttachmentType.builder(FlailSession::new).build());
+
+    /// 重力枪当前抓取的目标实体，仅服务端使用，不随玩家存档。
+    public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<GravityGunHold>> GRAVITY_GUN_HOLD = TYPES.register("gravity_gun_hold", () -> PortAttachmentType.builder(GravityGunHold::new).build());
 }

@@ -151,8 +151,9 @@ public final class LevelEvents {
         if (event.getLevel().dimension() == OverworldUtils.dimension()) {
             event.addCustomSpawner(BloodMoonGameEvent.INSTANCE.spawner);
             event.addCustomSpawner(GoblinArmyGameEvent.INSTANCE.spawner);
-            if (Confluence.UNRELEASED_EVENTS)
+            if (Confluence.UNRELEASED_EVENTS) {
                 event.addCustomSpawner(PirateInvasionGameEvent.INSTANCE.spawner);
+            }
             event.addCustomSpawner(MeteorShowerGameEvent.INSTANCE.spawner);
             event.addCustomSpawner(new SpaceSpawner("space_harpy", 22, 36, 8));
             event.addCustomSpawner(new SpaceSpawner("space_wyvern", 22, 36, 6));

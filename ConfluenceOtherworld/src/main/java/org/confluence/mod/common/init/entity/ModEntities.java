@@ -759,6 +759,12 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<ClownBomb>> HAPPY_BOMB = register("happy_bomb", "快乐炸弹", id -> EntityType.Builder.of(ClownBomb::new, MobCategory.MISC)
             .sized(0.55F, 0.55F).clientTrackingRange(8).updateInterval(1).noSave().build(id.toString()));
 
+    /// 被重力枪吸取后跟随玩家的物品与下落方块。
+    public static final RegistryObject<EntityType<GravityGunItemEntity>> GRAVITY_GUN_ITEM = register("gravity_gun_item", "重力枪吸附物品", id -> EntityType.Builder.<GravityGunItemEntity>of(GravityGunItemEntity::new, MobCategory.MISC)
+            .sized(0.25F, 0.25F).clientTrackingRange(16).updateInterval(1).build(id.toString()));
+    public static final RegistryObject<EntityType<GravityGunFallingBlockEntity>> GRAVITY_GUN_FALLING_BLOCK = register("gravity_gun_falling_block", "重力枪吸附下落方块", id -> EntityType.Builder.of(GravityGunFallingBlockEntity::new, MobCategory.MISC)
+            .sized(0.98F, 0.98F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
+
     public static <T extends LivingEntity> RegistryObject<EntityType<T>> withAttributes(RegistryObject<EntityType<T>> type, Supplier<CreatureAttributeBuilder.Definition> attributes) {
         ATTRIBUTES.put(type, attributes);
         return type;

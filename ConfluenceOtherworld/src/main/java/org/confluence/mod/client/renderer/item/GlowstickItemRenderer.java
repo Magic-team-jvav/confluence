@@ -13,15 +13,16 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.common.item.common.GlowstickItem;
-import org.confluence.mod.common.item.common.GlowstickItem.Kind;
 import software.bernie.geckolib.model.DefaultedItemGeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
 public final class GlowstickItemRenderer extends GeoItemRenderer<GlowstickItem> implements IClientItemExtensions {
-    public GlowstickItemRenderer(ResourceLocation id, Kind kind) {
-        super(new DefaultedItemGeoModel<GlowstickItem>(Confluence.asResource(kind == Kind.FAIRY ? "fairy_glowstick" : "glowstick"))
-                .withAltTexture(kind == Kind.RAINBOW ? Confluence.asResource("glowstick_tint") : id));
+    public GlowstickItemRenderer(ResourceLocation id, GlowstickItem stick) {
+        super(
+                new DefaultedItemGeoModel<GlowstickItem>(Confluence.asResource(stick.hover != null ? "fairy_glowstick" : "glowstick"))
+                        .withAltTexture(stick.rainbow != null ? Confluence.asResource("glowstick_tint") : id)
+        );
     }
 
     @Override
@@ -37,16 +38,14 @@ public final class GlowstickItemRenderer extends GeoItemRenderer<GlowstickItem> 
 
     @Override
     public Color getRenderColor(GlowstickItem item, float partialTick, int packedLight) {
-        return item.kind == Kind.RAINBOW ? Color.ofOpaque(GlowstickItem.rainbowColor(renderTime(partialTick))) : Color.WHITE;
+        if (item.rainbow == null) return Color.WHITE;
+        var level = Minecraft.getInstance().level;
+        float time = level == null ? 0 : level.getGameTime() % item.rainbow.period() + partialTick;
+        return Color.ofOpaque(item.rainbow.color(time));
     }
 
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         super.renderByItem(stack, context, poses, buffers, LightTexture.FULL_BRIGHT, overlay);
-    }
-
-    private static float renderTime(float partialTick) {
-        var level = Minecraft.getInstance().level;
-        return level == null ? 0 : level.getGameTime() % GlowstickItem.RAINBOW_PERIOD + partialTick;
     }
 }

@@ -18,20 +18,34 @@ import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.attachment.EverBeneficial;
+import org.confluence.mod.common.item.hook.BaseHookItem;
+import org.confluence.terra_curio.api.AccessoryJumpState;
 import org.confluence.terra_curio.api.AccessoryMovementModifiers;
+import org.confluence.terra_curio.api.AccessoryMovementModifiers.WingState;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_curio.util.TCUtils;
 
 /// 四款轮滑鞋共用移动规则。速度加成在玩家自身移速之后结算，松开方向键后保持滑行。
-public final class RollerSkatesMount extends AbstractMountEntity implements AccessoryMovementModifiers.DashMount {
+public final class RollerSkatesMount extends AbstractMountEntity implements AccessoryMovementModifiers.MovementMount {
+    private static final WingState[] WING_STATES = WingState.values();
     private static final EntityDataAccessor<Boolean> STRIDING = SynchedEntityData.defineId(RollerSkatesMount.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> WING_STATE = SynchedEntityData.defineId(RollerSkatesMount.class, EntityDataSerializers.BYTE);
 
     private final WalkAnimationState stride = new WalkAnimationState();
     private boolean jumpQueued;
-    private int wingTicks;
 
     public RollerSkatesMount(EntityType<? extends RollerSkatesMount> type, Level level, Motion motion) {
         super(type, level, motion);
+    }
+
+    @Override
+    public boolean wingsOnly() {
+        return true;
+    }
+
+    @Override
+    public WingState wingState() {
+        return WING_STATES[entityData.get(WING_STATE)];
     }
 
     public WalkAnimationState stride() {
@@ -45,6 +59,7 @@ public final class RollerSkatesMount extends AbstractMountEntity implements Acce
 
     @Override
     public void dash(double x, double z, double speed) {
+        // 冲刺给定的是水平速度，斜向输入和原有滑速都不能叠加到它上面。
         Vec3 direction = new Vec3(x, 0, z).normalize();
         setDeltaMovement(direction.x * speed, getDeltaMovement().y, direction.z * speed);
     }
@@ -52,6 +67,7 @@ public final class RollerSkatesMount extends AbstractMountEntity implements Acce
     @Override
     protected void defineMountSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STRIDING, false);
+        builder.define(WING_STATE, (byte) WingState.IDLE.ordinal());
     }
 
     @Override
@@ -69,14 +85,21 @@ public final class RollerSkatesMount extends AbstractMountEntity implements Acce
     @Override
     protected void tickRidden(Player player) {
         standOnFluid(player, false);
-        boolean jump = jumpQueued && onGround();
+        AccessoryJumpState state = AccessoryJumpState.of(player);
+        boolean pressed = jumpQueued;
         this.jumpQueued = false;
         Vec3 velocity = getDeltaMovement();
-        double vertical = jump ? 0.42 * jumpMultiplier(player) + 0.1 : (onGround() ? 0 : velocity.y) - motion.gravity();
-        double assisted = accessoryJumpVelocity(player, vertical, jump);
-        if (onGround()) this.wingTicks = 0;
-        if (!onGround() && isJumpInputDown() && assisted == vertical)
-            assisted = flap(player, vertical);
+
+        // 挂钩时由锚点控制位移，滑行和贴轨都暂停。
+        if (moveWithHook(player, velocity, pressed)) {
+            state.reset(true);
+            entityData.set(STRIDING, false);
+            entityData.set(WING_STATE, (byte) WingState.IDLE.ordinal());
+            return;
+        }
+
+        boolean jump = pressed && onGround();
+        double vertical = verticalMovement(player, state, jump);
         // 原版步行每刻约 0.216 格，默认移动属性为 0.1。
         double baseSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED) * 2.16;
         double maxSpeed = (baseSpeed + motion.speed()) * Math.max(1, super.getBlockSpeedFactor());
@@ -89,31 +112,43 @@ public final class RollerSkatesMount extends AbstractMountEntity implements Acce
             horizontal = horizontal.scale((speed - drag) / speed);
         }
         if (jump || !onGround() || !grindRail(horizontal, maxSpeed)) {
-            moveWithVelocity(new Vec3(horizontal.x, assisted, horizontal.z), player, false);
+            moveWithVelocity(new Vec3(horizontal.x, vertical, horizontal.z), player, false);
         }
         entityData.set(STRIDING, pushing && onGround() && getDeltaMovement().horizontalDistanceSqr() > 1.0E-4);
-    }
-
-    /// 只计入具有滑翔能力的翅膀。火箭靴和飞毯不能为轮滑鞋提供升力。
-    private double flap(Player player, double vertical) {
-        for (var entry : TCUtils.getValue(player, TCItems.MAY$FLY).entrySet()) {
-            var wing = entry.getValue();
-            if (!wing.couldGlide()) continue;
-            player.resetFallDistance();
-            this.fallDistance = 0;
-            double duration = wing.flyTicks() * AccessoryMovementModifiers.getFlightDurationMultiplier(player, entry.getKey());
-            if (wingTicks >= duration && !TCUtils.hasType(player, TCItems.INFINITE$FLIGHT))
-                return Math.max(-0.15, vertical);
-            this.wingTicks++;
-            return Math.min(wing.flySpeed(), Math.max(0, vertical) + wing.flySpeed() * 0.4);
-        }
-        return vertical;
+        entityData.set(WING_STATE, (byte) (onGround() ? WingState.IDLE : state.wingState()).ordinal());
     }
 
     /// 加速地面只提高速度上限。让原版再乘到每刻保留的惯性上会导致指数加速。
     @Override
     protected float getBlockSpeedFactor() {
         return Math.min(1, super.getBlockSpeedFactor());
+    }
+
+    private boolean moveWithHook(Player player, Vec3 velocity, boolean pressed) {
+        Vec3 pull;
+        if (pressed && BaseHookItem.releaseHooks(player)) {
+            pull = new Vec3(velocity.x, AccessoryJumpState.jumpPower(player, 1) * 1.25, velocity.z);
+        } else {
+            pull = BaseHookItem.pull(player, velocity, player.xxa, player.zza);
+            if (pull == null) return false;
+        }
+        resetFallDistance();
+        player.resetFallDistance();
+        moveWithVelocity(pull);
+        return true;
+    }
+
+    private double verticalMovement(Player player, AccessoryJumpState state, boolean jump) {
+        if (onGround()) {
+            state.reset(isJumpInputDown());
+            return jump ? 0.42 * jumpMultiplier(player) + 0.1 : -motion.gravity();
+        }
+        if (state.advance(player, isJumpInputDown(), isDescendInputDown(), 1)) {
+            resetFallDistance();
+            player.resetFallDistance();
+            return state.vertical();
+        }
+        return getDeltaMovement().y - motion.gravity();
     }
 
     /// 按水平路程依次走过轨道的连接点。冲刺一刻可能跨过整段弯轨或斜轨。
@@ -127,8 +162,9 @@ public final class RollerSkatesMount extends AbstractMountEntity implements Acce
             if (!BaseRailBlock.isRail(level(), pos)) pos = pos.below();
             BlockState state = level().getBlockState(pos);
             if (!(state.getBlock() instanceof BaseRailBlock rail)) break;
-            if (getY() - pos.getY() >= 1 && !rail.getRailDirection(state, level(), pos, null).isAscending())
+            if (getY() - pos.getY() >= 1 && !rail.getRailDirection(state, level(), pos, null).isAscending()) {
                 break;
+            }
 
             var ends = new RailState(level(), pos, state).getConnections();
             BlockPos entry = ends.getFirst();

@@ -65,7 +65,7 @@ public final class ModDynamicLights {
         DynamicLightRegister.registerItem(MaterialItems.SOUL_OF_BRIGHT.get(), 3);
         DynamicLightRegister.registerItem(MaterialItems.SOUL_OF_VOIGHT.get(), 3);
         DynamicLightRegister.registerItem(Items.LAVA_BUCKET, 15);
-        DynamicLightRegister.registerItemOverride(GlowstickItem.class, (stack, holder, projectile) -> ((GlowstickItem) stack.getItem()).kind.brightness);
+        DynamicLightRegister.registerItemOverride(GlowstickItem.class, (stack, holder, projectile) -> ((GlowstickItem) stack.getItem()).brightness);
         DynamicLightRegister.registerProjectileItem(GlowstickProjectile.class, GlowstickProjectile::getItem);
         DynamicLightRegister.registerItemOverride(BasePhasebladeItem.class, (stack, holder, projectile) ->
                 !projectile && BasePhasebladeItem.isTurnOn(stack)

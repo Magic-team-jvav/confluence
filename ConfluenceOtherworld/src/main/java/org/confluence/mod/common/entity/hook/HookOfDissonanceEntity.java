@@ -8,6 +8,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.item.hook.BaseHookItem;
+import org.confluence.terra_curio.api.AccessoryMovementModifiers;
 
 public class HookOfDissonanceEntity extends AbstractHookEntity {
     public HookOfDissonanceEntity(EntityType<? extends AbstractHookEntity> entityType, Level pLevel) {
@@ -20,9 +21,9 @@ public class HookOfDissonanceEntity extends AbstractHookEntity {
 
     @Override
     protected void onHooked(BlockHitResult hitResult, ItemStack itemStack) {
-        if (getOwner() != null) {
-            Vec3 vec3 = getDeltaMovement().normalize().scale(0.5);
-            getOwner().teleportTo(getX() - vec3.x, getY() - vec3.y, getZ() - vec3.z);
+        if (getOwner() instanceof Player player) {
+            Vec3 destination = position().subtract(getDeltaMovement().normalize().scale(0.5));
+            AccessoryMovementModifiers.getMovementTarget(player).teleportTo(destination.x, destination.y, destination.z);
         }
         super.onHooked(hitResult, itemStack);
     }

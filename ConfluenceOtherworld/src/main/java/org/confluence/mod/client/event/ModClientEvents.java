@@ -129,7 +129,6 @@ import org.confluence.mod.common.block.functional.boulder.GeoBoulderBlock;
 import org.confluence.mod.common.block.functional.crafting.CookingPotBlock;
 import org.confluence.mod.common.block.natural.CompositeDecorationBlock;
 import org.confluence.mod.common.data.LucyTheAxeDialogCategory;
-import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.animal.Fairy;
 import org.confluence.mod.common.entity.boss.EmpressOfLight;
 import org.confluence.mod.common.entity.boss.EyeOfCthulhu;
@@ -157,7 +156,6 @@ import org.confluence.mod.integration.create.ponder.PonderHelper;
 import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.integration.prism_lib.PrismLibHelper;
 import org.confluence.mod.util.ClientUtils;
-import org.confluence.terra_curio.api.AccessoryMovementModifiers;
 import org.confluence.terra_curio.client.renderer.entity.BeeProjectileRenderer;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.particlestorm.api.geckolib.RegisterLocatorPreTransformerEvent;
@@ -198,8 +196,6 @@ public final class ModClientEvents {
 
             VariableRegistry.register("confluence_book_descriptions", ClientUtils::enchantmentBookDescriptions);
             ClientBiomeEffectSystem.registerEffects();
-            AccessoryMovementModifiers.registerFlightDurationModifier((player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
-            AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN) ? 1.5 : 1.0);
             AccessoryRenderers.register();
 
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.FINCH.get(), new FinchRenderer());
@@ -1339,7 +1335,7 @@ public final class ModClientEvents {
         event.registerItem(new EnemyBannerItemRenderer(), ModItems.ENEMY_BANNER);
         for (var item : ConsumableItems.ITEMS.getEntries()) {
             if (item.get() instanceof GlowstickItem stick) {
-                event.registerItem(new GlowstickItemRenderer(item.getId(), stick.kind), stick);
+                event.registerItem(new GlowstickItemRenderer(item.getId(), stick), stick);
             }
         }
         registerGunModel(event, ManaWeaponItems.BEE_GUN);

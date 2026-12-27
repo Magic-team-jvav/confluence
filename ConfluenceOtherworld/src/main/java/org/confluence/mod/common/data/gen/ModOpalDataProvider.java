@@ -270,19 +270,22 @@ public final class ModOpalDataProvider extends OpalDataProvider {
         EntityType<?> projectile = entity("glowstick");
         for (var item : ConsumableItems.ITEMS.getEntries()) {
             if (!(item.get() instanceof GlowstickItem stick)) continue;
-            GlowstickItem.Kind kind = stick.kind;
-            if (kind == GlowstickItem.Kind.RAINBOW) {
+            GlowstickItem.Rainbow rainbow = stick.rainbow;
+            if (rainbow != null) {
                 List<OpalColor> colors = new ArrayList<>();
                 for (int i = 0; i < 6; i++) {
-                    colors.add(OpalColor.of(GlowstickItem.rainbowColor(i * GlowstickItem.RAINBOW_PERIOD / 6.0F)));
+                    colors.add(OpalColor.of(rainbow.color(i * rainbow.period() / 6.0F)));
                 }
-                var pattern = new LightDataLoader.CyclePattern(colors, GlowstickItem.RAINBOW_PERIOD, 2);
-                add(stick, new DynamicLightDefinition(colors.getFirst(), kind.brightness, Optional.of(pattern), Optional.empty()));
-                add(projectile, new DynamicLightDefinition(colors.getFirst(), kind.brightness, Optional.of(pattern), Optional.empty(), Optional.empty(), Optional.of(projectileItemState(stick))));
+                var pattern = Optional.of(new LightDataLoader.CyclePattern(colors, rainbow.period(), 2));
+                OpalColor color = colors.getFirst();
+                add(stick, new DynamicLightDefinition(color, stick.brightness, pattern, Optional.empty()));
+                add(projectile, new DynamicLightDefinition(
+                        color, stick.brightness, pattern, Optional.empty(), Optional.empty(), Optional.of(projectileItemState(stick))
+                ));
             } else {
-                OpalColor color = OpalColor.of(kind.color);
-                add(stick, color, kind.brightness);
-                add(projectile, stateDefinition(color, kind.brightness, null, projectileItemState(stick)));
+                OpalColor color = OpalColor.of(stick.color);
+                add(stick, color, stick.brightness);
+                add(projectile, stateDefinition(color, stick.brightness, null, projectileItemState(stick)));
             }
         }
     }

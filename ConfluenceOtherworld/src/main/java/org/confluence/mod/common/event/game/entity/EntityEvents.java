@@ -168,7 +168,8 @@ public final class EntityEvents {
             event.setInvulnerable(true);
             return;
         }
-        if (!ModCommonConfigs.FORCE_PVP.get() && attacker instanceof Player a &&
+        if (!ModCommonConfigs.FORCE_PVP.get() &&
+                attacker instanceof Player a &&
                 victim instanceof Player v &&
                 (!PlayerSpecialData.of(a).isPvP() || !PlayerSpecialData.of(v).isPvP())
         ) {

@@ -955,7 +955,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.WorldRules.instantlyHardmodeConversion.tooltip", "When enabled, the transition to Hard Mode will be accelerated and happen as a complete server stall. Please assess your computer's performance before enabling this configuration.", "启用后，转换至困难模式的过程将会加快并以服务器完全阻塞的形式进行，请评估电脑性能斟酌打开此配置");
         language.add("confluence.configuration.WorldRules.terraformerRangeChunks", "Terraformer Range (Chunks)", "世界改造器范围（区块）");
         language.add("confluence.configuration.WorldRules.terraformerRangeChunks.tooltip", "Side length of the maintained square: 1-20 chunks. Default: 5 (5x5). Independent of the Clentaminator.", "维持范围的正方形边长，允许1至20区块，默认5（5×5），与环境改造器分别设置。");
-        language.add("confluence.configuration.GamePlay.forcePVP", "Force PVP", "强制PVP");
-        language.add("confluence.configuration.GamePlay.forcePVP.tooltip", "the PVP button will no longer valid when the config enabled", "开启该配置后，PVP按钮将无效");
+        language.add("confluence.configuration.Gameplay.forcePVP", "Force PVP", "强制PVP");
+        language.add("confluence.configuration.Gameplay.forcePVP.tooltip", "The PVP button will no longer work when this config is enabled", "开启该配置后，PVP按钮将无效");
     }
 }

@@ -15,12 +15,12 @@ public abstract class BakedModelWrapperWithData extends BakedModelWrapper<BakedM
     @Override
     public final ModelData getModelData(BlockAndTintGetter world, BlockPos pos, BlockState state, ModelData blockEntityData) {
         ModelData.Builder builder = super.getModelData(world, pos, state, blockEntityData).derive();
-        if (originalModel instanceof BakedModelWrapperWithData)
-            ((BakedModelWrapperWithData) originalModel).gatherModelData(builder, world, pos, state, blockEntityData);
+        if (originalModel instanceof BakedModelWrapperWithData data) {
+            data.gatherModelData(builder, world, pos, state, blockEntityData);
+        }
         gatherModelData(builder, world, pos, state, blockEntityData);
         return builder.build();
     }
 
     protected abstract ModelData.Builder gatherModelData(ModelData.Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state, ModelData blockEntityData);
-
 }

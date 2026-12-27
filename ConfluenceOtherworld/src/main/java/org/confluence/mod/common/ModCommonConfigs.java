@@ -56,6 +56,7 @@ public final class ModCommonConfigs {
     public static BooleanValue AUTO_SWING_ALL_SWORDS;
     public static BooleanValue AUTO_RELEASE_ALL_BOWS;
     public static BooleanValue AUTO_FIRE_ALL_GUNS;
+    public static BooleanValue FORCE_PVP;
 
     public static BooleanValue FLETCHING_MENU;
     public static BooleanValue SHIMMER_DECOMPOSE;
@@ -94,7 +95,7 @@ public final class ModCommonConfigs {
 
     public static BooleanValue DO_METEORITE_SPAWNING;
 
-    // ===== 风（Weather） =====
+    // ===== 风（Weather）=====
     /// 风系统总开关。关闭后退化为「无风」，所有消费端静默。
     public static BooleanValue DO_WIND;
     /// 是否启用温度噪声方向场。关闭 = 全局恒向（便于对比调试）。
@@ -228,7 +229,7 @@ public final class ModCommonConfigs {
             RIGHT_CLICK_RIDE_MINECART = builder.define("rightClickRideMinecart", true);
             ANNOUNCEMENT_BOX_DISTANCE = builder.defineInRange("announcementBoxDistance", 128, 0, Integer.MAX_VALUE);
             ALERT_PLAYER_IN_DUNGEON = builder.define("alertPlayerDungeon", false);
-            AMMO_SLOTS_BLACKLIST = builder.defineListAllowEmpty("ammoSlotsBlacklist", () -> List.of("confluence:falling_star", "#c:seeds"), () -> "[#]namespace:path", o -> {
+            AMMO_SLOTS_BLACKLIST = builder.defineListAllowEmpty("ammoSlotsBlacklist", () -> List.of("confluence:falling_star", "#c:seeds"), o -> {
                 if (o instanceof String s) {
                     if (s.startsWith("#")) {
                         return ResourceLocation.tryParse(s.substring(1)) != null;
@@ -247,74 +248,46 @@ public final class ModCommonConfigs {
                 AUTO_FIRE_ALL_GUNS = builder.define("autoFireAllGuns", false);
                 builder.pop();
             }
+            FORCE_PVP = builder.define("forcePVP", false);
             builder.pop();
         }
         {
             builder.push("NPC");
             NPC_INVULNERABLE_TO_PLAYER = builder.define("npcInvulnerableToPlayer", true);
-            VILLAGER_INVULNERABLE_TO_PLAYER = builder.comment("Protect villagers from player-owned damage, except damage caused by creative players.")
-                    .define("villagerInvulnerableToPlayer", true);
-            NPC_ATTACK_BLACKLIST = builder.defineListAllowEmpty("npcAttackBlacklist", List::of, () -> "[#]namespace:path", value -> value instanceof String entry && NPCAttackBlacklist.isValid(entry));
+            VILLAGER_INVULNERABLE_TO_PLAYER = builder.define("villagerInvulnerableToPlayer", true);
+            NPC_ATTACK_BLACKLIST = builder.defineListAllowEmpty("npcAttackBlacklist", List::of, value -> value instanceof String entry && NPCAttackBlacklist.isValid(entry));
             DO_NPC_SPAWNING = builder.define("doNPCSpawning", true);
             NPC_SPAWN_INTERVAL = builder.defineInRange("npcSpawnInterval", 2400, 20, 20000);
             BROADCAST_NPC_MSG = builder.define("broadcastNpcMsg", true);
-            TOWN_SUPPRESSES_ENEMY_SPAWNING = builder.comment("Allow town residents to suppress natural enemy spawning.").define("townSuppressesEnemySpawning", true);
-            NPC_HAPPINESS_AFFECTS_PRICES = builder.comment("Apply NPC happiness multipliers to buying and selling prices.").define("npcHappinessAffectsPrices", true);
-            NPC_AUTO_RESPAWN = builder.comment("Allow deceased resident professions to return automatically in their region. Does not prevent first arrivals or rescues.").define("npcAutoRespawn", true);
-            BROADCAST_NPC_DEATH_MSG = builder.comment("Broadcast NPC death messages independently of arrival and departure messages.").define("broadcastNpcDeathMsg", true);
-            NPC_NIGHT_ROUTINE = builder.comment(
-                            "OFF keeps the usual routine during the scheduled rest period.",
-                            "RETURN_HOME keeps residents at home during that period.",
-                            "REST_AT_HOME lets residents sleep in an available bed or rest on a chair at home.")
-                    .defineEnum("npcNightRoutine", NPCNightRoutine.RETURN_HOME);
-            NPC_REST_START_HOUR = builder.comment("Hour to start resting, using the in-game 24-hour clock.")
-                    .defineInRange("npcRestStartHour", 19, 0, 23);
+            TOWN_SUPPRESSES_ENEMY_SPAWNING = builder.define("townSuppressesEnemySpawning", true);
+            NPC_HAPPINESS_AFFECTS_PRICES = builder.define("npcHappinessAffectsPrices", true);
+            NPC_AUTO_RESPAWN = builder.define("npcAutoRespawn", true);
+            BROADCAST_NPC_DEATH_MSG = builder.define("broadcastNpcDeathMsg", true);
+            NPC_NIGHT_ROUTINE = builder.defineEnum("npcNightRoutine", NPCNightRoutine.RETURN_HOME);
+            NPC_REST_START_HOUR = builder.defineInRange("npcRestStartHour", 19, 0, 23);
             NPC_REST_START_MINUTE = builder.defineInRange("npcRestStartMinute", 30, 0, 59);
-            NPC_REST_END_HOUR = builder.comment("Hour to resume normal activities. Matching start and end times disable this schedule.")
-                    .defineInRange("npcRestEndHour", 4, 0, 23);
+            NPC_REST_END_HOUR = builder.defineInRange("npcRestEndHour", 4, 0, 23);
             NPC_REST_END_MINUTE = builder.defineInRange("npcRestEndMinute", 30, 0, 59);
-            NPC_DAYTIME_REST_MIN_SECONDS = builder.comment("Lower duration of a short chair rest, in real seconds at 20 TPS. Reversed bounds are sorted.")
-                    .defineInRange("npcDaytimeRestMinSeconds", 12, 1, 300);
-            NPC_DAYTIME_REST_MAX_SECONDS = builder.comment("Upper duration of a short chair rest, in real seconds at 20 TPS.")
-                    .defineInRange("npcDaytimeRestMaxSeconds", 20, 1, 300);
+            NPC_DAYTIME_REST_MIN_SECONDS = builder.defineInRange("npcDaytimeRestMinSeconds", 12, 1, 300);
+            NPC_DAYTIME_REST_MAX_SECONDS = builder.defineInRange("npcDaytimeRestMaxSeconds", 20, 1, 300);
             builder.pop();
         }
         {
             builder.push("Enemies");
-            PREVENT_ENEMY_FRIENDLY_FIRE = builder.comment("Enable the existing enemy faction friendly-fire protection. Does not change enemy targeting.")
-                    .define("preventEnemyFriendlyFire", true);
-            PREVENT_ENEMY_HURTING_PASSIVE_MOBS = builder.comment("Prevent enemies from hurting passive creatures (animals, water animals and ambient creatures). Players, villagers, NPCs, summons and environmental damage are unaffected.")
-                    .define("preventEnemyHurtingPassiveMobs", false);
+            PREVENT_ENEMY_FRIENDLY_FIRE = builder.define("preventEnemyFriendlyFire", true);
+            PREVENT_ENEMY_HURTING_PASSIVE_MOBS = builder.define("preventEnemyHurtingPassiveMobs", false);
             {
                 builder.push("Attributes");
                 ALLOWS_VANILLA_ENTITIES_TO_PERFORM_STAGE_ATTRIBUTES = builder.define("allowsVanillaEntitiesToPerformStageAttributes", false);
-                ENHANCE_ALL_MONSTER = builder
-                        .comment("Apply these multipliers to vanilla and other mods' hostile mobs as well. Otherwise only Confluence enemies are affected. Bosses, summons and friendly creatures are excluded.")
-                        .define("enhanceAllMonster", false);
-                MONSTER_ATTRIBUTES_MULTIPLIER_HEALTH = builder
-                        .comment("Maximum health multiplier. Does not refill wounded enemies when reloaded.")
-                        .defineInRange("monsterAttributesMultiplierHealth", 1.0D, 0.0625D, 100.0D);
-                MONSTER_ATTRIBUTES_MULTIPLIER_DAMAGE = builder
-                        .comment("Attack damage attribute multiplier. Projectiles derived from that attribute inherit it once; independently configured projectile damage is unchanged.")
-                        .defineInRange("monsterAttributesMultiplierDamage", 1.0D, 0.0625D, 100.0D);
-                MONSTER_ATTRIBUTES_MULTIPLIER_ARMOR = builder
-                        .comment("Armor multiplier. Multiplication cannot give armor to an enemy whose armor is zero.")
-                        .defineInRange("monsterAttributesMultiplierArmor", 1.0D, 0.0D, 100.0D);
-                MONSTER_ATTRIBUTES_MULTIPLIER_ARMOR_TOUGHNESS = builder
-                        .comment("Armor toughness multiplier. Zero toughness remains zero.")
-                        .defineInRange("monsterAttributesMultiplierArmorToughness", 1.0D, 0.0D, 100.0D);
-                MONSTER_ATTRIBUTES_MULTIPLIER_MOVEMENT_SPEED = builder
-                        .comment("Movement speed attribute multiplier; does not alter AI movement implemented with fixed velocities.")
-                        .defineInRange("monsterAttributesMultiplierMovementSpeed", 1.0D, 0.0D, 100.0D);
-                MONSTER_ATTRIBUTES_MULTIPLIER_FLYING_SPEED = builder
-                        .comment("Flying speed attribute multiplier; only affects enemies that use this attribute.")
-                        .defineInRange("monsterAttributesMultiplierFlyingSpeed", 1.0D, 0.0D, 100.0D);
-                MONSTER_ATTRIBUTES_MULTIPLIER_KNOCKBACK_RESISTANCE = builder
-                        .comment("Knockback resistance multiplier, clamped by the attribute's own allowed range.")
-                        .defineInRange("monsterAttributesMultiplierKnockbackResistance", 1.0D, 0.0D, 100.0D);
-                MONSTER_ATTRIBUTES_MULTIPLIER_FOLLOW_RANGE = builder
-                        .comment("Follow range attribute multiplier; existing line-of-sight and AI-specific range checks still apply.")
-                        .defineInRange("monsterAttributesMultiplierFollowRange", 1.0D, 0.0D, 100.0D);
+                ENHANCE_ALL_MONSTER = builder.define("enhanceAllMonster", false);
+                MONSTER_ATTRIBUTES_MULTIPLIER_HEALTH = builder.defineInRange("monsterAttributesMultiplierHealth", 1.0D, 0.0625D, 100.0D);
+                MONSTER_ATTRIBUTES_MULTIPLIER_DAMAGE = builder.defineInRange("monsterAttributesMultiplierDamage", 1.0D, 0.0625D, 100.0D);
+                MONSTER_ATTRIBUTES_MULTIPLIER_ARMOR = builder.defineInRange("monsterAttributesMultiplierArmor", 1.0D, 0.0D, 100.0D);
+                MONSTER_ATTRIBUTES_MULTIPLIER_ARMOR_TOUGHNESS = builder.defineInRange("monsterAttributesMultiplierArmorToughness", 1.0D, 0.0D, 100.0D);
+                MONSTER_ATTRIBUTES_MULTIPLIER_MOVEMENT_SPEED = builder.defineInRange("monsterAttributesMultiplierMovementSpeed", 1.0D, 0.0D, 100.0D);
+                MONSTER_ATTRIBUTES_MULTIPLIER_FLYING_SPEED = builder.defineInRange("monsterAttributesMultiplierFlyingSpeed", 1.0D, 0.0D, 100.0D);
+                MONSTER_ATTRIBUTES_MULTIPLIER_KNOCKBACK_RESISTANCE = builder.defineInRange("monsterAttributesMultiplierKnockbackResistance", 1.0D, 0.0D, 100.0D);
+                MONSTER_ATTRIBUTES_MULTIPLIER_FOLLOW_RANGE = builder.defineInRange("monsterAttributesMultiplierFollowRange", 1.0D, 0.0D, 100.0D);
                 builder.pop();
             }
             builder.pop();
@@ -323,35 +296,19 @@ public final class ModCommonConfigs {
             builder.push("Boss");
             {
                 builder.push("Attributes");
-                BOSS_ATTRIBUTES_MULTIPLIER_HEALTH = builder
-                        .comment("Maximum health multiplier for Confluence bosses. Reloading does not heal existing bosses.")
-                        .defineInRange("bossAttributesMultiplierHealth", 1.0D, 0.0625D, 10.0D);
-                BOSS_ATTRIBUTES_MULTIPLIER_DAMAGE = builder
-                        .comment("Damage multiplier for Confluence bosses, including contact attacks and projectiles attributed to the boss. Applied once before damage reduction.")
-                        .defineInRange("bossAttributesMultiplierDamage", 1.0D, 0.0625D, 10.0D);
-                BOSS_ATTRIBUTES_MULTIPLIER_ARMOR = builder
-                        .comment("Armor multiplier. Zero armor remains zero.")
-                        .defineInRange("bossAttributesMultiplierArmor", 1.0D, 0.0D, 100.0D);
-                BOSS_ATTRIBUTES_MULTIPLIER_ARMOR_TOUGHNESS = builder
-                        .comment("Armor toughness multiplier. Zero toughness remains zero.")
-                        .defineInRange("bossAttributesMultiplierArmorToughness", 1.0D, 0.0D, 100.0D);
-                BOSS_ATTRIBUTES_MULTIPLIER_MOVEMENT_SPEED = builder
-                        .comment("Movement speed attribute multiplier; fixed AI velocities are unchanged.")
-                        .defineInRange("bossAttributesMultiplierMovementSpeed", 1.0D, 0.0D, 100.0D);
-                BOSS_ATTRIBUTES_MULTIPLIER_FLYING_SPEED = builder
-                        .comment("Flying speed attribute multiplier; only affects bosses that use this attribute.")
-                        .defineInRange("bossAttributesMultiplierFlyingSpeed", 1.0D, 0.0D, 100.0D);
-                BOSS_ATTRIBUTES_MULTIPLIER_KNOCKBACK_RESISTANCE = builder
-                        .comment("Knockback resistance multiplier, clamped by the attribute's allowed range.")
-                        .defineInRange("bossAttributesMultiplierKnockbackResistance", 1.0D, 0.0D, 100.0D);
-                BOSS_ATTRIBUTES_MULTIPLIER_FOLLOW_RANGE = builder
-                        .comment("Follow range attribute multiplier; line-of-sight and AI-specific range checks still apply.")
-                        .defineInRange("bossAttributesMultiplierFollowRange", 1.0D, 0.0D, 100.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_HEALTH = builder.defineInRange("bossAttributesMultiplierHealth", 1.0D, 0.0625D, 10.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_DAMAGE = builder.defineInRange("bossAttributesMultiplierDamage", 1.0D, 0.0625D, 10.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_ARMOR = builder.defineInRange("bossAttributesMultiplierArmor", 1.0D, 0.0D, 100.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_ARMOR_TOUGHNESS = builder.defineInRange("bossAttributesMultiplierArmorToughness", 1.0D, 0.0D, 100.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_MOVEMENT_SPEED = builder.defineInRange("bossAttributesMultiplierMovementSpeed", 1.0D, 0.0D, 100.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_FLYING_SPEED = builder.defineInRange("bossAttributesMultiplierFlyingSpeed", 1.0D, 0.0D, 100.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_KNOCKBACK_RESISTANCE = builder.defineInRange("bossAttributesMultiplierKnockbackResistance", 1.0D, 0.0D, 100.0D);
+                BOSS_ATTRIBUTES_MULTIPLIER_FOLLOW_RANGE = builder.defineInRange("bossAttributesMultiplierFollowRange", 1.0D, 0.0D, 100.0D);
                 builder.pop();
             }
             {
                 builder.push("Behavior");
-                SPECIAL_SEED_BOSS_BEHAVIORS = builder.comment("Enable additional boss behaviors from special world seeds. Does not change difficulty scaling.").define("specialSeedBossBehaviors", true);
+                SPECIAL_SEED_BOSS_BEHAVIORS = builder.define("specialSeedBossBehaviors", true);
                 ALLOW_FLESH_BOSSES_OUTSIDE_UNDERWORLD = builder.define("allowFleshBossesOutsideUnderworld", false);
                 BOSS_CLEAR_WHEN_NO_TARGET = builder.define("bossClearWhenNoTarget", true);
                 KING_SLIME_LARGE_MINIONS = builder.define("kingSlimeLargeMinions", false);
@@ -416,20 +373,12 @@ public final class ModCommonConfigs {
         }
         {
             builder.push("WorldRules");
-            ENVIRONMENTAL_MACHINE_MIXED_EXPLOSION = builder.comment("Allow explosions and terrain contamination when starting a machine with mixed solutions.")
-                    .define("environmentalMachineMixedExplosion", true);
+            ENVIRONMENTAL_MACHINE_MIXED_EXPLOSION = builder.define("environmentalMachineMixedExplosion", true);
             INSTANTLY_HARDMODE_CONVERSION = builder.define("instantlyHardmodeConversion", false);
-            CLENTAMINATOR_RANGE_CHUNKS = builder.comment("Maintained square side length in chunks. Independent of the Terraformer.")
-                    .defineInRange("clentaminatorRangeChunks", EnvironmentalMachines.DEFAULT_CLENTAMINATOR_RANGE_CHUNKS, EnvironmentalMachines.MIN_RANGE_CHUNKS, EnvironmentalMachines.MAX_RANGE_CHUNKS);
-            TERRAFORMER_RANGE_CHUNKS = builder.comment("Maintained square side length in chunks. Independent of the Clentaminator.")
-                    .defineInRange("terraformerRangeChunks", EnvironmentalMachines.DEFAULT_TERRAFORMER_RANGE_CHUNKS, EnvironmentalMachines.MIN_RANGE_CHUNKS, EnvironmentalMachines.MAX_RANGE_CHUNKS);
-            builder.pop();
-        }
-        {
-            builder.push("WorldGeneration");
+            CLENTAMINATOR_RANGE_CHUNKS = builder.defineInRange("clentaminatorRangeChunks", EnvironmentalMachines.DEFAULT_CLENTAMINATOR_RANGE_CHUNKS, EnvironmentalMachines.MIN_RANGE_CHUNKS, EnvironmentalMachines.MAX_RANGE_CHUNKS);
+            TERRAFORMER_RANGE_CHUNKS = builder.defineInRange("terraformerRangeChunks", EnvironmentalMachines.DEFAULT_TERRAFORMER_RANGE_CHUNKS, EnvironmentalMachines.MIN_RANGE_CHUNKS, EnvironmentalMachines.MAX_RANGE_CHUNKS);
             WRAPPED_CRIMSON_HEART = builder.define("wrappedCrimsonHeart", false);
-            DRUNK_WORLD_RAISE_SURFACE = builder.comment("Whether the Drunk World (seed 5162020) raises terrain height above sea level.")
-                    .define("drunkWorldRaiseSurface", true);
+            DRUNK_WORLD_RAISE_SURFACE = builder.define("drunkWorldRaiseSurface", true);
             builder.pop();
         }
         {
@@ -472,7 +421,7 @@ public final class ModCommonConfigs {
             }
             {
                 builder.push("BloodMoon");
-                ALLOW_SLEEP_DURING_BLOOD_MOON = builder.comment("Allow sleeping during a blood moon. Other sleeping restrictions still apply.").define("allowSleepDuringBloodMoon", false);
+                ALLOW_SLEEP_DURING_BLOOD_MOON = builder.define("allowSleepDuringBloodMoon", false);
                 BLOOD_MOON_EVENT_MAX_ENEMIES_BASE = builder.defineInRange("bloodMoonEventMaxEnemiesBase", 30, 1, 1024);
                 BLOOD_MOON_EVENT_MAX_ENEMIES_PER_PLAYER = builder.defineInRange("bloodMoonEventMaxEnemiesPerPlayer", 30, 1, 1024);
                 BLOOD_MOON_EVENT_SPAWN_ENEMIES_INTERVAL_FACTOR = builder.defineInRange("bloodMoonEventSpawnEnemiesIntervalFactor", 1.5, 0.1, 10);

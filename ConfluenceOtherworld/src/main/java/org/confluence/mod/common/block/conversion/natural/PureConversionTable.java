@@ -1,5 +1,6 @@
 package org.confluence.mod.common.block.conversion.natural;
 
+import net.minecraft.core.Holder;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -17,121 +18,117 @@ import org.jetbrains.annotations.Nullable;
 public class PureConversionTable extends ConversionTable {
     @Override
     protected @Nullable Block getTarget(BlockState source, boolean hardmode) {
-        if (source.is(Blocks.TALL_GRASS)) {
+        Block block = source.getBlock();
+        if (block == Blocks.TALL_GRASS) {
             return source.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER ? Blocks.SHORT_GRASS : Blocks.AIR;
         }
-        if (source.getBlock() instanceof CattailBlock && !source.is(NatureBlocks.CATTAIL_BLOCK.get())) {
+        if (block instanceof CattailBlock && block != NatureBlocks.CATTAIL_BLOCK.get()) {
             return NatureBlocks.CATTAIL_BLOCK.get();
         }
-        if (source.is(BlockTags.LOGS)) {
+        Holder<Block> holder = block.builtInRegistryHolder();
+        if (holder.is(BlockTags.LOGS)) {
             return Blocks.OAK_LOG;
         }
-        if (source.is(BlockTags.LEAVES)) {
+        if (holder.is(BlockTags.LEAVES)) {
             return Blocks.OAK_LEAVES;
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_GRASS_BLOCK)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_GRASS_BLOCK)) {
             return Blocks.GRASS_BLOCK;
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_JUNGLE_GRASS_BLOCK)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_JUNGLE_GRASS_BLOCK)) {
             return NatureBlocks.JUNGLE_GRASS_BLOCK.get();
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_SHORT_GRASS)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_SHORT_GRASS)) {
             return Blocks.SHORT_GRASS;
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_PACKED_ICE)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_PACKED_ICE)) {
             return Blocks.PACKED_ICE;
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_ICE)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_ICE)) {
             return Blocks.ICE;
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_ICE_TAPERED_BLOCK)) {
-            return NatureBlocks.ICE_TAPERED_BLOCK.get();
-        }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_SAND)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_SAND)) {
             return Blocks.SAND;
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_SANDSTONE)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_SANDSTONE)) {
             return Blocks.SANDSTONE;
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_SANDSTONE_PILES)) {
-            return NatureBlocks.SMALL_SANDSTONE_PILES.get();
-        }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_HARDENED_SAND_BLOCK)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_HARDENED_SAND_BLOCK)) {
             return NatureBlocks.HARDENED_SAND_BLOCK.get();
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_MOIST_SAND_BLOCK)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_MOIST_SAND_BLOCK)) {
             return NatureBlocks.MOISTENED_SAND_BLOCK.get();
         }
-        if (source.is(ModTags.Blocks.PURE_CONVERSION_CACTUS)) {
+        if (holder.is(ModTags.Blocks.PURE_CONVERSION_CACTUS)) {
             return Blocks.CACTUS;
         }
-        if (source.is(BlockTags.BASE_STONE_OVERWORLD)) {
+        if (holder.is(BlockTags.BASE_STONE_OVERWORLD)) {
             return Blocks.STONE;
         }
-        if (source.is(Tags.Blocks.COBBLESTONES)) {
+        if (holder.is(Tags.Blocks.COBBLESTONES)) {
             return Blocks.COBBLESTONE;
         }
-        if (source.is(Tags.Blocks.ORES_REDSTONE)) {
+        if (holder.is(Tags.Blocks.ORES_REDSTONE)) {
             return Blocks.REDSTONE_ORE;
         }
-        if (source.is(Tags.Blocks.ORES_COAL)) {
+        if (holder.is(Tags.Blocks.ORES_COAL)) {
             return Blocks.COAL_ORE;
         }
-        if (source.is(Tags.Blocks.ORES_LAPIS)) {
+        if (holder.is(Tags.Blocks.ORES_LAPIS)) {
             return Blocks.LAPIS_ORE;
         }
-        if (source.is(ModTags.Blocks.ORES_RUBY)) {
+        if (holder.is(ModTags.Blocks.ORES_RUBY)) {
             return OreBlocks.RUBY_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_AMBER)) {
+        if (holder.is(ModTags.Blocks.ORES_AMBER)) {
             return OreBlocks.AMBER_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_TOPAZ)) {
+        if (holder.is(ModTags.Blocks.ORES_TOPAZ)) {
             return OreBlocks.TOPAZ_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_JADE)) {
+        if (holder.is(ModTags.Blocks.ORES_JADE)) {
             return OreBlocks.JADE_ORE.get();
         }
-        if (source.is(Tags.Blocks.ORES_EMERALD)) {
+        if (holder.is(Tags.Blocks.ORES_EMERALD)) {
             return Blocks.EMERALD_ORE;
         }
-        if (source.is(ModTags.Blocks.ORES_SAPPHIRE)) {
+        if (holder.is(ModTags.Blocks.ORES_SAPPHIRE)) {
             return OreBlocks.SAPPHIRE_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_AMETHYST)) {
+        if (holder.is(ModTags.Blocks.ORES_AMETHYST)) {
             return OreBlocks.AMETHYST_ORE.get();
         }
-        if (source.is(Tags.Blocks.ORES_DIAMOND)) {
+        if (holder.is(Tags.Blocks.ORES_DIAMOND)) {
             return Blocks.DIAMOND_ORE;
         }
-        if (source.is(ModTags.Blocks.ORES_TIN)) {
+        if (holder.is(ModTags.Blocks.ORES_TIN)) {
             return OreBlocks.TIN_ORE.get();
         }
-        if (source.is(Tags.Blocks.ORES_COPPER)) {
+        if (holder.is(Tags.Blocks.ORES_COPPER)) {
             return Blocks.COPPER_ORE;
         }
-        if (source.is(Tags.Blocks.ORES_IRON)) {
+        if (holder.is(Tags.Blocks.ORES_IRON)) {
             return Blocks.IRON_ORE;
         }
-        if (source.is(ModTags.Blocks.ORES_LEAD)) {
+        if (holder.is(ModTags.Blocks.ORES_LEAD)) {
             return OreBlocks.LEAD_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_SILVER)) {
+        if (holder.is(ModTags.Blocks.ORES_SILVER)) {
             return OreBlocks.SILVER_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_TUNGSTEN)) {
+        if (holder.is(ModTags.Blocks.ORES_TUNGSTEN)) {
             return OreBlocks.TUNGSTEN_ORE.get();
         }
-        if (source.is(Tags.Blocks.ORES_GOLD)) {
+        if (holder.is(Tags.Blocks.ORES_GOLD)) {
             return Blocks.GOLD_ORE;
         }
-        if (source.is(ModTags.Blocks.ORES_PLATINUM)) {
+        if (holder.is(ModTags.Blocks.ORES_PLATINUM)) {
             return OreBlocks.PLATINUM_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_DEMONITE)) {
+        if (holder.is(ModTags.Blocks.ORES_DEMONITE)) {
             return OreBlocks.DEMONITE_ORE.get();
         }
-        if (source.is(ModTags.Blocks.ORES_CRIMTANE)) {
+        if (holder.is(ModTags.Blocks.ORES_CRIMTANE)) {
             return OreBlocks.CRIMTANE_ORE.get();
         }
         return null;

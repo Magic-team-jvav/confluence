@@ -32,6 +32,7 @@ import org.confluence.mod.common.entity.boss.BossProjectileReflection;
 import org.confluence.mod.common.entity.monster.Gale;
 import org.confluence.mod.common.entity.monster.MonsterAttributeScaling;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
+import org.confluence.mod.common.entity.mount.RideableLavaSharkMountEntity;
 import org.confluence.mod.common.entity.projectile.FireworksRocketProjectile;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModTags;
@@ -137,7 +138,7 @@ public final class EntityEvents {
             return;
         }
         if (damageSource.is(DamageTypeTags.IS_FIRE)) {
-            if (victim.getVehicle() instanceof org.confluence.mod.common.entity.mount.RideableLavaSharkMountEntity) {
+            if (victim.getVehicle() instanceof RideableLavaSharkMountEntity) {
                 victim.clearFire();
                 event.setInvulnerable(true);
                 return;
@@ -156,7 +157,11 @@ public final class EntityEvents {
             event.setInvulnerable(true);
             return;
         }
-        if (attacker instanceof Player a && victim instanceof Player v && (!PlayerSpecialData.of(a).isPvP() || !PlayerSpecialData.of(v).isPvP())) {
+        if (!ModCommonConfigs.FORCE_PVP.get() &&
+                attacker instanceof Player a &&
+                victim instanceof Player v &&
+                (!PlayerSpecialData.of(a).isPvP() || !PlayerSpecialData.of(v).isPvP())
+        ) {
             event.setInvulnerable(true);
             return;
         }

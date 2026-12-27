@@ -13,22 +13,23 @@ public class MoistenConversionTable extends ConversionTable {
 
     @Override
     protected @Nullable Block getTarget(BlockState source, boolean hardmode) {
-        if (source.is(Blocks.SAND)) {
+        Block block = source.getBlock();
+        if (block == Blocks.SAND) {
             return NatureBlocks.MOISTENED_SAND_BLOCK.get();
         }
-        if (source.is(Blocks.RED_SAND)) {
+        if (block == Blocks.RED_SAND) {
             return NatureBlocks.MOISTENED_RED_SAND_BLOCK.get();
         }
-        if (source.is(NatureBlocks.EBONSAND.get())) {
+        if (block == NatureBlocks.EBONSAND.get()) {
             return NatureBlocks.MOISTENED_EBONSAND_BLOCK.get();
         }
-        if (source.is(NatureBlocks.PEARLSAND.get())) {
+        if (block == NatureBlocks.PEARLSAND.get()) {
             return NatureBlocks.MOISTENED_PEARLSAND_BLOCK.get();
         }
-        if (source.is(NatureBlocks.CRIMSAND.get())) {
+        if (block == NatureBlocks.CRIMSAND.get()) {
             return NatureBlocks.MOISTENED_CRIMSAND_BLOCK.get();
         }
-        if (source.is(BlockTags.CONVERTABLE_TO_MUD)) {
+        if (block.builtInRegistryHolder().is(BlockTags.CONVERTABLE_TO_MUD)) {
             return Blocks.MUD;
         }
         return null;

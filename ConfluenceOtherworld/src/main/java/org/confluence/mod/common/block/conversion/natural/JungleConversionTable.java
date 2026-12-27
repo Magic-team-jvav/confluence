@@ -13,13 +13,14 @@ import org.jetbrains.annotations.Nullable;
 public class JungleConversionTable extends ConversionTable {
     @Override
     protected @Nullable Block getTarget(BlockState source, boolean hardmode) {
-        if (source.is(Blocks.TALL_GRASS)) {
+        Block block = source.getBlock();
+        if (block == Blocks.TALL_GRASS) {
             return source.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER ? Blocks.SHORT_GRASS : Blocks.AIR;
         }
-        if (source.is(Blocks.MUD)) {
+        if (block == Blocks.MUD) {
             return NatureBlocks.JUNGLE_GRASS_BLOCK.get();
         }
-        if (source.getBlock() instanceof CattailBlock && !source.is(NatureBlocks.JUNGLE_CATTAIL_BLOCK.get())) {
+        if (block instanceof CattailBlock && block != NatureBlocks.JUNGLE_CATTAIL_BLOCK.get()) {
             return NatureBlocks.JUNGLE_CATTAIL_BLOCK.get();
         }
         return null;

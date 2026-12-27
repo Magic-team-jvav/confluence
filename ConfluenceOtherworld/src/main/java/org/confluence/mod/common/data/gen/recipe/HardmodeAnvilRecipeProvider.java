@@ -985,6 +985,26 @@ public class HardmodeAnvilRecipeProvider extends AbstractRecipeProvider {
                 Ingredient.of(SwordItems.ENCHANTED_SWORD),
                 Ingredient.of(SwordItems.COPPER_SHORT_SWORD)
         );
+        // 冷鞭：光明之魂 ×8 + 暗影之魂 ×8 + 寒霜核 ×1
+        hardmodeAnvil(writer, WhipItems.COOL_WHIP.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, MaterialItems.SOUL_OF_LIGHT),
+                'b', AmountIngredient.of(8, MaterialItems.SOUL_OF_NIGHT),
+                'c', Ingredient.of(MaterialItems.FROST_CORE)
+        ), List.of(
+                "  a ",
+                " a a",
+                "b  a",
+                "c   "
+        )));
+        // 迪朗达尔：神圣锭 ×12
+        hardmodeAnvil(writer, WhipItems.DURENDAL.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_HALLOWED)
+        ), List.of(
+                "  a ",
+                " a a",
+                "a  a",
+                "a   "
+        )));
     }
 
     /// 困难模式箭矢：叶绿箭 1 锭 → 150；圣箭 / 诅咒箭 / 灵液箭 / 毒液箭 用木箭做底料。

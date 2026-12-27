@@ -219,6 +219,16 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
         loom(writer, ModBlocks.SILK_ROPE.toStack(30), Ingredient.of(MaterialItems.SILK));
         loom(writer, MaterialItems.SILK.toStack(), Ingredient.of(Items.COBWEB));
         loom(writer, new ItemStack(Items.STRING, 4), Ingredient.of((ItemTags.WOOL)));
+        // 蛛网鞭：蛛丝锁链 ×8 + 木棍 ×4
+        loom(writer, WhipItems.COB_WHIP.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, DecorativeBlocks.SILK_CHAIN),
+                'b', AmountIngredient.of(2, Items.STICK)
+        ), List.of(
+                "  a ",
+                " a a",
+                "b  a",
+                "b   "
+        )));
         baseRobe(writer, Ingredient.of(VanityArmorItems.ROBE), AmountIngredient.of(2, Tags.Items.GEMS_DIAMOND), Ingredient.of(Tags.Items.GEMS_DIAMOND), ArmorItems.DIAMOND_ROBE.toStack());
         baseRobe(writer, Ingredient.of(VanityArmorItems.ROBE), AmountIngredient.of(2, ModTags.Items.GEMS_RUBY), Ingredient.of(ModTags.Items.GEMS_RUBY), ArmorItems.RUBY_ROBE.toStack());
         baseRobe(writer, Ingredient.of(VanityArmorItems.ROBE), AmountIngredient.of(2, ModTags.Items.GEMS_AMBER), Ingredient.of(ModTags.Items.GEMS_AMBER), ArmorItems.AMBER_ROBE.toStack());
@@ -316,6 +326,15 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
         ), List.of(
                 "a",
                 "#"
+        )));
+        // 史莱姆鞭子：凝胶 ×50
+        solidifier(writer, WhipItems.SLIME_WHIP.toStack(), PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(10, MaterialItems.GEL)
+        ), List.of(
+                "  a ",
+                " a a",
+                "  a ",
+                "a   "
         )));
 
         hellforge(writer, MaterialItems.HELLSTONE_INGOT.toStack(), 0.2F, 100, true, AmountIngredient.of(3, MaterialItems.RAW_HELLSTONE), Ingredient.of(Items.OBSIDIAN));

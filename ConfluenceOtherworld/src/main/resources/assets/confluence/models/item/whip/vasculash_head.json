@@ -1,0 +1,203 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "block/block",
+	"ambientocclusion": false,
+	"render_type": "cutout",
+	"texture_size": [
+		32,
+		32
+	],
+	"textures": {
+		"2": "confluence:item/weapon/summon/model/vasculash_head",
+		"particle": "confluence:item/weapon/summon/model/vasculash_head"
+	},
+	"elements": [
+		{
+			"from": [
+				8,
+				0,
+				5.5
+			],
+			"to": [
+				8,
+				9,
+				10.5
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					1,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						8,
+						2.5,
+						12.5
+					],
+					"texture": "#2"
+				},
+				"west": {
+					"uv": [
+						3,
+						8,
+						5.5,
+						12.5
+					],
+					"texture": "#2"
+				}
+			}
+		},
+		{
+			"from": [
+				5.5,
+				0,
+				8
+			],
+			"to": [
+				10.5,
+				9,
+				8
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					1,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6,
+						8,
+						8.5,
+						12.5
+					],
+					"texture": "#2"
+				},
+				"south": {
+					"uv": [
+						9,
+						8,
+						11.5,
+						12.5
+					],
+					"texture": "#2"
+				}
+			}
+		},
+		{
+			"from": [
+				3.5,
+				9,
+				8
+			],
+			"to": [
+				12.5,
+				16,
+				8
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					15,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5,
+						0,
+						9.5,
+						3.5
+					],
+					"texture": "#2"
+				},
+				"south": {
+					"uv": [
+						5,
+						4,
+						9.5,
+						7.5
+					],
+					"texture": "#2"
+				}
+			}
+		},
+		{
+			"from": [
+				8,
+				9,
+				3.5
+			],
+			"to": [
+				8,
+				16,
+				12.5
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					15,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						0,
+						4.5,
+						3.5
+					],
+					"texture": "#2"
+				},
+				"west": {
+					"uv": [
+						0,
+						4,
+						4.5,
+						7.5
+					],
+					"texture": "#2"
+				}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "group",
+			"origin": [
+				8,
+				8,
+				8
+			],
+			"scope": 0,
+			"color": 0,
+			"children": [
+				0,
+				1
+			]
+		},
+		2,
+		3
+	]
+}

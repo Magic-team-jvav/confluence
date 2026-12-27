@@ -116,6 +116,36 @@ public class HeavyWorkBenchProvider extends AbstractRecipeProvider {
         baseWhip(writer, AmountIngredient.of(4, Tags.Items.INGOTS_COPPER), Ingredient.of(DecorativeBlocks.AMETHYST_CHAIN), WhipItems.AMETHYST_WHIP.toStack());
         baseWhip(writer, AmountIngredient.of(4, MaterialItems.SPORE_ROOT), Ingredient.of(ModTags.Items.RAW_MATERIALS_GELSTONE), WhipItems.SWAMP_WHIP.toStack());
 
+        // 脉鞭：猩红锭 ×12
+        shaped(writer, PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_CRIMTANE)
+        ), List.of(
+                "  a ",
+                " a a",
+                "a  a",
+                "a   "
+        )), WhipItems.VASCULASH.toStack());
+        // 魂笞：魔矿锭 ×12
+        shaped(writer, PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, ModTags.Items.INGOTS_DEMONITE)
+        ), List.of(
+                "  a ",
+                " a a",
+                "a  a",
+                "a   "
+        )), WhipItems.SOULSCOURGE.toStack());
+        // 星坠：陨石锭 ×20 + 锁链 ×15 + 坠落之星 ×10（对应源码铁砧配方，项目统一归入重型工作台）
+        shaped(writer, PortShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(5, Items.CHAIN),
+                'b', AmountIngredient.of(10, ModTags.Items.INGOTS_METEORITE),
+                'c', AmountIngredient.of(10, MaterialItems.FALLING_STAR)
+        ), List.of(
+                "  a ",
+                " a a",
+                " b c",
+                "b   "
+        )), WhipItems.STARCRASH.toStack());
+
         // 基础法杖
         baseStaff(writer, AmountIngredient.of(5, Tags.Items.GEMS_DIAMOND), AmountIngredient.of(2, ModTags.Items.INGOTS_PLATINUM), ManaWeaponItems.DIAMOND_STAFF.toStack());
         baseStaff(writer, AmountIngredient.of(5, ModTags.Items.GEMS_RUBY), AmountIngredient.of(2, Tags.Items.INGOTS_GOLD), ManaWeaponItems.RUBY_STAFF.toStack());

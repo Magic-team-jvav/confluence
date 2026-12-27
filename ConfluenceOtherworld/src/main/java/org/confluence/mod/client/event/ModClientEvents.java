@@ -81,8 +81,8 @@ import org.confluence.mod.client.model.item.SparklingExplorerMapModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 import org.confluence.mod.client.renderer.block.*;
-import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.BatRenderer;
+import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.bestiary.BestiaryEntryDisplayRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.SlimeZombieRenderer;
 import org.confluence.mod.client.renderer.entity.bullet.BulletRenderer;
@@ -740,7 +740,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(CHAIN_KNIFE_FLAIL.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(ANCHOR_FLAIL.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(FLOWER_POWER_PETAL.get(), FlailAuxiliaryProjectileRenderer::new);
-        event.registerEntityRenderer(DRIPPLER_CRIPPLER_PROJECTILE.get(), FlailAuxiliaryProjectileRenderer::new);
+        event.registerEntityRenderer(DRIPPLER_CRIPPLER_PROJECTILE.get(), DripplerCripplerProjectileRenderer::new);
         event.registerEntityRenderer(FLAIRON_BUBBLE.get(), FlailAuxiliaryProjectileRenderer::new);
         event.registerEntityRenderer(YOYO.get(), YoyoRenderer::new);
         event.registerEntityRenderer(CHIK_CRYSTAL.get(), NoopRenderer::new);

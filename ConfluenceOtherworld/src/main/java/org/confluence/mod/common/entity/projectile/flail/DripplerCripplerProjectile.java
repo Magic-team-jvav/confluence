@@ -6,13 +6,18 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-/// 滴滴怪致残者在开始收回时抛出的血肉弹。
+/// 滴滴怪致残者每次投出链球时额外抛出的血肉弹幕。
 ///
 /// 弹幕承受额外重力，可反弹三次并穿透两个有效目标。
-public final class DripplerCripplerProjectile extends FlailAuxiliaryProjectile {
+public final class DripplerCripplerProjectile extends FlailAuxiliaryProjectile implements GeoAnimatable {
     private static final double EXTRA_GRAVITY = 0.08;
     private static final double BOUNCE_DAMPING = 0.6;
+    private final AnimatableInstanceCache geckolibCache = GeckoLibUtil.createInstanceCache(this);
     private int bouncesLeft = 3;
     private int hitsLeft = 2;
 
@@ -49,5 +54,19 @@ public final class DripplerCripplerProjectile extends FlailAuxiliaryProjectile {
         if (--hitsLeft <= 0) {
             discard();
         }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geckolibCache;
+    }
+
+    @Override
+    public double getTick(Object animatable) {
+        return tickCount;
     }
 }

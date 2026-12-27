@@ -2,7 +2,9 @@ package org.confluence.mod.client.renderer.entity.projectile;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -18,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.api.whip.WhipAppearance;
 import org.confluence.mod.api.whip.WhipSegment;
+import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.renderer.entity.TetherRenderHelper;
 import org.confluence.mod.common.entity.projectile.whip.WhipAttackEntity;
 import org.confluence.mod.common.item.whip.BaseWhipItem;
@@ -37,6 +40,7 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
 
     public WhipAttackRenderer(EntityRendererProvider.Context context) {
         super(context);
+        this.shadowRadius = 0.0F;
     }
 
     @Override
@@ -65,10 +69,13 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
         }
         Vec3 widthAxis = entity.swingRight();
         WhipAppearance appearance = whip.appearance();
+        boolean glowing = whip.glowing();
+        boolean cullFaces = whip.cullFaces();
+        boolean flipModelY = whip.flipModelY();
         if (!appearance.segments().isEmpty()) {
             WhipPolylineSamples samples = WhipPolylineSamples.of(points);
             for (WhipSegment segment : appearance.segments()) {
-                renderLayer(weapon, segment, samples, origin, widthAxis, poseStack, buffers, packedLight);
+                renderLayer(weapon, segment, samples, origin, widthAxis, poseStack, buffers, packedLight, glowing, cullFaces, flipModelY);
             }
         }
         if (appearance.lineColor() != null) {
@@ -78,7 +85,7 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
     }
 
 
-    private static void renderLayer(ItemStack weapon, WhipSegment segment, WhipPolylineSamples curve, Vec3 origin, Vec3 widthAxis, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+    private static void renderLayer(ItemStack weapon, WhipSegment segment, WhipPolylineSamples curve, Vec3 origin, Vec3 widthAxis, PoseStack poseStack, MultiBufferSource buffers, int packedLight, boolean glowing, boolean cullFaces, boolean flipModelY) {
         List<WhipPolylineSamples.Sample> positions =
                 segment.mode() == WhipSegment.Mode.FIXED_SPACING
                         ? curve.fixedSpacing(segment.value() * MODEL_PIXEL_SIZE)
@@ -101,7 +108,7 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
             if (length < 1.0E-8) continue;
             Vec3 direction = edge.scale(1.0 / length);
             orientation = segmentOrientation(direction, previousDirection, orientation, widthAxis);
-            renderSegment(weapon, body, sample.position().subtract(origin), orientation, length, poseStack, buffers, packedLight);
+            renderSegment(weapon, body, sample.position().subtract(origin), orientation, length, poseStack, buffers, packedLight, glowing, cullFaces, flipModelY);
             previousDirection = direction;
             previousPosition = sample.position();
         }
@@ -111,7 +118,7 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
             if (length > 1.0E-8) {
                 orientation = segmentOrientation(edge.scale(1.0 / length), previousDirection, orientation, widthAxis);
                 BakedModel tipModel = Minecraft.getInstance().getModelManager().getModel(segment.tipModel());
-                renderSegment(weapon, tipModel, tip.position().subtract(origin), orientation, length, poseStack, buffers, packedLight);
+                renderSegment(weapon, tipModel, tip.position().subtract(origin), orientation, length, poseStack, buffers, packedLight, glowing, cullFaces, flipModelY);
             }
         }
     }
@@ -130,17 +137,31 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
         return new Quaternionf().setFromNormalized(new Matrix3f((float) width.x, (float) width.y, (float) width.z, (float) direction.x, (float) direction.y, (float) direction.z, (float) normal.x, (float) normal.y, (float) normal.z));
     }
 
-    private static void renderSegment(ItemStack weapon, BakedModel model, Vec3 offset, Quaternionf orientation, double length, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+    private static void renderSegment(ItemStack weapon, BakedModel model, Vec3 offset, Quaternionf orientation, double length, PoseStack poseStack, MultiBufferSource buffers, int packedLight, boolean glowing, boolean cullFaces, boolean flipModelY) {
         poseStack.pushPose();
         poseStack.translate(offset.x, offset.y, offset.z);
         poseStack.mulPose(orientation);
         // 分段模型统一以 Y=0..16、X/Z 围绕方块中心建模。
         poseStack.scale(MODEL_SCALE, (float) length, MODEL_SCALE);
         poseStack.translate(-0.5F, 0.0F, -0.5F);
+        if (flipModelY) {
+            // 绕本地 Z 轴翻转 180°：Y 轴反向；模型左右对称，X 轴镜像不改变外观。
+            poseStack.translate(0.0F, 0.5F, 0.0F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.translate(0.0F, -0.5F, 0.0F);
+        }
 
-        for (RenderType renderType : model.getRenderTypes(weapon, false)) {
+        if (glowing) {
+            RenderType renderType = cullFaces
+                    ? ModRenderTypes.entityEmissiveCull(TextureAtlas.LOCATION_BLOCKS)
+                    : ModRenderTypes.entityEmissiveCutout(TextureAtlas.LOCATION_BLOCKS);
             VertexConsumer consumer = ItemRenderer.getFoilBuffer(buffers, renderType, false, weapon.hasFoil());
-            Minecraft.getInstance().getItemRenderer().renderModelLists(model, weapon, packedLight, OverlayTexture.NO_OVERLAY, poseStack, consumer);
+            Minecraft.getInstance().getItemRenderer().renderModelLists(model, weapon, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, poseStack, consumer);
+        } else {
+            for (RenderType renderType : model.getRenderTypes(weapon, false)) {
+                VertexConsumer consumer = ItemRenderer.getFoilBuffer(buffers, renderType, false, weapon.hasFoil());
+                Minecraft.getInstance().getItemRenderer().renderModelLists(model, weapon, packedLight, OverlayTexture.NO_OVERLAY, poseStack, consumer);
+            }
         }
         poseStack.popPose();
     }

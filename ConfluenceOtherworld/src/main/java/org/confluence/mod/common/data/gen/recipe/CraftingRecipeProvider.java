@@ -709,12 +709,11 @@ public class CraftingRecipeProvider extends AbstractRecipeProvider {
         // 蛛丝锁链
         shaped(writer,
                 PortShapedRecipePattern.of(Map.of(
-                        '#', Ingredient.of(Items.STRING),
-                        'C', Ingredient.of(Items.CHAIN)
+                        'a', Ingredient.of(Items.STRING)
                 ), List.of(
-                        "#C#",
-                        "###",
-                        "#C#"
+                        "a",
+                        "a",
+                        "a"
                 )),
                 DecorativeBlocks.SILK_CHAIN.toStack(2)
         );

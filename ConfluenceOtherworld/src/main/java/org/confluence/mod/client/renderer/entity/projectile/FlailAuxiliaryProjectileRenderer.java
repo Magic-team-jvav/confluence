@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.common.entity.projectile.flail.DripplerCripplerProjectile;
 import org.confluence.mod.common.entity.projectile.flail.FlailAuxiliaryProjectile;
 import org.confluence.mod.common.entity.projectile.flail.FlaironBubbleProjectile;
 
@@ -19,7 +18,6 @@ import org.confluence.mod.common.entity.projectile.flail.FlaironBubbleProjectile
 /// 泰拉瑞亚原始弹幕是平面像素图，不需要为每一种弹幕额外建立空的 GeckoLib 模型。
 public final class FlailAuxiliaryProjectileRenderer<T extends FlailAuxiliaryProjectile> extends EntityRenderer<T> {
     private static final ResourceLocation FLOWER = Confluence.asResource("textures/entity/projectile/flail/flower_power_petal.png");
-    private static final ResourceLocation DRIPPLER = Confluence.asResource("textures/entity/projectile/drippler_crippler.png");
     private static final ResourceLocation FLAIRON = Confluence.asResource("textures/entity/projectile/flail/flairon_bubble.png");
 
     private static final RenderType BUBBLE_RENDER_TYPE = RenderType.entityTranslucent(FLAIRON);
@@ -32,9 +30,6 @@ public final class FlailAuxiliaryProjectileRenderer<T extends FlailAuxiliaryProj
     public ResourceLocation getTextureLocation(T entity) {
         if (entity instanceof FlaironBubbleProjectile) {
             return FLAIRON;
-        }
-        if (entity instanceof DripplerCripplerProjectile) {
-            return DRIPPLER;
         }
         return FLOWER;
     }

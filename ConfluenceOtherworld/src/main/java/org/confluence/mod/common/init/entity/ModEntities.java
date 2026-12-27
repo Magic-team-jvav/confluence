@@ -608,7 +608,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<DripplerCripplerProjectile>> DRIPPLER_CRIPPLER_PROJECTILE =
             register("drippler_crippler_projectile", "血肉射弹", id -> EntityType.Builder
                     .of(DripplerCripplerProjectile::new, MobCategory.MISC)
-                    .sized(0.4F, 0.4F)
+                    .sized(0.75F, 0.75F)
                     .clientTrackingRange(12)
                     .updateInterval(1)
                     .noSave()

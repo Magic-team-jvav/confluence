@@ -150,8 +150,8 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.Weather.button", "Weather", "天气");
         language.add("confluence.configuration.Weather.tooltip", "Wind, storms and lightning settings.", "风、暴风雪、沙尘暴与闪电设置。");
         language.add("confluence.configuration.WorldGeneration", "World Generation Mechanism", "世界生成机制");
-        language.add("confluence.configuration.WorldGeneration.button", "World Generation Mechanism", "世界生成机制");
-        language.add("confluence.configuration.WorldGeneration.tooltip", "Settings related to world generation", "一些世界生成相关设置");
+        language.add("confluence.configuration.WorldRules.button", "World Generation Mechanism", "世界生成机制");
+        language.add("confluence.configuration.WorldRules.tooltip", "Settings related to world generation", "一些世界生成相关设置");
         language.add("confluence.configuration.WorldRules", "World Rules", "世界规则");
         language.add("confluence.configuration.WorldRules.button", "World Rules", "世界规则");
         language.add("confluence.configuration.WorldRules.tooltip", "World progression and conversion rules.", "世界进程与转换规则。");
@@ -507,7 +507,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.drunkWorldRaiseSurface.tooltip", "When enabled, the Drunk World seed (5162020) raises terrain above sea level. Turning it off restores vanilla terrain height; only newly generated chunks are affected.", "启用后，醉酒世界种子（5162020）会把海平面以上的地面抬高。关闭则恢复原版地形高度；只影响新生成的区块");
         language.add("confluence.configuration.yoyoUseButton", "Yoyo Action Button", "悠悠球动作按键");
         language.add("confluence.screen.soulcerer_overview.center", "Soul Overview Screen: Center", "灵魂技能总览界面.居中");
-            // === 自动补全的嵌套配置键（NeoForge 配置界面按 push 路径取翻译） ===
+        // === 自动补全的嵌套配置键（NeoForge 配置界面按 push 路径取翻译） ===
         language.add("confluence.configuration.Biome.The Hallow", "The Hallow", "神圣之地");
         language.add("confluence.configuration.Biome.The Hallow.button", "The Hallow", "神圣之地");
         language.add("confluence.configuration.Biome.The Hallow.rainbowCount", "Rainbow Count", "彩虹数量");
@@ -943,10 +943,10 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.Weather.windSlantsRainClouds.tooltip", "Whether wind tilts rain and snow and drives cloud speed. Visual only.", "风是否让雨雪倾斜、并驱动云层速度。纯视觉。");
         language.add("confluence.configuration.Weather.windWindyChance", "Windy Day Chance", "大风天概率");
         language.add("confluence.configuration.Weather.windWindyChance.tooltip", "Chance for each reroll to target the Windy Day tier (20 mph or above).", "每次重掷目标风速时抽到大风天档（20 mph 及以上）的概率。");
-        language.add("confluence.configuration.WorldGeneration.drunkWorldRaiseSurface", "Drunk World Raises Surface Height", "醉酒世界抬升地面高度");
-        language.add("confluence.configuration.WorldGeneration.drunkWorldRaiseSurface.tooltip", "When enabled, the Drunk World seed (5162020) raises terrain above sea level. Turning it off restores vanilla terrain height; only newly generated chunks are affected.", "启用后，醉酒世界种子（5162020）会把海平面以上的地面抬高。关闭则恢复原版地形高度；只影响新生成的区块");
-        language.add("confluence.configuration.WorldGeneration.wrappedCrimsonHeart", "Wrapped Crimson Heart", "被包裹的猩红心脏");
-        language.add("confluence.configuration.WorldGeneration.wrappedCrimsonHeart.tooltip", "When enabled, newly generated Crimson Caverns will contain Wrapped Crimson Hearts.", "启用后，新生成的猩红洞穴将会生成被包裹的猩红心脏");
+        language.add("confluence.configuration.WorldRules.drunkWorldRaiseSurface", "Drunk World Raises Surface Height", "醉酒世界抬升地面高度");
+        language.add("confluence.configuration.WorldRules.drunkWorldRaiseSurface.tooltip", "When enabled, the Drunk World seed (5162020) raises terrain above sea level. Turning it off restores vanilla terrain height; only newly generated chunks are affected.", "启用后，醉酒世界种子（5162020）会把海平面以上的地面抬高。关闭则恢复原版地形高度；只影响新生成的区块");
+        language.add("confluence.configuration.WorldRules.wrappedCrimsonHeart", "Wrapped Crimson Heart", "被包裹的猩红心脏");
+        language.add("confluence.configuration.WorldRules.wrappedCrimsonHeart.tooltip", "When enabled, newly generated Crimson Caverns will contain Wrapped Crimson Hearts.", "启用后，新生成的猩红洞穴将会生成被包裹的猩红心脏");
         language.add("confluence.configuration.WorldRules.clentaminatorRangeChunks", "Clentaminator Range (Chunks)", "环境改造器范围（区块）");
         language.add("confluence.configuration.WorldRules.clentaminatorRangeChunks.tooltip", "Side length of the maintained square: 1-20 chunks. Default: 3 (3x3). Independent of the Terraformer.", "维持范围的正方形边长，允许1至20区块，默认3（3×3），与世界改造器分别设置。");
         language.add("confluence.configuration.WorldRules.environmentalMachineMixedExplosion", "Mixed Solution Explosions", "混装溶液爆炸");
@@ -955,6 +955,7 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.WorldRules.instantlyHardmodeConversion.tooltip", "When enabled, the transition to Hard Mode will be accelerated and happen as a complete server stall. Please assess your computer's performance before enabling this configuration.", "启用后，转换至困难模式的过程将会加快并以服务器完全阻塞的形式进行，请评估电脑性能斟酌打开此配置");
         language.add("confluence.configuration.WorldRules.terraformerRangeChunks", "Terraformer Range (Chunks)", "世界改造器范围（区块）");
         language.add("confluence.configuration.WorldRules.terraformerRangeChunks.tooltip", "Side length of the maintained square: 1-20 chunks. Default: 5 (5x5). Independent of the Clentaminator.", "维持范围的正方形边长，允许1至20区块，默认5（5×5），与环境改造器分别设置。");
-        // === 自动补全的嵌套配置键结束 ===
-}
+        language.add("confluence.configuration.GamePlay.forcePVP", "Force PVP", "强制PVP");
+        language.add("confluence.configuration.GamePlay.forcePVP.tooltip", "the PVP button will no longer valid when the config enabled", "开启该配置后，PVP按钮将无效");
+    }
 }

@@ -373,8 +373,6 @@ public final class ModClientSetups {
         return colorB.mixture(colorC, (t - 0.5F) * 2).get();
     }
 
-    static boolean guideCheckedJEI = LibUtils.isModLoaded("jei") || LibUtils.isModLoaded("emi");
-
     @SuppressWarnings("removal")
     static void setRenderLayers() {
         RenderType translucent = RenderType.translucent();

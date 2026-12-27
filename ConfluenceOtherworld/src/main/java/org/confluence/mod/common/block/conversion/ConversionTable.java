@@ -23,12 +23,12 @@ public abstract class ConversionTable {
         if (!allowsAir && source.isAir()) return null;
         if (cachedHardmode != hardmode) {
             clear();
-            cachedHardmode = hardmode;
+            this.cachedHardmode = hardmode;
         }
         if (source == lastCheck) return lastTarget;
         if (!cache.containsKey(source)) cache.put(source, getTargetState(source, hardmode));
-        lastCheck = source;
-        lastTarget = cache.get(source);
+        this.lastCheck = source;
+        this.lastTarget = cache.get(source);
         return lastTarget;
     }
 
@@ -57,7 +57,7 @@ public abstract class ConversionTable {
     // 标签重载或阶段变化后清理全部缓存，包括最近一次查询结果。
     public void clear() {
         cache.clear();
-        lastCheck = null;
-        lastTarget = null;
+        this.lastCheck = null;
+        this.lastTarget = null;
     }
 }

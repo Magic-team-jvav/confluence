@@ -99,35 +99,35 @@ public class ThrownPowderEntity extends Entity {
         this.moveDist += length;
         if (moveDist >= MAX_TRAVEL_DISTANCE || length < Mth.EPSILON) {
             discard();
-        } else {
-            setPos(x, y, z);
-            setDeltaMovement(motion.scale(0.96));
-            if (!level().isClientSide) {
-                if (type == ISpreadable.Type.PURE) {
-                    if (thrower != null)
-                        TaxCollectorNPC.purify(level(), getBoundingBox().inflate(1.0), thrower);
-                    for (MysticFrog frog : level().getEntitiesOfClass(MysticFrog.class, getBoundingBox().inflate(1.0)))
-                        frog.purify();
-                }
-                if (type == ISpreadable.Type.CORRUPT || type == ISpreadable.Type.CRIMSON) {
-                    for (Penguin penguin : level().getEntitiesOfClass(Penguin.class, getBoundingBox().inflate(1.0))) {
-                        penguin.corrupt(type == ISpreadable.Type.CRIMSON);
-                    }
-                    for (Goldfish goldfish : level().getEntitiesOfClass(Goldfish.class, getBoundingBox().inflate(1.0))) {
-                        goldfish.corrupt(type == ISpreadable.Type.CRIMSON);
-                    }
-                    for (Bunny bunny : level().getEntitiesOfClass(Bunny.class, getBoundingBox().inflate(1.0))) {
-                        bunny.corrupt(type == ISpreadable.Type.CRIMSON);
-                    }
-                }
-                if (blockPosition().equals(lastPos)) return;
-                this.lastPos = blockPosition();
-                for (BlockPos blockPos : BlockPos.betweenClosed(blockPosition().offset(-5, -5, -5), blockPosition().offset(6, 6, 6))) {
-                    BlockPos pos = blockPos.immutable();
-                    if (!coveredPos.contains(pos) && type.spread(level(), pos, true)) {
-                        coveredPos.add(pos);
-                    }
-                }
+            return;
+        }
+        setPos(x, y, z);
+        setDeltaMovement(motion.scale(0.96));
+        if (level().isClientSide) return;
+        if (type == ISpreadable.Type.PURE) {
+            if (thrower != null) {
+                TaxCollectorNPC.purify(level(), getBoundingBox().inflate(1.0), thrower);
+            }
+            for (MysticFrog frog : level().getEntitiesOfClass(MysticFrog.class, getBoundingBox().inflate(1.0))) {
+                frog.purify();
+            }
+        } else if (type == ISpreadable.Type.CORRUPT || type == ISpreadable.Type.CRIMSON) {
+            for (Penguin penguin : level().getEntitiesOfClass(Penguin.class, getBoundingBox().inflate(1.0))) {
+                penguin.corrupt(type == ISpreadable.Type.CRIMSON);
+            }
+            for (Goldfish goldfish : level().getEntitiesOfClass(Goldfish.class, getBoundingBox().inflate(1.0))) {
+                goldfish.corrupt(type == ISpreadable.Type.CRIMSON);
+            }
+            for (Bunny bunny : level().getEntitiesOfClass(Bunny.class, getBoundingBox().inflate(1.0))) {
+                bunny.corrupt(type == ISpreadable.Type.CRIMSON);
+            }
+        }
+        if (blockPosition().equals(lastPos)) return;
+        this.lastPos = blockPosition();
+        for (BlockPos blockPos : BlockPos.betweenClosed(blockPosition().offset(-5, -5, -5), blockPosition().offset(6, 6, 6))) {
+            BlockPos pos = blockPos.immutable();
+            if (!coveredPos.contains(pos) && type.spread(level(), pos, true)) {
+                coveredPos.add(pos);
             }
         }
     }

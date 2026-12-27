@@ -56,6 +56,7 @@ public final class ModCommonConfigs {
     public static BooleanValue AUTO_SWING_ALL_SWORDS;
     public static BooleanValue AUTO_RELEASE_ALL_BOWS;
     public static BooleanValue AUTO_FIRE_ALL_GUNS;
+    public static BooleanValue FORCE_PVP;
 
     public static BooleanValue FLETCHING_MENU;
     public static BooleanValue SHIMMER_DECOMPOSE;
@@ -247,6 +248,7 @@ public final class ModCommonConfigs {
                 AUTO_FIRE_ALL_GUNS = builder.define("autoFireAllGuns", false);
                 builder.pop();
             }
+            FORCE_PVP = builder.define("forcePVP", false);
             builder.pop();
         }
         {
@@ -373,13 +375,8 @@ public final class ModCommonConfigs {
             builder.push("WorldRules");
             ENVIRONMENTAL_MACHINE_MIXED_EXPLOSION = builder.define("environmentalMachineMixedExplosion", true);
             INSTANTLY_HARDMODE_CONVERSION = builder.define("instantlyHardmodeConversion", false);
-            // 两种机器分别设置范围；数值是正方形的区块边长，不是半径。
             CLENTAMINATOR_RANGE_CHUNKS = builder.defineInRange("clentaminatorRangeChunks", EnvironmentalMachines.DEFAULT_CLENTAMINATOR_RANGE_CHUNKS, EnvironmentalMachines.MIN_RANGE_CHUNKS, EnvironmentalMachines.MAX_RANGE_CHUNKS);
             TERRAFORMER_RANGE_CHUNKS = builder.defineInRange("terraformerRangeChunks", EnvironmentalMachines.DEFAULT_TERRAFORMER_RANGE_CHUNKS, EnvironmentalMachines.MIN_RANGE_CHUNKS, EnvironmentalMachines.MAX_RANGE_CHUNKS);
-            builder.pop();
-        }
-        {
-            builder.push("WorldGeneration");
             WRAPPED_CRIMSON_HEART = builder.define("wrappedCrimsonHeart", false);
             DRUNK_WORLD_RAISE_SURFACE = builder.define("drunkWorldRaiseSurface", true);
             builder.pop();

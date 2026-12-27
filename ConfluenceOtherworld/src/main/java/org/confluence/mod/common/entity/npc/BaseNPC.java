@@ -3,6 +3,7 @@ package org.confluence.mod.common.entity.npc;
 import PortLib.extensions.com.mojang.serialization.DataResult.PortDataResultExtension;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
@@ -70,7 +71,7 @@ import org.confluence.mod.common.entity.npc.chat.ChatManager;
 import org.confluence.mod.common.entity.npc.chat.NPCChat;
 import org.confluence.mod.common.entity.npc.house.House;
 import org.confluence.mod.common.entity.npc.house.HouseValidater;
-import org.confluence.mod.common.entity.npc.mood.MoodEnvironment;
+import org.confluence.mod.common.entity.npc.mood.MoodData;
 import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeList;
 import org.confluence.mod.common.entity.npc.trade.NPCTradeMenu;
@@ -100,7 +101,10 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 /// 城镇 NPC 的公共实体基础。
 public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
@@ -114,31 +118,30 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             MemoryModuleType.HURT_BY_ENTITY
     );
     private static final EntityDataAccessor<CompoundTag> DATA_CHAT = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.COMPOUND_TAG);
-    private static final EntityDataAccessor<CompoundTag> DATA_MOOD = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Boolean> DATA_AWAITING_INTERACTION = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SHIMMERED = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_COMBAT_TARGET = SynchedEntityData.defineId(BaseNPC.class, EntityDataSerializers.BOOLEAN);
     private static final UUID SKYBLOCK_ATTACK_MODIFIER = PortAttributeModifier.rl2uuid(Confluence.asResource("skyblock_town_attack"));
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
-    /// 心情值达到该值时购买价格已触底，对应“尽可能快乐”。
-    private static final int HAPPIEST_MOOD = 134;
+    /// 尽可能快乐的成就按心情买价判断，不受交易折扣开关影响。
+    private static final int HAPPIEST_PRICE_PERCENT = 82;
     private static final TicketType<Integer> RESCUE_RELOCATION = TicketType.create("confluence:npc_rescue", Integer::compareTo, 200);
     // 停止战斗或受击后，延迟五秒才开始自然回血。
     private static final int HEALTH_REGEN_COMBAT_DELAY = 100;
     private static final int FIND_HOUSE_INTERVAL_MASK = 511;
 
     protected final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final Map<ChatLine, Integer> chatCooldowns = new Object2ObjectOpenHashMap<>();
+    private final CreatureAttributeBuilder.Definition registration;
     protected House house = House.EMPTY;
-    protected NPCMood mood;
-    @Nullable
-    protected NPCChat currentChat;
+    protected @Nullable NPCChat currentChat;
     protected NPCSpawner.Region region = NPCSpawner.Region.ZERO;
     protected BlockPos spawnAtPos = BlockPos.ZERO;
-    private final Map<ChatLine, Integer> chatCooldowns = new HashMap<>();
-    private final CreatureAttributeBuilder.Definition registration;
+    private NPCMood mood = NPCMood.NONE;
+    private int moodRevision;
     private boolean regionInitialized;
-    private RescueEncounter encounter;
+    private @Nullable RescueEncounter encounter;
     private boolean spawnAtPosInitialized;
     private long homelessDeparture = Long.MAX_VALUE;
     private @Nullable BlockPos rescueDestination;
@@ -156,8 +159,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         super(type, level);
         moveControl = new CombatMoveControl(this);
         lookControl = new CombatLookControl(this);
-        this.mood = new NPCMood(type);
-        registration = ModEntities.creatureAttributes(type);
+        this.registration = ModEntities.creatureAttributes(type);
         if (registration == null || registration.npc() == null)
             throw new IllegalStateException("Missing NPC attributes for " + type);
         applySkyblockModifier();
@@ -187,6 +189,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         NPCSpawner.INSTANCE.trackNPC(this);
     }
 
+    /// 当前交谈的服务端心情与报价，未交谈时返回 NPCMood.NONE。
     public NPCMood getMood() {
         return mood;
     }
@@ -196,9 +199,8 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         return NpcEntities.isResident(getType()) && !requiresRescue();
     }
 
-    /// 空报告表示没有心情，和心情值为 100 的普通居民不同。
     public boolean hasMood() {
-        return !entityData.get(DATA_MOOD).isEmpty();
+        return mood.active();
     }
 
     public void setCurrentChat(@Nullable NPCChat chat) {
@@ -381,9 +383,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (source.currentChat != null) chatState.putInt("DisplayTicks", chatDisplayTicks);
         entityData.set(DATA_CHAT, chatState);
         currentChat = source.currentChat == null ? null : new NPCChat(source.currentChat.text(), source.currentChat.emoji(), source.currentChat.item().map(ItemStack::copy));
-        CompoundTag moodState = source.entityData.get(DATA_MOOD).copy();
-        mood.loadTag(moodState);
-        entityData.set(DATA_MOOD, moodState);
     }
 
     /// 变体转换先复制住所与待救状态，不提前提交区域占用、解锁或入住成就。
@@ -518,7 +517,12 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (!canTradeWith(player)) return;
         var shop = NPCTradeList.getAvailableOffers(player, this);
         if (shop.offers().isEmpty()) return;
-        NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inv, ignored) -> new NPCTradeMenu(id, inv, this, shop.offers(), shop.revision()), getDisplayName()), buf -> buf.writeInt(getId()));
+        NetworkHooks.openScreen(player, new SimpleMenuProvider(
+                (id, inv, ignored) -> new NPCTradeMenu(id, inv, this, shop.offers(), shop.revision()), getDisplayName()
+        ), buf -> {
+            buf.writeInt(getId());
+            buf.writeByte(mood.tradePercent());
+        });
         bindServiceMenu(player);
     }
 
@@ -535,9 +539,11 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     public @Nullable Player getInteractingPlayer() {
         Player player = interactingPlayer;
         if (player == null) return null;
-        if (!isInteractionValid(player) || !ownsServiceMenu(player)
-                && (player.containerMenu != player.inventoryMenu || tickCount >= dialogExpiresAt)) {
-            interactingPlayer = null;
+        if (
+                !isInteractionValid(player) || moodRevision != MoodData.getRevision()
+                        || !ownsServiceMenu(player) && (player.containerMenu != player.inventoryMenu || tickCount >= dialogExpiresAt)
+        ) {
+            endInteraction();
             return null;
         }
         return player;
@@ -545,19 +551,22 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     public void endServiceSession(Player player, NPCServiceMenu closingMenu) {
         if (interactingPlayer != player) return;
-        /// 旧菜单的延迟关闭不能撤销同一 NPC 已接续的新菜单。
-        if (player.containerMenu instanceof NPCServiceMenu current
-                && current != closingMenu && current.getNPC() == this) return;
-        interactingPlayer = null;
-        dialogExpiresAt = 0;
+        // 旧菜单的延迟关闭不能撤销同一 NPC 已接续的新菜单。
+        if (
+                player.containerMenu instanceof NPCServiceMenu current
+                        && current != closingMenu && current.getNPC() == this
+        ) {
+            return;
+        }
+        endInteraction();
     }
 
     public void updateDialogSession(ServerPlayer player, boolean open) {
         if (interactingPlayer != player || ownsServiceMenu(player)) return;
         if (!open || !isInteractionValid(player) || player.containerMenu != player.inventoryMenu) {
-            interactingPlayer = null;
+            endInteraction();
         } else {
-            dialogExpiresAt = tickCount + 60;
+            this.dialogExpiresAt = tickCount + 60;
         }
     }
 
@@ -570,8 +579,7 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             healthRegenerationProgress = 0;
             leaveChair();
             Player player = interactingPlayer;
-            interactingPlayer = null;
-            dialogExpiresAt = 0;
+            endInteraction();
             if (player instanceof ServerPlayer serverPlayer && ownsServiceMenu(player)) {
                 serverPlayer.closeContainer();
             }
@@ -637,9 +645,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             this.currentChat = encoded.isEmpty() ? null : NPCChat.CODEC.parse(NbtOps.INSTANCE, encoded).result().orElse(null);
             this.chatDisplayTicks = currentChat == null ? 0 : encoded.contains("DisplayTicks")
                     ? Math.max(0, Math.min(100, encoded.getInt("DisplayTicks"))) : 100;
-        }
-        if (DATA_MOOD.equals(key) && level().isClientSide) {
-            mood.loadTag(entityData.get(DATA_MOOD));
         }
     }
 
@@ -741,7 +746,9 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         if (house.isValid()) setRegion(new NPCSpawner.Region(house.center()));
         else if (!regionInitialized) setRegion(new NPCSpawner.Region(blockPosition()));
         if (!level().isClientSide) {
-            if (!canHaveHouse()) HouseHandler.INSTANCE.removeHouse(level().dimension(), getUUID());
+            if (!canHaveHouse()) {
+                HouseHandler.INSTANCE.removeHouse(level().dimension(), getUUID());
+            }
             NPCSpawner.INSTANCE.normalizeRescueState(this);
             initName();
             applyCreatureDefinition();
@@ -820,7 +827,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(DATA_CHAT, new CompoundTag());
-        entityData.define(DATA_MOOD, new CompoundTag());
         entityData.define(DATA_SHIMMERED, false);
         entityData.define(DATA_AWAITING_INTERACTION, false);
         entityData.define(DATA_HAS_COMBAT_TARGET, false);
@@ -894,7 +900,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             discard();
             return;
         }
-        tickMood();
         tickHealthRegeneration();
         ChatManager.tickNPC(this);
         if (tickCount % 20 == 0) {
@@ -912,11 +917,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
                 teleportTo(spawnAtPos.getX(), spawnAtPos.getY(), spawnAtPos.getZ());
             }
         }
-    }
-
-    protected void tickMood() {
-        if ((tickCount + getId()) % 20 != 0) return;
-        refreshMood();
     }
 
     @SuppressWarnings("unchecked")
@@ -972,28 +972,32 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
             if (isTownPet() && player.getItemInHand(hand).isEmpty()) {
                 AchievementUtils.awardAchievement(sp, "feeling_petty");
             }
-            if (hasMood() && getMood().getValue() >= HAPPIEST_MOOD) {
-                AchievementUtils.awardAchievement(sp, "leading_landlord");
-            }
 
             var shop = NPCTradeList.getAvailableOffers(sp, this);
             int deaths = this instanceof NurseNPC ? sp.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)) : 0;
             PortPacketDistributor.sendToPlayer(sp, new OpenNPCDialogPacketS2C(
-                    getId(), !shop.offers().isEmpty(), awaitingRescue && !requiresRescue(), canHaveHouse() && !getHouse().isValid(), deaths));
+                    getId(), !shop.offers().isEmpty(), awaitingRescue && !requiresRescue(),
+                    canHaveHouse() && !getHouse().isValid(), deaths, mood
+            ));
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     protected void recordInteraction(ServerPlayer player) {
         setCustomNameVisible(hasCustomName());
-        refreshMood();
-        interactingPlayer = player;
-        dialogExpiresAt = tickCount + 60;
+        this.interactingPlayer = player;
+        this.dialogExpiresAt = tickCount + 60;
         stopForInteraction();
-        /// 首次救援统一处理，睡姿渔夫与待救城镇 NPC 不再各自维护解锁链路。
+        // 救援可能改变居民身份。开场白保留救援前状态，心情以获救后的身份为准。
         NPCSpawner.INSTANCE.completeRescue(this, player);
-        // 图鉴记录
-        if (!Bestiary.INSTANCE.containsKey(this)) Bestiary.INSTANCE.updateEntry(this, false);
+        this.moodRevision = MoodData.getRevision();
+        this.mood = NPCMood.evaluate(this, player);
+        if (mood.active() && house.isValid() && mood.pricePercent() <= HAPPIEST_PRICE_PERCENT) {
+            AchievementUtils.awardAchievement(player, "leading_landlord");
+        }
+        if (!Bestiary.INSTANCE.containsKey(this)) {
+            Bestiary.INSTANCE.updateEntry(this, false);
+        }
     }
 
     protected final void initName() {
@@ -1023,21 +1027,6 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
         } else {
             NPCSpawner.findSafeSpawnLocation(level, rescueDestination, this).ifPresent(this::relocateTo);
         }
-    }
-
-    private void refreshMood() {
-        ServerLevel level = (ServerLevel) level();
-        if (!isTownResident() || ModSecretSeeds.DONT_DIG_UP.match(level) || ModSecretSeeds.GET_FIXED_BOI.match(level)) {
-            if (hasMood()) {
-                CompoundTag empty = new CompoundTag();
-                mood.loadTag(empty);
-                entityData.set(DATA_MOOD, empty);
-            }
-            return;
-        }
-        mood.evaluate(this, MoodEnvironment.around(this, level));
-        CompoundTag state = mood.toTag();
-        if (!state.equals(entityData.get(DATA_MOOD))) entityData.set(DATA_MOOD, state);
     }
 
     /// 按注册默认值或数据包覆盖累计自然恢复，支持低于每秒 1 点的精确速率。
@@ -1123,9 +1112,15 @@ public abstract class BaseNPC extends PathfinderMob implements GeoEntity {
 
     private void bindServiceMenu(ServerPlayer player) {
         if (!ownsServiceMenu(player)) return;
-        interactingPlayer = player;
-        dialogExpiresAt = 0;
+        this.interactingPlayer = player;
+        this.dialogExpiresAt = 0;
         stopForInteraction();
+    }
+
+    private void endInteraction() {
+        this.interactingPlayer = null;
+        this.dialogExpiresAt = 0;
+        this.mood = NPCMood.NONE;
     }
 
     private boolean isTemporaryRescue() {

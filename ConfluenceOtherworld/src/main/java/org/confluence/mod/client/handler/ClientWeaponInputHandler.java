@@ -7,6 +7,15 @@ import net.minecraft.world.item.ItemStack;
 public interface ClientWeaponInputHandler {
     default void tick(LocalPlayer player, ItemStack stack, boolean attackHeld) {}
 
+    /// 只有方块和实体都未消费右键时才尝试启动。返回 true 表示已处理这次使用。
+    default boolean beginUse(LocalPlayer player, ItemStack stack) {
+        return false;
+    }
+
+    default boolean holdingUse() {
+        return false;
+    }
+
     default boolean scroll(LocalPlayer player, ItemStack stack, double amount) {
         return false;
     }

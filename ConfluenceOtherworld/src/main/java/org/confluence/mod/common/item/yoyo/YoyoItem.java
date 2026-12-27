@@ -10,13 +10,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.common.item.CustomRarityItem;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.attachment.YoyoSession;
 import org.confluence.mod.common.entity.yoyo.YoyoEntity;
+import org.confluence.mod.common.init.item.ModItems;
 import org.confluence.mod.mixed.Immunity;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.wrapper.world.entity.PortEquipmentSlotGroup;
+import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -46,6 +50,11 @@ public class YoyoItem extends CustomRarityItem implements IWeaponTooltip {
         this.topSpeed = topSpeed;
         this.lifetimeTicks = lifetimeTicks;
         this.knockback = knockback;
+        addAttributeModifiers(builder -> builder.add(
+                LibAttributes.getAttackDamage(),
+                new PortAttributeModifier(ModItems.BASE_ATTACK_DAMAGE_ID, attackDamage - 1.0, PortAttributeModifier.Operation.ADD_VALUE),
+                PortEquipmentSlotGroup.MAINHAND
+        ));
     }
 
     /// 服务端确认接触伤害生效后调用。多部件实体传入所属生物，平衡锤不触发。
@@ -101,7 +110,7 @@ public class YoyoItem extends CustomRarityItem implements IWeaponTooltip {
             tooltip.add(effect.copy().withStyle(ChatFormatting.GRAY));
     }
 
-    /// 抛出时乘以玩家的攻击伤害属性，作为球体的基础接触伤害。
+    /// 注册时的基础接触伤害，包含玩家默认的 1 点攻击力。
     public final float attackDamage() {
         return attackDamage;
     }
@@ -124,11 +133,6 @@ public class YoyoItem extends CustomRarityItem implements IWeaponTooltip {
 
     /// 基础击退值。抛出时除以 6，再加上玩家的击退属性。
     public final float knockback() {return knockback;}
-
-    @Override
-    public double getTooltipDamage(ItemStack stack, double attributeValue) {
-        return attackDamage * attributeValue;
-    }
 
     @Override
     public double getTooltipCriticalChance(ItemStack stack, double attributeValue) {

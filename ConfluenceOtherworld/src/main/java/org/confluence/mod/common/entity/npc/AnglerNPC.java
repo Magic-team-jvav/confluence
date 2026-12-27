@@ -221,34 +221,40 @@ public class AnglerNPC extends BaseNPC implements IEntityAdditionalSpawnData {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide && player instanceof ServerPlayer serverPlayer) {
-            if (hand == InteractionHand.OFF_HAND || !canStartInteraction(serverPlayer))
+            if (hand == InteractionHand.OFF_HAND || !canStartInteraction(serverPlayer)) {
                 return InteractionResult.SUCCESS;
-            PlayerSpecialData data = PlayerSpecialData.of(serverPlayer);
-            if (!isWakeUp()) {
-                initName();
-                recordInteraction(serverPlayer);
-                PortPacketDistributor.sendToPlayer(serverPlayer, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.WAKE_UP, Items.AIR, levelName(serverPlayer), data.getAnglerQuestCount()));
-                return InteractionResult.sidedSuccess(level().isClientSide);
             }
+            // 首次唤醒会改变获救状态，先保留开场白所需的状态，再建立本次交谈。
+            boolean wakeUp = !isWakeUp();
             initName();
             recordInteraction(serverPlayer);
-
-            ServerLevel serverLevel = (ServerLevel) level();
-            AnglerData.INSTANCE.refreshIfNeeded(serverLevel);
-            if (data.hasCompletedAnglerQuestToday(serverLevel)) {
-                PortPacketDistributor.sendToPlayer(serverPlayer, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.COMPLETED, Items.AIR, levelName(serverPlayer), data.getAnglerQuestCount()));
-            } else if (!AnglerData.INSTANCE.hasValidQuest()) {
-                PortPacketDistributor.sendToPlayer(serverPlayer, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.NO_QUEST, Items.AIR, levelName(serverPlayer), data.getAnglerQuestCount()));
+            PlayerSpecialData data = PlayerSpecialData.of(serverPlayer);
+            byte state;
+            Item fish = Items.AIR;
+            Component conditions = Component.empty();
+            if (wakeUp) {
+                state = OpenAnglerDialogPacketS2C.WAKE_UP;
             } else {
-                Item questFish = AnglerData.INSTANCE.getQuestFish();
-                if (player.getInventory().countItem(questFish) > 0) {
-                    submitQuest(serverPlayer, questFish, data);
-                    return InteractionResult.sidedSuccess(level().isClientSide);
+                ServerLevel level = serverPlayer.serverLevel();
+                AnglerData.INSTANCE.refreshIfNeeded(level);
+                if (data.hasCompletedAnglerQuestToday(level)) {
+                    state = OpenAnglerDialogPacketS2C.COMPLETED;
+                } else if (!AnglerData.INSTANCE.hasValidQuest()) {
+                    state = OpenAnglerDialogPacketS2C.NO_QUEST;
                 } else {
-                    PortPacketDistributor.sendToPlayer(serverPlayer, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.SHOW_HINT, questFish, levelName(serverPlayer), data.getAnglerQuestCount(), AnglerQuestLoader.getInstance().find(questFish)
-                            .map(entry -> entry.condition().describe()).orElseGet(Component::empty)));
+                    fish = AnglerData.INSTANCE.getQuestFish();
+                    if (player.getInventory().countItem(fish) > 0) {
+                        submitQuest(serverPlayer, fish, data);
+                        return InteractionResult.SUCCESS;
+                    }
+                    state = OpenAnglerDialogPacketS2C.SHOW_HINT;
+                    conditions = AnglerQuestLoader.getInstance().find(fish)
+                            .map(entry -> entry.condition().describe()).orElseGet(Component::empty);
                 }
             }
+            PortPacketDistributor.sendToPlayer(serverPlayer, new OpenAnglerDialogPacketS2C(
+                    getId(), getMood(), state, fish, levelName(serverPlayer), data.getAnglerQuestCount(), conditions
+            ));
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
@@ -299,8 +305,10 @@ public class AnglerNPC extends BaseNPC implements IEntityAdditionalSpawnData {
         else if (count >= 10) AchievementUtils.awardAchievement(player, "good_little_slave");
         else AchievementUtils.awardAchievement(player, "servant_in_training");
 
-        AnglerQuestRewards.grant(player, questFish, count, getMood().getBuyPriceMultiplier());
-        PortPacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(getId(), OpenAnglerDialogPacketS2C.TURNED_IN, Items.AIR, levelName(player), count));
+        AnglerQuestRewards.grant(player, questFish, count, getMood().pricePercent() / 100.0F);
+        PortPacketDistributor.sendToPlayer(player, new OpenAnglerDialogPacketS2C(
+                getId(), getMood(), OpenAnglerDialogPacketS2C.TURNED_IN, Items.AIR, levelName(player), count
+        ));
     }
 
     private static @Nullable BlockPos findAnglerSpawnPos(Level level, BlockPos playerPos, BlockPos oceanPos, BaseNPC npc) {

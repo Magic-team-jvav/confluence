@@ -55,6 +55,12 @@ public record ValueComponent(int value) {
         return getValueLong(itemStack, defaultValue, false);
     }
 
+    /// 用整数结算整组铜币，拆分商和余数以避免中间乘积溢出及浮点误差。
+    public static long scalePrice(long amount, int numerator, int denominator) {
+        long whole = Math.multiplyExact(amount / denominator, numerator);
+        return Math.addExact(whole, amount % denominator * numerator / denominator);
+    }
+
     public static void addTooltip(ItemStack stack, List<Component> toolTip, @Nullable Player player) {
         if (stack.getTag() != null && stack.getTag().contains(NPCTradeMenu.BUY_PRICE_TAG)) {
             long buyPrice = stack.getTag().getLong(NPCTradeMenu.BUY_PRICE_TAG);

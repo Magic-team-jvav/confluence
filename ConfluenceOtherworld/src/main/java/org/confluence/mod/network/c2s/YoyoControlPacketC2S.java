@@ -47,6 +47,7 @@ public record YoyoControlPacketC2S(Action action, int amount) implements IPortPa
         switch (action) {
             case PRESS -> session.press(player);
             case RELEASE -> session.release(player);
+            case CANCEL -> session.cancel();
             case ADJUST_RANGE -> session.adjustRange(player, amount);
         }
     }
@@ -59,6 +60,10 @@ public record YoyoControlPacketC2S(Action action, int amount) implements IPortPa
         PortPacketDistributor.sendToServer(new YoyoControlPacketC2S(Action.RELEASE, 0));
     }
 
+    public static void sendCancel() {
+        PortPacketDistributor.sendToServer(new YoyoControlPacketC2S(Action.CANCEL, 0));
+    }
+
     public static void sendRangeAdjustment(int amount) {
         PortPacketDistributor.sendToServer(new YoyoControlPacketC2S(Action.ADJUST_RANGE, amount));
     }
@@ -66,6 +71,7 @@ public record YoyoControlPacketC2S(Action action, int amount) implements IPortPa
     public enum Action {
         PRESS,
         RELEASE,
-        ADJUST_RANGE
+        ADJUST_RANGE,
+        CANCEL
     }
 }

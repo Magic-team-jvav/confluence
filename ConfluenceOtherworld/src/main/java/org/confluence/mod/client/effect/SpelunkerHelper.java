@@ -99,10 +99,15 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             getOrCreate().include(level, player.position(), range, section -> section.dangerRangeSqr = range * range);
         }
         GlowstickItem glowstick = ConsumableItems.SPELUNKER_GLOWSTICK.get();
-        if (player.isHolding(glowstick))
+        if (player.isHolding(glowstick)) {
             getOrCreate().includeGlowstick(level, player.position(), glowstick.detectionRange);
+        }
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity instanceof GlowstickProjectile stick && !stick.isRemoved() && stick.getItem().is(glowstick)) {
+            if (
+                    entity instanceof GlowstickProjectile stick
+                            && !stick.isRemoved()
+                            && stick.getItem().is(glowstick)
+            ) {
                 getOrCreate().includeGlowstick(level, stick.position(), glowstick.detectionRange);
             }
         }
@@ -125,8 +130,9 @@ public final class SpelunkerHelper extends AbstractBufferManager {
         if (helper == null || !helper.overlayReady) return;
         helper.overlayReady = false;
         if (Minecraft.getInstance().options.hideGui) return;
-        if (!helper.sparkles.isEmpty())
+        if (!helper.sparkles.isEmpty()) {
             helper.renderSparkles(graphics, deltaTicker.getGameTimeDeltaPartialTick(false));
+        }
         if (!SHOW_DETAIL_SPECULAR.get().isDown()) return;
 
         Vector4f clip = new Vector4f();
@@ -136,8 +142,10 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             Vec3 relative = marker.pos.getCenter().subtract(helper.camera);
             if (!helper.project(graphics, relative, clip)) continue;
             float scale = Mth.clamp(12.0F / (float) relative.length(), 0.4F, 1.5F);
+            if (overlapsHotbar(graphics, clip, 8.0F * scale)) continue;
             graphics.pose().pushPose();
-            graphics.pose().translate(clip.x, clip.y, 0);
+            // renderFakeItem 自带 +150 的深度，快捷栏背景位于 -90，图标连同立体模型都应留在 HUD 后面。
+            graphics.pose().translate(clip.x, clip.y, -300.0F);
             graphics.pose().scale(scale, scale, 1);
             graphics.renderFakeItem(icon, -8, -8);
             graphics.pose().popPose();
@@ -207,8 +215,15 @@ public final class SpelunkerHelper extends AbstractBufferManager {
 
     private boolean project(GuiGraphics graphics, Vec3 relative, Vector4f clip) {
         clip.set((float) relative.x, (float) relative.y, (float) relative.z, 1).mul(viewProjection);
-        if (!clip.isFinite() || clip.w <= 0 || Math.abs(clip.x) > clip.w || Math.abs(clip.y) > clip.w || Math.abs(clip.z) > clip.w)
+        if (
+                !clip.isFinite()
+                        || clip.w <= 0
+                        || Math.abs(clip.x) > clip.w
+                        || Math.abs(clip.y) > clip.w
+                        || Math.abs(clip.z) > clip.w
+        ) {
             return false;
+        }
         clip.x = (1 + clip.x / clip.w) * graphics.guiWidth() * 0.5F;
         clip.y = (1 - clip.y / clip.w) * graphics.guiHeight() * 0.5F;
         return true;
@@ -230,6 +245,7 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             if (!project(graphics, relative, clip)) continue;
 
             float size = Mth.clamp(48.0F / clip.w, 1.8F, 6.0F) * (0.45F + 0.55F * pulse);
+            if (overlapsHotbar(graphics, clip, size)) continue;
             int alpha = (int) (255 * pulse);
             sparkleVertex(vertices, pose, clip.x - size, clip.y - size, 0, 0, alpha);
             sparkleVertex(vertices, pose, clip.x - size, clip.y + size, 0, 1, alpha);
@@ -237,6 +253,12 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             sparkleVertex(vertices, pose, clip.x + size, clip.y - size, 1, 0, alpha);
         }
         graphics.bufferSource().endBatch(ModRenderTypes.SPELUNKER_SPARKLE);
+    }
+
+    /// 快捷栏底图半透明。按 GUI 坐标避开 182 像素主栏、两侧各 29 像素的副手和攻击指示区域。
+    private static boolean overlapsHotbar(GuiGraphics graphics, Vector4f center, float halfSize) {
+        return center.y + halfSize > graphics.guiHeight() - 23
+                && Math.abs(center.x - graphics.guiWidth() / 2) < 91 + 29 + halfSize;
     }
 
     private int sparkleAge(long seed) {
@@ -323,7 +345,9 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             }
             collect(level, player, section, data);
         }
-        if (visible.values().removeIf(marker -> marker.lastSeen != tick)) this.centersDirty = true;
+        if (visible.values().removeIf(marker -> marker.lastSeen != tick)) {
+            this.centersDirty = true;
+        }
         if (centersDirty) {
             selectCenters();
             this.centersDirty = false;
@@ -344,8 +368,9 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             for (int z = 0; z < 16; z++) {
                 for (int x = 0; x < 16; x++) {
                     BlockState state = data.getBlockState(x, y, z);
-                    if (!state.isAir() && isTarget(state))
+                    if (!state.isAir() && isTarget(state)) {
                         positions.add(BlockPos.asLong(minX + x, minY + y, minZ + z));
+                    }
                 }
             }
         }
@@ -364,9 +389,15 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             if (state.isAir() || (target == null && !state.is(PortTags.Blocks.ORES))) continue;
             boolean danger = target != null && target.danger;
             // 荧光棒只产生十字闪烁。只有药水范围内的方块才能进入描边和详情图标集合。
-            if (!danger && !section.glowsticks.isEmpty() && sparkleAge(Mth.getSeed(x, y, z)) < SPARKLE_DURATION) {
+            if (
+                    !danger
+                            && !section.glowsticks.isEmpty()
+                            && sparkleAge(Mth.getSeed(x, y, z)) < SPARKLE_DURATION
+            ) {
                 for (Vec3 source : section.glowsticks) {
-                    if (source.distanceToSqr(x + 0.5, y + 0.5, z + 0.5) <= section.glowstickRangeSqr) {
+                    if (
+                            source.distanceToSqr(x + 0.5, y + 0.5, z + 0.5) <= section.glowstickRangeSqr
+                    ) {
                         sparkles.add(key);
                         break;
                     }
@@ -412,8 +443,9 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             int y = Math.floorDiv(marker.pos.getY(), BIN_SIZE);
             int z = Math.floorDiv(marker.pos.getZ(), BIN_SIZE);
             marker.center = !hasNearbyCenter(bins, marker, x, y, z);
-            if (marker.center)
+            if (marker.center) {
                 bins.computeIfAbsent(BlockPos.asLong(x, y, z), key -> new ObjectArrayList<>()).add(marker);
+            }
         }
         centers.removeIf(marker -> !marker.center);
     }
@@ -425,8 +457,12 @@ public final class SpelunkerHelper extends AbstractBufferManager {
                     ObjectArrayList<Marker> bucket = bins.get(BlockPos.asLong(i, j, k));
                     if (bucket == null) continue;
                     for (Marker center : bucket) {
-                        if (center.block == marker.block && center.pos.distSqr(marker.pos) < CENTER_SPACING_SQR)
+                        if (
+                                center.block == marker.block
+                                        && center.pos.distSqr(marker.pos) < CENTER_SPACING_SQR
+                        ) {
                             return true;
+                        }
                     }
                 }
             }
@@ -528,7 +564,9 @@ public final class SpelunkerHelper extends AbstractBufferManager {
         );
         treasure(0xec173e, ConsumableItems.LIFE_CRYSTAL.get(), LIFE_CRYSTAL_BLOCK.get());
         treasure(0xe8c314, ConsumableItems.LIFE_FRUIT.get(), LIFE_FRUIT.get());
-        for (var chest : ChestBlocks.NORMAL_CHESTS) treasure(0xe8c314, Items.CHEST, chest.get());
+        for (var chest : ChestBlocks.NORMAL_CHESTS) {
+            treasure(0xe8c314, Items.CHEST, chest.get());
+        }
         treasure(0xe8c314, Items.CHEST, Blocks.CHEST);
         treasure(
                 0x687bff, Items.LAPIS_LAZULI,

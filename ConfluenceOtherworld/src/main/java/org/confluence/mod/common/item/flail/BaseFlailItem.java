@@ -7,9 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -29,8 +26,10 @@ import org.confluence.mod.client.renderer.item.BaseFlailItemRenderer;
 import org.confluence.mod.common.entity.flail.BaseFlailEntity;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
-import org.jetbrains.annotations.NotNull;
+import org.confluence.mod.common.init.item.ModItems;
 import org.jetbrains.annotations.Nullable;
+import org.mesdag.portlib.wrapper.world.entity.PortEquipmentSlotGroup;
+import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifier;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -39,7 +38,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/// 链锤物品的共享输入与状态转换入口。
+/// 链锤的固定属性、实体创建和物品效果。
 ///
 /// 按下主动作键时创建并旋转链锤，松开时投出；再次按下可让投出或回收中的链锤落入停留阶段，
 /// 再次松开则收回。
@@ -50,78 +49,36 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
     public BaseFlailItem(Parameters parameters, ModRarity rarity) {
         super(new Properties().stacksTo(1), rarity, "");
         this.parameters = parameters;
+        addAttributeModifiers(builder -> builder.add(
+                LibAttributes.getAttackDamage(),
+                new PortAttributeModifier(ModItems.BASE_ATTACK_DAMAGE_ID, parameters.baseDamage() - 1.0, PortAttributeModifier.Operation.ADD_VALUE),
+                PortEquipmentSlotGroup.MAINHAND
+        ));
     }
 
     public Parameters parameters() {
         return parameters;
     }
 
-    @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
-        return InteractionResultHolder.pass(player.getItemInHand(hand));
-    }
-
-    /// 按下主动作键时创建链锤，或让已投出与回收中的链锤落入停留阶段。
-    public static void press(Player player, ItemStack stack) {
-        if (!(stack.getItem() instanceof BaseFlailItem item)) return;
-        Parameters parameters = item.parameters();
-        BaseFlailEntity existing = findExistingFlail(player);
-        if (existing != null) {
-            if (existing.getPhase() == BaseFlailEntity.PHASE_THROWN || existing.getPhase() == BaseFlailEntity.PHASE_RETRACT) {
-                existing.playerDrop();
-            }
-            return;
+    /// 创建本次控制的链球。实体类型无效或世界拒绝生成时返回 null。
+    public @Nullable BaseFlailEntity spawnFlail(ServerPlayer player, ItemStack stack) {
+        EntityType<?> type = getFlailEntityType(parameters);
+        if (type == null || !(type.create(player.level()) instanceof BaseFlailEntity flail)) {
+            return null;
         }
-
-        spawnFlail(player, stack, parameters);
-    }
-
-    /// 松开主动作键时投出旋转中的链锤，或收回停留中的链锤。
-    public static void release(Player player, ItemStack stack) {
-        if (!(stack.getItem() instanceof BaseFlailItem item)) return;
-        Parameters parameters = item.parameters();
-        BaseFlailEntity existing = findExistingFlail(player);
-        if (existing == null) {
-            return;
+        flail.init(player, stack, this);
+        if (!player.level().addFreshEntity(flail)) {
+            return null;
         }
-        if (existing.getPhase() == BaseFlailEntity.PHASE_SPIN) {
-            existing.launch(player);
-            player.getCooldowns().addCooldown(stack.getItem(), parameters.getCooldown(player));
-        } else if (existing.getPhase() == BaseFlailEntity.PHASE_STAY) {
-            existing.forceRetract();
-        } else if (existing.getPhase()
-                == BaseFlailEntity.PHASE_RETRACT) {
-            existing.playerDrop();
-        }
-    }
-
-    /// 查找当前玩家唯一仍在世界中的链锤实体。
-    public static @Nullable BaseFlailEntity findExistingFlail(Player player) {
-        return player.level().getEntitiesOfClass(BaseFlailEntity.class, player.getBoundingBox().inflate(30.0), entity -> entity.getOwner() == player)
-                .stream()
-                .findFirst()
-                .orElse(null);
-    }
-
-    private static @Nullable BaseFlailEntity spawnFlail(Player player, ItemStack stack, Parameters parameters) {
-        if (!(stack.getItem() instanceof BaseFlailItem item)) return null;
-        EntityType<?> entityType = item.getFlailEntityType(parameters);
-        if (entityType == null) return null;
-        Entity entity = entityType.create(player.level());
-        if (!(entity instanceof BaseFlailEntity flail)) return null;
-
-        if (parameters.behavior().launchMode() || item.isProjectileMode(stack)) {
-            flail.initLaunch(player, stack, parameters);
-        } else {
-            flail.init(player, stack, parameters);
-        }
-        player.level().addFreshEntity(flail);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), parameters.getSoundEvent(), SoundSource.PLAYERS, 1.0F, 1.0F);
         return flail;
     }
 
-    protected @Nullable EntityType<?> getFlailEntityType(Parameters parameters) {
-        return ForgeRegistries.ENTITY_TYPES.getValue(parameters.projType());
+    public boolean canSwitchMode() {
+        return false;
+    }
+
+    public void switchMode(ItemStack stack) {
     }
 
     public boolean isAutoSwing() {
@@ -134,32 +91,6 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
 
     public float getLaunchDamageRatio(ItemStack stack) {
         return 1.0F;
-    }
-
-    public boolean canAutoSwing(Player player) {
-        if (player.getCooldowns().isOnCooldown(this)) return false;
-        if (!(player.getMainHandItem().getItem() instanceof BaseFlailItem item)) return false;
-        Parameters parameters = item.parameters();
-        int maxActive = parameters.behavior().autoSwingMaxActive();
-        if (maxActive <= 0) return true;
-        return player.level().getEntitiesOfClass(
-                BaseFlailEntity.class,
-                player.getBoundingBox().inflate(parameters.maxDistance() + 2.0),
-                entity -> entity.getOwner() == player && parameters.equals(entity.parameters())
-        ).size() < maxActive;
-    }
-
-    public boolean tryAutoSwing(ServerPlayer player, ItemStack stack) {
-        if (!(stack.getItem() instanceof BaseFlailItem item)) return false;
-        Parameters parameters = item.parameters();
-        if (!canAutoSwing(player) || spawnFlail(player, stack, parameters) == null) {
-            return false;
-        }
-        int interval = parameters.getAutoSwingInterval(player);
-        if (interval > 0) {
-            player.getCooldowns().addCooldown(this, interval);
-        }
-        return true;
     }
 
     /// 链锤实体成功造成伤害后的物品扩展点。
@@ -218,16 +149,26 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 if (renderer == null) {
-                    renderer = new BaseFlailItemRenderer();
+                    this.renderer = new BaseFlailItemRenderer(BaseFlailItem.this);
                 }
                 return renderer;
             }
         });
     }
 
+    @Override
+    public double getTooltipAttackSpeed(ItemStack stack, double attributeValue) {
+        int interval = isAutoSwing() ? parameters.getAutoSwingInterval(attributeValue) : parameters.getCooldown(attributeValue);
+        return interval > 0 ? 20.0 / interval : 0.0;
+    }
+
+    protected @Nullable EntityType<?> getFlailEntityType(Parameters parameters) {
+        return ForgeRegistries.ENTITY_TYPES.getValue(parameters.projType());
+    }
+
     /// 链锤的固定物品参数；由物品持有，不写入 ItemStack 数据组件。
     ///
-    /// @param damageFactor 伤害系数，基于玩家对应攻击属性计算
+    /// @param baseDamage 基础攻击伤害，包含玩家默认的 1 点攻击力
     /// @param spinRadius   旋转阶段绕玩家手部运动的半径
     /// @param spinSpeed    每 tick 增加的旋转弧度
     /// @param throwSpeed   投出时的初始速度
@@ -235,15 +176,14 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
     /// @param retractSpeed 收回速度
     /// @param gravity      停留阶段的重力加速度
     /// @param cooldown     投出后的物品冷却 tick
-    /// @param bounceFactor 碰撞后的速度保留比例
-    /// @param maxBounces   最大反弹次数
+    /// @param bounceFactor 普通链球碰墙转入停留阶段时的反弹速度比例
     /// @param soundEvent   使用音效
     /// @param projType     链锤实体类型
     /// @param ballTexture  球体模型纹理
     /// @param chainTexture 链条分段纹理
     /// @param behavior     发射与自动挥舞行为
     public record Parameters(
-            float damageFactor,
+            float baseDamage,
             float spinRadius,
             float spinSpeed,
             float throwSpeed,
@@ -252,7 +192,6 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
             float gravity,
             int cooldown,
             float bounceFactor,
-            int maxBounces,
             ResourceLocation soundEvent,
             ResourceLocation projType,
             ResourceLocation ballTexture,
@@ -274,7 +213,7 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
         public static final Supplier<Parameters> FLAIRON = preset("flairon", 67.0F, 1.2F, 1.8F, 1.8F, 25.0F, 1.5F, 0.2F, true, ModEntities.FLAIRON_FLAIL.getId());
         public static final Supplier<Parameters> CHAIN_KNIFE = () -> new Parameters(
                 6.0F, 1.2F, 1.2F, 1.3F, 10.0F, 1.0F, 0.0F,
-                20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
+                20, 0.3F, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
                 ModEntities.CHAIN_KNIFE_FLAIL.getId(), Confluence.asResource("textures/entity/projectile/chain_knife.png"),
                 Confluence.asResource("textures/block/decorative/chain_knife.png"),
                 new Behavior(0.3F, true, 13, false, 0, false));
@@ -289,18 +228,51 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
                 new Behavior(0.45F, true, 0, true, 1, true));
         public static final Supplier<Parameters> ANCHOR = () -> new Parameters(
                 35.0F, 1.2F, 1.2F, 1.3F, 100.0F, 1.0F, 0.05F,
-                20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
+                20, 0.3F, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
                 ModEntities.ANCHOR_FLAIL.getId(), Confluence.asResource("textures/entity/projectile/anchor.png"),
                 Confluence.asResource("textures/block/decorative/anchor.png"),
                 new Behavior(0.8F, true, 13, false, 0, false));
 
-        private static Supplier<Parameters> preset(String id, float damageFactor, float spinRadius, float spinSpeed, float throwSpeed, float maxDistance, float retractSpeed, float gravity, boolean customChain) {
-            return preset(id, damageFactor, spinRadius, spinSpeed, throwSpeed, maxDistance, retractSpeed, gravity, customChain, ModEntities.FLAIL_ENTITY.getId());
+        public SoundEvent getSoundEvent() {
+            return BuiltInRegistries.SOUND_EVENT.get(soundEvent);
+        }
+
+        /// 获取修正后的投掷速度（受远程速度属性影响）
+        public float getVelocity(LivingEntity living) {
+            float velocity = throwSpeed;
+            AttributeInstance instance = living.getAttribute(LibAttributes.getRangedVelocity().value());
+            if (instance != null) {
+                return velocity * (float) instance.getValue();
+            }
+            return velocity;
+        }
+
+        /// 获取修正后的冷却时间（受攻击速度属性影响）
+        public int getCooldown(LivingEntity living) {
+            return getCooldown(living.getAttributeValue(Attributes.ATTACK_SPEED));
+        }
+
+        /// 获取修正后的挥舞速度（受近战速度属性影响）
+        public float getSpinSpeed(LivingEntity living) {
+            AttributeInstance instance = living.getAttribute(Attributes.ATTACK_SPEED);
+            if (instance != null) {
+                return spinSpeed * (float) instance.getValue() / 4.0f;
+            }
+            return spinSpeed;
+        }
+
+        /// 获取自动挥舞间隔；0 表示由射弹回收时机限制射速。
+        public int getAutoSwingInterval(LivingEntity living) {
+            return getAutoSwingInterval(living.getAttributeValue(Attributes.ATTACK_SPEED));
+        }
+
+        private static Supplier<Parameters> preset(String id, float baseDamage, float spinRadius, float spinSpeed, float throwSpeed, float maxDistance, float retractSpeed, float gravity, boolean customChain) {
+            return preset(id, baseDamage, spinRadius, spinSpeed, throwSpeed, maxDistance, retractSpeed, gravity, customChain, ModEntities.FLAIL_ENTITY.getId());
         }
 
         private static Supplier<Parameters> preset(
                 String id,
-                float damageFactor,
+                float baseDamage,
                 float spinRadius,
                 float spinSpeed,
                 float throwSpeed,
@@ -313,12 +285,12 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
             ResourceLocation chainTexture = customChain
                     ? Confluence.asResource("textures/block/decorative/" + id + ".png")
                     : ResourceLocation.withDefaultNamespace("textures/block/chain.png");
-            return () -> new Parameters(damageFactor, spinRadius, spinSpeed, throwSpeed, maxDistance, retractSpeed, gravity, 20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(), entityType, ballTexture, chainTexture, Behavior.NORMAL);
+            return () -> new Parameters(baseDamage, spinRadius, spinSpeed, throwSpeed, maxDistance, retractSpeed, gravity, 20, 0.3F, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(), entityType, ballTexture, chainTexture, Behavior.NORMAL);
         }
 
         private static Supplier<Parameters> launchedPreset(
                 String id,
-                float damageFactor,
+                float baseDamage,
                 float knockback,
                 float spinSpeed,
                 float throwSpeed,
@@ -328,88 +300,21 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
             ResourceLocation ballTexture = Confluence.asResource("textures/entity/projectile/" + id + ".png");
             ResourceLocation chainTexture = Confluence.asResource("textures/block/decorative/" + id + ".png");
             return () -> new Parameters(
-                    damageFactor, 1.2F, spinSpeed, throwSpeed, maxDistance, retractSpeed, 0.0F,
-                    20, 0.3F, 3, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
+                    baseDamage, 1.2F, spinSpeed, throwSpeed, maxDistance, retractSpeed, 0.0F,
+                    20, 0.3F, ModSoundEvents.REGULAR_STAFF_SHOOT_2.getId(),
                     ModEntities.FLAIL_ENTITY.getId(), ballTexture, chainTexture,
                     new Behavior(knockback, behavior.launchMode(), behavior.autoSwingInterval(), behavior.autoSwing(), behavior.autoSwingMaxActive(), behavior.retractOnHitEntity()));
         }
 
-        public SoundEvent getSoundEvent() {
-            return BuiltInRegistries.SOUND_EVENT.get(soundEvent);
+        private int getCooldown(double attackSpeed) {
+            return Math.max(cooldown - (int) (attackSpeed / 3.0), 0);
         }
 
-        @Override
-        public boolean equals(Object o) {
-            if (o == this) return true;
-            if (o instanceof Parameters other) {
-                return damageFactor == other.damageFactor &&
-                        spinRadius == other.spinRadius &&
-                        spinSpeed == other.spinSpeed &&
-                        throwSpeed == other.throwSpeed &&
-                        maxDistance == other.maxDistance &&
-                        retractSpeed == other.retractSpeed &&
-                        gravity == other.gravity &&
-                        cooldown == other.cooldown &&
-                        bounceFactor == other.bounceFactor &&
-                        maxBounces == other.maxBounces &&
-                        soundEvent.equals(other.soundEvent) &&
-                        projType.equals(other.projType) &&
-                        ballTexture.equals(other.ballTexture) &&
-                        chainTexture.equals(other.chainTexture) &&
-                        behavior.equals(other.behavior);
+        private int getAutoSwingInterval(double attackSpeed) {
+            if (behavior.autoSwingInterval() <= 0) {
+                return 0;
             }
-            return false;
-        }
-
-        @Override
-        public int hashCode() {
-            int result = Float.hashCode(damageFactor);
-            result = 31 * result + Float.hashCode(spinRadius);
-            result = 31 * result + Float.hashCode(spinSpeed);
-            result = 31 * result + Float.hashCode(throwSpeed);
-            result = 31 * result + Float.hashCode(maxDistance);
-            result = 31 * result + Float.hashCode(retractSpeed);
-            result = 31 * result + Float.hashCode(gravity);
-            result = 31 * result + cooldown;
-            result = 31 * result + Float.hashCode(bounceFactor);
-            result = 31 * result + maxBounces;
-            result = 31 * result + soundEvent.hashCode();
-            result = 31 * result + projType.hashCode();
-            result = 31 * result + ballTexture.hashCode();
-            result = 31 * result + chainTexture.hashCode();
-            result = 31 * result + behavior.hashCode();
-            return result;
-        }
-
-        /// 获取修正后的投掷速度（受远程速度属性影响）
-        public float getVelocity(LivingEntity living) {
-            float velocity = throwSpeed;
-            AttributeInstance instance = living.getAttribute(LibAttributes.getRangedVelocity().value());
-            if (instance != null) return velocity * (float) instance.getValue();
-            return velocity;
-        }
-
-        /// 获取修正后的冷却时间（受攻击速度属性影响）
-        public int getCooldown(LivingEntity living) {
-            AttributeInstance instance = living.getAttribute(Attributes.ATTACK_SPEED);
-            if (instance != null) return Math.max(cooldown - (int) (instance.getValue() / 3.0), 0);
-            return cooldown;
-        }
-
-        /// 获取修正后的挥舞速度（受近战速度属性影响）
-        public float getSpinSpeed(LivingEntity living) {
-            AttributeInstance instance = living.getAttribute(Attributes.ATTACK_SPEED);
-            if (instance != null) return spinSpeed * (float) instance.getValue() / 4.0f;
-            return spinSpeed;
-        }
-
-        /// 获取自动挥舞间隔；0 表示由射弹回收时机限制射速。
-        public int getAutoSwingInterval(LivingEntity living) {
-            if (behavior.autoSwingInterval() <= 0) return 0;
-            AttributeInstance instance = living.getAttribute(Attributes.ATTACK_SPEED);
-            /// 1.20.1 的连枷没有覆盖物品基础攻速；沿用 getSpinSpeed 的 4.0 基准换算倍率。
-            float multiplier = instance == null ? 1.0F : (float) instance.getValue() / 4.0F;
-            return Math.max(2, Math.round(behavior.autoSwingInterval() / Math.max(0.05F, multiplier)));
+            return Math.max(2, Math.round(behavior.autoSwingInterval() / Math.max(0.05F, (float) attackSpeed / 4.0F)));
         }
     }
 
@@ -422,15 +327,5 @@ public class BaseFlailItem extends TooltipItem implements GeoItem, IWeaponToolti
             int autoSwingMaxActive,
             boolean retractOnHitEntity) {
         public static final Behavior NORMAL = new Behavior(0.3F, false, 13, false, 0, false);
-    }
-
-    @Override
-    public double getTooltipDamage(ItemStack stack, double attributeValue) {
-        return parameters.damageFactor() * attributeValue;
-    }
-
-    @Override
-    public double getTooltipAttackSpeed(ItemStack stack, double attributeValue) {
-        return 20.0 / Math.max(1, parameters.cooldown() - (int) (attributeValue / 3.0));
     }
 }

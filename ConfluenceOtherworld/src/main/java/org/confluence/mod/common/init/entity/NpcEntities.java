@@ -442,7 +442,9 @@ public class NpcEntities {
     /// 首次到访条件只决定新候选，已经解锁的居民可以通过回归流程加入。
     public static void collectResidents(ServerPlayer player, Region region, Set<EntityType<?>> candidates) {
         FIRST_ARRIVALS.forEach((type, condition) -> {
-            if (!candidates.contains(type) && condition.test(player, region)) candidates.add(type);
+            if (!candidates.contains(type) && condition.test(player, region)) {
+                candidates.add(type);
+            }
         });
         Professions.REQUIRED.forEach((type, condition) -> {
             if (condition.getAsBoolean()) candidates.add(type);

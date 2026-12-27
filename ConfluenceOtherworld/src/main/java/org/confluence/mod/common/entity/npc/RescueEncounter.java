@@ -57,8 +57,13 @@ public final class RescueEncounter {
         NPCSpawner spawner = NPCSpawner.INSTANCE;
         List<EntityType<? extends BaseNPC>> candidates = new ObjectArrayList<>(Underground.CONDITIONS.size());
         Underground.CONDITIONS.forEach((type, condition) -> {
-            if (!spawner.isNPCUnlocked(type) && !spawner.isNpcAliveAnywhere(type)
-                    && condition.test(new SpawnConditions(type, player.serverLevel(), MobSpawnType.NATURAL, player.blockPosition(), player.getRandom()))) {
+            if (
+                    !spawner.isNPCUnlocked(type)
+                            && !spawner.isNpcAliveAnywhere(type)
+                            && condition.test(new SpawnConditions(
+                            type, player.serverLevel(), MobSpawnType.NATURAL, player.blockPosition(), player.getRandom()
+                    ))
+            ) {
                 candidates.add(type);
             }
         });
@@ -125,8 +130,11 @@ public final class RescueEncounter {
                 BlockPos candidate = origin.offset(x, y, z);
                 if (level.canSeeSky(candidate) || !NPCSpawner.isSafeSpawnLocation(level, candidate, npc)
                         || level.getBlockState(candidate.below()).is(Blocks.MAGMA_BLOCK)) continue;
-                if (!condition.test(new SpawnConditions(type, level, MobSpawnType.NATURAL, candidate, random)))
+                if (
+                        !condition.test(new SpawnConditions(type, level, MobSpawnType.NATURAL, candidate, random))
+                ) {
                     continue;
+                }
                 npc.setPos(candidate.getBottomCenter());
                 npc.setOnGround(true);
                 var path = finder.findPath(area, npc, Set.of(origin), 48, 1, 1);

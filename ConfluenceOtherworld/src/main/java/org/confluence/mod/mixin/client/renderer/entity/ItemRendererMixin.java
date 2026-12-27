@@ -15,15 +15,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import org.confluence.lib.mixed.SelfGetter;
 import org.confluence.mod.client.renderer.item.SpecialItemRenderingUtil;
+import org.confluence.mod.common.attachment.FlailSession;
+import org.confluence.mod.common.attachment.YoyoSession;
 import org.confluence.mod.common.entity.projectile.whip.WhipAttackEntity;
-import org.confluence.mod.common.entity.yoyo.YoyoEntity;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.item.bow.BaseTerraBowItem;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
-import org.confluence.mod.common.item.sword.BasePhasebladeItem;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -50,16 +49,13 @@ public abstract class ItemRendererMixin implements SelfGetter<ItemRenderer> {
                                              int combinedLight, int combinedOverlay, BakedModel p_model,
                                              @Local(argsOnly = true) @Nullable LivingEntity entity) {
         if (entity instanceof Player player && (displayContext.firstPerson() || displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || displayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
-            // todo 换成类似player.fishing来避免实体查找
+            HumanoidArm arm = leftHand ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
             if (itemStack.is(ModTags.Items.WHIP)) {
-                HumanoidArm arm = leftHand ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
                 return player.level().getEntitiesOfClass(WhipAttackEntity.class, player.getBoundingBox().inflate(8.0), attack -> attack.representsHeldWeapon(player, itemStack, arm)).isEmpty();
             } else if (itemStack.is(ModTags.Items.YOYO)) {
-                return player.level().getEntitiesOfClass(YoyoEntity.class,
-                        AABB.ofSize(player.position(), 128.0D, 128.0D, 128.0D),
-                        yoyo -> !yoyo.isDetached() && !yoyo.isCounterweight() && yoyo.belongsTo(player) && yoyo.represents(itemStack)).isEmpty();
-            } else if (itemStack.getItem() instanceof BasePhasebladeItem) {
-                return !BasePhasebladeItem.isThrown(itemStack);
+                return !YoyoSession.of(player).hidesWeapon(player, itemStack, arm);
+            } else if (itemStack.is(ModTags.Items.FLAIL)) {
+                return FlailSession.of(player).showsHandle(player, itemStack, arm);
             }
         }
         return true;

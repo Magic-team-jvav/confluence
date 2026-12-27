@@ -1,172 +1,184 @@
 package org.confluence.mod.common.entity.npc.mood;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.confluence.mod.api.event.npc.NPCMoodEvent;
 import org.confluence.mod.common.ModCommonConfigs;
+import org.confluence.mod.common.component.ValueComponent;
 import org.confluence.mod.common.entity.npc.BaseNPC;
+import org.confluence.mod.common.init.ModEffects;
+import org.confluence.mod.common.init.ModSecretSeeds;
+import org.confluence.mod.common.init.entity.NpcEntities;
+import org.confluence.mod.common.init.item.AccessoryItems;
+import org.confluence.terra_curio.util.TCUtils;
 import org.mesdag.portlib.event.PortEventHandler;
+import org.mesdag.portlib.network.PortRegistryFriendlyByteBuf;
+import org.mesdag.portlib.network.chat.PortComponentSerialization;
+import org.mesdag.portlib.network.codec.PortByteBufCodecs;
+import org.mesdag.portlib.network.codec.PortStreamCodec;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
-/// NPC 心情系统。100 为基准值；购买价格按 100 / 心情值计算，售回价格按心情值 / 100 计算。
-public final class NPCMood {
-    private static final int BASE_VALUE = 100;
-    private static final int MIN_VALUE = 50;
-    private static final float MIN_BUY_MULTIPLIER = 0.75F;
-    private static final float MAX_BUY_MULTIPLIER = 1.5F;
+/// 一次交谈的心情报告。买价百分比是唯一结算依据，100 为原价，越低越高兴。
+public record NPCMood(boolean active, int pricePercent, boolean pricesAffected,
+                      List<Component> reasons) {
+    public static final int MIN_PRICE = 75;
+    public static final int MAX_PRICE = 150;
+    public static final NPCMood NONE = new NPCMood(false, 100, false, List.of());
+    public static final PortStreamCodec<PortRegistryFriendlyByteBuf, NPCMood> STREAM_CODEC = PortStreamCodec.composite(
+            PortByteBufCodecs.BOOL, NPCMood::active,
+            PortByteBufCodecs.VAR_INT, NPCMood::pricePercent,
+            PortByteBufCodecs.BOOL, NPCMood::pricesAffected,
+            PortComponentSerialization.STREAM_CODEC.apply(PortByteBufCodecs.list()), NPCMood::reasons,
+            NPCMood::new
+    );
 
-    private final EntityType<?> ownerType;
-    private int value = BASE_VALUE;
-    private boolean pricesAffected = true;
-    private List<Component> reasons = List.of();
-
-    public NPCMood(EntityType<?> ownerType) {
-        this.ownerType = ownerType;
+    public NPCMood {
+        pricePercent = Mth.clamp(pricePercent, MIN_PRICE, MAX_PRICE);
+        reasons = List.copyOf(reasons);
     }
 
-    /// 获取心情值。
+    /// 玩家开始交谈且完成救援状态切换后调用。访客、宠物和颠倒世界跳过常规心情。
+    public static NPCMood evaluate(BaseNPC npc, ServerPlayer player) {
+        boolean pricesAffected = ModCommonConfigs.NPC_HAPPINESS_AFFECTS_PRICES.get();
+        boolean lovestruck = npc.hasEffect(ModEffects.LOVE.get());
+        if (
+                !npc.isTownResident()
+                        || ModSecretSeeds.DONT_DIG_UP.match(player.serverLevel())
+                        || ModSecretSeeds.GET_FIXED_BOI.match(player.serverLevel())
+        ) {
+            return lovestruck ? new NPCMood(false, 90, pricesAffected, List.of()) : NONE;
+        }
+
+        MoodEnvironment environment = MoodEnvironment.around(npc, player);
+        NPCMood result = calculate(
+                npc.getType(), MoodData.getPreferences(npc.getType()), environment,
+                lovestruck, pricesAffected, npc.getRandom()
+        );
+        var event = PortEventHandler.postEventWithReturn(new NPCMoodEvent(npc, environment, result));
+        return new NPCMood(true, event.getPricePercent(), pricesAffected, event.getReasons());
+    }
+
+    /// 供原有心情显示和按分值编写的交易条件使用。结算时不从此值反推价格。
     public int getValue() {
-        return Math.max(value, MIN_VALUE);
+        return Math.round(10000.0F / pricePercent);
     }
 
     public List<Component> getReasons() {
         return reasons;
     }
 
-    /// 获取 NPC 向玩家出售商品时的价格系数。
+    /// 实际结算百分比。关闭心情定价时按原价买卖，任务和成就仍读取 pricePercent。
+    public int tradePercent() {
+        return pricesAffected ? pricePercent : 100;
+    }
+
     public float getBuyPriceMultiplier() {
-        return pricesAffected ? Mth.clamp((float) BASE_VALUE / getValue(), MIN_BUY_MULTIPLIER, MAX_BUY_MULTIPLIER) : 1.0F;
+        return tradePercent() / 100.0F;
     }
 
-    /// 获取 NPC 回收玩家物品时的价格系数。
     public float getSellPriceMultiplier() {
-        return 1.0F / getBuyPriceMultiplier();
+        return 100.0F / tradePercent();
     }
 
-    /// 根据附近 NPC 重新计算心情值。
-    public void evaluate(Iterable<? extends LivingEntity> nearbyEntities) {
-        pricesAffected = ModCommonConfigs.NPC_HAPPINESS_AFFECTS_PRICES.get();
-        List<BaseNPC> neighbors = new ArrayList<>();
-        for (LivingEntity entity : nearbyEntities) {
-            if (entity instanceof BaseNPC npc && npc.isTownResident()) neighbors.add(npc);
+    /// 治疗和重铸先应用优惠卡，再按本次交谈的价格结算。关闭心情定价不影响优惠卡。
+    public long getServiceCost(Player player, long amount) {
+        if (TCUtils.getValue(player, AccessoryItems.SPECIAL$PRICE) > 0) {
+            amount = ValueComponent.scalePrice(amount, 4, 5);
         }
-        List<Component> factors = new ArrayList<>();
-        value = calculateNeighbors(MoodData.getPreferences(this.ownerType), neighbors, 0, factors);
-        reasons = List.copyOf(factors);
+        return ValueComponent.scalePrice(amount, tradePercent(), 100);
     }
 
-    /// 将邻居、群系与聚居密度分别计算，并保留玩家可见的原因。
-    public void evaluate(MoodEnvironment environment) {
-        pricesAffected = ModCommonConfigs.NPC_HAPPINESS_AFFECTS_PRICES.get();
-        List<Component> factors = new ArrayList<>();
-        MoodData.Preferences preferences = MoodData.getPreferences(this.ownerType);
+    static NPCMood calculate(
+            EntityType<?> ownerType, MoodData.Preferences preferences, MoodEnvironment environment,
+            boolean lovestruck, boolean pricesAffected, RandomSource random
+    ) {
         MoodData.Population population = preferences.population();
-        int total = calculateNeighbors(preferences, environment.neighbors(), environment.distantCount(), factors);
-        Mood positiveBiome = Mood.NEUTRAL;
-        Mood negativeBiome = Mood.NEUTRAL;
-        for (MoodData.BiomeEntry preference : preferences.biomes()) {
-            if (!environment.biome().is(preference.biome())) continue;
-            int points = points(preference.mood());
-            if (points > points(positiveBiome)) positiveBiome = preference.mood();
-            if (points < points(negativeBiome)) negativeBiome = preference.mood();
-        }
-        Mood bestBiome = positiveBiome != Mood.NEUTRAL ? positiveBiome : negativeBiome;
-        if (bestBiome != Mood.NEUTRAL) {
-            int biomePoints = Integer.signum(points(bestBiome)) * (Math.abs(points(bestBiome)) == 20 ? 12 : 6);
-            total += biomePoints;
-            String biomeId = environment.biome().unwrapKey().map(key -> key.location().toLanguageKey("biome")).orElse("");
-            factors.add(Component.translatable("gui.confluence.mood.biome." + bestBiome.getSerializedName(), Component.translatable(biomeId)));
-        }
-        int nearby = environment.neighbors().size();
-        if (population.solitudeBonus() > 0 && nearby <= 2 && environment.distantCount() <= 3) {
-            total += population.solitudeBonus();
-            factors.add(Component.translatable("gui.confluence.mood.solitude"));
-        } else if (population.crowdingPenalty() > 0 && nearby > 3) {
-            total -= (nearby - 3) * population.crowdingPenalty();
-            factors.add(Component.translatable("gui.confluence.mood.crowded", nearby - 3));
-        }
+        int near = environment.nearby().size();
+        int far = environment.distantCount();
+        List<Component> reasons = new ObjectArrayList<>();
         if (environment.housing() == MoodEnvironment.HousingStatus.HOMELESS) {
-            factors.add(Component.translatable("gui.confluence.mood.homeless"));
+            reasons.add(Component.translatable("gui.confluence.mood.homeless"));
         } else if (environment.housing() == MoodEnvironment.HousingStatus.FAR_FROM_HOME) {
-            factors.add(Component.translatable("gui.confluence.mood.far_from_home"));
+            reasons.add(Component.translatable("gui.confluence.mood.far_from_home"));
+        } else if (environment.evilBiome()) {
+            reasons.add(Component.translatable("gui.confluence.mood.evil_biome"));
+        } else if (environment.dungeon()) {
+            reasons.add(Component.translatable("gui.confluence.mood.biome.hate", Component.translatable("bestiary.confluence.filter.the_dungeon.title")));
         }
-        if (environment.evilBiome())
-            factors.add(Component.translatable("gui.confluence.mood.evil_biome"));
-        value = environment.housing() != MoodEnvironment.HousingStatus.HOUSED || environment.evilBiome() ? MIN_VALUE : total;
-        reasons = List.copyOf(factors);
-    }
-
-    public void evaluate(BaseNPC npc, MoodEnvironment environment) {
-        evaluate(environment);
-        var event = PortEventHandler.postEventWithReturn(new NPCMoodEvent(npc, environment, value, new ArrayList<>(reasons)));
-        value = event.getValue();
-        reasons = List.copyOf(event.getReasons());
-    }
-
-    public CompoundTag toTag() {
-        CompoundTag tag = new CompoundTag();
-        tag.putInt("Value", value);
-        tag.putBoolean("PricesAffected", pricesAffected);
-        ListTag descriptions = new ListTag();
-        for (Component reason : reasons)
-            descriptions.add(StringTag.valueOf(Component.Serializer.toJson(reason)));
-        tag.put("Reasons", descriptions);
-        return tag;
-    }
-
-    public void loadTag(CompoundTag tag) {
-        if (tag.isEmpty()) {
-            this.value = BASE_VALUE;
-            this.pricesAffected = false;
-            this.reasons = List.of();
-            return;
+        // 两个范围各自判断，不能把一位近邻和一位远邻合并成两人。
+        if (near < population.minimumNeighbors() && far < population.minimumNeighbors()) {
+            reasons.add(Component.translatable("gui.confluence.mood.lonely"));
         }
-        value = tag.getInt("Value");
-        pricesAffected = !tag.contains("PricesAffected") || tag.getBoolean("PricesAffected");
-        List<Component> descriptions = new ArrayList<>();
-        for (Tag entry : tag.getList("Reasons", Tag.TAG_STRING)) {
-            Component description = Component.Serializer.fromJson(entry.getAsString());
-            if (description != null) descriptions.add(description);
+        if (!reasons.isEmpty()) {
+            return new NPCMood(true, MAX_PRICE, pricesAffected, reasons);
         }
-        reasons = List.copyOf(descriptions);
-    }
 
-    private int calculateNeighbors(MoodData.Preferences preferences, List<BaseNPC> neighbors, int distantCount, List<Component> factors) {
-        MoodData.Population population = preferences.population();
-        if (Math.max(neighbors.size(), distantCount) < population.minimumNeighbors()) {
-            factors.add(Component.translatable("gui.confluence.mood.lonely"));
-            return MIN_VALUE;
+        float price = lovestruck ? 0.90F : 1.0F;
+        if (lovestruck) {
+            reasons.add(ModEffects.LOVE.get().getDisplayName());
         }
-        int total = BASE_VALUE;
-        int limit = Math.min(neighbors.size(), population.maxScoredNeighbors());
-        for (int i = 0; i < limit; i++) {
-            BaseNPC npc = neighbors.get(i);
-            Mood mood = preferences.neighbors().getOrDefault(npc.getType(), Mood.NEUTRAL);
-            total += points(mood);
-            if (mood != Mood.NEUTRAL) {
-                Component reason = Component.translatable("gui.confluence.mood.neighbor." + mood.getSerializedName(), npc.getName());
-                String key = ownerType.getDescriptionId() + ".mood." + mood.getSerializedName() + "." + npc.getType().getDescriptionId();
-                factors.add(Component.translatableWithFallback(key, "%s", reason));
+        if (near <= 2 && far <= 3 && population.solitudeBonus() > 0) {
+            price *= 1 - population.solitudeBonus() / 100.0F;
+            reasons.add(Component.translatable("gui.confluence.mood.solitude"));
+        } else if (near > 3 && population.crowdingPenalty() > 0) {
+            for (int i = 3; i < near; i++) {
+                price *= 1 + population.crowdingPenalty() / 100.0F;
+            }
+            reasons.add(Component.translatable("gui.confluence.mood.crowded", near - 3));
+        }
+
+        // 多个环境重叠时只取最有利的一项，即使所有匹配项都提高价格。
+        MoodData.BiomeEntry best = null;
+        for (var entry : preferences.biomes()) {
+            if (entry.mood() == Mood.NEUTRAL || !environment.matches(entry.biome())) continue;
+            if (best == null || entry.mood().priceMultiplier < best.mood().priceMultiplier) {
+                best = entry;
             }
         }
-        return total;
+        if (best != null) {
+            price *= best.mood().priceMultiplier;
+            reasons.add(Component.translatable("gui.confluence.mood.biome." + best.mood().getSerializedName(), environment.biomeName(best.biome())));
+        }
+
+        for (var neighbor : scoredNeighbors(environment, preferences, random)) {
+            Mood mood = preferences.neighborMood(neighbor.type());
+            price *= mood.priceMultiplier;
+            String attitude = mood.getSerializedName();
+            String key = ownerType.getDescriptionId() + ".mood." + attitude + "." + neighbor.type().getDescriptionId();
+            Component reason = Component.translatable("gui.confluence.mood.neighbor." + attitude, neighbor.name());
+            reasons.add(Component.translatableWithFallback(key, "%s", reason));
+        }
+        // 与泰拉的 Math.Round 保持一致，只在所有修正乘完后舍入百分比，恰好处于中点时取偶数。
+        return new NPCMood(true, (int) Math.rint(price * 100.0F), pricesAffected, reasons);
     }
 
-    private static int points(Mood mood) {
-        return switch (mood) {
-            case LOVER -> 20;
-            case LIKE -> 10;
-            case NEUTRAL -> 0;
-            case DISLIKE -> -10;
-            case HATE -> -20;
-        };
+    private static List<MoodEnvironment.Neighbor> scoredNeighbors(
+            MoodEnvironment environment, MoodData.Preferences preferences, RandomSource random
+    ) {
+        int limit = preferences.population().maxScoredNeighbors();
+        if (limit == 0 || environment.nearby().isEmpty()) return List.of();
+
+        Set<EntityType<?>> professions = new ReferenceOpenHashSet<>();
+        var candidates = new ObjectArrayList<MoodEnvironment.Neighbor>();
+        for (var neighbor : environment.nearby()) {
+            if (
+                    professions.add(NpcEntities.getProfession(neighbor.type()))
+                            && preferences.neighborMood(neighbor.type()) != Mood.NEUTRAL
+            ) {
+                candidates.add(neighbor);
+            }
+        }
+        if (candidates.size() <= limit) return candidates;
+        Util.shuffle(candidates, random);
+        return candidates.subList(0, limit);
     }
 }

@@ -54,7 +54,7 @@ public final class FlaironFlailEntity extends BaseFlailEntity {
         if (bubble == null) {
             return;
         }
-        bubble.initialize(this, player, direction.scale(speed), parameters.damageFactor() * (float) player.getAttributeValue(LibAttributes.getAttackDamage()) * 0.5F, 40);
+        bubble.initialize(this, player, direction.scale(speed), (float) player.getAttributeValue(LibAttributes.getAttackDamage()) * 0.5F, 40);
         bubble.randomizeScale();
         bubble.setPos(position().add(0.0, getBbHeight() * 0.5, 0.0));
         level().addFreshEntity(bubble);

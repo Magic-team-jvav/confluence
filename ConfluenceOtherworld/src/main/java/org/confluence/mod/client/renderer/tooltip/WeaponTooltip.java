@@ -89,8 +89,11 @@ public final class WeaponTooltip {
             stats.add(Component.translatable("attribute.modifier.plus.1", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(Math.min(1, critical) * 100),
                     Component.translatable(criticalAttribute.getDescriptionId())).withStyle(ChatFormatting.BLUE));
         }
-        stats.add(Component.translatable("attribute.modifier.equals.0", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(speed),
-                Component.translatable(Attributes.ATTACK_SPEED.getDescriptionId())).withStyle(ChatFormatting.DARK_GREEN));
+        // 由回收时机决定下一发的武器没有固定射速。
+        if (speed > 0.0) {
+            stats.add(Component.translatable("attribute.modifier.equals.0", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(speed),
+                    Component.translatable(Attributes.ATTACK_SPEED.getDescriptionId())).withStyle(ChatFormatting.DARK_GREEN));
+        }
 
         boolean hasModifiers = !stack.getAttributeModifiers(EquipmentSlot.MAINHAND).isEmpty();
         setMainHandAttributes(lines, stats, Set.of(

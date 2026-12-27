@@ -94,7 +94,7 @@ public class GuardianFlailEntity extends BaseFlailEntity {
             return;
         }
 
-        float damage = (float) (parameters.damageFactor() * player.getAttributeValue(LibAttributes.getAttackDamage()) / 2.0F);
+        float damage = (float) player.getAttributeValue(LibAttributes.getAttackDamage()) * 0.5F;
         for (Entity target : targets) {
             target.hurt(level().damageSources().mobAttack(player), damage);
             level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1.0F, 1.0F);

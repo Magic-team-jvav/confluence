@@ -3,17 +3,21 @@ package org.confluence.mod.client.renderer.entity.flail;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
@@ -24,14 +28,10 @@ import org.confluence.mod.common.item.flail.BaseFlailItem.Parameters;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/// 连枷实体渲染器。
-///
-/// 普通连枷头优先使用 1.21 同步过来的具体 Geo 模型；没有具体模型的直接发射型连枷
-/// 仍使用平面精灵回退。链条保持 1.20 新架构里的分段渲染和方向平滑，只修正外观资源缺失，
-/// 不改变连枷实体状态机、伤害频率和飞行行为。
 public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
     private static final ResourceLocation DEFAULT_BALL_MODEL = Confluence.asResource("geo/entity/flail/flail.geo.json");
     private static final ResourceLocation DEFAULT_BALL_TEXTURE = Confluence.asResource("textures/entity/projectile/default_ball.png");
@@ -57,8 +57,7 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(BaseFlailEntity entity) {
-        ResourceLocation texture = entity.getBallTexture();
-        return texture == null ? DEFAULT_BALL_TEXTURE : texture;
+        return getGeoModel().getTextureResource(entity);
     }
 
     @Override
@@ -71,35 +70,30 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
             return;
         }
 
-        ResourceLocation ballModel = resolveBallModel(parameters);
-        if (resourceExists(ballModel)) {
-            renderGeoHead(entity, parameters, ballModel, entityYaw, partialTick, poseStack, buffers, packedLight);
+        if (!entity.usesSpriteHead() && GeckoLibCache.getBakedModels().containsKey(getGeoModel().getModelResource(entity))) {
+            renderGeoHead(entity, entityYaw, partialTick, poseStack, buffers, packedLight);
         } else {
-            renderSpriteHead(entity, poseStack, buffers, packedLight);
+            renderSpriteHead(entity, poseStack, buffers, packedLight, partialTick);
         }
 
-        renderChain(entity, owner, parameters, poseStack, buffers, packedLight, partialTick);
+        renderChain(entity, owner, parameters, poseStack, buffers, partialTick);
         if (entity instanceof GuardianFlailEntity guardianFlail) {
             GuardianFlailBeamRenderer.render(guardianFlail, poseStack, buffers, partialTick);
         }
     }
 
-    private void renderGeoHead(BaseFlailEntity entity, Parameters parameters, ResourceLocation ballModel, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        FlailGeoModel model = (FlailGeoModel) getGeoModel();
-        model.model = ballModel;
-        model.texture = getTextureLocation(entity);
-
+    private void renderGeoHead(BaseFlailEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.25F, 0.0F);
-        applyHeadRotation(entity, poseStack);
+        applyHeadRotation(entity, poseStack, partialTick);
         super.render(entity, entityYaw, partialTick, poseStack, buffers, packedLight);
         poseStack.popPose();
     }
 
-    private static void applyHeadRotation(BaseFlailEntity entity, PoseStack poseStack) {
+    private static void applyHeadRotation(BaseFlailEntity entity, PoseStack poseStack, float partialTick) {
         int phase = entity.getPhase();
         if (phase == BaseFlailEntity.PHASE_SPIN || phase == BaseFlailEntity.PHASE_THROWN) {
-            poseStack.mulPose(new Quaternionf().rotateAxis(entity.spinAngle, entity.getSpinAxis()));
+            poseStack.mulPose(new Quaternionf().rotateAxis(entity.getSpinAngle(partialTick), entity.getSpinAxis()));
             return;
         }
 
@@ -113,16 +107,16 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
         poseStack.mulPose(Axis.XP.rotationDegrees(xRot));
     }
 
-    private void renderSpriteHead(BaseFlailEntity entity, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+    private void renderSpriteHead(BaseFlailEntity entity, PoseStack poseStack, MultiBufferSource buffers, int packedLight, float partialTick) {
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.35, 0.0);
+        poseStack.translate(0.0, entity.getBbHeight() * 0.5, 0.0);
         poseStack.scale(0.55F, 0.55F, 0.55F);
         poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.mulPose(Axis.ZP.rotation(
                 entity.getPhase() == BaseFlailEntity.PHASE_SPIN
-                        ? entity.spinAngle
-                        : entity.tickCount * 0.2F));
+                        ? entity.getSpinAngle(partialTick)
+                        : (entity.tickCount + partialTick) * 0.2F));
 
         PoseStack.Pose pose = poseStack.last();
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
@@ -143,7 +137,7 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
                 .endVertex();
     }
 
-    private void renderChain(BaseFlailEntity entity, LivingEntity owner, Parameters parameters, PoseStack poseStack, MultiBufferSource buffers, int packedLight, float partialTick) {
+    private void renderChain(BaseFlailEntity entity, LivingEntity owner, Parameters parameters, PoseStack poseStack, MultiBufferSource buffers, float partialTick) {
         Vec3 renderPos = entity.getPosition(partialTick);
         Vec3 ballPos = renderPos.add(0, entity.getBbHeight() * 0.5, 0);
         Vec3 chainOffset = entity.getPhase() == BaseFlailEntity.PHASE_SPIN
@@ -160,94 +154,78 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
         ResourceLocation chainTexture = parameters.chainTexture() == null
                 ? DEFAULT_CHAIN_TEXTURE
                 : parameters.chainTexture();
-        int chainLight = ChainRenderHelper.chainLight(packedLight);
 
         poseStack.pushPose();
         Vec3 renderOffset = handPos.subtract(renderPos);
         poseStack.translate(renderOffset.x, renderOffset.y, renderOffset.z);
         ChainRenderHelper.alignToChain(poseStack, direction);
 
-        renderChainSegments(poseStack, buffers, chainTexture, chainLight, distance, entity.isBurningFlail());
+        renderChainSegments(poseStack, buffers, chainTexture, entity.level(), handPos, direction, distance, entity.isBurningFlail());
         poseStack.popPose();
     }
 
-    private static void renderChainSegments(PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, int packedLight, double distance, boolean heated) {
-        float segmentLength = 1.0F;
-        int fullSegments = (int) distance;
-        float remainder = (float) (distance - fullSegments);
-
-        float handEndLength = Math.min(2.0F, (float) distance);
-        float geometricLength = 1.0F;
-        float position = handEndLength;
-        while (position > 0.001F) {
-            float actualLength = Math.min(geometricLength, position);
-            position -= actualLength;
-            poseStack.pushPose();
-            poseStack.translate(0.0, position, 0.0);
-            poseStack.scale(1.0F, actualLength / segmentLength, 1.0F);
-            renderChainSegment(poseStack, buffers, texture, packedLight, position, position + actualLength, distance, heated);
-            poseStack.popPose();
-            geometricLength *= 0.5F;
-        }
-        poseStack.translate(0.0, handEndLength, 0.0);
-
-        int middleSegments = fullSegments >= 2 ? fullSegments - 2 : 0;
-        for (int i = 0; i < middleSegments; i++) {
-            float start = handEndLength + i * segmentLength;
-            renderChainSegment(poseStack, buffers, texture, packedLight, start, start + segmentLength, distance, heated);
-            poseStack.translate(0.0, segmentLength, 0.0);
-        }
-
-        if (remainder > 0.001F && fullSegments >= 2) {
-            poseStack.pushPose();
-            poseStack.scale(1.0F, remainder / segmentLength, 1.0F);
-            renderChainSegment(poseStack, buffers, texture, packedLight, handEndLength + middleSegments, (float) distance, distance, heated);
-            poseStack.popPose();
+    /// 纹理每格重复一次。热色的细分只增加采样点，不能改变每个链环的长度。
+    private static void renderChainSegments(
+            PoseStack poseStack, MultiBufferSource buffers, ResourceLocation texture, BlockAndTintGetter level,
+            Vec3 hand, Vec3 direction, double distance, boolean heated
+    ) {
+        PoseStack.Pose pose = poseStack.last();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        pos.set(hand.x, hand.y, hand.z);
+        int light = LevelRenderer.getLightColor(level, pos);
+        for (int pass = 0; pass < (heated ? 2 : 1); pass++) {
+            boolean glow = pass == 1;
+            VertexConsumer consumer = buffers.getBuffer(glow ? RenderType.eyes(texture) : RenderType.entityCutout(texture));
+            for (int i = 0; i < distance; i++) {
+                float length = (float) Math.min(1.0, distance - i);
+                int slices = heated ? Mth.ceil(length * 5) : 1;
+                for (int slice = 0; slice < slices; slice++) {
+                    float v0 = length * slice / slices;
+                    float v1 = length * (slice + 1) / slices;
+                    float start = i + v0;
+                    float end = i + v1;
+                    float heat0 = heated ? chainHeat(start, distance) : 0.0F;
+                    float heat1 = heated ? chainHeat(end, distance) : 0.0F;
+                    int light0 = glow ? LightTexture.FULL_BRIGHT : heatedChainLight(light, heat0);
+                    if (!glow) {
+                        long previous = pos.asLong();
+                        pos.set(hand.x + direction.x * end, hand.y + direction.y * end, hand.z + direction.z * end);
+                        if (pos.asLong() != previous) {
+                            light = LevelRenderer.getLightColor(level, pos);
+                        }
+                    }
+                    int light1 = glow ? LightTexture.FULL_BRIGHT : heatedChainLight(light, heat1);
+                    renderChainSegment(
+                            consumer, pose, start, end, v0, v1, light0, light1,
+                            chainVertexColor(heat0, glow), chainVertexColor(heat1, glow)
+                    );
+                }
+            }
         }
     }
 
-    /// 渲染一段 X 形交叉平面链条；正反面通过背面剔除保证每侧只绘制一次。
-    private static void renderChainSegment(PoseStack poseStack, MultiBufferSource buffer, ResourceLocation texture, int packedLight, float start, float end, double distance, boolean heated) {
-        PoseStack.Pose pose = poseStack.last();
+    private static void renderChainSegment(
+            VertexConsumer consumer, PoseStack.Pose pose, float start, float end, float v0, float v1,
+            int startLight, int endLight, int startColor, int endColor
+    ) {
         Matrix4f matrix = pose.pose();
         float halfWidth = 1.5F / 16.0F;
         float u0 = 3.0F / 16.0F;
         float u1 = 6.0F / 16.0F;
+        for (int plane = 0; plane < 2; plane++) {
+            float normalX = -Mth.SQRT_OF_TWO * 0.5F;
+            float normalZ = plane == 0 ? -normalX : normalX;
+            float x = normalZ * halfWidth;
+            float z = -normalX * halfWidth;
+            vertex(consumer, matrix, pose, startLight, startColor, -x, start, -z, u0, v0, normalX, normalZ);
+            vertex(consumer, matrix, pose, startLight, startColor, x, start, z, u1, v0, normalX, normalZ);
+            vertex(consumer, matrix, pose, endLight, endColor, x, end, z, u1, v1, normalX, normalZ);
+            vertex(consumer, matrix, pose, endLight, endColor, -x, end, -z, u0, v1, normalX, normalZ);
 
-        for (int pass = 0; pass < (heated ? 2 : 1); pass++) {
-            boolean glow = pass == 1;
-            // 加法混合的自发光层只覆盖受热部分，保留手柄端原有的环境光和铁色。
-            VertexConsumer consumer = buffer.getBuffer(glow ? RenderType.eyes(texture) : RenderType.entityCutout(texture));
-            for (int plane = 0; plane < 2; plane++) {
-                float angle = (float) (Math.PI / 4.0 + plane * Math.PI / 2.0);
-                float x = (float) Math.cos(angle) * halfWidth;
-                float z = (float) Math.sin(angle) * halfWidth;
-                float normalX = -(float) Math.sin(angle);
-                float normalZ = (float) Math.cos(angle);
-
-                // 细分受热链条，短距离挥舞时也能完整显示各个温度色阶；UV 保持连续。
-                int slices = heated ? Math.max(1, Mth.ceil((end - start) / 0.2F)) : 1;
-                for (int slice = 0; slice < slices; slice++) {
-                    float bottom = (float) slice / slices;
-                    float top = (float) (slice + 1) / slices;
-                    float startHeat = heated ? chainHeat(Mth.lerp(bottom, start, end), distance) : 0.0F;
-                    float endHeat = heated ? chainHeat(Mth.lerp(top, start, end), distance) : 0.0F;
-                    int startColor = chainVertexColor(startHeat, glow);
-                    int endColor = chainVertexColor(endHeat, glow);
-                    int startLight = glow ? LightTexture.FULL_BRIGHT : heatedChainLight(packedLight, startHeat);
-                    int endLight = glow ? LightTexture.FULL_BRIGHT : heatedChainLight(packedLight, endHeat);
-
-                    vertex(consumer, matrix, pose, startLight, startColor, -x, bottom, -z, u0, bottom, normalX, normalZ);
-                    vertex(consumer, matrix, pose, startLight, startColor, x, bottom, z, u1, bottom, normalX, normalZ);
-                    vertex(consumer, matrix, pose, endLight, endColor, x, top, z, u1, top, normalX, normalZ);
-                    vertex(consumer, matrix, pose, endLight, endColor, -x, top, -z, u0, top, normalX, normalZ);
-
-                    vertex(consumer, matrix, pose, startLight, startColor, x, bottom, z, u1, bottom, -normalX, -normalZ);
-                    vertex(consumer, matrix, pose, startLight, startColor, -x, bottom, -z, u0, bottom, -normalX, -normalZ);
-                    vertex(consumer, matrix, pose, endLight, endColor, -x, top, -z, u0, top, -normalX, -normalZ);
-                    vertex(consumer, matrix, pose, endLight, endColor, x, top, z, u1, top, -normalX, -normalZ);
-                }
-            }
+            vertex(consumer, matrix, pose, startLight, startColor, x, start, z, u1, v0, -normalX, -normalZ);
+            vertex(consumer, matrix, pose, startLight, startColor, -x, start, -z, u0, v0, -normalX, -normalZ);
+            vertex(consumer, matrix, pose, endLight, endColor, -x, end, -z, u0, v1, -normalX, -normalZ);
+            vertex(consumer, matrix, pose, endLight, endColor, x, end, z, u1, v1, -normalX, -normalZ);
         }
     }
 
@@ -322,23 +300,19 @@ public class BaseFlailRenderer extends GeoEntityRenderer<BaseFlailEntity> {
         return Confluence.asResource("geo/entity/flail/" + name + ".geo.json");
     }
 
-    private static boolean resourceExists(ResourceLocation location) {
-        return Minecraft.getInstance().getResourceManager().getResource(location).isPresent();
-    }
-
-    private static final class FlailGeoModel
-            extends GeoModel<BaseFlailEntity> {
-        private ResourceLocation model = DEFAULT_BALL_MODEL;
-        private ResourceLocation texture = DEFAULT_BALL_TEXTURE;
+    private static final class FlailGeoModel extends GeoModel<BaseFlailEntity> {
+        private final Reference2ObjectMap<Parameters, ResourceLocation> models = new Reference2ObjectOpenHashMap<>();
 
         @Override
         public ResourceLocation getModelResource(BaseFlailEntity animatable) {
-            return model;
+            Parameters parameters = animatable.parameters();
+            return parameters == null ? DEFAULT_BALL_MODEL : models.computeIfAbsent(parameters, BaseFlailRenderer::resolveBallModel);
         }
 
         @Override
         public ResourceLocation getTextureResource(BaseFlailEntity animatable) {
-            return texture;
+            ResourceLocation texture = animatable.getBallTexture();
+            return texture == null ? DEFAULT_BALL_TEXTURE : texture;
         }
 
         @Override

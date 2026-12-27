@@ -30,7 +30,7 @@ public final class DripplerCripplerFlailEntity extends BaseFlailEntity {
         if (velocity.lengthSqr() < 1.0E-6) {
             velocity = player.getViewVector(1.0F);
         }
-        projectile.initialize(this, player, velocity.normalize().scale(parameters.throwSpeed()), parameters.damageFactor() * (float) player.getAttributeValue(LibAttributes.getAttackDamage()) * 0.5F, 200);
+        projectile.initialize(this, player, velocity.normalize().scale(parameters.throwSpeed()), (float) player.getAttributeValue(LibAttributes.getAttackDamage()) * 0.5F, 200);
         level().addFreshEntity(projectile);
     }
 }

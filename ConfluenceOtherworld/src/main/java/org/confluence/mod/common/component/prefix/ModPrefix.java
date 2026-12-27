@@ -152,19 +152,9 @@ public interface ModPrefix {
         @Override
         public PrefixComponent createComponent(PrefixType type, ItemStack stack) {
             ImmutableListMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableListMultimap.builder();
-            if (attackDamage != 0.0F) {
-                AttributeModifier modifier = createModifier(attackDamage, ADD_MULTIPLIED_TOTAL);
-                if (type == PrefixType.MELEE) {
-                    builder.put(stack.is(ModTags.Items.WHIP) ? LibAttributes.getSummonDamage().value() : LibAttributes.getAttackDamage().value(), modifier);
-                } else if (type == PrefixType.RANGED) {
-                    builder.put(LibAttributes.getRangedDamage().value(), modifier);
-                } else if (type == PrefixType.MAGIC) {
-                    builder.put(LibAttributes.getMagicDamage().value(), modifier);
-                } else if (type == PrefixType.SUMMON) {
-                    builder.put(LibAttributes.getSummonDamage().value(), modifier);
-                } else if (type == PrefixType.SOUL) {
-                    builder.put(LibAttributes.getSoulDamage().value(), modifier);
-                }
+            var damageAttribute = type.getDamageAttribute(stack);
+            if (attackDamage != 0.0F && damageAttribute != null) {
+                builder.put(damageAttribute, createModifier(attackDamage, ADD_MULTIPLIED_TOTAL));
             }
             if (criticalChance != 0.0F) {
                 builder.put(LibAttributes.getCriticalChance().value(), createModifier(criticalChance, ADD_VALUE));
@@ -220,17 +210,9 @@ public interface ModPrefix {
         @Override
         public PrefixComponent createComponent(PrefixType type, ItemStack stack) {
             ImmutableListMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableListMultimap.builder();
-            if (attackDamage != 0.0F) {
-                AttributeModifier modifier = createModifier(attackDamage, ADD_MULTIPLIED_TOTAL);
-                if (type == PrefixType.MELEE) {
-                    builder.put(stack.is(ModTags.Items.WHIP) ? LibAttributes.getSummonDamage().value() : LibAttributes.getAttackDamage().value(), modifier);
-                } else if (type == PrefixType.RANGED) {
-                    builder.put(LibAttributes.getRangedDamage().value(), modifier);
-                } else if (type == PrefixType.MAGIC) {
-                    builder.put(LibAttributes.getMagicDamage().value(), modifier);
-                } else if (type == PrefixType.SUMMON) {
-                    builder.put(LibAttributes.getSummonDamage().value(), modifier);
-                }
+            var damageAttribute = type.getDamageAttribute(stack);
+            if (attackDamage != 0.0F && damageAttribute != null) {
+                builder.put(damageAttribute, createModifier(attackDamage, ADD_MULTIPLIED_TOTAL));
             }
             if (attackSpeed != 0) {
                 builder.put(Attributes.ATTACK_SPEED, createModifier(attackSpeed, ADD_MULTIPLIED_TOTAL));

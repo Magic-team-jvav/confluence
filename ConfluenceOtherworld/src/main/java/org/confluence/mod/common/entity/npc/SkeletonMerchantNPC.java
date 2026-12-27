@@ -28,9 +28,13 @@ public class SkeletonMerchantNPC extends BaseNPC {
     public static void trySpawnNearby(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         var type = NpcEntities.SKELETON_MERCHANT.get();
-        if (!RescueEncounter.isUndergroundVisitorArea(player)
+        if (
+                !RescueEncounter.isUndergroundVisitorArea(player)
                 || NPCSpawner.INSTANCE.isNpcAlreadyPresent(level, player.blockPosition(), type)
-                || player.getRandom().nextInt(8) != 0) return;
+                        || player.getRandom().nextInt(8) != 0
+        ) {
+            return;
+        }
         SkeletonMerchantNPC merchant = type.create(level);
         if (merchant == null || !placeNearby(player, merchant)) return;
         merchant.setShouldInteract(false);

@@ -52,11 +52,12 @@ public final class FlaironBubbleProjectile extends FlailAuxiliaryProjectile {
         if (level().isClientSide()) {
             return;
         }
+        // 以可命中的部位为目标，沿用敌怪阵营过滤，不追逐玩家和城镇 NPC。
         Entity target = LibEntityUtils.nearest(
                 TARGETING.hitTargets(level(), this, getOwner(), getBoundingBox().inflate(TARGET_RANGE), candidate -> true),
-                // 气泡只主动锁定敌怪阵营；可被攻击的城镇 NPC 和和平生物不是索敌对象。
                 candidate -> true,
-                Comparator.comparingDouble(this::distanceToSqr));
+                Comparator.comparingDouble(this::distanceToSqr)
+        );
 
         Vec3 velocity = getDeltaMovement();
         if (target != null) {

@@ -5,7 +5,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
 import org.confluence.mod.common.entity.npc.NurseNPC;
 
-/// 服务端计算护士治疗费用后、扣款前触发。取消会跳过扣款、恢复生命和清除减益。
+/// 服务端计算护士治疗费用后、扣款前触发，初始价格已包含饰品和心情修正。取消会跳过扣款、恢复生命和清除减益。
 @Cancelable
 public final class NurseTreatmentEvent extends PlayerEvent {
     private final NurseNPC nurse;

@@ -41,4 +41,5 @@ public final class ModAttachmentTypes {
     public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<ArcSurgeData>> ARC_SURGE_DATA = TYPES.register("arc_surge_data", () -> PortAttachmentType.builder(ArcSurgeData::new).build());
     /// 仅服务端使用。射弹进出世界时增减计数，不随玩家存档或死亡复制。
     public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<Reference2IntOpenHashMap<BoomerangItem>>> ACTIVE_BOOMERANGS = TYPES.register("active_boomerangs", () -> PortAttachmentType.builder(() -> new Reference2IntOpenHashMap<BoomerangItem>()).build());
+    public static final PortRegistryEntry<PortAttachmentType<?>, PortAttachmentType<FlailSession>> FLAIL_SESSION = TYPES.register("flail_session", () -> PortAttachmentType.builder(FlailSession::new).build());
 }

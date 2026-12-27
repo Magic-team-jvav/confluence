@@ -71,7 +71,7 @@ public final class GlowstickProjectile extends ThrowableItemProjectile {
         }
 
         // 静止时跳过飞行检测，避免在水下持续生成气泡。
-        if (isNoGravity() && getDeltaMovement().lengthSqr() < 1.0E-6) {
+        if (isResting()) {
             baseTick();
             if (!level().isClientSide && kind != Kind.FAIRY && !hasSupport(kind)) {
                 setNoGravity(false);
@@ -105,7 +105,7 @@ public final class GlowstickProjectile extends ThrowableItemProjectile {
 
     @Override
     public boolean isPickable() {
-        return isAlive();
+        return isAlive() && isResting() && !expired(kind());
     }
 
     @Override
@@ -123,10 +123,10 @@ public final class GlowstickProjectile extends ThrowableItemProjectile {
         return false;
     }
 
-    /// 失效前仅投掷者可右键取回原物品。自然到期时直接消失。
+    /// 停稳后仅投掷者可右键取回，服务端与准星选取使用同一判定。
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (!isAlive() || !ownedBy(player) || expired(kind())) return InteractionResult.PASS;
+        if (!isPickable() || !ownedBy(player)) return InteractionResult.PASS;
         if (!level().isClientSide) {
             ItemEntity drop = spawnAtLocation(getItem().copyWithCount(1));
             if (drop != null) drop.setTarget(player.getUUID());
@@ -204,7 +204,10 @@ public final class GlowstickProjectile extends ThrowableItemProjectile {
                 velocity = new Vec3(velocity.x, rebound, velocity.z);
             } else {
                 velocity = velocity.multiply(0.82, 0, 0.82);
-                if (velocity.horizontalDistanceSqr() < 0.0016 && !(kind == Kind.BOUNCY && isInWater())) {
+                if (
+                        velocity.horizontalDistanceSqr() < 0.0016
+                                && !(kind == Kind.BOUNCY && isInWater())
+                ) {
                     rest(face);
                     return;
                 }
@@ -221,6 +224,11 @@ public final class GlowstickProjectile extends ThrowableItemProjectile {
     @Override
     protected void updateRotation() {
         if (!isNoGravity()) super.updateRotation();
+    }
+
+    /// 落地、粘附、漂浮或仙灵悬停后才静止。反弹顶点速度很小，仍属于飞行阶段。
+    private boolean isResting() {
+        return isNoGravity() && getDeltaMovement().lengthSqr() < 1.0E-6;
     }
 
     private boolean expired(Kind kind) {

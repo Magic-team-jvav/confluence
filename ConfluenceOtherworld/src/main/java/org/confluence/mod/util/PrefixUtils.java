@@ -16,12 +16,11 @@ import org.confluence.mod.common.component.ValueComponent;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.component.prefix.PrefixComponent;
 import org.confluence.mod.common.component.prefix.PrefixType;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.init.ModDataComponentTypes;
 import org.confluence.mod.common.init.ModTags;
-import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.item.soulcerer.SoulWeaponItem;
 import org.confluence.terra_curio.api.primitive.AttributeModifiersValue;
-import org.confluence.terra_curio.util.TCUtils;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.event.PortEventHandler;
 
@@ -148,11 +147,15 @@ public final class PrefixUtils {
     }
 
     public static int getReforgeCost(Player player, ItemStack stack) {
-        int price = ValueComponent.getValue(stack, 5000);
-        if (TCUtils.getValue(player, AccessoryItems.SPECIAL$PRICE) > 0) {
-            price = (int) ((double) price * 0.8);
-        }
-        return PortEventHandler.postEventWithReturn(new ReforgeCostEvent(player, stack, price / 3)).getCost();
+        return getReforgeCost(player, stack, NPCMood.NONE);
+    }
+
+    /// 整组币值依次应用饰品与心情折扣，最后取三分之一，再交给价格事件。
+    public static int getReforgeCost(Player player, ItemStack stack, NPCMood mood) {
+        long value = ValueComponent.getValueLong(stack, 5000);
+        long price = mood.getServiceCost(player, value) / 3;
+        int cost = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, price));
+        return PortEventHandler.postEventWithReturn(new ReforgeCostEvent(player, stack, cost)).getCost();
     }
 
     private static PrefixType defaultPrefixType(ItemStack itemStack) {

@@ -45,6 +45,18 @@ final class ResidentRegistry {
         return record == null ? null : record.type;
     }
 
+    /// 未获救、跨维度及非居民记录不能作为已入住的邻居。
+    @Nullable EntityType<?> townResidentType(ResourceKey<Level> dimension, UUID id) {
+        ResidentRecord record = residents.get(id);
+        if (
+                record == null || !record.rescued || record.location.dimension() != dimension
+                        || !NpcEntities.isResident(record.type)
+        ) {
+            return null;
+        }
+        return record.type;
+    }
+
     @Nullable GlobalPos location(UUID id) {
         ResidentRecord record = residents.get(id);
         return record == null ? null : record.location;
@@ -55,12 +67,19 @@ final class ResidentRegistry {
         Map<EntityType<?>, UUID> candidates = new Reference2ObjectOpenHashMap<>();
         Region region = new Region(player.chunkPosition());
         residents.forEach((id, record) -> {
-            if (!record.rescued || record.location.dimension() != player.level().dimension()
-                    || !region.equals(record.region) || NpcEntities.isVisitor(record.type)) return;
+            if (
+                    !record.rescued
+                            || record.location.dimension() != player.level().dimension()
+                            || !region.equals(record.region)
+                            || NpcEntities.isVisitor(record.type)
+            ) {
+                return;
+            }
             EntityType<?> profession = NpcEntities.getProfession(record.type);
             UUID previous = candidates.get(profession);
-            if (previous == null || preferForHousing(player, id, previous))
+            if (previous == null || preferForHousing(player, id, previous)) {
                 candidates.put(profession, id);
+            }
         });
         return candidates;
     }
@@ -81,10 +100,13 @@ final class ResidentRegistry {
     Set<EntityType<?>> professions(@Nullable Region region, Predicate<EntityType<?>> filter) {
         Set<EntityType<?>> professions = new ReferenceOpenHashSet<>();
         for (ResidentRecord record : residents.values()) {
-            if (!record.rescued || record.location.dimension() != OverworldUtils.dimension())
+            if (!record.rescued || record.location.dimension() != OverworldUtils.dimension()) {
                 continue;
+            }
             if (region != null && !region.equals(record.region)) continue;
-            if (filter.test(record.type)) professions.add(NpcEntities.getProfession(record.type));
+            if (filter.test(record.type)) {
+                professions.add(NpcEntities.getProfession(record.type));
+            }
         }
         return professions;
     }

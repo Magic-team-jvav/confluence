@@ -25,6 +25,8 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.Comparator;
+
 /// 泰拉悠悠球的独立射弹：发射时选敌，直线飞行，前十 tick 可命中一次，随后减速消失。
 public final class TerrarianProjectile extends Projectile implements Immunity, GeoEntity {
     private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
@@ -48,7 +50,8 @@ public final class TerrarianProjectile extends Projectile implements Immunity, G
         Entity nearest = LibEntityUtils.nearest(
                 TARGETING.hitTargets(source.level(), source, owner, source.getBoundingBox().inflate(targetRange), candidate -> true),
                 candidate -> source.distanceToSqr(candidate) < targetRange * targetRange,
-                java.util.Comparator.comparingDouble(source::distanceToSqr));
+                Comparator.comparingDouble(source::distanceToSqr)
+        );
         Vec3 direction = nearest != null ? nearest.getBoundingBox().getCenter().subtract(source.position())
                 : new Vec3(source.getRandom1211().nextGaussian(), source.getRandom1211().nextGaussian(), source.getRandom1211().nextGaussian());
         TerrarianProjectile shot = new TerrarianProjectile(ModEntities.TERRARIAN_PROJECTILE.get(), source.level());

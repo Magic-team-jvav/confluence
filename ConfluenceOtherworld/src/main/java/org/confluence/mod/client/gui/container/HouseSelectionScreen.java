@@ -118,21 +118,24 @@ public final class HouseSelectionScreen extends Screen {
 
     private static final GuiSprite HOUSE_FLAG = new GuiSprite(Confluence.asResource("world_icon/normal_crimson"), 64, 64, 1, 0, 20, 29);
     private static final GuiSprite QUERY_ITEM_BACKPLATE = new GuiSprite(Confluence.asResource("hud/house_select/query_item_backplate"), 24, 24);
+    private static final int FEEDBACK_DURATION_MS = 4000;
+    private static final double QUERY_CUBE_HALF_SIZE = 0.13;
+    private static final int QUERY_DURATION_MS = 3000;
 
     private final ClientLevel level;
     private final Set<BlockPos> sharedRooms = new ObjectOpenHashSet<>();
     private final boolean previousHideGui;
-    private NPCSpawner.Region cameraRegion;
-    private List<RoomMarker> rooms = List.of();
-    private boolean[] available = new boolean[AvailableHouseSelectPacketS2C.SIZE];
-    private List<FormattedCharSequence> regionLines = List.of();
-    private int regionPanelWidth;
-    private @Nullable Vec3 lastCameraPosition;
     private final SceneCamera.Scene camera = new SceneCamera.Scene() {
         @Override
         public void updateInput(double deltaSeconds) {
-            if (minecraft == null || minecraft.level != level || minecraft.player == null || !minecraft.isWindowActive())
+            if (
+                    minecraft == null
+                            || minecraft.level != level
+                            || minecraft.player == null
+                            || !minecraft.isWindowActive()
+            ) {
                 return;
+            }
             moveCamera(deltaSeconds);
         }
 
@@ -143,13 +146,20 @@ public final class HouseSelectionScreen extends Screen {
 
         @Override
         public SceneCamera.View constrain(SceneCamera.View view, float partialTick) {
-            if (minecraft == null || minecraft.level != level || minecraft.player == null)
+            if (minecraft == null || minecraft.level != level || minecraft.player == null) {
                 return view;
+            }
             Vec3 anchor = minecraft.player.getEyePosition(partialTick);
             lastCameraPosition = HouseCameraBounds.move(level, anchor, lastCameraPosition, view.position());
             return new SceneCamera.View(lastCameraPosition, view.yaw(), view.pitch());
         }
     };
+    private NPCSpawner.Region cameraRegion;
+    private List<RoomMarker> rooms = List.of();
+    private boolean[] available = new boolean[AvailableHouseSelectPacketS2C.SIZE];
+    private List<FormattedCharSequence> regionLines = List.of();
+    private int regionPanelWidth;
+    private @Nullable Vec3 lastCameraPosition;
     private double focusX;
     private double focusY;
     private double focusZ;
@@ -164,11 +174,8 @@ public final class HouseSelectionScreen extends Screen {
     private @Nullable CameraFrame frame;
     private @Nullable BlockPos hovered;
     private @Nullable HouseValidater.Result preview;
-    private static final int FEEDBACK_DURATION_MS = 4000;
     private Component feedback;
     private long feedbackUntil;
-    private static final double QUERY_CUBE_HALF_SIZE = 0.13;
-    private static final int QUERY_DURATION_MS = 3000;
     private List<QueryMarker> queryMarkers = List.of();
     private BlockPos queryOrigin;
     private long queryStarted;
@@ -264,10 +271,13 @@ public final class HouseSelectionScreen extends Screen {
             if (!shown(index)) continue;
             int x = iconLeft(slot);
             int y = iconTop(slot++);
-            if (index == selected) graphics.renderOutline(x, y, ICON_SIZE, ICON_SIZE, 0xFFFFFFFF);
+            if (index == selected) {
+                graphics.renderOutline(x, y, ICON_SIZE, ICON_SIZE, 0xFFFFFFFF);
+            }
             drawOccupant(graphics, index, x, y, ICON_SIZE, ICON_SIZE);
-            if (insideIcon(mouseX, mouseY, x, y))
+            if (insideIcon(mouseX, mouseY, x, y)) {
                 tooltip = index == 0 ? CHECK : AvailableHouseSelectPacketS2C.getType(index).getDescription();
+            }
         }
 
         BlockPos pos = overRegion(mouseX, mouseY) || overTray(mouseX, mouseY) ? null : pick(mouseX, mouseY);
@@ -353,7 +363,9 @@ public final class HouseSelectionScreen extends Screen {
     private void moveCamera(double deltaSeconds) {
         long window = minecraft.getWindow().getWindow();
         int orbit = keyAxis(window, InputConstants.KEY_E, InputConstants.KEY_Q);
-        if (orbit != 0) yaw = Mth.wrapDegrees(yaw + (float) (ORBIT_SPEED * orbit * deltaSeconds));
+        if (orbit != 0) {
+            this.yaw = Mth.wrapDegrees(yaw + (float) (ORBIT_SPEED * orbit * deltaSeconds));
+        }
 
         int advance = keyAxis(window, InputConstants.KEY_W, InputConstants.KEY_S);
         int strafe = keyAxis(window, InputConstants.KEY_D, InputConstants.KEY_A);
@@ -640,8 +652,6 @@ public final class HouseSelectionScreen extends Screen {
         return elapsed - Math.min(600, Math.sqrt(marker.pos().distSqr(queryOrigin)) * 55);
     }
 
-    private record QueryMarker(BlockPos pos, ItemStack icon) {}
-
     private void updatePreview(@Nullable BlockPos pos) {
         if (pos == null) {
             hovered = null;
@@ -789,8 +799,9 @@ public final class HouseSelectionScreen extends Screen {
             }
             int x = Math.round((1 + clip.x / clip.w) * width / 2) - 10;
             int y = Math.round((1 - clip.y / clip.w) * height / 2) - 29;
-            if (sharedRooms.contains(marker.center()))
+            if (sharedRooms.contains(marker.center())) {
                 x += marker.slot() < AvailableHouseSelectPacketS2C.PET_OFFSET ? -11 : 11;
+            }
             HOUSE_FLAG.setPos(x, y).render(graphics);
             graphics.fill(x + 4, y + 5, x + 17, y + 21, 0xFF64C653);
             drawOccupant(graphics, marker.slot(), x, y + 2, 20, 22);
@@ -815,6 +826,8 @@ public final class HouseSelectionScreen extends Screen {
             y += lineHeight;
         }
     }
+
+    private record QueryMarker(BlockPos pos, ItemStack icon) {}
 
     private record CameraFrame(Vec3 position, Vec3 playerEye, Matrix4f inverse) {
         Vec3 unproject(float x, float y, float depth) {

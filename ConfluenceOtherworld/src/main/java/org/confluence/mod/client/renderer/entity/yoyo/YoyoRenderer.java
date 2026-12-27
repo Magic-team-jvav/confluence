@@ -36,7 +36,13 @@ public final class YoyoRenderer extends GeoEntityRenderer<YoyoEntity> {
 
     @Override
     public boolean shouldRender(YoyoEntity entity, Frustum frustum, double cameraX, double cameraY, double cameraZ) {
-        return entity.getOwner() != null;
+        if (!(entity.getOwner() instanceof Player owner)) {
+            return false;
+        }
+        if (super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ)) {
+            return true;
+        }
+        return !entity.isDetached() && frustum.isVisible(entity.getBoundingBox().minmax(owner.getBoundingBox()).inflate(0.5));
     }
 
     @Override

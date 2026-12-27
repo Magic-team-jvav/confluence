@@ -55,11 +55,7 @@ public final class WindBurstEnchantment extends Enchantment {
     /// @param player 连枷持有者
     /// @return 附魔等级（0 表示无此附魔）
     public static int getLevel(Player player) {
-        int level = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.FLAIL_WIND_BURST.get(), player.getMainHandItem());
-        if (level <= 0) {
-            level = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.FLAIL_WIND_BURST.get(), player.getOffhandItem());
-        }
-        return level;
+        return EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.FLAIL_WIND_BURST.get(), player.getMainHandItem());
     }
 
     /// 在命中点释放风暴：粒子 + 音效 + 风弹式击退。

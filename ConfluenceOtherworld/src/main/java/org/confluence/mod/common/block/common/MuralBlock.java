@@ -3,8 +3,10 @@ package org.confluence.mod.common.block.common;
 import PortLib.extensions.com.mojang.serialization.Codec.PortCodecExtension;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -16,14 +18,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -34,19 +33,22 @@ import org.confluence.mod.common.init.block.DecorativeBlocks;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.network.chat.PortComponentSerialization;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public class MuralBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    private static final Map<BlockPos, BlockEntity> BE_CACHE = new HashMap<>();
+    public static final String TAG_DISPLAY_STATE = "displayState";
+    public static final String TAG_MURAL_WIDTH = "muralWidth";
+    public static final String TAG_MURAL_HEIGHT = "muralHeight";
+    private static final String TAG_HEAD_POS = "headPos";
+    private static final BlockState DEFAULT_DISPLAY_STATE = Blocks.STONE_BRICKS.defaultBlockState();
+    private static final Map<GlobalPos, BEntity> BE_CACHE = new Object2ObjectOpenHashMap<>();
 
     public MuralBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.WEST));
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
     }
 
     @Override
@@ -57,8 +59,9 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (level.isClientSide) return;
-        if (!(level.getBlockEntity(pos) instanceof BEntity muralEntity)) return;
+        if (level.isClientSide || !(level.getBlockEntity(pos) instanceof BEntity muralEntity)) {
+            return;
+        }
 
         int width = muralEntity.getMuralWidth();
         int height = muralEntity.getMuralHeight();
@@ -103,6 +106,7 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
                     newMuralEntity.setMuralWidth(-1);
                     newMuralEntity.setMuralHeight(-1);
                     newMuralEntity.setHeadPos(new BlockPos(w, h, 0));
+                    newMuralEntity.setDisplayState(muralEntity.getDisplayState());
                     newMuralEntity.setChanged();
                 }
             }
@@ -113,89 +117,22 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
 
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity be, ItemStack tool) {
+        BEntity head = findHeadEntity(level, pos, state, be, true);
         if (EnchantmentHelper.hasSilkTouch(tool)) {
-            ItemStack dropStack = new ItemStack(this);
-            BlockEntity headBeToSave = null;
-
-            if (be instanceof BEntity muralEntity) {
-                int w = muralEntity.getMuralWidth();
-                int h = muralEntity.getMuralHeight();
-                if (!(w == -1 || h == -1)) {
-                    headBeToSave = be;
-                } else {
-                    Direction facing = state.getValue(FACING);
-                    int xOffset = -facing.getStepZ();
-                    int zOffset = facing.getStepX();
-                    BlockPos relPos = muralEntity.getHeadPos();
-                    BlockPos headWorldPos = pos.offset(-xOffset * relPos.getX(), -relPos.getY(), -zOffset * relPos.getX());
-                    BlockEntity cachedHeadBe = BE_CACHE.get(headWorldPos);
-                    if (cachedHeadBe instanceof BEntity) {
-                        headBeToSave = cachedHeadBe;
-                        BE_CACHE.remove(headWorldPos);
-                    }
-                }
-            }
-
-            if (headBeToSave != null) {
-                headBeToSave.saveToItem(dropStack);
-                if (headBeToSave instanceof BEntity b) {
-                    b.restoreItemComponents(dropStack);
-                }
-            }
-            popResource(level, pos, dropStack);
+            popResource(level, pos, createMuralStack(head));
         } else {
-            int dropCount = 1;
-            if (be instanceof BEntity muralEntity) {
-                int w = muralEntity.getMuralWidth();
-                int h = muralEntity.getMuralHeight();
-                if (!(w == -1 || h == -1)) {
-                    dropCount = Math.max(1, w) * Math.max(1, h);
-                } else {
-                    Direction facing = state.getValue(FACING);
-                    int xOffset = -facing.getStepZ();
-                    int zOffset = facing.getStepX();
-                    BlockPos relPos = muralEntity.getHeadPos();
-                    BlockPos headWorldPos = pos.offset(-xOffset * relPos.getX(), -relPos.getY(), -zOffset * relPos.getX());
-                    BlockEntity cachedHeadBe = BE_CACHE.get(headWorldPos);
-                    if (cachedHeadBe instanceof BEntity headMuralEntity) {
-                        dropCount = Math.max(1, headMuralEntity.getMuralWidth()) * Math.max(1, headMuralEntity.getMuralHeight());
-                        BE_CACHE.remove(headWorldPos);
-                    }
-                }
+            BlockState displayState = head == null ? DEFAULT_DISPLAY_STATE : head.getDisplayState();
+            int count = head == null ? 1 : head.getBlockCount();
+            ItemStack drop = displayState.getBlock().asItem().getDefaultInstance();
+            if (!drop.isEmpty()) {
+                popResource(level, pos, drop.copyWithCount(count));
             }
-            if (dropCount > 0)
-                popResource(level, pos, new ItemStack(Items.STONE_BRICKS, dropCount));
         }
     }
 
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        ItemStack stack = new ItemStack(this);
-        if (level.getBlockEntity(pos) instanceof BEntity muralEntity) {
-            BlockEntity headBeToSave = null;
-            int w = muralEntity.getMuralWidth();
-            int h = muralEntity.getMuralHeight();
-            if (!(w == -1 || h == -1)) {
-                headBeToSave = muralEntity;
-            } else {
-                Direction facing = state.getValue(FACING);
-                int xOffset = -facing.getStepZ();
-                int zOffset = facing.getStepX();
-                BlockPos relPos = muralEntity.getHeadPos();
-                BlockPos headWorldPos = pos.offset(-xOffset * relPos.getX(), -relPos.getY(), -zOffset * relPos.getX());
-                BlockEntity headBe = level.getBlockEntity(headWorldPos);
-                if (headBe instanceof BEntity) headBeToSave = headBe;
-            }
-
-            if (headBeToSave != null) {
-                headBeToSave.setChanged();
-                headBeToSave.saveToItem(stack);
-                if (headBeToSave instanceof BEntity b) {
-                    b.restoreItemComponents(stack);
-                }
-            }
-        }
-        return stack;
+        return createMuralStack(findHeadEntity(level, pos, state, level.getBlockEntity(pos), false));
     }
 
     @Override
@@ -208,28 +145,26 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
             super.onRemove(state, level, pos, newState, isMoving);
             return;
         }
-        int width = muralEntity.getMuralWidth();
-        int height = muralEntity.getMuralHeight();
-        if (width == -1 || height == -1) {
-            BlockPos relPos = muralEntity.getHeadPos();
-            int relX = relPos.getX();
-            int relY = relPos.getY();
-            Direction facing = state.getValue(FACING);
-            int xOffset = -facing.getStepZ();
-            int zOffset = facing.getStepX();
-            BlockPos headPos = pos.offset(-xOffset * relX, -relY, -zOffset * relX);
-            BlockEntity headBe = level.getBlockEntity(headPos);
-            if (headBe instanceof BEntity) BE_CACHE.put(headPos, headBe);
-            if (level.getBlockState(headPos).getBlock() == this) level.removeBlock(headPos, false);
+        if (muralEntity.isChild()) {
+            BlockPos headPos = getHeadWorldPos(pos, state, muralEntity.getHeadPos());
+            if (!level.isClientSide && level.getBlockEntity(headPos) instanceof BEntity head) {
+                BE_CACHE.put(GlobalPos.of(level.dimension(), headPos), head);
+            }
+            if (level.getBlockState(headPos).is(this)) {
+                level.removeBlock(headPos, false);
+            }
         } else {
+            int width = muralEntity.getMuralWidth();
+            int height = muralEntity.getMuralHeight();
             int xOffset = -state.getValue(FACING).getStepZ();
             int zOffset = state.getValue(FACING).getStepX();
             for (int w = 0; w < width; w++) {
                 for (int h = 0; h < height; h++) {
                     if (w == 0 && h == 0) continue;
                     BlockPos targetPos = pos.offset(xOffset * w, h, zOffset * w);
-                    if (level.getBlockState(targetPos).getBlock() == this)
+                    if (level.getBlockState(targetPos).is(this)) {
                         level.removeBlock(targetPos, false);
+                    }
                 }
             }
         }
@@ -242,24 +177,72 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Direction facing = context.getHorizontalDirection();
-        int width = 1, height = 1;
         ItemStack stack = context.getItemInHand();
-        CompoundTag beTag = BlockItem.getBlockEntityData(stack);
-        if (beTag != null) {
-            if (beTag.contains("muralWidth")) width = beTag.getInt("muralWidth");
-            if (beTag.contains("muralHeight")) height = beTag.getInt("muralHeight");
-        }
-        if (width == -1 || height == -1) return defaultBlockState().setValue(FACING, facing);
+        int width = getMuralWidth(stack);
+        int height = getMuralHeight(stack);
         int xOffset = -facing.getStepZ();
         int zOffset = facing.getStepX();
         for (int w = 0; w < width; w++) {
             for (int h = 0; h < height; h++) {
                 if (w == 0 && h == 0) continue;
                 BlockPos targetPos = pos.offset(xOffset * w, h, zOffset * w);
-                if (!level.getBlockState(targetPos).canBeReplaced(context)) return null;
+                if (!level.getBlockState(targetPos).canBeReplaced(context)) {
+                    return null;
+                }
             }
         }
         return defaultBlockState().setValue(FACING, facing);
+    }
+
+    public static int getMuralWidth(ItemStack stack) {
+        return getMuralSize(stack, TAG_MURAL_WIDTH);
+    }
+
+    public static int getMuralHeight(ItemStack stack) {
+        return getMuralSize(stack, TAG_MURAL_HEIGHT);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    private static int getMuralSize(ItemStack stack, String key) {
+        CompoundTag tag = BlockItem.getBlockEntityData(stack);
+        return tag == null ? 1 : Math.max(1, tag.getInt(key));
+    }
+
+    private ItemStack createMuralStack(@Nullable BEntity head) {
+        ItemStack stack = asItem().getDefaultInstance();
+        if (head != null) {
+            head.saveToItem(stack);
+            head.restoreItemComponents(stack);
+        }
+        return stack;
+    }
+
+    private static @Nullable BEntity findHeadEntity(BlockGetter level, BlockPos pos, BlockState state, @Nullable BlockEntity be, boolean useCache) {
+        if (!(be instanceof BEntity mural)) return null;
+        if (!mural.isChild()) return mural;
+
+        BlockPos headPos = getHeadWorldPos(pos, state, mural.getHeadPos());
+        if (useCache && level instanceof Level world) {
+            BEntity head = BE_CACHE.remove(GlobalPos.of(world.dimension(), headPos));
+            if (head != null) return head;
+        }
+        return level.getBlockEntity(headPos) instanceof BEntity head ? head : null;
+    }
+
+    private static BlockPos getHeadWorldPos(BlockPos pos, BlockState state, BlockPos offset) {
+        Direction facing = state.getValue(FACING);
+        return pos.offset(facing.getStepZ() * offset.getX(), -offset.getY(), -facing.getStepX() * offset.getX());
+    }
+
+    private static BlockState sanitizeDisplayState(BlockState state) {
+        if (state.isAir() || state.getBlock() instanceof MuralBlock || state.getRenderShape() != RenderShape.MODEL) {
+            return DEFAULT_DISPLAY_STATE;
+        }
+        return state;
     }
 
     public static class BEntity extends BlockEntity {
@@ -270,44 +253,93 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
         private int muralWidth = 1;
         private int muralHeight = 1;
         private BlockPos headPos = BlockPos.ZERO;
-        private List<Component> lore = null;
-        private GroupItem.BelongsTo belongsToGroup = null;
+        private BlockState displayState = DEFAULT_DISPLAY_STATE;
+        private @Nullable List<Component> lore;
+        private GroupItem.@Nullable BelongsTo belongsToGroup;
         /// Vanilla 区块恢复会先构造方块实体并调用 load，随后才把它安装进 LevelChunk。
         /// 壁画数据的 Component/物品组件 codec 需要动态注册表，因此 level 尚为空时先保存原始标签，
         /// 等 onLoad 获得 registryAccess 后再一次性解码。
-        private CompoundTag pendingLoadTag;
+        private @Nullable CompoundTag pendingLoadTag;
 
         public BEntity(BlockPos pos, BlockState blockState) {
             super(DecorativeBlocks.MURAL_ENTITY_BLOCK.get(), pos, blockState);
         }
 
-        public Optional<List<MuralData>> getBack() {return back;}
+        public Optional<List<MuralData>> getBack() {
+            return back;
+        }
 
-        public Optional<List<MuralData>> getLeft() {return left;}
+        public Optional<List<MuralData>> getLeft() {
+            return left;
+        }
 
-        public Optional<List<MuralData>> getRight() {return right;}
+        public Optional<List<MuralData>> getRight() {
+            return right;
+        }
 
-        public Optional<List<MuralData>> getFront() {return front;}
+        public Optional<List<MuralData>> getFront() {
+            return front;
+        }
 
-        public int getMuralWidth() {return muralWidth;}
+        public int getMuralWidth() {
+            return muralWidth;
+        }
 
-        public int getMuralHeight() {return muralHeight;}
+        public int getMuralHeight() {
+            return muralHeight;
+        }
 
-        public BlockPos getHeadPos() {return headPos;}
+        public BlockPos getHeadPos() {
+            return headPos;
+        }
 
-        public void setMuralWidth(int w) {muralWidth = w;}
+        public void setMuralWidth(int w) {
+            this.muralWidth = w;
+        }
 
-        public void setMuralHeight(int h) {muralHeight = h;}
+        public void setMuralHeight(int h) {
+            this.muralHeight = h;
+        }
 
-        public void setHeadPos(BlockPos p) {headPos = p;}
+        public void setHeadPos(BlockPos p) {
+            this.headPos = p;
+        }
 
-        public List<Component> getLore() {return lore;}
+        public BlockState getDisplayState() {
+            return displayState;
+        }
 
-        public void setLore(List<Component> l) {this.lore = l;}
+        public void setDisplayState(BlockState state) {
+            this.displayState = sanitizeDisplayState(state);
+            if (level != null && level.isClientSide) {
+                requestModelDataUpdate();
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
 
-        public GroupItem.BelongsTo getBelongsToGroup() {return belongsToGroup;}
+        public boolean isChild() {
+            return muralWidth == -1 || muralHeight == -1;
+        }
 
-        public void setBelongsToGroup(GroupItem.BelongsTo group) {this.belongsToGroup = group;}
+        public int getBlockCount() {
+            return Math.max(1, muralWidth) * Math.max(1, muralHeight);
+        }
+
+        public @Nullable List<Component> getLore() {
+            return lore;
+        }
+
+        public void setLore(List<Component> l) {
+            this.lore = l;
+        }
+
+        public GroupItem.@Nullable BelongsTo getBelongsToGroup() {
+            return belongsToGroup;
+        }
+
+        public void setBelongsToGroup(GroupItem.BelongsTo group) {
+            this.belongsToGroup = group;
+        }
 
         public void restoreItemComponents(ItemStack stack) {
             if (lore != null && !lore.isEmpty()) {
@@ -323,19 +355,62 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
             }
         }
 
-        private void encodeForNetwork(CompoundTag tag, HolderLookup.Provider registries) {
+        @Override
+        public CompoundTag getUpdateTag() {
+            CompoundTag tag = new CompoundTag();
+            encode(tag);
+            return tag;
+        }
+
+        @Override
+        public void handleUpdateTag(CompoundTag tag) {
+            decodeOrDefer(tag);
+        }
+
+        @Override
+        public void load(CompoundTag tag) {
+            super.load(tag);
+            decodeOrDefer(tag);
+        }
+
+        @Override
+        public void onLoad() {
+            super.onLoad();
+            if (pendingLoadTag != null && level != null) {
+                decode(pendingLoadTag, level.registryAccess());
+                this.pendingLoadTag = null;
+            }
+        }
+
+        @Override
+        public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag) {
+            super.saveAdditional(tag);
+            encode(tag);
+        }
+
+        private void encode(CompoundTag tag) {
+            if (level == null) {
+                if (pendingLoadTag != null) {
+                    tag.merge(pendingLoadTag);
+                }
+                return;
+            }
+            HolderLookup.Provider registries = level.registryAccess();
             tag.put("back", MuralData.encode(back, registries));
             tag.put("left", MuralData.encode(left, registries));
             tag.put("right", MuralData.encode(right, registries));
             tag.put("front", MuralData.encode(front, registries));
-            tag.putInt("muralWidth", muralWidth);
-            tag.putInt("muralHeight", muralHeight);
-            tag.putLong("headPos", headPos.asLong());
-
-            encodeMetadata(tag, registries);
-        }
-
-        private void encodeMetadata(CompoundTag tag, HolderLookup.Provider registries) {
+            tag.putInt(TAG_MURAL_WIDTH, muralWidth);
+            tag.putInt(TAG_MURAL_HEIGHT, muralHeight);
+            tag.putLong(TAG_HEAD_POS, headPos.asLong());
+            BlockState.CODEC.encodeStart(NbtOps.INSTANCE, displayState)
+                    .resultOrPartial(err -> Confluence.LOGGER.warn("Failed to encode mural display state: {}", err))
+                    .ifPresent(value -> tag.put(TAG_DISPLAY_STATE, value));
             if (lore != null && !lore.isEmpty()) {
                 ListTag loreTag = new ListTag();
                 for (Component comp : lore) {
@@ -352,30 +427,24 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
             }
         }
 
-        private void encodeForPersistence(CompoundTag tag, HolderLookup.Provider registries) {
-            tag.put("back", MuralData.encode(back, registries));
-            tag.put("left", MuralData.encode(left, registries));
-            tag.put("right", MuralData.encode(right, registries));
-            tag.put("front", MuralData.encode(front, registries));
-            tag.putInt("muralWidth", muralWidth);
-            tag.putInt("muralHeight", muralHeight);
-            tag.putLong("headPos", headPos.asLong());
-            // lore 与分组会影响丝触掉落出的物品，必须和几何数据一起落盘，而不只是发送给客户端。
-            encodeMetadata(tag, registries);
-        }
-
         private void decode(CompoundTag tag, HolderLookup.Provider registries) {
-            back = MuralData.decode(tag.getList("back", Tag.TAG_COMPOUND), registries);
-            left = MuralData.decode(tag.getList("left", Tag.TAG_COMPOUND), registries);
-            right = MuralData.decode(tag.getList("right", Tag.TAG_COMPOUND), registries);
-            front = MuralData.decode(tag.getList("front", Tag.TAG_COMPOUND), registries);
-            muralWidth = tag.contains("muralWidth", Tag.TAG_INT) ? tag.getInt("muralWidth") : 1;
-            muralHeight = tag.contains("muralHeight", Tag.TAG_INT) ? tag.getInt("muralHeight") : 1;
-            headPos = tag.contains("headPos", Tag.TAG_LONG)
-                    ? BlockPos.of(tag.getLong("headPos")) : BlockPos.ZERO;
+            this.back = MuralData.decode(tag.getList("back", Tag.TAG_COMPOUND), registries);
+            this.left = MuralData.decode(tag.getList("left", Tag.TAG_COMPOUND), registries);
+            this.right = MuralData.decode(tag.getList("right", Tag.TAG_COMPOUND), registries);
+            this.front = MuralData.decode(tag.getList("front", Tag.TAG_COMPOUND), registries);
+            this.muralWidth = tag.contains(TAG_MURAL_WIDTH, Tag.TAG_INT) ? tag.getInt(TAG_MURAL_WIDTH) : 1;
+            this.muralHeight = tag.contains(TAG_MURAL_HEIGHT, Tag.TAG_INT) ? tag.getInt(TAG_MURAL_HEIGHT) : 1;
+            this.headPos = BlockPos.of(tag.getLong(TAG_HEAD_POS));
+            BlockState material = DEFAULT_DISPLAY_STATE;
+            if (tag.contains(TAG_DISPLAY_STATE, Tag.TAG_COMPOUND)) {
+                material = BlockState.CODEC.parse(NbtOps.INSTANCE, tag.getCompound(TAG_DISPLAY_STATE))
+                        .resultOrPartial(err -> Confluence.LOGGER.warn("Failed to decode mural display state: {}", err))
+                        .orElse(DEFAULT_DISPLAY_STATE);
+            }
+            setDisplayState(material);
 
-            lore = null;
-            belongsToGroup = null;
+            this.lore = null;
+            this.belongsToGroup = null;
             if (tag.contains("lore", Tag.TAG_LIST)) {
                 ListTag loreTag = tag.getList("lore", Tag.TAG_COMPOUND);
                 List<Component> loreList = new ArrayList<>();
@@ -394,72 +463,13 @@ public class MuralBlock extends HorizontalDirectionalBlock implements EntityBloc
             }
         }
 
-        @Nullable
-        private HolderLookup.Provider getRegistries() {
-            if (level != null) {
-                return level.registryAccess();
-            }
-            return null;
-        }
-
-        @Override
-        public CompoundTag getUpdateTag() {
-            CompoundTag tag = new CompoundTag();
-            HolderLookup.Provider registries = getRegistries();
-            if (registries != null) {
-                encodeForNetwork(tag, registries);
-            } else if (pendingLoadTag != null) {
-                tag.merge(pendingLoadTag.copy());
-            }
-            return tag;
-        }
-
-        @Override
-        public void handleUpdateTag(CompoundTag tag) {
-            decodeOrDefer(tag);
-        }
-
-        @Override
-        public void load(CompoundTag tag) {
-            super.load(tag);
-            decodeOrDefer(tag);
-        }
-
-        @Override
-        public void onLoad() {
-            super.onLoad();
-            if (pendingLoadTag != null && getRegistries() != null) {
-                CompoundTag tag = pendingLoadTag;
-                pendingLoadTag = null;
-                decode(tag, getRegistries());
-            }
-        }
-
-        @Override
-        protected void saveAdditional(CompoundTag tag) {
-            super.saveAdditional(tag);
-            HolderLookup.Provider registries = getRegistries();
-            if (registries != null) {
-                encodeForPersistence(tag, registries);
-            } else if (pendingLoadTag != null) {
-                // 极端情况下在 onLoad 前触发保存，保留尚未解码的原始数据，避免静默丢画。
-                tag.merge(pendingLoadTag.copy());
-            }
-        }
-
         private void decodeOrDefer(CompoundTag tag) {
-            HolderLookup.Provider registries = getRegistries();
-            if (registries == null) {
-                pendingLoadTag = tag.copy();
+            if (level == null) {
+                this.pendingLoadTag = tag.copy();
             } else {
-                pendingLoadTag = null;
-                decode(tag, registries);
+                this.pendingLoadTag = null;
+                decode(tag, level.registryAccess());
             }
-        }
-
-        @Override
-        public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-            return ClientboundBlockEntityDataPacket.create(this);
         }
     }
 

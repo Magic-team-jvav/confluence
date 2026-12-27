@@ -6,34 +6,78 @@ import net.minecraft.world.item.ItemStack;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.common.item.flail.BaseFlailItem;
 import org.confluence.mod.network.c2s.FlailControlPacketC2S;
+import org.confluence.mod.network.c2s.FlailControlPacketC2S.Action;
 
-public final class FlailHandler {
-    private static boolean wasFlailKeyHeld = false;
+/// 主键控制投出与收回，猪鲨链球用另一键切换模式。长按连发由服务端计时。
+public final class FlailHandler implements ClientWeaponInputHandler {
+    public static final FlailHandler INSTANCE = new FlailHandler();
 
-    public static void handle(LocalPlayer player, boolean attackHeld) {
-        ItemStack mainHandItem = player.getMainHandItem();
-        boolean isFlail = mainHandItem.getItem() instanceof BaseFlailItem;
-        Minecraft minecraft = Minecraft.getInstance();
-        boolean keyHeld = isFlail && (ModClientConfigs.usesLeftWeaponButton(mainHandItem)
-                ? attackHeld : minecraft.options.keyUse.isDown());
-        keyHeld &= minecraft.screen == null && minecraft.isWindowActive() && player.isAlive() && !player.isSpectator();
-        if (isFlail) {
-            BaseFlailItem flailItem = mainHandItem.getItem() instanceof BaseFlailItem item ? item : null;
-            if (flailItem != null && flailItem.isAutoSwing()) {
-                /// 自动挥舞：客户端每 tick 请求，服务端用冷却和活跃射弹上限校验。
-                if (keyHeld && flailItem.canAutoSwing(player)) {
-                    FlailControlPacketC2S.sendHold();
-                }
-            } else if (keyHeld && !wasFlailKeyHeld) {
-                FlailControlPacketC2S.sendHold();
-            } else if (!keyHeld && wasFlailKeyHeld) {
-                FlailControlPacketC2S.sendRelease();
-            }
+    private ItemStack source = ItemStack.EMPTY;
+    private int slot = -1;
+    private boolean use;
+    private boolean switching;
+    private boolean leftPrimary;
+
+    private FlailHandler() {}
+
+    @Override
+    public boolean beginUse(LocalPlayer player, ItemStack stack) {
+        if (!(stack.getItem() instanceof BaseFlailItem item) || !ClientWeaponInputManager.canControl(player)) {
+            return false;
         }
-        wasFlailKeyHeld = keyHeld;
+        boolean secondary = ModClientConfigs.usesLeftWeaponButton(stack);
+        if (secondary && !item.canSwitchMode()) {
+            return false;
+        }
+        if (slot < 0) {
+            press(player, stack, true, secondary);
+        }
+        return true;
     }
 
-    public static void reset() {
-        wasFlailKeyHeld = false;
+    @Override
+    public boolean holdingUse() {
+        return use;
+    }
+
+    @Override
+    public void tick(LocalPlayer player, ItemStack stack, boolean attackHeld) {
+        if (slot >= 0) {
+            // 切模式会同步新的物品数据，按键松开前仍算同一次操作。
+            boolean sameSource = switching ? ItemStack.isSameItem(source, stack) : source == stack;
+            boolean valid = slot == player.getInventory().selected && sameSource
+                    && ClientWeaponInputManager.canControl(player) && ModClientConfigs.usesLeftWeaponButton(stack) == leftPrimary;
+            if (valid && (use ? Minecraft.getInstance().options.keyUse.isDown() : attackHeld)) {
+                return;
+            }
+            if (!switching) {
+                FlailControlPacketC2S.send(valid ? Action.RELEASE : Action.CANCEL);
+            }
+            reset();
+            return;
+        }
+        if (attackHeld && stack.getItem() instanceof BaseFlailItem item && ClientWeaponInputManager.canControl(player)) {
+            boolean secondary = !ModClientConfigs.usesLeftWeaponButton(stack);
+            if (!secondary || item.canSwitchMode()) {
+                press(player, stack, false, secondary);
+            }
+        }
+    }
+
+    @Override
+    public void reset() {
+        this.source = ItemStack.EMPTY;
+        this.slot = -1;
+        this.use = false;
+        this.switching = false;
+    }
+
+    private void press(LocalPlayer player, ItemStack stack, boolean use, boolean switching) {
+        this.source = stack;
+        this.slot = player.getInventory().selected;
+        this.use = use;
+        this.leftPrimary = ModClientConfigs.usesLeftWeaponButton(stack);
+        this.switching = switching;
+        FlailControlPacketC2S.send(switching ? Action.SWITCH_MODE : Action.PRESS);
     }
 }

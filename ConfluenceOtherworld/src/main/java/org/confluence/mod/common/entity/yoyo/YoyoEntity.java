@@ -1,5 +1,7 @@
 package org.confluence.mod.common.entity.yoyo;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,7 +44,9 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.*;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /// 悠悠球共享实体。
 ///
@@ -88,7 +92,7 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
     /// 命中后随机增加的向上速度上限，单位为格/刻。
     private static final double DETACHED_HIT_LIFT_MAX = 1.5;
     /// 球与玩家相距超过 64 格时直接移除，脱手球也受此限制。
-    private static final double OWNER_LIMIT_SQR = 64.0 * 64.0;
+    private static final double MIN_OWNER_LIMIT = 64.0;
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     /// 只有服务端主球持有本次抛出的饰品、伴随球和滞空时间。
@@ -117,7 +121,7 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
         if (yoyo == null) return null;
         yoyo.equipment = equipment;
         yoyo.lifetimeTicks = lifetimeTicks;
-        yoyo.companions = new ArrayList<>(3);
+        yoyo.companions = new ObjectArrayList<>(3);
         if (!owner.level().addFreshEntity(yoyo)) {
             yoyo.discard();
             return null;
@@ -133,7 +137,10 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
         Entity rawOwner = getOwner();
         YoyoItem item = getYoyoItem();
         if (level().isClientSide) {
-            if (rawOwner instanceof LivingEntity owner && item != null) {
+            if (rawOwner instanceof Player owner && item != null) {
+                if (getRole() == Role.MAIN && !isDetached()) {
+                    YoyoSession.of(owner).trackClient(this);
+                }
                 if (isDetached()) tickDetached(owner, null, item);
                 else tickMovement(owner, null, item);
                 if (!isCounterweight() && !isReturning()) item.tickVisual(this);
@@ -151,7 +158,9 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
             boolean overstretched = getRole() == Role.MAIN && position().distanceTo(owner.getBoundingBox().getCenter()) > maximumRange * 1.3;
             if (overstretched || !YoyoSession.of(owner).owns(this, owner)) beginReturn();
         }
-        if (distanceToSqr(owner) > OWNER_LIMIT_SQR) {
+        // 长球线与高攻速可能让合法的绳长超过 64 格，超距收回也需要留出一段运动距离。
+        double ownerLimit = Math.max(MIN_OWNER_LIMIT, maximumRange * 1.5);
+        if (distanceToSqr(owner) > ownerLimit * ownerLimit) {
             discard();
             return;
         }
@@ -159,6 +168,14 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
         if (damage > 0 && !isCounterweight() && !isReturning()) item.tickAttack(this);
         if (isDetached()) tickDetached(owner, owner, item);
         else tickMovement(owner, owner, item);
+    }
+
+    @Override
+    public void onClientRemoval() {
+        if (getRole() == Role.MAIN && getOwner() instanceof Player owner) {
+            YoyoSession.of(owner).untrackClient(this);
+        }
+        super.onClientRemoval();
     }
 
     public boolean isControlled() {
@@ -288,7 +305,7 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
     }
 
     public boolean represents(ItemStack stack) {
-        return !stack.isEmpty() && getWeapon().getItem() == stack.getItem();
+        return !stack.isEmpty() && ItemStack.matches(getWeapon(), stack);
     }
 
     public @Nullable YoyoItem getYoyoItem() {
@@ -407,13 +424,21 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
 
     /// 加入世界前写入角色和主球 ID，避免客户端首帧将伴随球显示为主球。
     private static @Nullable YoyoEntity spawnCompanion(ServerPlayer owner, YoyoEntity primary, Role role, YoyoEquipment equipment) {
-        YoyoEntity part = create(owner, primary.getWeapon(), equipment);
-        if (part == null) return null;
+        YoyoEntity part = ModEntities.YOYO.get().create(owner.level());
+        YoyoItem item = primary.getYoyoItem();
+        if (part == null || item == null) {
+            return null;
+        }
+        part.setOwner(owner);
+        part.entityData.set(WEAPON, primary.getWeapon().copy());
         part.entityData.set(ROLE, role.ordinal());
         part.entityData.set(PRIMARY_ID, primary.getId());
-        if (role == Role.DUPLICATE && primary.getWeapon().getItem() instanceof YoyoItem item) {
-            part.entityData.set(TOP_SPEED, primary.entityData.get(TOP_SPEED) * item.duplicateSpeedMultiplier());
-        }
+        part.entityData.set(STRING_COLOR, primary.entityData.get(STRING_COLOR));
+        part.entityData.set(COUNTERWEIGHT, primary.entityData.get(COUNTERWEIGHT));
+        float speed = primary.entityData.get(TOP_SPEED);
+        part.entityData.set(TOP_SPEED, role == Role.DUPLICATE ? speed * item.duplicateSpeedMultiplier() : speed);
+        part.maximumRange = primary.maximumRange;
+        part.entityData.set(RANGE, primary.entityData.get(RANGE));
         part.damage = primary.damage;
         part.criticalChance = primary.criticalChance;
         part.knockback = primary.knockback;
@@ -455,7 +480,7 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
                 equipment.counterweight() == 7 ? 0xFFE2E48E : 0xFFFFFFFF, equipment.counterweight());
         yoyo.entityData.set(STRING_COLOR, appearance.stringColor());
         yoyo.entityData.set(COUNTERWEIGHT, appearance.counterweight());
-        yoyo.setDamage(item.attackDamage() * (float) owner.getAttributeValue(LibAttributes.getAttackDamage()));
+        yoyo.setDamage((float) owner.getAttributeValue(LibAttributes.getAttackDamage()));
         yoyo.criticalChance = (float) owner.getAttributeValue(LibAttributes.getCriticalChance()) + item.bonusCriticalChance();
         yoyo.knockback = item.knockback() / 6 + (float) owner.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
         yoyo.setPos(owner.getX(), owner.getY(0.5F), owner.getZ());
@@ -573,7 +598,7 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
         List<Entity> nearby = level().getEntities(this, new AABB(from, to).inflate(radius + getBbWidth() * 0.5), entity -> entity != this);
         if (nearby.isEmpty()) return;
         boolean obstructed = !isDetached() && !isCounterweight() && level().clip(new ClipContext(owner.getEyePosition(), position(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
-        Set<UUID> hitIdentities = new HashSet<>();
+        Set<UUID> hitIdentities = new ObjectOpenHashSet<>();
         for (Entity candidate : nearby) {
             if (!LibEntityUtils.canHit(owner, candidate)) continue;
             AABB targetBox = candidate.getBoundingBox().inflate(radius + getBbWidth() * 0.5);
@@ -690,5 +715,10 @@ public final class YoyoEntity extends Projectile implements GeoEntity, Immunity 
             damageTouchingTargets(serverOwner, item, ItemStack.EMPTY, from, position());
     }
 
-    public enum Role {MAIN, DUPLICATE, COUNTERWEIGHT, SECOND_COUNTERWEIGHT}
+    public enum Role {
+        MAIN,
+        DUPLICATE,
+        COUNTERWEIGHT,
+        SECOND_COUNTERWEIGHT
+    }
 }

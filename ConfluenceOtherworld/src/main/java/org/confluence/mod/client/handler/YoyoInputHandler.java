@@ -4,9 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.mod.client.ModClientConfigs;
-import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.item.yoyo.YoyoItem;
-import org.confluence.mod.mixed.ILocalPlayer;
 import org.confluence.mod.network.c2s.YoyoControlPacketC2S;
 
 /// 将客户端按键状态转换为悠悠球的离散控制动作。
@@ -19,14 +17,18 @@ public final class YoyoInputHandler implements ClientWeaponInputHandler {
 
     private YoyoInputHandler() {}
 
-    /// 方块和实体未消费右键交互时，才会进入物品使用事件。
+    @Override
     public boolean beginUse(LocalPlayer player, ItemStack stack) {
-        if (!(stack.getItem() instanceof YoyoItem) || usesLeftButton(stack) || !canControl(player))
+        if (!(stack.getItem() instanceof YoyoItem) || usesLeftButton(stack) || !ClientWeaponInputManager.canControl(player)) {
             return false;
-        if (button == Button.NONE) press(player, stack, Button.USE);
+        }
+        if (button == Button.NONE) {
+            press(player, stack, Button.USE);
+        }
         return true;
     }
 
+    @Override
     public boolean holdingUse() {
         return button == Button.USE;
     }
@@ -34,21 +36,29 @@ public final class YoyoInputHandler implements ClientWeaponInputHandler {
     @Override
     public void tick(LocalPlayer player, ItemStack stack, boolean attackHeld) {
         boolean left = usesLeftButton(stack);
-        boolean active = stack.getItem() instanceof YoyoItem && canControl(player);
         if (button != Button.NONE) {
-            boolean down = button == Button.ATTACK ? left && attackHeld : !left && Minecraft.getInstance().options.keyUse.isDown();
-            if (active && down && selectedSlot == player.getInventory().selected && ItemStack.isSameItem(sourceStack, stack))
+            boolean valid = selectedSlot == player.getInventory().selected && sourceStack == stack
+                    && (button == Button.ATTACK) == left && ClientWeaponInputManager.canControl(player);
+            if (!valid) {
+                YoyoControlPacketC2S.sendCancel();
+            } else if (left ? attackHeld : Minecraft.getInstance().options.keyUse.isDown()) {
                 return;
-            YoyoControlPacketC2S.sendRelease();
+            } else {
+                YoyoControlPacketC2S.sendRelease();
+            }
             reset();
+            return;
         }
-        if (active && left && attackHeld) press(player, stack, Button.ATTACK);
+        if (left && attackHeld && ClientWeaponInputManager.canControl(player)) {
+            press(player, stack, Button.ATTACK);
+        }
     }
 
     @Override
     public boolean scroll(LocalPlayer player, ItemStack stack, double amount) {
-        if (button == Button.NONE || !(stack.getItem() instanceof YoyoItem) || amount == 0.0)
+        if (button == Button.NONE || !(stack.getItem() instanceof YoyoItem) || amount == 0.0) {
             return false;
+        }
         YoyoControlPacketC2S.sendRangeAdjustment(amount > 0.0 ? 1 : -1);
         return true;
     }
@@ -74,12 +84,6 @@ public final class YoyoInputHandler implements ClientWeaponInputHandler {
         return stack.getItem() instanceof YoyoItem && ModClientConfigs.usesLeftWeaponButton(stack);
     }
 
-    private static boolean canControl(LocalPlayer player) {
-        Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.screen == null && minecraft.isWindowActive() && player.isAlive() && !player.isSpectator()
-                && ILocalPlayer.of(player).confluence$isCanMove() && !player.hasEffect(ModEffects.CURSED.get());
-    }
-
     private void press(LocalPlayer player, ItemStack stack, Button button) {
         this.button = button;
         this.sourceStack = stack;
@@ -87,5 +91,9 @@ public final class YoyoInputHandler implements ClientWeaponInputHandler {
         YoyoControlPacketC2S.sendPress();
     }
 
-    private enum Button {NONE, ATTACK, USE}
+    private enum Button {
+        NONE,
+        ATTACK,
+        USE
+    }
 }

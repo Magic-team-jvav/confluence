@@ -49,11 +49,7 @@ public final class TurbineEnchantment extends Enchantment {
     /// @param player 连枷持有者
     /// @return 附魔等级（0 表示无此附魔）
     public static int getLevel(Player player) {
-        int level = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.FLAIL_TURBINE.get(), player.getMainHandItem());
-        if (level <= 0) {
-            level = EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.FLAIL_TURBINE.get(), player.getOffhandItem());
-        }
-        return level;
+        return EnchantmentHelper.getTagEnchantmentLevel(ModEnchantments.FLAIL_TURBINE.get(), player.getMainHandItem());
     }
 
     /// 根据当前 SPIN tick 数计算涡轮加成倍率。

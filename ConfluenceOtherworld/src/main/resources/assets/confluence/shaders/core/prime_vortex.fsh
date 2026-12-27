@@ -26,7 +26,7 @@ vec2 lensDeflection(vec2 p) {
 }
 
 // 从黑洞中心平面分别向相机和远处积分。远侧采样沿偏折方向前进，近侧按从近到远合成。
-vec4 directDisk(vec2 p, vec3 normal, vec3 diskX, vec3 diskY, float time, vec3 direction) {
+vec4 directDisk(vec2 p, vec3 normal, vec3 diskX, vec3 diskY, float time, vec3 direction, bool emission) {
     const float outerRadius = 4.65;
     const float halfHeight = 0.12;
     bool farSide = direction.z < 0.0;
@@ -45,18 +45,23 @@ vec4 directDisk(vec2 p, vec3 normal, vec3 diskX, vec3 diskY, float time, vec3 di
     if (high <= low) return vec4(0.0);
     vec3 color = vec3(0.0);
     float transmittance = 1.0;
-    float stepSize = (high - low) / 24.0;
+    // 只在实际穿过薄盘的区间积分。按区间长度重新分配步长，减少采样时保持总光程。
+    vec2 orbitOrigin = vec2(dot(origin, diskX), dot(origin, diskY));
+    vec2 orbitSlope = vec2(dot(direction, diskX), dot(direction, diskY));
+    int samples = emission ? 8 : 12;
+    float stepSize = (high - low) / float(samples);
     // 掠视时视线会沿薄盘走得很远，限制累积亮度以保留远端的渐隐。
     float grazing = mix(0.43, 1.0, smoothstep(0.0, 0.26, abs(normal.z)));
-    for (int i = 0; i < 24; ++i) {
+    for (int i = 0; i < samples; ++i) {
         float travel = (float(i) + 0.5) * stepSize;
-        vec3 samplePos = origin + direction * (farSide ? low + travel : high - travel);
-        float height = dot(samplePos, normal);
-        vec2 orbit = vec2(dot(samplePos, diskX), dot(samplePos, diskY));
+        float d = farSide ? low + travel : high - travel;
+        float height = planeOffset + d * slope;
+        vec2 orbit = orbitOrigin + d * orbitSlope;
         float radius = length(orbit);
         float edge = smoothstep(0.44, 0.61, radius) * (1.0 - smoothstep(1.25, outerRadius, radius));
         // 内盘的远侧已由弯曲光线积分，交界处平滑过渡，避免叠画。
         if (farSide) edge *= smoothstep(0.85, 1.51, radius);
+        if (edge <= 0.0) continue;
         float phase = atan(orbit.y, orbit.x) - time + 1.8 * log(1.0 + radius);
         vec2 flow = vec2(cos(phase), sin(phase));
         float ripple = noise(flow * 5.0 + radius * 4.0);
@@ -75,6 +80,7 @@ vec4 directDisk(vec2 p, vec3 normal, vec3 diskX, vec3 diskY, float time, vec3 di
                        1.0 - smoothstep(0.8, 4.0, radius));
         color += transmittance * opacity * gas;
         transmittance *= 1.0 - opacity;
+        if (transmittance < 0.002) break;
     }
     return vec4(color, 1.0 - transmittance);
 }
@@ -157,19 +163,27 @@ void main() {
     for (int i = 0; i < 56 && core < 1.0 && r < 1.62; ++i) {
         float distance2 = dot(pos, pos);
         if (distance2 < 0.035 || pos.z < -2.5) break;
-        float stepSize = clamp(sqrt(distance2) * 0.12, 0.025, 0.28);
-        vec3 lateral = pos - ray * dot(pos, ray);
-        ray = normalize(ray - lateral * (0.36 * stepSize / (distance2 * sqrt(distance2))));
-        vec3 next = pos + ray * stepSize;
-        float a = dot(pos, normal), b = dot(next, normal);
+        float projection = dot(pos, ray);
+        // 光线离开内盘外缘并继续向外时，后续采样的密度都为零。
+        if (projection >= 0.0 && distance2 >= 1.51 * 1.51) break;
+        float distanceToCore = sqrt(distance2);
+        float stepSize = clamp(distanceToCore * 0.12, 0.025, 0.28);
+        vec3 lateral = pos - ray * projection;
+        ray = normalize(ray - lateral * (0.36 * stepSize / (distance2 * distanceToCore)));
+        vec3 start = pos;
+        pos += ray * stepSize;
+        // 远侧盘只在 z < 0.05 发光，前半程保留偏折，不计算尘带噪声。
+        if (min(start.z, pos.z) >= 0.05) continue;
+        float a = dot(start, normal), b = dot(pos, normal);
         float thickness = 0.065;
         if (min(a, b) < thickness && max(a, b) > -thickness) {
             float slope = abs(a - b);
             float inside = slope < 0.00001 ? 1.0 : clamp((min(max(a, b), thickness) - max(min(a, b), -thickness)) / slope, 0.0, 1.0);
-            vec3 hit = mix(pos, next, slope < 0.00001 ? 0.5 : clamp(a / (a - b), 0.0, 1.0));
+            vec3 hit = mix(start, pos, slope < 0.00001 ? 0.5 : clamp(a / (a - b), 0.0, 1.0));
             float radius = length(hit);
             float density = smoothstep(0.49, 0.62, radius) * (1.0 - smoothstep(0.70, 1.51, radius));
             density *= (1.0 - smoothstep(-0.26, 0.05, hit.z)) * (1.0 - smoothstep(1.35, 1.62, r));
+            if (density <= 0.0) continue;
             vec3 tangent = normalize(cross(normal, hit));
             float approaching = dot(-ray, tangent);
             float boost = 1.0 + 0.45 * approaching / sqrt(max(radius, 0.49));
@@ -182,18 +196,17 @@ void main() {
             radiance += transmission * band * boost * mix(vec3(0.97, 0.65, 0.38), vec3(1.0, 0.95, 0.85), band);
             transmission *= 1.0 - band;
         }
-        pos = next;
     }
     // 近侧尘带盖在远侧弧像上。核心遮挡背后的盘面，只让前景尘气跨过。
     vec2 deflection = lensDeflection(diskPosition) * gravity;
     float diskScale = 1.0 - 0.72 * infall;
     vec2 diskSample = diskPosition / diskScale;
     if (core < 1.0) {
-        vec4 farDisk = directDisk(diskSample, normal, diskX, diskY, t, normalize(vec3(-deflection, -1.0)));
+        vec4 farDisk = directDisk(diskSample, normal, diskX, diskY, t, normalize(vec3(-deflection, -1.0)), emissionPass);
         radiance += transmission * farDisk.rgb;
         transmission *= 1.0 - farDisk.a;
     }
-    vec4 foreground = directDisk(diskSample, normal, diskX, diskY, t, vec3(0.0, 0.0, 1.0));
+    vec4 foreground = directDisk(diskSample, normal, diskX, diskY, t, vec3(0.0, 0.0, 1.0), emissionPass);
     radiance = foreground.rgb + (1.0 - foreground.a) * radiance * (1.0 - core);
     transmission *= 1.0 - foreground.a;
     float ring = 0.25 * growth * exp(-abs(r - horizon) / max(blur, 0.006));

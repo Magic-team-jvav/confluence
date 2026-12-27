@@ -12,14 +12,10 @@ import net.minecraft.world.item.ItemStack;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.handler.ClientNPCDialogs;
 import org.confluence.mod.common.entity.npc.BaseNPC;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.init.entity.NpcEntities;
 
-/// 渔夫对话界面 —— 任务按钮 + 对话按钮，无交易。
-/// 三个状态: COMPLETED(今日已完成) / NO_QUEST(无可用任务) / SHOW_HINT(展示任务鱼提示)
-/// CAN_SUBMIT 状态不经过此界面，AnglerNPC 直接处理。
 public class AnglerDialogScreen extends NPCDialogScreen {
-    public enum State {COMPLETED, NO_QUEST, SHOW_HINT, WAKE_UP, TURNED_IN}
-
     /// 透明字形为任务鱼物品图标预留行内宽度，使其参与台词换行。
     private static final ResourceLocation QUEST_ICON_FONT = Confluence.asResource("quest_fish_icon");
     private static final char QUEST_ICON_PLACEHOLDER = '\uE000';
@@ -43,6 +39,14 @@ public class AnglerDialogScreen extends NPCDialogScreen {
                 .withStyle(style -> style.withColor(QUEST_COUNT_COLOR));
     }
 
+    public static void open(
+            int entityId, NPCMood mood, State state, Item questFish, String levelName, int questCount, Component catchConditions
+    ) {
+        AnglerDialogScreen screen = new AnglerDialogScreen(entityId, state, questFish, levelName, questCount, catchConditions);
+        screen.mood = mood;
+        Minecraft.getInstance().setScreen(screen);
+    }
+
     @Override
     protected void init() {
         if (minecraft == null || minecraft.level == null) return;
@@ -57,14 +61,30 @@ public class AnglerDialogScreen extends NPCDialogScreen {
 
     @Override
     protected void selectDialog(BaseNPC npc) {
-        String key = ClientNPCDialogs.getRandomDialogKey(npc, false, false, 0);
+        String key = ClientNPCDialogs.getRandomDialogKey(npc, mood, false, false, 0);
         if (key != null) dialogText = Component.translatable(key, levelName);
+    }
+
+    @Override
+    protected Component headerStatus() {
+        return questCountText;
+    }
+
+    @Override
+    protected void renderDialogLine(GuiGraphics graphics, FormattedCharSequence line, int x, int y) {
+        super.renderDialogLine(graphics, line, x, y);
+        FormattedCharSequence beforeIcon = sink -> line.accept((index, style, codePoint) ->
+                (codePoint != QUEST_ICON_PLACEHOLDER || !QUEST_ICON_FONT.equals(style.getFont()))
+                        && sink.accept(index, style, codePoint));
+        if (!beforeIcon.accept((index, style, codePoint) -> true)) {
+            graphics.renderFakeItem(questFish, x + font.width(beforeIcon), y + QUEST_ICON_Y_OFFSET);
+        }
     }
 
     private void showQuestText(BaseNPC npc, boolean opening) {
         String prefix = anglerDialogPrefix(npc);
         boolean female = npc.getType() == NpcEntities.FEMALE_ANGLER.get();
-        dialogText = switch (state) {
+        this.dialogText = switch (state) {
             case COMPLETED ->
                     female ? variedText(npc, prefix, "task_finished", 6) : Component.translatable(prefix + ".completed");
             case NO_QUEST -> Component.translatable(prefix + ".no_quest");
@@ -87,11 +107,6 @@ public class AnglerDialogScreen extends NPCDialogScreen {
         return Component.empty().append(fish).append("\n").append(catchConditions);
     }
 
-    @Override
-    protected Component headerStatus() {
-        return questCountText;
-    }
-
     /// 两种渔夫共用任务界面，但人物语气使用各自的翻译前缀。
     private static String anglerDialogPrefix(BaseNPC npc) {
         return npc.getType() == NpcEntities.FEMALE_ANGLER.get()
@@ -99,18 +114,11 @@ public class AnglerDialogScreen extends NPCDialogScreen {
                 : "dialogs.confluence.angler";
     }
 
-    @Override
-    protected void renderDialogLine(GuiGraphics graphics, FormattedCharSequence line, int x, int y) {
-        super.renderDialogLine(graphics, line, x, y);
-        FormattedCharSequence beforeIcon = sink -> line.accept((index, style, codePoint) ->
-                (codePoint != QUEST_ICON_PLACEHOLDER || !QUEST_ICON_FONT.equals(style.getFont()))
-                        && sink.accept(index, style, codePoint));
-        if (!beforeIcon.accept((index, style, codePoint) -> true)) {
-            graphics.renderFakeItem(questFish, x + font.width(beforeIcon), y + QUEST_ICON_Y_OFFSET);
-        }
-    }
-
-    public static void open(int entityId, State state, Item questFish, String levelName, int questCount, Component catchConditions) {
-        Minecraft.getInstance().setScreen(new AnglerDialogScreen(entityId, state, questFish, levelName, questCount, catchConditions));
+    public enum State {
+        COMPLETED,
+        NO_QUEST,
+        SHOW_HINT,
+        WAKE_UP,
+        TURNED_IN
     }
 }

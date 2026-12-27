@@ -1,17 +1,12 @@
 package org.confluence.mod.common.item.flail;
 
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.jetbrains.annotations.NotNull;
 
-/// 猪鲨链球物品。
-/// 右键：先切换 SPIN/投射模式，再根据新模式创建/推进连枷状态机。
+/// 空闲时用副动作切换旋转与直接投出，主动作由链球控制器处理。
 public class FlaironItem extends BaseFlailItem {
     private static final String TAG_PROJECTILE_MODE = "confluence:flairon_projectile";
 
@@ -20,25 +15,18 @@ public class FlaironItem extends BaseFlailItem {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player,
-                                                            @NotNull InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide()) return InteractionResultHolder.consume(stack);
+    public boolean canSwitchMode() {
+        return true;
+    }
 
-        if (findExistingFlail(player) == null) {
-            boolean current = isProjectileMode(stack);
-            setProjectileMode(stack, !current);
-        }
-        return InteractionResultHolder.consume(stack);
+    @Override
+    public void switchMode(ItemStack stack) {
+        setProjectileMode(stack, !isProjectileMode(stack));
     }
 
     @Override
     public boolean isProjectileMode(ItemStack stack) {
-        return stack.getOrCreateTag().getBoolean(TAG_PROJECTILE_MODE);
-    }
-
-    private void setProjectileMode(ItemStack stack, boolean mode) {
-        stack.getOrCreateTag().putBoolean(TAG_PROJECTILE_MODE, mode);
+        return stack.hasTag() && stack.getTag().getBoolean(TAG_PROJECTILE_MODE);
     }
 
     @Override
@@ -49,5 +37,9 @@ public class FlaironItem extends BaseFlailItem {
     @Override
     protected EntityType<?> getFlailEntityType(Parameters parameters) {
         return ModEntities.FLAIRON_FLAIL.get();
+    }
+
+    private void setProjectileMode(ItemStack stack, boolean mode) {
+        stack.getOrCreateTag().putBoolean(TAG_PROJECTILE_MODE, mode);
     }
 }

@@ -62,19 +62,21 @@ public abstract class BaseYoyoProjectile extends Projectile implements Immunity 
         Entity owner = source.getOwner();
         if (owner == null) return;
         Entity nearest = LibEntityUtils.nearest(
-                targeting().hitTargets(source.level(), source, owner, source.getBoundingBox().inflate(targetRange), candidate -> true),
-                candidate -> LibEntityUtils.encounterOwner(candidate) != excluded
-                        && (!requiresLineOfSight() || LibEntityUtils.hasProjectileLineOfSight(source, candidate))
-                        && source.distanceToSqr(candidate) < targetRange * targetRange,
-                Comparator.comparingDouble(source::distanceToSqr));
+                targeting().hitTargets(source.level(), source, owner, source.getBoundingBox().inflate(targetRange),
+                        candidate -> LibEntityUtils.encounterOwner(candidate) != excluded),
+                candidate -> source.distanceToSqr(candidate) < targetRange * targetRange
+                        && (!requiresLineOfSight() || LibEntityUtils.hasProjectileLineOfSight(source, candidate)),
+                Comparator.comparingDouble(source::distanceToSqr)
+        );
         Vec3 direction;
-        if (nearest != null)
+        if (nearest != null) {
             direction = nearest.getBoundingBox().getCenter().subtract(source.position());
-        else if (fallsBackToExcludedTarget()
-                && targeting().canKeep(owner, excluded))
+        } else if (fallsBackToExcludedTarget() && targeting().canKeep(owner, excluded)) {
             direction = excluded.getBoundingBox().getCenter().subtract(source.position());
-        else
-            direction = new Vec3(source.getRandom1211().nextGaussian(), source.getRandom1211().nextGaussian(), source.getRandom1211().nextGaussian());
+        } else {
+            var random = source.getRandom1211();
+            direction = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian());
+        }
         shoot(source, direction, excluded, damageMultiplier, speed);
     }
 

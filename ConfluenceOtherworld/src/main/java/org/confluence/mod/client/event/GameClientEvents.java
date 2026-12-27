@@ -79,6 +79,7 @@ import org.confluence.mod.client.handler.*;
 import org.confluence.mod.client.handler.bestiary.ClientBestiary;
 import org.confluence.mod.client.handler.soulcerer.ClientSoulHandler;
 import org.confluence.mod.client.info.InfoRenderDispatcher;
+import org.confluence.mod.client.renderer.block.MuralPlacementPreviewRenderer;
 import org.confluence.mod.client.renderer.entity.*;
 import org.confluence.mod.client.renderer.entity.bullet.BulletVfxManager;
 import org.confluence.mod.client.renderer.item.*;
@@ -185,7 +186,6 @@ public final class GameClientEvents {
             SwordProjectileInputHandler.handle(player, attackHeld);
             LeftClickItemHandler.tick(minecraft, player, attackHeld);
             ClientWeaponInputManager.tick(player);
-            FlailHandler.handle(player, attackHeld);
             if (minecraft.level != null) HouseOcclusion.tick(minecraft.level);
             ClientBiomeEffectSystem.tick(player);
             DukeFishronSkyRenderer.tick(player);
@@ -247,7 +247,6 @@ public final class GameClientEvents {
     @PortSubscribeEvent
     private static void clientPlayerNetwork$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientUtils.clearClientWorldReferences();
-        FlailHandler.reset();
         CrystalAssassinDashHandler.reset();
         LeftClickItemHandler.reset();
         ClientNPCDialogs.clear();
@@ -285,7 +284,7 @@ public final class GameClientEvents {
 
         if (event.getHand() == InteractionHand.MAIN_HAND) {
             ItemStack stack = player.getMainHandItem();
-            if (event.isUseItem() && YoyoInputHandler.INSTANCE.holdingUse()) {
+            if (event.isUseItem() && ClientWeaponInputManager.holdingUse()) {
                 event.setCanceled(true);
                 event.setSwingHand(false);
                 return;
@@ -457,6 +456,7 @@ public final class GameClientEvents {
             LucyTheAxeDialogRenderer.renderInWorld(minecraft, poseStack);
             HouseSelectionScreen.renderWorld(minecraft, event.getCamera(), event.getProjectionMatrix(),
                     poseStack.last().pose(), poseStack, partialTick);
+            MuralPlacementPreviewRenderer.render(minecraft, player, event);
             VoidSeaRenderer.render(event, minecraft, player);
 
             LivingEntity target = player.getData(ModAttachmentTypes.SUMMON_MARK_DATA).getMarkTarget();
@@ -609,7 +609,7 @@ public final class GameClientEvents {
         if (ClientWeaponInputManager.blocksUse(event.getItemStack())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
-        } else if (event.getEntity() instanceof LocalPlayer player && YoyoInputHandler.INSTANCE.beginUse(player, event.getItemStack())) {
+        } else if (event.getEntity() instanceof LocalPlayer player && ClientWeaponInputManager.beginUse(player, event.getItemStack())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
         }

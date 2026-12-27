@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.monster.ArmoredBones;
@@ -15,34 +16,29 @@ import org.jetbrains.annotations.Nullable;
 
 /// 复用链锤的运动和回收阶段，命中结算由骷髅自身的近战攻击处理。
 public final class SkeletonFlailEntity extends BaseFlailEntity {
+    public static final int PHASE_HELD = 4;
     private static final Parameters MACE = Parameters.MACE.get();
     private static final Parameters PARAMETERS = new Parameters(
-            MACE.damageFactor(), MACE.spinRadius(), MACE.spinSpeed(), MACE.throwSpeed(), MACE.maxDistance(),
-            MACE.retractSpeed(), MACE.gravity(), MACE.cooldown(), MACE.bounceFactor(), MACE.maxBounces(),
+            MACE.baseDamage(), MACE.spinRadius(), MACE.spinSpeed(), MACE.throwSpeed(), MACE.maxDistance(),
+            MACE.retractSpeed(), MACE.gravity(), MACE.cooldown(), MACE.bounceFactor(),
             MACE.soundEvent(), ModEntities.SKELETON_FLAIL.getId(),
             Confluence.asResource("textures/entity/projectile/rusty_armored_bones_flail.png"),
             Confluence.asResource("textures/entity/projectile/rusty_armored_bones_flail_chain.png"), MACE.behavior());
 
-    public static final int PHASE_HELD = 4;
     private boolean hit;
     private long readyAt;
-
-    public static float reach() {
-        return PARAMETERS.maxDistance();
-    }
 
     public SkeletonFlailEntity(EntityType<? extends SkeletonFlailEntity> type, Level level) {
         super(type, level);
     }
 
-    @Override
-    public Parameters parameters() {
-        return PARAMETERS;
+    public static float reach() {
+        return PARAMETERS.maxDistance();
     }
 
     @Override
-    protected boolean validOwner(Entity owner) {
-        return owner instanceof ArmoredBones skeleton && skeleton.isAlive() && skeleton.activeFlail() == this;
+    public Parameters parameters() {
+        return PARAMETERS;
     }
 
     @Override
@@ -66,39 +62,9 @@ public final class SkeletonFlailEntity extends BaseFlailEntity {
     }
 
     public void beginSpin() {
-        hit = false;
-        spinAngle = 0;
+        this.hit = false;
+        this.spinAngle = 0;
         setPhase(PHASE_SPIN);
-    }
-
-    @Override
-    protected double spinRadius(Parameters parameters) {
-        return parameters.spinRadius() * Math.min(1.0, getSpinTickCounter() / (double) ArmoredBones.RAISE_TICKS);
-    }
-
-    @Override
-    protected void tickMotion(LivingEntity wielder, Parameters parameters, int phase) {
-        if (phase == PHASE_HELD) {
-            spinAngle = 0;
-            followHand(wielder);
-        } else {
-            super.tickMotion(wielder, parameters, phase);
-        }
-    }
-
-    private void followHand(LivingEntity wielder) {
-        noPhysics = true;
-        setNoGravity(true);
-        setDeltaMovement(Vec3.ZERO);
-        setPos(handPosition(wielder, 1, null).add(0, -0.35 * wielder.getScale() - getBbHeight() / 2, 0));
-    }
-
-    @Override
-    protected void finishRetraction(LivingEntity wielder) {
-        setPhase(PHASE_HELD);
-        followHand(wielder);
-        readyAt = level().getGameTime() + PARAMETERS.cooldown();
-        ((ArmoredBones) wielder).setAggressive(false);
     }
 
     public void throwAt(LivingEntity target) {
@@ -109,17 +75,56 @@ public final class SkeletonFlailEntity extends BaseFlailEntity {
     }
 
     @Override
+    protected boolean validOwner(Entity owner) {
+        return owner instanceof ArmoredBones skeleton && skeleton.isAlive() && skeleton.activeFlail() == this;
+    }
+
+    @Override
+    protected double spinRadius(Parameters parameters) {
+        return parameters.spinRadius() * Math.min(1.0, getSpinTickCounter() / (double) ArmoredBones.RAISE_TICKS);
+    }
+
+    @Override
+    protected @Nullable BlockHitResult tickMotion(LivingEntity wielder, Parameters parameters, int phase) {
+        if (phase == PHASE_HELD) {
+            this.spinAngle = 0;
+            followHand(wielder);
+            return null;
+        }
+        return super.tickMotion(wielder, parameters, phase);
+    }
+
+    @Override
+    protected void finishRetraction(LivingEntity wielder) {
+        setPhase(PHASE_HELD);
+        followHand(wielder);
+        this.readyAt = level().getGameTime() + PARAMETERS.cooldown();
+        ((ArmoredBones) wielder).setAggressive(false);
+    }
+
+    @Override
     protected void checkMobHit(Mob owner) {
-        if (hit || getPhase() == PHASE_HELD || getPhase() == PHASE_RETRACT || isRemoved()) return;
+        if (hit || getPhase() == PHASE_HELD || getPhase() == PHASE_RETRACT || isRemoved()) {
+            return;
+        }
         LivingEntity target = owner.getTarget();
-        if (target == null || !owner.canAttack(target) || !owner.hasLineOfSight(target)) return;
+        if (target == null || !owner.canAttack(target) || !owner.hasLineOfSight(target)) {
+            return;
+        }
         Vec3 center = getBoundingBox().getCenter();
         Vec3 previous = new Vec3(xo, yo + getBbHeight() / 2, zo);
         var bounds = target.getBoundingBox().inflate(getBbWidth() / 2);
         if (bounds.contains(center) || bounds.clip(previous, center).isPresent()) {
-            hit = true;
+            this.hit = true;
             owner.doHurtTarget(target);
             forceRetract();
         }
+    }
+
+    private void followHand(LivingEntity wielder) {
+        noPhysics = true;
+        setNoGravity(true);
+        setDeltaMovement(Vec3.ZERO);
+        setPos(handPosition(wielder, 1, null).add(0, -0.35 * wielder.getScale() - getBbHeight() / 2, 0));
     }
 }

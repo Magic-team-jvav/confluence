@@ -22,6 +22,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -582,12 +583,30 @@ public class DungeonStructure extends Structure {
     }
 
     public static boolean iterateDungeon(ServerLevel level, ChunkPos chunkPos, Predicate<StructureStart> consumer) {
+        return iterateDungeon(level, chunkPos, false, consumer);
+    }
+
+    /// 交谈时只查询已加载的地牢房间，不能因一次环境判断加载结构起始区块。
+    public static boolean isInLoadedRoom(ServerLevel level, BlockPos pos) {
+        return iterateDungeon(level, new ChunkPos(pos), true, start -> start.getPieces().stream()
+                .anyMatch(piece -> piece.getBoundingBox().isInside(pos)));
+    }
+
+    private static boolean iterateDungeon(ServerLevel level, ChunkPos chunkPos, boolean loadedOnly, Predicate<StructureStart> consumer) {
         Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ModStructures.Keys.DUNGEON);
         if (structure == null) return false;
-        LongSet structureRefs = level.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_REFERENCES).getReferencesForStructure(structure);
+        ChunkAccess chunk = loadedOnly
+                ? LibUtils.getChunkIfLoaded(level, chunkPos)
+                : level.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_REFERENCES);
+        if (chunk == null) return false;
+        LongSet structureRefs = chunk.getReferencesForStructure(structure);
         for (long packed : structureRefs) {
             SectionPos sectionPos = SectionPos.of(ChunkPos.getX(packed), level.getMinSection(), ChunkPos.getZ(packed));
-            StructureStart structureStart = level.structureManager().getStartForStructure(sectionPos, structure, level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_STARTS));
+            ChunkAccess origin = loadedOnly
+                    ? LibUtils.getChunkIfLoaded(level, sectionPos.x(), sectionPos.z())
+                    : level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_STARTS);
+            if (origin == null) continue;
+            StructureStart structureStart = level.structureManager().getStartForStructure(sectionPos, structure, origin);
             if (structureStart == null || !structureStart.isValid()) continue;
             if (consumer.test(structureStart)) return true;
         }

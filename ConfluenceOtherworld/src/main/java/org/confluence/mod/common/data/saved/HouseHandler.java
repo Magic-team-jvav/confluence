@@ -3,6 +3,8 @@ package org.confluence.mod.common.data.saved;
 import PortLib.extensions.com.mojang.serialization.DataResult.PortDataResultExtension;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
@@ -18,7 +20,10 @@ import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.house.House;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 public enum HouseHandler implements IGlobalData {
     INSTANCE;
@@ -29,8 +34,8 @@ public enum HouseHandler implements IGlobalData {
                     "houses", LibCodecUtils.notStringKeyMap(
                             "uuid", UUIDUtil.CODEC, "house", House.CODEC)));
 
-    private Map<ResourceKey<Level>, Map<NPCSpawner.Region, Map<UUID, House>>> data = new Object2ObjectOpenHashMap<>();
-    private final Set<UUID> townPets = new HashSet<>();
+    private final Set<UUID> townPets = new ObjectOpenHashSet<>();
+    private Map<ResourceKey<Level>, Map<NPCSpawner.Region, Map<UUID, House>>> data = new Reference2ObjectOpenHashMap<>();
 
     public Map<NPCSpawner.Region, Map<UUID, House>> getOrCreateRegions(ResourceKey<Level> dimension) {
         return data.computeIfAbsent(dimension, d -> new Object2ObjectOpenHashMap<>());
@@ -40,15 +45,16 @@ public enum HouseHandler implements IGlobalData {
         return getOrCreateRegions(dimension).computeIfAbsent(region, r -> new Object2ObjectOpenHashMap<>());
     }
 
-    /// 按房屋中心统计附近实际存活的入住者，不把整个 256 格 region 当成同一个小镇。
-    public int countNearbyResidents(ServerLevel level, BlockPos pos, int horizontalRadius, int verticalRadius) {
-        var regions = data.get(level.dimension());
-        if (regions == null) return 0;
+    /// 查询同维度内的有效住宅中心，水平和垂直半径单位为格。按住户 UUID 去重，排除同屋宠物，不加载区块。
+    public Map<UUID, BlockPos> nearbyResidentHomes(ResourceKey<Level> dimension, BlockPos pos, int horizontalRadius, int verticalRadius) {
+        Map<UUID, BlockPos> homes = new Object2ObjectOpenHashMap<>();
+        var regions = data.get(dimension);
+        if (regions == null) return homes;
+
         NPCSpawner.Region first = new NPCSpawner.Region(pos.offset(-horizontalRadius, 0, -horizontalRadius));
         NPCSpawner.Region last = new NPCSpawner.Region(pos.offset(horizontalRadius, 0, horizontalRadius));
-        int count = 0;
-        for (int x = first.x(); x <= last.x(); x += 16) {
-            for (int z = first.z(); z <= last.z(); z += 16) {
+        for (int x = first.x(); x <= last.x(); x += NPCSpawner.Region.SIZE_IN_CHUNKS) {
+            for (int z = first.z(); z <= last.z(); z += NPCSpawner.Region.SIZE_IN_CHUNKS) {
                 var houses = regions.get(new NPCSpawner.Region(x, z));
                 if (houses == null) continue;
                 for (var entry : houses.entrySet()) {
@@ -58,10 +64,21 @@ public enum HouseHandler implements IGlobalData {
                     if (Math.abs(center.getY() - pos.getY()) > verticalRadius) continue;
                     long dx = center.getX() - pos.getX();
                     long dz = center.getZ() - pos.getZ();
-                    if (dx * dx + dz * dz > (long) horizontalRadius * horizontalRadius) continue;
-                    if (level.getEntity(entry.getKey()) instanceof BaseNPC npc && npc.isAlive())
-                        count++;
+                    if (dx * dx + dz * dz <= (long) horizontalRadius * horizontalRadius) {
+                        homes.put(entry.getKey(), center);
+                    }
                 }
+            }
+        }
+        return homes;
+    }
+
+    /// 城镇检测只统计当前加载且存活的住户，心情另按住宅间的三维距离判定。
+    public int countNearbyResidents(ServerLevel level, BlockPos pos, int horizontalRadius, int verticalRadius) {
+        int count = 0;
+        for (UUID id : nearbyResidentHomes(level.dimension(), pos, horizontalRadius, verticalRadius).keySet()) {
+            if (level.getEntity(id) instanceof BaseNPC npc && npc.isAlive()) {
+                count++;
             }
         }
         return count;
@@ -142,26 +159,26 @@ public enum HouseHandler implements IGlobalData {
         if (regions == null) return false;
         for (Map<UUID, House> houses : regions.values()) {
             for (Map.Entry<UUID, House> entry : houses.entrySet()) {
-                if (!entry.getKey().equals(uuid) && townPets.contains(entry.getKey()) == townPet && intersects(candidate, entry.getValue()))
+                if (
+                        !entry.getKey().equals(uuid)
+                                && townPets.contains(entry.getKey()) == townPet
+                                && intersects(candidate, entry.getValue())
+                ) {
                     return true;
+                }
             }
         }
         return false;
     }
 
-    private static boolean intersects(House first, House second) {
-        return first.min().getX() <= second.max().getX() && first.max().getX() >= second.min().getX()
-                && first.min().getY() <= second.max().getY() && first.max().getY() >= second.min().getY()
-                && first.min().getZ() <= second.max().getZ() && first.max().getZ() >= second.min().getZ();
-    }
-
     @Override
     public void decode(CompoundTag tag) {
         townPets.clear();
-        if (tag.contains("townPets"))
+        if (tag.contains("townPets")) {
             UUIDUtil.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get("townPets")).result().ifPresent(townPets::addAll);
+        }
         PortDataResultExtension.ifSuccess(DATA_CODEC.parse(NbtOps.INSTANCE, tag.get("data")), decoded -> {
-            Object2ObjectOpenHashMap<ResourceKey<Level>, Map<NPCSpawner.Region, Map<UUID, House>>> mutableData = new Object2ObjectOpenHashMap<>();
+            var mutableData = new Reference2ObjectOpenHashMap<ResourceKey<Level>, Map<NPCSpawner.Region, Map<UUID, House>>>();
             decoded.forEach((dimension, regions) -> {
                 Object2ObjectOpenHashMap<NPCSpawner.Region, Map<UUID, House>> mutableRegions = new Object2ObjectOpenHashMap<>();
                 regions.forEach((region, houses) -> mutableRegions.put(region, new Object2ObjectOpenHashMap<>(houses)));
@@ -189,5 +206,11 @@ public enum HouseHandler implements IGlobalData {
     public void clear() {
         data.clear();
         townPets.clear();
+    }
+
+    private static boolean intersects(House first, House second) {
+        return first.min().getX() <= second.max().getX() && first.max().getX() >= second.min().getX()
+                && first.min().getY() <= second.max().getY() && first.max().getY() >= second.min().getY()
+                && first.min().getZ() <= second.max().getZ() && first.max().getZ() >= second.min().getZ();
     }
 }

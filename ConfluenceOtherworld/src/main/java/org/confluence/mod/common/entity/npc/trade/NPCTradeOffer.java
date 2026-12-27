@@ -46,8 +46,9 @@ public record NPCTradeOffer(ItemStack stack, List<ItemStack> costs, TradeConditi
     }
 
     public boolean sameGoods(NPCTradeOffer other) {
-        if (!ItemStack.matches(stack, other.stack) || costs.size() != other.costs.size())
+        if (!ItemStack.matches(stack, other.stack) || costs.size() != other.costs.size()) {
             return false;
+        }
         for (int i = 0; i < costs.size(); i++) {
             if (!ItemStack.matches(costs.get(i), other.costs.get(i))) return false;
         }

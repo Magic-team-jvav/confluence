@@ -11,10 +11,12 @@ import net.minecraft.world.item.Item;
 import org.confluence.lib.network.IPacketS2C;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.gui.npc.AnglerDialogScreen;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 
 /// 同步渔夫任务阶段。成功交付和当天已完成使用不同的对话。
 public record OpenAnglerDialogPacketS2C(
         int entityId,
+        NPCMood mood,
         byte state,
         Item questFish,
         String levelName,
@@ -29,18 +31,11 @@ public record OpenAnglerDialogPacketS2C(
 
     public static final Type<OpenAnglerDialogPacketS2C> TYPE = Confluence.createType("open_angler_dialog");
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenAnglerDialogPacketS2C> STREAM_CODEC =
-            StreamCodec.composite(
-                    ByteBufCodecs.VAR_INT, OpenAnglerDialogPacketS2C::entityId,
-                    ByteBufCodecs.BYTE, OpenAnglerDialogPacketS2C::state,
-                    ByteBufCodecs.registry(Registries.ITEM), OpenAnglerDialogPacketS2C::questFish,
-                    ByteBufCodecs.STRING_UTF8, OpenAnglerDialogPacketS2C::levelName,
-                    ByteBufCodecs.VAR_INT, OpenAnglerDialogPacketS2C::questCount,
-                    ComponentSerialization.STREAM_CODEC, OpenAnglerDialogPacketS2C::catchConditions,
-                    OpenAnglerDialogPacketS2C::new
-            );
+            StreamCodec.ofMember(OpenAnglerDialogPacketS2C::write, OpenAnglerDialogPacketS2C::read);
+    private static final StreamCodec<RegistryFriendlyByteBuf, Item> ITEM_CODEC = ByteBufCodecs.registry(Registries.ITEM);
 
-    public OpenAnglerDialogPacketS2C(int entityId, byte state, Item questFish, String levelName, int questCount) {
-        this(entityId, state, questFish, levelName, questCount, Component.empty());
+    public OpenAnglerDialogPacketS2C(int entityId, NPCMood mood, byte state, Item questFish, String levelName, int questCount) {
+        this(entityId, mood, state, questFish, levelName, questCount, Component.empty());
     }
 
     @Override
@@ -52,11 +47,28 @@ public record OpenAnglerDialogPacketS2C(
             case TURNED_IN -> AnglerDialogScreen.State.TURNED_IN;
             default -> AnglerDialogScreen.State.SHOW_HINT;
         };
-        AnglerDialogScreen.open(entityId, s, questFish, levelName, questCount, catchConditions);
+        AnglerDialogScreen.open(entityId, mood, s, questFish, levelName, questCount, catchConditions);
     }
 
     @Override
     public Type<OpenAnglerDialogPacketS2C> type() {
         return TYPE;
+    }
+
+    private void write(RegistryFriendlyByteBuf buffer) {
+        buffer.writeVarInt(entityId);
+        NPCMood.STREAM_CODEC.encode(buffer, mood);
+        buffer.writeByte(state);
+        ITEM_CODEC.encode(buffer, questFish);
+        buffer.writeUtf(levelName);
+        buffer.writeVarInt(questCount);
+        ComponentSerialization.STREAM_CODEC.encode(buffer, catchConditions);
+    }
+
+    private static OpenAnglerDialogPacketS2C read(RegistryFriendlyByteBuf buffer) {
+        return new OpenAnglerDialogPacketS2C(
+                buffer.readVarInt(), NPCMood.STREAM_CODEC.decode(buffer), buffer.readByte(), ITEM_CODEC.decode(buffer),
+                buffer.readUtf(), buffer.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buffer)
+        );
     }
 }

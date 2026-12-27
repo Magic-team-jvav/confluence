@@ -5,7 +5,7 @@ import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.confluence.mod.common.entity.npc.NurseNPC;
 
-/// 服务端计算护士治疗费用后、扣款前触发。取消会跳过扣款、恢复生命和清除减益。
+/// 服务端计算护士治疗费用后、扣款前触发，初始价格已包含饰品和心情修正。取消会跳过扣款、恢复生命和清除减益。
 public final class NurseTreatmentEvent extends PlayerEvent implements ICancellableEvent {
     private final NurseNPC nurse;
     private long cost;

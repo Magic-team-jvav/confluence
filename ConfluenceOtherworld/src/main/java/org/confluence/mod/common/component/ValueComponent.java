@@ -59,7 +59,7 @@ public record ValueComponent(int value) implements DataComponentType<ValueCompon
         return getValue(itemStack, defaultValue, false);
     }
 
-    ///
+    /// 整组物品的基础币值，按长整型计算以避免堆叠数量导致溢出。
     public static long getValueLong(ItemStack stack, int defaultValue, boolean prototype) {
         DataComponentType<ValueComponent> type = ModDataComponentTypes.VALUE.get();
         ValueComponent value = prototype ? stack.getPrototype().get(type) : stack.get(type);
@@ -72,6 +72,12 @@ public record ValueComponent(int value) implements DataComponentType<ValueCompon
 
     public static long getValueLong(ItemStack itemStack, int defaultValue) {
         return getValueLong(itemStack, defaultValue, false);
+    }
+
+    /// 用整数结算整组铜币，拆分商和余数以避免中间乘积溢出及浮点误差。
+    public static long scalePrice(long amount, int numerator, int denominator) {
+        long whole = Math.multiplyExact(amount / denominator, numerator);
+        return Math.addExact(whole, amount % denominator * numerator / denominator);
     }
 
     public static void addTooltip(ItemStack stack, List<Component> toolTip, @Nullable Player player) {

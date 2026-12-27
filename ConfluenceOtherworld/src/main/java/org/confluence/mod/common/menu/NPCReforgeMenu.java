@@ -1,5 +1,6 @@
 package org.confluence.mod.common.menu;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -18,14 +19,13 @@ import org.confluence.mod.common.attachment.PlayerPiggyBankContainer;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.component.prefix.PrefixType;
 import org.confluence.mod.common.entity.npc.BaseNPC;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.init.ModMenuTypes;
 import org.confluence.mod.network.s2c.PiggyBankTotalMoneyPacket;
 import org.confluence.mod.util.PlayerUtils;
 import org.confluence.mod.util.PrefixUtils;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
 
 public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceMenu {
@@ -49,9 +49,9 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
     public final SimpleContainer container = new SimpleContainer(1);
     private final Player player;
     private final @Nullable BaseNPC npc;
+    private final NPCMood mood;
     private final int[] data = {PrefixType.UNKNOWN.ordinal(), -1, UNAVAILABLE_COST, 0};
-
-    private final Deque<ReforgeResult> reforgeResults = new ArrayDeque<>();
+    private final ObjectArrayFIFOQueue<ReforgeResult> reforgeResults = new ObjectArrayFIFOQueue<>();
     private int reforgeRevision;
     private int trackedPrefix = -1;
     private @Nullable Item trackedItem;
@@ -68,6 +68,7 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
         super(ModMenuTypes.REFORGE_MENU.get(), containerId);
         this.player = inventory.player;
         this.npc = npc;
+        this.mood = npc == null ? NPCMood.NONE : npc.getMood();
         if (player instanceof ServerPlayer serverPlayer) {
             PiggyBankTotalMoneyPacket.sendToClient(serverPlayer, PlayerPiggyBankContainer.of(player), true);
         }
@@ -94,22 +95,28 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
 
         addDataSlot(new DataSlot() {
             @Override
-            public int get() {return trackedPrefix;}
+            public int get() {
+                return trackedPrefix;
+            }
 
             @Override
-            public void set(int value) {trackedPrefix = value;}
+            public void set(int value) {
+                NPCReforgeMenu.this.trackedPrefix = value;
+            }
         });
         addDataSlot(new DataSlot() {
             @Override
-            public int get() {return reforgeRevision;}
+            public int get() {
+                return reforgeRevision;
+            }
 
             @Override
             public void set(int value) {
                 int revision = value & 0xFFFF;
                 if (reforgeRevision != revision && player.level().isClientSide) {
-                    reforgeResults.addLast(new ReforgeResult(getReforgeItem().copy(), (revision & 0x8000) != 0));
+                    reforgeResults.enqueue(new ReforgeResult(getReforgeItem().copy(), (revision & 0x8000) != 0));
                 }
-                reforgeRevision = revision;
+                NPCReforgeMenu.this.reforgeRevision = revision;
             }
         });
         addDataSlot(DataSlot.shared(data, DATA_PREFIX_TYPE));
@@ -118,7 +125,9 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
             int shift = half * 16;
             addDataSlot(new DataSlot() {
                 @Override
-                public int get() {return data[DATA_REFORGE_COST] >>> shift & 0xFFFF;}
+                public int get() {
+                    return data[DATA_REFORGE_COST] >>> shift & 0xFFFF;
+                }
 
                 @Override
                 public void set(int value) {
@@ -130,11 +139,13 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
             int shift = part * 16;
             addDataSlot(new DataSlot() {
                 @Override
-                public int get() {return (int) (availableMoney >>> shift & 0xFFFF);}
+                public int get() {
+                    return (int) (availableMoney >>> shift & 0xFFFF);
+                }
 
                 @Override
                 public void set(int value) {
-                    availableMoney = availableMoney & ~(0xFFFFL << shift) | (long) (value & 0xFFFF) << shift;
+                    NPCReforgeMenu.this.availableMoney = availableMoney & ~(0xFFFFL << shift) | (long) (value & 0xFFFF) << shift;
                 }
             });
         }
@@ -154,8 +165,9 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
             if (type != PrefixType.UNKNOWN) {
                 RandomSource random = RandomSource.create(stack.hashCode() | player.getRandom().nextInt());
                 ModPrefix prefix = type.randomPrefix(random, stack);
-                if (prefix != null)
+                if (prefix != null) {
                     data[DATA_PREFIX_ID] = ModPrefix.ID_MAP.inverse().getOrDefault(prefix, -1);
+                }
             }
             refreshCost();
         }
@@ -166,8 +178,12 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
     public boolean clickMenuButton(Player player, int id) {
         if (reforging) return false;
         if (id > 0) {
-            if (player.level().isClientSide || !stillValid(player) || player.containerMenu != this || !getCarried().isEmpty())
+            if (
+                    player.level().isClientSide || !stillValid(player)
+                            || player.containerMenu != this || !getCarried().isEmpty()
+            ) {
                 return false;
+            }
             int prefixId = id - 1;
             if (!getReforgePrefixIds().contains(prefixId)) return false;
             this.trackedPrefix = prefixId;
@@ -175,9 +191,13 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
             return true;
         }
         // 重铸
-        if (id != 0 || !getCarried().isEmpty() || !stillValid(player) || player.containerMenu != this || getCooldownTicks() > 0
-                || !player.level().isClientSide && player.level().getGameTime() < reforgeReadyAt)
+        if (
+                id != 0 || !getCarried().isEmpty() || !stillValid(player)
+                        || player.containerMenu != this || getCooldownTicks() > 0
+                        || !player.level().isClientSide && player.level().getGameTime() < reforgeReadyAt
+        ) {
             return false;
+        }
         this.reforging = true;
         try {
             return reforge(player);
@@ -190,7 +210,7 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
     public void broadcastChanges() {
         if (!player.level().isClientSide) {
             refreshCost();
-            availableMoney = PlayerUtils.getMoney(player, true);
+            this.availableMoney = PlayerUtils.getMoney(player, true);
             data[3] = (int) Math.max(0, reforgeReadyAt - player.level().getGameTime());
         }
         super.broadcastChanges();
@@ -204,17 +224,29 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
                 .filter(id -> id >= 0).distinct().sorted().toList();
     }
 
-    public int getTrackedPrefix() {return trackedPrefix;}
+    public int getTrackedPrefix() {
+        return trackedPrefix;
+    }
 
-    public long getAvailableMoney() {return availableMoney;}
+    public long getAvailableMoney() {
+        return availableMoney;
+    }
 
-    public boolean isLastReforgeBest() {return (reforgeRevision & 0x8000) != 0;}
+    public boolean isLastReforgeBest() {
+        return (reforgeRevision & 0x8000) != 0;
+    }
 
-    public @Nullable ReforgeResult pollReforgeResult() {return reforgeResults.pollFirst();}
+    public @Nullable ReforgeResult pollReforgeResult() {
+        return reforgeResults.isEmpty() ? null : reforgeResults.dequeue();
+    }
 
-    public int getReforgeRevision() {return reforgeRevision;}
+    public int getReforgeRevision() {
+        return reforgeRevision;
+    }
 
-    public int getCooldownTicks() {return data[3];}
+    public int getCooldownTicks() {
+        return data[3];
+    }
 
     public ItemStack getReforgeItem() {
         return container.getItem(0);
@@ -270,10 +302,8 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
 
     @Override
     public boolean stillValid(Player player) {
-        return player.level().isClientSide || npc != null && npc.isAlive()
-                && player.isAlive()
-                && player.level() == npc.level()
-                && player.distanceToSqr(npc) <= 64.0;
+        return player.level().isClientSide || player instanceof ServerPlayer serverPlayer
+                && npc != null && npc.canTradeWith(serverPlayer);
     }
 
     @Override
@@ -288,21 +318,38 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
         PrefixType type = PrefixUtils.getPrefixType(stack);
         ModPrefix prefix = ModPrefix.ID_MAP.get(data[DATA_PREFIX_ID]);
         if (type == PrefixType.UNKNOWN || prefix == null) return false;
-        if (!(player instanceof ServerPlayer serverPlayer)) return getAvailableMoney() >= getCost();
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return getAvailableMoney() >= getCost();
+        }
 
         ItemStack before = stack.copy();
-        int cost = PrefixUtils.getReforgeCost(player, stack);
+        int cost = PrefixUtils.getReforgeCost(player, stack, mood);
+        if (cost != getCost()) {
+            broadcastChanges();
+            return false;
+        }
         if (cost >= UNAVAILABLE_COST) return false;
-        if (type != PrefixType.byId(data[DATA_PREFIX_TYPE]) || !type.getRollablePrefixes(stack).contains(prefix)) {
+        if (
+                type != PrefixType.byId(data[DATA_PREFIX_TYPE])
+                        || !type.getRollablePrefixes(stack).contains(prefix)
+        ) {
             slotsChanged(container);
             return false;
         }
         var request = new ReforgeEvent.Pre(serverPlayer, before, type, prefix, cost);
         if (NeoForge.EVENT_BUS.post(request).isCanceled()) return false;
-        if (player.containerMenu != this || !stillValid(player) || !getCarried().isEmpty() || getReforgeItem() != stack)
+        if (
+                player.containerMenu != this || !stillValid(player)
+                        || !getCarried().isEmpty() || getReforgeItem() != stack
+        ) {
             return false;
-        if (!ItemStack.matches(stack, before) || ModPrefix.ID_MAP.get(data[DATA_PREFIX_ID]) != prefix)
+        }
+        if (
+                !ItemStack.matches(stack, before)
+                        || ModPrefix.ID_MAP.get(data[DATA_PREFIX_ID]) != prefix
+        ) {
             return false;
+        }
         if (!PlayerUtils.tryCostMoney(player, cost, true)) return false;
         PrefixUtils.setAndUpdate(stack, type, prefix);
         this.reforgeRevision = (reforgeRevision + 1) & 0x7FFF;
@@ -322,7 +369,7 @@ public class NPCReforgeMenu extends AbstractContainerMenu implements NPCServiceM
     private void refreshCost() {
         ItemStack stack = getReforgeItem();
         data[DATA_REFORGE_COST] = data[DATA_PREFIX_ID] >= 0 && PrefixUtils.couldReforge(stack)
-                ? PrefixUtils.getReforgeCost(player, stack) : UNAVAILABLE_COST;
+                ? PrefixUtils.getReforgeCost(player, stack, mood) : UNAVAILABLE_COST;
     }
 
     public record ReforgeResult(ItemStack item, boolean best) {}

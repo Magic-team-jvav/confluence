@@ -173,23 +173,22 @@ public final class EnchantmentUtils {
 
     /// 处理连枷的风爆附魔效果（flail_wind_burst）。
     ///
-    /// 手动遍历玩家手持物品，查找并应用 [ModEnchantments.EffectComponentTypes#WIND_BURST_AT_HIT] 效果。
+    /// 仅从发起链球攻击的主手物品查找并应用 [ModEnchantments.EffectComponentTypes#WIND_BURST_AT_HIT] 效果。
     ///
     /// @param player       攻击者（连枷持有者）
     /// @param victim       被击中的实体
     /// @param damageSource 伤害来源
     public static boolean processFlailWindBurst(ServerPlayer player, LivingEntity victim, DamageSource damageSource) {
+        ItemStack stack = player.getMainHandItem();
         boolean[] triggered = {false};
-        LibEnchantmentUtils.runIterationOnHand(player, stack -> {
-            EnchantedItemInUse item = new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, player);
-            runIterationOnItem(stack, (enchantment, level) -> {
-                for (TargetedConditionalEffect<EnchantmentEntityEffect> effect : enchantment.value().getEffects(ModEnchantments.EffectComponentTypes.WIND_BURST_AT_HIT.get())) {
-                    if (effect.enchanted() == EnchantmentTarget.ATTACKER) {
-                        doPostAttack(effect, player.serverLevel(), level, item, victim, damageSource);
-                        triggered[0] = true;
-                    }
+        EnchantedItemInUse item = new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, player);
+        runIterationOnItem(stack, (enchantment, level) -> {
+            for (TargetedConditionalEffect<EnchantmentEntityEffect> effect : enchantment.value().getEffects(ModEnchantments.EffectComponentTypes.WIND_BURST_AT_HIT.get())) {
+                if (effect.enchanted() == EnchantmentTarget.ATTACKER) {
+                    doPostAttack(effect, player.serverLevel(), level, item, victim, damageSource);
+                    triggered[0] = true;
                 }
-            });
+            }
         });
         return triggered[0];
     }

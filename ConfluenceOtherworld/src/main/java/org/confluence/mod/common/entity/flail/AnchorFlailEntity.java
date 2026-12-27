@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.common.LibDamageTypes;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.item.flail.BaseFlailItem.Parameters;
@@ -26,9 +27,7 @@ public final class AnchorFlailEntity extends LaunchedFlailEntity {
         if (tickCount <= 4) {
             return;
         }
-        float damage = parameters.damageFactor()
-                * (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
-                * 0.6F;
+        float damage = (float) player.getAttributeValue(LibAttributes.getAttackDamage()) * 0.6F;
         AABB area = getBoundingBox().inflate(2.0, 0.5, 2.0);
         for (Entity target : LibEntityUtils.areaTargets(level(), this, area, candidate -> LibEntityUtils.canHit(player, candidate))) {
             target.hurt(LibDamageTypes.of(level(), LibDamageTypes.SWORD_PROJECTILE, this, player), damage);

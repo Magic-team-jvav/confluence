@@ -127,6 +127,7 @@ import org.confluence.mod.common.block.functional.BasePylonBlock;
 import org.confluence.mod.common.block.functional.SafeBlock;
 import org.confluence.mod.common.block.functional.boulder.GeoBoulderBlock;
 import org.confluence.mod.common.block.functional.crafting.CookingPotBlock;
+import org.confluence.mod.common.block.natural.CompositeDecorationBlock;
 import org.confluence.mod.common.data.LucyTheAxeDialogCategory;
 import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.animal.Fairy;
@@ -292,8 +293,8 @@ public final class ModClientEvents {
         event.registerAbove(VanillaGuiLayers.SUBTITLE_OVERLAY, Confluence.asResource("card_horizontal_r_hud"), ClientSoulHandler.CARD_HORIZONTAL_R_HUD_INSTANCE);
         event.registerBelow(VanillaGuiLayers.HOTBAR, Confluence.asResource("roulette_wheel_small_hud"), ClientSoulHandler.ROULETTE_WHEEL_SMALL_HUD_INSTANCE);
         event.registerBelow(VanillaGuiLayers.HOTBAR, Confluence.asResource("current_selected_skill_hud"), ClientSoulHandler.CURRENT_SELECTED_SKILL_HUD_INSTANCE);
+        event.registerBelowAll(Confluence.asResource("spelunker"), SpelunkerHelper::renderOverlay);
         event.registerAbove(VanillaGuiLayers.SUBTITLE_OVERLAY, Confluence.asResource("roulette_wheel_big_hud"), ClientSoulHandler.ROULETTE_WHEEL_BIG_HUD_INSTANCE);
-        event.registerBelow(VanillaGuiLayers.HOTBAR, Confluence.asResource("spelunker"), SpelunkerHelper::renderOverlay);
         ClientSoulHandler.initSoulSkills();
     }
 
@@ -1411,6 +1412,7 @@ public final class ModClientEvents {
         event.register(TongueRenderer.SEGMENT_MODEL);
         WhipModelRegister.register(event);
         ChainModelRegister.register(event);
+        CompositeDecorationModel.registerParts(event);
         event.register(Zenith.PowerSource.LIGHTS_BANE.getTexture());
         event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
         // 闪耀探险家地图的独立物品模型，供 filled_map 的物品模型覆写使用。
@@ -1443,6 +1445,11 @@ public final class ModClientEvents {
 
         ModConnectives.MODEL_SWAPPER.onModelBake(modelRegistry);
         ModelSwapper.swapModels(modelRegistry, ModelSwapper.getAllBlockStateModelLocations(DecorativeBlocks.MURAL_BLOCK.getId(), DecorativeBlocks.MURAL_BLOCK.get()), MuralBlockModel::new);
+        for (var entry : ModBlocks.BLOCKS.getEntries()) {
+            if (entry.get() instanceof CompositeDecorationBlock decoration) {
+                ModelSwapper.swapModels(modelRegistry, ModelSwapper.getAllBlockStateModelLocations(entry.getId(), decoration), CompositeDecorationModel::new);
+            }
+        }
         // 只替换带闪耀探险家标记的 filled_map，其他地图继续使用原版模型。
         ModelResourceLocation vanillaMap = ModelResourceLocation.inventory(ResourceLocation.withDefaultNamespace("filled_map"));
         ModelResourceLocation sparklingExplorerMap = ModelResourceLocation.standalone(Confluence.asResource("sparkling_explorer_map"));

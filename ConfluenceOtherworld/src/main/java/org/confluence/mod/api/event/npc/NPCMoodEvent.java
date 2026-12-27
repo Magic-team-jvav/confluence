@@ -1,24 +1,34 @@
 package org.confluence.mod.api.event.npc;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.Event;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.mood.MoodEnvironment;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 
 import java.util.List;
 
-/// 服务端计算 NPC 心情后、同步给玩家前触发。原因列表可修改，最终心情值最低为 50。
+/// 服务端在每次有效的居民交谈中计算完心情后触发一次，不可取消。
+/// 可修改本次对话和交易使用的买价百分比及原因。交易开关仍由服务端配置决定。
 public final class NPCMoodEvent extends Event {
     private final BaseNPC npc;
     private final MoodEnvironment environment;
-    private int value;
     private final List<Component> reasons;
+    private int pricePercent;
+
+    public NPCMoodEvent(BaseNPC npc, MoodEnvironment environment, NPCMood result) {
+        this.npc = npc;
+        this.environment = environment;
+        this.reasons = new ObjectArrayList<>(result.reasons());
+        this.pricePercent = result.pricePercent();
+    }
 
     public NPCMoodEvent(BaseNPC npc, MoodEnvironment environment, int value, List<Component> reasons) {
         this.npc = npc;
         this.environment = environment;
-        this.value = value;
         this.reasons = reasons;
+        setValue(value);
     }
 
     public BaseNPC getNpc() {
@@ -29,16 +39,26 @@ public final class NPCMoodEvent extends Event {
         return environment;
     }
 
-    public int getValue() {
-        return value;
-    }
-
     public List<Component> getReasons() {
         return reasons;
     }
 
-    /// 调整心情分值。若需同时更新界面说明，请修改 [#getReasons()]。
+    public int getPricePercent() {
+        return pricePercent;
+    }
+
+    /// 100 表示原价，限制在 75 至 150 之间。
+    public void setPricePercent(int pricePercent) {
+        this.pricePercent = Math.clamp(pricePercent, NPCMood.MIN_PRICE, NPCMood.MAX_PRICE);
+    }
+
+    /// 保留原有事件的分值方向，分值越高买价越低。
+    public int getValue() {
+        return Math.round(10000.0F / pricePercent);
+    }
+
     public void setValue(int value) {
-        this.value = value;
+        if (pricePercent > 0 && value == getValue()) return;
+        setPricePercent(Math.round(10000.0F / Math.max(50, value)));
     }
 }

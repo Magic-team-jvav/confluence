@@ -50,13 +50,16 @@ public class NurseNPC extends BaseNPC {
         KillBoard killBoard = KillBoard.INSTANCE;
         if (ModUtils.isHardmode()) {
             cost *= 60L;
-        } else if (killBoard.isAnyDefeated(BossEntities.SKELETRON.get(), BossEntities.QUEEN_BEE.get())) {
+        } else if (
+                killBoard.isAnyDefeated(BossEntities.SKELETRON.get(), BossEntities.QUEEN_BEE.get())
+        ) {
             cost *= 25L;
         } else if (killBoard.isEvilDefeated()) {
             cost *= 10L;
         } else if (killBoard.isDefeated(BossEntities.EYE_OF_CTHULHU.get())) {
             cost *= 3L;
         }
+        cost = getMood().getServiceCost(player, cost);
         var treatment = NeoForge.EVENT_BUS.post(new NurseTreatmentEvent(player, this, cost));
         if (treatment.isCanceled()) return;
         cost = treatment.getCost();

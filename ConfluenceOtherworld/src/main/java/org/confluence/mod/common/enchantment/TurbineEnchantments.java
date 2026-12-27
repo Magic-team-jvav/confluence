@@ -34,11 +34,7 @@ public final class TurbineEnchantments {
         Holder<Enchantment> turbineHolder = player.level().registryAccess()
                 .registryOrThrow(Registries.ENCHANTMENT)
                 .getHolderOrThrow(ModEnchantments.FLAIL_TURBINE);
-        int level = EnchantmentHelper.getTagEnchantmentLevel(turbineHolder, player.getMainHandItem());
-        if (level <= 0) {
-            level = EnchantmentHelper.getTagEnchantmentLevel(turbineHolder, player.getOffhandItem());
-        }
-        return level;
+        return EnchantmentHelper.getTagEnchantmentLevel(turbineHolder, player.getMainHandItem());
     }
 
     /**
@@ -46,7 +42,7 @@ public final class TurbineEnchantments {
      *
      * @param player    连枷持有者
      * @param spinTicks 当前 SPIN 持续 tick 数
-     * @return 倍率加成（0.0 ~ 0.08 × enchantLevel）
+     * @return 倍率加成（0.0 ~ 0.10 × enchantLevel）
      */
     public static float getBonus(Player player, int spinTicks) {
         if (spinTicks <= 0) return 0.0F;

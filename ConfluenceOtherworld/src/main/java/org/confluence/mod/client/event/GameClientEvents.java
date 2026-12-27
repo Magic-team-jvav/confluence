@@ -213,7 +213,6 @@ public final class GameClientEvents {
             SwordProjectileInputHandler.handle(player, attackHeld);
             LeftClickItemHandler.tick(minecraft, player, attackHeld);
             ClientWeaponInputManager.tick(player);
-            FlailHandler.handle(player, attackHeld);
             if (minecraft.level != null) HouseOcclusion.tick(minecraft.level);
             ClientBiomeEffectSystem.tick(player);
             DukeFishronSkyRenderer.tick(player);
@@ -270,7 +269,6 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void clientPlayerNetwork$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientUtils.clearClientWorldReferences();
-        FlailHandler.reset();
         CrystalAssassinDashHandler.reset();
         LeftClickItemHandler.reset();
         ClientNPCDialogs.clear();
@@ -305,7 +303,7 @@ public final class GameClientEvents {
 
         if (event.getHand() == InteractionHand.MAIN_HAND) {
             ItemStack stack = player.getMainHandItem();
-            if (event.isUseItem() && YoyoInputHandler.INSTANCE.holdingUse()) {
+            if (event.isUseItem() && ClientWeaponInputManager.holdingUse()) {
                 event.setCanceled(true);
                 event.setSwingHand(false);
                 return;
@@ -356,7 +354,7 @@ public final class GameClientEvents {
         if (ClientWeaponInputManager.blocksUse(event.getItemStack())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
-        } else if (event.getEntity() instanceof LocalPlayer player && YoyoInputHandler.INSTANCE.beginUse(player, event.getItemStack())) {
+        } else if (event.getEntity() instanceof LocalPlayer player && ClientWeaponInputManager.beginUse(player, event.getItemStack())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.CONSUME);
         }

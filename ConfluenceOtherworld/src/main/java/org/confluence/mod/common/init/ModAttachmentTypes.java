@@ -44,4 +44,5 @@ public final class ModAttachmentTypes {
     /// 玩家持有天顶剑时的蓄力与挥砍状态。
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ZenithData>> ZENITH_DATA = TYPES.register("zenith_data", () -> AttachmentType.builder(ZenithData::new).build());
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ArcSurgeData>> ARC_SURGE_DATA = TYPES.register("arc_surge_data", () -> AttachmentType.builder(ArcSurgeData::new).build());
+    public static final Supplier<AttachmentType<FlailSession>> FLAIL_SESSION = TYPES.register("flail_session", () -> AttachmentType.builder(FlailSession::new).build());
 }

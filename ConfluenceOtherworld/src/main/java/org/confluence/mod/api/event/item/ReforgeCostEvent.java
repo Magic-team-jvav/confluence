@@ -4,7 +4,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-/// 计算重铸价格时触发。初始价格已包含饰品折扣，服务端在扣款前会重新询价。
+/// 计算重铸价格时触发。初始价格已包含饰品和心情修正，服务端在扣款前会重新询价。
 public final class ReforgeCostEvent extends PlayerEvent {
     private final ItemStack stack;
     private int cost;

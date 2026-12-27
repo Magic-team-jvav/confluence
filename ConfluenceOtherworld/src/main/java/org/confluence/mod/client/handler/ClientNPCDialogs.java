@@ -17,6 +17,7 @@ import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.OldManNPC;
 import org.confluence.mod.common.entity.npc.dialog.NPCDialog;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.gameevent.*;
 import org.confluence.mod.mixed.IWorldOptions;
 import org.confluence.mod.util.ModUtils;
@@ -42,14 +43,14 @@ public final class ClientNPCDialogs {
         dialogs = Map.of();
     }
 
-    public static @Nullable String getRandomDialogKey(BaseNPC npc, boolean rescued, boolean homeless, int deaths) {
+    public static @Nullable String getRandomDialogKey(BaseNPC npc, NPCMood mood, boolean rescued, boolean homeless, int deaths) {
         NPCDialog dialog = dialogs.get(npc.getType());
         Player player = Minecraft.getInstance().player;
         if (player == null) return null;
         // 同一条件可能出现在多条台词里，抽取时每个条件只查询一次。
         var evaluated = new Object2BooleanOpenHashMap<String>();
         String key = dialog == null ? null : dialog.select(npc.getRandom(), rule -> evaluated.computeBooleanIfAbsent(rule,
-                value -> matches(value, npc, player, rescued, homeless, deaths)));
+                value -> matches(value, npc, player, mood, rescued, homeless, deaths)));
         return NeoForge.EVENT_BUS.post(new NPCDialogEvent(player, npc, rescued, homeless, deaths, key)).getDialogKey();
     }
 
@@ -58,7 +59,7 @@ public final class ClientNPCDialogs {
                 && (npc.level().getMoonPhase() == 0 || ClientGameEventSystem.isEventStarted(BloodMoonGameEvent.KEY));
     }
 
-    private static boolean matches(String rule, BaseNPC npc, Player player, boolean rescued, boolean homeless, int deaths) {
+    private static boolean matches(String rule, BaseNPC npc, Player player, NPCMood mood, boolean rescued, boolean homeless, int deaths) {
         var level = npc.level();
         int time = LibDateUtils.getDayTime(level);
         return switch (rule) {
@@ -88,8 +89,8 @@ public final class ClientNPCDialogs {
             case "pre_hardmode" -> !ModUtils.isHardmode();
             case "crimson" -> SecretFlagMatcher.matchesSecretFlag(IWorldOptions.THE_CRIMSON);
             case "corruption" -> SecretFlagMatcher.matchesSecretFlag(IWorldOptions.THE_CORRUPTION);
-            case "happy" -> npc.hasMood() && npc.getMood().getValue() > 100;
-            case "unhappy" -> npc.hasMood() && npc.getMood().getValue() < 100;
+            case "happy" -> mood.active() && mood.pricePercent() < 100;
+            case "unhappy" -> mood.active() && mood.pricePercent() > 100;
             case "low_health" -> player.getHealth() < player.getMaxHealth() / 3;
             case "injured" ->
                     player.getHealth() >= player.getMaxHealth() / 3 && player.getHealth() < player.getMaxHealth() * 2 / 3;

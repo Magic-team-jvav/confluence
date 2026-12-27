@@ -3,14 +3,17 @@ package org.confluence.mod.common.component.prefix;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.Util;
+import net.minecraft.core.Holder;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
+import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.item.PrefixPoolEvent;
 import org.confluence.mod.common.init.ModTags;
@@ -109,6 +112,20 @@ public enum PrefixType implements StringRepresentable {
     public static PrefixType byId(int id) {
         if (id < 0 || id >= VALUES.length) return UNKNOWN;
         return VALUES[id];
+    }
+
+    /// 跨职业词缀按物品所属的词缀池选择伤害属性。通用池使用近战伤害，鞭子使用召唤伤害。
+    /// 饰品单独处理各职业加成，未知类型也不指定伤害属性。
+    @Nullable Holder<Attribute> getDamageAttribute(ItemStack stack) {
+        return switch (this) {
+            case UNIVERSAL, MELEE ->
+                    stack.is(ModTags.Items.WHIP) ? LibAttributes.getSummonDamage() : LibAttributes.getAttackDamage();
+            case RANGED -> LibAttributes.getRangedDamage();
+            case MAGIC -> LibAttributes.getMagicDamage();
+            case SUMMON -> LibAttributes.getSummonDamage();
+            case SOUL -> LibAttributes.getSoulDamage();
+            case ACCESSORY, UNKNOWN -> null;
+        };
     }
 
     private List<ModPrefix> defaultPrefixes(ItemStack stack) {

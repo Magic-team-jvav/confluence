@@ -17,12 +17,11 @@ import org.confluence.mod.common.component.ValueComponent;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.component.prefix.PrefixComponent;
 import org.confluence.mod.common.component.prefix.PrefixType;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.init.ModDataComponentTypes;
 import org.confluence.mod.common.init.ModTags;
-import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.item.soulcerer.SoulWeaponItem;
 import org.confluence.terra_curio.api.primitive.AttributeModifiersValue;
-import org.confluence.terra_curio.util.TCUtils;
 import org.jetbrains.annotations.Nullable;
 
 public final class PrefixUtils {
@@ -151,11 +150,15 @@ public final class PrefixUtils {
     }
 
     public static int getReforgeCost(Player player, ItemStack itemStack) {
-        int price = ValueComponent.getValue(itemStack, 5000);
-        if (TCUtils.getValue(player, AccessoryItems.SPECIAL$PRICE) > 0) {
-            price = (int) ((double) price * 0.8);
-        }
-        return NeoForge.EVENT_BUS.post(new ReforgeCostEvent(player, itemStack, price / 3)).getCost();
+        return getReforgeCost(player, itemStack, NPCMood.NONE);
+    }
+
+    /// 整组币值依次应用饰品与心情折扣，最后取三分之一，再交给价格事件。
+    public static int getReforgeCost(Player player, ItemStack itemStack, NPCMood mood) {
+        long value = ValueComponent.getValueLong(itemStack, 5000);
+        long price = mood.getServiceCost(player, value) / 3;
+        int cost = Math.clamp(price, 0, Integer.MAX_VALUE);
+        return NeoForge.EVENT_BUS.post(new ReforgeCostEvent(player, itemStack, cost)).getCost();
     }
 
     private static PrefixType defaultPrefixType(ItemStack itemStack) {

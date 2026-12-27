@@ -3,6 +3,8 @@ package org.confluence.mod.common.data.gen;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -15,15 +17,14 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import org.confluence.mod.common.entity.npc.mood.Mood;
 import org.confluence.mod.common.entity.npc.mood.MoodData;
 import org.confluence.mod.common.init.ModTags;
-import org.confluence.mod.common.init.entity.NpcEntities;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import static org.confluence.mod.common.entity.npc.mood.Mood.*;
+import static org.confluence.mod.common.init.entity.NpcEntities.*;
 
 /// 生成 NPC 邻居与群系偏好；两者写入同一份 NPC 配置。
 ///
@@ -37,65 +38,220 @@ public final class NPCMoodProvider implements DataProvider {
 
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
-        Map<ResourceLocation, List<MoodData.Entry>> moods = new LinkedHashMap<>();
-        Map<ResourceLocation, List<MoodData.BiomeEntry>> biomeMoods = new LinkedHashMap<>();
-        put(moods, NpcEntities.PIRATE, entry(Mood.LOVER, NpcEntities.ANGLER), entry(Mood.LOVER, NpcEntities.FEMALE_ANGLER), entry(Mood.DISLIKE, NpcEntities.STYLIST), entry(Mood.HATE, NpcEntities.GUIDE));
-        put(moods, NpcEntities.LIAISON, entry(Mood.LOVER, NpcEntities.MERCHANT), entry(Mood.LIKE, NpcEntities.GUIDE), entry(Mood.LIKE, NpcEntities.GOBLIN_TINKERER), entry(Mood.DISLIKE, NpcEntities.TAX_COLLECTOR), entry(Mood.DISLIKE, NpcEntities.WITCH_DOCTOR), entry(Mood.HATE, NpcEntities.PIRATE));
-        put(moods, NpcEntities.GOBLIN_TINKERER, entry(Mood.LIKE, NpcEntities.DYE_TRADER), entry(Mood.LOVER, NpcEntities.MECHANIC), entry(Mood.DISLIKE, NpcEntities.CLOTHIER));
-        put(moods, NpcEntities.GUIDE, entry(Mood.HATE, NpcEntities.PAINTER), entry(Mood.LIKE, NpcEntities.CLOTHIER), entry(Mood.LIKE, NpcEntities.ZOOLOGIST));
-        put(moods, NpcEntities.ARMS_DEALER, entry(Mood.HATE, NpcEntities.DEMOLITIONIST), entry(Mood.LOVER, NpcEntities.NURSE));
-        put(moods, NpcEntities.ANGLER, entry(Mood.LIKE, NpcEntities.DEMOLITIONIST), entry(Mood.LIKE, NpcEntities.PARTY_GIRL));
-        put(moods, NpcEntities.FEMALE_ANGLER, entry(Mood.DISLIKE, NpcEntities.DEMOLITIONIST), entry(Mood.DISLIKE, NpcEntities.PARTY_GIRL));
-        put(moods, NpcEntities.DYE_TRADER, entry(Mood.LIKE, NpcEntities.ARMS_DEALER), entry(Mood.LIKE, NpcEntities.PAINTER));
-        put(moods, NpcEntities.DEMOLITIONIST, entry(Mood.DISLIKE, NpcEntities.ARMS_DEALER), entry(Mood.DISLIKE, NpcEntities.GOBLIN_TINKERER), entry(Mood.LIKE, NpcEntities.MECHANIC));
-        put(moods, NpcEntities.PAINTER, entry(Mood.LOVER, NpcEntities.DRYAD), entry(Mood.LIKE, NpcEntities.PARTY_GIRL), entry(Mood.DISLIKE, NpcEntities.TRUFFLE));
-        put(moods, NpcEntities.DRYAD, entry(Mood.DISLIKE, NpcEntities.ANGLER), entry(Mood.LIKE, NpcEntities.FEMALE_ANGLER), entry(Mood.LIKE, NpcEntities.WITCH_DOCTOR), entry(Mood.LIKE, NpcEntities.TRUFFLE));
-        put(moods, NpcEntities.MERCHANT, entry(Mood.LIKE, NpcEntities.NURSE), entry(Mood.HATE, NpcEntities.ANGLER), entry(Mood.LIKE, NpcEntities.FEMALE_ANGLER));
-        put(moods, NpcEntities.NURSE,
-                entry(Mood.LOVER, NpcEntities.ARMS_DEALER),
-                entry(Mood.DISLIKE, NpcEntities.DRYAD),
-                entry(Mood.DISLIKE, NpcEntities.PARTY_GIRL),
-                entry(Mood.HATE, NpcEntities.ZOOLOGIST),
-                entry(Mood.LIKE, NpcEntities.WIZARD));
-        put(moods, NpcEntities.MECHANIC, entry(Mood.LOVER, NpcEntities.GOBLIN_TINKERER), entry(Mood.DISLIKE, NpcEntities.ARMS_DEALER), entry(Mood.HATE, NpcEntities.CLOTHIER));
-        put(moods, NpcEntities.WITCH_DOCTOR, entry(Mood.LIKE, NpcEntities.DRYAD), entry(Mood.LIKE, NpcEntities.GUIDE), entry(Mood.DISLIKE, NpcEntities.NURSE), entry(Mood.HATE, NpcEntities.TRUFFLE));
-        put(moods, NpcEntities.PARTY_GIRL, entry(Mood.DISLIKE, NpcEntities.MERCHANT), entry(Mood.LOVER, NpcEntities.ZOOLOGIST), entry(Mood.LOVER, NpcEntities.WIZARD));
-        put(moods, NpcEntities.CLOTHIER, entry(Mood.LOVER, NpcEntities.TRUFFLE), entry(Mood.DISLIKE, NpcEntities.NURSE), entry(Mood.HATE, NpcEntities.MECHANIC));
-        put(moods, NpcEntities.ZOOLOGIST, entry(Mood.LOVER, NpcEntities.WITCH_DOCTOR), entry(Mood.DISLIKE, NpcEntities.ANGLER), entry(Mood.LIKE, NpcEntities.FEMALE_ANGLER), entry(Mood.HATE, NpcEntities.ARMS_DEALER));
-        put(moods, NpcEntities.TRUFFLE, entry(Mood.LOVER, NpcEntities.GUIDE), entry(Mood.LIKE, NpcEntities.DYE_TRADER), entry(Mood.DISLIKE, NpcEntities.CLOTHIER), entry(Mood.HATE, NpcEntities.WITCH_DOCTOR));
-        put(moods, NpcEntities.WIZARD, entry(Mood.LIKE, NpcEntities.MERCHANT), entry(Mood.DISLIKE, NpcEntities.DYE_TRADER));
-        put(moods, NpcEntities.STEAMPUNKER, entry(Mood.LOVER, NpcEntities.CYBORG), entry(Mood.LIKE, NpcEntities.PAINTER), entry(Mood.DISLIKE, NpcEntities.PARTY_GIRL), entry(Mood.DISLIKE, NpcEntities.WIZARD), entry(Mood.DISLIKE, NpcEntities.DRYAD));
-
-        // 公主喜爱其他常住居民，居民也喜欢公主。访客和宠物不参与邻居偏好。
-        List<MoodData.Entry> favorites = new ArrayList<>();
-        for (var resident : NpcEntities.ENTITIES.getEntries()) {
-            if (resident.get() == NpcEntities.PRINCESS.get() || !NpcEntities.isResident(resident.get()))
-                continue;
-            favorites.add(entry(Mood.LOVER, resident));
-            moods.computeIfAbsent(resident.getId(), ignored -> new ArrayList<>()).add(entry(Mood.LIKE, NpcEntities.PRINCESS));
-        }
-        moods.put(NpcEntities.PRINCESS.getId(), favorites);
-        // 公主要求近邻或远邻中至少有两人，最多计算三位近邻，不受独处与拥挤修正。
-        Map<ResourceLocation, MoodData.Population> populations = Map.of(
-                NpcEntities.PRINCESS.getId(), new MoodData.Population(2, 3, 0, 0)
+        Map<ResourceLocation, MoodData.Profile> profiles = new Object2ObjectLinkedOpenHashMap<>();
+        put(
+                profiles, GUIDE,
+                List.of(biome(LIKE, Tags.Biomes.IS_FOREST), biome(DISLIKE, Tags.Biomes.IS_OCEAN)),
+                entry(LIKE, CLOTHIER), entry(LIKE, ZOOLOGIST),
+                entry(DISLIKE, STEAMPUNKER),
+                entry(HATE, PAINTER)
+        );
+        put(
+                profiles, MERCHANT,
+                List.of(biome(LIKE, Tags.Biomes.IS_FOREST), biome(DISLIKE, Tags.Biomes.IS_DESERT)),
+                entry(LIKE, NURSE), entry(LIKE, FEMALE_ANGLER), entry(LIKE, GOLFER),
+                entry(DISLIKE, TAX_COLLECTOR),
+                entry(HATE, ANGLER)
+        );
+        put(
+                profiles, NURSE,
+                List.of(biome(LIKE, ModTags.Biomes.THE_HALLOW), biome(DISLIKE, Tags.Biomes.IS_SNOWY)),
+                entry(LOVER, ARMS_DEALER),
+                entry(LIKE, WIZARD),
+                entry(DISLIKE, DRYAD), entry(DISLIKE, PARTY_GIRL),
+                entry(HATE, ZOOLOGIST)
+        );
+        put(
+                profiles, DEMOLITIONIST,
+                List.of(biome(LIKE, Tags.Biomes.IS_UNDERGROUND), biome(DISLIKE, Tags.Biomes.IS_OCEAN)),
+                entry(LIKE, MECHANIC),
+                entry(DISLIKE, ARMS_DEALER), entry(DISLIKE, GOBLIN_TINKERER)
+        );
+        put(
+                profiles, ARMS_DEALER,
+                List.of(biome(LIKE, Tags.Biomes.IS_DESERT), biome(DISLIKE, Tags.Biomes.IS_SNOWY)),
+                entry(LOVER, NURSE),
+                entry(LIKE, STEAMPUNKER),
+                entry(DISLIKE, GOLFER),
+                entry(HATE, DEMOLITIONIST)
+        );
+        put(
+                profiles, DYE_TRADER,
+                List.of(biome(LIKE, Tags.Biomes.IS_DESERT), biome(DISLIKE, Tags.Biomes.IS_FOREST)),
+                entry(LIKE, ARMS_DEALER), entry(LIKE, PAINTER),
+                entry(DISLIKE, STEAMPUNKER),
+                entry(HATE, PIRATE)
+        );
+        put(
+                profiles, PAINTER,
+                List.of(biome(LIKE, Tags.Biomes.IS_JUNGLE), biome(DISLIKE, Tags.Biomes.IS_FOREST)),
+                entry(LOVER, DRYAD),
+                entry(LIKE, PARTY_GIRL),
+                entry(DISLIKE, TRUFFLE), entry(DISLIKE, CYBORG)
+        );
+        put(
+                profiles, ZOOLOGIST,
+                List.of(biome(LIKE, Tags.Biomes.IS_FOREST), biome(DISLIKE, Tags.Biomes.IS_DESERT)),
+                entry(LOVER, WITCH_DOCTOR),
+                entry(LIKE, FEMALE_ANGLER), entry(LIKE, GOLFER),
+                entry(DISLIKE, ANGLER),
+                entry(HATE, ARMS_DEALER)
+        );
+        put(
+                profiles, DRYAD,
+                List.of(biome(LIKE, Tags.Biomes.IS_JUNGLE), biome(DISLIKE, Tags.Biomes.IS_DESERT)),
+                entry(LIKE, FEMALE_ANGLER), entry(LIKE, WITCH_DOCTOR), entry(LIKE, TRUFFLE),
+                entry(DISLIKE, ANGLER),
+                entry(HATE, GOLFER)
+        );
+        put(
+                profiles, WITCH_DOCTOR,
+                List.of(biome(LIKE, Tags.Biomes.IS_JUNGLE), biome(DISLIKE, ModTags.Biomes.THE_HALLOW)),
+                entry(LIKE, DRYAD), entry(LIKE, GUIDE),
+                entry(DISLIKE, NURSE),
+                entry(HATE, TRUFFLE)
+        );
+        put(
+                profiles, CLOTHIER,
+                List.of(biome(LIKE, Tags.Biomes.IS_UNDERGROUND), biome(DISLIKE, ModTags.Biomes.THE_HALLOW)),
+                entry(LOVER, TRUFFLE),
+                entry(LIKE, TAX_COLLECTOR),
+                entry(DISLIKE, NURSE),
+                entry(HATE, MECHANIC)
+        );
+        put(
+                profiles, PARTY_GIRL,
+                List.of(biome(LIKE, ModTags.Biomes.THE_HALLOW), biome(DISLIKE, Tags.Biomes.IS_UNDERGROUND)),
+                entry(LOVER, ZOOLOGIST), entry(LOVER, WIZARD),
+                entry(LIKE, STYLIST),
+                entry(DISLIKE, MERCHANT),
+                entry(HATE, TAX_COLLECTOR)
+        );
+        put(
+                profiles, ANGLER,
+                List.of(biome(LIKE, Tags.Biomes.IS_OCEAN), biome(DISLIKE, Tags.Biomes.IS_DESERT)),
+                entry(LIKE, DEMOLITIONIST), entry(LIKE, PARTY_GIRL), entry(LIKE, TAX_COLLECTOR)
+        );
+        // 渔女和渔夫共用职业与群系，保留各自的邻居偏好。
+        put(
+                profiles, FEMALE_ANGLER,
+                List.of(biome(LIKE, Tags.Biomes.IS_OCEAN), biome(DISLIKE, Tags.Biomes.IS_DESERT)),
+                entry(DISLIKE, DEMOLITIONIST), entry(DISLIKE, PARTY_GIRL)
+        );
+        put(
+                profiles, STYLIST,
+                List.of(biome(LIKE, Tags.Biomes.IS_OCEAN), biome(DISLIKE, Tags.Biomes.IS_SNOWY)),
+                entry(LOVER, DYE_TRADER),
+                entry(LIKE, PIRATE),
+                entry(HATE, GOBLIN_TINKERER)
+        );
+        put(
+                profiles, GOBLIN_TINKERER,
+                List.of(biome(LIKE, Tags.Biomes.IS_UNDERGROUND), biome(DISLIKE, Tags.Biomes.IS_JUNGLE)),
+                entry(LOVER, MECHANIC),
+                entry(LIKE, DYE_TRADER),
+                entry(DISLIKE, CLOTHIER),
+                entry(HATE, STYLIST)
+        );
+        put(
+                profiles, MECHANIC,
+                List.of(biome(LIKE, Tags.Biomes.IS_SNOWY), biome(DISLIKE, Tags.Biomes.IS_UNDERGROUND)),
+                entry(LOVER, GOBLIN_TINKERER),
+                entry(LIKE, CYBORG),
+                entry(DISLIKE, ARMS_DEALER),
+                entry(HATE, CLOTHIER)
+        );
+        put(
+                profiles, GOLFER,
+                List.of(biome(LIKE, Tags.Biomes.IS_FOREST), biome(DISLIKE, Tags.Biomes.IS_UNDERGROUND)),
+                entry(LOVER, ANGLER),
+                entry(LIKE, PAINTER), entry(LIKE, ZOOLOGIST),
+                entry(DISLIKE, PIRATE),
+                entry(HATE, MERCHANT)
+        );
+        // 保留汇流中对染料商的额外偏好。
+        put(
+                profiles, WIZARD,
+                List.of(biome(LIKE, ModTags.Biomes.THE_HALLOW), biome(DISLIKE, Tags.Biomes.IS_OCEAN)),
+                entry(LOVER, GOLFER),
+                entry(LIKE, MERCHANT),
+                entry(DISLIKE, DYE_TRADER), entry(DISLIKE, WITCH_DOCTOR),
+                entry(HATE, CYBORG)
+        );
+        put(
+                profiles, TAX_COLLECTOR,
+                List.of(biome(LIKE, Tags.Biomes.IS_SNOWY), biome(DISLIKE, ModTags.Biomes.THE_HALLOW)),
+                entry(LOVER, MERCHANT),
+                entry(LIKE, PARTY_GIRL),
+                entry(DISLIKE, DEMOLITIONIST), entry(DISLIKE, MECHANIC),
+                entry(HATE, SANTA_CLAUS)
+        );
+        // 保留汇流中对染料商的额外偏好。
+        put(
+                profiles, TRUFFLE,
+                List.of(biome(LIKE, Tags.Biomes.IS_MUSHROOM)),
+                entry(LOVER, GUIDE),
+                entry(LIKE, DYE_TRADER), entry(LIKE, DRYAD),
+                entry(DISLIKE, CLOTHIER),
+                entry(HATE, WITCH_DOCTOR)
+        );
+        put(
+                profiles, STEAMPUNKER,
+                List.of(biome(LIKE, Tags.Biomes.IS_DESERT), biome(DISLIKE, Tags.Biomes.IS_JUNGLE)),
+                entry(LOVER, CYBORG),
+                entry(LIKE, PAINTER),
+                entry(DISLIKE, PARTY_GIRL), entry(DISLIKE, WIZARD), entry(DISLIKE, DRYAD)
+        );
+        put(
+                profiles, CYBORG,
+                List.of(biome(LIKE, Tags.Biomes.IS_SNOWY), biome(DISLIKE, Tags.Biomes.IS_JUNGLE)),
+                entry(LIKE, STYLIST), entry(LIKE, PIRATE), entry(LIKE, STEAMPUNKER),
+                entry(DISLIKE, ZOOLOGIST),
+                entry(HATE, WIZARD)
+        );
+        put(
+                profiles, PIRATE,
+                List.of(biome(LIKE, Tags.Biomes.IS_OCEAN), biome(LIKE, Tags.Biomes.IS_BEACH), biome(DISLIKE, Tags.Biomes.IS_UNDERGROUND)),
+                entry(LOVER, ANGLER), entry(LOVER, FEMALE_ANGLER),
+                entry(DISLIKE, STYLIST),
+                entry(HATE, GUIDE)
+        );
+        // 联络员沿用汇流自己的邻居关系。
+        put(
+                profiles, LIAISON,
+                List.of(),
+                entry(LOVER, MERCHANT),
+                entry(LIKE, GUIDE), entry(LIKE, GOBLIN_TINKERER),
+                entry(DISLIKE, TAX_COLLECTOR), entry(DISLIKE, WITCH_DOCTOR),
+                entry(HATE, PIRATE)
+        );
+        put(
+                profiles, SANTA_CLAUS,
+                List.of(biome(LOVER, Tags.Biomes.IS_SNOWY), biome(HATE, Tags.Biomes.IS_DESERT)),
+                entry(HATE, TAX_COLLECTOR)
         );
 
-        putBiome(biomeMoods, NpcEntities.PIRATE, biome(Mood.LIKE, Tags.Biomes.IS_OCEAN), biome(Mood.LIKE, Tags.Biomes.IS_BEACH), biome(Mood.DISLIKE, Tags.Biomes.IS_UNDERGROUND));
-        putBiome(biomeMoods, NpcEntities.GUIDE, biome(Mood.LIKE, Tags.Biomes.IS_FOREST), biome(Mood.DISLIKE, Tags.Biomes.IS_OCEAN));
-        putBiome(biomeMoods, NpcEntities.MERCHANT, biome(Mood.LIKE, Tags.Biomes.IS_FOREST), biome(Mood.DISLIKE, Tags.Biomes.IS_DESERT));
-        putBiome(biomeMoods, NpcEntities.NURSE, biome(Mood.LIKE, ModTags.Biomes.THE_HALLOW), biome(Mood.DISLIKE, Tags.Biomes.IS_SNOWY));
-        putBiome(biomeMoods, NpcEntities.DRYAD, biome(Mood.LIKE, Tags.Biomes.IS_JUNGLE), biome(Mood.DISLIKE, Tags.Biomes.IS_DESERT));
-        putBiome(biomeMoods, NpcEntities.ZOOLOGIST, biome(Mood.LIKE, Tags.Biomes.IS_FOREST), biome(Mood.DISLIKE, Tags.Biomes.IS_DESERT));
-        putBiome(biomeMoods, NpcEntities.PAINTER, biome(Mood.LIKE, Tags.Biomes.IS_JUNGLE), biome(Mood.DISLIKE, Tags.Biomes.IS_FOREST));
-        putBiome(biomeMoods, NpcEntities.WITCH_DOCTOR, biome(Mood.LIKE, Tags.Biomes.IS_JUNGLE), biome(Mood.DISLIKE, ModTags.Biomes.THE_HALLOW));
-        putBiome(biomeMoods, NpcEntities.TRUFFLE, biome(Mood.LOVER, Tags.Biomes.IS_MUSHROOM));
+        // 只在生成阶段展开公主与全体居民的双向关系，数据包仍能逐项覆盖。
+        List<MoodData.Entry> favorites = new ObjectArrayList<>();
+        for (var resident : ENTITIES.getEntries()) {
+            if (resident.get() == PRINCESS.get() || !isResident(resident.get())) {
+                continue;
+            }
+            favorites.add(entry(LOVER, resident));
+            if (!profiles.containsKey(resident.getId())) {
+                put(profiles, resident, List.of());
+            }
+        }
+        profiles.put(PRINCESS.getId(), new MoodData.Profile(favorites, List.of(), new MoodData.Population(2, 3, 0, 0)));
 
-        return CompletableFuture.allOf(moods.entrySet().stream()
-                .map(entry -> save(output, entry.getKey(), new MoodData.Profile(
-                        entry.getValue(),
-                        biomeMoods.getOrDefault(entry.getKey(), List.of()),
-                        populations.getOrDefault(entry.getKey(), MoodData.Population.DEFAULT))))
+        return CompletableFuture.allOf(profiles.entrySet().stream()
+                .map(entry -> save(output, entry.getKey(), entry.getValue()))
                 .toArray(CompletableFuture[]::new));
+    }
+
+    @Override
+    public String getName() {
+        return "Confluence NPC Moods";
     }
 
     private CompletableFuture<?> save(CachedOutput output, ResourceLocation npcId, MoodData.Profile profile) {
@@ -108,28 +264,20 @@ public final class NPCMoodProvider implements DataProvider {
         return DataProvider.saveStable(output, json, path);
     }
 
-    private static void put(Map<ResourceLocation, List<MoodData.Entry>> moods, DeferredHolder<EntityType<?>, ? extends EntityType<?>> owner, MoodData.Entry... entries) {
-        if (owner.getId() != null) {
-            moods.put(owner.getId(), new ArrayList<>(List.of(entries)));
-        }
+    private static void put(
+            Map<ResourceLocation, MoodData.Profile> profiles, DeferredHolder<EntityType<?>, ? extends EntityType<?>> owner,
+            List<MoodData.BiomeEntry> biomes, MoodData.Entry... neighbors
+    ) {
+        List<MoodData.Entry> entries = new ObjectArrayList<>(neighbors);
+        entries.add(entry(LIKE, PRINCESS));
+        profiles.put(owner.getId(), new MoodData.Profile(entries, biomes));
     }
 
     private static MoodData.Entry entry(Mood mood, DeferredHolder<EntityType<?>, ? extends EntityType<?>> target) {
         return new MoodData.Entry(mood, target.get());
     }
 
-    private static void putBiome(Map<ResourceLocation, List<MoodData.BiomeEntry>> moods, DeferredHolder<EntityType<?>, ? extends EntityType<?>> owner, MoodData.BiomeEntry... entries) {
-        if (owner.getId() != null) {
-            moods.put(owner.getId(), List.of(entries));
-        }
-    }
-
     private static MoodData.BiomeEntry biome(Mood mood, TagKey<Biome> tag) {
         return new MoodData.BiomeEntry(mood, tag);
-    }
-
-    @Override
-    public String getName() {
-        return "Confluence NPC Moods";
     }
 }

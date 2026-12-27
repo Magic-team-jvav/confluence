@@ -12,6 +12,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -89,10 +90,12 @@ public enum NPCSpawner implements IGlobalData {
 
     public void trackNPC(BaseNPC npc) {
         if (npc.level().isClientSide || npc instanceof OldManNPC) return;
-        if (npc.isDeadOrDying() || npc.deathTime > 0 || removalNotified.contains(npc.getUUID()))
+        if (npc.isDeadOrDying() || npc.deathTime > 0 || removalNotified.contains(npc.getUUID())) {
             return;
-        if (npc.isRemoved() && npc.getRemovalReason() != Entity.RemovalReason.UNLOADED_TO_CHUNK)
+        }
+        if (npc.isRemoved() && npc.getRemovalReason() != Entity.RemovalReason.UNLOADED_TO_CHUNK) {
             return;
+        }
         residents.track(npc);
     }
 
@@ -188,7 +191,11 @@ public enum NPCSpawner implements IGlobalData {
     /// 派对女孩的到来按主世界总人口判定。同一职业只计一次，计入老人、旅商和城镇宠物，排除骷髅商人。
     public int getTownPopulation() {
         Set<EntityType<?>> population = residents.professions(null, NpcEntities::countsForTown);
-        if (dungeonResidents.entrySet().stream().anyMatch(entry -> entry.getKey().dimension() == OverworldUtils.dimension() && entry.getValue().hasOldMan())) {
+        if (
+                dungeonResidents.entrySet().stream().anyMatch(entry ->
+                        entry.getKey().dimension() == OverworldUtils.dimension()
+                                && entry.getValue().hasOldMan())
+        ) {
             population.add(NpcEntities.OLD_MAN.get());
         }
         return population.size();
@@ -200,6 +207,11 @@ public enum NPCSpawner implements IGlobalData {
 
     public @Nullable EntityType<?> getResidentType(UUID uuid) {
         return residents.type(uuid);
+    }
+
+    /// 按房屋所在维度和住户 UUID 查询已获救的常驻居民。区块可未加载，无有效记录时返回 null。
+    public @Nullable EntityType<?> getTownResidentType(ResourceKey<Level> dimension, UUID uuid) {
+        return residents.townResidentType(dimension, uuid);
     }
 
     /// 返回居民最后登记的维度和位置，未登记时返回 null。区块卸载后仍保留记录。
@@ -461,8 +473,9 @@ public enum NPCSpawner implements IGlobalData {
         Optional<HouseArrival> arrival = NpcEntities.isVisitor(entityType) ? Optional.empty() : HouseArrival.find(level, pos, npc);
         Optional<BlockPos> safePos = arrival.map(HouseArrival::position);
         boolean starter = entityType == NpcEntities.GUIDE.get() || entityType == GuideNPC.initialResident(level);
-        if (!starter && arrival.isEmpty() && NpcEntities.requiresVacantHouse(entityType))
+        if (!starter && arrival.isEmpty() && NpcEntities.requiresVacantHouse(entityType)) {
             return false;
+        }
         long elapsedSinceDawn = Math.floorMod(level.getDayTime() - LibDateUtils._04$30, 24000L);
         long day = level.getDayTime() - elapsedSinceDawn;
         boolean temporary = arrival.isEmpty() && !starter && !NpcEntities.isVisitor(entityType) && !npc.isTownPet()

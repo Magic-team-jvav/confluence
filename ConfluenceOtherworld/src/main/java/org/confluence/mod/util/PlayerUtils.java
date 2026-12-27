@@ -54,6 +54,7 @@ import org.confluence.mod.common.attachment.*;
 import org.confluence.mod.common.data.MoonPhase;
 import org.confluence.mod.common.data.map.DiggingPower;
 import org.confluence.mod.common.data.saved.ConfluenceData;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.entity.fishing.FishingSession;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
@@ -577,6 +578,13 @@ public final class PlayerUtils {
             toUse.finishUsingItem(player.level(), player);
         }
         return false;
+    }
+
+    /// 直接处理武器控制包时也要遵守物品交互的状态限制。
+    public static boolean canControlWeapon(Player player) {
+        return player.isAlive() && !player.isSpectator() && !ElixirEffects.isPetrified(player)
+                && !player.hasEffect(ModEffects.STONED) && !player.hasEffect(ModEffects.FROZEN)
+                && !player.hasEffect(ModEffects.STUN) && !player.hasEffect(ModEffects.CURSED);
     }
 
     public static boolean couldPerformEmptyTargetSweep(Player player) {

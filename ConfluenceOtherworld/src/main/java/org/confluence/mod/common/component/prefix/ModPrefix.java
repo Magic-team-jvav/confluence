@@ -147,24 +147,16 @@ public interface ModPrefix {
         @Override
         public PrefixComponent createComponent(PrefixType type, ItemStack stack) {
             ImmutableListMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableListMultimap.builder();
-            if (attackDamage != 0.0F) {
-                AttributeModifier modifier = createModifier(attackDamage, ADD_MULTIPLIED_TOTAL);
-                if (type == PrefixType.MELEE) {
-                    builder.put(stack.is(ModTags.Items.WHIP) ? LibAttributes.getSummonDamage() : LibAttributes.getAttackDamage(), modifier);
-                } else if (type == PrefixType.RANGED) {
-                    builder.put(LibAttributes.getRangedDamage(), modifier);
-                } else if (type == PrefixType.MAGIC) {
-                    builder.put(LibAttributes.getMagicDamage(), modifier);
-                } else if (type == PrefixType.SOUL) {
-                    builder.put(LibAttributes.getSoulDamage(), modifier);
-                } else if (type == PrefixType.SUMMON) {
-                    builder.put(LibAttributes.getSummonDamage(), modifier);
-                }
+            var damageAttribute = type.getDamageAttribute(stack);
+            if (attackDamage != 0.0F && damageAttribute != null) {
+                builder.put(damageAttribute, createModifier(attackDamage, ADD_MULTIPLIED_TOTAL));
             }
-            if (criticalChance != 0.0F)
+            if (criticalChance != 0.0F) {
                 builder.put(LibAttributes.getCriticalChance(), createModifier(criticalChance, ADD_VALUE));
-            if (knockBack != 0.0F)
+            }
+            if (knockBack != 0.0F) {
                 builder.put(Attributes.ATTACK_KNOCKBACK, createModifier(knockBack, ADD_VALUE));
+            }
             return new PrefixComponent(type, name, new AttributeModifiersValue(builder.build()), 0.0F);
         }
 
@@ -213,19 +205,9 @@ public interface ModPrefix {
         @Override
         public PrefixComponent createComponent(PrefixType type, ItemStack stack) {
             ImmutableListMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableListMultimap.builder();
-            if (attackDamage != 0.0F) {
-                AttributeModifier modifier = createModifier(attackDamage, ADD_MULTIPLIED_TOTAL);
-                if (type == PrefixType.MELEE) {
-                    builder.put(stack.is(ModTags.Items.WHIP) ? LibAttributes.getSummonDamage() : LibAttributes.getAttackDamage(), modifier);
-                } else if (type == PrefixType.RANGED) {
-                    builder.put(LibAttributes.getRangedDamage(), modifier);
-                } else if (type == PrefixType.MAGIC) {
-                    builder.put(LibAttributes.getMagicDamage(), modifier);
-                } else if (type == PrefixType.SOUL) {
-                    builder.put(LibAttributes.getSoulDamage(), modifier);
-                } else if (type == PrefixType.SUMMON) {
-                    builder.put(LibAttributes.getSummonDamage(), modifier);
-                }
+            var damageAttribute = type.getDamageAttribute(stack);
+            if (attackDamage != 0.0F && damageAttribute != null) {
+                builder.put(damageAttribute, createModifier(attackDamage, ADD_MULTIPLIED_TOTAL));
             }
             if (attackSpeed != 0) {
                 builder.put(Attributes.ATTACK_SPEED, createModifier(attackSpeed, ADD_MULTIPLIED_TOTAL));

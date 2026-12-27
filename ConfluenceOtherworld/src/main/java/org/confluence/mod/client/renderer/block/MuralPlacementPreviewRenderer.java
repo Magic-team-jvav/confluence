@@ -20,43 +20,45 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.confluence.mod.common.block.common.MuralBlock;
 import org.confluence.mod.common.init.block.DecorativeBlocks;
+import org.jetbrains.annotations.Nullable;
 
 public final class MuralPlacementPreviewRenderer {
     private static final double EPSILON = 0.002;
 
-    private MuralPlacementPreviewRenderer() {}
+    private MuralPlacementPreviewRenderer() {
+    }
 
     public static void render(Minecraft minecraft, LocalPlayer player, RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
-        if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK)
+        if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return;
+        }
 
         InteractionHand hand = getMuralHand(player);
-        if (hand == null) return;
+        if (hand == null) {
+            return;
+        }
 
         ItemStack stack = player.getItemInHand(hand);
         int width = MuralBlock.getMuralWidth(stack);
         int height = MuralBlock.getMuralHeight(stack);
-        if (width < 1 || height < 1) return;
 
         BlockPlaceContext context = new BlockPlaceContext(player, hand, stack, hit);
         BlockPos pos = context.getClickedPos();
         BlockState placementState = DecorativeBlocks.MURAL_BLOCK.get().getStateForPlacement(context);
-        Direction facing = placementState == null ? context.getHorizontalDirection() : placementState.getValue(MuralBlock.FACING);
 
         renderBox(
                 event.getPoseStack(),
                 minecraft.renderBuffers().bufferSource(),
-                minecraft.gameRenderer.getMainCamera(),
+                event.getCamera(),
                 pos,
-                facing,
+                context.getHorizontalDirection(),
                 width,
                 height,
                 placementState != null
         );
     }
 
-    private static InteractionHand getMuralHand(LocalPlayer player) {
+    private static @Nullable InteractionHand getMuralHand(LocalPlayer player) {
         if (player.getMainHandItem().is(DecorativeBlocks.MURAL_BLOCK.get().asItem())) {
             return InteractionHand.MAIN_HAND;
         }

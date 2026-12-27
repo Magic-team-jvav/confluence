@@ -17,11 +17,13 @@ import org.confluence.mod.client.handler.ClientNPCDialogs;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.NurseNPC;
 import org.confluence.mod.common.entity.npc.OldManNPC;
+import org.confluence.mod.common.entity.npc.mood.NPCMood;
 import org.confluence.mod.common.init.entity.NpcEntities;
 import org.confluence.mod.network.c2s.NPCDialogSessionPacketC2S;
 import org.confluence.mod.network.c2s.OpenNPCServicePacketC2S;
 import org.confluence.mod.network.c2s.SummonSkeletronPacketC2S;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -88,7 +90,10 @@ public class NPCDialogScreen extends Screen {
 
     protected final int entityId;
     protected final boolean canTrade;
+    /// 打开对话时服务端下发的心情，本次交谈和商店共用。
+    protected NPCMood mood = NPCMood.NONE;
     protected Component dialogText = Component.empty();
+    private @Nullable ResourceLocation portrait;
     private boolean rescued;
     private boolean homeless;
     private int deaths;
@@ -101,26 +106,6 @@ public class NPCDialogScreen extends Screen {
     private int dragStartOffsetY;
     private boolean draggingPanel;
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (minecraft == null || minecraft.level == null || minecraft.player == null) return;
-        if (!(minecraft.level.getEntity(entityId) instanceof BaseNPC npc) || !npc.isAlive() || npc.hurtTime > 0 || minecraft.player.distanceToSqr(npc) > MAX_DIALOG_DISTANCE_SQUARED) {
-            onClose();
-            return;
-        }
-        if (sessionTicks++ % SESSION_REFRESH_TICKS == 0)
-            NPCDialogSessionPacketC2S.send(entityId, true);
-    }
-
-    @Override
-    public void removed() {
-        finishPanelDrag();
-        super.removed();
-        if (minecraft != null && minecraft.getConnection() != null)
-            NPCDialogSessionPacketC2S.send(entityId, false);
-    }
-
     public NPCDialogScreen(int entityId) {
         this(entityId, false);
     }
@@ -132,114 +117,47 @@ public class NPCDialogScreen extends Screen {
     }
 
     @Override
-    protected void init() {
-        super.init();
-        if (minecraft == null || minecraft.level == null) return;
-        if (!(minecraft.level.getEntity(entityId) instanceof BaseNPC npc)) return;
-        selectDialog(npc);
-        if (npc instanceof OldManNPC oldMan && oldMan.canSummonSkeletron()) {
-            addRenderableWidget(Button.builder(Component.translatable("dialogs.confluence.old_man.curse"), button -> {
-                SummonSkeletronPacketC2S.sendToServer(entityId);
-                onClose();
-            }).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
-        } else if (npc.getType() == NpcEntities.LIAISON.get()) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
-            if (canTrade)
-                addRenderableWidget(Button.builder(Component.translatable("gui.confluence.shop"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.TRADE)).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.elite_raid.banner"), button -> {
-                OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.PLACE_BANNER);
-                onClose();
-            }).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.elite_raid.start"), button -> {
-                OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.START_RAID);
-                onClose();
-            }).build());
-        } else if (npc instanceof NurseNPC) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.heal"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.HEAL)).build());
-        } else if (canTrade) {
-            addTradeButtons(npc);
-        } else {
-            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+    public void tick() {
+        super.tick();
+        if (minecraft == null || minecraft.level == null || minecraft.player == null) return;
+        if (
+                !(minecraft.level.getEntity(entityId) instanceof BaseNPC npc)
+                        || !npc.isAlive() || npc.hurtTime > 0
+                        || minecraft.player.distanceToSqr(npc) > MAX_DIALOG_DISTANCE_SQUARED
+        ) {
+            onClose();
+            return;
         }
-        layoutDialog(npc);
-    }
-
-    protected void selectDialog(BaseNPC npc) {
-        String key = ClientNPCDialogs.getRandomDialogKey(npc, rescued, homeless, deaths);
-        rescued = false;
-        if (key != null) dialogText = Component.translatable(key);
-    }
-
-    protected void addTradeButtons(BaseNPC npc) {
-        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.shop"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.TRADE)).build());
-    }
-
-    private ResourceLocation portrait;
-
-    protected final void layoutDialog(BaseNPC npc) {
-        String portraitName = BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
-        if (npc.getType() == NpcEntities.ZOOLOGIST.get() && ClientNPCDialogs.isZoologistTransformed(npc)) {
-            portraitName = "zoologist_beast";
+        if (sessionTicks++ % SESSION_REFRESH_TICKS == 0) {
+            NPCDialogSessionPacketC2S.send(entityId, true);
         }
-        ResourceLocation candidate = Confluence.asResource("textures/gui/npc/" + portraitName + ".png");
-        portrait = minecraft.getResourceManager().getResource(candidate).isPresent() ? candidate : null;
-        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog.leave"), button -> onClose()).build());
-        layoutButtons();
-        movePanel(ModClientConfigs.NPC_DIALOG_OFFSET_X.get(), ModClientConfigs.NPC_DIALOG_OFFSET_Y.get(), panelHeight(dialogLines()));
     }
 
-    private void layoutButtons() {
-        List<Button> buttons = children().stream().filter(Button.class::isInstance).map(Button.class::cast).toList();
-        int space = right() - contentX() - BUTTON_AREA_RIGHT_INSET;
-        for (int i = 0; i < buttons.size(); i++) {
-            Button button = buttons.get(i);
-            button.setX(contentX() + i * space / buttons.size());
-            button.setY(bottom() - BUTTON_ROW_BOTTOM_INSET);
-            button.setWidth(space / buttons.size() - BUTTON_GAP);
+    @Override
+    public void removed() {
+        finishPanelDrag();
+        super.removed();
+        if (minecraft != null && minecraft.getConnection() != null) {
+            NPCDialogSessionPacketC2S.send(entityId, false);
         }
     }
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}
 
-    private int centeredLeft() {return Math.max(SCREEN_SIDE_MARGIN, (width - PANEL_WIDTH) / 2);}
-
-    private int left() {return centeredLeft() + panelOffsetX;}
-
-    private int right() {return width - centeredLeft() + panelOffsetX;}
-
-    private int defaultBottom() {return height - Math.min(MAX_BOTTOM_MARGIN, height / BOTTOM_MARGIN_DIVISOR) - height / PANEL_LIFT_DIVISOR;}
-
-    private int bottom() {return defaultBottom() + panelOffsetY;}
-
-    private int contentX() {return left() + (portrait == null ? CONTENT_INSET : CONTENT_INSET_WITH_PORTRAIT);}
-
-    private List<FormattedCharSequence> dialogLines() {
-        return font.split(dialogText, right() - contentX() - CONTENT_INSET);
-    }
-
-    private int dialogLineStep() {
-        return font.lineHeight + DIALOG_LINE_GAP;
-    }
-
-    private int panelHeight(List<FormattedCharSequence> lines) {
-        int textHeight = lines.isEmpty() ? 0 : font.lineHeight + (lines.size() - 1) * dialogLineStep();
-        return Math.max(PANEL_MIN_HEIGHT, DIALOG_TEXT_Y_OFFSET + textHeight + DIALOG_BUTTON_GAP + BUTTON_ROW_BOTTOM_INSET);
-    }
-
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int top = bottom() - panelHeight(dialogLines());
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && mouseX >= left() && mouseX < right()
-                && mouseY >= top && mouseY < top + DIALOG_TEXT_Y_OFFSET) {
-            draggingPanel = true;
-            dragStartX = mouseX;
-            dragStartY = mouseY;
-            dragStartOffsetX = panelOffsetX;
-            dragStartOffsetY = panelOffsetY;
+        if (
+                button == GLFW.GLFW_MOUSE_BUTTON_LEFT && mouseX >= left()
+                        && mouseX < right() && mouseY >= top
+                        && mouseY < top + DIALOG_TEXT_Y_OFFSET
+        ) {
+            this.draggingPanel = true;
+            this.dragStartX = mouseX;
+            this.dragStartY = mouseY;
+            this.dragStartOffsetX = panelOffsetX;
+            this.dragStartOffsetY = panelOffsetY;
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -255,19 +173,6 @@ public class NPCDialogScreen extends Screen {
         return true;
     }
 
-    private void movePanel(int x, int y, int panelHeight) {
-        int maxOffsetX = centeredLeft() - SCREEN_SIDE_MARGIN;
-        int clampedX = Mth.clamp(x, -maxOffsetX, maxOffsetX);
-        int maxOffsetY = height - defaultBottom();
-        int minOffsetY = Math.min(maxOffsetY, panelHeight - defaultBottom());
-        int clampedY = Mth.clamp(y, minOffsetY, maxOffsetY);
-        if (panelOffsetX != clampedX || panelOffsetY != clampedY) {
-            panelOffsetX = clampedX;
-            panelOffsetY = clampedY;
-            layoutButtons();
-        }
-    }
-
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (draggingPanel && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
@@ -277,27 +182,14 @@ public class NPCDialogScreen extends Screen {
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    private void finishPanelDrag() {
-        if (!draggingPanel) return;
-        draggingPanel = false;
-        if (panelOffsetX == dragStartOffsetX && panelOffsetY == dragStartOffsetY) return;
-        ModClientConfigs.NPC_DIALOG_OFFSET_X.set(panelOffsetX);
-        ModClientConfigs.NPC_DIALOG_OFFSET_Y.set(panelOffsetY);
-        ModClientConfigs.NPC_DIALOG_OFFSET_X.save();
-    }
-
-    protected void renderDialogLine(GuiGraphics graphics, FormattedCharSequence line, int x, int y) {
-        graphics.drawString(font, line, x, y, DIALOG_COLOR);
-    }
-
-    protected Component headerStatus() {
-        return Component.empty();
-    }
-
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if (minecraft == null || minecraft.level == null || !(minecraft.level.getEntity(entityId) instanceof BaseNPC npc))
+        if (
+                minecraft == null || minecraft.level == null
+                        || !(minecraft.level.getEntity(entityId) instanceof BaseNPC npc)
+        ) {
             return;
+        }
         List<FormattedCharSequence> lines = dialogLines();
         int panelHeight = panelHeight(lines);
         movePanel(panelOffsetX, panelOffsetY, panelHeight);
@@ -311,12 +203,12 @@ public class NPCDialogScreen extends Screen {
         int headerY = top + HEADER_Y_OFFSET;
         int nameRight = right() - CONTENT_INSET;
         boolean hoveringMood = false;
-        if (npc.hasMood()) {
-            int moodValue = npc.getMood().getValue();
-            Component mood = Component.translatable("gui.confluence.mood.value", moodValue);
+        if (mood.active()) {
+            int moodValue = mood.getValue();
+            Component moodText = Component.translatable("gui.confluence.mood.value", moodValue);
             int moodColor = moodValue < NEUTRAL_MOOD ? LOW_MOOD_COLOR : moodValue == NEUTRAL_MOOD ? NEUTRAL_MOOD_COLOR : HIGH_MOOD_COLOR;
-            int moodX = nameRight - font.width(mood);
-            graphics.drawString(font, mood, moodX, headerY, moodColor);
+            int moodX = nameRight - font.width(moodText);
+            graphics.drawString(font, moodText, moodX, headerY, moodColor);
             hoveringMood = mouseX >= moodX && mouseX < nameRight && mouseY >= headerY && mouseY < headerY + font.lineHeight;
             nameRight = moodX - HEADER_TEXT_GAP;
         }
@@ -337,13 +229,17 @@ public class NPCDialogScreen extends Screen {
             y += dialogLineStep();
         }
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (hoveringMood)
-            graphics.renderComponentTooltip(font, npc.getMood().getReasons(), mouseX, mouseY);
+        if (hoveringMood && !mood.reasons().isEmpty()) {
+            graphics.renderComponentTooltip(font, mood.reasons(), mouseX, mouseY);
+        }
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (minecraft != null && minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))) {
+        if (
+                minecraft != null
+                        && minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))
+        ) {
             onClose();
             return true;
         }
@@ -360,21 +256,165 @@ public class NPCDialogScreen extends Screen {
     }
 
     public static void open(int entityId, boolean canTrade) {
-        open(entityId, canTrade, false, false, 0);
+        open(entityId, canTrade, false, false, 0, NPCMood.NONE);
     }
 
-    public static void open(int entityId, boolean canTrade, boolean rescued, boolean homeless, int deaths) {
+    public static void open(int entityId, boolean canTrade, boolean rescued, boolean homeless, int deaths, NPCMood mood) {
         Minecraft minecraft = Minecraft.getInstance();
         NPCDialogScreen screen;
-        if (canTrade && minecraft.level != null && minecraft.level.getEntity(entityId) instanceof BaseNPC npc
-                && npc.getType() == NpcEntities.GOBLIN_TINKERER.get()) {
+        if (
+                canTrade && minecraft.level != null
+                        && minecraft.level.getEntity(entityId) instanceof BaseNPC npc
+                        && npc.getType() == NpcEntities.GOBLIN_TINKERER.get()
+        ) {
             screen = new GoblinTinkererDialogScreen(entityId);
         } else {
             screen = new NPCDialogScreen(entityId, canTrade);
         }
+        screen.mood = mood;
         screen.rescued = rescued;
         screen.homeless = homeless;
         screen.deaths = deaths;
         minecraft.setScreen(screen);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (minecraft == null || minecraft.level == null) return;
+        if (!(minecraft.level.getEntity(entityId) instanceof BaseNPC npc)) return;
+        selectDialog(npc);
+        if (npc instanceof OldManNPC oldMan && oldMan.canSummonSkeletron()) {
+            addRenderableWidget(Button.builder(Component.translatable("dialogs.confluence.old_man.curse"), button -> {
+                SummonSkeletronPacketC2S.sendToServer(entityId);
+                onClose();
+            }).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+        } else if (npc.getType() == NpcEntities.LIAISON.get()) {
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+            if (canTrade) {
+                addRenderableWidget(Button.builder(Component.translatable("gui.confluence.shop"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.TRADE)).build());
+            }
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.elite_raid.banner"), button -> {
+                OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.PLACE_BANNER);
+                onClose();
+            }).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.elite_raid.start"), button -> {
+                OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.START_RAID);
+                onClose();
+            }).build());
+        } else if (npc instanceof NurseNPC) {
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.heal"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.HEAL)).build());
+        } else if (canTrade) {
+            addTradeButtons(npc);
+        } else {
+            addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+        }
+        layoutDialog(npc);
+    }
+
+    protected void selectDialog(BaseNPC npc) {
+        String key = ClientNPCDialogs.getRandomDialogKey(npc, mood, rescued, homeless, deaths);
+        this.rescued = false;
+        if (key != null) this.dialogText = Component.translatable(key);
+    }
+
+    protected void addTradeButtons(BaseNPC npc) {
+        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog"), button -> selectDialog(npc)).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.shop"), button -> OpenNPCServicePacketC2S.sendToServer(entityId, OpenNPCServicePacketC2S.TRADE)).build());
+    }
+
+    protected final void layoutDialog(BaseNPC npc) {
+        String portraitName = BuiltInRegistries.ENTITY_TYPE.getKey(npc.getType()).getPath();
+        if (
+                npc.getType() == NpcEntities.ZOOLOGIST.get()
+                        && ClientNPCDialogs.isZoologistTransformed(npc)
+        ) {
+            portraitName = "zoologist_beast";
+        }
+        ResourceLocation candidate = Confluence.asResource("textures/gui/npc/" + portraitName + ".png");
+        this.portrait = minecraft.getResourceManager().getResource(candidate).isPresent() ? candidate : null;
+        addRenderableWidget(Button.builder(Component.translatable("gui.confluence.dialog.leave"), button -> onClose()).build());
+        layoutButtons();
+        movePanel(ModClientConfigs.NPC_DIALOG_OFFSET_X.get(), ModClientConfigs.NPC_DIALOG_OFFSET_Y.get(), panelHeight(dialogLines()));
+    }
+
+    protected void renderDialogLine(GuiGraphics graphics, FormattedCharSequence line, int x, int y) {
+        graphics.drawString(font, line, x, y, DIALOG_COLOR);
+    }
+
+    protected Component headerStatus() {
+        return Component.empty();
+    }
+
+    private void layoutButtons() {
+        List<Button> buttons = children().stream().filter(Button.class::isInstance).map(Button.class::cast).toList();
+        int space = right() - contentX() - BUTTON_AREA_RIGHT_INSET;
+        for (int i = 0; i < buttons.size(); i++) {
+            Button button = buttons.get(i);
+            button.setX(contentX() + i * space / buttons.size());
+            button.setY(bottom() - BUTTON_ROW_BOTTOM_INSET);
+            button.setWidth(space / buttons.size() - BUTTON_GAP);
+        }
+    }
+
+    private int centeredLeft() {
+        return Math.max(SCREEN_SIDE_MARGIN, (width - PANEL_WIDTH) / 2);
+    }
+
+    private int left() {
+        return centeredLeft() + panelOffsetX;
+    }
+
+    private int right() {
+        return width - centeredLeft() + panelOffsetX;
+    }
+
+    private int defaultBottom() {
+        return height - Math.min(MAX_BOTTOM_MARGIN, height / BOTTOM_MARGIN_DIVISOR) - height / PANEL_LIFT_DIVISOR;
+    }
+
+    private int bottom() {
+        return defaultBottom() + panelOffsetY;
+    }
+
+    private int contentX() {
+        return left() + (portrait == null ? CONTENT_INSET : CONTENT_INSET_WITH_PORTRAIT);
+    }
+
+    private List<FormattedCharSequence> dialogLines() {
+        return font.split(dialogText, right() - contentX() - CONTENT_INSET);
+    }
+
+    private int dialogLineStep() {
+        return font.lineHeight + DIALOG_LINE_GAP;
+    }
+
+    private int panelHeight(List<FormattedCharSequence> lines) {
+        int textHeight = lines.isEmpty() ? 0 : font.lineHeight + (lines.size() - 1) * dialogLineStep();
+        return Math.max(PANEL_MIN_HEIGHT, DIALOG_TEXT_Y_OFFSET + textHeight + DIALOG_BUTTON_GAP + BUTTON_ROW_BOTTOM_INSET);
+    }
+
+    private void movePanel(int x, int y, int panelHeight) {
+        int maxOffsetX = centeredLeft() - SCREEN_SIDE_MARGIN;
+        int clampedX = Mth.clamp(x, -maxOffsetX, maxOffsetX);
+        int maxOffsetY = height - defaultBottom();
+        int minOffsetY = Math.min(maxOffsetY, panelHeight - defaultBottom());
+        int clampedY = Mth.clamp(y, minOffsetY, maxOffsetY);
+        if (panelOffsetX != clampedX || panelOffsetY != clampedY) {
+            this.panelOffsetX = clampedX;
+            this.panelOffsetY = clampedY;
+            layoutButtons();
+        }
+    }
+
+    private void finishPanelDrag() {
+        if (!draggingPanel) return;
+        this.draggingPanel = false;
+        if (panelOffsetX == dragStartOffsetX && panelOffsetY == dragStartOffsetY) return;
+        ModClientConfigs.NPC_DIALOG_OFFSET_X.set(panelOffsetX);
+        ModClientConfigs.NPC_DIALOG_OFFSET_Y.set(panelOffsetY);
+        ModClientConfigs.NPC_DIALOG_OFFSET_X.save();
     }
 }

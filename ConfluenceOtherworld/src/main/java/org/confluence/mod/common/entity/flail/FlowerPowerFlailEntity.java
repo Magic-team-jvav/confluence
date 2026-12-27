@@ -54,7 +54,7 @@ public final class FlowerPowerFlailEntity extends BaseFlailEntity {
             return;
         }
 
-        petal.initialize(this, player, direction.scale(parameters.throwSpeed()), parameters.damageFactor() * (float) player.getAttributeValue(LibAttributes.getAttackDamage()) / 3.0F, 100);
+        petal.initialize(this, player, direction.scale(parameters.throwSpeed()), (float) player.getAttributeValue(LibAttributes.getAttackDamage()) / 3.0F, 100);
         level().addFreshEntity(petal);
     }
 }

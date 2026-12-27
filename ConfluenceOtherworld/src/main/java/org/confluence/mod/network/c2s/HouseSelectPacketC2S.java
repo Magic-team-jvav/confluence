@@ -91,8 +91,12 @@ public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPacke
             loadResident(player, id, ownerId != null);
             return;
         }
-        if (!npc.isAlive() || !npc.canHaveHouse() || !npc.getRegion().isOnRegion(player.chunkPosition())
-                || !AvailableHouseSelectPacketS2C.matchesSelection(selected, npc.getType())) {
+        if (
+                !npc.isAlive()
+                        || !npc.canHaveHouse()
+                        || !npc.getRegion().isOnRegion(player.chunkPosition())
+                        || !AvailableHouseSelectPacketS2C.matchesSelection(selected, npc.getType())
+        ) {
             refresh(player);
             feedback(player, "npc_not_found");
             return;
@@ -128,8 +132,9 @@ public record HouseSelectPacketC2S(int selected, BlockPos pos) implements IPacke
         if (house == null || house.uuid().isEmpty()) return null;
         UUID id = house.uuid().get();
         NPCSpawner spawner = NPCSpawner.INSTANCE;
-        if (spawner.getResidentType(id) == null && level.getEntity(id) instanceof BaseNPC npc)
+        if (spawner.getResidentType(id) == null && level.getEntity(id) instanceof BaseNPC npc) {
             spawner.trackNPC(npc);
+        }
         EntityType<?> type = spawner.getResidentType(id);
         if (type != null && !NpcEntities.isVisitor(type)) return id;
         HouseHandler.INSTANCE.removeHouse(level.dimension(), id);

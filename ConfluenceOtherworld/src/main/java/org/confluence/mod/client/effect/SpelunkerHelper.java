@@ -98,17 +98,16 @@ public final class SpelunkerHelper extends AbstractBufferManager {
             int range = ModEffects.DANGER_SENSE.get().range;
             getOrCreate().include(level, player.position(), range, section -> section.dangerRangeSqr = range * range);
         }
-        GlowstickItem glowstick = ConsumableItems.SPELUNKER_GLOWSTICK.get();
-        if (player.isHolding(glowstick)) {
-            getOrCreate().includeGlowstick(level, player.position(), glowstick.detectionRange);
+        int heldRange = Math.max(detectionRange(player.getMainHandItem()), detectionRange(player.getOffhandItem()));
+        if (heldRange > 0) {
+            getOrCreate().includeGlowstick(level, player.position(), heldRange);
         }
         for (Entity entity : level.entitiesForRendering()) {
-            if (
-                    entity instanceof GlowstickProjectile stick
-                            && !stick.isRemoved()
-                            && stick.getItem().is(glowstick)
-            ) {
-                getOrCreate().includeGlowstick(level, stick.position(), glowstick.detectionRange);
+            if (entity instanceof GlowstickProjectile stick && !stick.isRemoved()) {
+                int range = stick.glowstick().detectionRange;
+                if (range > 0) {
+                    getOrCreate().includeGlowstick(level, stick.position(), range);
+                }
             }
         }
         if (active == null) return;
@@ -171,6 +170,10 @@ public final class SpelunkerHelper extends AbstractBufferManager {
                     exposed(marker, pos.east()), exposed(marker, pos.west())
             );
         }
+    }
+
+    private static int detectionRange(ItemStack stack) {
+        return stack.getItem() instanceof GlowstickItem stick ? stick.detectionRange : 0;
     }
 
     private static SpelunkerHelper getOrCreate() {

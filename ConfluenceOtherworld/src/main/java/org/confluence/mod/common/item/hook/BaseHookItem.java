@@ -4,16 +4,19 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.attachment.ExtraInventory;
 import org.confluence.mod.common.entity.hook.AbstractHookEntity;
+import org.confluence.mod.common.init.item.HookItems;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -140,10 +143,57 @@ public class BaseHookItem extends Item {
         ListTag list = nbt.getList("hooks", Tag.TAG_COMPOUND);
         for (int index = 0; index < list.size(); index++) {
             AbstractHookEntity hookEntity = getHookEntity(list.get(index), player.level(), player);
-            if (hookEntity != null && hookEntity.getHookState() == AbstractHookEntity.HookState.HOOKED)
+            if (hookEntity != null && hookEntity.getHookState() == AbstractHookEntity.HookState.HOOKED) {
                 return true;
+            }
         }
         return false;
+    }
+
+    /// 每刻按已挂住的钩爪依次计算牵引。没有有效锚点时返回 null，让移动实体自行处理重力。
+    public static @Nullable Vec3 pull(Player player, Vec3 motion, float strafe, float forward) {
+        ItemStack stack = ExtraInventory.of(player).getHook(false);
+        if (stack.isEmpty()) return null;
+        CompoundTag tag = LibUtils.getItemStackNbtIfPresent(stack);
+        if (tag == null) return null;
+
+        boolean hooked = false;
+        for (Tag entry : tag.getList("hooks", Tag.TAG_COMPOUND)) {
+            AbstractHookEntity hook = getHookEntity(entry, player.level(), player);
+            if (hook == null || hook.getHookState() != AbstractHookEntity.HookState.HOOKED) {
+                continue;
+            }
+            if (stack.is(HookItems.ANTI_GRAVITY_HOOK.get())) {
+                float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+                float cos = Mth.cos(yaw);
+                float sin = Mth.sin(yaw);
+                double vertical = -Mth.sin(player.getXRot() * Mth.DEG_TO_RAD) * forward;
+                return new Vec3(strafe * cos - forward * sin, vertical, strafe * sin + forward * cos).normalize().scale(0.5);
+            }
+            Vec3 offset = hook.position().subtract(player.position());
+            if (offset.lengthSqr() < 1.0) {
+                motion = motion.multiply(0.05, 0, 0.05);
+            } else {
+                motion = motion.scale(0.96).add(offset.normalize().scale(hook.getPullVelocity()));
+            }
+            hooked = true;
+        }
+        return hooked ? motion : null;
+    }
+
+    /// 跳离时一次松开所有锚点。只处理装备中的钩爪，不影响尚在飞行的钩爪。
+    public static boolean releaseHooks(Player player) {
+        CompoundTag tag = LibUtils.getItemStackNbtIfPresent(ExtraInventory.of(player).getHook(false));
+        if (tag == null) return false;
+        boolean released = false;
+        for (Tag entry : tag.getList("hooks", Tag.TAG_COMPOUND)) {
+            AbstractHookEntity hook = getHookEntity(entry, player.level(), player);
+            if (hook != null && hook.getHookState() == AbstractHookEntity.HookState.HOOKED) {
+                hook.setHookState(AbstractHookEntity.HookState.POP);
+                released = true;
+            }
+        }
+        return released;
     }
 
     /// 判断指定实体是否仍由玩家当前装备的物品栈登记。

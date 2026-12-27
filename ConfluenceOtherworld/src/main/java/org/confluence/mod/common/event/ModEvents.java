@@ -31,6 +31,7 @@ import org.confluence.mod.common.block.natural.LogBlockSet;
 import org.confluence.mod.common.block.natural.MagicMailBox;
 import org.confluence.mod.common.data.saved.*;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
+import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.TargetingIntegration;
 import org.confluence.mod.common.entity.boss.TwinEyeEncounter;
 import org.confluence.mod.common.gameevent.GameEventSystem;
@@ -49,6 +50,7 @@ import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.init.item.MaterialItems;
 import org.confluence.mod.common.wind.WindState;
 import org.confluence.mod.util.ModUtils;
+import org.confluence.terra_curio.api.AccessoryMovementModifiers;
 import org.confluence.terra_curio.api.event.RegisterAccessoriesComponentUnitValueTypeLocalSyncEvent;
 import org.confluence.terra_curio.common.init.TCItems;
 import org.confluence.terra_curio.common.init.TCTabs;
@@ -72,6 +74,13 @@ public final class ModEvents {
             ModFluids.registerInteraction();
             ModFluids.registerShimmerTransform();
             ModBiomes.registerRegionAndSurface();
+
+            // 骑手预测与服务端移动共用相同的跳跃和飞行倍率。
+            AccessoryMovementModifiers.registerFlightDurationModifier(
+                    (player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0
+            );
+            AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) ? 1.5 : 1.0);
+
             if (ModStartupConfigs.forceAllowWipItemsDisplayInCreativeModeTab()) {
                 WipNotDisplayOutput.forceAllow();
             }

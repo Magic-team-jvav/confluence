@@ -116,12 +116,48 @@ public class ConsumableItems {
     public static final PortDeferredItem<GameEventItem> GOBLIN_BATTLE_STANDARD = registerItem("goblin_battle_standard", "哥布林战旗", () -> new GameEventItem(new Item.Properties(), ModRarity.GREEN, GoblinArmyGameEvent.KEY));
     public static final PortDeferredItem<GameEventItem> PIRATE_MAP = registerItem("pirate_map", "海盗地图", () -> new GameEventItem(new Item.Properties(), ModRarity.LIGHT_RED, PirateInvasionGameEvent.KEY));
 
-    public static final PortDeferredItem<GlowstickItem> GLOWSTICK = registerItem("glowstick", "荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.NORMAL));
-    public static final PortDeferredItem<GlowstickItem> STICKY_GLOWSTICK = registerItem("sticky_glowstick", "粘性荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.STICKY));
-    public static final PortDeferredItem<GlowstickItem> BOUNCY_GLOWSTICK = registerItem("bouncy_glowstick", "弹力荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.BOUNCY));
-    public static final PortDeferredItem<GlowstickItem> SPELUNKER_GLOWSTICK = registerItem("spelunker_glowstick", "洞穴探险荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.SPELUNKER, 30));
-    public static final PortDeferredItem<GlowstickItem> FAIRY_GLOWSTICK = registerItem("fairy_glowstick", "仙灵荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.FAIRY));
-    public static final PortDeferredItem<GlowstickItem> RAINBOW_GLOWSTICK = registerItem("rainbow_glowstick", "彩虹荧光棒", () -> new GlowstickItem(GlowstickItem.Kind.RAINBOW));
+    public static final PortDeferredItem<GlowstickItem> GLOWSTICK = registerItem(
+            "glowstick", "荧光棒", () -> glowstick(ModRarity.WHITE, 300, 12, 0xB3FFCC)
+                    .bounce(0.2)
+                    .build()
+    );
+    public static final PortDeferredItem<GlowstickItem> STICKY_GLOWSTICK = registerItem(
+            "sticky_glowstick", "粘性荧光棒", () -> glowstick(ModRarity.WHITE, 300, 12, 0xB3CCFF)
+                    .sticky()
+                    .build()
+    );
+    /// 原作仅在法向速度超过 1 像素/帧时反弹，换算为 3/16 格/刻。
+    public static final PortDeferredItem<GlowstickItem> BOUNCY_GLOWSTICK = registerItem(
+            "bouncy_glowstick", "弹力荧光棒", () -> glowstick(ModRarity.WHITE, 300, 12, 0xFF99D9)
+                    .bounce(0.9, 3.0 / 16)
+                    .build()
+    );
+    public static final PortDeferredItem<GlowstickItem> SPELUNKER_GLOWSTICK = registerItem(
+            "spelunker_glowstick", "洞穴探险荧光棒", () -> glowstick(ModRarity.BLUE, 120, 12, 0xFFE786)
+                    .bounce(0.2)
+                    .detectionRange(30)
+                    .build()
+    );
+    /// 最高升 7 格，给旋转和浮动留 6 像素。原作每帧保留 95% 的速度，每游戏刻对应 3 帧。
+    public static final PortDeferredItem<GlowstickItem> FAIRY_GLOWSTICK = registerItem(
+            "fairy_glowstick", "仙灵荧光棒", () -> glowstick(ModRarity.BLUE, 300, 15, 0xE659FF)
+                    .hover(new GlowstickItem.Hover(7.0, 6.0 / 16, Math.pow(0.95, 3), 0.5, 3.0F))
+                    .build()
+    );
+    public static final PortDeferredItem<GlowstickItem> RAINBOW_GLOWSTICK = registerItem(
+            "rainbow_glowstick", "彩虹荧光棒", () -> glowstick(ModRarity.BLUE, 300, 12, 0xFFFFFF)
+                    .bounce(0.99)
+                    .rainbow(new GlowstickItem.Rainbow(120, 0.86F, 8, 4))
+                    .build()
+    );
+
+    /// 六款共用投掷参数。原作重力为 0.2 像素/帧²，换算为每刻 0.2 × 3² / 16 格/刻的速度增量。
+    private static final GlowstickItem.Flight GLOWSTICK_FLIGHT = new GlowstickItem.Flight(1.125F, 0, 0.1125F, 5);
+
+    /// 持续时间以秒计，亮度为方块光照等级，光色为 RGB。
+    private static GlowstickItem.Builder glowstick(ModRarity rarity, int lifetimeSeconds, int brightness, int color) {
+        return new GlowstickItem.Builder(rarity, GLOWSTICK_FLIGHT, lifetimeSeconds * 20, brightness, color);
+    }
 
     private static <T extends Item> PortDeferredItem<T> registerItem(String registryId, String chineseName, Supplier<T> factory) {
         PortDeferredItem<T> entry = ITEMS.register(registryId, factory::get);

@@ -81,8 +81,8 @@ import org.confluence.mod.client.model.item.SparklingExplorerMapModel;
 import org.confluence.mod.client.particle.*;
 import org.confluence.mod.client.renderer.accessory.AccessoryRenderers;
 import org.confluence.mod.client.renderer.block.*;
-import org.confluence.mod.client.renderer.entity.BatRenderer;
 import org.confluence.mod.client.renderer.entity.*;
+import org.confluence.mod.client.renderer.entity.BatRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.BestiaryEntryDisplayRenderer;
 import org.confluence.mod.client.renderer.entity.bestiary.SlimeZombieRenderer;
 import org.confluence.mod.client.renderer.entity.bullet.BulletRenderer;
@@ -117,7 +117,6 @@ import org.confluence.mod.common.block.functional.SafeBlock;
 import org.confluence.mod.common.block.functional.crafting.CookingPotBlock;
 import org.confluence.mod.common.block.natural.CompositeDecorationBlock;
 import org.confluence.mod.common.data.LucyTheAxeDialogCategory;
-import org.confluence.mod.common.effect.beneficial.ElixirEffects;
 import org.confluence.mod.common.entity.animal.Fairy;
 import org.confluence.mod.common.entity.boss.EmpressOfLight;
 import org.confluence.mod.common.entity.boss.EyeOfCthulhu;
@@ -144,7 +143,6 @@ import org.confluence.mod.common.item.tooltipcomponent.RepeaterComponent;
 import org.confluence.mod.common.summoner.projectile.Zenith;
 import org.confluence.mod.integration.opallight.OpalLightIntegration;
 import org.confluence.mod.util.ClientUtils;
-import org.confluence.terra_curio.api.AccessoryMovementModifiers;
 import org.mesdag.particlestorm.api.geckolib.RegisterLocatorPreTransformerEvent;
 import org.mesdag.portlib.event.PortEventBusSubscriber;
 import org.mesdag.portlib.event.PortSubscribeEvent;
@@ -184,8 +182,6 @@ public final class ModClientEvents {
 
             VariableRegistry.register("confluence_book_descriptions", ClientUtils::enchantmentBookDescriptions);
             ClientBiomeEffectSystem.registerEffects();
-            AccessoryMovementModifiers.registerFlightDurationModifier((player, item) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) && ElixirEffects.isFlightAccessory(item) ? 1.2 : 1.0);
-            AccessoryMovementModifiers.registerExtraJumpStrengthModifier((player, jumpType) -> player.hasEffect(ModEffects.DOWNY_SKIN.get()) ? 1.5 : 1.0);
             AccessoryRenderers.register();
 
             AttachmentEntityRenderDispatcher.register(ModAttachmentEntityTypes.FINCH.get(), new FinchRenderer());
@@ -1326,7 +1322,7 @@ public final class ModClientEvents {
         event.registerItem(new EnemyBannerItemRenderer(), ModItems.ENEMY_BANNER);
         for (var item : ConsumableItems.ITEMS.getEntries()) {
             if (item.get() instanceof GlowstickItem stick) {
-                event.registerItem(new GlowstickItemRenderer(item.getId(), stick.kind), stick);
+                event.registerItem(new GlowstickItemRenderer(item.getId(), stick), stick);
             }
         }
         ModClientSetups.registerGunModel(event, ManaWeaponItems.BEE_GUN);

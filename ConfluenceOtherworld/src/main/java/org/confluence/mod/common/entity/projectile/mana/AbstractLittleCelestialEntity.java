@@ -13,12 +13,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.Comparator;
 import java.util.UUID;
 
 /// 昏晓的「小日光 / 小月光」共用的飞行 → 附着逻辑。
@@ -39,6 +42,7 @@ public abstract class AbstractLittleCelestialEntity extends AbstractManaProjecti
     protected static final int FLIGHT_LIFETIME = 200;
     /// 找附着体时向宿主身上膨胀的范围
     private static final double ATTACHMENT_LOOKUP = 4.0;
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
 
     private int attachedTicks;
     private boolean inert;
@@ -214,19 +218,17 @@ public abstract class AbstractLittleCelestialEntity extends AbstractManaProjecti
 
     /// 找离自己最近的、可以命中的敌怪
     protected @Nullable LivingEntity findNearestEnemy(@Nullable LivingEntity exclude) {
-        LivingEntity nearest = null;
-        double best = SEEK_RANGE * SEEK_RANGE;
-        for (Entity candidate : LibEntityUtils.queryHitCandidates(level(), this, new AABB(blockPosition()).inflate(SEEK_RANGE), e -> LibEntityUtils.effectTarget(e) != null)) {
-            LivingEntity living = LibEntityUtils.effectTarget(candidate);
-            if (living == null || living == getOwner() || living == exclude || !living.isAlive() || living.isSpectator()) continue;
-            if (!LibEntityUtils.canHit(getOwner(), living)) continue;
-            double distance = living.distanceToSqr(this);
-            if (distance < best) {
-                best = distance;
-                nearest = living;
-            }
-        }
-        return nearest;
+        Entity nearest = LibEntityUtils.nearest(
+                TARGETING.hitTargets(level(), this, getOwner(),
+                        new AABB(blockPosition()).inflate(SEEK_RANGE), candidate -> {
+                            LivingEntity living = LibEntityUtils.effectTarget(candidate);
+                            return living != null && living != getOwner() && living != exclude
+                                    && living.isAlive() && !living.isSpectator();
+                        }),
+                candidate -> true,
+                Comparator.comparingDouble(candidate -> LibEntityUtils.effectTarget(candidate).distanceToSqr(this))
+        );
+        return LibEntityUtils.effectTarget(nearest);
     }
 
     /// 宿主死亡：瞄准附近的敌怪补发一次弹幕，然后本体消失

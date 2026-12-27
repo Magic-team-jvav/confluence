@@ -24,29 +24,21 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.PartEntity;
 import org.confluence.lib.color.FloatRGB;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.common.item.mana.gem.GemCastSnapshot;
 import org.confluence.mod.common.item.mana.gem.GemType;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * 宝石射弹服务端 60Hz（每刻 3 子步）权威弹道、碰撞、视线与终结结算状态。
  */
 final class GemProjectileSimulation {
     private static final UUID ARMOR_PENETRATION_UUID = UUID.fromString("9e7a2e41-5832-4c1b-9e6d-2b4a7f18c305");
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
 
     private final int flags;
     private final int staffGemOrdinal;
@@ -295,19 +287,14 @@ final class GemProjectileSimulation {
 
     private @Nullable Entity findNearestHomingTarget(BaseManaStaffProjectileEntity entity, Vec3 origin, double radius) {
         AABB box = new AABB(origin.x - radius, origin.y - radius, origin.z - radius, origin.x + radius, origin.y + radius, origin.z + radius);
-        double radiusSqr = radius * radius;
-        Entity nearest = null;
-        double bestDistSqr = radiusSqr;
         Level level = entity.level();
-        for (Entity candidate : level.getEntities(entity, box, target -> canHomeTarget(entity, target))) {
-            Vec3 center = candidate.getBoundingBox().getCenter();
-            double distSqr = origin.distanceToSqr(center);
-            if (distSqr <= bestDistSqr && hasLineOfSightToEntity(level, origin, candidate, entity)) {
-                bestDistSqr = distSqr;
-                nearest = candidate;
-            }
-        }
-        return nearest;
+        return LibEntityUtils.nearest(
+                TARGETING.hitTargets(level, entity, entity.getOwner(), box,
+                        target -> canHomeTarget(entity, target)
+                                && hasLineOfSightToEntity(level, origin, target, entity)),
+                target -> true,
+                Comparator.comparingDouble(target -> target.getBoundingBox().getCenter().distanceToSqr(origin))
+        );
     }
 
     private void updateWaveAxis() {

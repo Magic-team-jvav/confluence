@@ -12,6 +12,12 @@ public interface ISpecialSweepWeapon {
         return true;
     }
 
+    /// 是否允许不依赖原版 SWORD_SWEEP 能力位执行空挥特殊横扫。
+    /// 用于需要关闭原版命中横扫、但保留特殊空挥横扫的武器（例如刃弓）。
+    default boolean canEmptySweepWithoutSwordSweep() {
+        return false;
+    }
+
     /// 特殊横扫结算完成后的回调（仅服务端）
     default void onSpecialSweep(ServerPlayer player) {}
 }

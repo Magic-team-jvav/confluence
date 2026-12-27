@@ -37,6 +37,8 @@ import org.confluence.lib.common.LibTags;
 import org.confluence.lib.common.entity.PartHitTarget;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibEntityUtils;
+import org.confluence.lib.util.LibEntityUtils.TargetPolicy;
+import org.confluence.lib.util.LibEntityUtils.WeaponTargeting;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.soulcerer.*;
 import org.confluence.mod.api.item.ISoulBow;
@@ -79,6 +81,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 public final class SoulcererUtils {
+    private static final WeaponTargeting TARGETING = new WeaponTargeting(TargetPolicy.ENEMY_FACTION);
     public static final String SOUL_BOW_SOURCE_TAG = "confluence:soul_bow";
     private static final float HEALTH_PER_SOUL = 4.0F;
     private static final float SOUL_CONSUMPTION_FAILED = -1.0F;
@@ -1768,20 +1771,17 @@ public final class SoulcererUtils {
     /// 魂引天星与亵渎之魂共用这一套口径。
     public static @Nullable LivingEntity findNearestEnemy(ServerPlayer player, double radius) {
         double limit = radius * radius;
-        double best = limit;
-        LivingEntity nearest = null;
-        for (LivingEntity candidate : player.level().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(radius),
-                target -> target.isAlive() && !target.isSpectator() && !target.isAlliedTo(player)
-                        && target.distanceToSqr(player) <= limit
-                        && EnemyDamageRules.isEnemy(target))) {
-            double distance = candidate.distanceToSqr(player);
-            if (distance < best) {
-                best = distance;
-                nearest = candidate;
-            }
-        }
-        return nearest;
+        Entity nearest = LibEntityUtils.nearest(
+                TARGETING.hitTargets(player.level(), player, player,
+                        player.getBoundingBox().inflate(radius), candidate -> {
+                            LivingEntity living = LibEntityUtils.logicalLivingTarget(candidate);
+                            return living != null && EnemyDamageRules.isEnemy(living)
+                                    && living.distanceToSqr(player) <= limit;
+                        }),
+                candidate -> true,
+                Comparator.comparingDouble(candidate -> LibEntityUtils.logicalLivingTarget(candidate).distanceToSqr(player))
+        );
+        return LibEntityUtils.logicalLivingTarget(nearest);
     }
 
     public record RitualUnlock(int ritual, List<Supplier<SoulSkill>> required, Supplier<SoulSkill> skill) {}
@@ -2064,11 +2064,19 @@ public final class SoulcererUtils {
     private static List<LivingEntity> starCallTargets(ServerPlayer player) {
         double radius = SoulSkillParameters.STAR_CALL_TARGET_RADIUS;
         double radiusSqr = radius * radius;
-        List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(radius),
-                candidate -> candidate.isAlive() && !candidate.isSpectator() && !candidate.isAlliedTo(player)
-                        && candidate.distanceToSqr(player) <= radiusSqr
-                        && EnemyDamageRules.isEnemy(candidate));
+        List<LivingEntity> targets = new ArrayList<>();
+        Set<UUID> seen = new HashSet<>();
+        for (Entity candidate : TARGETING.hitTargets(player.level(), player, player,
+                player.getBoundingBox().inflate(radius), candidate -> {
+                    LivingEntity living = LibEntityUtils.logicalLivingTarget(candidate);
+                    return living != null && EnemyDamageRules.isEnemy(living)
+                            && living.distanceToSqr(player) <= radiusSqr;
+                })) {
+            LivingEntity living = LibEntityUtils.logicalLivingTarget(candidate);
+            if (living != null && seen.add(living.getUUID())) {
+                targets.add(living);
+            }
+        }
         targets.sort(Comparator.comparingDouble(target -> target.distanceToSqr(player)));
         int cap = Math.max(1, SoulSkillParameters.STAR_CALL_STARS_PER_VOLLEY);
         return targets.size() > cap ? targets.subList(0, cap) : targets;

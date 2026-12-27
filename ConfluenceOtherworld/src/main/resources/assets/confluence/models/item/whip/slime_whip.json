@@ -1,0 +1,101 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "block/block",
+	"ambientocclusion": false,
+	"render_type": "cutout",
+	"texture_size": [
+		48,
+		48
+	],
+	"textures": {
+		"2": "confluence:item/weapon/summon/model/slime_whip",
+		"particle": "confluence:item/weapon/summon/model/slime_whip"
+	},
+	"elements": [
+		{
+			"from": [
+				5.5,
+				0,
+				8
+			],
+			"to": [
+				10.5,
+				16,
+				8
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						0,
+						5.66667,
+						5.33333
+					],
+					"texture": "#2"
+				},
+				"south": {
+					"uv": [
+						0,
+						5.66667,
+						1.66667,
+						11
+					],
+					"texture": "#2"
+				}
+			}
+		},
+		{
+			"from": [
+				8,
+				0,
+				5.5
+			],
+			"to": [
+				8,
+				16,
+				10.5
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						0,
+						1.66667,
+						5.33333
+					],
+					"texture": "#2"
+				},
+				"west": {
+					"uv": [
+						2,
+						0,
+						3.66667,
+						5.33333
+					],
+					"texture": "#2"
+				}
+			}
+		}
+	]
+}

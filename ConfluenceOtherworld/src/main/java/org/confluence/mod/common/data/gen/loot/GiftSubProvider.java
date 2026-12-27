@@ -1334,15 +1334,6 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                                 PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.NINJA_BOOTS))
                         ))
                 )
-                .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(4))
-                        .add(PercentageLootEntry.exclusive(false,
-                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
-                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
-                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS)),
-                                PercentageLootEntry.rule(100.0 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_BOOTS))
-                        ))
-                )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.GOLD_COIN)))
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
@@ -1358,15 +1349,6 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_CHESTPLATE)),
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_LEGGINGS)),
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_BOOTS))
-                        ))
-                )
-                .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(4))
-                        .add(PercentageLootEntry.exclusive(false,
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS)),
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_BOOTS))
                         ))
                 )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.ROYAL_GEL)))
@@ -1392,15 +1374,6 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                                 PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.NINJA_BOOTS))
                         ))
                 )
-                .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(4))
-                        .add(PercentageLootEntry.exclusive(false,
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS)),
-                                PercentageLootEntry.rule(100.0 * 2 / 12, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_BOOTS))
-                        ))
-                )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(TCItems.ROYAL_GEL)))
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.GOLD_COIN)
                         .apply(SetItemCountFunction.setCount(new ConstantValue(3)))
@@ -1424,13 +1397,6 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
         /// 富豪珍馐 Regal Delicacy：大师宠物，25%，未实现；
         /// 皇后史莱姆圣物 Queen Slime Relic：大师 100%，未实现，应加入 DecorativeBlocks。
         output.accept(Confluence.asResourceKey(Registries.LOOT_TABLE, "treasure_bag/queen_slime/classic"), queenSlimeTreasureBagCommon(25, 100.0 / 3, 75)
-                .withPool(LootPool.lootPool()
-                        .add(PercentageLootEntry.exclusive(true,
-                                PercentageLootEntry.rule(100.0 / 3, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
-                                PercentageLootEntry.rule(100.0 / 3, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
-                                PercentageLootEntry.rule(100.0 / 3, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS))
-                        ))
-                )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.GOLD_COIN)
                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(6)))
                 ))
@@ -1747,6 +1713,11 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                 .withPool(LootPool.lootPool()
                         .add(PercentageLootEntry.independent(false,
                                 PercentageLootEntry.rule(2, LootItem.lootTableItem(HamaxeItems.THE_AXE))
+                        )))
+                // 世纪之花：花之粗鄙展示（源码八选一，1/8）
+                .withPool(LootPool.lootPool()
+                        .add(PercentageLootEntry.exclusive(false,
+                                PercentageLootEntry.rule(100.0 / 8, LootItem.lootTableItem(WhipItems.VULGAR_DISPLAY_OF_FLOWER))
                         )));
     }
 
@@ -1761,6 +1732,7 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
     }
 
     /// 史莱姆皇后宝藏袋的通用内容：闪耀史莱姆气球、治疗药水、刃杖、失谐钩爪。
+    /// 水晶刺客套装四件各自独立按 67% 抽取，不提供额外的组内保底。
     /// 刃杖与失谐钩爪的概率、闪耀史莱姆气球的数量上限在经典和专家·大师之间不同。
     private static LootTable.Builder queenSlimeTreasureBagCommon(double bladeStaffChance, double hookChance, int balloonMax) {
         return LootTable.lootTable()
@@ -1771,20 +1743,17 @@ public record GiftSubProvider(HolderLookup.Provider registries) implements LootT
                 .withPool(LootPool.lootPool().add(PercentageLootEntry.independent(false,
                         PercentageLootEntry.rule(bladeStaffChance, LootItem.lootTableItem(SummonItems.BLADE_STAFF)))))
                 .withPool(LootPool.lootPool().add(PercentageLootEntry.independent(false,
-                        PercentageLootEntry.rule(hookChance, LootItem.lootTableItem(HookItems.HOOK_OF_DISSONANCE)))));
+                        PercentageLootEntry.rule(hookChance, LootItem.lootTableItem(HookItems.HOOK_OF_DISSONANCE)))))
+                .withPool(LootPool.lootPool().add(PercentageLootEntry.independent(false,
+                        PercentageLootEntry.rule(67, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
+                        PercentageLootEntry.rule(67, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
+                        PercentageLootEntry.rule(67, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS)),
+                        PercentageLootEntry.rule(67, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_BOOTS)))));
     }
 
     /// 史莱姆皇后宝藏袋·专家与大师的通用内容；大师额外追加圣物与富豪珍馐（均未实现）。
-    /// 水晶刺客套装在专家·大师为“三选二”，每件 2/3，各自独立抽取。
     private static LootTable.Builder queenSlimeTreasureBagExpert(int goldCoins) {
         return queenSlimeTreasureBagCommon(100.0 / 3, 50, 74)
-                .withPool(LootPool.lootPool()
-                        .add(PercentageLootEntry.independent(false,
-                                PercentageLootEntry.rule(200.0 / 3, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_HELMET)),
-                                PercentageLootEntry.rule(200.0 / 3, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_CHESTPLATE)),
-                                PercentageLootEntry.rule(200.0 / 3, LootItem.lootTableItem(ArmorItems.CRYSTAL_ASSASSIN_LEGGINGS))
-                        ))
-                )
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModItems.GOLD_COIN)
                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(goldCoins)))
                 ));

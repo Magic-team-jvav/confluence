@@ -14,7 +14,7 @@ public final class SnapthornItem extends BaseWhipItem {
     public static final float TAG_DAMAGE = 3.0F;
 
     public SnapthornItem(Supplier<? extends SummonMarkType> summonMarkType) {
-        super("snapthorn", ModRarity.ORANGE, 15F, 0.7F, 1.85F, 15, summonMarkType);
+        super("snapthorn", ModRarity.ORANGE, 15F, BaseWhipItem.attackSpeedModifierForUseTime(30), 1.85F, 15, summonMarkType);
     }
 
     @Override

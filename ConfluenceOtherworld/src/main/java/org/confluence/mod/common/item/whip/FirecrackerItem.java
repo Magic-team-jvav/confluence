@@ -28,7 +28,7 @@ public final class FirecrackerItem extends BaseWhipItem {
     private static final List<Blast> BLASTS = new ArrayList<>();
 
     public FirecrackerItem(Supplier<? extends SummonMarkType> summonMarkType) {
-        super("firecracker", ModRarity.LIGHT_RED, 34F, 0.5F, 1.85F, 15, summonMarkType);
+        super("firecracker", ModRarity.LIGHT_RED, 34F, BaseWhipItem.attackSpeedModifierForUseTime(30), 1.85F, 15, summonMarkType);
     }
 
     @Override

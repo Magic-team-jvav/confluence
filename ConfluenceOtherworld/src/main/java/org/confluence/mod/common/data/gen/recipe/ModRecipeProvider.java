@@ -246,6 +246,16 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
         loom(recipeOutput, ModBlocks.SILK_ROPE.toStack(30), Ingredient.of(MaterialItems.SILK));
         loom(recipeOutput, MaterialItems.SILK.toStack(), Ingredient.of(Items.COBWEB));
         loom(recipeOutput, new ItemStack(Items.STRING, 4), Ingredient.of((ItemTags.WOOL)));
+        // 蛛网鞭：蛛丝锁链 ×8 + 木棍 ×4
+        loom(recipeOutput, WhipItems.COB_WHIP.toStack(), ShapedRecipePattern.of(Map.of(
+                'a', AmountIngredient.of(2, DecorativeBlocks.SILK_CHAIN),
+                'b', AmountIngredient.of(2, Items.STICK)
+        ), List.of(
+                "  a ",
+                " a a",
+                "b  a",
+                "b   "
+        )));
         baseRobe(recipeOutput, Ingredient.of(VanityArmorItems.ROBE), AmountIngredient.of(2, Tags.Items.GEMS_DIAMOND), Ingredient.of(Tags.Items.GEMS_DIAMOND), ArmorItems.DIAMOND_ROBE.toStack());
         baseRobe(recipeOutput, Ingredient.of(VanityArmorItems.ROBE), AmountIngredient.of(2, ModTags.Items.GEMS_RUBY), Ingredient.of(ModTags.Items.GEMS_RUBY), ArmorItems.RUBY_ROBE.toStack());
         baseRobe(recipeOutput, Ingredient.of(VanityArmorItems.ROBE), AmountIngredient.of(2, ModTags.Items.GEMS_AMBER), Ingredient.of(ModTags.Items.GEMS_AMBER), ArmorItems.AMBER_ROBE.toStack());
@@ -364,6 +374,19 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
                         List.of(
                                 "a",
                                 "#"
+                        )
+                )
+        );
+        // 史莱姆鞭子：凝胶 ×50
+        solidifier(recipeOutput, WhipItems.SLIME_WHIP.toStack(),
+                ShapedRecipePattern.of(Map.of(
+                                'a', AmountIngredient.of(10, MaterialItems.GEL)
+                        ),
+                        List.of(
+                                "  a ",
+                                " a a",
+                                "  a ",
+                                "a   "
                         )
                 )
         );

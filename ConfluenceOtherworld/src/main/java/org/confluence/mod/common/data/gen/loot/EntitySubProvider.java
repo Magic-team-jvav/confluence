@@ -1651,19 +1651,19 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         add(MonsterEntities.NECROMANCER_ARMORED.get(), LootTable.lootTable());
         add(MonsterEntities.DIABOLIST.get(), LootTable.lootTable());
         add(MonsterEntities.DIABOLIST_WHITE.get(), LootTable.lootTable());
-        // TODO 装甲骷髅共用的骨羽、瓶中精灵、磁球、钥匙剑和晨星。
-        add(MonsterEntities.RUSTY_ARMORED_BONES_AXE.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.RUSTY_ARMORED_BONES_FLAIL.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.RUSTY_ARMORED_BONES_SWORD.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.RUSTY_ARMORED_BONES_SWORD_NO_ARMOR.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.BLUE_ARMORED_BONES.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.BLUE_ARMORED_BONES_MACE.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.BLUE_ARMORED_BONES_NO_PANTS.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.BLUE_ARMORED_BONES_SWORD.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))));
-        add(MonsterEntities.HELL_ARMORED_BONES.get(), LootTable.lootTable());
-        add(MonsterEntities.HELL_ARMORED_BONES_SPIKE_SHIELD.get(), LootTable.lootTable());
-        add(MonsterEntities.HELL_ARMORED_BONES_MACE.get(), LootTable.lootTable());
-        add(MonsterEntities.HELL_ARMORED_BONES_SWORD.get(), LootTable.lootTable());
+        // TODO 装甲骷髅共用的骨羽、瓶中精灵、磁球、钥匙剑；晨星按源码 1/200（专家额外一次重抽）加入全部 12 种装甲骷髅。
+        add(MonsterEntities.RUSTY_ARMORED_BONES_AXE.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.RUSTY_ARMORED_BONES_FLAIL.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.RUSTY_ARMORED_BONES_SWORD.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.RUSTY_ARMORED_BONES_SWORD_NO_ARMOR.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ADHESIVE_BANDAGE).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.BLUE_ARMORED_BONES.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.BLUE_ARMORED_BONES_MACE.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.BLUE_ARMORED_BONES_NO_PANTS.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.BLUE_ARMORED_BONES_SWORD.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(AccessoryItems.ARMOR_POLISH).when(difficultyLootChance(registries, 1, 1.99F)))).withPool(morningStarPool(registries)));
+        add(MonsterEntities.HELL_ARMORED_BONES.get(), LootTable.lootTable().withPool(morningStarPool(registries)));
+        add(MonsterEntities.HELL_ARMORED_BONES_SPIKE_SHIELD.get(), LootTable.lootTable().withPool(morningStarPool(registries)));
+        add(MonsterEntities.HELL_ARMORED_BONES_MACE.get(), LootTable.lootTable().withPool(morningStarPool(registries)));
+        add(MonsterEntities.HELL_ARMORED_BONES_SWORD.get(), LootTable.lootTable().withPool(morningStarPool(registries)));
         // TODO 远古死灵头盔与骨棒。
         // TODO 补齐缺失的专属掉落与物品解锁图鉴条件。
         add(MonsterEntities.BLOOD_SQUID.get(), LootTable.lootTable());
@@ -1707,6 +1707,15 @@ public final class EntitySubProvider extends EntityLootSubProvider {
         );
         // 史莱姆女皇
         add(BossEntities.QUEEN_SLIME.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(ConsumableItems.SPARKLE_SLIME_BALLOON).apply(SetItemCountFunction.setCount(UniformGenerator.between(25, 75))))));
+        // 猪龙鱼公爵：电鳗（源码七选一，1/7）
+        add(BossEntities.DUKE_FISHRON.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(PercentageLootEntry.exclusive(false,
+                        PercentageLootEntry.rule(100.0 / 7, LootItem.lootTableItem(WhipItems.ELECTRIC_EEL))))));
+        // 光之女皇：万花筒（源码四选一，1/4）
+        add(BossEntities.EMPRESS_OF_LIGHT.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(PercentageLootEntry.exclusive(false,
+                        PercentageLootEntry.rule(25, LootItem.lootTableItem(WhipItems.KALEIDOSCOPE))))));
+        // 月亮领主与南瓜王尚未加入实体，私有物、暗黑收割的掉落表待对应实体加入后补写。
     }
 
     private static LootTable.Builder ghoulCommon(HolderLookup.Provider registries) {
@@ -1870,6 +1879,11 @@ public final class EntitySubProvider extends EntityLootSubProvider {
 
     private LootTable.Builder dungeonGunnerLoot() {
         return LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(FoodItems.BBQ_RIBS).when(lootingScaledChance(registries, 1F / 21))));
+    }
+
+    private static LootPool.Builder morningStarPool(HolderLookup.Provider registries) {
+        return LootPool.lootPool().add(LootItem.lootTableItem(WhipItems.MORNING_STAR)
+                .when(difficultyLootChance(registries, 0.5F, 0.9975F)));
     }
 
     private static LootItemCondition.Builder difficultyLootChance(HolderLookup.Provider registries, float normalPercent, float expertPercent) {

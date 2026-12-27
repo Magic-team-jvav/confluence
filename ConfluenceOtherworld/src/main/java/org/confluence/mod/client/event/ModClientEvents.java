@@ -740,7 +740,7 @@ public final class ModClientEvents {
         event.registerEntityRenderer(CHAIN_KNIFE_FLAIL.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(ANCHOR_FLAIL.get(), BaseFlailRenderer::new);
         event.registerEntityRenderer(FLOWER_POWER_PETAL.get(), FlailAuxiliaryProjectileRenderer::new);
-        event.registerEntityRenderer(DRIPPLER_CRIPPLER_PROJECTILE.get(), FlailAuxiliaryProjectileRenderer::new);
+        event.registerEntityRenderer(DRIPPLER_CRIPPLER_PROJECTILE.get(), DripplerCripplerProjectileRenderer::new);
         event.registerEntityRenderer(FLAIRON_BUBBLE.get(), FlailAuxiliaryProjectileRenderer::new);
 
         EntityRendererProvider<BaseMinecartEntity> vanillaMinecart = context -> new MinecartRenderer<>(context, ModelLayers.MINECART);

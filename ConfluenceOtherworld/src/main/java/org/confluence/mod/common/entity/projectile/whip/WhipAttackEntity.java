@@ -60,7 +60,6 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
     /// 轨迹以 16 个局部单位表示，因此每点鞭距属性对应 1.6 格世界距离。
     private static final double RANGE_ATTRIBUTE_SCALE = 1.6;
     public static final double RENDER_SEGMENT_SPACING = 0.22;
-    private static final int MINIMUM_CLIENT_RETURN_TICKS = 8;
     private static final EntityDataAccessor<Float> SWING_PROGRESS = SynchedEntityData.defineId(WhipAttackEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> PREVIOUS_PROGRESS = SynchedEntityData.defineId(WhipAttackEntity.class, EntityDataSerializers.FLOAT);
     private final Set<UUID> completedTargets = new HashSet<>();
@@ -230,9 +229,11 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
         if (sweepLevel() > 0 || whip == null || !(whip.curve() instanceof RetractingWhipCurve curve))
             return next;
         float start = (float) curve.returnStart();
-        /// 去程到回收的边界至少显示一帧，回收期间不允许网络追赶压缩播放时间。
+        // 去程到回收的边界至少显示一帧；回收段按本次挥动时长保留对应比例，避免网络追赶压缩，也不额外拉长攻速。
         if (clientProgress < start) return Math.min(next, start);
-        float maximumStep = (1.0F - start) / MINIMUM_CLIENT_RETURN_TICKS;
+        float returnSpan = 1.0F - start;
+        int minimumReturnTicks = Math.max(1, Math.round(durationTicks() * returnSpan));
+        float maximumStep = returnSpan / minimumReturnTicks;
         return Math.min(next, Math.min(1.0F, clientProgress + maximumStep));
     }
 

@@ -280,7 +280,7 @@ public final class ModEntities {
 
     /// 连枷投射物
     public static final DeferredHolder<EntityType<?>, EntityType<FlowerPowerPetalProjectile>> FLOWER_POWER_PETAL = register("flower_power_petal", "花之力花瓣", id -> EntityType.Builder.of(FlowerPowerPetalProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<DripplerCripplerProjectile>> DRIPPLER_CRIPPLER_PROJECTILE = register("drippler_crippler_projectile", "血肉射弹", id -> EntityType.Builder.of(DripplerCripplerProjectile::new, MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<DripplerCripplerProjectile>> DRIPPLER_CRIPPLER_PROJECTILE = register("drippler_crippler_projectile", "血肉射弹", id -> EntityType.Builder.of(DripplerCripplerProjectile::new, MobCategory.MISC).sized(0.75F, 0.75F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<FlaironBubbleProjectile>> FLAIRON_BUBBLE = register("flairon_bubble", "泡泡", id -> EntityType.Builder.of(FlaironBubbleProjectile::new, MobCategory.MISC).sized(0.65F, 0.65F).clientTrackingRange(12).updateInterval(1).noSave().build(id.toString()));
 
     /// 矿车

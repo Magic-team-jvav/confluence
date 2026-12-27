@@ -1,0 +1,294 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"texture_size": [
+		32,
+		32
+	],
+	"textures": {
+		"1": "confluence:item/weapon/summon/model/starcrash",
+		"particle": "confluence:item/weapon/summon/model/starcrash"
+	},
+	"elements": [
+		{
+			"name": "phaseblade",
+			"from": [
+				8,
+				0,
+				7
+			],
+			"to": [
+				9,
+				15.75,
+				8
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					-19,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						3,
+						8.5,
+						3.5,
+						16
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"east": {
+					"uv": [
+						4,
+						8.5,
+						4.5,
+						16
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"south": {
+					"uv": [
+						5,
+						8.5,
+						5.5,
+						16
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"west": {
+					"uv": [
+						6,
+						8.5,
+						6.5,
+						16
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"up": {
+					"uv": [
+						7,
+						8.5,
+						7.5,
+						9
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"down": {
+					"uv": [
+						7,
+						9.5,
+						7.5,
+						10
+					],
+					"texture": "#1",
+					"shade": false
+				}
+			}
+		},
+		{
+			"name": "phaseblade",
+			"from": [
+				10,
+				16,
+				9
+			],
+			"to": [
+				7,
+				0,
+				6
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					-19,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1.5,
+						8
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						3.5,
+						8
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						5.5,
+						8
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"west": {
+					"uv": [
+						6,
+						0,
+						7.5,
+						8
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"up": {
+					"uv": [
+						9.5,
+						0,
+						11,
+						1.5
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"down": {
+					"uv": [
+						9.5,
+						2,
+						11,
+						3.5
+					],
+					"texture": "#1",
+					"shade": false
+				}
+			}
+		},
+		{
+			"name": "phaseblade",
+			"from": [
+				9.45,
+				15.95,
+				8.45
+			],
+			"to": [
+				7.55,
+				-0.25,
+				6.55
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					-18.5,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						8,
+						0,
+						9,
+						7.5
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"east": {
+					"uv": [
+						8,
+						8,
+						9,
+						15.5
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"south": {
+					"uv": [
+						0,
+						8.5,
+						1,
+						16
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"west": {
+					"uv": [
+						1.5,
+						8.5,
+						2.5,
+						16
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"up": {
+					"uv": [
+						9.5,
+						4,
+						10.5,
+						5
+					],
+					"texture": "#1",
+					"shade": false
+				},
+				"down": {
+					"uv": [
+						9.5,
+						5.5,
+						10.5,
+						6.5
+					],
+					"texture": "#1",
+					"shade": false
+				}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "handle",
+			"origin": [
+				7,
+				0,
+				6
+			],
+			"scope": 0,
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "phaseblade",
+			"origin": [
+				9,
+				0,
+				7
+			],
+			"scope": 0,
+			"color": 1,
+			"children": [
+				0,
+				1,
+				2
+			]
+		}
+	]
+}

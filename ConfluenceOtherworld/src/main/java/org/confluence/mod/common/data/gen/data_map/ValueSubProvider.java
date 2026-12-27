@@ -739,7 +739,21 @@ public final class ValueSubProvider {
                 .add(WhipItems.SPINAL_TAP, gold1 + silver50)
                 .add(WhipItems.FIRECRACKER, gold1 + gold2)
                 .add(WhipItems.WIND_WHIP, gold1 + silver50)
-                .add(WhipItems.STAR_FEAR, gold2);
+                .add(WhipItems.STAR_FEAR, gold2)
+                .add(WhipItems.COB_WHIP, silver1 + 50)
+                .add(WhipItems.COOL_WHIP, gold2 + gold2)
+                .add(WhipItems.DURENDAL, gold2 + gold2 + silver50 + silver10)
+                .add(WhipItems.DARK_HARVEST, gold10)
+                .add(WhipItems.MORNING_STAR, gold5 + gold1)
+                .add(WhipItems.KALEIDOSCOPE, gold5)
+                .add(WhipItems.SOULSCOURGE, gold1)
+                .add(WhipItems.VASCULASH, gold1)
+                .add(WhipItems.STARCRASH, gold2 + silver50)
+                .add(WhipItems.VULGAR_DISPLAY_OF_FLOWER, gold5 + gold1)
+                .add(WhipItems.ELECTRIC_EEL, gold5)
+                .add(WhipItems.CONSTELLATION, gold10)
+                .add(WhipItems.POSSESSION, gold10)
+                .add(WhipItems.SLIME_WHIP, 50);
         builder
                 .add(TCItems.AGLET, 25000)
                 .add(TCItems.AMBER_HORSESHOE_BALLOON, 30000)

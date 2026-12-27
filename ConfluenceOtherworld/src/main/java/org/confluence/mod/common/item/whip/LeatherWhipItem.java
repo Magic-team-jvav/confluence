@@ -9,7 +9,7 @@ public final class LeatherWhipItem extends BaseWhipItem {
     public static final float TAG_DAMAGE = 1.0F;
 
     public LeatherWhipItem(Supplier<? extends SummonMarkType> summonMarkType) {
-        super("leather_whip", ModRarity.BLUE, 7F, 0.5F, 0.9F, 15, summonMarkType);
+        super("leather_whip", ModRarity.BLUE, 11F, BaseWhipItem.attackSpeedModifierForUseTime(30), 0.9F, 15, summonMarkType);
     }
 
     @Override

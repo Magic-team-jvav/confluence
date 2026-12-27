@@ -53,10 +53,17 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
                 WhipAppearance.segments(WhipSegment.fixedSpacing(Confluence.asResource("item/whip/" + name), 16)));
     }
 
+    public BaseWhipItem(String name, String headName, ModRarity rarity, float baseDamage, float attackSpeedModifier, float range, int hitCooldownTicks, Supplier<? extends SummonMarkType> summonMarkType) {
+        this(baseDamage, rarity, attackSpeedModifier, range, hitCooldownTicks, summonMarkType,
+                WhipAppearance.segments(WhipSegment.fixedSpacing(
+                        Confluence.asResource("item/whip/" + name), 16,
+                        Confluence.asResource("item/whip/" + headName))));
+    }
+
     public BaseWhipItem(float baseDamage, ModRarity rarity, float attackSpeedModifier, float range, int hitCooldownTicks, Supplier<? extends SummonMarkType> summonMarkType, WhipAppearance appearance) {
         super(createProperties(attackSpeedModifier, range, rarity));
         this.baseDamage = baseDamage;
-        this.durationTicks = Math.max(1, (int) (80.0 / (4.0 * (1.0 + attackSpeedModifier))));
+        this.durationTicks = Math.max(1, (int) Math.ceil(80.0 / (4.0 * (1.0 + attackSpeedModifier))));
         this.hitCooldownTicks = hitCooldownTicks;
         this.summonMarkType = Objects.requireNonNull(summonMarkType);
         this.appearance = Objects.requireNonNull(appearance);
@@ -105,6 +112,21 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
         return appearance;
     }
 
+    /// 鞭身分段是否使用自发光且不受光照影响的渲染方式。
+    public boolean glowing() {
+        return false;
+    }
+
+    /// 鞭身分段是否启用背面剔除（只绘制朝外表面）；负体积外壳模型需要开启。
+    public boolean cullFaces() {
+        return false;
+    }
+
+    /// 分段模型是否在渲染时上下翻转 180°，用于修正模型 Y 轴方向相反的情况。
+    public boolean flipModelY() {
+        return false;
+    }
+
     /// 所有输入入口都经过服务端会话，不能通过连点或切换鞭子叠加攻击。
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -141,6 +163,16 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
     public static int resolveDurationTicks(Player player) {
         float step = swingStep(player);
         return step > 0.0F ? Math.max(1, (int) Math.ceil(1.0 / step)) : Integer.MAX_VALUE;
+    }
+
+    /// 将泰拉源码的 useTime（60 tick/秒）换算为 Minecraft 的攻速修饰符（20 tick/秒）。
+    ///
+    /// 玩家基础攻速为 4，挥鞭每 tick 推进 attackSpeed / 80，因此一次完整挥动耗时 useTime / 3 刻。
+    public static float attackSpeedModifierForUseTime(int useTimeTicks) {
+        if (useTimeTicks <= 0) {
+            throw new IllegalArgumentException("Whip use time must be positive");
+        }
+        return 60.0F / useTimeTicks - 1.0F;
     }
 
     /// 逻辑与渲染共享持手锚点，避免第一人称另行变形鞭根。

@@ -1,0 +1,177 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "block/block",
+	"ambientocclusion": false,
+	"render_type": "cutout",
+	"texture_size": [
+		32,
+		32
+	],
+	"textures": {
+		"1": "confluence:item/weapon/summon/model/slime_whip_head"
+	},
+	"elements": [
+		{
+			"from": [
+				5.5,
+				0,
+				8
+			],
+			"to": [
+				10.5,
+				10,
+				8
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					2,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						5.5,
+						2.5,
+						10.5
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						3,
+						5.5,
+						5.5,
+						10.5
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"from": [
+				8,
+				0,
+				5.5
+			],
+			"to": [
+				8,
+				10,
+				10.5
+			],
+			"shade": false,
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					2,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						0,
+						2.5,
+						5
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						3,
+						0,
+						5.5,
+						5
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"from": [
+				5,
+				10,
+				5
+			],
+			"to": [
+				11,
+				16,
+				11
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					7,
+					10,
+					5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6,
+						0,
+						9,
+						3
+					],
+					"texture": "#1"
+				},
+				"east": {
+					"uv": [
+						6,
+						3.5,
+						9,
+						6.5
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						6,
+						7,
+						9,
+						10
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						9.5,
+						0,
+						12.5,
+						3
+					],
+					"texture": "#1"
+				},
+				"up": {
+					"uv": [
+						9.5,
+						3.5,
+						12.5,
+						6.5
+					],
+					"texture": "#1"
+				},
+				"down": {
+					"uv": [
+						9.5,
+						7,
+						12.5,
+						10
+					],
+					"texture": "#1"
+				}
+			}
+		}
+	]
+}

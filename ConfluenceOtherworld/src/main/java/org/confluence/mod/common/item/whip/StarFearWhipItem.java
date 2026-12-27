@@ -21,6 +21,16 @@ public final class StarFearWhipItem extends BaseWhipItem {
     }
 
     @Override
+    public boolean glowing() {
+        return true;
+    }
+
+    @Override
+    public boolean cullFaces() {
+        return true;
+    }
+
+    @Override
     public void onDirectHit(WhipDirectHitContext context) {
         Player owner = context.owner();
         Level level = owner.level();

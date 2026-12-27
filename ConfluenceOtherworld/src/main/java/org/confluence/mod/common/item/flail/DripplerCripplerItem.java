@@ -27,7 +27,7 @@ public class DripplerCripplerItem extends BaseFlailItem {
             velocity = owner.getViewVector(1.0F);
         }
         projectile.initialize(flail, owner, velocity.normalize().scale(parameters().throwSpeed()),
-                parameters().damageFactor() * (float) owner.getAttributeValue(LibAttributes.getAttackDamage()) * 0.5F, 200);
+                (float) owner.getAttributeValue(LibAttributes.getAttackDamage()) * 0.5F, 200);
         owner.level().addFreshEntity(projectile);
     }
 }

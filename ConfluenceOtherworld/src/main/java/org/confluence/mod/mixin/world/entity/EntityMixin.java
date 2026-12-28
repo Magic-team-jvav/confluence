@@ -132,11 +132,16 @@ public abstract class EntityMixin implements IEntity {
                     Entity target = post.getTarget();
                     if (target != null) {
                         /// 事件监听器也可能刚开启服务，最终执行前再次核对占用。
-                        if (self instanceof BaseNPC npc && npc.getInteractingPlayer() != null)
+                        if (self instanceof BaseNPC npc && npc.getInteractingPlayer() != null) {
                             return;
+                        }
                         boolean npcConversion = self instanceof BaseNPC && target instanceof BaseNPC;
-                        if (npcConversion && target != self && (target.isRemoved() || target.level() != self.level()
-                                || target.level().getEntity(target.getId()) == target)) return;
+                        if (npcConversion &&
+                                target != self &&
+                                (target.isRemoved() ||
+                                        target.level() != self.level() ||
+                                        target.level().getEntity(target.getId()) == target)
+                        ) return;
                         /// 普通微光外观直接切换原实例，保留 UUID、服务、战斗与住所状态。
                         if (self == target && self instanceof BaseNPC npc) {
                             npc.setShimmered(!npc.isShimmered());
@@ -149,8 +154,9 @@ public abstract class EntityMixin implements IEntity {
                         /// 使用事件最终选定的变体；微光改变外观，不代表完成救援或重新入住。
                         if (self instanceof BaseNPC sourceNpc && target instanceof BaseNPC targetNpc) {
                             targetNpc.copyShimmerStateFrom(sourceNpc);
-                            if (NpcEntities.isSameProfession(sourceNpc.getType(), targetNpc.getType()))
+                            if (NpcEntities.isSameProfession(sourceNpc.getType(), targetNpc.getType())) {
                                 targetNpc.setShimmered(!sourceNpc.isShimmered());
+                            }
                         }
                         confluence$setup(target, post.getCoolDown(), post.getSpeedY());
                         boolean added = self.level().addFreshEntity(target);
@@ -163,8 +169,9 @@ public abstract class EntityMixin implements IEntity {
                             HouseHandler.INSTANCE.removeHouse(self.level().dimension(), sourceNpc.getUUID());
                             HouseHandler.INSTANCE.setHouse(targetNpc, targetNpc.getHouse());
                             NPCSpawner.INSTANCE.trackNPC(targetNpc);
-                            if (!targetNpc.requiresRescue())
+                            if (!targetNpc.requiresRescue()) {
                                 NPCSpawner.INSTANCE.addSpawned(targetNpc.getType());
+                            }
                         }
                         if (npcConversion) discard();
                         self.level().playSound(null, self.getX(), self.getY(), self.getZ(), ModSoundEvents.SHIMMER_EVOLUTION.get(), SoundSource.AMBIENT, 0.5F, 1.0F);
@@ -220,8 +227,9 @@ public abstract class EntityMixin implements IEntity {
                     livingTarget.setHealth(livingTarget.getMaxHealth() * ratio);
                 }
                 event.setTarget(target);
-                if (sourceEntity instanceof BaseNPC && target instanceof BaseNPC)
+                if (sourceEntity instanceof BaseNPC && target instanceof BaseNPC) {
                     event.setSpeedY(0.7);
+                }
                 return;
             }
         }

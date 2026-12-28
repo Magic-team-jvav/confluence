@@ -163,12 +163,6 @@ public class BaseArmorItem extends ArmorItem {
             return meleeDamage(value).rangedDamage(value).magicDamage(value).summonDamage(value).soulDamage(value);
         }
 
-        /// 旧入口保留为同义方法，避免外部调用失效；实际结算与 {@link #fiveClassesDamage(double)} 一致。
-        @Deprecated
-        public Builder fourClassesDamage(double value) {
-            return fiveClassesDamage(value);
-        }
-
         public Builder criticalChance(double value) {
             return attribute(LibAttributes.getCriticalChance(), value, PortAttributeModifier.Operation.ADD_VALUE);
         }

@@ -53,7 +53,7 @@ public class BlizzardAmbientSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (player.isRemoved() || player.level() == null) {
+        if (player.isRemoved()) {
             stop();
             return;
         }

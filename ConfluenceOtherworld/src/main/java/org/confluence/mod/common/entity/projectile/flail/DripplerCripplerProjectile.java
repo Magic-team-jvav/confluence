@@ -11,7 +11,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/// 滴滴怪致残者每次投出链球时额外抛出的血肉弹幕。
+/// 滴滴怪致残者达到射程或主动垂落时从球头抛出的血肉射弹。
 ///
 /// 弹幕承受额外重力，可反弹三次并穿透两个有效目标。
 public final class DripplerCripplerProjectile extends FlailAuxiliaryProjectile implements GeoAnimatable {

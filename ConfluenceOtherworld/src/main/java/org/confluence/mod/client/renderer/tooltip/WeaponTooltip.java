@@ -21,7 +21,6 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.client.ModClientConfigs;
-import org.confluence.mod.common.item.boomerang.BoomerangItem;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
 import org.jetbrains.annotations.Nullable;
 
@@ -77,17 +76,15 @@ public final class WeaponTooltip {
         }
     }
 
-    /// 保留原生主手段中的其他属性，只统一伤害、暴击率和攻速。
+    /// 保留原生主手段中的其他属性，统一排版伤害、武器附加数值、暴击率和攻速。
     private static void replaceMainHandAttributes(List<Component> lines, ItemStack stack, @Nullable Player player, IWeaponTooltip weapon, TooltipFlag flag) {
         Holder<Attribute> damageAttribute = weapon.getTooltipDamageAttribute();
         Holder<Attribute> criticalAttribute = LibAttributes.getCriticalChance();
         boolean base = ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.isTrue();
-        double damage = stack.getItem() instanceof BoomerangItem boomerang
-                ? attributeValue(stack, player, damageAttribute, base, boomerang.baseDamage() - 1.0)
-                : weapon.getTooltipDamage(stack, attributeValue(stack, player, damageAttribute, base), player, base);
-        if (damageAttribute == LibAttributes.getMagicDamage() || stack.getItem() instanceof BoomerangItem) {
-            damage *= attributeValue(stack, player, LibAttributes.getRangedDamage(), base);
-        }
+        double damage = weapon.previewDamage(
+                stack, player, base,
+                (attribute, adjustment) -> attributeValue(stack, player, attribute, base, adjustment)
+        );
         double critical = weapon.getTooltipCriticalChance(stack, attributeValue(stack, player, criticalAttribute, base));
         double speed = weapon.getTooltipAttackSpeed(stack, attributeValue(stack, player, Attributes.ATTACK_SPEED, false), player);
         List<Component> stats = new ArrayList<>();
@@ -95,6 +92,9 @@ public final class WeaponTooltip {
         stats.add(Component.translatable("item.modifiers.mainhand").withStyle(ChatFormatting.GRAY));
         double damageBase = player == null ? 0 : player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
         stats.add(damageAttribute.value().toBaseComponent(damage, damageBase, false, flag).withStyle(ChatFormatting.DARK_GREEN));
+        weapon.forEachTooltipStat(stack, (key, value) -> stats.add(Component.translatable(
+                "attribute.modifier.equals.0", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(value), Component.translatable(key)
+        ).withStyle(ChatFormatting.DARK_GREEN)));
         if (critical > 0) {
             stats.add(Component.translatable("attribute.modifier.plus.1", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(Math.min(1, critical) * 100),
                     Component.translatable(criticalAttribute.value().getDescriptionId())).withStyle(ChatFormatting.BLUE));

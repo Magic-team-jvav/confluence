@@ -2103,8 +2103,8 @@ public final class ModDataTipProvider implements DataProvider {
                         "命中后使目标陷入 4 秒狱炎",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320)),
                 translate(language, "tooltip.item.confluence.firecracker.1",
-                        "When a summon hits the marked target it detonates: 2.75x damage in a 6-block cube around the hit, consuming the mark",
-                        "召唤物攻击带标记的目标时会引爆：以命中点为中心 6 格范围内造成 2.75 倍伤害，并消耗标记",
+                        "The first enemy struck per swing explodes on the next summon hit, dealing 2.75× damage",
+                        "每次挥鞭击中的首个敌人会在下次受到召唤物攻击时爆炸，造成 2.75 倍伤害",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
         add(root, WhipItems.WIND_WHIP.get(), vbox(0,
                 translate(language, "tooltip.item.confluence.wind_whip.0",
@@ -2115,6 +2115,56 @@ public final class ModDataTipProvider implements DataProvider {
                 translate(language, "tooltip.item.confluence.star_fear.0",
                         "10% chance on hit to knock out a falling star; catching it grants Star Harvest for 5 minutes (+1 minion slot)",
                         "命中时有 10% 概率冒出一颗坠星，接住它可获得 5 分钟摘星（仆从栏位 +1）",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.COB_WHIP.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.cob_whip.0",
+                        "Summons a spider for 3 seconds. Further hits refresh its duration",
+                        "命中后召唤一只持续 3 秒的蜘蛛，再次命中刷新持续时间",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.SLIME_WHIP.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.slime_whip.0",
+                        "Coats enemies in slime for 3 seconds, doubling burn damage. The dry tip ignites enemies",
+                        "使敌人沾上黏液 3 秒，燃烧伤害翻倍，干燥的鞭尖可点燃敌人",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.COOL_WHIP.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.cool_whip.0",
+                        "Inflicts Frostbite and summons a snowflake for 3 seconds",
+                        "命中后造成冻伤并召唤一片持续 3 秒的雪花",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.DURENDAL.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.durendal.0",
+                        "Increases whip speed by 25% for 3 seconds. The next summon hit deals 30 extra damage",
+                        "挥鞭速度提高 25%，持续 3 秒。召唤物下次命中额外造成 30 点伤害",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.DARK_HARVEST.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.dark_harvest.0",
+                        "Increases whip speed by 35% for 3 seconds. Summon hits reap up to 3 nearby enemies",
+                        "挥鞭速度提高 35%，持续 3 秒。召唤物命中时连锁收割至多 3 个附近的敌人",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.STARCRASH.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.starcrash.0",
+                        "The first enemy struck per swing calls down a meteor on the next summon hit",
+                        "召唤物下次击中本次挥鞭命中的首个敌人时召来陨石",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.VULGAR_DISPLAY_OF_FLOWER.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.vulgar_display_of_flower.0",
+                        "The first enemy struck per swing releases homing petals on the next summon hit",
+                        "每次挥鞭击中的首个敌人会在下次受到召唤物攻击时释放追踪花瓣",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.ELECTRIC_EEL.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.electric_eel.0",
+                        "Shocks enemies for 4 seconds. The next summon hit arcs to up to 5 nearby enemies",
+                        "使敌人触电 4 秒。召唤物下次命中时向附近至多 5 个敌人放电",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.CONSTELLATION.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.constellation.0",
+                        "Summon hits charge marked enemies. Strike a charged enemy to release 6 homing stars",
+                        "召唤物命中后为标记充能。再次抽中已充能的敌人时释放 6 颗追踪星",
+                        textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
+        add(root, WhipItems.POSSESSION.get(), vbox(0,
+                translate(language, "tooltip.item.confluence.possession.0",
+                        "Swings four times per use. The next summon hit calls forth a vision that fires beams",
+                        "每次使用挥动四次。召唤物下次命中时召出发射光束的幻象",
                         textOptions().color(ChatFormatting.GRAY.getName()).maxWidth(320))));
         return root;
     }

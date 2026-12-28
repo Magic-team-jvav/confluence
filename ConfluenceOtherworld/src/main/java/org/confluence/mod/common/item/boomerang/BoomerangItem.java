@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibEnchantmentUtils;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.entity.projectile.BoomerangProjectile;
@@ -47,6 +48,16 @@ public class BoomerangItem extends Item implements IWeaponTooltip {
             return InteractionResultHolder.fail(stack);
         }
         return InteractionResultHolder.consume(stack);
+    }
+
+    @Override
+    public double previewDamage(ItemStack stack, @Nullable Player player, boolean baseStats, AttributePreview attributes) {
+        double damage = attributes.value(getTooltipDamageAttribute(), baseDamage() - 1.0);
+        return damage * attributes.value(LibAttributes.getRangedDamage(), 0);
+    }
+
+    public float baseDamage() {
+        return settings.damage();
     }
 
     private boolean throwBoomerang(ServerPlayer player, ItemStack stack) {
@@ -148,9 +159,5 @@ public class BoomerangItem extends Item implements IWeaponTooltip {
                 throw new IllegalArgumentException("Boomerang tick and count settings must be positive");
             }
         }
-    }
-
-    public float baseDamage() {
-        return settings.damage();
     }
 }

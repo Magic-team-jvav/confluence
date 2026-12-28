@@ -76,6 +76,12 @@ public class BaseArrowEntity extends AbstractArrow {
         init();
     }
 
+    /// 转化型弹幕不继承弹药的附加伤害。原版保存箭实体时要求非空箭栈，拾取权限单独控制。
+    protected BaseArrowEntity(EntityType<? extends AbstractArrow> entityType, LivingEntity owner, @Nullable ItemStack firedFromWeapon) {
+        this(entityType, owner, Items.ARROW.getDefaultInstance(), firedFromWeapon);
+        this.pickup = Pickup.DISALLOWED;
+    }
+
     protected void init() {
         this.autoDiscardTick = getAutoDiscardTick();
         IAbstractArrow.of(this).confluence$setDamageNotAffectedBySpeedBonus(true);

@@ -70,10 +70,7 @@ import org.confluence.mod.common.entity.yoyo.TerrarianProjectile;
 import org.confluence.mod.common.entity.yoyo.YoyoEntity;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
-import org.confluence.mod.common.init.ModBlockCounters;
-import org.confluence.mod.common.init.ModEffects;
-import org.confluence.mod.common.init.ModSecretSeeds;
-import org.confluence.mod.common.init.ModTags;
+import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.armor.ModArmorBonus;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -90,6 +87,7 @@ import org.confluence.mod.common.item.potion.HealingPotionItem;
 import org.confluence.mod.common.item.sword.StarSteelSword;
 import org.confluence.mod.common.item.sword.SweetSword;
 import org.confluence.mod.common.item.whip.WhipDamageSource;
+import org.confluence.mod.common.item.whip.WhipEffects;
 import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
 import org.confluence.mod.common.worldgen.secret_seed.NoTraps;
@@ -159,8 +157,6 @@ public final class LivingEntityEvents {
             }
             DeathMotionPacketS2C.sendToAll(victim);
             NoTraps.entityDropsGrenade(victim);
-        } else {
-            WhipMarkTracker.death(damageSource, victim);
         }
         if (victim instanceof ServerPlayer player) GravityGunItem.releaseHeld(player);
     }
@@ -318,6 +314,7 @@ public final class LivingEntityEvents {
             amount = mount.modifyRiderDamage(damageSource, amount);
         }
 
+        amount = WhipEffects.amplifyBurning(victim, damageSource, amount);
         amount = WhipMarkTracker.process(damageSource, victim, amount);
 
         event.setNewDamage(ElixirEffects.modifyDamage(damageSource, victim, amount));
@@ -331,6 +328,9 @@ public final class LivingEntityEvents {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
         DamageSource damageSource = event.getSource();
+        if (damageSource instanceof AttachmentEntityDamageSource summon && summon.getOwner() instanceof ServerPlayer owner) {
+            owner.getData(ModAttachmentTypes.SUMMON_MARK_DATA).afterHit(victim, summon, amount);
+        }
         SwordItems.afterSuccessfulDamage(damageSource, damageSource.getEntity(), victim);
         AttackEffects.afterDamage(victim, damageSource);
         if (victim instanceof Mob mob && EnemyTargeting.isConfluenceEnemy(mob)) {

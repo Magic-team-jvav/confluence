@@ -33,12 +33,16 @@ import org.confluence.mod.api.whip.WhipFriendlyHitContext;
 import org.confluence.mod.api.whip.curve.RetractingWhipCurve;
 import org.confluence.mod.api.whip.curve.WhipCurveSampler;
 import org.confluence.mod.api.whip.curve.WhipCurves;
+import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.entity.projectile.DamageSettableProjectile;
 import org.confluence.mod.common.init.ModAttachmentTypes;
 import org.confluence.mod.common.init.ModEnchantments;
 import org.confluence.mod.common.init.ModSoundEvents;
+import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.item.whip.BaseWhipItem;
-import org.confluence.mod.common.summoner.summonMark.SummonMarkType;
+import org.confluence.mod.common.item.whip.WhipEffects;
+import org.confluence.mod.common.summoner.summonMark.SummonMarkInstance;
+import org.confluence.mod.common.summoner.summonMark.SummonMarkType.Effect;
 import org.confluence.mod.mixed.Immunity;
 
 import java.util.*;
@@ -69,10 +73,11 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
     private float clientProgress;
     private float previousClientProgress;
     private boolean clientProgressInitialized;
-    private int completionTicks;
     private float clientProgressStep;
-    private boolean playbackComplete;
-    private boolean completionReported;
+    private boolean secondary;
+    private int extraSwings;
+    private boolean starsReleased;
+
     public WhipAttackEntity(EntityType<? extends WhipAttackEntity> type, Level level) {
         super(type, level);
         setNoGravity(true);
@@ -88,7 +93,7 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
         initialize(weapon, direction, arm, item.durationTicks());
     }
 
-    /// 设置初始时长；玩家攻击随后按实时攻速推进。
+    /// 出手时固定本次时长，切换手持物不改变已发出的鞭击。
     public void initialize(ItemStack weapon, Vec3 direction, HumanoidArm arm, int durationTicks) {
         LivingEntity owner = getLivingOwner();
         float range = owner == null
@@ -152,17 +157,20 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
         } else {
             float previous = entityData.get(SWING_PROGRESS);
             if (previous >= 1.0F) {
-                /// 正常等待持有者播放完成；非玩家来源及异常客户端保留有界清理。
-                int timeout = owner instanceof net.minecraft.server.level.ServerPlayer ? 100 : 2;
-                if (playbackComplete || ++completionTicks >= timeout) discard();
+                discard();
                 return;
             }
-
-            float step = owner instanceof Player player ? BaseWhipItem.swingStep(player) : 1.0F / durationTicks();
+            float step = 1.0F / durationTicks();
             float progress = Math.min(1.0F, previous + step);
             if (progress >= 1.0F - 1.0E-6F) progress = 1.0F;
             entityData.set(PREVIOUS_PROGRESS, previous);
             entityData.set(SWING_PROGRESS, progress);
+            if (!secondary && whip.getSummonMarkType().effect() == Effect.POSSESSION && owner instanceof Player player) {
+                while (extraSwings < 3 && extraSwings < progress * 3.0F) {
+                    this.extraSwings++;
+                    spawnSecondary(player);
+                }
+            }
             float soundProgress = sweepLevel() > 0 ? WhipCurves.SWEEP_SOUND_PROGRESS : WhipCurves.SNAP_PROGRESS;
             if (previous < soundProgress && progress >= soundProgress && !owner.isSilent()) {
                 level().playSound(null, owner.getX(), owner.getY(), owner.getZ(), ModSoundEvents.WHIP_ATTACK.get(), owner.getSoundSource(), 0.6F + getRandom().nextFloat() * 0.2F, 1.0F);
@@ -185,15 +193,31 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
         return level().isClientSide ? Mth.lerp(partialTick, previousClientProgress, clientProgress) : entityData.get(SWING_PROGRESS);
     }
 
-    public void confirmPlaybackComplete(net.minecraft.server.level.ServerPlayer player) {
-        if (getOwner() == player && entityData.get(SWING_PROGRESS) >= 1.0F) playbackComplete = true;
+    /// 服务端完成最后一次碰撞检测即可续挥，旧实体保留一刻用于客户端回收插值。
+    public boolean finished() {
+        return isRemoved() || entityData.get(SWING_PROGRESS) >= 1.0F;
     }
 
-    public boolean reportPlaybackComplete() {
-        if (!level().isClientSide || completionReported || entityData.get(SWING_PROGRESS) < 1.0F || previousClientProgress < 1.0F)
-            return false;
-        completionReported = true;
+    public boolean hasStruck(LivingEntity target) {
+        return completedTargets.contains(LibEntityUtils.dedupeIdentity(target).getUUID());
+    }
+
+    public boolean releaseStars() {
+        if (starsReleased) return false;
+        this.starsReleased = true;
         return true;
+    }
+
+    /// 私有物的三次副挥共享出手快照，各自独立去重，不再派生或消耗耐久。
+    private void spawnSecondary(Player player) {
+        WhipAttackEntity extra = new WhipAttackEntity(ModEntities.WHIP_ATTACK.get(), level());
+        extra.secondary = true;
+        extra.setOwner(player);
+        extra.setDamage(getDamage());
+        extra.initialize(weapon(), player.getLookAngle(), attackArm(), durationTicks(), entityData.get(RANGE_ATTRIBUTE));
+        extra.entityData.set(SWEEP_LEVEL, sweepLevel());
+        extra.setPos(position());
+        level().addFreshEntity(extra);
     }
 
     private void advanceClientProgress() {
@@ -329,9 +353,15 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
     }
 
     private void hitAlongCurrentCurve(LivingEntity owner, BaseWhipItem whip) {
-        hitBlocksAlongControlPoints(owner, whip);
+        if (!secondary) hitBlocksAlongControlPoints(owner, whip);
         double radius = 1.5 + (sweepLevel() > 0 ? 0.5 : 0.0);
         List<Vec3> currentCurve = sampleWorldPoints(0.0F);
+        if (
+                owner instanceof Player player && whip.getSummonMarkType().effect() == Effect.SLIME
+                        && !currentCurve.isEmpty() && Math.abs(entityData.get(SWING_PROGRESS) - WhipCurves.SNAP_PROGRESS) <= 0.1F
+        ) {
+            WhipEffects.igniteTip(this, player, currentCurve.getLast());
+        }
         List<Vec3> previousCurve = tickCount > 0
                 ? sampleWorldPointsAtProgress(owner, whip, entityData.get(PREVIOUS_PROGRESS), 0.0F)
                 : List.of();
@@ -430,14 +460,14 @@ public final class WhipAttackEntity extends DamageSettableProjectile implements 
         completedTargets.add(identity.getUUID());
         int hitIndex = successfulHits++;
         if (owner instanceof Player player) {
-            consumeDurabilityAfterFirstEnemyHit(player);
+            if (!secondary) consumeDurabilityAfterFirstEnemyHit(player);
             player.setLastHurtMob(logicalTarget);
-            if (weapon().getItem() instanceof BaseWhipItem baseWhipItem && baseWhipItem.shouldApplyTag(hitIndex) && baseWhipItem.getSummonMarkType() != null) {
-                SummonMarkType markType = baseWhipItem.getSummonMarkType();
-                player.getData(ModAttachmentTypes.SUMMON_MARK_DATA).tracker(logicalTarget, markType.createInstance(player, logicalTarget));
-            }
-
             WhipDirectHitContext context = new WhipDirectHitContext(player, logicalTarget, weapon(), damage, hitIndex);
+            WhipMarkTracker tracker = player.getData(ModAttachmentTypes.SUMMON_MARK_DATA);
+            SummonMarkInstance mark = tracker.apply(logicalTarget, whip.getSummonMarkType());
+            if (mark != null) {
+                whip.onTagApplied(this, context, tracker, mark);
+            }
             whip.onDirectHit(context);
         }
     }

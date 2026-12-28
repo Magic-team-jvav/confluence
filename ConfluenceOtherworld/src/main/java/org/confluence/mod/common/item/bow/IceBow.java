@@ -17,6 +17,6 @@ public class IceBow extends BaseTerraBowItem {
 
     @Override
     public BaseArrowEntity createCustomArrow(LivingEntity shooter, ItemStack ammo, ItemStack weapon) {
-        return new FrostArrowEntity(ModEntities.FROST_ARROW.get(), shooter, ItemStack.EMPTY, weapon);
+        return new FrostArrowEntity(ModEntities.FROST_ARROW.get(), shooter, weapon);
     }
 }

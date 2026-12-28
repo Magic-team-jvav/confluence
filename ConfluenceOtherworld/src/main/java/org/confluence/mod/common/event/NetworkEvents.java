@@ -79,7 +79,6 @@ public final class NetworkEvents {
                 .playToServer(SwordProjectilePacketC2S.TYPE, SwordProjectilePacketC2S.STREAM_CODEC, SwordProjectilePacketC2S::handle)
                 .playToServer(FlailControlPacketC2S.TYPE, FlailControlPacketC2S.STREAM_CODEC, FlailControlPacketC2S::handle)
                 .playToServer(WhipControlPacketC2S.TYPE, WhipControlPacketC2S.STREAM_CODEC, WhipControlPacketC2S::handle)
-                .playToServer(WhipPlaybackCompletePacketC2S.TYPE, WhipPlaybackCompletePacketC2S.STREAM_CODEC, WhipPlaybackCompletePacketC2S::handle)
                 .playToServer(YoyoControlPacketC2S.TYPE, YoyoControlPacketC2S.STREAM_CODEC, YoyoControlPacketC2S::handle)
                 .playToServer(LeftClickItemActionPacketC2S.TYPE, LeftClickItemActionPacketC2S.STREAM_CODEC, LeftClickItemActionPacketC2S::handle)
                 .playToServer(SoulSkillRequestPacketC2S.TYPE, SoulSkillRequestPacketC2S.STREAM_CODEC, SoulSkillRequestPacketC2S::handle)

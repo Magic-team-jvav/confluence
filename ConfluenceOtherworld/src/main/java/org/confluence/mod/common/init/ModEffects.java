@@ -205,6 +205,10 @@ public final class ModEffects {
     // ------------------------------------------------------------------
     // ------------------------------------------------------------------
     public static final DeferredHolder<MobEffect, MobEffect> JUNGLES_FURY = registerEffectWithEnglishName("jungles_fury", "丛林之怒", "Jungle's Fury", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x669933));
+    public static final DeferredHolder<MobEffect, MobEffect> DURENDALS_BLESSING = registerEffectWithEnglishName("durendals_blessing", "迪朗达尔的祝福", "Durendal's Blessing", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xFFC957));
+    public static final DeferredHolder<MobEffect, MobEffect> HARVEST_TIME = registerEffectWithEnglishName("harvest_time", "收割时间", "Harvest Time", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x9C55CF));
+    public static final DeferredHolder<MobEffect, MobEffect> SLIMED = registerEffectWithEnglishName("slimed", "黏液", "Slimed", id -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x5C9BF0));
+    public static final DeferredHolder<MobEffect, MobEffect> ELECTRIC_EEL_SHOCK = registerEffectWithEnglishName("electric_eel_shock", "电击", "Electric Shock", id -> new ElectricEelEffect());
     public static final DeferredHolder<MobEffect, MobEffect> ELECTRIFIED = registerEffect("electrified", "带电", ElectrifiedEffect::new);
     public static final DeferredHolder<MobEffect, MobEffect> GARDEN_GNOME_LUCK = registerEffect("garden_gnome_luck", "花园侏儒", id -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x8B8B8B)
             .addAttributeModifier(Attributes.LUCK, id, 0.2, ADD_VALUE));

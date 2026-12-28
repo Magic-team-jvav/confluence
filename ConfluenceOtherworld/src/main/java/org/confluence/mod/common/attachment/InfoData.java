@@ -16,8 +16,6 @@ import org.confluence.mod.client.info.NumberInfo;
 import org.confluence.mod.client.info.TextInfo;
 import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.init.ModAttachmentTypes;
-import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
-import org.confluence.mod.common.summoner.summonMark.SummonMarkInstance;
 import org.confluence.mod.network.s2c.SummonerBatchedInfoS2C;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,8 +61,10 @@ public final class InfoData {
 
     /// 治疗数字只显示实际可恢复的血量，满血、死亡、无效和非正治疗均不生成数值。
     public static float effectiveHealAmount(float amount, LivingEntity living) {
-        if (!living.isAlive() || !Float.isFinite(amount) || amount <= 0) return 0;
-        return Math.max(0, Math.min(amount, living.getMaxHealth() - living.getHealth()));
+        if (!living.isAlive() || !Float.isFinite(amount) || amount <= 0) {
+            return 0;
+        }
+        return Math.clamp(living.getMaxHealth() - living.getHealth(), 0.0F, amount);
     }
 
     public static void post(ServerLevel level, float amount, @Nullable Entity attacker, LivingEntity victim, DamageSource damageSource) {
@@ -74,15 +74,6 @@ public final class InfoData {
             }
             if (living instanceof Player player) {
                 player.getData(ModAttachmentTypes.SUMMONER_TARGET_CACHE).record(victim, 200);
-                if (damageSource instanceof AttachmentEntityDamageSource a) {
-                    WhipMarkTracker tracker = living.getData(ModAttachmentTypes.SUMMON_MARK_DATA);
-                    if (tracker.isSummonMarkTarget(victim)) {
-                        List<SummonMarkInstance> summonMarkInstances = tracker.getSummonMarkInstances();
-                        for (SummonMarkInstance instance : summonMarkInstances) {
-                            instance.getType().damagePost(tracker, instance, victim, a, amount);
-                        }
-                    }
-                }
             }
         }
         Vec3 pos = victim instanceof BaseBoss boss ? boss.getDamageFeedbackTarget().getBoundingBox().getCenter() : victim.getBoundingBox().getCenter();

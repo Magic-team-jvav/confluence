@@ -37,17 +37,14 @@ public final class FirecrackerItem extends BaseWhipItem {
     @Override
     public float minimumDamageMultiplier() {return 0.0F;}
 
-    @Override
-    public boolean shouldApplyTag(int hitIndex) {return hitIndex == 0;}
 
     @Override
     public void onDirectHit(WhipDirectHitContext context) {
         context.target().addEffect(new MobEffectInstance(ModEffects.HELLFIRE, 80), context.owner());
     }
 
-    public static void explode(Player owner, LivingEntity target, Entity damageRecipient, float hitDamage, float armorPenetration) {
+    public static void explode(Player owner, LivingEntity target, Entity damageRecipient, float damage, float armorPenetration) {
         if (!(target.level() instanceof ServerLevel level)) return;
-        float damage = hitDamage * 2.75F;
         DamageSource source = new WhipDamageSource(owner, armorPenetration);
         /// 爆炸是独立的一次命中，不继承触发它的召唤物局部无敌帧，也不破坏方块。
         Immunity explosion = new Immunity() {

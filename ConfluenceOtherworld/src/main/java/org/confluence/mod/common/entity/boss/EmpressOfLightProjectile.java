@@ -5,7 +5,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -174,9 +174,9 @@ public class EmpressOfLightProjectile extends Projectile {
         setYRot((float) Math.toDegrees(Math.atan2(-motion.x, motion.z)));
         setXRot((float) -Math.toDegrees(Math.atan2(motion.y, motion.horizontalDistance())));
         if ((kind == Kind.SUN || kind == Kind.LANCE) && age < 20) return;
-        for (Player player : boss.fighters()) {
-            // 沿实际弹道扫过玩家当前姿态的包围盒，发光边缘不额外参与判定。
-            AABB bounds = player.getBoundingBox();
+        for (LivingEntity victim : boss.fighters()) {
+            // 沿实际弹道扫过目标当前姿态的包围盒，发光边缘不额外参与判定。
+            AABB bounds = victim.getBoundingBox();
             boolean hit = SweptContactAttack.intersects(bounds.inflate(kind == Kind.SUN ? 0.62 : 0.48), start, end);
             if (!hit && kind == Kind.RAINBOW) {
                 AABB trailBounds = bounds.inflate(0.46);
@@ -189,7 +189,7 @@ public class EmpressOfLightProjectile extends Projectile {
                     previous = sample;
                 }
             }
-            if (hit && player.hurt(damageSources().mobProjectile(this, boss), boss.damage(kind)) && kind == Kind.BOLT) {
+            if (hit && victim.hurt(damageSources().mobProjectile(this, boss), boss.damage(kind)) && kind == Kind.BOLT) {
                 discard();
                 return;
             }

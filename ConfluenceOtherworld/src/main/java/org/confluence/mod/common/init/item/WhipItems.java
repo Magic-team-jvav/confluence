@@ -27,48 +27,134 @@ public final class WhipItems {
     public static final DeferredItem<SnapthornItem> SNAPTHORN = registerItem("snapthorn", "荆鞭", () -> new SnapthornItem(ModSummonMarkTypes.SNAPTHORN));
     public static final DeferredItem<BaseWhipItem> SPINAL_TAP = registerItem("spinal_tap", "脊柱骨鞭", () -> new BaseWhipItem("spinal_tap", ModRarity.GREEN, 26F, BaseWhipItem.attackSpeedModifierForUseTime(30), 1.6F, 13, ModSummonMarkTypes.SPINAL_TAP) {
         @Override
-        public float damageFalloff() {return 0.9F;}
+        public float damageFalloff() {
+            return 0.9F;
+        }
 
         @Override
-        public float minimumDamageMultiplier() {return 0.0F;}
+        public float minimumDamageMultiplier() {
+            return 0.0F;
+        }
     });
     public static final DeferredItem<FirecrackerItem> FIRECRACKER = registerItem("firecracker", "鞭炮", () -> new FirecrackerItem(ModSummonMarkTypes.FIRECRACKER));
     /// 风鞭：与目标高度差越大伤害越高。
     public static final DeferredItem<WindWhipItem> WIND_WHIP = registerItem("wind_whip", "风鞭", () -> new WindWhipItem(ModSummonMarkTypes.WIND_WHIP));
     /// 星惧：命中后冒出可追逐的坠星，接住获得「摘星」。
     public static final DeferredItem<StarFearWhipItem> STAR_FEAR = registerItem("star_fear", "星惧", () -> new StarFearWhipItem(ModSummonMarkTypes.STAR_FEAR));
-    public static final DeferredItem<BaseWhipItem> COB_WHIP = registerItem("cob_whip", "蛛网鞭", () -> new BaseWhipItem("cob_whip", ModRarity.BLUE, 6F, BaseWhipItem.attackSpeedModifierForUseTime(35), 1.3875F, 15, ModSummonMarkTypes.COB_WHIP));
-    public static final DeferredItem<BaseWhipItem> COOL_WHIP = registerItem("cool_whip", "冷鞭", () -> new BaseWhipItem("cool_whip", "cool_whip_head", ModRarity.LIGHT_RED, 42F, BaseWhipItem.attackSpeedModifierForUseTime(30), 2.775F, 15, ModSummonMarkTypes.COOL_WHIP));
-    public static final DeferredItem<BaseWhipItem> DURENDAL = registerItem("durendal", "迪朗达尔", () -> new BaseWhipItem("durendal", ModRarity.PINK, 52F, BaseWhipItem.attackSpeedModifierForUseTime(28), 3.2375F, 15, ModSummonMarkTypes.DURENDAL) {
-        @Override
-        public boolean flipModelY() {return true;}
-    });
-    public static final DeferredItem<BaseWhipItem> DARK_HARVEST = registerItem("dark_harvest", "暗黑收割", () -> new BaseWhipItem("dark_harvest", ModRarity.YELLOW, 107F, BaseWhipItem.attackSpeedModifierForUseTime(27), 3.9775F, 15, ModSummonMarkTypes.DARK_HARVEST) {
-        @Override
-        public boolean flipModelY() {return true;}
-    });
-    public static final DeferredItem<BaseWhipItem> MORNING_STAR = registerItem("morning_star", "晨星", () -> new BaseWhipItem("morning_star", "morning_star_head", ModRarity.YELLOW, 157F, BaseWhipItem.attackSpeedModifierForUseTime(35), 2.96F, 15, ModSummonMarkTypes.MORNING_STAR));
-    public static final DeferredItem<BaseWhipItem> KALEIDOSCOPE = registerItem("kaleidoscope", "万花筒", () -> new BaseWhipItem("kaleidoscope", "kaleidoscope_head", ModRarity.YELLOW, 167F, BaseWhipItem.attackSpeedModifierForUseTime(30), 4.07F, 15, ModSummonMarkTypes.KALEIDOSCOPE) {
-        @Override
-        public boolean glowing() {return true;}
-    });
-    public static final DeferredItem<BaseWhipItem> SOULSCOURGE = registerItem("soulscourge", "魂笞", () -> new BaseWhipItem("soulscourge", "soulscourge_head", ModRarity.BLUE, 14F, BaseWhipItem.attackSpeedModifierForUseTime(30), 1.7575F, 15, ModSummonMarkTypes.SOULSCOURGE));
-    public static final DeferredItem<BaseWhipItem> VASCULASH = registerItem("vasculash", "脉鞭", () -> new BaseWhipItem("vasculash", "vasculash_head", ModRarity.BLUE, 16F, BaseWhipItem.attackSpeedModifierForUseTime(30), 1.5725F, 15, ModSummonMarkTypes.VASCULASH));
-    public static final DeferredItem<BaseWhipItem> STARCRASH = registerItem("starcrash", "星坠", () -> new BaseWhipItem("starcrash", ModRarity.GREEN, 15F, BaseWhipItem.attackSpeedModifierForUseTime(30), 2.035F, 15, ModSummonMarkTypes.STARCRASH) {
-        @Override
-        public boolean glowing() {return true;}
+    public static final DeferredItem<BaseWhipItem> COB_WHIP = registerItem(
+            "cob_whip", "蛛网鞭", () -> new BaseWhipItem(
+                    "cob_whip", null, ModRarity.BLUE, 6F, BaseWhipItem.attackSpeedModifierForUseTime(35),
+                    1.3875F, 15, ModSummonMarkTypes.COB_WHIP, 0.4F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> COOL_WHIP = registerItem(
+            "cool_whip", "冷鞭", () -> new BaseWhipItem(
+                    "cool_whip", "cool_whip_head", ModRarity.LIGHT_RED, 42F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    2.775F, 15, ModSummonMarkTypes.COOL_WHIP, 0.7F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> DURENDAL = registerItem(
+            "durendal", "迪朗达尔", () -> new BaseWhipItem(
+                    "durendal", null, ModRarity.PINK, 52F, BaseWhipItem.attackSpeedModifierForUseTime(28),
+                    3.2375F, 15, ModSummonMarkTypes.DURENDAL, 0.8F
+            ) {
+                @Override
+                public boolean flipModelY() {
+                    return true;
+                }
+            }
+    );
+    public static final DeferredItem<BaseWhipItem> DARK_HARVEST = registerItem(
+            "dark_harvest", "暗黑收割", () -> new BaseWhipItem(
+                    "dark_harvest", null, ModRarity.YELLOW, 107F, BaseWhipItem.attackSpeedModifierForUseTime(27),
+                    3.9775F, 15, ModSummonMarkTypes.DARK_HARVEST, 0.9F
+            ) {
+                @Override
+                public boolean flipModelY() {
+                    return true;
+                }
+            }
+    );
+    public static final DeferredItem<BaseWhipItem> MORNING_STAR = registerItem(
+            "morning_star", "晨星", () -> new BaseWhipItem(
+                    "morning_star", "morning_star_head", ModRarity.YELLOW, 157F, BaseWhipItem.attackSpeedModifierForUseTime(35),
+                    2.96F, 15, ModSummonMarkTypes.MORNING_STAR, 0.95F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> KALEIDOSCOPE = registerItem(
+            "kaleidoscope", "万花筒", () -> new BaseWhipItem(
+                    "kaleidoscope", "kaleidoscope_head", ModRarity.YELLOW, 167F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    4.07F, 15, ModSummonMarkTypes.KALEIDOSCOPE, 0.8F
+            ) {
+                @Override
+                public boolean glowing() {
+                    return true;
+                }
+            }
+    );
+    public static final DeferredItem<BaseWhipItem> SOULSCOURGE = registerItem(
+            "soulscourge", "魂笞", () -> new BaseWhipItem(
+                    "soulscourge", "soulscourge_head", ModRarity.BLUE, 14F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    1.7575F, 15, ModSummonMarkTypes.SOULSCOURGE, 0.6F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> VASCULASH = registerItem(
+            "vasculash", "脉鞭", () -> new BaseWhipItem(
+                    "vasculash", "vasculash_head", ModRarity.BLUE, 16F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    1.5725F, 15, ModSummonMarkTypes.VASCULASH, 0.6F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> STARCRASH = registerItem(
+            "starcrash", "星坠", () -> new BaseWhipItem(
+                    "starcrash", null, ModRarity.GREEN, 15F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    2.035F, 15, ModSummonMarkTypes.STARCRASH, 0.7F
+            ) {
+                @Override
+                public boolean glowing() {
+                    return true;
+                }
 
-        @Override
-        public boolean cullFaces() {return true;}
-    });
-    public static final DeferredItem<BaseWhipItem> VULGAR_DISPLAY_OF_FLOWER = registerItem("vulgar_display_of_flower", "花之粗鄙展示", () -> new BaseWhipItem("vulgar_display_of_flower", "vulgar_display_of_flower_head", ModRarity.LIME, 47F, BaseWhipItem.attackSpeedModifierForUseTime(30), 3.33F, 15, ModSummonMarkTypes.VULGAR_DISPLAY_OF_FLOWER));
-    public static final DeferredItem<BaseWhipItem> ELECTRIC_EEL = registerItem("electric_eel", "电鳗", () -> new BaseWhipItem("electric_eel", "electric_eel_head", ModRarity.YELLOW, 147F, BaseWhipItem.attackSpeedModifierForUseTime(30), 3.7F, 15, ModSummonMarkTypes.ELECTRIC_EEL));
-    public static final DeferredItem<BaseWhipItem> CONSTELLATION = registerItem("constellation", "星座", () -> new BaseWhipItem("constellation", "constellation_head", ModRarity.RED, 127F, BaseWhipItem.attackSpeedModifierForUseTime(30), 4.07F, 15, ModSummonMarkTypes.CONSTELLATION) {
-        @Override
-        public boolean glowing() {return true;}
-    });
-    public static final DeferredItem<BaseWhipItem> POSSESSION = registerItem("possession", "私有物", () -> new BaseWhipItem("possession", "possession_head", ModRarity.RED, 107F, BaseWhipItem.attackSpeedModifierForUseTime(30), 4.07F, 15, ModSummonMarkTypes.POSSESSION));
-    public static final DeferredItem<BaseWhipItem> SLIME_WHIP = registerItem("slime_whip", "史莱姆鞭子", () -> new BaseWhipItem("slime_whip", "slime_whip_head", ModRarity.BLUE, 12F, BaseWhipItem.attackSpeedModifierForUseTime(30), 1.3875F, 15, ModSummonMarkTypes.SLIME_WHIP));
+                @Override
+                public boolean cullFaces() {
+                    return true;
+                }
+            }
+    );
+    public static final DeferredItem<BaseWhipItem> VULGAR_DISPLAY_OF_FLOWER = registerItem(
+            "vulgar_display_of_flower", "花之粗鄙展示", () -> new BaseWhipItem(
+                    "vulgar_display_of_flower", "vulgar_display_of_flower_head", ModRarity.LIME, 47F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    3.33F, 15, ModSummonMarkTypes.VULGAR_DISPLAY_OF_FLOWER, 0.85F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> ELECTRIC_EEL = registerItem(
+            "electric_eel", "电鳗", () -> new BaseWhipItem(
+                    "electric_eel", "electric_eel_head", ModRarity.YELLOW, 147F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    3.7F, 15, ModSummonMarkTypes.ELECTRIC_EEL, 0.95F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> CONSTELLATION = registerItem(
+            "constellation", "星座", () -> new BaseWhipItem(
+                    "constellation", "constellation_head", ModRarity.RED, 127F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    4.07F, 15, ModSummonMarkTypes.CONSTELLATION, 0.9F
+            ) {
+                @Override
+                public boolean glowing() {
+                    return true;
+                }
+            }
+    );
+    public static final DeferredItem<BaseWhipItem> POSSESSION = registerItem(
+            "possession", "私有物", () -> new BaseWhipItem(
+                    "possession", "possession_head", ModRarity.RED, 107F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    4.07F, 15, ModSummonMarkTypes.POSSESSION, 0.95F
+            )
+    );
+    public static final DeferredItem<BaseWhipItem> SLIME_WHIP = registerItem(
+            "slime_whip", "史莱姆鞭子", () -> new BaseWhipItem(
+                    "slime_whip", "slime_whip_head", ModRarity.BLUE, 12F, BaseWhipItem.attackSpeedModifierForUseTime(30),
+                    1.3875F, 15, ModSummonMarkTypes.SLIME_WHIP, 0.4F
+            )
+    );
 
     private WhipItems() {}
 

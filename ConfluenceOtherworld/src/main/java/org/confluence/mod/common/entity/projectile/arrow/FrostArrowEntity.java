@@ -21,8 +21,8 @@ public class FrostArrowEntity extends BaseArrowEntity {
         super(entityType, level);
     }
 
-    public FrostArrowEntity(EntityType<? extends AbstractArrow> entityType, LivingEntity owner, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
-        super(entityType, owner, pickupItemStack, firedFromWeapon);
+    public FrostArrowEntity(EntityType<? extends AbstractArrow> entityType, LivingEntity owner, @Nullable ItemStack firedFromWeapon) {
+        super(entityType, owner, firedFromWeapon);
     }
 
     @Override

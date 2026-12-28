@@ -979,6 +979,13 @@ public final class ModClientEvents {
         event.registerEntityRenderer(ACCUMULATING_ENERGY.get(), NoopRenderer::new);
 
         event.registerEntityRenderer(WHIP_ATTACK.get(), WhipAttackRenderer::new);
+        event.registerEntityRenderer(COB_WHIP_SPIDER.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(COOL_WHIP_SNOWFLAKE.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(STARCRASH_METEOR.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(VULGAR_DISPLAY_OF_FLOWER_PETAL.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(DARK_HARVEST_SCYTHE.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(CONSTELLATION_STAR.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(POSSESSION_EYE.get(), WhipEffectRenderer::new);
         event.registerEntityRenderer(YOYO.get(), YoyoRenderer::new);
         event.registerEntityRenderer(CHIK_CRYSTAL.get(), NoopRenderer::new);
         event.registerEntityRenderer(KRAKEN_WAVE.get(), NoopRenderer::new);

@@ -29,13 +29,16 @@ import org.confluence.mod.api.whip.WhipFriendlyHitContext;
 import org.confluence.mod.api.whip.WhipSegment;
 import org.confluence.mod.api.whip.curve.WhipCurve;
 import org.confluence.mod.api.whip.curve.WhipCurves;
+import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.entity.projectile.whip.WhipAttackEntity;
-import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.item.ModItems;
+import org.confluence.mod.common.summoner.summonMark.SummonMarkInstance;
 import org.confluence.mod.common.summoner.summonMark.SummonMarkType;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
+import java.util.function.ObjDoubleConsumer;
 import java.util.function.Supplier;
 
 
@@ -44,6 +47,8 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
     private final float baseDamage;
     private final int durationTicks;
     private final int hitCooldownTicks;
+    private final float retention;
+    private final float minimumDamage;
     private final Supplier<? extends SummonMarkType> summonMarkType;
     private final WhipAppearance appearance;
 
@@ -53,16 +58,35 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
                 WhipAppearance.segments(WhipSegment.fixedSpacing(Confluence.asResource("item/whip/" + name), 16)));
     }
 
-    public BaseWhipItem(String name, String headName, ModRarity rarity, float baseDamage, float attackSpeedModifier, float range, int hitCooldownTicks, Supplier<? extends SummonMarkType> summonMarkType) {
-        this(baseDamage, rarity, attackSpeedModifier, range, hitCooldownTicks, summonMarkType,
-                WhipAppearance.segments(WhipSegment.fixedSpacing(
-                        Confluence.asResource("item/whip/" + name), 16,
-                        Confluence.asResource("item/whip/" + headName))));
+    /// retention 为连续命中后保留的伤害比例，headName 为空时整条鞭子使用同一模型。
+    public BaseWhipItem(
+            String name, @Nullable String headName, ModRarity rarity, float baseDamage, float speed,
+            float range, int cooldown, Supplier<? extends SummonMarkType> mark, float retention
+    ) {
+        this(
+                baseDamage, rarity, speed, range, cooldown, mark,
+                WhipAppearance.segments(headName == null
+                        ? WhipSegment.fixedSpacing(Confluence.asResource("item/whip/" + name), 16)
+                        : WhipSegment.fixedSpacing(Confluence.asResource("item/whip/" + name), 16, Confluence.asResource("item/whip/" + headName))),
+                retention, 0
+        );
     }
 
-    public BaseWhipItem(float baseDamage, ModRarity rarity, float attackSpeedModifier, float range, int hitCooldownTicks, Supplier<? extends SummonMarkType> summonMarkType, WhipAppearance appearance) {
+    public BaseWhipItem(
+            float baseDamage, ModRarity rarity, float attackSpeedModifier, float range, int hitCooldownTicks,
+            Supplier<? extends SummonMarkType> summonMarkType, WhipAppearance appearance
+    ) {
+        this(baseDamage, rarity, attackSpeedModifier, range, hitCooldownTicks, summonMarkType, appearance, 0.8F, 0.2F);
+    }
+
+    private BaseWhipItem(
+            float baseDamage, ModRarity rarity, float attackSpeedModifier, float range, int hitCooldownTicks,
+            Supplier<? extends SummonMarkType> summonMarkType, WhipAppearance appearance, float retention, float minimumDamage
+    ) {
         super(createProperties(attackSpeedModifier, range, rarity));
         this.baseDamage = baseDamage;
+        this.retention = retention;
+        this.minimumDamage = minimumDamage;
         this.durationTicks = Math.max(1, (int) Math.ceil(80.0 / (4.0 * (1.0 + attackSpeedModifier))));
         this.hitCooldownTicks = hitCooldownTicks;
         this.summonMarkType = Objects.requireNonNull(summonMarkType);
@@ -87,11 +111,17 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
 
     public int hitCooldownTicks() {return hitCooldownTicks;}
 
-    public float damageFalloff() {return 0.8F;}
+    public float damageFalloff() {
+        return retention;
+    }
 
-    public float minimumDamageMultiplier() {return 0.2F;}
+    public float minimumDamageMultiplier() {
+        return minimumDamage;
+    }
 
-    public boolean shouldApplyTag(int hitIndex) {return true;}
+    public void onTagApplied(WhipAttackEntity attack, WhipDirectHitContext context, WhipMarkTracker tracker, SummonMarkInstance mark) {
+        WhipEffects.apply(attack, context, tracker, mark);
+    }
 
     public boolean penetratesBlocks() {return false;}
 
@@ -131,13 +161,14 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (player instanceof ServerPlayer serverPlayer)
+        if (player instanceof ServerPlayer serverPlayer) {
             WhipSession.requestSwing(serverPlayer, hand);
+        }
         // 仅在服务端实际创建攻击时挥手，拒绝续发时不能触发原版空挥动画。
         return InteractionResultHolder.consume(stack);
     }
 
-    WhipAttackEntity createAttack(ServerPlayer player, InteractionHand hand) {
+    @Nullable WhipAttackEntity createAttack(ServerPlayer player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         WhipAttackEntity attack = new WhipAttackEntity(ModEntities.WHIP_ATTACK.get(), player.level());
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
@@ -154,7 +185,7 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
     public static float swingStep(Player player) {
         double speed = player.getAttributeValue(Attributes.ATTACK_SPEED);
         // 仅影响挥鞭速度，不给近战武器添加攻速属性。
-        if (player.hasEffect(ModEffects.JUNGLES_FURY)) speed *= 1.12;
+        speed *= WhipEffects.speedMultiplier(player);
         return (float) Mth.clamp(speed / 80.0, 0.0, 1.0);
     }
 
@@ -199,6 +230,14 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
     }
 
     @Override
+    public void forEachTooltipStat(ItemStack stack, ObjDoubleConsumer<String> consumer) {
+        float damage = getSummonMarkType().additionalDamage();
+        if (damage > 0) {
+            consumer.accept("prefix.confluence.tooltip.summon_tag_damage", damage);
+        }
+    }
+
+    @Override
     public double getTooltipAttackSpeed(ItemStack stack, double attributeValue) {
         float step = (float) Mth.clamp(attributeValue / 80.0, 0.0, 1.0);
         return step > 0.0F ? 20.0 / Math.max(1, Math.ceil(1.0 / step)) : 0.0;
@@ -206,6 +245,6 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
 
     @Override
     public double getTooltipAttackSpeed(ItemStack stack, double attributeValue, Player player) {
-        return getTooltipAttackSpeed(stack, player != null && player.hasEffect(ModEffects.JUNGLES_FURY) ? attributeValue * 1.12 : attributeValue);
+        return getTooltipAttackSpeed(stack, player == null ? attributeValue : attributeValue * WhipEffects.speedMultiplier(player));
     }
 }

@@ -17,9 +17,8 @@ public class BloodRainArrowEntity extends BaseArrowEntity {
         this.pickup = Pickup.DISALLOWED;
     }
 
-    public BloodRainArrowEntity(EntityType<? extends AbstractArrow> entityType, LivingEntity owner, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
-        super(entityType, owner, pickupItemStack, firedFromWeapon);
-        this.pickup = Pickup.DISALLOWED;
+    public BloodRainArrowEntity(EntityType<? extends AbstractArrow> entityType, LivingEntity owner, @Nullable ItemStack firedFromWeapon) {
+        super(entityType, owner, firedFromWeapon);
     }
 
     /// 落雨不用停留太久：没砸到东西也会在半空散掉。

@@ -24,10 +24,8 @@ import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.renderer.entity.TetherRenderHelper;
 import org.confluence.mod.common.entity.projectile.whip.WhipAttackEntity;
 import org.confluence.mod.common.item.whip.BaseWhipItem;
-import org.confluence.mod.network.c2s.WhipPlaybackCompletePacketC2S;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
-import org.mesdag.portlib.network.PortPacketDistributor;
 
 import java.util.List;
 
@@ -47,12 +45,7 @@ public final class WhipAttackRenderer extends EntityRenderer<WhipAttackEntity> {
     public void render(WhipAttackEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
         ItemStack weapon = entity.weapon();
         if (entity.isRemoved()) return;
-        if (entity.swingProgress(partialTick) >= 1.0F) {
-            if (entity.getOwner() == Minecraft.getInstance().player && entity.reportPlaybackComplete()) {
-                PortPacketDistributor.sendToServer(new WhipPlaybackCompletePacketC2S(entity.getId()));
-            }
-            return;
-        }
+        if (entity.swingProgress(partialTick) >= 1.0F) return;
         List<Vec3> points = entity.sampleWorldPoints(partialTick);
         if (weapon.isEmpty() || points.size() < 2) {
             return;

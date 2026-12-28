@@ -243,7 +243,7 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
             hitWall(wielder, parameters, blockHit);
         }
         if (getPhase() != PHASE_RETRACT && distanceToSqr(wielder) > limit * limit) {
-            setPhase(PHASE_RETRACT);
+            finishThrow(false);
         }
         if (wielder instanceof ServerPlayer player) {
             tickSpecialBehavior(player, parameters, getPhase());
@@ -303,7 +303,7 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
             forceRetract();
             return;
         }
-        setPhase(PHASE_STAY);
+        finishThrow(true);
         Vec3 motion = getDeltaMovement();
         setDeltaMovement(motion.scale(0.15));
         this.playerDropped = true;
@@ -419,6 +419,10 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         triggerGolemFistShockwave(player, parameters, target);
     }
 
+    /// 服务端仅在投出达到射程或玩家主动垂落时调用，保留转换前的速度。
+    protected void onThrowFinished(Player player, boolean dropped) {
+    }
+
     /// 投出阶段首次进入收回阶段时的扩展点。
     protected void onThrownToRetract(Player player, Parameters parameters) {
     }
@@ -526,6 +530,13 @@ public class BaseFlailEntity extends Projectile implements Immunity, GeoEntity {
         }
         setDeltaMovement(Vec3.ZERO);
         faceDirection(new Vec3(sinYaw * Math.sin(spinAngle), Math.cos(spinAngle), -cosYaw * Math.sin(spinAngle)));
+    }
+
+    private void finishThrow(boolean dropped) {
+        if (!level().isClientSide() && getPhase() == PHASE_THROWN && getOwner() instanceof Player player) {
+            onThrowFinished(player, dropped);
+        }
+        setPhase(dropped ? PHASE_STAY : PHASE_RETRACT);
     }
 
     private @Nullable BlockHitResult tickThrown() {

@@ -61,7 +61,7 @@ public class EmpressOfLight extends BaseBoss {
     private boolean daylight;
     private boolean summonedDuringDay;
     private boolean loaded;
-    private List<Player> fighters = List.of();
+    private List<LivingEntity> fighters = List.of();
     private Vec3 dashDirection = Vec3.ZERO;
     private Vec3 targetMotion = Vec3.ZERO;
 
@@ -114,7 +114,7 @@ public class EmpressOfLight extends BaseBoss {
                 && (!player.isCreative() || player.getId() == entityData.get(CREATIVE_TARGET));
     }
 
-    List<Player> fighters() {
+    List<LivingEntity> fighters() {
         return fighters;
     }
 
@@ -155,8 +155,12 @@ public class EmpressOfLight extends BaseBoss {
         }
         setDeltaMovement(Vec3.ZERO);
         Vec3 center = target.getBoundingBox().getCenter();
-        fighters = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(48),
-                player -> inBattle(player) && isEligibleCombatPlayer(player));
+        fighters = level().getEntitiesOfClass(
+                LivingEntity.class, getBoundingBox().inflate(48),
+                entity -> entity instanceof Player player
+                        ? inBattle(player) && isEligibleCombatPlayer(player)
+                        : distanceToSqr(entity) < 48 * 48 && canAttack(entity)
+        );
         targetMotion = lastTarget == null || lastTarget.distanceToSqr(center) > 4 ? Vec3.ZERO : center.subtract(lastTarget);
         lastTarget = center;
         boolean expert = isExpert() || daylight;
@@ -208,9 +212,10 @@ public class EmpressOfLight extends BaseBoss {
         if (action == DASH && frame >= 40) {
             if (frame < 90) {
                 center = center.add(dashDirection.scale(0.48));
-                for (Player p : fighters) {
-                    if (p.getBoundingBox().distanceToSqr(center) < 2.56)
-                        p.hurt(damageSources().mobAttack(this), daylight ? 9999 : specialAttackDamage(DASH));
+                for (LivingEntity victim : fighters) {
+                    if (victim.getBoundingBox().distanceToSqr(center) < 2.56) {
+                        victim.hurt(damageSources().mobAttack(this), daylight ? 9999 : specialAttackDamage(DASH));
+                    }
                 }
             }
         } else {

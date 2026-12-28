@@ -18,6 +18,7 @@ import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.common.item.boomerang.BoomerangItem;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
+import org.confluence.mod.common.item.whip.BaseWhipItem;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.wrapper.common.extensions.IPortItemStackExtension;
 
@@ -85,6 +86,16 @@ public final class WeaponTooltip {
         stats.add(Component.translatable("item.modifiers.mainhand").withStyle(ChatFormatting.GRAY));
         stats.add(Component.translatable("attribute.modifier.equals.0", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(damage),
                 Component.translatable(damageAttribute.getDescriptionId())).withStyle(ChatFormatting.DARK_GREEN));
+        if (weapon instanceof BaseWhipItem whip) {
+            float tagDamage = whip.getSummonMarkType().additionalDamage();
+            if (tagDamage > 0) {
+                stats.add(Component.translatable(
+                        "attribute.modifier.equals.0",
+                        ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(tagDamage),
+                        Component.translatable("prefix.confluence.tooltip.summon_tag_damage")
+                ).withStyle(ChatFormatting.DARK_GREEN));
+            }
+        }
         if (critical > 0) {
             stats.add(Component.translatable("attribute.modifier.plus.1", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(Math.min(1, critical) * 100),
                     Component.translatable(criticalAttribute.getDescriptionId())).withStyle(ChatFormatting.BLUE));

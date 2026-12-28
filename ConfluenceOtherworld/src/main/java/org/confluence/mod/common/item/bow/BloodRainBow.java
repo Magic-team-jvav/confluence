@@ -27,7 +27,6 @@ public class BloodRainBow extends DaedalusStormbow {
 
     @Override
     public BaseArrowEntity createCustomArrow(LivingEntity shooter, ItemStack ammo, ItemStack weapon) {
-        /// 血雨是独立弹幕，不继承箭种本身的额外伤害，因此拾取物留空。
-        return new BloodRainArrowEntity(ModEntities.BLOOD_RAIN_ARROW.get(), shooter, ItemStack.EMPTY, weapon);
+        return new BloodRainArrowEntity(ModEntities.BLOOD_RAIN_ARROW.get(), shooter, weapon);
     }
 }

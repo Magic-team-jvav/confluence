@@ -36,6 +36,7 @@ import org.confluence.mod.common.entity.projectile.strip.CrystalVileShardProject
 import org.confluence.mod.common.entity.projectile.strip.VilethronProjectile;
 import org.confluence.mod.common.entity.projectile.sword.*;
 import org.confluence.mod.common.entity.projectile.whip.WhipAttackEntity;
+import org.confluence.mod.common.entity.projectile.whip.WhipEffectProjectile;
 import org.confluence.mod.common.entity.soulcerer.SoulLureProjectile;
 import org.confluence.mod.common.entity.soulcerer.SoulStingProjectile;
 import org.confluence.mod.common.entity.soulcerer.SpiritSurgeEntity;
@@ -119,6 +120,13 @@ public final class ModEntities {
                     .updateInterval(1)
                     .noSave()
                     .build(id.toString()));
+    public static final RegistryObject<EntityType<WhipEffectProjectile>> COB_WHIP_SPIDER = registerWhipProjectile("cob_whip_spider", "蛛网鞭蜘蛛", WhipEffectProjectile.Kind.SPIDER);
+    public static final RegistryObject<EntityType<WhipEffectProjectile>> COOL_WHIP_SNOWFLAKE = registerWhipProjectile("cool_whip_snowflake", "冷鞭雪花", WhipEffectProjectile.Kind.SNOWFLAKE);
+    public static final RegistryObject<EntityType<WhipEffectProjectile>> STARCRASH_METEOR = registerWhipProjectile("starcrash_meteor", "星坠陨星", WhipEffectProjectile.Kind.METEOR);
+    public static final RegistryObject<EntityType<WhipEffectProjectile>> VULGAR_DISPLAY_OF_FLOWER_PETAL = registerWhipProjectile("vulgar_display_of_flower_petal", "花之粗鄙展示花瓣", WhipEffectProjectile.Kind.PETAL);
+    public static final RegistryObject<EntityType<WhipEffectProjectile>> DARK_HARVEST_SCYTHE = registerWhipProjectile("dark_harvest_scythe", "暗黑收割镰刀", WhipEffectProjectile.Kind.REAP);
+    public static final RegistryObject<EntityType<WhipEffectProjectile>> CONSTELLATION_STAR = registerWhipProjectile("constellation_star", "星座之星", WhipEffectProjectile.Kind.STAR);
+    public static final RegistryObject<EntityType<WhipEffectProjectile>> POSSESSION_EYE = registerWhipProjectile("possession_eye", "私有物之眼", WhipEffectProjectile.Kind.BEAM);
     public static final RegistryObject<EntityType<ChesterEntity>> CHESTER = withAttributes(registerStorageCompanion("chester", "切斯特", ChesterEntity::new),
             () -> CreatureAttributeBuilder.critter().maxHealth(20).movementSpeed(0.35).flyingSpeed(0.45).followRange(32).build());
     public static final RegistryObject<EntityType<FlyingPiggyBankEntity>> FLYING_PIGGY_BANK = withAttributes(registerStorageCompanion("piggy_bank", "飞行存钱罐", FlyingPiggyBankEntity::new),
@@ -810,6 +818,16 @@ public final class ModEntities {
                 NpcEntities.ENTITIES,
                 BossEntities.ENTITIES
         );
+    }
+
+    private static RegistryObject<EntityType<WhipEffectProjectile>> registerWhipProjectile(String registryId, String chineseName, WhipEffectProjectile.Kind kind) {
+        return register(registryId, chineseName, id -> EntityType.Builder
+                .<WhipEffectProjectile>of((type, level) -> new WhipEffectProjectile(type, level, kind), MobCategory.MISC)
+                .sized(0.1F, 0.1F)
+                .clientTrackingRange(10)
+                .updateInterval(1)
+                .noSave()
+                .build(id.toString()));
     }
 
     private static <E extends BaseMinecartEntity> RegistryObject<EntityType<E>> registerMinecart(String registryId, String chineseName, EntityType.EntityFactory<E> factory) {

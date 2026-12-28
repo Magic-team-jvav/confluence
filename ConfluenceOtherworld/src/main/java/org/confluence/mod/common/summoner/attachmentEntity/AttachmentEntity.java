@@ -118,10 +118,9 @@ public abstract class AttachmentEntity implements Immunity, GeoAnimatable {
             AttachmentEntityDamageSource damageSource = getDamageSource();
             damageSource.setAppliesKnockback(applyKnockback);
             WhipMarkTracker tracker = owner.getData(ModAttachmentTypes.SUMMON_MARK_DATA);
-            if (tracker.isSummonMarkTarget(logicalTarget)) {
-                damageAmount = tracker.getDamageModifier(damageSource, damageAmount);
-            }
-            /// 猎手弓留下的狩猎标记：召唤物对被标记的敌人额外多打出 50% 伤害。
+            damageSource.setUntaggedDamage(damageAmount);
+            damageAmount = tracker.getDamageModifier(logicalTarget, damageSource, damageAmount);
+            // 猎手弓留下的狩猎标记额外提升 50% 召唤伤害。
             if (logicalTarget.hasEffect(ModEffects.HUNTER.get())) {
                 damageAmount *= 1.5F;
             }

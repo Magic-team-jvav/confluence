@@ -1,16 +1,8 @@
 package org.confluence.mod.common.summoner.summonMark;
 
-import com.mojang.datafixers.util.Function5;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import org.confluence.lib.util.consumer.Consumer4;
-import org.confluence.lib.util.consumer.Consumer5;
-import org.confluence.mod.common.attachment.WhipMarkTracker;
-import org.confluence.mod.common.summoner.attachmentEntity.AttachmentEntityDamageSource;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,15 +12,12 @@ public record SummonMarkType(
         float additionalDamage,
         float additionalArmorPierce,
         float criticalHitRate,
-        @Nullable Consumer4<WhipMarkTracker, SummonMarkInstance, LivingEntity, Player> tickConsumer,
-        @Nullable Function5<WhipMarkTracker, SummonMarkInstance, LivingEntity, AttachmentEntityDamageSource, Float, Float> damagePre,
-        @Nullable Consumer5<WhipMarkTracker, SummonMarkInstance, LivingEntity, AttachmentEntityDamageSource, Float> damagePost,
-        @Nullable Consumer4<WhipMarkTracker, SummonMarkInstance, LivingEntity, AttachmentEntityDamageSource> killConsumer
+        Effect effect,
+        int duration
 ) {
-
-    //创建一个标记实例
-    public SummonMarkInstance createInstance(Player player, LivingEntity target) {
-        return new SummonMarkInstance(this, 200);
+    /// 持续时间以游戏刻计。没有额外触发效果的鞭标仍提供数值加成和集火。
+    public SummonMarkInstance createInstance() {
+        return new SummonMarkInstance(this, duration);
     }
 
     public List<Component> getTooltips() {
@@ -51,28 +40,20 @@ public record SummonMarkType(
         return tooltips;
     }
 
-    public void tick(WhipMarkTracker tracker, SummonMarkInstance instance, LivingEntity target, Player owner) {
-        if (tickConsumer != null) {
-            tickConsumer.accept(tracker, instance, target, owner);
-        }
-    }
-
-    public float damagePre(WhipMarkTracker tracker, SummonMarkInstance instance, LivingEntity target, AttachmentEntityDamageSource source, float damage) {
-        if (damagePre != null) {
-            return damagePre.apply(tracker, instance, target, source, damage);
-        }
-        return damage;
-    }
-
-    public void damagePost(WhipMarkTracker tracker, SummonMarkInstance instance, LivingEntity target, AttachmentEntityDamageSource source, float damage) {
-        if (damagePost != null) {
-            damagePost.accept(tracker, instance, target, source, damage);
-        }
-    }
-
-    public void kill(WhipMarkTracker tracker, SummonMarkInstance instance, LivingEntity target, AttachmentEntityDamageSource source) {
-        if (killConsumer != null) {
-            killConsumer.accept(tracker, instance, target, source);
-        }
+    public enum Effect {
+        NONE,
+        THORN,
+        FIRECRACKER,
+        SPIDER,
+        SNOWFLAKE,
+        DURENDAL,
+        HARVEST,
+        KALEIDOSCOPE,
+        METEOR,
+        PETAL,
+        EEL,
+        CONSTELLATION,
+        POSSESSION,
+        SLIME
     }
 }

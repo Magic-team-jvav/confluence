@@ -513,6 +513,13 @@ public final class ModClientEvents {
         event.registerEntityRenderer(HONEY_BOMB.get(), HoneyBombEntityRenderer::new);
 
         event.registerEntityRenderer(WHIP_ATTACK.get(), WhipAttackRenderer::new);
+        event.registerEntityRenderer(COB_WHIP_SPIDER.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(COOL_WHIP_SNOWFLAKE.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(STARCRASH_METEOR.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(VULGAR_DISPLAY_OF_FLOWER_PETAL.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(DARK_HARVEST_SCYTHE.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(CONSTELLATION_STAR.get(), WhipEffectRenderer::new);
+        event.registerEntityRenderer(POSSESSION_EYE.get(), WhipEffectRenderer::new);
         // 引魂弹幕平时由粒子风暴渲染，魂引天星改用星怒坠星的交叉面片
         event.registerEntityRenderer(SOUL_LURE_PROJECTILE.get(), SoulLureProjectileRenderer::new);
         event.registerEntityRenderer(SOUL_STING.get(), SoulStingProjectileRenderer::new);

@@ -17,6 +17,6 @@ public class ShadowflameBow extends BaseTerraBowItem {
 
     @Override
     public BaseArrowEntity createCustomArrow(LivingEntity shooter, ItemStack ammo, ItemStack weapon) {
-        return new ShadowflameArrowEntity(ModEntities.SHADOWFLAME_ARROW.get(), shooter, ItemStack.EMPTY, weapon);
+        return new ShadowflameArrowEntity(ModEntities.SHADOWFLAME_ARROW.get(), shooter, weapon);
     }
 }

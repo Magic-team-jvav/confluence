@@ -41,6 +41,10 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> LINGERING_WIND = registerEffect("lingering_wind", "滞留旋风", LingeringWindEffect::new);
     public static final RegistryObject<MobEffect> LINGERING_LIGHTNING = registerEffect("lingering_lightning", "滞留雷电", LingeringLightningEffect::new);
     public static final RegistryObject<MobEffect> JUNGLES_FURY = registerEffectWithEnglishName("jungles_fury", "丛林之怒", "Jungle's Fury", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x669933));
+    public static final RegistryObject<MobEffect> DURENDALS_BLESSING = registerEffectWithEnglishName("durendals_blessing", "迪朗达尔的祝福", "Durendal's Blessing", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0xFFC957));
+    public static final RegistryObject<MobEffect> HARVEST_TIME = registerEffectWithEnglishName("harvest_time", "收割时间", "Harvest Time", () -> new PublicMobEffect(MobEffectCategory.BENEFICIAL, 0x9C55CF));
+    public static final RegistryObject<MobEffect> SLIMED = registerEffectWithEnglishName("slimed", "黏液", "Slimed", () -> new PublicMobEffect(MobEffectCategory.HARMFUL, 0x5C9BF0));
+    public static final RegistryObject<MobEffect> ELECTRIC_EEL_SHOCK = registerEffectWithEnglishName("electric_eel_shock", "电击", "Electric Shock", () -> new ElectricEelEffect());
     public static final RegistryObject<MobEffect> ELECTRIFIED = registerEffect("electrified", "带电", ElectrifiedEffect::new);
     public static final PortEffectCure CANNOT_REMOVE_BY_NURSE = PortEffectCure.get("confluence:cannot_remove_by_nurse");
     public static final RegistryObject<EnhancedSoulEffect> ENHANCED_SOUL = registerEffectWithEnglishName("enhanced_soul", "强力附魂", "Enhanced Soul", EnhancedSoulEffect::new);

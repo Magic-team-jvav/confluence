@@ -50,7 +50,7 @@ public class FlailItems {
     public static final PortDeferredItem<BaseFlailItem> FLOWER_POWER = registerItem("flower_power", "花之力", () -> new BaseFlailItem(Parameters.FLOWER_POWER.get(), ModRarity.BLUE));
 
     /// 滴滴怪致残者。
-    public static final PortDeferredItem<DripplerCripplerItem> DRIPPLER_CRIPPLER = registerItem("drippler_crippler", "滴滴怪致残者", () -> new DripplerCripplerItem(Parameters.DRIPPLER_CRIPPLER.get(), ModRarity.BLUE));
+    public static final PortDeferredItem<BaseFlailItem> DRIPPLER_CRIPPLER = registerItem("drippler_crippler", "滴滴怪致残者", () -> new BaseFlailItem(Parameters.DRIPPLER_CRIPPLER.get(), ModRarity.BLUE));
 
     /// 猪鲨链球。
     public static final PortDeferredItem<FlaironItem> FLAIRON = registerItem("flairon", "猪鲨链球", () -> new FlaironItem(Parameters.FLAIRON.get(), ModRarity.ORANGE));

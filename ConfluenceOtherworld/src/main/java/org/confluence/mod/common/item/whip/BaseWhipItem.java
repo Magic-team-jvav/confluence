@@ -36,6 +36,7 @@ import org.mesdag.portlib.wrapper.world.entity.ai.attributes.PortAttributeModifi
 import org.mesdag.portlib.wrapper.world.item.component.PortItemAttributeModifiers;
 
 import java.util.Objects;
+import java.util.function.ObjDoubleConsumer;
 import java.util.function.Supplier;
 
 // 鞭子的共享挥动流程；具体数值、命中行为和外观由各物品类提供。
@@ -223,6 +224,14 @@ public class BaseWhipItem extends Item implements IWeaponTooltip {
     @Override
     public double getTooltipDamage(ItemStack stack, double attributeValue) {
         return baseDamage * attributeValue;
+    }
+
+    @Override
+    public void forEachTooltipStat(ItemStack stack, ObjDoubleConsumer<String> consumer) {
+        float damage = getSummonMarkType().additionalDamage();
+        if (damage > 0) {
+            consumer.accept("prefix.confluence.tooltip.summon_tag_damage", damage);
+        }
     }
 
     @Override

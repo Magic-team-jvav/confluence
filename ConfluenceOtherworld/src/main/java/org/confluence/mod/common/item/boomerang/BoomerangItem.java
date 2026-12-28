@@ -16,6 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.common.entity.projectile.BoomerangProjectile;
 import org.confluence.mod.common.init.ModAttachmentTypes;
@@ -44,6 +45,17 @@ public class BoomerangItem extends Item implements IWeaponTooltip {
             return InteractionResultHolder.fail(stack);
         }
         return InteractionResultHolder.consume(stack);
+    }
+
+    @Override
+    public double previewDamage(ItemStack stack, @Nullable Player player, boolean baseStats, AttributePreview attributes) {
+        // 与投出时一致，先扣除玩家自带的 1 点攻击力，再计算装备和状态倍率。
+        double damage = attributes.value(getTooltipDamageAttribute(), baseDamage() - 1.0);
+        return damage * attributes.value(LibAttributes.getRangedDamage().value(), 0);
+    }
+
+    public float baseDamage() {
+        return settings.damage();
     }
 
     private boolean throwBoomerang(ServerPlayer player, ItemStack stack) {
@@ -144,9 +156,5 @@ public class BoomerangItem extends Item implements IWeaponTooltip {
                 throw new IllegalArgumentException("Boomerang tick and count settings must be positive");
             }
         }
-    }
-
-    public float baseDamage() {
-        return settings.damage();
     }
 }

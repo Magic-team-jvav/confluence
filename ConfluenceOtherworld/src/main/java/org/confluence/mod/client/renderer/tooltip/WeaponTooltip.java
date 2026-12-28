@@ -16,9 +16,7 @@ import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import org.confluence.lib.common.LibAttributes;
 import org.confluence.mod.api.item.IWeaponTooltip;
 import org.confluence.mod.client.ModClientConfigs;
-import org.confluence.mod.common.item.boomerang.BoomerangItem;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
-import org.confluence.mod.common.item.whip.BaseWhipItem;
 import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.wrapper.common.extensions.IPortItemStackExtension;
 
@@ -68,17 +66,15 @@ public final class WeaponTooltip {
         }
     }
 
-    /// 保留原生主手段中的其他属性，只统一伤害、暴击率和攻速。
+    /// 保留原生主手段中的其他属性，统一排版伤害、武器附加数值、暴击率和攻速。
     private static void replaceMainHandAttributes(List<Component> lines, ItemStack stack, @Nullable Player player, IWeaponTooltip weapon) {
         Attribute damageAttribute = weapon.getTooltipDamageAttribute();
         Attribute criticalAttribute = LibAttributes.getCriticalChance().value();
         boolean base = ModClientConfigs.WEAPON_TOOLTIP_BASE_STATS.get();
-        double damage = stack.getItem() instanceof BoomerangItem boomerang
-                ? attributeValue(stack, player, damageAttribute, base, boomerang.baseDamage() - 1.0)
-                : weapon.getTooltipDamage(stack, attributeValue(stack, player, damageAttribute, base), player, base);
-        if (damageAttribute == LibAttributes.getMagicDamage().value() || stack.getItem() instanceof BoomerangItem) {
-            damage *= attributeValue(stack, player, LibAttributes.getRangedDamage().value(), base);
-        }
+        double damage = weapon.previewDamage(
+                stack, player, base,
+                (attribute, adjustment) -> attributeValue(stack, player, attribute, base, adjustment)
+        );
         double critical = weapon.getTooltipCriticalChance(stack, attributeValue(stack, player, criticalAttribute, base));
         double speed = weapon.getTooltipAttackSpeed(stack, attributeValue(stack, player, Attributes.ATTACK_SPEED, false), player);
         List<Component> stats = new ArrayList<>();
@@ -86,16 +82,9 @@ public final class WeaponTooltip {
         stats.add(Component.translatable("item.modifiers.mainhand").withStyle(ChatFormatting.GRAY));
         stats.add(Component.translatable("attribute.modifier.equals.0", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(damage),
                 Component.translatable(damageAttribute.getDescriptionId())).withStyle(ChatFormatting.DARK_GREEN));
-        if (weapon instanceof BaseWhipItem whip) {
-            float tagDamage = whip.getSummonMarkType().additionalDamage();
-            if (tagDamage > 0) {
-                stats.add(Component.translatable(
-                        "attribute.modifier.equals.0",
-                        ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(tagDamage),
-                        Component.translatable("prefix.confluence.tooltip.summon_tag_damage")
-                ).withStyle(ChatFormatting.DARK_GREEN));
-            }
-        }
+        weapon.forEachTooltipStat(stack, (key, value) -> stats.add(Component.translatable(
+                "attribute.modifier.equals.0", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(value), Component.translatable(key)
+        ).withStyle(ChatFormatting.DARK_GREEN)));
         if (critical > 0) {
             stats.add(Component.translatable("attribute.modifier.plus.1", ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(Math.min(1, critical) * 100),
                     Component.translatable(criticalAttribute.getDescriptionId())).withStyle(ChatFormatting.BLUE));

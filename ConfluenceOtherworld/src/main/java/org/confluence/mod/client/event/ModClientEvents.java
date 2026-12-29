@@ -1,5 +1,7 @@
 package org.confluence.mod.client.event;
 
+import org.confluence.mod.client.summoner.renderer.projectile.ZenithDropletPass;
+import org.confluence.mod.client.summoner.LyraRenderTypes;
 import com.cooobird.datatip.internal.variable.VariableRegistry;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Streams;
@@ -234,8 +236,8 @@ public final class ModClientEvents {
         WhipModelRegister.register(event);
         ChainModelRegister.register(event);
         CompositeDecorationModel.registerParts(event);
-        event.register(Zenith.PowerSource.LIGHTS_BANE.getTexture());
-        event.register(Zenith.PowerSource.BLOOD_BUTCHERER.getTexture());
+        event.register(ZenithRenderer.model(Zenith.PowerSource.LIGHTS_BANE));
+        event.register(ZenithRenderer.model(Zenith.PowerSource.BLOOD_BUTCHERER));
         // 闪耀探险家地图的独立物品模型，供 filled_map 的物品模型覆写使用。
         event.register(Confluence.asResource("sparkling_explorer_map"));
     }
@@ -1511,6 +1513,9 @@ public final class ModClientEvents {
     private static void registerShaders(RegisterShadersEvent event) {
         try {
             ResourceProvider provider = event.getResourceProvider();
+            event.registerShader(new ShaderInstance(provider, Confluence.asResource("zenith_trail"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> LyraRenderTypes.zenithTrailShader = shader);
+            event.registerShader(new ShaderInstance(provider, Confluence.asResource("zenith_droplet"), DefaultVertexFormat.POSITION), ZenithDropletPass::setShader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex"), DefaultVertexFormat.POSITION_TEX_COLOR), ModRenderTypes::setPrimeVortexShader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("empress_prism"), DefaultVertexFormat.POSITION_TEX_COLOR), ModRenderTypes::setEmpressPrismShader);
             event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_bloom"), DefaultVertexFormat.POSITION),

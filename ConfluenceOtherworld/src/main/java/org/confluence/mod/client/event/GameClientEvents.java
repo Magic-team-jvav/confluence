@@ -7,6 +7,8 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import org.confluence.mod.client.summoner.renderer.projectile.ZenithDropletPass;
+import org.confluence.mod.client.summoner.renderer.projectile.ZenithEffectPass;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -199,6 +201,9 @@ public final class GameClientEvents {
                             || minecraft.options.keyRight.isDown());
                     ElectrifiedInputPacketC2S.send(moving);
                 }
+                if (minecraft.level != null) {
+                    ZenithDropletPass.tick(minecraft.level);
+                }
                 MeteorLandingHandler.handle(player);
                 HookThrowingHandler.handle(player);
                 WindPushHandler.handle(player);
@@ -241,6 +246,7 @@ public final class GameClientEvents {
     private static void level$Unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
         silverfishForm = null;
+        ZenithDropletPass.close();
         ClientUtils.clearClientWorldReferences();
     }
 
@@ -449,6 +455,7 @@ public final class GameClientEvents {
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             float partialTick = event.getPartialTick();
             PoseStack poseStack = event.getPoseStack();
+            ZenithDropletPass.draw(event, false);
             EmpPulseRenderer.render(poseStack, event.getCamera().getPosition(), minecraft);
             MartianOfficerRenderer.renderShields(event);
             DungeonCompassRenderer.renderInWorld(poseStack, player, minecraft);
@@ -468,6 +475,7 @@ public final class GameClientEvents {
             if (!AttachmentEntityRenderDispatcher.isShadowPass()) {
                 WholeModelTransparency.finishFrame();
                 EmpressOfLightProjectileRenderer.finishBloom();
+                ZenithEffectPass.finishBloom(event);
                 PrimeVortexRenderer.renderEffects(event);
             }
         }

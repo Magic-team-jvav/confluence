@@ -11,9 +11,23 @@ import org.confluence.lib.mixed.SelfGetter;
 import org.confluence.mod.client.renderer.item.ShortSwordInHandRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import org.confluence.mod.client.handler.LeftClickItemHandler;
 
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin implements SelfGetter<ItemInHandLayer<?, ?>> {
+    @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void confluence$hideFiringZenith(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm,
+                                             PoseStack poses, MultiBufferSource buffers, int light, CallbackInfo ci) {
+        if (entity instanceof Player player && arm == player.getMainArm() && LeftClickItemHandler.hidesZenith(player, stack)) {
+            ci.cancel();
+        }
+    }
+
     @WrapWithCondition(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
     private boolean shortSword(
             PoseStack instance, float x, float y, float z,

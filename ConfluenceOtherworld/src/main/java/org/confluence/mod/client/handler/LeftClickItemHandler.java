@@ -3,6 +3,9 @@ package org.confluence.mod.client.handler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import org.confluence.mod.common.item.sword.ZenithItem;
+import org.confluence.mod.mixed.IPlayer;
 import org.confluence.mod.api.item.ILeftClickStateItem;
 import org.confluence.mod.common.attachment.LeftClickCooldowns;
 import org.confluence.mod.common.item.crossbow.BaseTerraRepeaterItem;
@@ -64,6 +67,14 @@ public final class LeftClickItemHandler {
         activeStack = stack;
         LeftClickItemActionPacketC2S.sendScroll(amount);
         return !item.canSwitchWithoutRelease(player, stack);
+    }
+
+    /** Only the active main-hand Zenith is concealed; inventories and the other hand keep their normal models. */
+    public static boolean hidesZenith(Player player, ItemStack stack) {
+        return stack.getItem() instanceof ZenithItem && player.isAlive() && !player.isSpectator()
+                && player.getMainHandItem().getItem() == stack.getItem()
+                && (player == Minecraft.getInstance().player
+                ? activeStack == player.getMainHandItem() : IPlayer.of(player).confluence$isZenithFiring());
     }
 
     public static void reset() {

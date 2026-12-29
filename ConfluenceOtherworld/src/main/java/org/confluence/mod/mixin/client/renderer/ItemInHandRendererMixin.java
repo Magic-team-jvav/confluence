@@ -7,7 +7,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import org.confluence.mod.client.handler.LeftClickItemHandler;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,7 +32,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
     @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true)
-    private ItemStack confluence$heldStack(ItemStack stack) {
+    private ItemStack confluence$heldStack(ItemStack stack, @Local(argsOnly = true) AbstractClientPlayer player,
+                                          @Local(argsOnly = true) InteractionHand hand) {
+        if (hand == InteractionHand.MAIN_HAND && LeftClickItemHandler.hidesZenith(player, stack)) {
+            return ItemStack.EMPTY;
+        }
         return BasePhasebladeItem.heldStack(stack);
     }
 

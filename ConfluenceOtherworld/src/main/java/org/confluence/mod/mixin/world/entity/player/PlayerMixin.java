@@ -4,6 +4,9 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +30,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin implements IPlayer {
+    @Unique
+    private static final EntityDataAccessor<Boolean> confluence$zenithFiring = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
+
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void confluence$defineZenithFiring(CallbackInfo ci) {
+        confluence$self().getEntityData().define(confluence$zenithFiring, false);
+    }
+
+    @Override
+    public boolean confluence$isZenithFiring() {
+        return confluence$self().getEntityData().get(confluence$zenithFiring);
+    }
+
+    @Override
+    public void confluence$setZenithFiring(boolean firing) {
+        confluence$self().getEntityData().set(confluence$zenithFiring, firing);
+    }
+
     @ModifyExpressionValue(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/common/ForgeHooks;onLivingDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F", remap = false))
     private float confluence$finalSoulHitDamage(float damage, @Local(argsOnly = true) DamageSource source) {
         return SoulcererUtils.captureSoulHitDamage((LivingEntity) (Object) this, source, damage);

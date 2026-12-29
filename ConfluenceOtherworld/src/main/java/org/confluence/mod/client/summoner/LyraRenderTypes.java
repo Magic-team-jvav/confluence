@@ -1,9 +1,12 @@
 package org.confluence.mod.client.summoner;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import org.confluence.mod.Confluence;
@@ -33,6 +36,22 @@ public class LyraRenderTypes extends RenderType {
     public static final RenderType TRAIL = RenderType.entityTranslucentEmissive(Confluence.asResource("textures/vfx/summon/trail.png"));
 
     public static final RenderType MODEL = RenderType.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
+
+    private static final TransparencyStateShard PREMULTIPLIED = new TransparencyStateShard("confluence_premultiplied", () -> {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+    }, () -> {
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+    });
+    public static ShaderInstance zenithTrailShader;
+    public static final RenderType ZENITH_TRAIL = create("confluence_zenith_trail", DefaultVertexFormat.NEW_ENTITY,
+            VertexFormat.Mode.QUADS, 4096, false, true, CompositeState.builder()
+                    .setShaderState(new ShaderStateShard(() -> zenithTrailShader))
+                    .setTransparencyState(PREMULTIPLIED)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false));
 
     public static final RenderType TERRAPRISMA_TRAIL = terraprismaTrail(false);
     public static final RenderType TERRAPRISMA_HIGHLIGHT = terraprismaTrail(true);

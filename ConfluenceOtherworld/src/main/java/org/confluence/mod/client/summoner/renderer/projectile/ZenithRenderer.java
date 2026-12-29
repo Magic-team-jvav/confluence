@@ -2,28 +2,40 @@ package org.confluence.mod.client.summoner.renderer.projectile;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.phys.Vec3;
-import org.confluence.lib.client.DynamicLightDispatcher;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import org.confluence.mod.Confluence;
+
+import java.util.EnumMap;
+import java.util.Locale;
+import net.minecraft.client.renderer.MultiBufferSource;
+import org.confluence.lib.client.DynamicLightDispatcher;
 import org.confluence.mod.client.summoner.AbstractAttachmentEntityRenderer;
 import org.confluence.mod.client.summoner.ModelContext;
 import org.confluence.mod.client.summoner.RenderContext;
 import org.confluence.mod.client.summoner.RenderUtil;
 import org.confluence.mod.client.summoner.model.json.JsonModelRenderer;
-import org.confluence.mod.client.summoner.trail.RibbonTrailContext;
 import org.confluence.mod.common.summoner.attachmentEntity.PathNode;
 import org.confluence.mod.common.summoner.projectile.Zenith;
 import org.confluence.mod.integration.opallight.OpalLightIntegration;
-import org.confluence.mod.util.EasingCurve;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /// 天顶剑模型、弧形拖尾及生命周期淡出。
 public class ZenithRenderer extends AbstractAttachmentEntityRenderer<Zenith> {
-    public static final ResourceLocation TEXTURE = Confluence.asResource("textures/entity/summon/zenith.png");
+    private static final EnumMap<Zenith.PowerSource, ModelResourceLocation> MODELS = new EnumMap<>(Zenith.PowerSource.class);
+
+    static {
+        for (var source : Zenith.PowerSource.values()) {
+            String path = source.name().toLowerCase(Locale.ROOT);
+            MODELS.put(source, switch (source) {
+                case LIGHTS_BANE, BLOOD_BUTCHERER -> ModelResourceLocation.standalone(Confluence.asResource("item/" + path + "_standalone"));
+                default -> ModelResourceLocation.inventory(Confluence.asResource(path));
+            });
+        }
+    }
+
+    public static ModelResourceLocation model(Zenith.PowerSource source) {
+        return MODELS.get(source);
+    }
+
 
     @Override
     protected RenderContext<Zenith> createContext(Zenith zenith, PathNode visualNode, float partialTick, int packedLight) {
@@ -32,7 +44,7 @@ public class ZenithRenderer extends AbstractAttachmentEntityRenderer<Zenith> {
             if (zenith.alpha > 0.3) {
                 context = context.trail(new ZenithTrailContext()
                         .downOffset(-1.32575f)
-                        .tipAlphaBoost((entity, progress) -> (1.0F - progress) * 20.0F * zenith.alpha).timer(1)
+                        .timer(1)
                         .colorRGB(zenith.powerSource.getColorRGB()));
             }
             return context.model(new ModelContext()
@@ -46,7 +58,7 @@ public class ZenithRenderer extends AbstractAttachmentEntityRenderer<Zenith> {
 
     @Override
     protected void renderModel(PoseStack poseStack, MultiBufferSource bufferSource) {
-        JsonModelRenderer.render(context.entity.powerSource.getTexture(), poseStack, bufferSource, context.color.argbInt(), RenderUtil.FULL_LIGHT);
+        JsonModelRenderer.render(model(context.entity.powerSource), poseStack, bufferSource, context.color.argbInt(), RenderUtil.FULL_LIGHT);
     }
 
     @Override
@@ -60,22 +72,6 @@ public class ZenithRenderer extends AbstractAttachmentEntityRenderer<Zenith> {
         if (!OpalLightIntegration.handlesAttachment(zenith.getType().location())) {
             DynamicLightDispatcher.INSTANCE.addLightSource(visualNode.pos(), light);
         }
-        if (context.trail != null && zenith.alpha > 0.75) {
-            float alpha = 0;
-            float progress = zenith.getProgress(context.partialTick);
-            if (progress >= 0.3 && progress <= 0.5) {
-                alpha = (progress - 0.3f) / 0.2f;
-            }
-            if (progress >= 0.5 && progress <= 0.7) {
-                alpha = (0.7f - progress) / 0.2f;
-            }
-            alpha = EasingCurve.EASE_IN_OUT_QUAD.apply(alpha);
-            if (alpha > 0) {
-                Vec3 pos = visualNode.pos();
-                int color = zenith.powerSource.getColorARBG(alpha);
-                RenderUtil.renderImage(TEXTURE, pos, 4 * alpha, alpha, bufferSource, false, color);
-            }
-        }
     }
 
     @Override
@@ -84,12 +80,12 @@ public class ZenithRenderer extends AbstractAttachmentEntityRenderer<Zenith> {
         if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             alpha = super.getAlphaModify();
         } else {
-            float tick = context.entity.getTickCount() + context.partialTick;
-            if (tick < 4) {
-                alpha = Math.max(0.21f, Math.min(1f, tick / 4f));
+            float fraction = context.entity.getFlightFraction(context.partialTick);
+            if (fraction < 0.3f) {
+                alpha = Math.clamp(fraction / 0.3f, 0.21f, 1f);
             }
-            if (tick > 8) {
-                alpha = Math.max(0.102F, Math.min(1f, (12 - tick) / 4f));
+            if (fraction > 0.7f) {
+                alpha = Math.clamp((1.0f - fraction) / 0.3f, 0.102f, 1f);
             }
         }
         if (context.entity.alpha < alpha) {
@@ -103,27 +99,4 @@ public class ZenithRenderer extends AbstractAttachmentEntityRenderer<Zenith> {
         return alpha;
     }
 
-    public static class ZenithTrailContext extends RibbonTrailContext<Zenith> {
-
-        @Override
-        protected List<InterpolatedNode> buildSmoothNodes(Zenith entity, PathNode visualNode, float partialTick) {
-            List<InterpolatedNode> result = new ArrayList<>();
-            float tick = entity.getTickCount() + partialTick;
-            int count = 60;
-            if (tick <= 4) {
-                count = (int) (tick * 15);
-            }
-            if (tick >= 7) {
-                count = (int) ((11 - tick) * 15);
-            }
-            if (count > 0) {
-                for (int i = 0; i < count && tick > 0; i++) {
-                    PathNode node = entity.getRenderNodeFromTickCount(tick);
-                    result.add(new InterpolatedNode(node.pos(), node.toQuaternion()));
-                    tick -= 0.05f;
-                }
-            }
-            return result;
-        }
-    }
 }

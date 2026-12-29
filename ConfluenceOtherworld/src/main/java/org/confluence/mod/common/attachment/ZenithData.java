@@ -15,6 +15,7 @@ import org.confluence.mod.common.item.sword.ZenithItem;
 import org.confluence.mod.common.summoner.SummonerHelper;
 import org.confluence.mod.common.summoner.projectile.Zenith;
 import org.confluence.mod.util.ZenithTargeting;
+import org.confluence.mod.mixed.IPlayer;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -90,7 +91,7 @@ public class ZenithData {
                     }
                 }
                 zenith.offest = endPos.subtract(center);
-                zenith.init(zenith.getRenderNode(1));
+                zenith.startFlight();
                 SummonerHelper.get(owner).add(zenith);
             } while (power > 3.33f);
         }
@@ -98,11 +99,13 @@ public class ZenithData {
 
     public void update(ZenithItem item) {
         zenithItem = item;
+        IPlayer.of(owner).confluence$setZenithActive(true);
     }
 
     public void reset() {
         power = 0;
         zenithItem = null;
+        IPlayer.of(owner).confluence$setZenithActive(false);
     }
 
     public Player getOwner() {

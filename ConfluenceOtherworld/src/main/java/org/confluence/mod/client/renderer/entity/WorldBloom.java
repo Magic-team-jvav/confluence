@@ -27,7 +27,7 @@ public final class WorldBloom {
     /// 在复制了场景深度的独立缓冲区内绘制发光源，再将两层模糊结果叠回主画面。
     ///
     /// @param drawEmission 提交本批可见发光网格的绘制操作
-    static void render(Runnable drawEmission) {
+    public static void render(Runnable drawEmission) {
         try {
             if (bloomShader == null) return;
             RenderTarget main = Minecraft.getInstance().getMainRenderTarget();

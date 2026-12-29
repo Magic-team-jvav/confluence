@@ -2,6 +2,9 @@ package org.confluence.mod.mixin.world.entity.player;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -26,6 +29,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin implements IPlayer {
+    @Unique
+    private static final EntityDataAccessor<Boolean> confluence$zenithActive =
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
+
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void confluence$defineZenithState(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(confluence$zenithActive, false);
+    }
+
+    @Override
+    public boolean confluence$isZenithActive() {
+        return confluence$self().getEntityData().get(confluence$zenithActive);
+    }
+
+    @Override
+    public void confluence$setZenithActive(boolean active) {
+        confluence$self().getEntityData().set(confluence$zenithActive, active);
+    }
+
     @Unique
     private BaseFlailEntity confluence$flailEntity;
     @Unique

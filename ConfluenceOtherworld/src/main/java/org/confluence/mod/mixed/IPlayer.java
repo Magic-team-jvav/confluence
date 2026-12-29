@@ -15,6 +15,10 @@ public interface IPlayer extends SelfGetter<Player> {
 
     boolean confluence$isVoidSeaSwimming();
 
+    boolean confluence$isZenithActive();
+
+    void confluence$setZenithActive(boolean active);
+
     static IPlayer of(Player player) {
         return (IPlayer) player;
     }

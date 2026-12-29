@@ -2,6 +2,9 @@ package org.confluence.mod.client.handler;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Player;
+import org.confluence.mod.common.item.sword.ZenithItem;
+import org.confluence.mod.mixed.IPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.mod.api.item.ILeftClickStateItem;
 import org.confluence.mod.common.attachment.LeftClickCooldowns;
@@ -64,6 +67,14 @@ public final class LeftClickItemHandler {
         activeStack = stack;
         LeftClickItemActionPacketC2S.sendScroll(amount);
         return !item.canSwitchWithoutRelease(player, stack);
+    }
+
+    public static boolean hideZenith(Player player, ItemStack displayed) {
+        ItemStack held = player.getMainHandItem();
+        return player.isAlive() && !player.isSpectator() && displayed.getItem() instanceof ZenithItem
+                && held.getItem() == displayed.getItem() && (player.isLocalPlayer()
+                ? activeStack == held && activeSlot == player.getInventory().selected
+                : IPlayer.of(player).confluence$isZenithActive());
     }
 
     public static void reset() {

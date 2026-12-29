@@ -611,6 +611,14 @@ public final class GameClientEvents {
     }
 
     @SubscribeEvent
+    public static void renderHand(RenderHandEvent event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && event.getHand() == InteractionHand.MAIN_HAND && LeftClickItemHandler.hideZenith(player, event.getItemStack())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void renderArm(RenderArmEvent event) {
         AbstractClientPlayer player = event.getPlayer();
         if (player.hasEffect(ModEffects.SILVERFISH_FORM)) {

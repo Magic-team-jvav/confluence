@@ -55,6 +55,7 @@ import org.confluence.lib.util.LibClientUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ColoredGlintContext;
+import org.confluence.mod.client.handler.LeftClickItemHandler;
 import org.confluence.mod.client.handler.MeteorLandingHandler;
 import org.confluence.mod.client.model.CustomRendererBakedModelWrapper;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
@@ -217,6 +218,15 @@ public final class ModClientSetups {
     static final IClientItemExtensions UMBRELLA = simpleArmPose(ModArmPoses.UMBRELLA::getValue);
     static final IClientItemExtensions DRILL_O_CHAINSAW = simpleArmPose(ModArmPoses.DRILL_O_CHAINSAW::getValue);
     static final IClientItemExtensions LANCE = simpleArmPose(ModArmPoses.LANCE::getValue);
+    static final IClientItemExtensions ZENITH = new IClientItemExtensions() {
+        @Override
+        public HumanoidModel.ArmPose getArmPose(LivingEntity living, InteractionHand hand, ItemStack stack) {
+            if (living instanceof Player player && hand == InteractionHand.MAIN_HAND && LeftClickItemHandler.hideZenith(player, stack)) {
+                return HumanoidModel.ArmPose.SPYGLASS;
+            }
+            return null;
+        }
+    };
     static final IItemDecorator FISHING_POLE_DECORATOR = (guiGraphics, font, itemStack, x, y) -> {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && (player.getMainHandItem() == itemStack || player.getOffhandItem() == itemStack)) {

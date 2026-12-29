@@ -18,7 +18,6 @@ import org.confluence.lib.network.IPacket;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.lib.util.consumer.Consumer3;
-import org.confluence.mod.api.event.DeprecatedEventDispatch;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.gui.MergedConfigurationScreen;
 import org.confluence.mod.common.ModCommonConfigs;
@@ -53,7 +52,6 @@ public final class Confluence {
     public static final boolean UNRELEASED_EVENTS = LibUtils.isDev();
 
     public Confluence(IEventBus eventBus, ModContainer container) {
-        DeprecatedEventDispatch.init(eventBus);
         {
             LibUtils.setForTheWorthyPredicate(ForTheWorthy::isEnabled);
             EnvironmentLevelAccess.setGraveyardPredicate((player, level, pos) -> ModBlockCounters.isGraveyard(level, pos) || ModBlockCounters.isGraveyard(level, player.blockPosition()));

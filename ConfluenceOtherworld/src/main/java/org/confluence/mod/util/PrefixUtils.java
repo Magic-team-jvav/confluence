@@ -25,8 +25,6 @@ import org.confluence.terra_curio.api.primitive.AttributeModifiersValue;
 import org.jetbrains.annotations.Nullable;
 
 public final class PrefixUtils {
-    private static final float MERCY = 2.0F / 3.0F;
-
     public static boolean canInit(ItemStack itemStack) {
         if (getPrefix(itemStack) != null) return false;
         return couldReforge(itemStack);
@@ -79,7 +77,7 @@ public final class PrefixUtils {
 
     public static @Nullable PrefixComponent createWithMercy(RandomSource random, ItemStack stack, PrefixType type) {
         ModPrefix modPrefix = type.randomPrefix(random, stack);
-        if (modPrefix == null || modPrefix.canBeMercy() && random.nextFloat() < MERCY) {
+        if (modPrefix == null || modPrefix.canBeMercy() && random.nextInt(3) != 0) {
             unknown(stack);
             return null;
         }

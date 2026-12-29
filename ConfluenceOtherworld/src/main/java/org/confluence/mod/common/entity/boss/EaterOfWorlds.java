@@ -45,7 +45,7 @@ import org.confluence.lib.common.LibAttributes;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.api.event.boss.BossEncounterEvent;
-import org.confluence.mod.client.particle.DestroyerDebrisParticle;
+import org.confluence.mod.client.effect.particle.DestroyerDebrisParticle;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
 import org.confluence.mod.common.entity.EnemyTargeting;

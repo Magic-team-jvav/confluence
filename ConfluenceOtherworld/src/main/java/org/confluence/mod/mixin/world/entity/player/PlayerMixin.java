@@ -15,7 +15,6 @@ import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.mixed.ILibDamageSource;
 import org.confluence.lib.util.LibEntityUtils;
 import org.confluence.mod.common.data.saved.Bestiary;
-import org.confluence.mod.common.entity.flail.BaseFlailEntity;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.item.sword.BasePhasebladeItem;
 import org.confluence.mod.mixed.IPlayer;
@@ -49,25 +48,11 @@ public abstract class PlayerMixin implements IPlayer {
     }
 
     @Unique
-    private BaseFlailEntity confluence$flailEntity;
-    @Unique
     private boolean confluence$voidSeaSwimming;
 
     @ModifyReturnValue(method = "getWeaponItem", at = @At("RETURN"))
     private ItemStack confluence$meleeWeapon(ItemStack stack) {
         return BasePhasebladeItem.heldStack(stack);
-    }
-
-    @Override
-    @Deprecated
-    public void confluence$setFlailBall(BaseFlailEntity entity) {
-        this.confluence$flailEntity = entity;
-    }
-
-    @Override
-    @Deprecated
-    public BaseFlailEntity confluence$getFlailBall() {
-        return confluence$flailEntity;
     }
 
     @Override

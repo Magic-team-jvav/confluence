@@ -122,16 +122,4 @@ public abstract class MomentumMinion extends Minion implements IMomentumAttachme
         this.desiredPitch = pitch;
         this.desiredRoll = roll;
     }
-
-    @Deprecated
-    public Vec3 getWanderPos(Vec3 lastWanderPos, Vec3 targetPos, float distance, float height) {
-        if (lastWanderPos.equals(Vec3.ZERO) || getRandom().nextDouble() < 0.025 || lastWanderPos.distanceToSqr(targetPos) > distance * distance) {
-            Vec3 newPos = targetPos.add(targetPos.offsetRandom(getRandom(), 1).subtract(targetPos).normalize().scale(distance));
-            while (newPos.y() < targetPos.y() + height) {
-                newPos = newPos.add(0, 1, 0);
-            }
-            return newPos;
-        }
-        return lastWanderPos;
-    }
 }

@@ -9,19 +9,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.gui.hud.CrosshairHud;
-import org.confluence.mod.mixed.IGui;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(Gui.class)
-public abstract class GuiMixin implements IGui {
-    @Unique
-    private float confluence$scale = 0;
-    @Unique
-    private float confluence$oldRepeaterCrosshairAngle = 0;
-
+public abstract class GuiMixin {
     @ModifyVariable(method = "renderEffects", at = @At(value = "STORE", ordinal = 0/* first */), ordinal = 2/* ISTORE 12 */)
     private int modify0(int i) {
         return ModClientConfigs.LEFT_EFFECT_ICON.isTrue() ? 25 : i;
@@ -49,30 +42,5 @@ public abstract class GuiMixin implements IGui {
             @Local(argsOnly = true) DeltaTracker deltaTracker
     ) {
         CrosshairHud.renderCrosshair(instance, sprite, x, y, width, height, original, deltaTracker);
-    }
-
-    @Override
-    public void confluence$setShooting() {
-        this.confluence$scale = 3;
-    }
-
-    @Override
-    public float confluence$getScale() {
-        return confluence$scale;
-    }
-
-    @Override
-    public void confluence$setScale(float scale) {
-        this.confluence$scale = scale;
-    }
-
-    @Override
-    public float confluence$getOldRepeaterCrosshairAngle() {
-        return confluence$oldRepeaterCrosshairAngle;
-    }
-
-    @Override
-    public void confluence$setOldRepeaterCrosshairAngle(float oldRepeaterCrosshairAngle) {
-        this.confluence$oldRepeaterCrosshairAngle = oldRepeaterCrosshairAngle;
     }
 }

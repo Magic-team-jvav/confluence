@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 public class ToolItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Confluence.MODID);
 
-    public static final DeferredItem<BossTargetSelectorItem> BOSS_TARGET_SELECTOR = registerItemWithEnglishName("boss_target_selector", "BOSS创造模式仇恨", "BOSS Creative Mode Aggro", BossTargetSelectorItem::new);
+    public static final DeferredItem<BossCreativeAggroToggleItem> BOSS_CREATIVE_AGGRO_TOGGLE = registerItemWithEnglishName("boss_creative_aggro_toggle", "Boss 创造模式仇恨开关", "Boss Creative Mode Aggro Toggle", BossCreativeAggroToggleItem::new);
 
     public static final DeferredItem<VoidBagItem> VOID_BAG = registerItem("void_bag", "虚空袋", VoidBagItem::new);
 

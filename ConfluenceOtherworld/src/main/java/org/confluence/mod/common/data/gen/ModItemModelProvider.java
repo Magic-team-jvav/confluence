@@ -58,7 +58,7 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        skip.add(ToolItems.BOSS_TARGET_SELECTOR.get());
+        skip.add(ToolItems.BOSS_CREATIVE_AGGRO_TOGGLE.get());
         for (var solution : Solution.values()) skip.add(solution.item());
         skip.add(FunctionalBlocks.CLENTAMINATOR.get().asItem());
         skip.add(FunctionalBlocks.TERRAFORMER.get().asItem());

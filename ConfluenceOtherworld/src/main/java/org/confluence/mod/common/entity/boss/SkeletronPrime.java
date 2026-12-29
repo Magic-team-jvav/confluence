@@ -150,6 +150,9 @@ public class SkeletronPrime extends MechanicalBoss {
         return level().isClientSide ? Mth.lerp(partialTick, previousHeadPitch, renderedHeadPitch) : entityData.get(HEAD_PITCH);
     }
 
+    private static final int TRANSITION_TICKS = 20;
+    private static final EntityDataAccessor<Long> TRANSITION_START = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> TRANSITION_RADIUS = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> SECOND_PHASE = SynchedEntityData.defineId(SkeletronPrime.class, EntityDataSerializers.BOOLEAN);
     private static final String DESTROYED_ARMS_TAG = "DestroyedArms";
     private static final String ARM_HEALTH_TAG = "ArmHealth";
@@ -270,6 +273,8 @@ public class SkeletronPrime extends MechanicalBoss {
         builder.define(DATA_SPINNING, false);
         builder.define(DRILL_START, -1L);
         builder.define(DRILL_AXIS, new Vector3f(0, 0, 1));
+        builder.define(TRANSITION_START, -1L);
+        builder.define(TRANSITION_RADIUS, 0.0F);
         builder.define(SECOND_PHASE, false);
         builder.define(MARKED_PLAYER, -1);
     }
@@ -297,6 +302,15 @@ public class SkeletronPrime extends MechanicalBoss {
         }
         if (!isAlive()) return;
         if (barTransitionTicks > 0) barTransitionTicks--;
+        if (isTransitioning()) {
+            setDeltaMovement(Vec3.ZERO);
+            long age = level().getGameTime() - entityData.get(TRANSITION_START);
+            if (age >= TRANSITION_TICKS / 2 && !isSecondPhase()) {
+                entityData.set(SECOND_PHASE, true);
+            }
+            if (age < TRANSITION_TICKS) return;
+            entityData.set(TRANSITION_START, -1L);
+        }
         if (isParalyzed()) {
             setSpinning(false);
             clearCombatActions();
@@ -305,8 +319,21 @@ public class SkeletronPrime extends MechanicalBoss {
         ensureArms();
         int lostArmThreshold = selectByDifficulty(ARM_COUNT + 1, balance.expertArmLoss(), balance.masterArmLoss(), balance.masterArmLoss());
         if (!isSecondPhase() && (getEncounterProgress() < balance.phaseTwoHealth() || Integer.bitCount(destroyedArms) >= lostArmThreshold)) {
-            entityData.set(SECOND_PHASE, true);
+            clearCombatActions();
+            combatCycle = 0;
+            setDeltaMovement(Vec3.ZERO);
+            float radius = getBbWidth();
+            Vec3 center = getBoundingBox().getCenter();
+            for (SkeletronPrimeArm arm : arms) {
+                if (arm != null && arm.isAlive()) {
+                    double reach = center.distanceTo(arm.getBoundingBox().getCenter()) + arm.getBoundingBox().getSize();
+                    radius = Math.max(radius, (float) reach);
+                }
+            }
+            entityData.set(TRANSITION_RADIUS, radius);
+            entityData.set(TRANSITION_START, level().getGameTime());
             barTransitionTicks = BAR_TRANSITION_TICKS;
+            return;
         }
         LivingEntity target = getTarget();
         if (target != null && target.isAlive()) updatePursuit(target);
@@ -390,6 +417,18 @@ public class SkeletronPrime extends MechanicalBoss {
 
     private int spinDuration() {
         return Math.max(1, stateParameters(CombatState.SPINNING).durationOr(SPIN_TICKS));
+    }
+
+    public boolean isTransitioning() {
+        return entityData.get(TRANSITION_START) >= 0;
+    }
+
+    public float transitionProgress(float partialTick) {
+        return Math.clamp((level().getGameTime() - entityData.get(TRANSITION_START) + partialTick) / TRANSITION_TICKS, 0.0F, 1.0F);
+    }
+
+    public float transitionRadius() {
+        return entityData.get(TRANSITION_RADIUS);
     }
 
     public boolean isSecondPhase() {
@@ -810,11 +849,14 @@ public class SkeletronPrime extends MechanicalBoss {
             MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level(), getBoundingBox().getCenter(),
                     Confluence.asResource("mechanical_boss_hurt_spark"),
                     new MolangExp("variable.radius", Math.max(getBbWidth(), getBbHeight()) / 2.0F)));
-        } else super.handleEntityEvent(event);
+        } else {
+            super.handleEntityEvent(event);
+        }
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (isTransitioning()) return false;
         if (!level().isClientSide && !distributingDamage && selectByDifficulty(false, false, false, true)
                 && !isInvulnerableTo(source) && amount > 0 && Float.isFinite(amount)) {
             List<SkeletronPrimeArm> recipients = new ArrayList<>(ARM_COUNT);
@@ -844,7 +886,7 @@ public class SkeletronPrime extends MechanicalBoss {
         tag.putInt(DESTROYED_ARMS_TAG, destroyedArms);
         tag.putInt(COMBAT_CYCLE_TAG, combatCycle);
         tag.putBoolean("DayEnraged", dayEnraged);
-        tag.putBoolean("SecondPhase", isSecondPhase());
+        tag.putBoolean("SecondPhase", isSecondPhase() || isTransitioning());
         for (int index = 0; index < ARM_COUNT; index++) {
             tag.putFloat(ARM_HEALTH_TAG + index, armHealth[index]);
             tag.putFloat("ArmMaxHealth" + index, armMaxHealth[index]);

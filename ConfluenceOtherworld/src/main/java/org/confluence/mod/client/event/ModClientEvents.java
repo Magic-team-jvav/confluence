@@ -1299,6 +1299,7 @@ public final class ModClientEvents {
                 LucyTheAxeDialogRenderer.renderInGui(minecraft, poseStack);
             }
         }), AxeItems.LUCY_THE_AXE.get());
+        event.registerItem(ModClientSetups.ZENITH, SwordItems.ZENITH.get(), SwordItems.TRUE_COPPER_SHORTSWORD.get());
         event.registerItem(ModClientSetups.BREATHING_REED, SwordItems.BREATHING_REED);
         event.registerItem(ModClientSetups.DRILL_O_CHAINSAW, Streams.stream(Iterables.concat(
                 DrillItems.ITEMS.getEntries(),

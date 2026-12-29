@@ -53,6 +53,7 @@ import org.confluence.lib.util.LibClientUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.effect.ColoredGlintContext;
+import org.confluence.mod.client.handler.LeftClickItemHandler;
 import org.confluence.mod.client.handler.MeteorLandingHandler;
 import org.confluence.mod.client.model.CustomRendererBakedModelWrapper;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
@@ -226,6 +227,14 @@ public final class ModClientSetups {
         }
     }
 
+    // Match the standalone Zenith's spyglass pose without starting a right-click use action.
+    static final IClientItemExtensions ZENITH = new IClientItemExtensions() {
+        @Override
+        public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+            return hand == InteractionHand.MAIN_HAND && entity instanceof Player player && LeftClickItemHandler.hidesZenith(player, stack)
+                    ? HumanoidModel.ArmPose.SPYGLASS : null;
+        }
+    };
     static final IClientItemExtensions BREATHING_REED = simpleArmPose(ModArmPoses.BREATHING_REED);
     static final IClientItemExtensions DRILL_O_CHAINSAW = simpleArmPose(ModArmPoses.DRILL_O_CHAINSAW);
     static final IItemDecorator FISHING_POLE_DECORATOR = (guiGraphics, font, itemStack, x, y) -> {

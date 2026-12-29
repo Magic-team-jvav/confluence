@@ -135,6 +135,15 @@ import java.util.Optional;
 @PortEventBusSubscriber(value = PortEnvironment.CLIENT)
 public final class GameClientEvents {
     private static Silverfish silverfishForm;
+
+    @PortSubscribeEvent
+    private static void renderZenithHand(RenderHandEvent event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (event.getHand() == InteractionHand.MAIN_HAND && player != null && LeftClickItemHandler.hidesZenith(player, event.getItemStack())) {
+            event.setCanceled(true);
+        }
+    }
+
     @PortSubscribeEvent
     private static void customizeGuiOverlay$BossEventProgress(CustomizeGuiOverlayEvent.BossEventProgress event) {
         CustomBossBarRenderer.render(event);

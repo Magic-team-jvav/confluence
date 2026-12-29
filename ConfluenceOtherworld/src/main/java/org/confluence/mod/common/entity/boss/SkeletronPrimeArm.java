@@ -203,6 +203,8 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        SkeletronPrime owner = getOwner();
+        if (owner != null && owner.isTransitioning()) return false;
         if (!super.hurt(source, amount)) return false;
         emitHurtSparks();
         return true;
@@ -253,12 +255,12 @@ public class SkeletronPrimeArm extends SegmentedBossArm<SkeletronPrime> implemen
             this.attackCooldown = interval(balance.vortexCooldown(), master.isSecondPhase());
         }
         if (followThroughTicks > 0) followThroughTicks--;
-        if (master.isParalyzed() || master.isSpinning() || target == null || !target.isAlive()) {
+        if (master.isTransitioning() || master.isParalyzed() || master.isSpinning() || target == null || !target.isAlive()) {
             stopFiring();
             followThroughTicks = 0;
             cancelSawStroke();
             setAiming(false);
-            if (master.isParalyzed()) {
+            if (master.isTransitioning() || master.isParalyzed()) {
                 setDeltaMovement(Vec3.ZERO);
                 pitchVelocity = 0;
             } else {

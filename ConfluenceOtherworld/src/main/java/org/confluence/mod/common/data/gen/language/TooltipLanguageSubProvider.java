@@ -274,8 +274,8 @@ public final class TooltipLanguageSubProvider {
         language.add("message.confluence.boss_conjuring.counting", "%s seconds until the summon", "距离召唤还有 %s 秒");
         language.add("message.confluence.boss_conjuring.night_only", "This device can only be started at night", "该装置只能在夜间启动");
         language.add("message.confluence.boss_conjuring.summoned", "Something has answered the call…", "有什么东西回应了呼唤……");
-        language.add("message.confluence.boss_target_selector.cleared", "Disabled Creative mode aggro for %s", "已关闭 %s 对你的创造模式仇恨");
-        language.add("message.confluence.boss_target_selector.locked", "Enabled Creative mode aggro for %s", "已开启 %s 对你的创造模式仇恨");
+        language.add("message.confluence.boss_creative_aggro_toggle.cleared", "Disabled Creative mode aggro for %s", "已关闭 %s 对你的创造模式仇恨");
+        language.add("message.confluence.boss_creative_aggro_toggle.locked", "Enabled Creative mode aggro for %s", "已开启 %s 对你的创造模式仇恨");
         language.add("message.confluence.environmental_machine.disabled", "Machine disabled", "机器已关闭");
         language.add("message.confluence.environmental_machine.empty", "Empty", "无");
         language.add("message.confluence.environmental_machine.enabled", "Machine enabled", "机器已开启");
@@ -329,7 +329,7 @@ public final class TooltipLanguageSubProvider {
         language.add("tooltip.confluence.boomerang.max_count", "Max Count", "分身数量");
         language.add("tooltip.confluence.boomerang.penetration", "Penetrates Count", "穿透数量");
         language.add("tooltip.confluence.boomerang.log_breaking", "Breaks logs with an axe in your offhand. Otherwise passes through logs.", "副手持斧时可破坏原木，否则穿过原木");
-        language.add("tooltip.confluence.boss_target_selector", "In Creative mode, right-click a BOSS or its parts to toggle its aggro toward you.", "创造模式下，右键指定BOSS或其部件，开启或关闭它对你的仇恨。");
+        language.add("tooltip.confluence.boss_creative_aggro_toggle", "In Creative mode, right-click a Boss or its parts to toggle its aggro toward you.", "创造模式下，右键指定 Boss 或其部件，开启或关闭它对你的仇恨。");
         language.add("tooltip.confluence.soulcerer_skill_book.invalid", "The bound soul skill is unavailable", "绑定的灵魂技能不存在");
         language.add("tooltip.confluence.soulcerer_skill_book.psychopomp", "Soul lure skills deal 2 more damage and their projectiles bounce once more", "引魂系列技能伤害+2，且引魂弹幕额外弹射一次");
         language.add("tooltip.confluence.soulcerer_skill_book.required", "Requires permanently learning %s first", "需要先永久学会%s");

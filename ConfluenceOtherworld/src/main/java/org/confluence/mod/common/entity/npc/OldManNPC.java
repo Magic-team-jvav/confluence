@@ -116,8 +116,7 @@ public class OldManNPC extends BaseNPC {
     }
 
     public boolean canSummonSkeletron() {
-        long dayTime = level().dayTime() % 24000;
-        return dayTime >= 12000 || dayTime < 200;
+        return LibDateUtils.isNight(level());
     }
 
     public void summonSkeletron(ServerPlayer player) {

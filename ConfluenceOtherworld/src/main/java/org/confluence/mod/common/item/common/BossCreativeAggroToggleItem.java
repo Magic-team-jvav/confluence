@@ -21,13 +21,15 @@ import org.confluence.mod.common.entity.boss.BaseBoss;
 
 import java.util.List;
 
-public class BossTargetSelectorItem extends Item {
-    public BossTargetSelectorItem() {super(new Properties().stacksTo(1));}
+public class BossCreativeAggroToggleItem extends Item {
+    public BossCreativeAggroToggleItem() {
+        super(new Properties().stacksTo(1));
+    }
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.translatable("tooltip.confluence.boss_target_selector"));
+        tooltip.add(Component.translatable("tooltip.confluence.boss_creative_aggro_toggle"));
     }
 
     // 支持直接选择本体，以及射线命中的大型 Boss 部件。
@@ -46,7 +48,7 @@ public class BossTargetSelectorItem extends Item {
                     && eye.getPartner().isDeveloperTarget(player) != enabled)
                 eye.getPartner().toggleDeveloperTarget(player);
             player.displayClientMessage(Component.translatable(enabled
-                    ? "message.confluence.boss_target_selector.locked" : "message.confluence.boss_target_selector.cleared", boss.getDisplayName()), true);
+                    ? "message.confluence.boss_creative_aggro_toggle.locked" : "message.confluence.boss_creative_aggro_toggle.cleared", boss.getDisplayName()), true);
         }
         return InteractionResult.SUCCESS;
     }

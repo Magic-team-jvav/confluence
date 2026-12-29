@@ -2648,7 +2648,7 @@ public final class ModTabs {
                         output.accept(FoodItems.PIGLIN_STEW);
                         output.accept(BoomerangItems.BEIDOU_BOOMERANG);
                         output.accept(ToolItems.DEV_BUG_NET);
-                        output.accept(ToolItems.BOSS_TARGET_SELECTOR);
+                        output.accept(ToolItems.BOSS_CREATIVE_AGGRO_TOGGLE);
                         output.accept(SwordItems.DEVELOPER_SWORD);
                         output.accept(BoomerangItems.DEVELOPER_BOOMERANG);
                         output.accept(BowItems.DEVELOPER_BOW);

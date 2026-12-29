@@ -1,4 +1,4 @@
-package org.confluence.mod.client.particle;
+package org.confluence.mod.client.effect.particle;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;

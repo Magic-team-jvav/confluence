@@ -1,4 +1,4 @@
-package org.confluence.mod.client.info;
+package org.confluence.mod.client.effect.info;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.resources.ResourceLocation;

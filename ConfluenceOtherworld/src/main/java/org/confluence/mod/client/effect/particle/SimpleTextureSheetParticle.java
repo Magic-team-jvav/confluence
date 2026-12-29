@@ -1,34 +1,31 @@
-package org.confluence.mod.client.particle;
+package org.confluence.mod.client.effect.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 import org.jetbrains.annotations.Nullable;
 
-public class LightBaneParticle extends TextureSheetParticle {
+public class SimpleTextureSheetParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    protected LightBaneParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
+    protected SimpleTextureSheetParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
         super(level, x, y, z, xSpeed, ySpeed, zSpeed);
         this.sprites = sprites;
-        this.lifetime = 20;
+        this.lifetime = (int) (120 + Math.random() * 40);
         this.gravity = 0.02F;
-        this.friction = 0F;
-
+        this.friction = 1.0F;
         setSpriteFromAge(sprites);
     }
 
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_LIT;
+        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
     }
 
     @Override
     public void tick() {
         super.tick();
         setSpriteFromAge(this.sprites);
-        float xx = (float) this.age / (float) this.lifetime;
-        this.quadSize = xx * (1F - xx) * 4;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -40,7 +37,7 @@ public class LightBaneParticle extends TextureSheetParticle {
 
         @Override
         public @Nullable Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            return new LightBaneParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, sprites);
+            return new SimpleTextureSheetParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, sprites);
         }
     }
 }

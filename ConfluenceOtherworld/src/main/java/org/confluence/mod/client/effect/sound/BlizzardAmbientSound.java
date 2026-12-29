@@ -1,4 +1,4 @@
-package org.confluence.mod.client.sound;
+package org.confluence.mod.client.effect.sound;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;

@@ -1,4 +1,4 @@
-package org.confluence.mod.client.particle;
+package org.confluence.mod.client.effect.particle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

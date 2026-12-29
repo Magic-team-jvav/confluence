@@ -41,7 +41,7 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.effect.CameraShake;
-import org.confluence.mod.client.particle.DestroyerDebrisParticle;
+import org.confluence.mod.client.effect.particle.DestroyerDebrisParticle;
 import org.confluence.mod.client.renderer.entity.DestroyerRenderer;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.entity.EnemyTargeting;

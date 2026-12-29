@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.player.LocalPlayer;
-import org.confluence.mod.client.camera.EmpressOfLightCamera;
+import org.confluence.mod.client.effect.camera.EmpressOfLightCamera;
 import org.confluence.mod.client.gui.AskForSoftcoreScreen;
 import org.confluence.mod.mixed.ILocalPlayer;
 import org.spongepowered.asm.mixin.Final;

@@ -1,4 +1,4 @@
-package org.confluence.mod.client.camera;
+package org.confluence.mod.client.effect.camera;
 
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;

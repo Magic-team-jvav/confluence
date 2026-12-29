@@ -1,4 +1,4 @@
-package org.confluence.mod.client.particle;
+package org.confluence.mod.client.effect.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;

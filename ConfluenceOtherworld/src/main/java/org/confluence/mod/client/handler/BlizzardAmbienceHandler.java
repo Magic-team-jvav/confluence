@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import org.confluence.mod.client.ModClientConfigs;
+import org.confluence.mod.client.effect.sound.BlizzardAmbientSound;
 import org.confluence.mod.client.gameevent.ClientGameEventSystem;
-import org.confluence.mod.client.sound.BlizzardAmbientSound;
 import org.confluence.mod.common.gameevent.BlizzardGameEvent;
 import org.confluence.mod.util.OverworldUtils;
 

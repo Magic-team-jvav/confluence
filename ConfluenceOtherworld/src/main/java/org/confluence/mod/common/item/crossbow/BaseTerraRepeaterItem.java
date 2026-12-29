@@ -51,7 +51,6 @@ import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.item.bow.BaseTerraBowItem;
 import org.confluence.mod.common.item.tooltipcomponent.RepeaterComponent;
 import org.confluence.mod.mixed.IAbstractArrow;
-import org.confluence.mod.network.s2c.RepeaterShootingPayloadS2C;
 import org.confluence.mod.util.ModUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -297,11 +296,9 @@ public class BaseTerraRepeaterItem extends CrossbowItem implements ILeftClickSta
             return false;
         }
         this.shoot(serverlevel, shooter, hand, weapon, itemStacks, velocity, inaccuracy, true, target);
-        if (shooter instanceof ServerPlayer serverplayer) {
-            // 告诉客户端玩家已发射
-            RepeaterShootingPayloadS2C.sendToClient(serverplayer);
-            CriteriaTriggers.SHOT_CROSSBOW.trigger(serverplayer, weapon);
-            serverplayer.awardStat(Stats.ITEM_USED.get(weapon.getItem()));
+        if (shooter instanceof ServerPlayer player) {
+            CriteriaTriggers.SHOT_CROSSBOW.trigger(player, weapon);
+            player.awardStat(Stats.ITEM_USED.get(weapon.getItem()));
         }
 
         return true;

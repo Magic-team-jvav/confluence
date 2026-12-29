@@ -54,9 +54,6 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
     public void confluence$rebuildAllChunks() {
         LocalPlayer player = minecraft.player;
         if (player == null) return;
-        /*if (IS_SODIUM_LOADED) {
-            confluence$rebuildAllChunksSodium(player);
-        } else */
         if (viewArea != null) {
             for (ChunkRenderDispatcher.RenderChunk chunk : viewArea.chunks) {
                 chunk.setDirty(true);
@@ -64,25 +61,6 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
             needsUpdate();
         }
     }
-
-// todo sodium   @Unique
-//    private void confluence$rebuildAllChunksSodium(LocalPlayer player) {
-//        ChunkPos chunkPos = player.chunkPosition();
-//        int viewDistance = minecraft.options.renderDistance().get();
-//        Level level = player.level();
-//        int startY = level.getMinSection();
-//        int endY = level.getMaxSection();
-//        int cx, cz;
-//        for (int x = -viewDistance; x < viewDistance; ++x) {
-//            cx = chunkPos.x + x;
-//            for (int z = -viewDistance; z < viewDistance; ++z) {
-//                cz = chunkPos.z + z;
-//                for (int y = startY; y <= endY; ++y) {
-//                    ILevelRenderer.scheduleRebuildForChunk(cx, y, cz);
-//                }
-//            }
-//        }
-//    }
 
     @ModifyArg(method = "renderSky", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderTexture(ILnet/minecraft/resources/ResourceLocation;)V", ordinal = 0))
     private ResourceLocation renderSun(ResourceLocation textureId) {
@@ -120,10 +98,8 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
     /// 用 {@link WrapOperation} 而不是 `@Redirect`：包裹可以叠加，别的模组也包裹同一处调用时不会互相顶掉。
     ///
     /// 1.20.1 的顶点 API 是 `vertex(DDD)`（1.21 是 `addVertex(FFF)`），签名随之用 double。
-    @WrapOperation(method = "renderSnowAndRain",
-            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferBuilder;vertex(DDD)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
-    private VertexConsumer confluence$slantPrecipitation(BufferBuilder instance, double x, double y, double z,
-                                                        Operation<VertexConsumer> original) {
+    @WrapOperation(method = "renderSnowAndRain", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferBuilder;vertex(DDD)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
+    private VertexConsumer confluence$slantPrecipitation(BufferBuilder instance, double x, double y, double z, Operation<VertexConsumer> original) {
         float[] slant = WeatherHandler.precipitationSlant();
         if (slant[0] == 0.0F && slant[1] == 0.0F) return original.call(instance, x, y, z);
         return original.call(instance, x - y * slant[0], y, z - y * slant[1]);
@@ -132,8 +108,7 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
     /// 云层 **X 方向**的漂移：用风驱动的「虚拟 tick」替换原版 `ticks`。
     /// 大风天(8.94 m/s)时等于原版云速，静风时几乎停住，逆风时可以反向。
     /// 累加器在客户端 tick 里推进（见 {@code WeatherHandler}），这里只读。
-    @ModifyExpressionValue(method = "renderClouds",
-            at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/LevelRenderer;ticks:I", ordinal = 1, opcode = Opcodes.GETFIELD))
+    @ModifyExpressionValue(method = "renderClouds", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/LevelRenderer;ticks:I", ordinal = 1, opcode = Opcodes.GETFIELD))
     private int confluence$windDrivenCloudTicks(int original) {
         return Mth.floor(WeatherHandler.cloudTicks());
     }
@@ -153,24 +128,21 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
     }
 
     @WrapOperation(method = "renderEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;render(Lnet/minecraft/world/entity/Entity;DDDFFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
-    private void confluence$vortexPlayer(
-            EntityRenderDispatcher dispatcher, Entity entity, double x, double y, double z,
-            float yaw, float partial, PoseStack poses, MultiBufferSource buffers, int light, Operation<Void> original
-    ) {
+    private void confluence$vortexPlayer(EntityRenderDispatcher dispatcher, Entity entity, double x, double y, double z, float rotationYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, Operation<Void> original) {
         if (entity instanceof AbstractClientPlayer player && !player.isSpectator() && !player.isInvisible()) {
-            var effect = VortexPlayerEffect.find(player, partial);
+            var effect = VortexPlayerEffect.find(player, partialTicks);
             if (effect != null) {
-                poses.pushPose();
+                poseStack.pushPose();
                 try {
-                    effect.transform(poses, x, y, z);
-                    original.call(dispatcher, entity, x, y, z, yaw, partial, poses, effect.tint(buffers), light);
+                    effect.transform(poseStack, x, y, z);
+                    original.call(dispatcher, entity, x, y, z, rotationYaw, partialTicks, poseStack, effect.tint(buffer), packedLight);
                 } finally {
-                    poses.popPose();
+                    poseStack.popPose();
                 }
-                effect.drawEcho(player, poses, buffers, x, y, z, partial);
+                effect.drawEcho(player, poseStack, buffer, x, y, z, partialTicks);
                 return;
             }
         }
-        original.call(dispatcher, entity, x, y, z, yaw, partial, poses, buffers, light);
+        original.call(dispatcher, entity, x, y, z, rotationYaw, partialTicks, poseStack, buffer, packedLight);
     }
 }

@@ -85,7 +85,6 @@ public final class NetworkEvents {
         handler.registerInGameS2C(PiggyBankTotalMoneyPacket.class, PiggyBankTotalMoneyPacket.ID, PiggyBankTotalMoneyPacket.STREAM_CODEC);
         handler.registerInGameS2C(VoidVaultSyncPacketS2C.class, VoidVaultSyncPacketS2C.ID, VoidVaultSyncPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(PlayerDeathInfoPacketS2C.class, PlayerDeathInfoPacketS2C.ID, PlayerDeathInfoPacketS2C.STREAM_CODEC);
-        handler.registerInGameS2C(RepeaterShootingPayloadS2C.class, RepeaterShootingPayloadS2C.ID, RepeaterShootingPayloadS2C.STREAM_CODEC);
         handler.registerInGameS2C(SecretFlagSyncPacketS2C.class, SecretFlagSyncPacketS2C.ID, SecretFlagSyncPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(ShotFeedbackPacketS2C.class, ShotFeedbackPacketS2C.ID, ShotFeedbackPacketS2C.STREAM_CODEC);
         handler.registerInGameS2C(SyncEnemyBannerEntriesPacketS2C.class, SyncEnemyBannerEntriesPacketS2C.ID, SyncEnemyBannerEntriesPacketS2C.STREAM_CODEC);

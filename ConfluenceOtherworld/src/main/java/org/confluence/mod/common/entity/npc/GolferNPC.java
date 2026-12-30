@@ -10,7 +10,7 @@ import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
 import org.confluence.mod.common.entity.spawn.SpawnConditions;
-import org.confluence.mod.util.OverworldUtils;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 
 import java.util.EnumSet;
 
@@ -56,7 +56,7 @@ public class GolferNPC extends BaseNPC {
     }
 
     static boolean canBeRescued(SpawnConditions context) {
-        return OverworldUtils.isDesert(context.biome());
+        return ModDynamicBiomes.DESERT.matches(context.level(), context.pos());
     }
 
     /// @param lifetime 弹体寿命（刻）

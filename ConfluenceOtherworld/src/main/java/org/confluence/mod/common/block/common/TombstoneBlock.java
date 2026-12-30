@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.confluence.lib.util.LibMathUtils;
 import org.confluence.lib.util.LibUtils;
-import org.confluence.mod.common.init.ModBlockCounters;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.block.ModBlocks;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.jetbrains.annotations.Nullable;
@@ -63,7 +63,10 @@ public class TombstoneBlock extends HorizontalDirectionalBlock implements Entity
         if (!level.isClientSide) {
             RandomSource random = player.getRandom();
             // 挖掉墓石有 12.5% / 25% / 50% 的几率
-            if (ModBlockCounters.isGraveyard(level, pos) && random.nextInt(LibUtils.switchByDifficulty(level, 8, 4, 2)) == 0) {
+            if (
+                    ModDynamicBiomes.GRAVEYARD.matches(level, pos)
+                            && random.nextInt(LibUtils.switchByDifficulty(level, 8, 4, 2)) == 0
+            ) {
                 MonsterEntities.GHOST.get().spawn((ServerLevel) level, new BlockPos(
                         LibMathUtils.randomFromTo(random, pos.getX(), 16, 32),
                         LibMathUtils.randomFromTo(random, pos.getY(), 4, 8),

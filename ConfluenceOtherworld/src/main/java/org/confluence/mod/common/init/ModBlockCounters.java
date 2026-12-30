@@ -1,12 +1,11 @@
 package org.confluence.mod.common.init;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.neoforge.common.Tags;
 import org.confluence.lib.common.worldgen.biome.BlockCounters;
-import org.confluence.lib.common.worldgen.biome.MiniBiome;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.block.OreBlocks;
@@ -21,9 +20,6 @@ import java.util.function.Predicate;
 /// **注册必须在模组初始化阶段完成**（本类的静态初始化即可），
 /// 计数数组长度在第一个区块 section 创建时固化。
 public final class ModBlockCounters {
-    /// 墓地判定阈值：墓碑数减去向日葵数达到这个值算墓地
-    public static final int GRAVEYARD_THRESHOLD = 7;
-
     public static final BlockCounters.Counter CRIMSON = register("crimson", block -> block.is(ModTags.Blocks.CRIMSON_BLOCKS));
     public static final BlockCounters.Counter CRIMSON_SAND = register("crimson_sand", block -> block.is(ModTags.Blocks.CRIMSON_DESERT_BLOCKS));
     public static final BlockCounters.Counter CRIMSON_ICE = register("crimson_ice", block -> block.is(ModTags.Blocks.CRIMSON_TUNDRA_BLOCKS));
@@ -34,7 +30,9 @@ public final class ModBlockCounters {
     public static final BlockCounters.Counter HALLOW_SAND = register("hallow_sand", block -> block.is(ModTags.Blocks.HALLOW_DESERT_BLOCKS));
     public static final BlockCounters.Counter HALLOW_ICE = register("hallow_ice", block -> block.is(ModTags.Blocks.HALLOW_TUNDRA_BLOCKS));
     public static final BlockCounters.Counter GLOWING_MUSHROOM = register("glowing_mushroom", block -> block.is(ModTags.Blocks.GLOWING_MUSHROOM_BLOCKS));
-    public static final BlockCounters.Counter SUNFLOWER = register("sunflower", block -> block.is(Blocks.SUNFLOWER));
+    public static final BlockCounters.Counter SUNFLOWER = register(
+            "sunflower", block -> block.is(Blocks.SUNFLOWER) && block.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER
+    );
     public static final BlockCounters.Counter TOMB = register("tomb", block -> block.is(ModTags.Blocks.TOMBSTONE));
     public static final BlockCounters.Counter WATER = register("water", block -> block.getFluidState().is(Tags.Fluids.WATER));
     public static final BlockCounters.Counter CHLOROPHYTE = register("chlorophyte", block -> block.is(OreBlocks.CHLOROPHYTE_ORE.get()));
@@ -63,29 +61,23 @@ public final class ModBlockCounters {
     /// 陨石
     public static final BlockCounters.Counter METEORITE = register("meteorite", block -> block.is(OreBlocks.METEORITE_ORE.get()));
 
-    private ModBlockCounters() {}
+    /// 仅供范围统计，不参与区块群系覆盖。
+    public static final BlockCounters.Counter SAND = register("sand", block -> block.is(ModTags.Blocks.BIOME_SAND));
+    public static final BlockCounters.Counter SNOW = register("snow", block -> block.is(ModTags.Blocks.BIOME_SNOW));
+    public static final BlockCounters.Counter JUNGLE = register("jungle", block -> block.is(ModTags.Blocks.BIOME_JUNGLE));
+    public static final BlockCounters.Counter DUNGEON = register("dungeon", block -> block.is(ModTags.Blocks.BIOME_DUNGEON));
+
+    private ModBlockCounters() {
+    }
 
     /// 强制触发本类的静态初始化，从而完成计数器注册。
     ///
     /// 必须在**任何区块 section 创建之前**调用：计数数组长度在第一个 `BlockCounts` 分配时固化，
     /// 若那时注册表还是空的，之后注册会抛异常。
-    public static void init() {}
+    public static void init() {
+    }
 
     private static BlockCounters.Counter register(String path, Predicate<BlockState> predicate) {
         return BlockCounters.register(Confluence.asResource(path), predicate);
-    }
-
-    /// 有效墓碑数：向日葵会抵消墓碑
-    public static int effectiveTombstones(LevelAccessor level, BlockPos pos) {
-        var type = ModMiniBiomes.GRAVEYARD;
-        int[] counts = MiniBiome.windowCounts(level, pos, type.horizontalRadius(), type.verticalRadius());
-        return counts[TOMB.index()] - counts[SUNFLOWER.index()];
-    }
-
-    /// 墓地判定：墓碑数（向日葵会抵消）达到阈值。
-    ///
-    /// 这是 Confluence 的语义，所以放在模组侧；magiclib 只负责计数。
-    public static boolean isGraveyard(LevelAccessor level, BlockPos pos) {
-        return effectiveTombstones(level, pos) >= GRAVEYARD_THRESHOLD;
     }
 }

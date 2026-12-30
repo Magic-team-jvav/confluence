@@ -1530,8 +1530,10 @@ public final class SoulcererUtils {
             storage.receive(SoulSkillParameters.BAND_OF_SOUL_RECOVERY);
         }
         float ratio = storage.getRecoveryRatio();
-        if (ModBlockCounters.isGraveyard(player.level(), player.blockPosition())
-                || player.level().getBiome(player.blockPosition()).is(Biomes.SOUL_SAND_VALLEY)) {
+        if (
+                ModDynamicBiomes.GRAVEYARD.matches(player.level(), player.blockPosition())
+                        || player.level().getBiome(player.blockPosition()).is(Biomes.SOUL_SAND_VALLEY)
+        ) {
             ratio += ENVIRONMENT_SOUL_RECOVERY_RATIO;
         }
         SoulRecoveryEvent event = NeoForge.EVENT_BUS.post(new SoulRecoveryEvent(player, ratio));

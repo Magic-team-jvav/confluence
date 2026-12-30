@@ -24,7 +24,7 @@ import org.confluence.mod.common.entity.ai.bt.composite.ConditionalSwitchNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeLeaveAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeSurroundAction;
 import org.confluence.mod.common.entity.ai.bt.leaf.DemonEyeWanderAction;
-import org.confluence.mod.common.init.ModBlockCounters;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.util.DateUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -91,7 +91,7 @@ public class DemonEye extends ReboundingFlyingMonster implements VariantHolder<D
     // 白天离场时不能被共用索敌重新选回玩家或反击目标。
     /// 墓地里的恶魔眼白天同样保持活动：墓地本身就是它的生成条件之一，昼间不会离场。
     private boolean isActiveTime() {
-        return LibDateUtils.isNight(level()) || ModBlockCounters.isGraveyard(level(), blockPosition());
+        return LibDateUtils.isNight(level()) || ModDynamicBiomes.GRAVEYARD.matches(level(), blockPosition());
     }
 
     @Override

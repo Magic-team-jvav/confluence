@@ -41,6 +41,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.server.command.EnumArgument;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
+import org.confluence.lib.common.worldgen.biome.BlockCounters;
 import org.confluence.lib.common.worldgen.biome.DynamicBiomeUtils;
 import org.confluence.lib.common.worldgen.biome.MiniBiome;
 import org.confluence.lib.util.LibDateUtils;
@@ -64,6 +65,7 @@ import org.confluence.mod.common.soulcerer.skill.SoulSkillParameters;
 import org.confluence.mod.common.wind.WindField;
 import org.confluence.mod.common.wind.WindMath;
 import org.confluence.mod.common.wind.WindState;
+import org.confluence.mod.common.worldgen.structure.DungeonStructure;
 import org.confluence.mod.network.s2c.BrushingColorPacketS2C;
 import org.confluence.mod.util.OverworldUtils;
 import org.confluence.mod.util.PlayerUtils;
@@ -90,7 +92,7 @@ public final class ModCommands {
         dispatcher.register(Commands.literal("confluence").requires(sourceStack -> sourceStack.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("gamePhase").executes(context -> {
                     String gamePhase = KillBoard.INSTANCE.getGamePhase().getSerializedName();
-                    context.getSource().sendSystemMessage(Component.literal("GamePhase: " + gamePhase));
+                    context.getSource().sendSystemMessage(Component.translatable("commands.confluence.phase", gamePhase));
                     return 1;
                 }))
                 .then(Commands.literal("wind")
@@ -106,7 +108,7 @@ public final class ModCommands {
                                 )))))
                         .then(Commands.literal("stop").executes(context -> {
                             WindState.INSTANCE.clearOverride();
-                            context.getSource().sendSuccess(() -> Component.literal("Wind override cleared"), true);
+                            context.getSource().sendSuccess(() -> Component.translatable("commands.confluence.wind.stop"), true);
                             return 1;
                         }))
                         .then(Commands.literal("debug").executes(
@@ -182,32 +184,14 @@ public final class ModCommands {
                     Holder<Biome> result = DynamicBiomeUtils.judgeSection(section, level.registryAccess().lookupOrThrow(Registries.BIOME));
                     context.getSource().sendSuccess(() -> {
                         if (result == null) {
-                            return Component.literal(pos + " pure");
+                            return Component.translatable("commands.confluence.section.pure", pos.toShortString());
                         }
-                        return Component.literal(pos + " " + result);
+                        return Component.translatable("commands.confluence.section.biome", pos.toShortString(),
+                                result.unwrapKey().map(key -> key.location().toString()).orElseGet(result::toString));
                     }, true);
                     return 0;
                 }))
-                .then(Commands.literal("judgeMiniBiome").executes(context -> {
-                    CommandSourceStack source = context.getSource();
-                    BlockPos pos = BlockPos.containing(source.getPosition());
-                    var markers = MiniBiome.markersAt(source.getLevel(), pos);
-                    source.sendSuccess(() -> {
-                        if (markers.isEmpty()) {
-                            return Component.literal(pos + " no mini biome");
-                        }
-                        StringBuilder builder = new StringBuilder(pos + " mini biomes:");
-                        for (MiniBiome.Marker marker : markers) {
-                            builder.append("\n  ").append(marker.id())
-                                    .append(" count=").append(marker.count())
-                                    .append(" threshold=").append(marker.threshold())
-                                    .append(" priority=").append(marker.priority())
-                                    .append(" influence=").append(String.format(Locale.ROOT, "%.2f", marker.influence()));
-                        }
-                        return Component.literal(builder.toString());
-                    }, false);
-                    return 1;
-                }))
+                .then(Commands.literal("judgeEnvironment").executes(context -> judgeEnvironment(context.getSource())))
                 .then(Commands.literal("mana")
                         .then(Commands.literal("receive").then(Commands.argument("value", FloatArgumentType.floatArg(0.0F, Float.MAX_VALUE)).executes(context -> {
                             ServerPlayer player = context.getSource().getPlayer();
@@ -277,15 +261,14 @@ public final class ModCommands {
                         })))
                         .then(Commands.literal("query").executes(context -> {
                             CommandSourceStack source = context.getSource();
-                            source.sendSystemMessage(Component.literal("GameEvents:"));
+                            source.sendSystemMessage(Component.translatable("commands.confluence.events"));
                             for (Map.Entry<ResourceKey<? extends GameEvent>, GameEvent> entry : GameEventSystem.INSTANCE.getEvents().entrySet()) {
                                 GameEvent event = entry.getValue();
                                 boolean started = event.started();
                                 boolean isEnvironment = !event.isNonEnvEvent();
-                                source.sendSystemMessage(Component.literal("  " + entry.getKey().location())
-                                        .append(": started=").append(Component.literal(String.valueOf(started)).withStyle(started ? ChatFormatting.GREEN : ChatFormatting.RED))
-                                        .append(", isEnvironment=").append(Component.literal(String.valueOf(isEnvironment)).withStyle(isEnvironment ? ChatFormatting.GREEN : ChatFormatting.RED))
-                                );
+                                source.sendSystemMessage(Component.translatable("commands.confluence.event", entry.getKey().location().toString(),
+                                        yesNo(started).copy().withStyle(started ? ChatFormatting.GREEN : ChatFormatting.RED),
+                                        yesNo(isEnvironment).copy().withStyle(isEnvironment ? ChatFormatting.GREEN : ChatFormatting.RED)));
                             }
                             return 1;
                         }))
@@ -300,21 +283,21 @@ public final class ModCommands {
                         .then(Commands.literal("reset").executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             SoulcererUtils.resetSoulSkillEquip(player);
-                            context.getSource().sendSuccess(() -> Component.literal("Soul skill equipment has been reset"), true);
+                            context.getSource().sendSuccess(() -> Component.translatable("commands.confluence.soul.reset"), true);
                             return 1;
                         }))
                         .then(Commands.literal("slots").then(Commands.argument("count", IntegerArgumentType.integer(3, 6)).executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             int count = IntegerArgumentType.getInteger(context, "count");
                             SoulcererUtils.setSoulSkillSlotCount(player, count);
-                            context.getSource().sendSuccess(() -> Component.literal("Soul skill slots set to " + count), true);
+                            context.getSource().sendSuccess(() -> Component.translatable("commands.confluence.soul.slots", count), true);
                             return 1;
                         })))
                         .then(Commands.literal("ritual").then(Commands.argument("count", IntegerArgumentType.integer(0, SoulSkillParameters.MAX_RITUAL_COUNT)).executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             int count = IntegerArgumentType.getInteger(context, "count");
                             SoulcererUtils.setSoulRitualCount(player, count);
-                            context.getSource().sendSuccess(() -> Component.literal("Soul ritual count set to " + count), true);
+                            context.getSource().sendSuccess(() -> Component.translatable("commands.confluence.soul.ritual", count), true);
                             return 1;
                         })))
                 )
@@ -409,17 +392,11 @@ public final class ModCommands {
     private static int windGet(CommandContext<CommandSourceStack> context) {
         ServerLevel level = context.getSource().getLevel();
         WindState state = WindState.INSTANCE;
-        Component message = Component.literal(
-                "Wind: x=%.2f, z=%.2f (%.2f m/s, %.1f mph), from the %s, %s, gust=%.2f%s".formatted(
-                        state.dirX() * state.speed(),
-                        state.dirZ() * state.speed(),
-                        state.speed(),
-                        WindMath.toMph(state.speed()),
-                        Component.translatable(WindMath.compassKey(state.angle())).getString(),
-                        Component.translatable("info.confluence.wind.tier." + state.tier().name().toLowerCase(Locale.ROOT)).getString(),
-                        WindMath.gust(level.getGameTime(), state.gustPhase()),
-                        state.isOverridden() ? " [overridden]" : "")
-        );
+        Component message = Component.translatable("commands.confluence.wind.get",
+                decimal(state.dirX() * state.speed()), decimal(state.dirZ() * state.speed()), decimal(state.speed()),
+                String.format(Locale.ROOT, "%.1f", WindMath.toMph(state.speed())),
+                Component.translatable(WindMath.compassKey(state.angle())), windTier(state),
+                decimal(WindMath.gust(level.getGameTime(), state.gustPhase())), yesNo(state.isOverridden()));
         context.getSource().sendSuccess(() -> message, false);
         return 1;
     }
@@ -440,10 +417,13 @@ public final class ModCommands {
         float angle = speed < 1.0E-4F ? 0.0F : (float) Mth.atan2(z, x);
         WindState.INSTANCE.override(speed, angle, ticks);
 
-        String duration = ticks == Integer.MAX_VALUE ? "until /confluence wind stop" : "%d ticks (%.1f s)".formatted(ticks, ticks / 20.0F);
+        Component duration = ticks == Integer.MAX_VALUE
+                ? Component.translatable("commands.confluence.wind.indefinite")
+                : Component.translatable("commands.confluence.wind.duration", ticks, String.format(Locale.ROOT, "%.1f", ticks / 20.0F));
         // 这里刻意不给方位名：`<x> <z>` 是"吹向"的分量，而气象台显示的是"来向"（相差 180°），
         // 两个方向词并排出现只会让人怀疑哪个是哪个。分量本身就是方向。
-        context.getSource().sendSuccess(() -> Component.literal("Wind set to (x=%.2f, z=%.2f) = %.2f m/s, holding for %s".formatted(x, z, speed, duration)), true);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.confluence.wind.set",
+                decimal(x), decimal(z), decimal(speed), duration), true);
         return 1;
     }
 
@@ -454,17 +434,100 @@ public final class ModCommands {
         Vec3 pos = context.getSource().getPosition();
         Vector2f dir = WindField.direction(level, state, pos.x, pos.z);
         BlockPos blockPos = BlockPos.containing(pos);
-        context.getSource().sendSuccess(() -> Component.literal(
-                "speed=%.2f m/s instant=%.2f tier=%s blend=%.2f\n".formatted(
-                        state.speed(), state.instantSpeed(level.getGameTime()), state.tier(), state.directionBlend())
-                        + "globalAngle=%.1f deg localAngle=%.1f deg (delta=%.1f deg) cell=(%d, %d)\n".formatted(
-                        state.angle() * Mth.RAD_TO_DEG,
-                        (float) Mth.atan2(dir.y, dir.x) * Mth.RAD_TO_DEG,
-                        ((float) Mth.atan2(dir.y, dir.x) - state.angle()) * Mth.RAD_TO_DEG,
-                        Mth.floor(pos.x / WindField.CELL), Mth.floor(pos.z / WindField.CELL))
-                        + "exposure=%.2f windyDay=%s".formatted(
-                        WindMath.exposure(level, blockPos), state.isWindyDay())
-        ), false);
+        float localAngle = (float) Mth.atan2(dir.y, dir.x);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.confluence.wind.debug",
+                        decimal(state.speed()), decimal(state.instantSpeed(level.getGameTime())), windTier(state), decimal(state.directionBlend()))
+                .append("\n").append(Component.translatable("commands.confluence.wind.angles",
+                        degrees(state.angle()), degrees(localAngle), degrees(localAngle - state.angle()),
+                        Mth.floor(pos.x / WindField.CELL), Mth.floor(pos.z / WindField.CELL)))
+                .append("\n").append(Component.translatable("commands.confluence.wind.exposure",
+                        decimal(WindMath.exposure(level, blockPos)), yesNo(state.isWindyDay()))), false);
         return 1;
+    }
+
+    private static Component windTier(WindState state) {
+        return Component.translatable("info.confluence.wind.tier." + state.tier().name().toLowerCase(Locale.ROOT));
+    }
+
+    private static String decimal(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    private static String degrees(float radians) {
+        return String.format(Locale.ROOT, "%.1f", radians * Mth.RAD_TO_DEG);
+    }
+
+    private static int judgeEnvironment(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        BlockPos pos = BlockPos.containing(source.getPosition());
+        var sample = ModDynamicBiomes.sample(level, pos);
+        source.sendSuccess(() -> {
+            var report = Component.literal("");
+            var active = Component.literal("");
+            for (var type : MiniBiome.types()) {
+                boolean natural = type.matchesBiome(sample.biome());
+                int count = sample.count(type);
+                boolean matched = type.matches(count);
+                var id = type.id();
+                var line = Component.literal(matched ? "[+] " : "[-] ")
+                        .append(Component.translatableWithFallback(id.toLanguageKey("environment"), id.getPath()))
+                        .append(" (" + id + ") ");
+                if (natural) {
+                    line.append(Component.translatable("commands.confluence.environment.natural"));
+                } else if (!BlockCounters.isEnabled()) {
+                    line.append(Component.translatable("commands.confluence.environment.disabled"));
+                } else if (!type.allows(level, pos)) {
+                    String key = type.requirement().isEmpty() ? "commands.confluence.environment.requires.other" : type.requirement();
+                    line.append(Component.translatable("commands.confluence.environment.requires", Component.translatable(key)));
+                } else if (type == ModDynamicBiomes.FOREST) {
+                    line.append(Component.translatable(matched ? "commands.confluence.environment.forest" : "commands.confluence.environment.no_forest"));
+                } else if (ModDynamicBiomes.opposed(type, sample.biome())) {
+                    line.append(Component.translatable("commands.confluence.environment.opposed"));
+                } else {
+                    String key = type == ModDynamicBiomes.TOWN ? "commands.confluence.environment.professions" : "commands.confluence.environment.score";
+                    line.append(Component.translatable(key, count, type.threshold()));
+                    if (!matched) {
+                        line.append(" ").append(Component.translatable("commands.confluence.environment.missing", type.threshold() - count));
+                    }
+                    line.append(" ").append(Component.translatable("commands.confluence.environment.radius",
+                            type.horizontalRadius(), type.verticalRadius()));
+                    if (type == ModDynamicBiomes.GRAVEYARD) {
+                        int[] local = sample.counts(type.horizontalRadius(), type.verticalRadius());
+                        line.append(" ").append(Component.translatable("commands.confluence.environment.graveyard",
+                                local[ModBlockCounters.TOMB.index()], local[ModBlockCounters.SUNFLOWER.index()]));
+                    }
+                }
+                if (matched) {
+                    line.append(" ").append(Component.translatable("commands.confluence.environment.strength",
+                            type.priority(), decimal(type.influence(count))));
+                    if (type.max() > type.threshold()) {
+                        line.append(" ").append(Component.translatable("commands.confluence.environment.max", type.max()));
+                    }
+                }
+                (matched ? active : report).append(line.withStyle(matched ? ChatFormatting.GREEN : ChatFormatting.GRAY)).append("\n");
+            }
+            boolean overworld = level.dimension() == OverworldUtils.dimension();
+            if (BlockCounters.isEnabled() && overworld) {
+                int[] counts = sample.counts(MiniBiome.WINDOW_RADIUS, MiniBiome.WINDOW_HALF_HEIGHT);
+                report.append(Component.translatable("commands.confluence.environment.raw",
+                        counts[ModBlockCounters.CORRUPT.index()], counts[ModBlockCounters.CRIMSON.index()],
+                        counts[ModBlockCounters.HALLOW.index()], counts[ModBlockCounters.SUNFLOWER.index()])).append("\n");
+            }
+            report.append(Component.translatable("commands.confluence.environment.location",
+                    yesNo(overworld), yesNo(OverworldUtils.isOcean(sample.biome())),
+                    yesNo(DungeonStructure.isInLoadedRoom(level, pos)), DungeonStructure.getUpperBoundsFloor1())).append("\n");
+            report.append(active);
+            report.append(Component.translatable("commands.confluence.environment.underground_desert",
+                    yesNo(sample.isUndergroundDesert()), yesNo(OverworldUtils.belowSurface(pos.getY())),
+                    yesNo(sample.is(ModDynamicBiomes.DESERT)), yesNo(sample.is(ModDynamicBiomes.DUNGEON)))).append("\n");
+            return report.append(Component.translatable("commands.confluence.environment.position",
+                    level.dimension().location().toString(), pos.toShortString(),
+                    sample.biome().unwrapKey().orElseThrow().location().toString()).withStyle(ChatFormatting.AQUA));
+        }, false);
+        return 1;
+    }
+
+    private static Component yesNo(boolean value) {
+        return Component.translatable(value ? "gui.yes" : "gui.no");
     }
 }

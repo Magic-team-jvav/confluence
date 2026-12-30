@@ -111,6 +111,7 @@ public final class ModLootTables {
         public static final Supplier<LootItemConditionType> SECRET_FLAG = TYPES.register("secret_flag", () -> new LootItemConditionType(SecretFlagLootItemCondition.CODEC));
         public static final Supplier<LootItemConditionType> DIFFICULTY_CHANCE = TYPES.register("difficulty_chance", () -> new LootItemConditionType(DifficultyChanceLootItemCondition.CODEC));
         public static final Supplier<LootItemConditionType> ENTITY_VARIANT = TYPES.register("entity_variant", () -> new LootItemConditionType(EntityVariantLootItemCondition.CODEC));
+        public static final Supplier<LootItemConditionType> FISHING_BIOME = TYPES.register("fishing_biome", () -> new LootItemConditionType(FishingBiomeCondition.CODEC));
     }
 
     public static class ItemFunctions {

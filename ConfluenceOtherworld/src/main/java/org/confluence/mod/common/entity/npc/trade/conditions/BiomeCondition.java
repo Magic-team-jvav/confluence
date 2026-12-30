@@ -9,6 +9,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.npc.trade.TradeCondition;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModTradeConditions;
 
 import java.util.List;
@@ -28,9 +29,9 @@ public record BiomeCondition(List<ResourceKey<Biome>> values,
     }
 
     @Override public boolean test(ServerPlayer player, BaseNPC npc) {
-        var biome = player.serverLevel().getBiome(player.blockPosition());
-        return (values.isEmpty() || values.stream().anyMatch(biome::is))
-                && (tags.isEmpty() || tags.stream().anyMatch(biome::is));
+        var environment = ModDynamicBiomes.sample(player.serverLevel(), player.blockPosition());
+        return (values.isEmpty() || values.stream().anyMatch(environment::matches))
+                && (tags.isEmpty() || tags.stream().anyMatch(environment::matches));
     }
     @Override public MapCodec<? extends TradeCondition> codec() { return ModTradeConditions.BIOME.get(); }
 }

@@ -28,10 +28,7 @@ import org.confluence.mod.common.data.AnglerQuestLoader;
 import org.confluence.mod.common.data.saved.AnglerData;
 import org.confluence.mod.common.entity.fishing.FishingSession;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
-import org.confluence.mod.common.init.ModEffects;
-import org.confluence.mod.common.init.ModLootTables;
-import org.confluence.mod.common.init.ModSoundEvents;
-import org.confluence.mod.common.init.ModTags;
+import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.block.ModBlocks;
 import org.confluence.mod.common.init.item.AccessoryItems;
 import org.confluence.mod.common.item.fishing.AbstractFishingPole;
@@ -61,6 +58,12 @@ public interface IFishingHook extends ILibExtraSyncedData<FishingHook> {
 
     static IFishingHook of(FishingHook fishingHook) {
         return (IFishingHook) fishingHook;
+    }
+
+    /// 渔获和任务鱼按钓鱼者位置判断环境，深度和液体仍取浮标位置。
+    static ModDynamicBiomes.Sample fishingBiomes(FishingHook hook) {
+        var player = hook.getPlayerOwner();
+        return ModDynamicBiomes.sample(hook.level(), player == null ? hook.blockPosition() : player.blockPosition());
     }
 
     static boolean checkAchievement(FishingHook self) {

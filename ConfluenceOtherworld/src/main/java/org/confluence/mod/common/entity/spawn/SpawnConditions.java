@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
+import org.confluence.lib.common.worldgen.biome.MiniBiomeType;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.ModCommonConfigs;
@@ -33,7 +34,7 @@ import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.gameevent.BlizzardGameEvent;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.SandstormGameEvent;
-import org.confluence.mod.common.init.ModBlockCounters;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.wind.WindField;
 import org.confluence.mod.common.wind.WindMath;
@@ -134,9 +135,13 @@ public record SpawnConditions(EntityType<? extends Mob> type, ServerLevelAccesso
         return level().getBrightness(LightLayer.SKY, pos()) == 0;
     }
 
-    /// 生成点周围的方块计数达到墓地要求。
-    public boolean isGraveyard() {
-        return ModBlockCounters.isGraveyard(level(), pos());
+    /// 附加环境只影响汇流自身的候选和放置检查。
+    public boolean environment(MiniBiomeType type) {
+        return type.matches(level, pos);
+    }
+
+    public boolean isUndergroundDesert() {
+        return ModDynamicBiomes.sample(level, pos).isUndergroundDesert();
     }
 
     /// 生成点低于地牢一层上界，仅检查高度。
@@ -262,14 +267,14 @@ public record SpawnConditions(EntityType<? extends Mob> type, ServerLevelAccesso
         return random().nextInt(denominator) < numerator;
     }
 
-    /// 生成点所在群系带有指定标签。
+    /// 已接入人工环境的标签按生成点判定，其他标签查询真实群系。
     public boolean biome(TagKey<Biome> tag) {
-        return biome().is(tag);
+        return ModDynamicBiomes.sample(level, pos).matches(tag);
     }
 
-    /// 生成点所在群系与指定注册键一致。
+    /// 生成点符合指定环境或真实群系。
     public boolean biome(ResourceKey<Biome> biome) {
-        return biome().is(biome);
+        return ModDynamicBiomes.sample(level, pos).matches(biome);
     }
 
     /// 生成点位于指定结构的某个拼接部件内。

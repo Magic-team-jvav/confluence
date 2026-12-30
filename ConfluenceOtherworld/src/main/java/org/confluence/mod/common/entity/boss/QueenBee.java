@@ -25,6 +25,7 @@ import org.confluence.mod.common.entity.ai.bt.leaf.WaitAction;
 import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.LittleHornet;
 import org.confluence.mod.common.entity.projectile.HornetStingerProjectile;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.init.entity.MonsterEntities;
@@ -119,7 +120,7 @@ public class QueenBee extends BaseBoss {
     public double enrageStrength() {
         LivingEntity target = getTarget();
         if (target == null) return 0;
-        return (OverworldUtils.isJungle(target.level().getBiome(target.blockPosition())) ? 0 : 1)
+        return (ModDynamicBiomes.JUNGLE.matches(target.level(), target.blockPosition()) ? 0 : 1)
                 + (OverworldUtils.aboveSurface(target.getY()) ? 1 : 0) + (isFtw() ? 0.5 : 0);
     }
 

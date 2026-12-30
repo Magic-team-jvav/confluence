@@ -15,9 +15,9 @@ import org.confluence.mod.common.entity.EnemyDamageRules;
 import org.confluence.mod.common.entity.ai.bt.BTNode;
 import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.boss.EmpressOfLight;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.entity.BossEntities;
-import org.confluence.mod.util.OverworldUtils;
 
 public class PrismaticLacewing extends BaseFlyingCritter {
     private static final String DAMAGED_BY_PLAYER_KEY = "DamagedByPlayer";
@@ -52,7 +52,9 @@ public class PrismaticLacewing extends BaseFlyingCritter {
     public void tick() {
         super.tick();
         if (!level().isClientSide) {
-            if (ModSecretSeeds.DONT_DIG_UP.match() || OverworldUtils.isHallow(level().getBiome(blockPosition()))) {
+            if (
+                    ModSecretSeeds.DONT_DIG_UP.match() || ModDynamicBiomes.HALLOW.matches(level(), blockPosition())
+            ) {
                 outsideHallowTicks = 0;
             } else if (++outsideHallowTicks >= 20) {
                 discard();

@@ -16,6 +16,7 @@ import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.common.component.ModRarity;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.functional.BasePylonBlock;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.item.ModItems;
 import org.confluence.mod.util.OverworldUtils;
 
@@ -29,14 +30,14 @@ public class PylonBlocks {
     public static final Map<ResourceLocation, ResourceLocation> TYPE_TO_TEXTURE = new HashMap<>();
 
     // todo 目前只是占位符
-    public static final DeferredBlock<BasePylonBlock> FOREST_PYLON = register("forest_pylon", "森林晶塔", DyeColor.CYAN, (world, pos, biome) -> OverworldUtils.isForest(biome));
-    public static final DeferredBlock<BasePylonBlock> SNOW_PYLON = register("snow_pylon", "雪原晶塔", DyeColor.WHITE, (world, pos, biome) -> OverworldUtils.isSnowy(biome));
-    public static final DeferredBlock<BasePylonBlock> DESERT_PYLON = register("desert_pylon", "沙漠晶塔", DyeColor.YELLOW, (world, pos, biome) -> OverworldUtils.isDesert(biome));
+    public static final DeferredBlock<BasePylonBlock> FOREST_PYLON = register("forest_pylon", "森林晶塔", DyeColor.CYAN, (world, pos, biome) -> ModDynamicBiomes.sample(world, pos, biome).is(ModDynamicBiomes.FOREST));
+    public static final DeferredBlock<BasePylonBlock> SNOW_PYLON = register("snow_pylon", "雪原晶塔", DyeColor.WHITE, (world, pos, biome) -> ModDynamicBiomes.sample(world, pos, biome).is(ModDynamicBiomes.SNOW));
+    public static final DeferredBlock<BasePylonBlock> DESERT_PYLON = register("desert_pylon", "沙漠晶塔", DyeColor.YELLOW, (world, pos, biome) -> ModDynamicBiomes.sample(world, pos, biome).is(ModDynamicBiomes.DESERT));
     public static final DeferredBlock<BasePylonBlock> CAVERN_PYLON = register("cavern_pylon", "洞穴晶塔", DyeColor.GRAY, (world, pos, biome) -> OverworldUtils.inCave(pos.getY()));
     public static final DeferredBlock<BasePylonBlock> OCEAN_PYLON = register("ocean_pylon", "海洋晶塔", DyeColor.BLUE, (world, pos, biome) -> OverworldUtils.isOcean(biome));
-    public static final DeferredBlock<BasePylonBlock> JUNGLE_PYLON = register("jungle_pylon", "丛林晶塔", DyeColor.GREEN, (world, pos, biome) -> OverworldUtils.isJungle(biome));
-    public static final DeferredBlock<BasePylonBlock> HALLOW_PYLON = register("hallow_pylon", "神圣晶塔", DyeColor.LIGHT_BLUE, (world, pos, biome) -> OverworldUtils.isHallow(biome));
-    public static final DeferredBlock<BasePylonBlock> MUSHROOM_PYLON = register("mushroom_pylon", "蘑菇晶塔", DyeColor.PURPLE, (world, pos, biome) -> OverworldUtils.isMushroom(biome));
+    public static final DeferredBlock<BasePylonBlock> JUNGLE_PYLON = register("jungle_pylon", "丛林晶塔", DyeColor.GREEN, (world, pos, biome) -> ModDynamicBiomes.sample(world, pos, biome).is(ModDynamicBiomes.JUNGLE));
+    public static final DeferredBlock<BasePylonBlock> HALLOW_PYLON = register("hallow_pylon", "神圣晶塔", DyeColor.LIGHT_BLUE, (world, pos, biome) -> ModDynamicBiomes.sample(world, pos, biome).is(ModDynamicBiomes.HALLOW));
+    public static final DeferredBlock<BasePylonBlock> MUSHROOM_PYLON = register("mushroom_pylon", "蘑菇晶塔", DyeColor.PURPLE, (world, pos, biome) -> ModDynamicBiomes.sample(world, pos, biome).is(ModDynamicBiomes.GLOWING_MUSHROOM));
     public static final DeferredBlock<BasePylonBlock> UNIVERSAL_PYLON = register("universal_pylon", "万能晶塔", DyeColor.BROWN, (world, pos, biome) -> true);
     // todo 地狱晶塔 // todo 以太晶塔+晶塔微光转换配方
     public static final Supplier<BlockEntityType<BasePylonBlock.BEntity>> PYLON_ENTITY = ModBlocks.BLOCK_ENTITIES.register("pylon_entity", () -> BlockEntityType.Builder.of(BasePylonBlock.BEntity::new, BLOCKS.getEntries().stream().map(DeferredHolder::get).toArray(Block[]::new)).build(DSL.remainderType()));

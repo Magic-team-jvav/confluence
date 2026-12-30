@@ -2037,6 +2037,22 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                     MOISTENED_EBONSAND_BLOCK.get());
             tag(ModTags.Blocks.CORRUPTED_TUNDRA_BLOCKS).add(PURPLE_ICE.get(), PURPLE_PACKED_ICE.get());
         }
+        tag(ModTags.Blocks.BIOME_SAND).add(
+                Blocks.SAND, Blocks.RED_SAND, Blocks.SANDSTONE, Blocks.RED_SANDSTONE,
+                HARDENED_SAND_BLOCK.get(), HARDENED_RED_SAND_BLOCK.get()
+        ).addTags(
+                ModTags.Blocks.CORRUPTED_DESERT_BLOCKS, ModTags.Blocks.CRIMSON_DESERT_BLOCKS, ModTags.Blocks.HALLOW_DESERT_BLOCKS
+        );
+        tag(ModTags.Blocks.BIOME_SNOW).add(
+                Blocks.SNOW_BLOCK, Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE
+        ).addTags(
+                ModTags.Blocks.CORRUPTED_TUNDRA_BLOCKS, ModTags.Blocks.CRIMSON_TUNDRA_BLOCKS, ModTags.Blocks.HALLOW_TUNDRA_BLOCKS
+        );
+        tag(ModTags.Blocks.BIOME_JUNGLE).add(JUNGLE_GRASS_BLOCK.get(), JUNGLE_HIVE_BLOCK.get(), JUNGLE_SPORE.get());
+        tag(ModTags.Blocks.BIOME_DUNGEON).add(
+                BLUE_BRICKS.FULL.get(), GREEN_BRICKS.FULL.get(), PINK_BRICKS.FULL.get(),
+                CRACKED_BLUE_BRICKS.get(), CRACKED_GREEN_BRICKS.get(), CRACKED_PINK_BRICKS.get()
+        );
         tag(ModTags.Blocks.GLOWING_MUSHROOM_BLOCKS).add(
                 MUSHROOM_GRASS_BLOCK.get(),
                 MUSHROOM_PATH.get(),

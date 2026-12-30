@@ -16,17 +16,13 @@ import org.confluence.mod.common.entity.projectile.bomb.*;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GoblinArmyGameEvent;
 import org.confluence.mod.common.gameevent.PirateInvasionGameEvent;
-import org.confluence.mod.common.init.ModDataComponentTypes;
-import org.confluence.mod.common.init.ModFluids;
-import org.confluence.mod.common.init.ModLootTables;
-import org.confluence.mod.common.init.ModSoundEvents;
+import org.confluence.mod.common.init.*;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.ModEntities;
 import org.confluence.mod.common.item.common.*;
 import org.confluence.mod.common.item.mana.ArcaneCrystalItem;
 import org.confluence.mod.common.item.mana.ManaCrystalItem;
 import org.confluence.mod.common.item.mana.RecallManaCrystalItem;
-import org.confluence.mod.util.OverworldUtils;
 
 import java.util.function.Supplier;
 
@@ -102,10 +98,10 @@ public class ConsumableItems {
 
     public static final DeferredItem<BossSummoningItem> SUSPICIOUS_LOOKING_EYE = registerItem("suspicious_looking_eye", "可疑眼球", () -> new BossSummoningItem(player -> LibDateUtils.isNight(player.level()), level -> BossEntities.EYE_OF_CTHULHU.get().create(level)));
     public static final DeferredItem<BossSummoningItem> SLIME_CROWN = registerItem("slime_crown", "史莱姆王冠", () -> new BossSummoningItem(player -> true, level -> BossEntities.KING_SLIME.get().create(level)));
-    public static final DeferredItem<BossSummoningItem> WORM_FOOD = registerItem("worm_food", "蠕虫诱饵", () -> new BossSummoningItem(player -> OverworldUtils.isCorruption(player.level().getBiome(player.blockPosition())), level -> BossEntities.EATER_OF_WORLDS.get().create(level)));
-    public static final DeferredItem<BossSummoningItem> BLOODY_SPINE = registerItem("bloody_spine", "血腥脊椎", () -> new BossSummoningItem(player -> OverworldUtils.isCrimson(player.level().getBiome(player.blockPosition())), level -> BossEntities.BRAIN_OF_CTHULHU.get().create(level)));
-    public static final DeferredItem<BossSummoningItem> ABEEMINATION = registerItem("abeemination", "憎恶之蜂", () -> new BossSummoningItem(player -> OverworldUtils.isJungle(player.level().getBiome(player.blockPosition())), level -> BossEntities.QUEEN_BEE.get().create(level)));
-    public static final DeferredItem<BossSummoningItem> DEER_THING = registerItem("deer_thing", "鹿华", () -> new BossSummoningItem(player -> OverworldUtils.isSnowy(player.level().getBiome(player.blockPosition())), level -> BossEntities.DEERCLOPS.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> WORM_FOOD = registerItem("worm_food", "蠕虫诱饵", () -> new BossSummoningItem(player -> ModDynamicBiomes.CORRUPTION.matches(player.level(), player.blockPosition()), level -> BossEntities.EATER_OF_WORLDS.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> BLOODY_SPINE = registerItem("bloody_spine", "血腥脊椎", () -> new BossSummoningItem(player -> ModDynamicBiomes.CRIMSON.matches(player.level(), player.blockPosition()), level -> BossEntities.BRAIN_OF_CTHULHU.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> ABEEMINATION = registerItem("abeemination", "憎恶之蜂", () -> new BossSummoningItem(player -> ModDynamicBiomes.JUNGLE.matches(player.level(), player.blockPosition()), level -> BossEntities.QUEEN_BEE.get().create(level)));
+    public static final DeferredItem<BossSummoningItem> DEER_THING = registerItem("deer_thing", "鹿华", () -> new BossSummoningItem(player -> ModDynamicBiomes.SNOW.matches(player.level(), player.blockPosition()), level -> BossEntities.DEERCLOPS.get().create(level)));
     public static final DeferredItem<GelatinCrystalItem> GELATIN_CRYSTAL = registerItem("gelatin_crystal", "明胶水晶", GelatinCrystalItem::new);
 
     public static final DeferredItem<CustomRarityItem> GOLDEN_LOCK_BOX = registerItem("golden_lock_box", "金锁盒", () -> new CustomRarityItem(new Item.Properties().component(ModDataComponentTypes.LOOT.get(), new LootComponent(ModLootTables.GOLDEN_LOCK_BOX)), ModRarity.GREEN));

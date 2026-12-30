@@ -54,11 +54,10 @@ public final class Confluence {
     public Confluence(IEventBus eventBus, ModContainer container) {
         {
             LibUtils.setForTheWorthyPredicate(ForTheWorthy::isEnabled);
-            EnvironmentLevelAccess.setGraveyardPredicate((player, level, pos) -> ModBlockCounters.isGraveyard(level, pos) || ModBlockCounters.isGraveyard(level, player.blockPosition()));
+            EnvironmentLevelAccess.setGraveyardPredicate((player, level, pos) -> ModDynamicBiomes.GRAVEYARD.matches(level, pos) || ModDynamicBiomes.GRAVEYARD.matches(level, player.blockPosition()));
             LibEntityUtils.setTeamGetter(player -> PlayerSpecialData.of(player).getTeam());
         }
         ModDynamicBiomes.init();
-        ModMiniBiomes.init();
         DynamicBiomeUtils.enable();
         ModStartupConfigs.register(container);
         ModCommonConfigs.register(container);

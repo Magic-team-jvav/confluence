@@ -207,6 +207,11 @@ public final class ModTags {
 
         public static final TagKey<Block> SHOULD_DENY_GRAB = register("should_deny_grab");
 
+        public static final TagKey<Block> BIOME_SAND = register("biome/sand");
+        public static final TagKey<Block> BIOME_SNOW = register("biome/snow");
+        public static final TagKey<Block> BIOME_JUNGLE = register("biome/jungle");
+        public static final TagKey<Block> BIOME_DUNGEON = register("biome/dungeon");
+
         private static TagKey<Block> common(String name) {
             return BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", name));
         }

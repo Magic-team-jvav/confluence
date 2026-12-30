@@ -24,6 +24,7 @@ import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.gameevent.LanternNightGameEvent;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.util.ModUtils;
@@ -153,7 +154,9 @@ public enum BossDelaySpawner {
         if (OverworldUtils.belowSurface(player.getY())) return false;
         if (player.getMaxHealth() < 40 && player.getArmorValue() < 9) return false;
         ServerLevel level = player.serverLevel();
-        if (!OverworldUtils.isSnowy(level.getBiome(player.blockPosition()))) return false;
+        if (!ModDynamicBiomes.SNOW.matches(level, player.blockPosition())) {
+            return false;
+        }
         int amount = GameEventSystem.INSTANCE.getStartedEventAmount(true, false);
         if (amount != 0 && (amount != 1 || !BloodMoonGameEvent.INSTANCE.started())) {
             return false;

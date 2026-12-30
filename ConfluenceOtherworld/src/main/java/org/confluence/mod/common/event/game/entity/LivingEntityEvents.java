@@ -19,7 +19,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.biome.Biome;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -550,11 +549,11 @@ public final class LivingEntityEvents {
                 !living.getType().is(ModTags.EntityTypes.DO_NOT_DROPS_EVIL_SOUL) &&
                 (OverworldUtils.inCave(living.getY()) || ModSecretSeeds.DONT_DIG_UP.match(level) || ModSecretSeeds.GET_FIXED_BOI.match(level)) &&
                 living.getRandom().nextFloat() < (LibUtils.isAtLeastExpert(level) ? 0.36F : 0.2F)) {
-            Holder<Biome> biome = level.getBiome(living.blockPosition());
+            var environment = ModDynamicBiomes.sample(level, living.blockPosition());
             ItemStack soul = ItemStack.EMPTY;
-            if (OverworldUtils.isHallow(biome)) {
+            if (environment.is(ModDynamicBiomes.HALLOW)) {
                 soul = MaterialItems.SOUL_OF_LIGHT.toStack();
-            } else if (OverworldUtils.isEvil(biome)) {
+            } else if (environment.isEvil()) {
                 soul = MaterialItems.SOUL_OF_NIGHT.toStack();
             }
             if (!soul.isEmpty()) {
@@ -711,7 +710,7 @@ public final class LivingEntityEvents {
             return;
         }
         if (mob.getType().is(ModTags.EntityTypes.SPAWN_AT_GRAVEYARD)
-                && ModBlockCounters.isGraveyard(event.getLevel(), mob.blockPosition())
+                && ModDynamicBiomes.GRAVEYARD.matches(event.getLevel(), mob.blockPosition())
                 && mob.checkSpawnObstruction(event.getLevel())) {
             event.setResult(MobSpawnEvent.PositionCheck.Result.SUCCEED);
         }
@@ -729,7 +728,7 @@ public final class LivingEntityEvents {
             EntityType<?> entityType = event.getEntityType();
             // 鬼魂等墓地生物统一走 SPAWN_AT_GRAVEYARD 标签放行，不再单独特判
             if (entityType.is(ModTags.EntityTypes.SPAWN_AT_GRAVEYARD)) {
-                if (ModBlockCounters.isGraveyard(event.getLevel(), event.getPos())) {
+                if (ModDynamicBiomes.GRAVEYARD.matches(event.getLevel(), event.getPos())) {
                     event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.SUCCEED);
                 }
             }

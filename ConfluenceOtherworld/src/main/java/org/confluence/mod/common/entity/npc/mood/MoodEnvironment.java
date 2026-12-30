@@ -14,7 +14,8 @@ import net.neoforged.neoforge.common.Tags;
 import org.confluence.mod.common.data.saved.HouseHandler;
 import org.confluence.mod.common.data.spawner.NPCSpawner;
 import org.confluence.mod.common.entity.npc.BaseNPC;
-import org.confluence.mod.common.worldgen.structure.DungeonStructure;
+import org.confluence.mod.common.init.ModDynamicBiomes;
+import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +23,7 @@ import java.util.*;
 
 /// 一次交谈的环境。邻居以住宅为中心，群系和深度取交谈玩家的位置。
 public record MoodEnvironment(
-        List<Neighbor> nearby, int distantCount, Holder<Biome> biome,
+        List<Neighbor> nearby, int distantCount, ModDynamicBiomes.Sample environment,
         HousingStatus housing, boolean underground, boolean dungeon
 ) {
     private static final int NEIGHBOR_RADIUS = 25;
@@ -68,9 +69,10 @@ public record MoodEnvironment(
         // 同职业有多名住户时，优先使用最近一人的变种和称呼。
         nearby.sort(Comparator.comparingDouble(Neighbor::distanceSqr).thenComparing(Neighbor::id));
         BlockPos pos = player.blockPosition();
+        var environment = ModDynamicBiomes.sample(level, pos);
         return new MoodEnvironment(
-                nearby, distant, level.getBiome(pos), housing,
-                OverworldUtils.belowSurface(pos.getY()), DungeonStructure.isInLoadedRoom(level, pos)
+                nearby, distant, environment, housing,
+                OverworldUtils.belowSurface(pos.getY()), environment.is(ModDynamicBiomes.DUNGEON)
         );
     }
 
@@ -79,33 +81,48 @@ public record MoodEnvironment(
         return nearby.stream().map(Neighbor::entity).filter(Objects::nonNull).toList();
     }
 
+    public Holder<Biome> biome() {
+        return environment.biome();
+    }
+
     public boolean evilBiome() {
-        return OverworldUtils.isEvil(biome);
+        return environment.isEvil();
     }
 
     /// 地下与其他群系可以重叠。自定义标签继续匹配玩家所在的实际群系。
     public boolean matches(TagKey<Biome> tag) {
         if (tag.equals(Tags.Biomes.IS_UNDERGROUND)) return underground;
         if (tag.equals(Tags.Biomes.IS_FOREST)) {
-            return !underground && OverworldUtils.isForest(biome);
+            return !underground && environment.is(ModDynamicBiomes.FOREST);
         }
-        if (tag.equals(Tags.Biomes.IS_DESERT)) return OverworldUtils.isDesert(biome);
-        if (tag.equals(Tags.Biomes.IS_SNOWY)) return OverworldUtils.isSnowy(biome);
-        if (tag.equals(Tags.Biomes.IS_JUNGLE)) return OverworldUtils.isJungle(biome);
         if (tag.equals(Tags.Biomes.IS_OCEAN)) {
-            return OverworldUtils.isOcean(biome) || biome.is(Tags.Biomes.IS_BEACH);
+            return OverworldUtils.isOcean(biome()) || biome().is(Tags.Biomes.IS_BEACH);
         }
-        if (tag.equals(Tags.Biomes.IS_MUSHROOM)) {
-            return OverworldUtils.isMushroom(biome) || biome.is(tag);
-        }
-        return biome.is(tag);
+        return environment.matches(tag);
     }
 
     public Component biomeName(TagKey<Biome> tag) {
         if (tag.equals(Tags.Biomes.IS_UNDERGROUND)) {
             return Component.translatable("bestiary.confluence.filter.underground.title");
         }
-        return biome.unwrapKey().map(key -> Component.translatable(key.location().toLanguageKey("biome")))
+        if (!biome().is(tag)) {
+            if (tag.equals(Tags.Biomes.IS_DESERT)) {
+                return Component.translatable("biome.minecraft.desert");
+            }
+            if (tag.equals(Tags.Biomes.IS_SNOWY)) {
+                return Component.translatable("biome.minecraft.snowy_plains");
+            }
+            if (tag.equals(Tags.Biomes.IS_JUNGLE)) {
+                return Component.translatable("biome.minecraft.jungle");
+            }
+            if (tag.equals(Tags.Biomes.IS_MUSHROOM)) {
+                return Component.translatable("biome.confluence.glowing_mushroom");
+            }
+            if (tag.equals(ModTags.Biomes.THE_HALLOW)) {
+                return Component.translatable("biome.confluence.the_hallow");
+            }
+        }
+        return biome().unwrapKey().map(key -> Component.translatable(key.location().toLanguageKey("biome")))
                 .orElseGet(Component::empty);
     }
 

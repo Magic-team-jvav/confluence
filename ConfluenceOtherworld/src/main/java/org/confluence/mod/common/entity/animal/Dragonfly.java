@@ -23,7 +23,7 @@ import org.confluence.mod.common.entity.ai.bt.BTRoot;
 import org.confluence.mod.common.entity.ai.bt.BTStatus;
 import org.confluence.mod.common.entity.ai.bt.composite.SelectorNode;
 import org.confluence.mod.common.entity.ai.bt.leaf.VanillaGoalAction;
-import org.confluence.mod.util.OverworldUtils;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 
 import java.util.Locale;
 import java.util.function.IntFunction;
@@ -189,7 +189,7 @@ public class Dragonfly extends BaseFlyingCritter implements VariantHolder<Dragon
 
     @Override
     protected void initializeSpawnVariant() {
-        VariantSpawnProfile<Variant> profile = OverworldUtils.isDesert(level().getBiome(blockPosition()))
+        VariantSpawnProfile<Variant> profile = ModDynamicBiomes.DESERT.matches(level(), blockPosition())
                 ? DESERT_VARIANTS
                 : FOREST_VARIANTS;
         setVariant(profile.select(random));

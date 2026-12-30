@@ -24,15 +24,17 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.confluence.mod.common.data.GamePhase;
-import org.confluence.mod.common.init.ModBiomes;
 import org.confluence.mod.common.init.ModLootTables;
 import org.confluence.mod.common.init.ModStructures;
+import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.CrateBlocks;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.item.*;
+import org.confluence.mod.common.loot.FishingBiomeCondition;
 import org.confluence.mod.common.loot.GamePhaseLootItemCondition;
 import org.confluence.mod.util.OverworldUtils;
 import org.confluence.terra_curio.common.init.TCItems;
+import org.mesdag.portlib.wrapper.common.PortTags;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -41,35 +43,11 @@ public record FishingSubProvider() implements LootTableSubProvider {
     @Override
     public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
         // 1.20 原生位置谓词按群系键匹配，集中列出本体及汇流群系。
-        List<ResourceKey<Biome>> isDesertOrBadlands = List.of(
-                Biomes.DESERT, Biomes.BADLANDS, Biomes.ERODED_BADLANDS, Biomes.WOODED_BADLANDS
-        );
         List<ResourceKey<Biome>> isOceanOrBeach = List.of(
                 Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.COLD_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.FROZEN_OCEAN, Biomes.DEEP_FROZEN_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.WARM_OCEAN, Biomes.BEACH, Biomes.SNOWY_BEACH, Biomes.STONY_SHORE
         );
-        List<ResourceKey<Biome>> isSnowyOrIcy = List.of(
-                Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES, Biomes.SNOWY_TAIGA, Biomes.SNOWY_BEACH, Biomes.SNOWY_SLOPES, Biomes.FROZEN_PEAKS, Biomes.JAGGED_PEAKS, Biomes.GROVE
-        );
-        List<ResourceKey<Biome>> isJungleOrLush = List.of(
-                Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.LUSH_CAVES
-        );
         List<ResourceKey<Biome>> isSavanna = List.of(
                 Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA
-        );
-        List<ResourceKey<Biome>> isCrimson = List.of(
-                ModBiomes.THE_CRIMSON, ModBiomes.THE_CRIMSON_DESERT, ModBiomes.THE_CRIMSON_TUNDRA
-        );
-        List<ResourceKey<Biome>> isMushroom = List.of(
-                Biomes.MUSHROOM_FIELDS, ModBiomes.GLOWING_MUSHROOM
-        );
-        List<ResourceKey<Biome>> isCorruption = List.of(
-                ModBiomes.THE_CORRUPTION, ModBiomes.THE_CORRUPTION_DESERT, ModBiomes.THE_CORRUPTION_TUNDRA
-        );
-        List<ResourceKey<Biome>> isHallow = List.of(
-                ModBiomes.THE_HALLOW, ModBiomes.THE_HALLOW_DESERT, ModBiomes.THE_HALLOW_TUNDRA
-        );
-        List<ResourceKey<Biome>> isJungle = List.of(
-                Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE
         );
         MinMaxBounds.Doubles spaceThroughUltra = MinMaxBounds.Doubles.between(OverworldUtils.getSpaceY(), OverworldUtils.getUltraY());
         MinMaxBounds.Doubles caveThroughSpace = MinMaxBounds.Doubles.between(OverworldUtils.getCaveY(), OverworldUtils.getSpaceY());
@@ -82,8 +60,14 @@ public record FishingSubProvider() implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COD).setWeight(10))
                         .add(LootItem.lootTableItem(Items.SALMON).setWeight(10))
                         .add(LootItem.lootTableItem(FoodItems.SEA_BASS).setWeight(10))
-                        .add(LootItem.lootTableItem(FoodItems.PARTIAL_MOUTH_FISH).when(biomeAt(caveThroughSpace, isDesertOrBadlands)).setWeight(60))
-                        .add(LootItem.lootTableItem(FoodItems.ROCK_LOBSTER).when(biomeAt(caveThroughSpace, isDesertOrBadlands)).setWeight(30))
+                        .add(LootItem.lootTableItem(FoodItems.PARTIAL_MOUTH_FISH)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_DESERT))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(60))
+                        .add(LootItem.lootTableItem(FoodItems.ROCK_LOBSTER)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_DESERT))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(30))
                         .add(LootItem.lootTableItem(FoodItems.TROUT).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(20))
                 )
         );
@@ -102,18 +86,36 @@ public record FishingSubProvider() implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(FoodItems.MIRROR_FISH).when(LocationCheck.checkLocation(
                                 LocationPredicate.Builder.location().setY(caveThroughSurface)
                         )).setWeight(300))
-                        .add(LootItem.lootTableItem(FoodItems.NEON_GREASE_CARP).when(biomeAt(caveThroughSpace, isJungleOrLush)).setWeight(60))
+                        .add(LootItem.lootTableItem(FoodItems.NEON_GREASE_CARP)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(60))
                         .add(LootItem.lootTableItem(FoodItems.SALMON).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(20))
                         .add(LootItem.lootTableItem(FoodItems.TUNA).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(20))
                         .add(LootItem.lootTableItem(FoodItems.RED_SNAPPER).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(20))
                         .add(LootItem.lootTableItem(Items.PUFFERFISH).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(5))
-                        .add(LootItem.lootTableItem(FoodItems.ATLANTIC_COD).when(biomeAt(caveThroughSpace, isSnowyOrIcy)).setWeight(60))
-                        .add(LootItem.lootTableItem(ConsumableItems.FROST_DAGGERFISH).apply(SetItemCountFunction.setCount(UniformGenerator.between(7, 64))).when(biomeAt(caveThroughSpace, isSnowyOrIcy)).setWeight(5))
+                        .add(LootItem.lootTableItem(FoodItems.ATLANTIC_COD)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_SNOWY))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(60))
+                        .add(LootItem.lootTableItem(ConsumableItems.FROST_DAGGERFISH).apply(SetItemCountFunction.setCount(UniformGenerator.between(7, 64)))
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_SNOWY))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(5))
                         .add(LootItem.lootTableItem(FoodItems.YELLOW_EEL).when(biomeAt(caveThroughSpace, isSavanna)).setWeight(60))
                         .add(LootItem.lootTableItem(FoodItems.TILAPIA).when(biomeAt(caveThroughSpace, isSavanna)).setWeight(60))
-                        .add(LootItem.lootTableItem(FoodItems.SCARLET_TIGER_FISH).when(biomeAt(caveThroughSpace, isCrimson)).setWeight(1200))
-                        .add(LootItem.lootTableItem(FoodItems.RED_PLEATFISH).when(biomeAt(caveThroughSpace, isMushroom)).setWeight(60))
-                        .add(LootItem.lootTableItem(FoodItems.BROWN_STALKSPINE).when(biomeAt(caveThroughSpace, isMushroom)).setWeight(60))
+                        .add(LootItem.lootTableItem(FoodItems.SCARLET_TIGER_FISH)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CRIMSON))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(1200))
+                        .add(LootItem.lootTableItem(FoodItems.RED_PLEATFISH)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_MUSHROOM))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(60))
+                        .add(LootItem.lootTableItem(FoodItems.BROWN_STALKSPINE)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_MUSHROOM))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(60))
                 )
         );
         // 不常见
@@ -128,15 +130,39 @@ public record FishingSubProvider() implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(FoodItems.DAMSEL_FISH).when(LocationCheck.checkLocation(
                                 LocationPredicate.Builder.location().setY(spaceThroughUltra)
                         )).setWeight(2100))
-                        .add(LootItem.lootTableItem(FoodItems.PISCES_FIN_COD).when(biomeAt(caveThroughSpace, isJungleOrLush)).setWeight(60))
-                        .add(LootItem.lootTableItem(FoodItems.MOTTLED_OILFISH).when(biomeAt(caveThroughSurface, isJungleOrLush)).setWeight(2100))
-                        .add(LootItem.lootTableItem(ConsumableItems.CLAM).when(biomeAt(caveThroughSpace, isDesertOrBadlands)).setWeight(33))
+                        .add(LootItem.lootTableItem(FoodItems.PISCES_FIN_COD)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(60))
+                        .add(LootItem.lootTableItem(FoodItems.MOTTLED_OILFISH)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSurface)))
+                                .setWeight(2100))
+                        .add(LootItem.lootTableItem(ConsumableItems.CLAM)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_DESERT))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(33))
                         .add(LootItem.lootTableItem(FoodItems.SHRIMP).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(20))
-                        .add(LootItem.lootTableItem(FoodItems.FROSTY_MINNOW).when(biomeAt(caveThroughSpace, isSnowyOrIcy)).setWeight(60))
-                        .add(LootItem.lootTableItem(ConsumableItems.FROST_DAGGERFISH).apply(SetItemCountFunction.setCount(UniformGenerator.between(7, 64))).when(biomeAt(caveThroughSpace, isSnowyOrIcy)).setWeight(10))
-                        .add(LootItem.lootTableItem(FoodItems.EBONY_KOI).when(biomeAt(caveThroughSpace, isCorruption)).setWeight(2400))
-                        .add(LootItem.lootTableItem(FoodItems.BLOODY_PIRANHAS).when(biomeAt(caveThroughSpace, isCrimson)).setWeight(1200))
-                        .add(LootItem.lootTableItem(FoodItems.PRINCESS_FISH).when(biomeAt(caveThroughSpace, isHallow)).setWeight(1200))
+                        .add(LootItem.lootTableItem(FoodItems.FROSTY_MINNOW)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_SNOWY))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(60))
+                        .add(LootItem.lootTableItem(ConsumableItems.FROST_DAGGERFISH).apply(SetItemCountFunction.setCount(UniformGenerator.between(7, 64)))
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_SNOWY))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(10))
+                        .add(LootItem.lootTableItem(FoodItems.EBONY_KOI)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CORRUPTION))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(2400))
+                        .add(LootItem.lootTableItem(FoodItems.BLOODY_PIRANHAS)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CRIMSON))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(1200))
+                        .add(LootItem.lootTableItem(FoodItems.PRINCESS_FISH)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_HALLOW))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(1200))
                         .add(LootItem.lootTableItem(ConsumableItems.BOMB_FISH).apply(SetItemCountFunction.setCount(UniformGenerator.between(3, 7))).setWeight(33))
                 )
         );
@@ -153,18 +179,27 @@ public record FishingSubProvider() implements LootTableSubProvider {
                                 LocationPredicate.Builder.location().setY(caveThroughSurface)
                         )).setWeight(2100))
                         .add(LootItem.lootTableItem(BaitItems.PINK_JELLYFISH).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(5))
-                        .add(LootItem.lootTableItem(FoodItems.COLORFUL_MINERAL_FISH).when(biomeAt(caveThroughSpace, isHallow)).setWeight(1200))
-                        .add(LootItem.lootTableItem(AccessoryItems.NATURES_GIFT).when(biomeAt(caveThroughSurface, isJungleOrLush)
+                        .add(LootItem.lootTableItem(FoodItems.COLORFUL_MINERAL_FISH)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_HALLOW))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(1200))
+                        .add(LootItem.lootTableItem(AccessoryItems.NATURES_GIFT).when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE)).when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSurface))
                         ).setWeight(25))
-                        .add(LootItem.lootTableItem(MaterialItems.JUNGLE_SPORE).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 6))).when(biomeAt(caveThroughSurface, isJungleOrLush)
+                        .add(LootItem.lootTableItem(MaterialItems.JUNGLE_SPORE).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 6))).when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE)).when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSurface))
                         ).setWeight(25))
-                        .add(LootItem.lootTableItem(SwordItems.PURPLE_CLUBBERFISH).when(biomeAt(caveThroughSurface, isCorruption)).setWeight(25))
+                        .add(LootItem.lootTableItem(SwordItems.PURPLE_CLUBBERFISH)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CORRUPTION))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSurface)))
+                                .setWeight(25))
                 )
         );
         // 非常稀有
         output.accept(ModLootTables.FISH_VERY_RARE, LootTable.lootTable()
                 .withPool(LootPool.lootPool()
-                        .add(LootItem.lootTableItem(FoodItems.CHAOS_FISH).when(biomeAt(caveThroughSurface, isHallow)).setWeight(2100))
+                        .add(LootItem.lootTableItem(FoodItems.CHAOS_FISH)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_HALLOW))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSurface)))
+                                .setWeight(2100))
                         .add(LootItem.lootTableItem(PickaxeItems.REAVER_SHARK_PICKAXE).when(biomeAt(caveThroughSurface, isOceanOrBeach)).setWeight(7))
                         .add(LootItem.lootTableItem(HammerItems.ROCKFISH).when(LocationCheck.checkLocation(
                                 LocationPredicate.Builder.location().setY(caveThroughSurface)
@@ -185,7 +220,10 @@ public record FishingSubProvider() implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(FoodItems.GOLDEN_CARP).when(LocationCheck.checkLocation(
                                 LocationPredicate.Builder.location().setY(caveThroughSurface))
                         ).setWeight(7))
-                        .add(LootItem.lootTableItem(ManaWeaponItems.CRYSTAL_SERPENT).when(biomeAt(caveThroughSurface, isHallow)).setWeight(7).when(GamePhaseLootItemCondition.builder().from(GamePhase.WALL_OF_FLESH)))
+                        .add(LootItem.lootTableItem(ManaWeaponItems.CRYSTAL_SERPENT)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_HALLOW))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSurface)))
+                                .setWeight(7).when(GamePhaseLootItemCondition.builder().from(GamePhase.WALL_OF_FLESH)))
                 )
         );
         // 钓鱼垃圾池
@@ -209,7 +247,7 @@ public record FishingSubProvider() implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Blocks.SEAGRASS).setWeight(10))
                         .add(LootItem.lootTableItem(FoodItems.JOJA_COLA).setWeight(10))
                         .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).setWeight(10))
-                        .add(LootItem.lootTableItem(Blocks.BAMBOO).when(biomeAt(MinMaxBounds.Doubles.ANY, isJungle)).setWeight(10))
+                        .add(LootItem.lootTableItem(Blocks.BAMBOO).when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE)).setWeight(10))
                 )
         );
         // 旧入口保留为引用，兼容数据包；普通钓鱼入口不再单独抽宝藏池。
@@ -242,21 +280,39 @@ public record FishingSubProvider() implements LootTableSubProvider {
                                 LocationPredicate.Builder.location().setY(spaceThroughUltra)
                         )).setWeight(72).setQuality(1))
                         // 丛林
-                        .add(LootItem.lootTableItem(CrateBlocks.JUNGLE_CRATE).when(biomeAt(caveThroughSpace, isJungleOrLush)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.JUNGLE_CRATE)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 沙漠
-                        .add(LootItem.lootTableItem(CrateBlocks.OASIS_CRATE).when(biomeAt(caveThroughSpace, isDesertOrBadlands)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.OASIS_CRATE)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_DESERT))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 海洋
                         .add(LootItem.lootTableItem(CrateBlocks.OCEAN_CRATE).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(72).setQuality(1))
                         // 雪原
-                        .add(LootItem.lootTableItem(CrateBlocks.FROZEN_CRATE).when(biomeAt(caveThroughSpace, isSnowyOrIcy)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.FROZEN_CRATE)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_SNOWY))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 热带草原
                         .add(LootItem.lootTableItem(CrateBlocks.SAVANNA_CRATE).when(biomeAt(caveThroughSpace, isSavanna)).setWeight(72).setQuality(1))
                         // 腐化之地
-                        .add(LootItem.lootTableItem(CrateBlocks.CORRUPT_CRATE).when(biomeAt(caveThroughSpace, isCorruption)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.CORRUPT_CRATE)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CORRUPTION))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 猩红之地
-                        .add(LootItem.lootTableItem(CrateBlocks.CRIMSON_CRATE).when(biomeAt(caveThroughSpace, isCrimson)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.CRIMSON_CRATE)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CRIMSON))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 神圣之地
-                        .add(LootItem.lootTableItem(CrateBlocks.HALLOWED_CRATE).when(biomeAt(caveThroughSpace, isHallow)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.HALLOWED_CRATE)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_HALLOW))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 地牢
                         .add(LootItem.lootTableItem(CrateBlocks.DUNGEON_CRATE).when(LocationCheck.checkLocation(
                                 LocationPredicate.Builder.location().setStructure(ModStructures.Keys.DUNGEON).setY(caveThroughSpace)
@@ -275,21 +331,39 @@ public record FishingSubProvider() implements LootTableSubProvider {
                                 LocationPredicate.Builder.location().setY(spaceThroughUltra)
                         )).setWeight(72).setQuality(1))
                         // 丛林
-                        .add(LootItem.lootTableItem(CrateBlocks.BRAMBLE_CRATE).when(biomeAt(caveThroughSpace, isJungleOrLush)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.BRAMBLE_CRATE)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_JUNGLE))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 沙漠
-                        .add(LootItem.lootTableItem(CrateBlocks.MIRAGE_CRATE).when(biomeAt(caveThroughSpace, isDesertOrBadlands)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.MIRAGE_CRATE)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_DESERT))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 海洋
                         .add(LootItem.lootTableItem(CrateBlocks.SEASIDE_CRATE).when(biomeAt(caveThroughSpace, isOceanOrBeach)).setWeight(72).setQuality(1))
                         // 雪原
-                        .add(LootItem.lootTableItem(CrateBlocks.BOREAL_CRATE).when(biomeAt(caveThroughSpace, isSnowyOrIcy)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.BOREAL_CRATE)
+                                .when(FishingBiomeCondition.in(PortTags.Biomes.IS_SNOWY))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 热带草原
                         .add(LootItem.lootTableItem(CrateBlocks.WILD_CRATE).when(biomeAt(caveThroughSpace, isSavanna)).setWeight(72).setQuality(1))
                         // 腐化之地
-                        .add(LootItem.lootTableItem(CrateBlocks.DEFILED_CRATE).when(biomeAt(caveThroughSpace, isCorruption)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.DEFILED_CRATE)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CORRUPTION))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 猩红之地
-                        .add(LootItem.lootTableItem(CrateBlocks.HEMATIC_CRATE).when(biomeAt(caveThroughSpace, isCrimson)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.HEMATIC_CRATE)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_CRIMSON))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 神圣之地
-                        .add(LootItem.lootTableItem(CrateBlocks.DIVINE_CRATE).when(biomeAt(caveThroughSpace, isHallow)).setWeight(72).setQuality(1))
+                        .add(LootItem.lootTableItem(CrateBlocks.DIVINE_CRATE)
+                                .when(FishingBiomeCondition.in(ModTags.Biomes.THE_HALLOW))
+                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setY(caveThroughSpace)))
+                                .setWeight(72).setQuality(1))
                         // 地牢
                         .add(LootItem.lootTableItem(CrateBlocks.STOCKADE_CRATE).when(LocationCheck.checkLocation(
                                 LocationPredicate.Builder.location().setStructure(ModStructures.Keys.DUNGEON).setY(caveThroughSpace)

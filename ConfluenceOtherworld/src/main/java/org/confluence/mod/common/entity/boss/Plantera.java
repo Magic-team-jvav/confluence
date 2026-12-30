@@ -39,6 +39,7 @@ import org.confluence.mod.common.entity.monster.CreatureAttributeBuilder;
 import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultyScaling;
 import org.confluence.mod.common.entity.projectile.PlanteraProjectile;
 import org.confluence.mod.common.entity.projectile.PlanteraProjectile.Variant;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModEffects;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
@@ -281,9 +282,11 @@ public class Plantera extends BaseBoss implements GeoEntity {
         if (!level().isClientSide) {
             if (tickCount == 1 || tickCount % 20 == 0) ensureHooks();
             LivingEntity target = getTarget();
-            if (target != null && (!OverworldUtils.isJungle(level().getBiome(target.blockPosition()))
-                    || !OverworldUtils.belowSurface(target.getY())
-                    || OverworldUtils.inUnderworld(target.level().dimension(), target.getY()))) {
+            if (
+                    target != null && (!ModDynamicBiomes.JUNGLE.matches(level(), target.blockPosition())
+                            || !OverworldUtils.belowSurface(target.getY())
+                            || OverworldUtils.inUnderworld(target.level().dimension(), target.getY()))
+            ) {
                 enrage();
             } else {
                 enragedTicks = 0;

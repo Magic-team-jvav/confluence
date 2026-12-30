@@ -34,7 +34,7 @@ import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.entity.boss.BrainOfCthulhu;
 import org.confluence.mod.common.entity.npc.BaseNPC;
 import org.confluence.mod.common.entity.projectile.boulder.TombstoneBoulderEntity;
-import org.confluence.mod.common.init.ModBlockCounters;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModSecretSeeds;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.common.init.entity.NpcEntities;
@@ -231,7 +231,7 @@ public final class AchievementUtils {
     }
 
     public static void quietNeighborhood(ServerPlayer player, ServerLevel level) {
-        if (ModBlockCounters.isGraveyard(level, player.blockPosition())) {
+        if (ModDynamicBiomes.GRAVEYARD.matches(level, player.blockPosition())) {
             awardAchievement(player, "quiet_neighborhood");
         }
     }

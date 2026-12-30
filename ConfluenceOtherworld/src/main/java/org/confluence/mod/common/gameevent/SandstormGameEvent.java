@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.ModCommonConfigs;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.wind.WindMath;
 import org.confluence.mod.common.wind.WindState;
 import org.confluence.mod.util.ModUtils;
@@ -134,7 +135,7 @@ public enum SandstormGameEvent implements GameEvent, WindPushedEvent {
 
     @Override
     public boolean inWindZone(Level level, BlockPos pos) {
-        return OverworldUtils.isDesert(level.getBiome(pos))
+        return ModDynamicBiomes.DESERT.matches(level, pos)
                 && OverworldUtils.aboveSurface(pos.getY())
                 && level.canSeeSky(pos);
     }

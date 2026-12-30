@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 import org.confluence.lib.common.worldgen.biome.MiniBiome;
 import org.confluence.mod.common.entity.monster.MeteorHead;
 import org.confluence.mod.common.entity.npc.TownPopulation;
-import org.confluence.mod.common.init.ModMiniBiomes;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 
 /// **陨石迷你群系**里生成流星头。
@@ -57,9 +57,11 @@ public class MeteoriteSpawner implements CustomSpawner {
             if (player.isSpectator() || player.isCreative() || TownPopulation.suppressesSpawn(player))
                 continue;
             // 节流之后，每个玩家每次尝试只查一次迷你群系
-            MiniBiome.Marker marker = MiniBiome.markerAt(level, player.blockPosition(), ModMiniBiomes.METEORITE);
-            if (marker == null) continue;
-            int amount = 1 + Mth.floor(marker.influence() * 2.0F);
+            int count = ModDynamicBiomes.METEORITE.count(level, player.blockPosition());
+            if (!ModDynamicBiomes.METEORITE.matches(count)) {
+                continue;
+            }
+            int amount = 1 + Mth.floor(ModDynamicBiomes.METEORITE.influence(count) * 2.0F);
             spawned += spawnAround(level, player, amount, random);
         }
         return spawned;

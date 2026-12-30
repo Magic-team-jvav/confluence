@@ -121,6 +121,7 @@ public final class ModLootTables {
         public static final RegistryObject<LootItemConditionType> DIFFICULTY_CHANCE = register("difficulty_chance", DifficultyChanceLootItemCondition.CODEC);
         public static final RegistryObject<LootItemConditionType> SECRET_FLAG = register("secret_flag", SecretFlagLootItemCondition.CODEC);
         public static final RegistryObject<LootItemConditionType> ENTITY_VARIANT = register("entity_variant", EntityVariantLootItemCondition.CODEC);
+        public static final RegistryObject<LootItemConditionType> FISHING_BIOME = register("fishing_biome", FishingBiomeCondition.CODEC);
         public static final RegistryObject<LootItemConditionType> LOOTING_SCALED_CHANCE = register("looting_scaled_chance", LootingScaledChanceLootItemCondition.CODEC);
 
         private static <T extends LootItemCondition> RegistryObject<LootItemConditionType> register(String name, MapCodec<T> mapCodec) {

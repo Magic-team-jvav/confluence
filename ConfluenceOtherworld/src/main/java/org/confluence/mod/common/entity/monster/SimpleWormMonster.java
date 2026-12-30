@@ -19,6 +19,7 @@ import org.confluence.mod.common.entity.boss.BaseBoss;
 import org.confluence.mod.common.entity.boss.BossOwnedEntity;
 import org.confluence.mod.common.entity.boss.BossOwnerTracker;
 import org.confluence.mod.common.gameevent.SandstormGameEvent;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.MonsterEntities;
 import org.confluence.mod.util.OverworldUtils;
@@ -168,7 +169,7 @@ public class SimpleWormMonster extends BaseWormMonster implements BossOwnedEntit
         return switch (role) {
             case UNDERGROUND -> OverworldUtils.belowSurface(pos.getY());
             case UNDERGROUND_DESERT ->
-                    OverworldUtils.isDesert(level().getBiome(pos)) && (OverworldUtils.belowSurface(pos.getY()) || SandstormGameEvent.INSTANCE.started());
+                    ModDynamicBiomes.DESERT.matches(level(), pos) && (OverworldUtils.belowSurface(pos.getY()) || SandstormGameEvent.INSTANCE.started());
             case CORRUPTION -> isNearCorruption(pos);
             case UNDERWORLD, BONE_SERPENT -> OverworldUtils.inUnderworld(level().dimension(), pos.getY());
             case FLYING -> OverworldUtils.aboveSurface(pos.getY());
@@ -185,9 +186,11 @@ public class SimpleWormMonster extends BaseWormMonster implements BossOwnedEntit
 
     private boolean isCorruptionColumn(BlockPos pos) {
         if (!LibUtils.hasChunkAt(level(), pos)) return false;
-        if (OverworldUtils.isCorruption(level().getBiome(pos))) return true;
+        if (ModDynamicBiomes.CORRUPTION.matches(level(), pos)) {
+            return true;
+        }
         int groundY = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - 1;
-        return pos.getY() > groundY && pos.getY() <= groundY + 16 && OverworldUtils.isCorruption(level().getBiome(new BlockPos(pos.getX(), groundY, pos.getZ())));
+        return pos.getY() > groundY && pos.getY() <= groundY + 16 && ModDynamicBiomes.CORRUPTION.matches(level(), new BlockPos(pos.getX(), groundY, pos.getZ()));
     }
 
     @Override

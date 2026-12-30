@@ -5,14 +5,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.BossEntities;
 import org.confluence.mod.util.ModUtils;
-import org.confluence.mod.util.OverworldUtils;
 
 public class GelatinCrystalItem extends BossSummoningItem {
     public GelatinCrystalItem() {
-        super(player -> OverworldUtils.isHallow(player.level().getBiome(player.blockPosition())), level -> BossEntities.QUEEN_SLIME.get().create(level));
+        super(player -> ModDynamicBiomes.HALLOW.matches(player.level(), player.blockPosition()), level -> BossEntities.QUEEN_SLIME.get().create(level));
     }
 
     @Override

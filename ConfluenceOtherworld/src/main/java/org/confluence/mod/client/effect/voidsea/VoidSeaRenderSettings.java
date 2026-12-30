@@ -158,18 +158,9 @@ public class VoidSeaRenderSettings {
     }
 
     private static int show(CommandSourceStack source) {
-        source.sendSystemMessage(Component.literal("Void sea: layers=" + layerCount
-                + ", tileSize=" + tileSize
-                + ", baseAlpha=" + baseAlpha
-                + ", detailAlpha=" + detailAlpha
-                + ", detailBrightness=" + detailBrightness
-                + ", flowSpeed=" + flowSpeed
-                + ", layerScaleStep=" + layerScaleStep
-                + ", hue=" + hue
-                + ", hueStep=" + hueStep
-                + ", saturation=" + saturation
-                + ", flickerIntensity=" + flickerIntensity
-                + ", flickerSpeed=" + flickerSpeed));
+        source.sendSystemMessage(Component.translatable("commands.confluence.void_sea",
+                layerCount, tileSize, baseAlpha, detailAlpha, detailBrightness, flowSpeed,
+                layerScaleStep, hue, hueStep, saturation, flickerIntensity, flickerSpeed));
         return 1;
     }
 }

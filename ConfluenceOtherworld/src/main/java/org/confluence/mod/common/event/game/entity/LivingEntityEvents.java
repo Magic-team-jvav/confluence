@@ -1,7 +1,6 @@
 package org.confluence.mod.common.event.game.entity;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.eventbus.api.Event;
@@ -559,11 +557,11 @@ public final class LivingEntityEvents {
                 !living.getType().is(ModTags.EntityTypes.DO_NOT_DROPS_EVIL_SOUL) &&
                 (OverworldUtils.inCave(living.getY()) || ModSecretSeeds.DONT_DIG_UP.match(level) || ModSecretSeeds.GET_FIXED_BOI.match(level)) &&
                 living.getRandom().nextFloat() < (LibUtils.isAtLeastExpert(level) ? 0.36F : 0.2F)) {
-            Holder<Biome> biome = level.getBiome(living.blockPosition());
+            var environment = ModDynamicBiomes.sample(level, living.blockPosition());
             ItemStack soul = ItemStack.EMPTY;
-            if (OverworldUtils.isHallow(biome)) {
+            if (environment.is(ModDynamicBiomes.HALLOW)) {
                 soul = MaterialItems.SOUL_OF_LIGHT.toStack();
-            } else if (OverworldUtils.isEvil(biome)) {
+            } else if (environment.isEvil()) {
                 soul = MaterialItems.SOUL_OF_NIGHT.toStack();
             }
             if (!soul.isEmpty()) {
@@ -702,7 +700,10 @@ public final class LivingEntityEvents {
             return;
         }
         if (mob.getType().is(ModTags.EntityTypes.SPAWN_AT_GRAVEYARD)) {
-            if (ModBlockCounters.isGraveyard(event.getLevel(), mob.blockPosition()) && mob.checkSpawnObstruction(event.getLevel())) {
+            if (
+                    ModDynamicBiomes.GRAVEYARD.matches(event.getLevel(), mob.blockPosition())
+                            && mob.checkSpawnObstruction(event.getLevel())
+            ) {
                 event.setResult(PortMobSpawnEvent.PositionCheck.PortResult.SUCCEED.unwrap());
             }
         }
@@ -721,7 +722,7 @@ public final class LivingEntityEvents {
                 && !(event.getResult() == Event.Result.DEFAULT && event.getDefaultResult())) {
             EntityType<?> entityType = event.getEntityType();
             if (entityType.is(ModTags.EntityTypes.SPAWN_AT_GRAVEYARD)) {
-                if (ModBlockCounters.isGraveyard(event.getLevel(), event.getPos())) {
+                if (ModDynamicBiomes.GRAVEYARD.matches(event.getLevel(), event.getPos())) {
                     event.setResult(PortMobSpawnEvent.SpawnPlacementCheck.PortResult.SUCCEED.unwrap());
                 }
             }

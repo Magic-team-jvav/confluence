@@ -25,6 +25,7 @@ import net.minecraft.world.level.material.Fluid;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.api.SecretFlagMatcher;
 import org.confluence.mod.common.data.saved.KillBoard;
+import org.confluence.mod.mixed.IFishingHook;
 import org.confluence.mod.mixed.IMinecraftServer;
 import org.confluence.mod.mixed.IWorldOptions;
 
@@ -182,9 +183,13 @@ public final class AnglerQuestLoader extends SimpleJsonResourceReloadListener {
         }
 
         public boolean matches(FishingHook hook) {
-            var biome = hook.level().getBiome(hook.blockPosition());
-            if (!biomeTags.isEmpty() && biomeTags.stream().noneMatch(biome::is)) return false;
-            if (excludedBiomeTags.stream().anyMatch(biome::is)) return false;
+            var environment = IFishingHook.fishingBiomes(hook);
+            if (!biomeTags.isEmpty() && biomeTags.stream().noneMatch(environment::matches)) {
+                return false;
+            }
+            if (excludedBiomeTags.stream().anyMatch(environment::matches)) {
+                return false;
+            }
             int y = hook.blockPosition().getY();
             if (y < minY || y > maxY) return false;
             return fluid.isEmpty() || hook.getInBlockState().getFluidState().is(fluid.get());

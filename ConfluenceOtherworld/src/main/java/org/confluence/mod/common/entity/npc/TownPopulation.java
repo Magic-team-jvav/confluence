@@ -16,9 +16,8 @@ import org.confluence.mod.common.gameevent.BloodMoonGameEvent;
 import org.confluence.mod.common.gameevent.GameEventSystem;
 import org.confluence.mod.common.gameevent.SlimeRainGameEvent;
 import org.confluence.mod.common.gameevent.SolarEclipseGameEvent;
-import org.confluence.mod.common.init.ModBlockCounters;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModEffects;
-import org.confluence.mod.common.init.ModMiniBiomes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.FunctionalBlocks;
 import org.confluence.mod.common.init.entity.CritterEntities;
@@ -32,8 +31,8 @@ public final class TownPopulation {
     /// 老人、旅商和宠物参与人口统计；骷髅商人、待救援者及死亡实体不计入。
     public static int count(ServerLevel level, BlockPos pos) {
         var nearby = level.getEntitiesOfClass(BaseNPC.class, new AABB(pos).inflate(
-                ModMiniBiomes.TOWN.horizontalRadius(), ModMiniBiomes.TOWN.verticalRadius(),
-                ModMiniBiomes.TOWN.horizontalRadius()), TownPopulation::isResident);
+                ModDynamicBiomes.TOWN.horizontalRadius(), ModDynamicBiomes.TOWN.verticalRadius(),
+                ModDynamicBiomes.TOWN.horizontalRadius()), TownPopulation::isResident);
         if (nearby.size() < 2) return nearby.size();
         var professions = new ReferenceOpenHashSet<EntityType<?>>();
         for (BaseNPC npc : nearby) professions.add(NpcEntities.getProfession(npc.getType()));
@@ -72,7 +71,7 @@ public final class TownPopulation {
         int residents = Math.min(count(level, pos), 3);
         if (residents == 0) return false;
         double chance = enemySpawnChance(residents, OverworldUtils.inUnderworld(level.dimension(), player.getY()),
-                ModBlockCounters.isGraveyard(level, pos), LibUtils.isAtLeastExpert(level));
+                ModDynamicBiomes.GRAVEYARD.matches(level, pos), LibUtils.isAtLeastExpert(level));
         return level.random.nextDouble() >= chance;
     }
 
@@ -92,7 +91,7 @@ public final class TownPopulation {
         int residents = count(level, player.blockPosition());
         if (residents == 0) return 0;
         return critterChance(residents, OverworldUtils.inUnderworld(level.dimension(), player.getY()),
-                ModBlockCounters.isGraveyard(level, player.blockPosition()), LibUtils.isAtLeastExpert(level));
+                ModDynamicBiomes.GRAVEYARD.matches(level, player.blockPosition()), LibUtils.isAtLeastExpert(level));
     }
 
     /// 小动物池的启用概率与敌怪保留概率分别计算，稀有小动物不进入此池。

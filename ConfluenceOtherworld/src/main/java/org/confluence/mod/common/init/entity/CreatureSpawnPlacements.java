@@ -1,5 +1,7 @@
 package org.confluence.mod.common.init.entity;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +23,7 @@ import net.minecraftforge.common.world.BiomeModifier;
 import net.minecraftforge.common.world.ForgeBiomeModifiers;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.holdersets.OrHolderSet;
+import org.confluence.lib.common.worldgen.biome.MiniBiomeType;
 import org.confluence.lib.util.LibDateUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.natural.spreadable.ISpreadable;
@@ -29,11 +32,14 @@ import org.confluence.mod.common.entity.monster.LibrarianSkeleton;
 import org.confluence.mod.common.entity.monster.WaterBoltMimic;
 import org.confluence.mod.common.entity.spawn.SpawnConditions;
 import org.confluence.mod.common.init.ModBiomes;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModStructures;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.block.NatureBlocks;
 import org.confluence.mod.common.init.item.ArmorItems;
 import org.confluence.mod.common.worldgen.secret_seed.Skyblock;
+import org.confluence.mod.util.OverworldUtils;
+import org.jetbrains.annotations.Nullable;
 import org.mesdag.portlib.event.entity.PortRegisterSpawnPlacementsEvent;
 import org.mesdag.portlib.event.level.PortLevelEvent;
 import org.mesdag.portlib.wrapper.common.PortTags;
@@ -51,7 +57,8 @@ public final class CreatureSpawnPlacements {
 
     private final Map<EntityType<?>, Entry> entries = new IdentityHashMap<>();
     private final Map<String, Modifier> modifiers = new LinkedHashMap<>();
-    private final Map<ResourceKey<Biome>, MobSpawnSettings.Builder> biomes = new HashMap<>();
+    private final Map<ResourceKey<Biome>, Map<MobCategory, List<SpawnerData>>> biomes = new Reference2ObjectLinkedOpenHashMap<>();
+    private final Map<MobCategory, Map<MiniBiomeType, List<SpawnerData>>> environments = new EnumMap<>(MobCategory.class);
     private final Map<ResourceKey<Structure>, List<SpawnerData>> structures = new HashMap<>();
     private final Map<String, List<SpawnerData>> pools = new HashMap<>();
 
@@ -84,7 +91,7 @@ public final class CreatureSpawnPlacements {
                 context.ground(Blocks.GRASS_BLOCK)
                         && !context.isBelowSurface()
                         && context.canSeeSky()
-                        && !context.isGraveyard()
+                        && !context.environment(ModDynamicBiomes.GRAVEYARD)
                         && context.checkMobSpawnRules()
         ).when(context ->
                 context.isNight()
@@ -95,7 +102,7 @@ public final class CreatureSpawnPlacements {
                 context.ground(NatureBlocks.HALLOW_GRASS_BLOCK.get())
                         && !context.isBelowSurface()
                         && context.canSeeSky()
-                        && !context.isGraveyard()
+                        && !context.environment(ModDynamicBiomes.GRAVEYARD)
                         && context.checkMobSpawnRules()
         ).when(context ->
                 context.isNight()
@@ -156,7 +163,7 @@ public final class CreatureSpawnPlacements {
         add(CritterEntities.BUTTERFLY, onGroundAfterGeneration(context ->
                 context.isSurface()
                         && context.checkAnimalSpawnRules()
-                        && !context.isGraveyard()
+                        && !context.environment(ModDynamicBiomes.GRAVEYARD)
         ).when(context ->
                 !context.dayCycle(3, 0)
                         && context.isDry()
@@ -166,7 +173,7 @@ public final class CreatureSpawnPlacements {
         add(CritterEntities.STINKBUG, onGroundAfterGeneration(context ->
                 context.isSurface()
                         && context.checkAnimalSpawnRules()
-                        && !context.isGraveyard()
+                        && !context.environment(ModDynamicBiomes.GRAVEYARD)
         ).when(context ->
                 context.dayCycle(3, 0)
                         && context.isDry()
@@ -179,7 +186,7 @@ public final class CreatureSpawnPlacements {
                         && context.checkMobSpawnRules()
         ).modifier("common_overworld", PortTags.Biomes.IS_OVERWORLD, 3, 1, 1));
         add(CritterEntities.FEALING, unrestricted(SpawnConditions::checkMobSpawnRules)
-                .structure(ModStructures.Keys.SHIMMER_LAKE, 30, 1, 2));
+                .structure(ModStructures.Keys.SHIMMER_LAKE, ModDynamicBiomes.SHIMMER, 30, 1, 2));
         add(CritterEntities.HELL_BUTTERFLY, onGroundAfterGeneration(SpawnConditions::checkMobSpawnRules).when(SpawnConditions::isDay)
                 .modifier("common_nether_wastes", PortTags.Biomes.IS_NETHER, 4, 1, 2));
         add(CritterEntities.MAGMA_SNAIL, onGroundAfterGeneration(SpawnConditions::checkMobSpawnRules).when(SpawnConditions::isDay)
@@ -391,7 +398,7 @@ public final class CreatureSpawnPlacements {
                         && context.isNewYear()
         ));
         add(MonsterEntities.GHOST, onGround(context ->
-                context.isGraveyard()
+                context.environment(ModDynamicBiomes.GRAVEYARD)
                         && context.isBelowSpace()
                         && context.checkMonsterSpawnRules()
         ).modifier("common_overworld", PortTags.Biomes.IS_OVERWORLD, 5, 1, 1));
@@ -403,7 +410,7 @@ public final class CreatureSpawnPlacements {
                 context.isCavern()
                         && !context.canSeeSky()
                         && context.checkMonsterSpawnRules()
-        ).structure(ModStructures.Keys.GRANITE_CAVE, 60, 1, 1));
+        ).structure(ModStructures.Keys.GRANITE_CAVE, ModDynamicBiomes.GRANITE_CAVE, 60, 1, 1));
         // TODO 海洋分支的条件概率按 NPC.SpawnNPC 的判定顺序记录，接入时另配生成权重。
         // add(MonsterEntities.SEA_SNAIL, water(context -> context.isSurface() && context.biome(PortTags.Biomes.IS_OCEAN) && context.chance(1, 40) ));
         // add(MonsterEntities.SQUID, water(context -> context.isSurface() && context.biome(PortTags.Biomes.IS_OCEAN) && context.chance(1, 18) ));
@@ -498,7 +505,7 @@ public final class CreatureSpawnPlacements {
                         && !context.canSeeSky()
                         && context.checkMonsterSpawnRules()
                         && context.localLimit(1, 64, 32)
-        ).structure(ModStructures.Keys.GRANITE_CAVE, 30, 1, 1));
+        ).structure(ModStructures.Keys.GRANITE_CAVE, ModDynamicBiomes.GRANITE_CAVE, 30, 1, 1));
         add(MonsterEntities.GIANT_SHELLY, onGround(context ->
                 context.isCavern()
                         && !context.canSeeSky()
@@ -606,11 +613,11 @@ public final class CreatureSpawnPlacements {
                 .modifier("common_forest", ModTags.Biomes.IS_FOREST, 1, 1, 1));
         add(MonsterEntities.THE_GROOM, onGround(context ->
                 ((context.isBloodMoon() && context.isSurface() && context.checkMonsterSpawnRules())
-                        || (context.chance(1, 5) && context.isGraveyard() && context.isBelowSpace() && context.checkMonsterSpawnRules()))
+                        || (context.chance(1, 5) && context.environment(ModDynamicBiomes.GRAVEYARD) && context.isBelowSpace() && context.checkMonsterSpawnRules()))
         ).modifier("common_forest", ModTags.Biomes.IS_FOREST, 2, 1, 1));
         add(MonsterEntities.THE_BRIDE, onGround(context ->
                 ((context.isBloodMoon() && context.isSurface() && context.checkMonsterSpawnRules())
-                        || (context.chance(1, 5) && context.isGraveyard() && context.isBelowSpace() && context.checkMonsterSpawnRules()))
+                        || (context.chance(1, 5) && context.environment(ModDynamicBiomes.GRAVEYARD) && context.isBelowSpace() && context.checkMonsterSpawnRules()))
         ).modifier("common_forest", ModTags.Biomes.IS_FOREST, 2, 1, 1));
         add(MonsterEntities.FLYING_FISH, onGround(context ->
                 context.isSurface()
@@ -1192,7 +1199,7 @@ public final class CreatureSpawnPlacements {
                 context.isCavern()
                         && !context.canSeeSky()
                         && context.checkMonsterSpawnRules()
-        ).structure(ModStructures.Keys.MARBLE_CAVE, 60, 1, 2));
+        ).structure(ModStructures.Keys.MARBLE_CAVE, ModDynamicBiomes.MARBLE_CAVE, 60, 1, 2));
         add(MonsterEntities.ANTLION, onGround(context ->
                 ((context.isBelowSurface() && !context.canSeeSky() && context.isBelowSpace() && context.checkMonsterSpawnRules())
                         || (!context.isBelowSurface()
@@ -1202,9 +1209,8 @@ public final class CreatureSpawnPlacements {
                         && context.checkMonsterSpawnRules()))
         ).modifier("common_desert", List.of(PortTags.Biomes.IS_DESERT, PortTags.Biomes.IS_BADLANDS), 60, 1, 1));
         add(MonsterEntities.DESERT_SPIRIT, onGround(context ->
-                (context.biome(PortTags.Biomes.IS_DESERT) || context.biome(PortTags.Biomes.IS_BADLANDS))
+                context.isUndergroundDesert()
                         && (context.biome(ModTags.Biomes.THE_CRIMSON) || context.biome(ModTags.Biomes.THE_CORRUPTION))
-                        && context.isBelowSurface()
                         && !context.canSeeSky()
                         && context.checkMonsterSpawnRules()
         ).when(SpawnConditions::isHardmode).modifier("common_desert", List.of(PortTags.Biomes.IS_DESERT, PortTags.Biomes.IS_BADLANDS), 60, 1, 2));
@@ -1213,13 +1219,13 @@ public final class CreatureSpawnPlacements {
                         && context.isCavern()
                         && !context.canSeeSky()
                         && context.checkMonsterSpawnRules()
-        ).structure(ModStructures.Keys.SPIDER_NEST, 70, 1, 2));
+        ).structure(ModStructures.Keys.SPIDER_NEST, ModDynamicBiomes.SPIDER_NEST, 70, 1, 2));
         add(MonsterEntities.BLACK_RECLUSE, onGround(context ->
                 context.isCavern()
                         && !context.canSeeSky()
                         && context.checkMonsterSpawnRules()
         ).when(SpawnConditions::isHardmode)
-                .structure(ModStructures.Keys.SPIDER_NEST, 70, 1, 2));
+                .structure(ModStructures.Keys.SPIDER_NEST, ModDynamicBiomes.SPIDER_NEST, 70, 1, 2));
         add(MonsterEntities.RUNE_WIZARD, onGround(context ->
                 context.isCavern()
                         && !context.canSeeSky()
@@ -1677,6 +1683,32 @@ public final class CreatureSpawnPlacements {
                 if (allowed(data, level, pos)) event.addSpawnerData(data);
             }
         }
+        if (
+                level.dimension() != OverworldUtils.dimension()
+                        || event.getMobCategory() != MobCategory.MONSTER && event.getMobCategory() != MobCategory.CREATURE
+        ) {
+            return;
+        }
+        var environment = ModDynamicBiomes.sample(level, pos);
+        for (var entry : biomes.entrySet()) {
+            var candidates = entry.getValue().get(event.getMobCategory());
+            if (
+                    candidates != null && !environment.biome().is(entry.getKey())
+                            && environment.matches(entry.getKey())
+            ) {
+                supplement(event, level, pos, candidates);
+            }
+        }
+        for (Modifier modifier : modifiers.values()) {
+            if (modifier.extendsPool(environment)) {
+                supplement(event, level, pos, modifier.spawns);
+            }
+        }
+        for (var entry : environments.getOrDefault(event.getMobCategory(), Map.of()).entrySet()) {
+            if (environment.is(entry.getKey())) {
+                supplement(event, level, pos, entry.getValue());
+            }
+        }
     }
 
     /// 按玩家位置筛选自定义生成池，实际落点仍需通过放置检查。
@@ -1707,13 +1739,36 @@ public final class CreatureSpawnPlacements {
 
     /// 构建自定义群系的初始生成表。
     public MobSpawnSettings biomeSpawns(ResourceKey<Biome> key) {
-        var builder = biomes.get(key);
-        return builder == null ? MobSpawnSettings.EMPTY : builder.build();
+        var categories = biomes.get(key);
+        if (categories == null) {
+            return MobSpawnSettings.EMPTY;
+        }
+        var builder = new MobSpawnSettings.Builder();
+        categories.forEach((category, candidates) -> candidates.forEach(data -> builder.addSpawn(category, data)));
+        return builder.build();
     }
 
     /// 指定结构的怪物生成覆盖表。
     public List<SpawnerData> structureSpawns(ResourceKey<Structure> key) {
         return structures.getOrDefault(key, List.of());
+    }
+
+    /// 仅补入已有注册的汇流候选。天然群系、空岛或其他重叠环境已经提供的实体不再叠加权重。
+    private void supplement(PortLevelEvent.PotentialSpawns event, ServerLevel level, BlockPos pos, List<SpawnerData> candidates) {
+        candidatesLoop:
+        for (SpawnerData candidate : candidates) {
+            if (candidate.type.getCategory() != event.getMobCategory()) {
+                continue;
+            }
+            for (SpawnerData existing : event.getSpawnerDataList()) {
+                if (existing.type == candidate.type) {
+                    continue candidatesLoop;
+                }
+            }
+            if (allowed(candidate, level, pos)) {
+                event.addSpawnerData(candidate);
+            }
+        }
     }
 
     private boolean allowed(SpawnerData data, ServerLevel level, BlockPos pos) {
@@ -1766,8 +1821,23 @@ public final class CreatureSpawnPlacements {
         }
     }
 
-    private record Modifier(List<TagKey<Biome>> tags, ResourceKey<Biome> biome,
-                            List<SpawnerData> spawns) {}
+    private record Modifier(List<TagKey<Biome>> tags, @Nullable ResourceKey<Biome> biome,
+                            List<SpawnerData> spawns) {
+        private boolean extendsPool(ModDynamicBiomes.Sample environment) {
+            if (biome != null) {
+                return !environment.biome().is(biome) && environment.matches(biome);
+            }
+            for (var tag : tags) {
+                if (environment.biome().is(tag)) {
+                    return false;
+                }
+            }
+            for (var tag : tags) {
+                if (environment.matches(tag)) return true;
+            }
+            return false;
+        }
+    }
 
     /// 同一生物的所有生成来源共用放置条件和抽选条件。
     private final class Builder {
@@ -1834,7 +1904,7 @@ public final class CreatureSpawnPlacements {
         /// @param weight 在同一生成池中参与抽选的相对权重
         /// @param min    每组计划生成数量的下限，含该值
         /// @param max    每组计划生成数量的上限，含该值
-        private Builder modifier(String id, List<TagKey<Biome>> tags, ResourceKey<Biome> biome, int weight, int min, int max) {
+        private Builder modifier(String id, List<TagKey<Biome>> tags, @Nullable ResourceKey<Biome> biome, int weight, int min, int max) {
             sources.add(type -> {
                 Modifier modifier = modifiers.computeIfAbsent(id, key -> new Modifier(tags, biome, new ArrayList<>()));
                 if (!modifier.tags.equals(tags) || modifier.biome != biome)
@@ -1854,7 +1924,9 @@ public final class CreatureSpawnPlacements {
         /// @param min      每组计划生成数量的下限，含该值
         /// @param max      每组计划生成数量的上限，含该值
         private Builder biome(ResourceKey<Biome> biome, MobCategory category, int weight, int min, int max) {
-            sources.add(type -> biomes.computeIfAbsent(biome, key -> new MobSpawnSettings.Builder()).addSpawn(category, new SpawnerData(type, weight, min, max)));
+            sources.add(type -> biomes.computeIfAbsent(biome, key -> new EnumMap<>(MobCategory.class))
+                    .computeIfAbsent(category, key -> new ObjectArrayList<>())
+                    .add(new SpawnerData(type, weight, min, max)));
             return this;
         }
 
@@ -1865,7 +1937,19 @@ public final class CreatureSpawnPlacements {
         /// @param min    每组计划生成数量的下限，含该值
         /// @param max    每组计划生成数量的上限，含该值
         private Builder structure(ResourceKey<Structure> key, int weight, int min, int max) {
-            sources.add(type -> structures.computeIfAbsent(key, ignored -> new ArrayList<>()).add(new SpawnerData(type, weight, min, max)));
+            return structure(key, null, weight, min, max);
+        }
+
+        /// 结构和人工环境复用同一条生成项。未关联环境时只在结构内生成。
+        private Builder structure(ResourceKey<Structure> key, @Nullable MiniBiomeType environment, int weight, int min, int max) {
+            sources.add(type -> {
+                SpawnerData data = new SpawnerData(type, weight, min, max);
+                structures.computeIfAbsent(key, ignored -> new ObjectArrayList<>()).add(data);
+                if (environment != null) {
+                    environments.computeIfAbsent(type.getCategory(), ignored -> new Reference2ObjectLinkedOpenHashMap<>())
+                            .computeIfAbsent(environment, ignored -> new ObjectArrayList<>()).add(data);
+                }
+            });
             return this;
         }
 

@@ -8,6 +8,7 @@ import org.confluence.mod.common.entity.npc.ai.NPCCombatTarget;
 import org.confluence.mod.common.entity.npc.ai.NPCCombatValues;
 import org.confluence.mod.common.entity.projectile.NPCProjectileEffects;
 import org.confluence.mod.common.entity.projectile.NPCWeaponProjectile;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.item.MaterialItems;
 import org.confluence.mod.util.ModUtils;
 import org.confluence.mod.util.OverworldUtils;
@@ -37,7 +38,7 @@ public final class TruffleNPC extends BaseNPC {
     @Override
     protected boolean acceptsHabitat(BlockPos pos) {
         return level().dimension() == OverworldUtils.dimension()
-                && OverworldUtils.inSurface(pos.getY()) && OverworldUtils.isMushroom(level().getBiome(pos));
+                && OverworldUtils.inSurface(pos.getY()) && ModDynamicBiomes.GLOWING_MUSHROOM.matches(level(), pos);
     }
 
     /// @param count  每轮孢子数量

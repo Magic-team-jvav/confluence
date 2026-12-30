@@ -22,6 +22,7 @@ import org.confluence.mod.Confluence;
 import org.confluence.mod.api.event.client.BiomeSkyEffectRegisterEvent;
 import org.confluence.mod.client.effect.SharedMeshes;
 import org.confluence.mod.common.init.ModBiomes;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
@@ -66,12 +67,19 @@ public final class ClientBiomeEffectSystem {
 
         updateBlend();
 
-        Holder<Biome> biome = level.getBiome(player.blockPosition());
-        if (level.getGameTime() % 20 == 0) {
-            applyDesired(resolve(biome));
+        if (level.getGameTime() % 20 != 0) return;
+        var sample = ModDynamicBiomes.sample(level, player.blockPosition());
+        BiomeSkyEffect effect = resolve(sample.biome());
+        if (effect == null && sample.is(ModDynamicBiomes.HALLOW)) {
+            effect = EFFECTS.get(ModBiomes.THE_HALLOW.location());
         }
+        applyDesired(effect);
 
-        if (level.getGameTime() % 60 == 0 && OverworldUtils.inSurface(player.getY()) && OverworldUtils.isHallow(biome)) {
+        if (
+                level.getGameTime() % 60 == 0
+                        && OverworldUtils.inSurface(player.getY())
+                        && sample.is(ModDynamicBiomes.HALLOW)
+        ) {
             int px = player.getBlockX() >> 3 << 3;
             int pz = player.getBlockZ() >> 3 << 3;
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();

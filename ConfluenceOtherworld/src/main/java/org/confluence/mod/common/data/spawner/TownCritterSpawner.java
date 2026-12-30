@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.confluence.lib.util.NaturalSpawnerUtils;
 import org.confluence.mod.common.entity.npc.TownPopulation;
-import org.confluence.mod.common.init.ModMiniBiomes;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.common.init.ModTags;
 import org.confluence.mod.common.init.entity.CritterEntities;
 import org.confluence.mod.common.init.entity.DevelopmentSpawnPolicy;
@@ -49,8 +49,8 @@ public final class TownCritterSpawner implements CustomSpawner {
             double capFactor = OverworldUtils.inUnderworld(level.dimension(), player.getY()) ? 0.5 : 0.6;
             int baseCap = (int) (MobCategory.CREATURE.getMaxInstancesPerChunk() * capFactor);
             int cap = data.getCount(baseCap);
-            AABB area = new AABB(player.blockPosition()).inflate(ModMiniBiomes.TOWN.horizontalRadius(),
-                    ModMiniBiomes.TOWN.verticalRadius(), ModMiniBiomes.TOWN.horizontalRadius());
+            AABB area = new AABB(player.blockPosition()).inflate(ModDynamicBiomes.TOWN.horizontalRadius(),
+                    ModDynamicBiomes.TOWN.verticalRadius(), ModDynamicBiomes.TOWN.horizontalRadius());
             long nearby = level.getEntitiesOfClass(Mob.class, area, mob -> mob.isAlive()
                     && mob.getType().is(ModTags.EntityTypes.TOWN_CRITTERS)).size();
             // 成功生成才占用剩余名额，每个候选点仍走原有的群系与放置检查。

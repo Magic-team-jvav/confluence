@@ -7,7 +7,7 @@ import org.confluence.mod.client.ModClientConfigs;
 import org.confluence.mod.client.effect.sound.BlizzardAmbientSound;
 import org.confluence.mod.client.gameevent.ClientGameEventSystem;
 import org.confluence.mod.common.gameevent.BlizzardGameEvent;
-import org.confluence.mod.util.OverworldUtils;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 
 /// 暴风雪的环境风声。
 ///
@@ -59,7 +59,7 @@ public final class BlizzardAmbienceHandler {
         if (!(player.level() instanceof ClientLevel level)) return false;
         if (!level.isRaining()) return false;
         if (!ClientGameEventSystem.isEventStarted(BlizzardGameEvent.KEY)) return false;
-        return OverworldUtils.isSnowy(level.getBiome(player.blockPosition()));
+        return ModDynamicBiomes.SNOW.matches(level, player.blockPosition());
     }
 
     private BlizzardAmbienceHandler() {}

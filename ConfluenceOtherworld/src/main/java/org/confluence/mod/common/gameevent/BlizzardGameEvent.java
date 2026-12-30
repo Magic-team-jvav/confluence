@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.ModCommonConfigs;
+import org.confluence.mod.common.init.ModDynamicBiomes;
 import org.confluence.mod.util.OverworldUtils;
 
 /// 暴风雪。
@@ -53,7 +54,9 @@ public enum BlizzardGameEvent implements GameEvent, WindPushedEvent {
 
     private boolean anyPlayerInSnowyBiome() {
         for (ServerPlayer player : level.players()) {
-            if (OverworldUtils.isSnowy(level.getBiome(player.blockPosition()))) return true;
+            if (ModDynamicBiomes.SNOW.matches(level, player.blockPosition())) {
+                return true;
+            }
         }
         return false;
     }
@@ -115,7 +118,7 @@ public enum BlizzardGameEvent implements GameEvent, WindPushedEvent {
 
     @Override
     public boolean inWindZone(Level level, BlockPos pos) {
-        return OverworldUtils.isSnowy(level.getBiome(pos)) && level.canSeeSky(pos);
+        return ModDynamicBiomes.SNOW.matches(level, pos) && level.canSeeSky(pos);
     }
 
     @Override

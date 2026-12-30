@@ -348,8 +348,13 @@ public final class LivingEntityEvents {
             LivingEntity retaliateAgainst = EnemyTargeting.attacker(damageSource);
             if (EnemyTargeting.allowsTarget(mob, retaliateAgainst)) {
                 mob.setLastHurtByMob(retaliateAgainst);
-                if (EnemyTargeting.applies(mob))
-                    mob.setTarget(mob instanceof BaseMonster ? retaliateAgainst : EnemyTargeting.select(mob, retaliateAgainst));
+                if (EnemyTargeting.applies(mob)) {
+                    if (mob instanceof BaseMonster monster) {
+                        monster.retaliate(retaliateAgainst);
+                    } else {
+                        mob.setTarget(EnemyTargeting.select(mob, retaliateAgainst));
+                    }
+                }
                 if (mob instanceof BossOwnedEntity dependent && dependent.getBossOwner() != null)
                     dependent.getBossOwner().onEncounterHurt(damageSource);
             }

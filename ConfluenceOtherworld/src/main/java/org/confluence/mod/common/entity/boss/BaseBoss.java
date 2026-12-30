@@ -1,5 +1,7 @@
 package org.confluence.mod.common.entity.boss;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -81,7 +83,7 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
     private @Nullable LivingEntity retaliationTarget;
     private @Nullable BaseBoss retaliationOwner;
     /// 本次遭遇中曾成为目标或直接攻击过 Boss 的玩家；仅存 UUID，避免跨卸载强引用。
-    private final Set<UUID> combatParticipantIds = new LinkedHashSet<>();
+    private Set<UUID> combatParticipantIds = new ObjectLinkedOpenHashSet<>();
     /// 已在机械三王同时存活期间共同参与三场遭遇的玩家。
     private final Set<UUID> mechanicalMayhemParticipantIds = new LinkedHashSet<>();
     /// 保证同一场遭遇的掉落、击败记录与成就只进入一次结算流程。
@@ -717,6 +719,12 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         stopDisengageRetreat();
     }
 
+    /// 同一场战斗的分裂实体共用参战名单。加入时合并已保存的 UUID，不复制目标和仇恨状态。
+    protected final void shareCombatParticipants(Set<UUID> participants) {
+        participants.addAll(combatParticipantIds);
+        this.combatParticipantIds = participants;
+    }
+
     /// 返回当前参战名单的不可变快照，包括已离线的玩家。
     public final Set<UUID> combatParticipantIdsSnapshot() {
         return Set.copyOf(combatParticipantIds);
@@ -754,34 +762,21 @@ public abstract class BaseBoss extends BaseMonster implements Boss {
         return mechanicalMayhemParticipantIds.contains(playerId);
     }
 
-    /// 取得本场遭遇当前仍在线的参战玩家快照。
-    ///
-    /// 返回值按照首次登记顺序生成且不可修改。玩家死亡、切换游戏模式或离开战斗半径不会
-    /// 抹掉已经发生的参战事实；已经离线、离开 Boss 所在维度或从未登记过的玩家不会进入本次
-    /// 即时结算。调用方必须保存本次返回值完成整轮结算，不能在发放过程中反复读取。
+    /// 仅遍历本场参战名单，通过服务端 UUID 索引取得仍在线的玩家，兼容复活和跨维度。
     public final List<ServerPlayer> getOnlineCombatParticipants() {
-        if (!(level() instanceof ServerLevel serverLevel)) {
-            return List.of();
+        if (!(level() instanceof ServerLevel serverLevel)) return List.of();
+        var players = serverLevel.getServer().getPlayerList();
+        List<ServerPlayer> participants = new ObjectArrayList<>(combatParticipantIds.size());
+        for (UUID participantId : combatParticipantIds) {
+            ServerPlayer player = players.getPlayer(participantId);
+            if (player != null) participants.add(player);
         }
-        return resolveOnlineCombatParticipants(serverLevel.players());
+        return List.copyOf(participants);
     }
 
     /// 默认在本体处掉落；大型场地 Boss 可选择参战玩家能够拾取的位置。
     public Vec3 getRewardPosition(ServerPlayer player) {
         return position();
-    }
-
-    private List<ServerPlayer> resolveOnlineCombatParticipants(List<ServerPlayer> onlinePlayers) {
-        List<ServerPlayer> participants = new ArrayList<>(combatParticipantIds.size());
-        for (UUID participantId : combatParticipantIds) {
-            for (ServerPlayer player : onlinePlayers) {
-                if (player.getUUID().equals(participantId)) {
-                    participants.add(player);
-                    break;
-                }
-            }
-        }
-        return participants;
     }
 
     /// 尝试取得本场遭遇的死亡结算权。

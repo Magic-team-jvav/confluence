@@ -6,7 +6,10 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
@@ -35,6 +38,11 @@ public final class Nymph extends BaseMonster {
     public Nymph(EntityType<? extends Nymph> type, Level level) {
         super(type, level);
         xpReward = 20;
+    }
+
+    @Override
+    protected boolean pursuesDistantAttacker() {
+        return true;
     }
 
     @Override
@@ -109,8 +117,6 @@ public final class Nymph extends BaseMonster {
         boolean damaged = super.hurt(source, amount);
         if (damaged && !level().isClientSide) {
             setTriggered(true);
-            Entity attacker = source.getEntity();
-            if (attacker instanceof LivingEntity living && canAttack(living)) setTarget(living);
         }
         return damaged;
     }

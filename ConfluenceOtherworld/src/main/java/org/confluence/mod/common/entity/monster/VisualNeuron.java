@@ -46,7 +46,7 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
     private static final String HOME_OFFSET_Z_TAG = "HomeOffsetZ";
     // 攻击与归位加速度、速度上限的单位均为方块/tick；归位用十 tick 渐进恢复。
     private static final double ATTACK_ACCELERATION = 0.16;
-    private static final double RETURN_ACCELERATION = 0.5 / 10.0;
+    private static final double RETURN_STEERING = 0.25;
     // 回到距编队点 2 方块内视为就位；偏航超过 45° 时先转向再发起下一轮攻击。
     private static final double READY_DISTANCE_SQR = 4.0;
     private static final double TURN_BACK_ANGLE = Math.PI / 4.0;
@@ -249,21 +249,25 @@ public class VisualNeuron extends BaseFlyingMonster implements BossOwnedEntity {
         }
 
         Vec3 toHome = homePosition.subtract(position());
-        if (toHome.lengthSqr() <= READY_DISTANCE_SQR) {
+        // 编队点会随本体旋转和传送。回到编队内部即可再次出击，等待齐射时仍飞向自己的位置。
+        if (
+                toHome.lengthSqr() <= READY_DISTANCE_SQR
+                        || homeOffset != null && distanceToSqr(owner) <= homeOffset.lengthSqr()
+        ) {
             ready = true;
         }
-        if (toHome.lengthSqr() > 1.0E-6) {
-            Vec3 velocity = getDeltaMovement().scale(0.9D).add(toHome.normalize().scale(RETURN_ACCELERATION));
-            if (velocity.lengthSqr() > balance.maxReturnSpeed() * balance.maxReturnSpeed()) {
-                velocity = velocity.normalize().scale(balance.maxReturnSpeed());
-            }
-            setDeltaMovement(velocity);
+
+        Vec3 desired = toHome.scale(RETURN_STEERING);
+        if (desired.lengthSqr() > balance.maxReturnSpeed() * balance.maxReturnSpeed()) {
+            desired = desired.normalize().scale(balance.maxReturnSpeed());
         }
-        LivingEntity target = getTarget();
-        if (target != null && target.isAlive()) {
-            faceCombatPosition(target.getEyePosition(), 30.0F, 30.0F);
-        } else {
-            faceCombatPosition(position().scale(2.0).subtract(owner.position()), 30.0F, 30.0F);
+        Vec3 velocity = getDeltaMovement().lerp(desired, RETURN_STEERING);
+        if (velocity.lengthSqr() > balance.maxReturnSpeed() * balance.maxReturnSpeed()) {
+            velocity = velocity.normalize().scale(balance.maxReturnSpeed());
+        }
+        setDeltaMovement(velocity);
+        if (velocity.lengthSqr() > 1.0E-4) {
+            faceCombatMovement(30.0F, 30.0F);
         }
     }
 

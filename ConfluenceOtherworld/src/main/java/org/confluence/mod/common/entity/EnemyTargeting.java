@@ -98,11 +98,17 @@ public final class EnemyTargeting {
     }
 
     public static boolean valid(Mob mob, @Nullable LivingEntity target) {
-        if (target == null || target == mob || target.level() != mob.level() || !target.isAlive() || target.isRemoved() || !allowsTarget(mob, target) || !mob.canAttack(target) && !(target instanceof Player player && isDeveloperTarget(mob, player)))
+        return valid(mob, target, mob.getAttributeValue(Attributes.FOLLOW_RANGE));
+    }
+
+    public static boolean valid(Mob mob, @Nullable LivingEntity target, double range) {
+        if (target == null || !allowsTarget(mob, target)) return false;
+        if (
+                !mob.canAttack(target)
+                        && !(target instanceof Player player && isDeveloperTarget(mob, player))
+        ) {
             return false;
-        if (target instanceof Player player && ((player.isCreative() && !isDeveloperTarget(mob, player)) || player.isSpectator()))
-            return false;
-        double range = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+        }
         return mob.distanceToSqr(target) <= range * range;
     }
 }

@@ -47,6 +47,11 @@ public class BaseMimic extends BaseMonster {
     }
 
     @Override
+    protected boolean pursuesDistantAttacker() {
+        return true;
+    }
+
+    @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(DATA_POSE, (byte) MimicPose.CLOSED.ordinal());
@@ -252,18 +257,10 @@ public class BaseMimic extends BaseMonster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (action == 7 && onGround() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+        if (action == 7 && onGround() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
-        boolean damaged = super.hurt(source, amount);
-        if (damaged && !level().isClientSide && getTarget() == null) {
-            if (source.getEntity() instanceof LivingEntity attacker && canAttack(attacker)) {
-                setTarget(attacker);
-            } else {
-                LivingEntity nearest = level().getNearestPlayer(this, 16.0);
-                if (nearest != null && canAttack(nearest)) setTarget(nearest);
-            }
         }
-        return damaged;
+        return super.hurt(source, amount);
     }
 
     /// 困难模式拟态怪闭合时免疫伤害；专家及大师模式还会反射可反射的投射物。

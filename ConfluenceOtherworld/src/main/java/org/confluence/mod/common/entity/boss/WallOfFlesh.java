@@ -172,8 +172,12 @@ public class WallOfFlesh extends BaseBoss implements IEntityAdditionalSpawnData 
         Entity anchor = source.getEntity();
         if (anchor == null) anchor = getTarget();
         if (anchor == null) {
-            List<ServerPlayer> participants = getOnlineCombatParticipants();
-            if (!participants.isEmpty()) anchor = participants.get(0);
+            for (ServerPlayer participant : getOnlineCombatParticipants()) {
+                if (participant.level() == level()) {
+                    anchor = participant;
+                    break;
+                }
+            }
         }
         if (anchor == null) return position();
         Vec3 nearest = null;
@@ -201,7 +205,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityAdditionalSpawnData 
                 KillBoard.INSTANCE.defeat(getType());
                 for (var player : getOnlineCombatParticipants()) {
                     TreasureBagItemEntity bag = TreasureBagItem.createItemEntity(this, player);
-                    if (bag != null) {
+                    if (bag != null && player.level() == serverLevel && player.isAlive()) {
                         Vec3 start = player.getEyePosition();
                         Vec3 delta = bag.position().subtract(start);
                         Vec3 axis = delta.normalize();

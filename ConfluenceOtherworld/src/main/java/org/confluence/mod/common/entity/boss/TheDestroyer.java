@@ -1327,6 +1327,8 @@ public class TheDestroyer extends MechanicalBoss {
         Entity hit = getDamageFeedbackTarget();
         if (hit != this) return hit.getBoundingBox().getCenter();
 
+        if (player.level() != level()) return getBoundingBox().getCenter();
+
         // 持续伤害等来源没有命中体节，按参战者所在的一段虫身结算。
         Entity nearest = this;
         for (int i = 1; i < SEGMENT_COUNT; i++) {

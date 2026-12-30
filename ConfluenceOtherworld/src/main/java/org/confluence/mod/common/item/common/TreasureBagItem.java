@@ -91,18 +91,22 @@ public class TreasureBagItem extends CustomRarityItem {
 
     protected void collectItems(ServerLevel serverLevel, Player player, ItemStack itemStack, ObjectArrayList<ItemStack> items) {}
 
-
+    /// 归属按玩家 UUID 判定，掉落位置始终在战斗维度。没有对应宝藏袋或生成失败时返回 null。
     public static @Nullable TreasureBagItemEntity createItemEntity(LivingEntity living, ServerPlayer owner) {
-        ItemStack itemStack = TreasureBagDrop.getTreasureBag(living);
-        if (itemStack != null) {
-            Vec3 position = living instanceof BaseBoss boss ? boss.getRewardPosition(owner) : living.position();
-            ServerLevel level = owner.serverLevel();
-            TreasureBagItemEntity bag = new TreasureBagItemEntity(level, position, itemStack, owner);
-            if (level.isOutsideBuildHeight(bag.blockPosition()) || !LibUtils.hasChunkAt(level, bag.blockPosition()) || level.getBlockCollisions(bag, bag.getBoundingBox()).iterator().hasNext()) {
-                bag.setPos(owner.position());
-            }
-            if (level.addFreshEntity(bag)) return bag;
+        if (!(living.level() instanceof ServerLevel level)) return null;
+        ItemStack stack = TreasureBagDrop.getTreasureBag(living);
+        if (stack == null) return null;
+
+        Vec3 position = living instanceof BaseBoss boss ? boss.getRewardPosition(owner) : living.position();
+        TreasureBagItemEntity bag = new TreasureBagItemEntity(level, position, stack, owner);
+        if (
+                level.isOutsideBuildHeight(bag.blockPosition())
+                        || !LibUtils.hasChunkAt(level, bag.blockPosition())
+                        || level.getBlockCollisions(bag, bag.getBoundingBox()).iterator().hasNext()
+        ) {
+            // 跨维度复活后，玩家坐标不再对应战场位置。
+            bag.setPos(owner.level() == level ? owner.position() : living.position());
         }
-        return null;
+        return level.addFreshEntity(bag) ? bag : null;
     }
 }

@@ -40,6 +40,11 @@ public final class WaterBoltMimic extends BaseFlyingMonster {
     }
 
     @Override
+    protected boolean pursuesDistantAttacker() {
+        return true;
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(AWAKE, false);

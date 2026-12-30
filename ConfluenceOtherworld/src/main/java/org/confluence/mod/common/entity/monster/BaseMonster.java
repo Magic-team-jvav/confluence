@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -48,6 +49,7 @@ import org.confluence.mod.common.entity.monster.difficulty.CreatureDifficultySca
 import org.confluence.mod.common.init.ModDataMaps;
 import org.confluence.mod.common.init.ModSoundEvents;
 import org.confluence.mod.common.init.entity.ModEntities;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -67,6 +69,7 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
     private boolean behaviorTreeRegistered;
     private BTRoot behaviorTree;
     private NearestAttackableTargetGoal<Player> playerTargetGoal;
+    private @Nullable RetaliationGoal retaliationGoal;
     private int contactAttackTicks = 20;
     private boolean performingContactAttack;
     private int contactTeleportTick = Integer.MIN_VALUE;
@@ -237,7 +240,12 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
                 }
             });
         }
-        this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
+        if (pursuesDistantAttacker()) {
+            this.retaliationGoal = new RetaliationGoal();
+            targetSelector.addGoal(0, retaliationGoal);
+        } else {
+            targetSelector.addGoal(2, new HurtByTargetGoal(this));
+        }
         configurePlayerTargetLineOfSight(mustSeePlayerTarget());
     }
 
@@ -253,16 +261,16 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
         return false;
     }
 
-    private static final class PlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
-        private PlayerTargetGoal(BaseMonster monster, boolean mustSee) {
-            super(monster, Player.class, mustSee, monster::canTargetPlayer);
-            if (!mustSee && monster.canSensePlayersThroughBlocks())
-                targetConditions.ignoreLineOfSight();
-        }
-    }
-
     protected boolean canTargetPlayer(LivingEntity target) {
         return true;
+    }
+
+    public final void retaliate(LivingEntity attacker) {
+        if (retaliationGoal != null && canAttack(attacker)) {
+            retaliationGoal.target = attacker;
+            retaliationGoal.range = distanceTo(attacker) + 2.0;
+        }
+        setTarget(attacker);
     }
 
     /// 共用目标仲裁保留物种的视线、环境限制；被玩家攻击时允许反击该玩家。
@@ -272,7 +280,7 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
 
     /// 在自己的实体基类仲裁目标，不修改原版 Mob；Boss 保留专用遭遇规则。
     @Override
-    public void setTarget(LivingEntity target) {
+    public void setTarget(@Nullable LivingEntity target) {
         // 仆从的 AI 和受击反击都沿用本体目标，本体停战时也不会自行寻找玩家。
         if (!level().isClientSide && this instanceof BossOwnedEntity dependent) {
             BaseBoss owner = dependent.getBossOwner();
@@ -281,7 +289,12 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
                 return;
             }
         }
-        super.setTarget(target != null && usesSharedTargeting() && EnemyTargeting.applies(this) ? EnemyTargeting.select(this, target) : target);
+        super.setTarget(target != null && usesSharedTargeting() && EnemyTargeting.applies(this) ? selectCombatTarget(target) : target);
+    }
+
+    /// 伏击型敌怪受击后可以越过平时的感知范围追击伤害来源。
+    protected boolean pursuesDistantAttacker() {
+        return false;
     }
 
     protected boolean mustSeePlayerTarget() {
@@ -369,7 +382,7 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
         }
         if (!level().isClientSide) clearInvalidCombatTarget();
         if (getTarget() != null && usesSharedTargeting() && EnemyTargeting.applies(this)) {
-            LivingEntity selected = EnemyTargeting.select(this, getTarget());
+            LivingEntity selected = selectCombatTarget(getTarget());
             if (selected != getTarget()) super.setTarget(selected);
         }
         super.tick();
@@ -620,4 +633,63 @@ public abstract class BaseMonster extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
+
+    private @Nullable LivingEntity selectCombatTarget(LivingEntity proposed) {
+        if (retaliationGoal != null && retaliationGoal.canUse()) {
+            return retaliationGoal.target;
+        }
+        return EnemyTargeting.select(this, proposed);
+    }
+
+    private static final class PlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
+        private PlayerTargetGoal(BaseMonster monster, boolean mustSee) {
+            super(monster, Player.class, mustSee, monster::canTargetPlayer);
+            if (!mustSee && monster.canSensePlayersThroughBlocks()) {
+                targetConditions.ignoreLineOfSight();
+            }
+        }
+    }
+
+    /// 只扩展本次反击目标的追击距离，主动搜索仍使用原属性。
+    private final class RetaliationGoal extends TargetGoal {
+        private @Nullable LivingEntity target;
+        private double range;
+
+        private RetaliationGoal() {
+            super(BaseMonster.this, BaseMonster.this.mustSeePlayerTarget());
+            setFlags(EnumSet.of(Flag.TARGET));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (target == null || !EnemyTargeting.valid(mob, target, getFollowDistance())) {
+                this.target = null;
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            mob.setTarget(target);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return mob.getTarget() == target && canUse() && super.canContinueToUse();
+        }
+
+        @Override
+        public void stop() {
+            this.target = null;
+            this.range = 0;
+            super.stop();
+        }
+
+        @Override
+        protected double getFollowDistance() {
+            return Math.max(range, super.getFollowDistance());
+        }
+    }
 }

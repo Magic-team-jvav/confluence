@@ -1,5 +1,6 @@
 package org.confluence.mod.common.entity.boss;
 
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -577,6 +578,7 @@ public class EaterOfWorlds extends BaseWormBoss {
     private void registerEncounterHead() {
         if (!(level() instanceof ServerLevel serverLevel) || getEncounterUUID() == null) return;
         EncounterState state = encounterState(serverLevel, getEncounterUUID());
+        shareCombatParticipants(state.participants);
         state.headIds.add(getUUID());
         EaterOfWorlds currentPrimary = resolveLoadedHead(serverLevel, state.primaryHeadId, getEncounterUUID());
         if (isMainBody()) {
@@ -598,13 +600,15 @@ public class EaterOfWorlds extends BaseWormBoss {
         state.headIds.remove(getUUID());
         if (getUUID().equals(state.primaryHeadId)) state.primaryHeadId = null;
         if (state.primaryHeadId == null) {
-            for (UUID candidateId : state.headIds) {
+            var iterator = state.headIds.iterator();
+            while (iterator.hasNext()) {
+                UUID candidateId = iterator.next();
                 EaterOfWorlds candidate = resolveLoadedHead(serverLevel, candidateId, getEncounterUUID());
                 if (candidate != null) {
                     candidate.setPrimaryHead(true);
                     break;
                 }
-                state.headIds.remove(candidateId);
+                iterator.remove();
             }
         }
         if (state.headIds.isEmpty()) levelStates.remove(getEncounterUUID());
@@ -1020,6 +1024,7 @@ public class EaterOfWorlds extends BaseWormBoss {
 
     private static final class EncounterState {
         private final LinkedHashSet<UUID> headIds = new LinkedHashSet<>();
+        private final Set<UUID> participants = new ObjectLinkedOpenHashSet<>();
         private @Nullable UUID primaryHeadId;
         private @Nullable UUID targetId;
     }

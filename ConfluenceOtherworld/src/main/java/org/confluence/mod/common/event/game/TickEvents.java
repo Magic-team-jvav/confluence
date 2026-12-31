@@ -9,6 +9,7 @@ import org.confluence.lib.util.LibDateUtils;
 import org.confluence.lib.util.TaskScheduler;
 import org.confluence.mod.common.attachment.*;
 import org.confluence.mod.common.block.functional.network.PathService;
+import org.confluence.mod.common.command.EnvironmentDebug;
 import org.confluence.mod.common.data.saved.EnvironmentalMachines;
 import org.confluence.mod.common.data.saved.HardmodeConvertor;
 import org.confluence.mod.common.data.saved.MeteoriteTracker;
@@ -158,6 +159,7 @@ public final class TickEvents {
     private static void serverTick$Post(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         PathService.INSTANCE.pathFindingTick();
+        EnvironmentDebug.tick();
         WhipSession.handle();
     }
 }

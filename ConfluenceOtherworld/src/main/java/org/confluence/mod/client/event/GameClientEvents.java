@@ -7,8 +7,6 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import org.confluence.mod.client.summoner.renderer.projectile.ZenithDropletPass;
-import org.confluence.mod.client.summoner.renderer.projectile.ZenithEffectPass;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -90,6 +88,8 @@ import org.confluence.mod.client.summoner.AfterimageManager;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
 import org.confluence.mod.client.summoner.RenderUtil;
 import org.confluence.mod.client.summoner.WholeModelTransparency;
+import org.confluence.mod.client.summoner.renderer.projectile.ZenithDropletPass;
+import org.confluence.mod.client.summoner.renderer.projectile.ZenithEffectPass;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.component.ValueComponent;
@@ -254,6 +254,7 @@ public final class GameClientEvents {
     @PortSubscribeEvent
     private static void level$Unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
+        EnvironmentDebugRenderer.clear();
         silverfishForm = null;
         ZenithDropletPass.close();
         ClientUtils.clearClientWorldReferences();
@@ -460,6 +461,7 @@ public final class GameClientEvents {
                 bufferSource.endBatch();
             }
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            EnvironmentDebugRenderer.render(event);
             SpelunkerHelper.renderLevel(event);
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             float partialTick = event.getPartialTick();

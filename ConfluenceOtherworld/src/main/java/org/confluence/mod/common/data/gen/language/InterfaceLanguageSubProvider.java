@@ -90,6 +90,7 @@ public final class InterfaceLanguageSubProvider {
         language.add("commands.confluence.wind.debug", "Speed %s m/s, instant %s m/s, tier %s, blend %s", "风速 %s 米/秒，瞬时风速 %s 米/秒，风力 %s，混合系数 %s");
         language.add("commands.confluence.wind.angles", "Global %s°, local %s°, difference %s°, cell (%s, %s)", "全局风向 %s°，局部风向 %s°，偏差 %s°，网格（%s，%s）");
         language.add("commands.confluence.wind.exposure", "Exposure %s, windy day %s", "暴露度 %s，大风天 %s");
+        language.add("commands.confluence.environment.off", "Environment overlay disabled", "已关闭环境范围显示");
         language.add("config.jade.plugin_confluence.jade_network_component", "Mechanical Info", "机械信息");
         language.add("config.jade.plugin_confluence.jade_ponder_component", "Ponder Info", "思索信息");
         language.add("config.jade.plugin_confluence.jade_tombstone_info", "Tombstone Info", "墓石信息");

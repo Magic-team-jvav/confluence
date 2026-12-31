@@ -411,10 +411,11 @@ public final class ModDynamicBiomes {
 
     public record Influence(int corruption, int crimson, int hallow) {}
 
-    public static final class Sample extends MiniBiome.Query {
+    public static class Sample extends MiniBiome.Query {
         private @Nullable Influence infection;
 
-        private Sample(LevelReader level, BlockPos pos, @Nullable Holder<Biome> biome) {
+        /// 子类可复用环境判定并提供批量窗口统计，biome 为空时按位置延迟读取。
+        protected Sample(LevelReader level, BlockPos pos, @Nullable Holder<Biome> biome) {
             super(level, pos, biome);
         }
 

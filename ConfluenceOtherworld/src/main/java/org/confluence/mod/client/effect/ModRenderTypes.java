@@ -19,6 +19,16 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class ModRenderTypes extends RenderStateShard {
+    public static final RenderType ENVIRONMENT_FACES = RenderType.create(
+            "confluence_environment_faces", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+            RenderType.CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(NO_TRANSPARENCY)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST).setWriteMaskState(COLOR_DEPTH_WRITE).setCullState(NO_CULL).createCompositeState(false)
+    );
+    public static final RenderType ENVIRONMENT_LINES = RenderType.create(
+            "confluence_environment_lines", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.DEBUG_LINES, 1536, false, false,
+            RenderType.CompositeState.builder().setShaderState(POSITION_COLOR_SHADER)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false)
+    );
     public static final RenderType HOUSE_QUERY_LINES = RenderType.create("confluence_house_query_lines",
             DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 1536, false, false,
             RenderType.CompositeState.builder()

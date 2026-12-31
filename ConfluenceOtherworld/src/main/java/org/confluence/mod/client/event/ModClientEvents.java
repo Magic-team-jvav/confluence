@@ -1,7 +1,5 @@
 package org.confluence.mod.client.event;
 
-import org.confluence.mod.client.summoner.renderer.projectile.ZenithDropletPass;
-import org.confluence.mod.client.summoner.LyraRenderTypes;
 import com.cooobird.datatip.internal.variable.VariableRegistry;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Streams;
@@ -111,6 +109,7 @@ import org.confluence.mod.client.renderer.item.*;
 import org.confluence.mod.client.renderer.tooltip.AltImageTooltip;
 import org.confluence.mod.client.renderer.tooltip.ClientRepeaterContentsTooltip;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
+import org.confluence.mod.client.summoner.LyraRenderTypes;
 import org.confluence.mod.client.summoner.WholeModelTransparency;
 import org.confluence.mod.client.summoner.renderer.layer.BirdNestLayer;
 import org.confluence.mod.client.summoner.renderer.minion.*;
@@ -372,7 +371,6 @@ public final class ModClientEvents {
     @PortSubscribeEvent
     @SuppressWarnings("all")
     private static void entityRenderers$RegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EMPTY_ENTITY.get(), EmptyEntityRenderer::new); // 牢枕专用
         event.registerEntityRenderer(SEABED_WATER_COLUMN.get(), InvisibleEntityRenderer::new); // 海床崩裂者水柱
         event.registerEntityRenderer(OPAL_STAFF_PROJECTILE.get(), InvisibleEntityRenderer::new); // 欧泊法杖洪流弹幕
         event.registerEntityRenderer(ICHOR_STREAM.get(), InvisibleEntityRenderer::new); // 舌锋剑灵液流

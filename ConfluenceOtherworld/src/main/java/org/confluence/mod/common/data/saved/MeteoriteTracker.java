@@ -141,17 +141,15 @@ public enum MeteoriteTracker implements IGlobalData {
         this.shouldGenerate = true;
         this.location = landingPos;
         this.tickUntilLanding = landingTime;
-        markUnavailable(NPCSpawner.Region.convertChunk2Region(ChunkPos.asLong(x, z)));
+        markUnavailable(NPCSpawner.Region.convertChunk2Region(x, z));
         MeteoriteLocationPacketS2C.sendToAll(location, landingTime);
     }
 
     private boolean isUnAvailableChunk(ChunkMap chunkMap, int x, int z) {
-        long chunk = ChunkPos.asLong(x, z);
-        long region = NPCSpawner.Region.convertChunk2Region(chunk);
-        if (unavailableRegions.contains(region)) {
+        if (unavailableRegions.contains(NPCSpawner.Region.convertChunk2Region(x, z))) {
             return true;
         }
-        ChunkHolder chunkHolder = chunkMap.getVisibleChunkIfPresent(chunk);
+        ChunkHolder chunkHolder = chunkMap.getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
         if (chunkHolder != null) {
             return chunkHolder.getTicketLevel() >= ChunkLevel.byStatus(ChunkStatus.FEATURES);
         }
@@ -159,8 +157,9 @@ public enum MeteoriteTracker implements IGlobalData {
     }
 
     private void place(ServerLevel level, int chunkX, int chunkZ, BlockPos origin) {
-        if (PortEventHandler.postEventWithReturn(new MeteoriteLandingEvent.Pre(level, origin)).isCanceled())
+        if (PortEventHandler.postEventWithReturn(new MeteoriteLandingEvent.Pre(level, origin)).isCanceled()) {
             return;
+        }
         LongList forced = new LongArrayList();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {

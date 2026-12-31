@@ -108,11 +108,15 @@ public final class LevelEvents {
 
     @PortSubscribeEvent
     private static void chunkWatch$Watch(ChunkWatchEvent.Watch event) {
-        BrushData data = ChunkBrushData.of(event.getLevel()).getDataMap().get(event.getPos());
+        ChunkPos pos = event.getPos();
+
+        BrushData data = ChunkBrushData.of(event.getLevel()).getDataMap().get(pos);
         if (data != null && !data.colors().isEmpty()) {
             data.ensureValid(event.getLevel());
-            BrushingColorPacketS2C.sendToClient(event.getPlayer(), event.getPos(), data, false);
+            BrushingColorPacketS2C.sendToClient(event.getPlayer(), pos, data, false);
         }
+
+        MeteoriteTracker.INSTANCE.markUnavailable(NPCSpawner.Region.convertChunk2Region(pos));
     }
 
     @PortSubscribeEvent
@@ -134,7 +138,6 @@ public final class LevelEvents {
             BoulderWorld.createBoulderWhenBlockDestroy(serverPlayer, state, pos);
             BlockBreakSpawns.spawn(serverPlayer.serverLevel(), pos, state);
             LucyTheAxe.onDestroyBlock(serverPlayer, state);
-            MeteoriteTracker.INSTANCE.markUnavailable(NPCSpawner.Region.convertChunk2Region(ChunkPos.asLong(pos)));
         }
     }
 

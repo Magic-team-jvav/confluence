@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.PartEntity;
-import org.confluence.lib.common.entity.PartHitTarget;
+import org.confluence.lib.api.entity.PartHitTarget;
 
 /// 手掌或武器头使用自身受击箱，每段臂杆再分为两段，避免斜臂的空白区域也能受击。
 public abstract class SegmentedBossArm<T extends BaseBoss> extends BaseLivingBossPart<T> {

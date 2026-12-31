@@ -49,6 +49,7 @@ import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.attachment.ChunkBrushData;
 import org.confluence.mod.common.attachment.ManaStorage;
+import org.confluence.mod.common.command.EnvironmentDebug;
 import org.confluence.mod.common.component.prefix.ModPrefix;
 import org.confluence.mod.common.component.prefix.PrefixComponent;
 import org.confluence.mod.common.component.prefix.PrefixType;
@@ -191,6 +192,7 @@ public final class ModCommands {
                     }, true);
                     return 0;
                 }))
+                .then(Commands.literal("debug").then(EnvironmentDebug.command()))
                 .then(Commands.literal("judgeEnvironment").executes(context -> judgeEnvironment(context.getSource())))
                 .then(Commands.literal("mana")
                         .then(Commands.literal("receive").then(Commands.argument("value", FloatArgumentType.floatArg(0.0F, Float.MAX_VALUE)).executes(context -> {

@@ -156,6 +156,15 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 
 如果要给某个方法返回一个可能为null的值，必须加上@org.jetbrains.annotations.Nullable，同理方法参数、字段也要加
 
+### 避免过度防御性编程
+
+- 在数据入口和对象初始化时保证约定成立。调用方可以信任明确的非空约定和数值范围，避免逐层重复判空、调用
+  `Objects.requireNonNull()` 或 `isFinite()`。
+- 外部输入、标有 `@Nullable` 的值、对象可能已卸载的场景以及算法要求的边界条件，仍需按实际情况处理。
+- 如果异常来自初始化顺序、对象生命周期或上游计算错误，优先修正源头，避免用默认值、静默返回或吞掉异常来掩盖问题。
+
+### 其他编码规范
+
 非必要不许写全限定类名，要写类名
 
 不用Direction.values()而是用LibUtils.DIRECTIONS

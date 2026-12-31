@@ -1,8 +1,5 @@
 package org.confluence.mod.client.event;
 
-import org.confluence.mod.client.summoner.renderer.projectile.ZenithEffectPass;
-import org.confluence.mod.client.summoner.renderer.projectile.ZenithDropletPass;
-
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -98,6 +95,8 @@ import org.confluence.mod.client.summoner.AfterimageManager;
 import org.confluence.mod.client.summoner.AttachmentEntityRenderDispatcher;
 import org.confluence.mod.client.summoner.RenderUtil;
 import org.confluence.mod.client.summoner.WholeModelTransparency;
+import org.confluence.mod.client.summoner.renderer.projectile.ZenithDropletPass;
+import org.confluence.mod.client.summoner.renderer.projectile.ZenithEffectPass;
 import org.confluence.mod.common.attachment.PlayerSpecialData;
 import org.confluence.mod.common.attachment.WhipMarkTracker;
 import org.confluence.mod.common.component.ValueComponent;
@@ -267,6 +266,7 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void level$Unload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
+            EnvironmentDebugRenderer.clear();
             silverfishForm = null;
             ZenithEffectPass.close();
             ZenithDropletPass.close();
@@ -501,6 +501,7 @@ public final class GameClientEvents {
                 bufferSource.endBatch();
             }
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            EnvironmentDebugRenderer.render(event);
             SpelunkerHelper.renderLevel(event);
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);

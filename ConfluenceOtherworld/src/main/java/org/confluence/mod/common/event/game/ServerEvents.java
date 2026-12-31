@@ -11,6 +11,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.block.functional.network.NetworkService;
 import org.confluence.mod.common.block.functional.network.PathService;
+import org.confluence.mod.common.command.EnvironmentDebug;
 import org.confluence.mod.common.data.saved.GlobalCloakData;
 import org.confluence.mod.common.data.saved.KillBoard;
 import org.confluence.mod.common.gameevent.GameEventSystem;
@@ -42,6 +43,7 @@ public final class ServerEvents {
 
     @SubscribeEvent
     public static void serverStopping(ServerStoppingEvent event) {
+        EnvironmentDebug.clear();
         GameEventSystem.INSTANCE.close(event.getServer());
         if (Confluence.THE_END_BIOMES) {
             TheEndBiomeHolder.close();

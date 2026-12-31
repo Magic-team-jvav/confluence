@@ -61,6 +61,7 @@ public final class NetworkEvents {
                 .playToClient(ThunderstrikePacketS2C.TYPE, ThunderstrikePacketS2C.STREAM_CODEC, ThunderstrikePacketS2C::handle)
                 .playToClient(ShotFeedbackPacketS2C.TYPE, ShotFeedbackPacketS2C.STREAM_CODEC, ShotFeedbackPacketS2C::handle)
                 .playToClient(TeamPacketS2C.TYPE, TeamPacketS2C.STREAM_CODEC, TeamPacketS2C::handle)
+                .playToClient(EnvironmentDebugPacketS2C.TYPE, EnvironmentDebugPacketS2C.STREAM_CODEC, EnvironmentDebugPacketS2C::handle)
 
                 .playToServer(ThunderstrikeRangePacketC2S.TYPE, ThunderstrikeRangePacketC2S.STREAM_CODEC, ThunderstrikeRangePacketC2S::handle)
                 .playToServer(ApplySelectionPacketC2S.TYPE, ApplySelectionPacketC2S.STREAM_CODEC, ApplySelectionPacketC2S::handle)

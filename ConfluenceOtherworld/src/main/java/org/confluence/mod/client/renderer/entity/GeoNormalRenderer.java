@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.confluence.lib.common.entity.PartHitTarget;
+import org.confluence.lib.api.entity.PartHitTarget;
 import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.GeoNormalModel;
 import org.confluence.mod.client.renderer.ColoredGeoRenderer;

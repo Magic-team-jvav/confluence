@@ -10,7 +10,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.confluence.lib.common.entitiy.EmptyEntity;
 import org.confluence.mod.Confluence;
 import org.confluence.mod.common.entity.*;
 import org.confluence.mod.common.entity.fishing.BaseFishingHook;
@@ -56,9 +55,6 @@ public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Confluence.MODID);
     private static final Map<Supplier<? extends EntityType<? extends LivingEntity>>, Supplier<CreatureAttributeBuilder.Definition>> ATTRIBUTES = new LinkedHashMap<>();
     private static final Map<EntityType<?>, CreatureAttributeBuilder.Definition> CREATURE_DEFINITIONS = new LinkedHashMap<>();
-
-    /// 牢枕专用
-    public static final DeferredHolder<EntityType<?>, EntityType<EmptyEntity>> EMPTY_ENTITY = register("empty_entity", "空实体", id -> EntityType.Builder.of(EmptyEntity::new, MobCategory.MISC).build(id.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MartianReinforcement>> MARTIAN_REINFORCEMENT = register("martian_reinforcement", "火星支援信标", id -> EntityType.Builder.of(MartianReinforcement::new, MobCategory.MISC).sized(0.1F, 0.1F).clientTrackingRange(16).updateInterval(1).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<MartianElectricBolt>> MARTIAN_ELECTRIC_BOLT = register("martian_electric_bolt", "火星电击束", id -> EntityType.Builder.of(MartianElectricBolt::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
@@ -572,8 +568,7 @@ public final class ModEntities {
     }
 
     private static DeferredHolder<EntityType<?>, EntityType<RollerSkatesMount>> rollerSkates(String id, String name) {
-        return register(id, name, key -> EntityType.Builder.of(
-                        AbstractMountEntity.factory(RollerSkatesMount::new, new AbstractMountEntity.Motion(0.1875, 0.045, 0.08, 1.0F)), MobCategory.MISC)
+        return register(id, name, key -> EntityType.Builder.of(AbstractMountEntity.factory(RollerSkatesMount::new, new AbstractMountEntity.Motion(0.1875, 0.045, 0.08, 1.0F)), MobCategory.MISC)
                 .sized(0.6F, 1.8F).passengerAttachments(0.725F).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build(key.toString()));
     }
 

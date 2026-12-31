@@ -371,7 +371,6 @@ public final class ModClientEvents {
 
     @SubscribeEvent
     public static void entityRenderers$RegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EMPTY_ENTITY.get(), EmptyEntityRenderer::new); // 牢枕专用
         event.registerEntityRenderer(SEABED_WATER_COLUMN.get(), InvisibleEntityRenderer::new); // 海床崩裂者水柱
         event.registerEntityRenderer(OPAL_STAFF_PROJECTILE.get(), InvisibleEntityRenderer::new); // 欧泊法杖洪流弹幕
         event.registerEntityRenderer(ICHOR_STREAM.get(), InvisibleEntityRenderer::new); // 舌锋剑灵液流
@@ -1601,12 +1600,10 @@ public final class ModClientEvents {
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("void_sea_refraction"), DefaultVertexFormat.POSITION), shader -> VoidSeaFilterRenderer.voidSeaRefractionShader = shader);
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("empress_prism"), DefaultVertexFormat.POSITION_TEX_COLOR), ModRenderTypes::setEmpressPrismShader);
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex"), DefaultVertexFormat.POSITION_TEX_COLOR), ModRenderTypes::setPrimeVortexShader);
-        event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_bloom"), DefaultVertexFormat.POSITION),
-                WorldBloom::setBloomShader);
+        event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_bloom"), DefaultVertexFormat.POSITION), WorldBloom::setBloomShader);
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("boss_bar_flow"), DefaultVertexFormat.POSITION_TEX), CustomBossBarRenderer::setShader);
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("trade_item_outline"), DefaultVertexFormat.POSITION_TEX_COLOR), NPCTradeItemOutline::setShader);
         event.registerShader(new ShaderInstance(provider, Confluence.asResource("model_transparency"), DefaultVertexFormat.PARTICLE), WholeModelTransparency::setShader);
-        event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_post"), DefaultVertexFormat.POSITION),
-                PrimeVortexRenderer::setVortexPostShader);
+        event.registerShader(new ShaderInstance(provider, Confluence.asResource("prime_vortex_post"), DefaultVertexFormat.POSITION), PrimeVortexRenderer::setVortexPostShader);
     }
 }

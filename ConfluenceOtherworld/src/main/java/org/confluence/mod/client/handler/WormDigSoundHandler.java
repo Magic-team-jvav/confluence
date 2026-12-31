@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
-import org.confluence.lib.common.entity.PartHitTarget;
+import org.confluence.lib.api.entity.PartHitTarget;
 import org.confluence.lib.util.LibUtils;
 import org.confluence.mod.common.entity.monster.WormSegment;
 import org.confluence.mod.common.init.ModSoundEvents;

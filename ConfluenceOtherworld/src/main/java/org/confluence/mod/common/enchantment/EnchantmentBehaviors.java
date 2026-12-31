@@ -598,6 +598,7 @@ public final class EnchantmentBehaviors {
 
     // region 虚空液体
 
+    /// 虚空液体：浸泡在其中的生物持续获得「虚空强袭」
     /// 虚空液体同样赋予「虚空强袭」：浸泡时挂上 5 秒的 1 级版本，到点后重新挂，
     /// 这样易伤会跟着 5 秒周期一段段往上爬，而不是永远停在起始倍率。
     public static void voidLiquidTick(Entity entity) {

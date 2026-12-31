@@ -109,6 +109,7 @@ public enum GameEventSystem implements IGlobalData {
     ///
     /// @see WindPushedEvent
     public void pushEventWind(Entity entity) {
+        // 平时（含大风天）第一行就返回：风不影响实体，只有沙尘暴/暴风雪激活时才会走到下面
         if (!anyWindPushedEvent) return;
         for (GameEvent event : events.values()) {
             if (event instanceof WindPushedEvent pushed && event.started()) {

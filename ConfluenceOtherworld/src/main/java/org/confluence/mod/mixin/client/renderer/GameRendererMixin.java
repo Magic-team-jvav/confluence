@@ -45,6 +45,8 @@ public abstract class GameRendererMixin {
         }
     }
 
+    // region EOC
+
     @ModifyArg(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;resetProjectionMatrix(Lorg/joml/Matrix4f;)V"), index = 0)
     private Matrix4f confluence$worldProjection(Matrix4f original) {
         return EmpressOfLightCamera.projection(original, false);
@@ -59,4 +61,6 @@ public abstract class GameRendererMixin {
     private void confluence$hideHandInScene(Camera camera, float partialTick, Matrix4f projection, CallbackInfo ci) {
         if (SceneCamera.controlsView()) ci.cancel();
     }
+
+    // endregion EOC
 }

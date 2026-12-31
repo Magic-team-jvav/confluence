@@ -118,11 +118,15 @@ public final class LevelEvents {
 
     @SubscribeEvent
     public static void chunkWatch$Watch(ChunkWatchEvent.Watch event) {
-        BrushData data = ChunkBrushData.of(event.getLevel()).getDataMap().get(event.getPos());
+        ChunkPos pos = event.getPos();
+
+        BrushData data = ChunkBrushData.of(event.getLevel()).getDataMap().get(pos);
         if (data != null && !data.colors().isEmpty()) {
             data.ensureValid(event.getLevel());
-            BrushingColorPacketS2C.sendToClient(event.getPlayer(), event.getPos(), data, false);
+            BrushingColorPacketS2C.sendToClient(event.getPlayer(), pos, data, false);
         }
+
+        MeteoriteTracker.INSTANCE.markUnavailable(NPCSpawner.Region.convertChunk2Region(pos));
     }
 
     @SubscribeEvent
@@ -144,7 +148,6 @@ public final class LevelEvents {
             BoulderWorld.createBoulderWhenBlockDestroy(serverPlayer, state, pos);
             BlockBreakSpawns.spawn(serverPlayer.serverLevel(), pos, state);
             LucyTheAxe.onDestroyBlock(serverPlayer, state);
-            MeteoriteTracker.INSTANCE.markUnavailable(NPCSpawner.Region.convertChunk2Region(ChunkPos.asLong(pos)));
         }
     }
 
@@ -161,8 +164,9 @@ public final class LevelEvents {
         if (event.getLevel().dimension() == OverworldUtils.dimension()) {
             event.addCustomSpawner(BloodMoonGameEvent.INSTANCE.spawner);
             event.addCustomSpawner(GoblinArmyGameEvent.INSTANCE.spawner);
-            if (Confluence.UNRELEASED_EVENTS)
+            if (Confluence.UNRELEASED_EVENTS) {
                 event.addCustomSpawner(PirateInvasionGameEvent.INSTANCE.spawner);
+            }
             event.addCustomSpawner(MeteorShowerGameEvent.INSTANCE.spawner);
             event.addCustomSpawner(new SpaceSpawner("space_harpy", 22, 36, 8));
             event.addCustomSpawner(new SpaceSpawner("space_wyvern", 22, 36, 6));

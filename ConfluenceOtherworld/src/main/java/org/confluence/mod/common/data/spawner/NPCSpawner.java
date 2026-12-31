@@ -687,8 +687,16 @@ public enum NPCSpawner implements IGlobalData {
             return ((c + 8) >> 4 << 4) - 8;
         }
 
+        public static long convertChunk2Region(int cx, int cz) {
+            return ChunkPos.asLong(convertChunk2Region(cx), convertChunk2Region(cz));
+        }
+
         public static long convertChunk2Region(long packed) {
-            return ChunkPos.asLong(convertChunk2Region(ChunkPos.getX(packed)), convertChunk2Region(ChunkPos.getZ(packed)));
+            return convertChunk2Region(ChunkPos.getX(packed), ChunkPos.getZ(packed));
+        }
+
+        public static long convertChunk2Region(ChunkPos pos) {
+            return convertChunk2Region(pos.x, pos.z);
         }
 
         public long toLong() {

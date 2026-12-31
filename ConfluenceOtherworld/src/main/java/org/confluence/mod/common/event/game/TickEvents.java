@@ -3,6 +3,7 @@ package org.confluence.mod.common.event.game;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -153,11 +154,10 @@ public final class TickEvents {
 
     @SubscribeEvent
     public static void entityTick$Post(EntityTickEvent.Post event) {
-        Immunity.tick(event.getEntity());
-        /// 虚空液体：浸泡在其中的生物持续获得「虚空强袭」
-        EnchantmentBehaviors.voidLiquidTick(event.getEntity());
-        // 平时（含大风天）第一行就返回：风不影响实体，只有沙尘暴/暴风雪激活时才会走到下面
-        GameEventSystem.INSTANCE.pushEventWind(event.getEntity());
+        Entity entity = event.getEntity();
+        Immunity.tick(entity);
+        EnchantmentBehaviors.voidLiquidTick(entity);
+        GameEventSystem.INSTANCE.pushEventWind(entity);
     }
 
     @SubscribeEvent

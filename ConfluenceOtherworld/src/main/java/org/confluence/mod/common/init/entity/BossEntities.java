@@ -152,7 +152,6 @@ public final class BossEntities {
     public static final RegistryObject<EntityType<WallOfFlesh>> WALL_OF_FLESH = withAttributes(registerEntityWithEnglishName("wall_of_flesh", "血肉墙", "Wall of Flesh", EntityType.Builder.of(WallOfFlesh::new, MobCategory.MONSTER).sized(8.0F, 8.0F).clientTrackingRange(48).setCustomClientFactory(WallOfFlesh::createClient)),
             () -> CreatureAttributeBuilder.boss().maxHealth(2912).armor(9).armorToughness(3).attackDamage(39).followRange(120).movementSpeed(0.125)
                     .state(WallOfFlesh.BodySection.EYE, state -> state.armor(3).attribute(Attributes.ARMOR_TOUGHNESS, 1))
-                    .state(WallOfFlesh.CombatState.WOUNDED, state -> state.multiply(Attributes.MOVEMENT_SPEED, 1.45))
                     .projectile(ModEntities.WALL_OF_FLESH_LASER, projectile -> projectile.damage(12))
                     .bossBalance(new WallOfFlesh.Balance(60, 4, 1200, 2, 4, 0.4F))
                     .build());

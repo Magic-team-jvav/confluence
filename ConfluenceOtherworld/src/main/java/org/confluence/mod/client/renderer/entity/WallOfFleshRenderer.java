@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
@@ -108,7 +109,7 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> {
         VertexConsumer background = buffers.getBuffer(RenderType.entityCutout(BACKGROUND));
         float halfWidth = GRID_WIDTH * GRID_SPACING * 0.5F;
         float halfHeight = GRID_HEIGHT * GRID_SPACING * 0.5F;
-        int overlay = getPackedOverlay(wall, 0, partialTick);
+        int overlay = OverlayTexture.NO_OVERLAY;
         double halfCell = GRID_SPACING * scale * 0.5;
         long layoutSeed = wall.getLayoutSeed();
         // 前后墙面只提交朝向摄像机的一面，减少一半墙面顶点变换和写入。
@@ -162,10 +163,11 @@ public final class WallOfFleshRenderer extends GeoEntityRenderer<WallOfFlesh> {
             poses.translate(0, pivotY, 0);
             poses.mulPose(Axis.ZP.rotationDegrees(part.getVisualRoll()));
             poses.translate(0, -pivotY, 0);
+            int partOverlay = part.getPartIndex() == wall.getHitPartIndex() ? getPackedOverlay(wall, 0, partialTick) : overlay;
             int partLight = light.sample(center.add(0, part.getBbHeight() * 0.5, 0));
             super.renderRecursively(
                     poses, wall, part instanceof WallOfFleshEye ? eye : mouth,
-                    type, buffers, vertices, false, partialTick, partLight, overlay, 1, 1, 1, 1
+                    type, buffers, vertices, false, partialTick, partLight, partOverlay, 1, 1, 1, 1
             );
             poses.popPose();
         }

@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
 import org.confluence.mod.common.entity.boss.SkeletronPrime;
 import org.confluence.mod.common.entity.boss.SkeletronPrimeArm;
@@ -54,7 +53,7 @@ public class SkeletronPrimeArmRenderer extends PrimeGeoRenderer<SkeletronPrimeAr
 
     @Override
     protected RenderType getVisibleRenderType(SkeletronPrimeArm arm, ResourceLocation texture, RenderType type, float partialTick) {
-        return ModRenderTypes.entityNoShadeCull(texture);
+        return RenderType.entityCutout(texture);
     }
 
     @Override

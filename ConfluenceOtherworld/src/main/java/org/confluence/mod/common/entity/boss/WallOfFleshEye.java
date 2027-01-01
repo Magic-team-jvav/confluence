@@ -44,7 +44,9 @@ public final class WallOfFleshEye extends WallOfFleshPart {
             return;
         }
 
-        if (burstRemaining == 0) burstRemaining = master.isPhaseTwo() ? 3 : 1;
+        if (burstRemaining == 0) {
+            burstRemaining = master.isPhaseTwo() ? 3 : master.isExpert() ? 2 : 1;
+        }
         shoot(master, target);
         if (--burstRemaining > 0) {
             shootTimer = Math.max(2, Math.round(BURST_INTERVAL * (0.4F + 0.6F * master.getHealth() / master.getMaxHealth())));

@@ -75,6 +75,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     /// 每次召唤小鬼寻找可站立落点的最大尝试次数。
     private static final int FTW_IMP_SPAWN_ATTEMPTS = 16;
 
+    private static final EntityDataAccessor<Integer> HIT_PART = SynchedEntityData.defineId(WallOfFlesh.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_PHASE_TWO = SynchedEntityData.defineId(WallOfFlesh.class, EntityDataSerializers.BOOLEAN);
 
     private static final String PHASE_TWO_TAG = "PhaseTwo";
@@ -149,7 +150,9 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         struckPart = part;
         struckPartPosition = part.getBoundingBox().getCenter();
         try {
-            return super.hurtFromPart((Entity) part, source, amount);
+            boolean hurt = super.hurtFromPart((Entity) part, source, amount);
+            if (hurt) entityData.set(HIT_PART, part.getPartIndex());
+            return hurt;
         } finally {
             struckPart = previous;
             struckPartPosition = previousPosition;
@@ -347,6 +350,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_PHASE_TWO, false);
+        builder.define(HIT_PART, -1);
         builder.define(PART_TARGETS, new CompoundTag());
         builder.define(FORWARD, -1);
     }
@@ -366,6 +370,10 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
                 return new WaitAction(100);
             }
         };
+    }
+
+    public int getHitPartIndex() {
+        return entityData.get(HIT_PART);
     }
 
     public boolean isPhaseTwo() {
@@ -465,6 +473,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
 
     @Override
     public void tick() {
+        LivingEntity previousTarget = getTarget();
         boolean placementReady = level().isClientSide
                 || applyInitialPlacement();
         super.tick();
@@ -492,7 +501,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         updateHorrifiedPlayers();
         ensureWallLayout();
         updatePartPositions();
-        if (tickCount % 10 == 0) {
+        if (previousTarget != getTarget() || tickCount == 1 || tickCount % 10 == 0) {
             updatePartAssignments();
         }
         for (WallOfFleshPart part : wallParts) part.tickPart();
@@ -513,7 +522,6 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
         if (!isPhaseTwo() && getHealth() < getMaxHealth() * 0.5F) {
             entityData.set(DATA_PHASE_TWO, true);
         }
-        setSpecialState(CombatState.WOUNDED, isPhaseTwo());
     }
 
     private void acquireFrontTarget() {
@@ -652,12 +660,28 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
     private void updateMovement() {
         if (isDisengageRetreating() || getAuthoritativeLivingTarget() == null) return;
 
-        /// 半血后的属性增幅自然提高加速度与巡航速度，不直接跳到固定速度。
+        double acceleration = getAttributeValue(Attributes.MOVEMENT_SPEED) * PURSUIT_ACCELERATION_FACTOR;
+        setDeltaMovement(getDeltaMovement().add(getForwardVector().scale(acceleration * pursuitMultiplier())));
+    }
+
+    /// 以普通满血的 1.5 为基准，将血量和难度对应的速度换算为汇流的推进倍率。
+    private double pursuitMultiplier() {
         double health = getHealth() / getMaxHealth();
-        double acceleration = 1.0 + (health < 0.5 ? (0.5 - health) * 2.0 : 0.0);
-        if (isExpert()) acceleration += Math.pow(1.0 - health, 3.0);
-        if (isFtw()) acceleration = acceleration * 1.1 + 0.2;
-        setDeltaMovement(getDeltaMovement().add(getForwardVector().scale(getAttributeValue(Attributes.MOVEMENT_SPEED) * PURSUIT_ACCELERATION_FACTOR * acceleration)));
+        double speed = 1.5;
+        if (health < 0.75) speed += 0.25;
+        if (health < 0.5) speed += 0.4;
+        if (health < 0.25) speed += 0.5;
+        if (health < 0.1) speed += 0.6;
+        if (isExpert()) {
+            if (health < 0.66) speed += 0.3;
+            if (health < 0.33) speed += 0.3;
+            if (health < 0.05) speed += 0.6;
+            if (health < 0.035) speed += 0.6;
+            if (health < 0.025) speed += 0.6;
+            speed = speed * 1.35 + 0.35;
+        }
+        if (isFtw()) speed = speed * 1.1 + 0.2;
+        return speed / 1.5;
     }
 
     /// 根据持久化种子建立墙面布局，并补回不参与存档的眼睛与嘴部实体。
@@ -876,10 +900,7 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
             }
             return;
         }
-        if (--hungryTimer > 0) {
-            return;
-        }
-        if (!isExpert()) return;
+        if (!isExpert() || --hungryTimer > 0) return;
         hungryTimer = balance.hungryRespawnInterval();
         for (Vec3 anchor : hungryAnchors) {
             if (!hasLivingHungryAt(anchor) && random.nextFloat() < balance.hungryRespawnChance()) {
@@ -1048,11 +1069,6 @@ public class WallOfFlesh extends BaseBoss implements IEntityWithComplexSpawn {
             return Math.clamp(value + rule.toughness(part) - rule.toughness(base), 0, 8);
         }
         return value;
-    }
-
-    public enum CombatState {
-        // 低生命值时启用的数值状态。
-        WOUNDED
     }
 
     /// Wall-only, non-persistent region-ticket ownership. Vanilla/admin forced chunks are never

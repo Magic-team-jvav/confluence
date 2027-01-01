@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.confluence.mod.Confluence;
-import org.confluence.mod.client.effect.ModRenderTypes;
 import org.confluence.mod.client.model.entity.ExplicitGeoModel;
 import org.confluence.mod.common.entity.boss.PrimeDrill;
 import org.confluence.mod.common.entity.boss.SkeletronPrime;
@@ -34,7 +33,7 @@ public class SkeletronPrimeBossRenderer extends PrimeGeoRenderer<SkeletronPrime>
 
     @Override
     protected RenderType getVisibleRenderType(SkeletronPrime boss, ResourceLocation texture, RenderType type, float partialTick) {
-        return ModRenderTypes.entityNoShadeCull(texture);
+        return RenderType.entityCutout(texture);
     }
 
     /// 机械表面受击使用火花反馈，不叠加生物受伤红色。

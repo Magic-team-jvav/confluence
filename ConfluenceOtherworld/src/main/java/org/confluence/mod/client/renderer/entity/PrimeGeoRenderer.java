@@ -29,7 +29,7 @@ import java.util.*;
 abstract class PrimeGeoRenderer<T extends Entity & GeoEntity> extends BossGeoRenderer<T> {
     private final Map<GeoBone, BoneMesh> solid = new IdentityHashMap<>();
     private final BoneMesh.GlowMask glow = BoneMesh.GlowMask.load(SkeletronPrimeBossRenderer.GLOW_TEXTURE);
-    private final RenderType glowType = ModRenderTypes.entityUnshadedGlow(SkeletronPrimeBossRenderer.GLOW_TEXTURE);
+    private final RenderType glowType = RenderType.eyes(SkeletronPrimeBossRenderer.GLOW_TEXTURE);
     private boolean glowing;
     private final List<Part> parts = new ArrayList<>();
     private final Set<Entity> dispersed = Collections.newSetFromMap(new WeakHashMap<>());
@@ -37,7 +37,7 @@ abstract class PrimeGeoRenderer<T extends Entity & GeoEntity> extends BossGeoRen
 
     PrimeGeoRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
-        addRenderLayer(new EntityGlowingGeoLayer<>(this, SkeletronPrimeBossRenderer.GLOW_TEXTURE, ModRenderTypes::entityUnshadedGlow));
+        addRenderLayer(new EntityGlowingGeoLayer<>(this, SkeletronPrimeBossRenderer.GLOW_TEXTURE, RenderType::eyes));
     }
 
     @Override

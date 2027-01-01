@@ -19,7 +19,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.confluence.lib.util.LibRenderUtils;
-import org.confluence.mod.common.command.EnvironmentDebug.*;
+import org.confluence.mod.common.command.EnvironmentDebug;
+import org.confluence.mod.common.command.EnvironmentDebug.Grid;
+import org.confluence.mod.common.command.EnvironmentDebug.Layer;
 import org.confluence.mod.network.s2c.EnvironmentDebugPacketS2C;
 import org.confluence.mod.util.OverworldUtils;
 import org.jetbrains.annotations.Nullable;
@@ -51,7 +53,7 @@ public final class EnvironmentDebugRenderer {
             clear();
             return;
         }
-        int sampled = sampled(packet.selected());
+        int sampled = EnvironmentDebug.sampled(packet.selected());
         Grid grid = Grid.of(sampled);
         if (
                 packet.reset() || snapshot == null
@@ -68,7 +70,7 @@ public final class EnvironmentDebugRenderer {
             int index = changes[i];
             if (index >= 0 && index < cells.length) {
                 int mask = changes[i + 1];
-                cells[index] = mask == UNKNOWN ? UNKNOWN : mask & packet.selected() & ((1 << LAYERS.length) - 1);
+                cells[index] = mask == EnvironmentDebug.UNKNOWN ? EnvironmentDebug.UNKNOWN : mask & packet.selected() & ((1 << LAYERS.length) - 1);
             }
         }
         owner = player;
@@ -98,7 +100,7 @@ public final class EnvironmentDebugRenderer {
             clear();
             return;
         }
-        int sampled = sampled(data.selected());
+        int sampled = EnvironmentDebug.sampled(data.selected());
         int actual = data.selected() & ~sampled;
         if (actual != 0) {
             BIOMES.update(player, actual);
@@ -177,7 +179,7 @@ public final class EnvironmentDebugRenderer {
         int width = grid.width();
         shell(writer, width, grid.height(), (x, y, z) -> {
             if (x < 0 || x >= width || y < 0 || y >= grid.height() || z < 0 || z >= width) {
-                return UNKNOWN;
+                return EnvironmentDebug.UNKNOWN;
             }
             return cells[(y * width + z) * width + x];
         });
@@ -193,7 +195,8 @@ public final class EnvironmentDebugRenderer {
             int z = axis == 2 ? plane : v;
             int a = at(x, y, z);
             int b = at(x + (axis == 0 ? 1 : 0), y + (axis == 1 ? 1 : 0), z + (axis == 2 ? 1 : 0));
-            if (a == UNKNOWN || b == UNKNOWN) return UNKNOWN;
+            if (a == EnvironmentDebug.UNKNOWN || b == EnvironmentDebug.UNKNOWN)
+                return EnvironmentDebug.UNKNOWN;
             return a ^ b;
         }
     }
@@ -254,9 +257,9 @@ public final class EnvironmentDebugRenderer {
                             Arrays.fill(mask, i + k * cols, i + k * cols + w, 0);
                         }
                         writer.face(
-                                axis, (axis == 0 ? plane + 1 : u) * STEP,
-                                (axis == 0 ? u : axis == 1 ? plane + 1 : v) * STEP,
-                                (axis == 2 ? plane + 1 : v) * STEP, w * STEP, h * STEP, blend(bits)
+                                axis, (axis == 0 ? plane + 1 : u) * EnvironmentDebug.STEP,
+                                (axis == 0 ? u : axis == 1 ? plane + 1 : v) * EnvironmentDebug.STEP,
+                                (axis == 2 ? plane + 1 : v) * EnvironmentDebug.STEP, w * EnvironmentDebug.STEP, h * EnvironmentDebug.STEP, blend(bits)
                         );
                     }
                 }
@@ -441,13 +444,13 @@ public final class EnvironmentDebugRenderer {
             }
 
             private int at(int x, int y, int z) {
-                if (y < 0 || y >= values.length / 16) return UNKNOWN;
+                if (y < 0 || y >= values.length / 16) return EnvironmentDebug.UNKNOWN;
                 Column column = this;
                 if (x < 0 || x >= 4 || z < 0 || z >= 4) {
                     int cx = (origin.getX() >> 4) + (x >> 2);
                     int cz = (origin.getZ() >> 4) + (z >> 2);
                     column = columns.get(ChunkPos.asLong(cx, cz));
-                    if (column == null) return UNKNOWN;
+                    if (column == null) return EnvironmentDebug.UNKNOWN;
                 }
                 return column.values[(y << 4) | ((z & 3) << 2) | (x & 3)];
             }
@@ -514,7 +517,7 @@ public final class EnvironmentDebugRenderer {
             int x = axis == 0 ? plane + 1 : u;
             int y = axis == 0 ? u : axis == 1 ? plane + 1 : v;
             int z = axis == 2 ? plane + 1 : v;
-            vertex(x * STEP, y * STEP, z * STEP, color);
+            vertex(x * EnvironmentDebug.STEP, y * EnvironmentDebug.STEP, z * EnvironmentDebug.STEP, color);
         }
 
         private void face(int axis, int x, int y, int z, int u, int v, int rgb) {

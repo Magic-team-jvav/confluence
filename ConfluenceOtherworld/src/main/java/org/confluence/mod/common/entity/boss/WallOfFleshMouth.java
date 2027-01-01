@@ -42,12 +42,13 @@ public final class WallOfFleshMouth extends WallOfFleshPart {
             pendingSpawns--;
             spawnTimer = pendingSpawns > 0 ? SPAWN_INTERVAL : 0;
         }
-        if (--summonTimer > 0) {
+        float health = master.getHealth() / master.getMaxHealth();
+        summonTimer -= health < 0.2F ? 3 : health < 0.5F ? 2 : 1;
+        if (summonTimer > 0) {
             return;
         }
 
-        summonTimer = BASE_SUMMON_INTERVAL
-                + random.nextInt(SUMMON_INTERVAL_VARIATION) - 100;
+        summonTimer = BASE_SUMMON_INTERVAL + random.nextInt(SUMMON_INTERVAL_VARIATION) - SUMMON_INTERVAL_VARIATION / 2;
         if (pendingSpawns == 0) {
             pendingSpawns = getSummonCount(master);
             spawnTimer = SPAWN_INTERVAL;

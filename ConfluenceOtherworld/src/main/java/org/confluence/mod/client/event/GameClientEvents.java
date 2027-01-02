@@ -34,7 +34,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
@@ -133,7 +132,6 @@ import java.util.Optional;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = Confluence.MODID)
 public final class GameClientEvents {
-    private static Silverfish silverfishForm;
 
     @SubscribeEvent
     public static void viewport$ComputeFogColor(ViewportEvent.ComputeFogColor event) {
@@ -267,7 +265,7 @@ public final class GameClientEvents {
     public static void level$Unload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
             EnvironmentDebugRenderer.clear();
-            silverfishForm = null;
+            SilverfishFormRenderer.clear();
             ZenithEffectPass.close();
             ZenithDropletPass.close();
             ClientUtils.clearClientWorldReferences();
@@ -592,17 +590,9 @@ public final class GameClientEvents {
     @SubscribeEvent
     public static void renderPlayer$Pre(RenderPlayerEvent.Pre event) {
         var player = event.getEntity();
-        if (player.hasEffect(ModEffects.SILVERFISH_FORM)) {
-            if (silverfishForm == null || silverfishForm.level() != player.level())
-                silverfishForm = EntityType.SILVERFISH.create(player.level());
-            Silverfish fish = silverfishForm;
-            if (fish == null) return;
-            fish.copyPosition(player);
-            fish.yBodyRotO = fish.yBodyRot = player.yBodyRot;
-            fish.yHeadRotO = fish.yHeadRot = player.yHeadRot;
-            fish.tickCount = player.tickCount;
-
-            Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(fish).render(fish, player.getYRot(), event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        if (player.hasEffect(ModEffects.SILVERFISH_FORM) && SilverfishFormRenderer.render(
+                player, event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()
+        )) {
             event.setCanceled(true);
             return;
         }

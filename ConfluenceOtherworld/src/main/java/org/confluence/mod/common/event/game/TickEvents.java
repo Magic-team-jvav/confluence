@@ -41,7 +41,6 @@ import org.confluence.mod.common.worldgen.secret_seed.TheConstant;
 import org.confluence.mod.common.worldgen.secret_seed.TooEasy;
 import org.confluence.mod.common.worldgen.structure.DungeonStructure;
 import org.confluence.mod.integration.ars_nouveau.ArsNouveauHelper;
-import org.confluence.mod.integration.irons_spell.IronSpellHelper;
 import org.confluence.mod.mixed.IServerPlayer;
 import org.confluence.mod.mixed.Immunity;
 import org.confluence.mod.network.s2c.WindSpeedPacketS2C;
@@ -108,7 +107,6 @@ public final class TickEvents {
             ServerLevel level = player.serverLevel();
             IServerPlayer.of(player).confluence$setCouldPickupItem(true);
             ArsNouveauHelper.updateManaModifier(player);
-            IronSpellHelper.updateManaModifier(player);
             PlayerUtils.regenerateMana(player);
             SoulcererUtils.learnSoulSkillsOnFirstObtain(player);
             SoulcererUtils.tickSoulSkills(player);

@@ -32,7 +32,6 @@ import org.confluence.mod.common.init.item.SoulItems;
 import org.confluence.mod.common.worldgen.secret_seed.ForTheWorthy;
 import org.confluence.mod.integration.ageratum.AgeratumHelper;
 import org.confluence.mod.integration.create.CreateHelper;
-import org.confluence.mod.integration.irons_spell.IronSpellHelper;
 import org.confluence.mod.integration.terra_furniture.TFReferences;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,7 +77,6 @@ public final class Confluence {
 
         AgeratumHelper.register(eventBus);
         CreateHelper.register(eventBus);
-        IronSpellHelper.registerEvents();
 
         TFReferences.init();
         ModFluids.initialize();

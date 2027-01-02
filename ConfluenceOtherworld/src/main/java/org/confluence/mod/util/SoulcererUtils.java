@@ -67,7 +67,6 @@ import org.confluence.mod.common.item.soulcerer.SoulArtifactItem;
 import org.confluence.mod.common.item.soulcerer.SoulBooks;
 import org.confluence.mod.common.item.soulcerer.SoulWeaponItem;
 import org.confluence.mod.common.soulcerer.skill.*;
-import org.confluence.mod.integration.irons_spell.IronSpellHelper;
 import org.confluence.mod.mixed.IDamageContainer;
 import org.confluence.mod.mixed.ILivingEntity;
 import org.confluence.mod.network.s2c.SoulSkillIndexSyncPacketS2C;
@@ -469,9 +468,6 @@ public final class SoulcererUtils {
 
         SoulStorage storage = SoulStorage.of(player);
         storage.setSoulMode(soulMode);
-        if (soulMode) {
-            IronSpellHelper.cancelCasting(player);
-        }
         ManaStorage manaStorage = ManaStorage.of(player);
         if (hasBandOfSoul(player)) {
             if (targetResource > 0.0F) {

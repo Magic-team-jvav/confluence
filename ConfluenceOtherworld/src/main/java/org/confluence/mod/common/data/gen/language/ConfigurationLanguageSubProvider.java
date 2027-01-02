@@ -141,8 +141,6 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.Spawning.button", "Spawning Mechanism", "生成机制");
         language.add("confluence.configuration.Spawning.tooltip", "Settings related to entity spawning", "一些生成相关设置");
         language.add("confluence.configuration.The Hallow", "The Hallow", "神圣之地");
-        language.add("confluence.configuration.Waystones", "Waystones", "传送石碑/指路石");
-        language.add("confluence.configuration.Waystones.tooltip", "Waystones", "Waystones");
         language.add("confluence.configuration.WeaponInput", "Weapon Input", "武器输入");
         language.add("confluence.configuration.WeaponInput.button", "Weapon Input", "武器输入");
         language.add("confluence.configuration.WeaponInput.tooltip", "Choose the primary action button for each weapon category.", "分别设置各类武器主要动作使用鼠标左键还是右键。");
@@ -251,7 +249,6 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.clentaminatorRangeChunks", "Clentaminator Range (Chunks)", "环境改造器范围（区块）");
         language.add("confluence.configuration.clentaminatorRangeChunks.tooltip", "Side length of the maintained square: 1-20 chunks. Default: 3 (3x3). Independent of the Terraformer.", "维持范围的正方形边长，允许1至20区块，默认3（3×3），与世界改造器分别设置。");
         language.add("confluence.configuration.convertArsNouveauMana", "Use Confluence's mana system when enabled", "开启后将使用汇流来世的魔力");
-        language.add("confluence.configuration.convertIronsSpellMana", "Use Confluence's mana system when enabled", "开启后将使用汇流来世的魔力");
         language.add("confluence.configuration.customTitle", "Custom Title", "自定义标题");
         language.add("confluence.configuration.damageIndicator", "Damage Indicator", "伤害数值显示");
         language.add("confluence.configuration.damageIndicator.tooltip", "Show damage numbers as virtual info or turn them off.", "以虚拟信息显示伤害数值，或关闭显示。");
@@ -480,7 +477,6 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.villagerInvulnerableToPlayer.tooltip", "When enabled, villagers are immune to damage caused by players, except creative players.", "开启后，村民免疫玩家造成的伤害，创造模式玩家除外。");
         language.add("confluence.configuration.virtualEntityFirstPersonFade", "First-Person Virtual Entity Fade", "第一人称虚拟实体淡出");
         language.add("confluence.configuration.virtualEntityFirstPersonFade.tooltip", "Fade nearby virtual entities in first person.", "第一人称下淡出靠近视角的虚拟实体。");
-        language.add("confluence.configuration.waystonesPylonNonCost", "Enable pylons to not consume experience", "启用晶塔不花费经验功能");
         language.add("confluence.configuration.weaponInputButton.left", "Left Mouse Button", "鼠标左键");
         language.add("confluence.configuration.weaponInputButton.right", "Right Mouse Button", "鼠标右键");
         language.add("confluence.configuration.weaponTooltipBaseStats", "Show Base Weapon Stats", "显示武器基础数值");
@@ -557,14 +553,6 @@ public final class ConfigurationLanguageSubProvider {
         language.add("confluence.configuration.Compatibility.FTB.button", "FTB", "FTB Chunks");
         language.add("confluence.configuration.Compatibility.FTB.ftbChunksWormholePotion", "Enable wormhole potion functionality", "启用虫洞药水功能");
         language.add("confluence.configuration.Compatibility.FTB.ftbChunksWormholePotion.tooltip", "Ftb Chunks Wormhole Potion", "与 FTB Chunks 的虫洞药水联动。");
-        language.add("confluence.configuration.Compatibility.IronsSpell", "Irons Spell", "Iron 法术书");
-        language.add("confluence.configuration.Compatibility.IronsSpell.button", "Irons Spell", "Iron 法术书");
-        language.add("confluence.configuration.Compatibility.IronsSpell.convertIronsSpellMana", "Use Confluence's mana system when enabled", "开启后将使用汇流来世的魔力");
-        language.add("confluence.configuration.Compatibility.IronsSpell.convertIronsSpellMana.tooltip", "Convert Irons Spell Mana", "开启后使用汇流的魔力系统替代 Iron 法术书的魔力。");
-        language.add("confluence.configuration.Compatibility.Waystones", "Waystones", "传送石碑");
-        language.add("confluence.configuration.Compatibility.Waystones.button", "Waystones", "传送石碑");
-        language.add("confluence.configuration.Compatibility.Waystones.waystonesPylonNonCost", "Enable pylons to not consume experience", "启用晶塔不花费经验功能");
-        language.add("confluence.configuration.Compatibility.Waystones.waystonesPylonNonCost.tooltip", "Waystones Pylon Non Cost", "开启后传送石碑的水晶塔不消耗经验。");
         language.add("confluence.configuration.Enemies.Attributes", "Attributes", "属性");
         language.add("confluence.configuration.Enemies.Attributes.allowsVanillaEntitiesToPerformStageAttributes", "Allows Vanilla Entities To Perform Stage Attributes", "允许原版生物应用阶段属性");
         language.add("confluence.configuration.Enemies.Attributes.allowsVanillaEntitiesToPerformStageAttributes.tooltip", "When enabled, the attributes of the vanilla entities will be modified in Hard mode or other stages.", "开启后，原版生物将在困难模式或其它阶段修改属性");

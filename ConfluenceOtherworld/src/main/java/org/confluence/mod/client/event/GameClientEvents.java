@@ -116,7 +116,6 @@ import org.confluence.mod.common.item.gun.BaseGun;
 import org.confluence.mod.common.item.spear.AbstractSpearItem;
 import org.confluence.mod.common.item.summon.SummonerWeaponItem;
 import org.confluence.mod.integration.ars_nouveau.ArsNouveauHelper;
-import org.confluence.mod.integration.irons_spell.IronSpellHelper;
 import org.confluence.mod.integration.prism_lib.PrismLibHelper;
 import org.confluence.mod.mixed.ILocalPlayer;
 import org.confluence.mod.network.c2s.ElectrifiedInputPacketC2S;
@@ -135,6 +134,7 @@ import java.util.Optional;
 @EventBusSubscriber(value = Dist.CLIENT, modid = Confluence.MODID)
 public final class GameClientEvents {
     private static Silverfish silverfishForm;
+
     @SubscribeEvent
     public static void viewport$ComputeFogColor(ViewportEvent.ComputeFogColor event) {
         VoidSeaFilterRenderer.computeFogColor(event);
@@ -384,7 +384,6 @@ public final class GameClientEvents {
                 (ModClientConfigs.TERRA_STYLE_FOOD.isTrue() && VanillaGuiLayers.FOOD_LEVEL.equals(name)) ||
                 (ModClientConfigs.TERRA_STYLE_ARMOR.isTrue() && VanillaGuiLayers.ARMOR_LEVEL.equals(name)) ||
                 ArsNouveauHelper.cancelRenderManaBar(name) ||
-                IronSpellHelper.cancelRenderManaOverlay(name) ||
                 (Minecraft.getInstance().screen instanceof HouseSelectionScreen && VanillaGuiLayers.CROSSHAIR.equals(name))
         ) {
             event.setCanceled(true);

@@ -9,16 +9,8 @@ public final class CompatibilityHandler {
         return configs != null && configs[0];
     }
 
-    public static boolean isConvertIronsSpellMana() {
-        return configs != null && configs[1];
-    }
-
     public static boolean isFtbChunksWormholePotion() {
-        return configs == null || configs[2];
-    }
-
-    public static boolean isWaystonesPylonNonCost() {
-        return configs != null && configs[3];
+        return configs == null || configs[1];
     }
 
     public static void reset() {

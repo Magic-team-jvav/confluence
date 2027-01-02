@@ -52,9 +52,7 @@ public record CompatibilitySyncPacketS2c(int data) implements IPacketS2C {
         if (configs == null) {
             configs = new ModConfigSpec.BooleanValue[]{
                     ModCommonConfigs.CONVERT_ARS_NOUVEAU_MANA,
-                    ModCommonConfigs.CONVERT_IRONS_SPELL_MANA,
-                    ModCommonConfigs.FTB_CHUNKS_WORMHOLE_POTION,
-                    ModCommonConfigs.WAYSTONES_PYLON_NON_COST
+                    ModCommonConfigs.FTB_CHUNKS_WORMHOLE_POTION
             };
         }
         return configs;

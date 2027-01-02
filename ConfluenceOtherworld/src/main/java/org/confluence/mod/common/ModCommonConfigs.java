@@ -137,9 +137,7 @@ public final class ModCommonConfigs {
     public static BooleanValue ENVIRONMENTAL_MACHINE_MIXED_EXPLOSION;
 
     public static BooleanValue CONVERT_ARS_NOUVEAU_MANA;
-    public static BooleanValue CONVERT_IRONS_SPELL_MANA;
     public static BooleanValue FTB_CHUNKS_WORMHOLE_POTION;
-    public static BooleanValue WAYSTONES_PYLON_NON_COST;
 
     public static IntValue SLIME_RAIN_EVENT_MAX_ENEMIES_BASE;
     public static IntValue SLIME_RAIN_EVENT_MAX_ENEMIES_PER_PLAYER;
@@ -389,18 +387,8 @@ public final class ModCommonConfigs {
                 builder.pop();
             }
             {
-                builder.push("IronsSpell");
-                CONVERT_IRONS_SPELL_MANA = builder.define("convertIronsSpellMana", false);
-                builder.pop();
-            }
-            {
                 builder.push("FTB");
                 FTB_CHUNKS_WORMHOLE_POTION = builder.define("ftbChunksWormholePotion", true);
-                builder.pop();
-            }
-            {
-                builder.push("Waystones");
-                WAYSTONES_PYLON_NON_COST = builder.define("waystonesPylonNonCost", true);
                 builder.pop();
             }
             builder.pop();

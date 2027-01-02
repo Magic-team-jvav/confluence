@@ -16,8 +16,6 @@
         "integration.create.ArmBlockEntityMixin",
         "integration.curios.CuriosServerPayloadHandlerMixin",
         "integration.ftbchunks.LongRangePlayerTrackerMixin",
-        "integration.irons_spell.AbstractSpellMixin",
-        "integration.irons_spell.MagicManagerMixin",
         "integration.lootr.BlockReplacementMapMixin",
         "integration.magiclib.LibGameEventsMixin",
         "integration.terracurio.AccessoriesAttachmentMixin",

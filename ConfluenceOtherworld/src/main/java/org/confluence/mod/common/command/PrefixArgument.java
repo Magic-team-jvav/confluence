@@ -1,4 +1,4 @@
-package org.confluence.mod.common.data.command;
+package org.confluence.mod.common.command;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;

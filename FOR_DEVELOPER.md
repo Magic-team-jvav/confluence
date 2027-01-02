@@ -170,3 +170,5 @@ LibUtils.getChunkIfLoaded获取区块的速度很快
 不用Direction.values()而是用LibUtils.DIRECTIONS
 
 不允许用new ResourceLocation，而是用其内的静态方法，对于模组内id要用Confluence.asResource
+
+ServerPlayer的deltaMovement没有作用，LocalPlayer的才有用
